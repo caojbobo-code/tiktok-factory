@@ -1,9 +1,8 @@
-﻿# One-click GitHub / Gitee private repo push & sync helper
+﻿# One-click GitHub push & sync helper
 # Usage:
-#   powershell -ExecutionPolicy Bypass -File .\sync_to_git.ps1 -RepoUrl "https://github.com/<你的用户名>/tiktok-factory.git"
+#   powershell -ExecutionPolicy Bypass -File .\sync_to_git.ps1
 param(
-    [Parameter(Mandatory=$true)]
-    [string]$RepoUrl,
+    [string]$RepoUrl = "https://github.com/caojbobo-code/tiktok-factory.git",
     [string]$Message = "Update tiktok-factory pipeline & SKU profiles"
 )
 
