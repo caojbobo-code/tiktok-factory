@@ -651,6 +651,25 @@ class FactoryHandler(BaseHTTPRequestHandler):
             self._send_json({"ok": True})
             return
 
+        if path == "/api/sku/generate_scripts":
+            sku_id = body.get("sku_id", "")
+            sku_dir = PRODUCTS_DIR / sku_id
+            ai_s = _load_ai_slicer_mod()
+            try:
+                res = ai_s.generate_sku_vietnamese_scripts(sku_dir)
+                append_event(
+                    "文案",
+                    "pink",
+                    f"AI 生成新品多框架越南语台词池 ({sku_id})",
+                    f"模式={res.get('mode')} · 新增 {res.get('lines_generated')} 句合规积木台词 + {res.get('ai_frameworks_added')} 套专属框架",
+                    f"+{res.get('lines_generated')} 句",
+                    "editor",
+                )
+                self._send_json(res)
+            except Exception as exc:
+                self._send_json({"ok": False, "error": str(exc)}, 400)
+            return
+
         if path == "/api/comfyui/start":
             if _check_port("127.0.0.1", 8188):
                 self._send_json({"ok": True, "already_running": True, "url": "http://127.0.0.1:8188"})

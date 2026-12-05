@@ -562,6 +562,10 @@
             <button class="sec" onclick="savePrices()" style="flex:1">保存 VND 定价</button>
             <button class="cyan" onclick="runAction('ingest')" style="flex:1">刷新越南语尾帧 & 拆镜</button>
           </div>
+          <div class="row" style="margin-top:8px">
+            <button class="primary" onclick="generateSkuScripts()" style="width:100%">✨ AI 看官图一键生成新品越南语多框架文案池</button>
+          </div>
+          <div id="skuScriptMsg" style="font-size:11px;color:var(--emerald);margin-top:4px"></div>
           <label style="margin-top:12px">当前 SKU 六槽原子镜头库存</label>
           <div class="slots6" id="slotGrid"></div>
         </div>
@@ -1143,6 +1147,21 @@ async function savePrices() {
   })});
   await loadSku();
   alert("VND 售价已保存！点击【刷新越南语尾帧 & 拆镜】即可重绘尾帧价格牌。");
+}
+
+async function generateSkuScripts() {
+  const el = document.getElementById("skuScriptMsg");
+  el.style.color = "var(--amber)";
+  el.textContent = "正在根据当前商品白底图与 VND 售价生成多框架越南语合规台词池...";
+  const res = await fetch("/api/sku/generate_scripts", { method: "POST", body: JSON.stringify({ sku_id: currentSku }) }).then(r => r.json());
+  if (res.ok) {
+    el.style.color = "var(--emerald)";
+    el.textContent = `✅ 生成完成 (${res.mode})：已写入 ${res.lines_generated} 句越南语积木台词 + ${res.templates_count} 套框架！`;
+    await loadSku();
+  } else {
+    el.style.color = "var(--red)";
+    el.textContent = `❌ 生成失败：${res.error}`;
+  }
 }
 
 async function saveUrls() {

@@ -486,6 +486,175 @@ def run_ai_smart_slice(sku_dir: Path, max_videos: int = 30, force_reslice: bool 
     return summary
 
 
+def generate_sku_vietnamese_scripts(sku_dir: Path) -> dict:
+    """One-click New-SKU Multi-Framework Vietnamese Script Pool Generator.
+    Uses configured VLM (Gemini / DashScope / SiliconFlow / OpenAI / Local Ollama) inspecting product_identity.png
+    to write 5 custom Vietnamese frameworks + 30-line combinatorial beat_pool; falls back to clean local VND templates if offline.
+    """
+    prof_path = sku_dir / "product_profile.json"
+    prof = json.loads(prof_path.read_text(encoding="utf-8"))
+    name_zh = prof.get("product_name_zh", sku_dir.name)
+    name_vi = prof.get("product_name_vi", name_zh)
+    p1 = (prof.get("prices_vnd") or {}).get("1", "17.000₫")
+    p2 = (prof.get("prices_vnd") or {}).get("2", "32.000₫")
+    forbidden = prof.get("forbidden_words") or ["tiktok", "100%", "vĩnh viễn"]
+    cfg = load_vision_config()
+
+    mode_used = "local_template"
+    usage = {}
+    parsed = None
+
+    has_vlm = (cfg.get("provider") != "ollama" and bool(cfg.get("api_key"))) or (cfg.get("provider") == "ollama")
+    if has_vlm:
+        id_path = sku_dir / "product_identity.png"
+        imgs = [img_to_b64(Image.open(id_path).convert("RGB"), 480, 85)] if id_path.exists() else []
+        prompt = (
+            f"You are a top Vietnamese TikTok Shop ad copywriter.\n"
+            f"Product: {name_zh} / Vietnamese name: {name_vi}.\n"
+            f"Pricing: 1 unit = {p1}, Combo 2 units = {p2}.\n"
+            f"STRICT COMPLIANCE: NEVER use any of these words: {', '.join(forbidden)}. No medical cure claims.\n"
+            f"Generate natural, colloquial, high-converting Southern/Northern Vietnamese short-video ad lines:\n"
+            f"1. 'beat_pool': 6 distinct short sentences (10-20 words each) for EACH of the 5 slots: "
+            f"'01_hook_pain', '02_action_demo', '03_proof_result', '04_product_closeup', '05_ending_packshot'.\n"
+            f"2. 'frameworks': 4 distinct ad frameworks (each 4-5 beats ending with '05_ending_packshot') with different angles (Flash 12s, Pain-Solve, Result-First, Combo Value).\n"
+            f"Reply ONLY with valid JSON:\n"
+            f'{{"beat_pool": {{"01_hook_pain": ["..."], "02_action_demo": ["..."], "03_proof_result": ["..."], "04_product_closeup": ["..."], "05_ending_packshot": ["..."]}}, '
+            f'"frameworks": [{{"id": "ai_sku_fw01", "archetype": "中文框架名", "beats": [{{"slot": "01_hook_pain", "montage_cuts": 1, "options": ["Vietnamese line..."]}}]}}]}}'
+        )
+        try:
+            parsed, usage = _call_vlm_json(prompt, imgs, cfg, timeout=60)
+            mode_used = f"vlm:{cfg.get('model')}"
+        except Exception:
+            parsed = None
+
+    valid_slots = ("01_hook_pain", "02_action_demo", "03_proof_result", "04_product_closeup", "05_ending_packshot")
+    forbidden_low = [w.lower() for w in forbidden]
+
+    def _clean_lines(lines: list[str]) -> list[str]:
+        out = []
+        for ln in lines or []:
+            t = str(ln).strip()
+            if t and not any(bad in t.lower() for bad in forbidden_low) and t not in out:
+                out.append(t)
+        return out
+
+    if isinstance(parsed, dict) and isinstance(parsed.get("beat_pool"), dict):
+        bp = {s: _clean_lines(parsed["beat_pool"].get(s, [])) for s in valid_slots}
+    else:
+        bp = {s: [] for s in valid_slots}
+
+    # Guarantee every slot has >= 4 clean product-specific Vietnamese lines even if offline
+    defaults = {
+        "01_hook_pain": [
+            f"Ai còn đang dùng đồ cũ bất tiện thì đổi ngay sang {name_vi} này đi nha!",
+            f"Đừng tốn tiền mua đồ kém chất lượng nữa, xem thử {name_vi} đang hot rần rần này nè!",
+            f"Lý do nhiều chị em chuyển sang dùng {name_vi} ngay từ lần thử đầu tiên!",
+            f"Nhỏ gọn mà giải quyết gọn lẹ vấn đề mỗi ngày, đó chính là {name_vi}!",
+        ],
+        "02_action_demo": [
+            f"Thao tác cực kỳ dễ dàng với {name_vi}, người mới dùng lần đầu cũng làm ngon ơ luôn.",
+            f"Thiết kế thông minh giúp {name_vi} hoạt động êm ái, nhanh gọn chỉ trong vài giây.",
+            f"Cầm chắc tay, dùng mỗi ngày ở nhà hay mang đi du lịch đều tiện lợi hết nấc.",
+            f"Dùng thực tế mới thấy {name_vi} khác biệt hẳn so với các mẫu thông thường ngoài chợ.",
+        ],
+        "03_proof_result": [
+            f"Nhìn kết quả thực tế sau khi dùng {name_vi} nè, gọn gàng sạch đẹp thấy rõ luôn!",
+            f"Chỉ vài giây thôi mà hiệu quả rõ rệt, dùng xong là ưng liền không muốn đổi loại khác.",
+            f"Chất lượng hoàn thiện tỉ mỉ, dùng bền bỉ tiết kiệm khối tiền mỗi tháng.",
+            f"Hàng đẹp y hình, kiểm tra kỹ từng chi tiết trước khi giao tới tay mọi người nha.",
+        ],
+        "04_product_closeup": [
+            f"Cận cảnh chi tiết {name_vi} với thiết kế hiện đại, gọn nhẹ và cực kỳ vệ sinh.",
+            f"Từng đường nét của {name_vi} đều được hoàn thiện sắc nét, cầm trên tay rất chắc chắn.",
+            f"Mua combo hai món giá chỉ {p2} chia ra dùng cực kỳ tiết kiệm luôn mọi người ơi.",
+            f"Nhỏ gọn bỏ vừa túi xách, cần là lấy ra dùng ngay bất cứ lúc nào.",
+        ],
+        "05_ending_packshot": [
+            f"Giá ưu đãi chỉ {p1} một sản phẩm, lấy combo hai chỉ {p2}. Bấm giỏ hàng màu cam chốt ngay nhé!",
+            f"Lẻ chỉ {p1}, mua luôn hai món chỉ {p2} quá hời! Nhấn giỏ hàng bên dưới đặt liền kẻo hết nha!",
+            f"Đang có deal hời {p1} một món, combo hai chỉ {p2}, bấm vào giỏ hàng góc trái săn ngay nhé!",
+            f"Trải nghiệm ngay {name_vi} chỉ từ {p1}, lấy hai món {p2} dùng cả năm, bấm giỏ hàng ngay!",
+        ],
+    }
+    for s in valid_slots:
+        if len(bp[s]) < 3:
+            bp[s] = defaults[s]
+
+    prof["beat_pool"] = bp
+    # Refresh shot_templates so they match this new SKU instead of legacy cloned templates
+    prof["shot_templates"] = [
+        {
+            "id": f"{sku_dir.name}_fw01_pain_solve",
+            "name": "框架1：痛点切入+实操实证",
+            "voice": "vi-VN-HoaiMyNeural",
+            "rate": "+11%",
+            "beats": [
+                {"slot": "01_hook_pain", "text": bp["01_hook_pain"][0]},
+                {"slot": "02_action_demo", "text": bp["02_action_demo"][0]},
+                {"slot": "03_proof_result", "text": bp["03_proof_result"][0]},
+                {"slot": "04_product_closeup", "text": bp["04_product_closeup"][0]},
+                {"slot": "05_ending_packshot", "text": bp["05_ending_packshot"][0]},
+            ],
+        },
+        {
+            "id": f"{sku_dir.name}_fw02_result_first",
+            "name": "框架2：结果前置倒叙种草",
+            "voice": "vi-VN-HoaiMyNeural",
+            "rate": "+11%",
+            "beats": [
+                {"slot": "03_proof_result", "text": bp["03_proof_result"][1]},
+                {"slot": "04_product_closeup", "text": bp["04_product_closeup"][1]},
+                {"slot": "02_action_demo", "text": bp["02_action_demo"][1]},
+                {"slot": "05_ending_packshot", "text": bp["05_ending_packshot"][1]},
+            ],
+        },
+        {
+            "id": f"{sku_dir.name}_fw03_combo_male",
+            "name": "框架3：男声硬核+双件套餐促单",
+            "voice": "vi-VN-NamMinhNeural",
+            "rate": "+11%",
+            "beats": [
+                {"slot": "04_product_closeup", "text": bp["04_product_closeup"][2]},
+                {"slot": "02_action_demo", "text": bp["02_action_demo"][2]},
+                {"slot": "03_proof_result", "text": bp["03_proof_result"][2]},
+                {"slot": "05_ending_packshot", "text": bp["05_ending_packshot"][2]},
+            ],
+        },
+    ]
+    prof_path.write_text(json.dumps(prof, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    added_fws = 0
+    if isinstance(parsed, dict) and isinstance(parsed.get("frameworks"), list):
+        vf_path = sku_dir / "viral_frameworks.json"
+        existing = json.loads(vf_path.read_text(encoding="utf-8")) if vf_path.exists() else []
+        seen = {x.get("id") for x in existing}
+        for idx, fw in enumerate(parsed["frameworks"], 1):
+            fid = f"ai_sku_{sku_dir.name[:10]}_{idx:02d}"
+            if fid in seen or not fw.get("beats"):
+                continue
+            clean_b = []
+            for b in fw["beats"]:
+                sl = b.get("slot", "")
+                opts = _clean_lines(b.get("options") or ([b.get("text", "")] if b.get("text") else []))
+                if sl in valid_slots and opts:
+                    clean_b.append({"slot": sl, "montage_cuts": max(1, min(3, int(b.get("montage_cuts", 1)))), "options": opts})
+            if len(clean_b) >= 3:
+                existing.append({"id": fid, "archetype": fw.get("archetype", f"AI新品框架{idx}"), "beats": clean_b})
+                seen.add(fid)
+                added_fws += 1
+        if added_fws:
+            vf_path.write_text(json.dumps(existing, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    return {
+        "ok": True,
+        "mode": mode_used,
+        "lines_generated": sum(len(v) for v in bp.values()),
+        "templates_count": len(prof["shot_templates"]),
+        "ai_frameworks_added": added_fws,
+        "usage": usage,
+    }
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sku-dir", required=True)
