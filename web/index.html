@@ -793,9 +793,11 @@
 let currentSku = "";
 let allSkus = [];
 let vlmPresets = {};
+let geminiModels = [];
 let ollamaModels = [];
 let currentMode = "rule";
 let comfyOnline = false;
+let lastLogTotal = -1;
 
 function tickClock() {
   const now = new Date();
@@ -827,8 +829,8 @@ function selectIndexMode(mode, skipSave) {
   if (!skipSave) saveVisionConfig(true);
 }
 
-function pickOllamaModel(modelId) {
-  document.getElementById("vlmProvider").value = "ollama";
+function pickQuickModel(provider, modelId) {
+  document.getElementById("vlmProvider").value = provider;
   onProviderChange();
   document.getElementById("vlmModel").value = modelId;
   selectIndexMode("vlm", true);
@@ -837,15 +839,18 @@ function pickOllamaModel(modelId) {
 }
 
 function renderOllamaPills() {
+  const prov = (document.getElementById("vlmProvider") || {}).value || "gemini";
   const cur = document.getElementById("vlmModel").value;
-  document.getElementById("ollamaPills").innerHTML = ollamaModels.map(m =>
-    `<span class="mpill ${cur === m.id ? 'active' : ''}" onclick="pickOllamaModel('${m.id}')" title="点击切换本机 4080 离线视觉模型">${m.label}</span>`
+  const list = prov === "gemini" ? geminiModels : (prov === "ollama" ? ollamaModels : []);
+  document.getElementById("ollamaPills").innerHTML = list.map(m =>
+    `<span class="mpill ${cur === m.id ? 'active' : ''}" onclick="pickQuickModel('${prov}','${m.id}')" title="点击一键切换模型">${m.label}</span>`
   ).join("");
 }
 
 async function init() {
   const vres = await fetch("/api/vision_config").then(r => r.json());
   vlmPresets = vres.presets || {};
+  geminiModels = vres.gemini_models || [];
   ollamaModels = vres.ollama_models || [];
   const psel = document.getElementById("vlmProvider");
   psel.innerHTML = Object.entries(vlmPresets).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("");
@@ -1040,8 +1045,9 @@ async function loadSku(silent = false) {
   // Pre-Index Bar
   document.getElementById("idxPctLabel").textContent = `${pidx.index_pct}%`;
   document.getElementById("idxBarFill").style.width = `${pidx.index_pct}%`;
-  document.getElementById("idxDetailText").textContent =
-    `已建库 ${pidx.indexed_total} / ${pidx.raw_total} 条原片（规则切镜 ${pidx.indexed_rule} · AI 语义精审 ${pidx.indexed_ai} · 待索引 ${pidx.unindexed || 0}）`;
+  document.getElementById("idxDetailText").textContent = pidx.mode === "vlm"
+    ? `AI 视觉精审进度：已完成 ${pidx.indexed_ai} / ${pidx.raw_total} 条原片（待 AI 审 ${pidx.unindexed || 0} 条 · 规则缓存 ${pidx.indexed_rule} 条）`
+    : `已建库 ${pidx.indexed_total} / ${pidx.raw_total} 条原片（规则切镜 ${pidx.indexed_rule} · AI 语义精审 ${pidx.indexed_ai} · 待索引 ${pidx.unindexed || 0}）`;
 
   // SKU Tab (do not overwrite inputs while silent live-polling!)
   document.getElementById("skuTitleCard").textContent = `${prof.product_name_zh || currentSku} · ${prof.product_name_vi || ""}`;
@@ -1154,9 +1160,10 @@ async function cancelTask() {
 }
 
 async function runAction(action) {
-  // Automatically save pasted URLs in urlsBox before fetching or running autopilot so 100+ pasted URLs are NEVER lost!
+  // Automatically save pasted URLs in urlsBox before fetching or running autopilot (guard against empty box!)
   if (action === "fetch_urls" || action === "autopilot") {
-    await saveUrls(true);
+    const ubox = document.getElementById("urlsBox");
+    if (ubox && ubox.value.trim()) await saveUrls(true);
   }
   const count = parseInt((document.getElementById("renderCount") || {}).value || "5", 10);
   const scout_count = parseInt((document.getElementById("scoutCount") || {}).value || "8", 10);
@@ -1232,22 +1239,33 @@ async function pollTask() {
     pill.textContent = t.label ? `上次完成 · ${t.label} (exit=${t.exit_code})` : "6 个 AI 员工就绪 · 等待派活";
     tbadge.style.color = "#34d399";
     tbadge.textContent = "● LIVE / IDLE";
-    if (progWrap && prog.pct === 100 && t.label) {
+    if (progWrap && t.label && t.exit_code === 0 && prog.pct === 100) {
       progWrap.style.display = "block";
+      progWrap.style.borderColor = "rgba(52,211,153,.45)";
       document.getElementById("liveProgLabel").textContent = `✅ ${t.label}`;
       document.getElementById("liveProgPct").textContent = "100%";
       document.getElementById("liveProgBar").style.width = "100%";
       document.getElementById("liveProgDetail").textContent = prog.detail || "已完成";
+    } else if (progWrap && t.label && t.exit_code !== null && t.exit_code !== 0) {
+      progWrap.style.display = "block";
+      progWrap.style.borderColor = "rgba(248,113,113,.55)";
+      document.getElementById("liveProgLabel").textContent = `❌ ${t.label} (exit=${t.exit_code})`;
+      document.getElementById("liveProgPct").textContent = "异常";
+      document.getElementById("liveProgBar").style.width = `${Math.max(6, prog.pct || 0)}%`;
+      document.getElementById("liveProgDetail").textContent = prog.detail || "请查看下方终端日志排查原因";
     } else if (progWrap) {
       progWrap.style.display = "none";
     }
   }
 
-  document.getElementById("kpiLogLines").textContent = `第 ${t.log_total || (t.logs ? t.logs.length : 0)} 行`;
+  const curLogTotal = t.log_total || (t.logs ? t.logs.length : 0);
+  document.getElementById("kpiLogLines").textContent = `第 ${curLogTotal} 行`;
   const box = document.getElementById("logbox");
-  if (t.logs && t.logs.length) {
+  if (t.logs && t.logs.length && curLogTotal !== lastLogTotal) {
+    const nearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 60;
     box.innerHTML = formatTerminalLogs(t.logs);
-    box.scrollTop = box.scrollHeight;
+    if (nearBottom || lastLogTotal < 0) box.scrollTop = box.scrollHeight;
+    lastLogTotal = curLogTotal;
   }
   if (t.events) renderEvents(t.events);
   if (wasRunning && !t.running) loadSku(false);

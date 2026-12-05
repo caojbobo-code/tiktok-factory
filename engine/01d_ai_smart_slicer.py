@@ -32,6 +32,8 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import time
+import urllib.error
 import urllib.request
 import imageio_ffmpeg
 from PIL import Image, ImageDraw, ImageFont
@@ -42,9 +44,9 @@ FFMPEG = shutil.which("ffmpeg") or imageio_ffmpeg.get_ffmpeg_exe()
 
 PROVIDER_PRESETS = {
     "gemini": {
-        "name": "★推荐1：Google Gemini 2.5 Flash (视觉极准·原生JSON·有免费额度)",
+        "name": "★推荐1：Google Gemini 3.5 Flash Lite (视觉极速1.7s·原生JSON·免费额度)",
         "base_url": "https://generativelanguage.googleapis.com/v1beta",
-        "model": "gemini-2.5-flash",
+        "model": "gemini-3.5-flash-lite",
     },
     "dashscope": {
         "name": "★推荐2：阿里百炼 Qwen-VL-Max 旗舰版 (国内直连顶配·约2毛/天)",
@@ -67,6 +69,13 @@ PROVIDER_PRESETS = {
         "model": "qwen2.5vl:7b",
     },
 }
+
+GEMINI_RECOMMENDED_MODELS = [
+    {"id": "gemini-3.5-flash-lite", "label": "gemini-3.5-flash-lite · 极速推荐(1.7s)"},
+    {"id": "gemini-3.5-flash", "label": "gemini-3.5-flash · 高精旗舰"},
+    {"id": "gemini-3.1-flash-lite", "label": "gemini-3.1-flash-lite · 轻量稳定"},
+    {"id": "gemini-flash-latest", "label": "gemini-flash-latest · 官方最新"},
+]
 
 OLLAMA_RECOMMENDED_MODELS = [
     {"id": "qwen2.5vl:7b", "label": "qwen2.5vl:7b · 4080推荐(6GB)"},
@@ -160,13 +169,16 @@ def img_to_b64(img: Image.Image, max_w: int = 864, quality: int = 82) -> str:
     return base64.b64encode(buf.getvalue()).decode("ascii")
 
 
-def _call_vlm_json(prompt: str, images_b64: list[str], cfg: dict, timeout: int = 75) -> tuple[dict, dict]:
-    """Unified VLM caller supporting native Google Gemini generateContent (strict JSON) + OpenAI-compatible endpoints."""
+def _call_vlm_json(prompt: str, images_b64: list[str], cfg: dict, timeout: int = 75, retries: int = 3) -> tuple[dict, dict]:
+    """Unified VLM caller supporting native Google Gemini generateContent (strict JSON) + OpenAI-compatible endpoints,
+    with automatic retry on HTTP 429/503/SSL EOF and detailed API error reporting.
+    """
     api_key = cfg.get("api_key") or "ollama"
     base_url = cfg.get("base_url", "").rstrip("/")
-    model = cfg.get("model", "gemini-2.5-flash")
+    model = cfg.get("model", "gemini-3.5-flash-lite")
 
-    if cfg.get("provider") == "gemini" or ("generativelanguage.googleapis.com" in base_url and "/openai" not in base_url):
+    is_gemini = cfg.get("provider") == "gemini" or ("generativelanguage.googleapis.com" in base_url and "/openai" not in base_url)
+    if is_gemini:
         root_url = "https://generativelanguage.googleapis.com/v1beta"
         url = f"{root_url}/models/{model}:generateContent?key={api_key}"
         parts: list[dict] = [{"text": prompt}]
@@ -176,21 +188,10 @@ def _call_vlm_json(prompt: str, images_b64: list[str], cfg: dict, timeout: int =
             "contents": [{"parts": parts}],
             "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json"},
         }
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(g_payload).encode("utf-8"),
-            headers={"Content-Type": "application/json", "User-Agent": "TikTokFactory/2.0"},
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            raw_resp = json.loads(resp.read().decode("utf-8"))
-        um = raw_resp.get("usageMetadata") or {}
-        usage = {
-            "prompt_tokens": um.get("promptTokenCount", 0),
-            "completion_tokens": um.get("candidatesTokenCount", 0),
-        }
-        content = raw_resp["candidates"][0]["content"]["parts"][0]["text"]
+        req_data = json.dumps(g_payload).encode("utf-8")
+        req_headers = {"Content-Type": "application/json", "User-Agent": "TikTokFactory/2.0"}
     else:
+        url = base_url
         content_items: list[dict] = [{"type": "text", "text": prompt}]
         for b64 in images_b64:
             content_items.append({"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}})
@@ -199,18 +200,49 @@ def _call_vlm_json(prompt: str, images_b64: list[str], cfg: dict, timeout: int =
             "temperature": 0.1,
             "messages": [{"role": "user", "content": content_items}],
         }
-        req = urllib.request.Request(
-            base_url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {api_key}",
-                "User-Agent": "TikTokFactory/2.0",
-            },
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            raw_resp = json.loads(resp.read().decode("utf-8"))
+        req_data = json.dumps(payload).encode("utf-8")
+        req_headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {api_key}",
+            "User-Agent": "TikTokFactory/2.0",
+        }
+
+    last_exc: Exception | None = None
+    raw_resp = None
+    for attempt in range(1, max(1, retries) + 1):
+        req = urllib.request.Request(url, data=req_data, headers=req_headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                raw_resp = json.loads(resp.read().decode("utf-8"))
+            break
+        except urllib.error.HTTPError as e:
+            err_raw = e.read().decode("utf-8", errors="replace")
+            detail = err_raw[:240]
+            try:
+                j = json.loads(err_raw)
+                detail = ((j.get("error") or {}).get("message") or detail)[:260]
+            except Exception:
+                pass
+            if e.code in (429, 500, 502, 503, 504) and attempt < retries:
+                time.sleep(2.0 * attempt)
+                continue
+            raise RuntimeError(f"HTTP {e.code} ({model}): {detail}") from e
+        except Exception as e:
+            last_exc = e
+            if attempt < retries:
+                time.sleep(1.5 * attempt)
+                continue
+            raise RuntimeError(f"请求失败 ({model}): {e}") from e
+
+    assert raw_resp is not None
+    if is_gemini:
+        um = raw_resp.get("usageMetadata") or {}
+        usage = {
+            "prompt_tokens": um.get("promptTokenCount", 0),
+            "completion_tokens": um.get("candidatesTokenCount", 0),
+        }
+        content = raw_resp["candidates"][0]["content"]["parts"][0]["text"]
+    else:
         usage = raw_resp.get("usage") or {}
         content = raw_resp["choices"][0]["message"]["content"]
 
@@ -303,7 +335,7 @@ def cut_normalized_clip(src_mp4: Path, start: float, end: float, dst_mp4: Path) 
     return dst_mp4.exists() and dst_mp4.stat().st_size > 25_000
 
 
-def run_ai_smart_slice(sku_dir: Path, max_videos: int = 30, force_reslice: bool = False, clean_blind_clips: bool = True) -> dict:
+def run_ai_smart_slice(sku_dir: Path, max_videos: int = 200, force_reslice: bool = False, clean_blind_clips: bool = True) -> dict:
     cfg = load_vision_config()
     if cfg["provider"] != "ollama" and not cfg.get("api_key"):
         raise RuntimeError("尚未配置 AI 视觉大模型 API Key！请在 Web 控制台左上角【AI 视觉大脑】填入 Gemini / 阿里百炼 / 硅基流动 API Key。")
@@ -315,18 +347,25 @@ def run_ai_smart_slice(sku_dir: Path, max_videos: int = 30, force_reslice: bool 
     for s in ("01_hook_pain", "02_action_demo", "03_proof_result", "04_product_closeup", "05_ending_packshot", "_rejected"):
         (sb / s).mkdir(parents=True, exist_ok=True)
 
-    # Pure high-quality AI mode: remove legacy blind-cut *_auto_*.mp4 clips so shot_bank only holds AI-verified clips
+    # Pure high-quality AI mode: remove legacy blind-cut *_auto_*.mp4 clips safely (never crash on WinError 32!)
     if clean_blind_clips:
         purged = 0
+        locked = 0
         for s in ("01_hook_pain", "02_action_demo", "03_proof_result", "04_product_closeup", "untagged"):
             sd = sb / s
             if sd.exists():
                 for old_c in sd.glob("*_auto_*.mp4"):
-                    old_c.unlink(missing_ok=True)
-                    purged += 1
+                    try:
+                        old_c.unlink(missing_ok=True)
+                        purged += 1
+                    except OSError:
+                        locked += 1
         if purged > 0:
-            (sb / "_dedup_ledger.json").unlink(missing_ok=True)
-            print(f"[纯净高质模式] 已自动清理 {purged} 个旧版盲切镜头，确保镜头库 100% 由 AI 精审入库！", flush=True)
+            try:
+                (sb / "_dedup_ledger.json").unlink(missing_ok=True)
+            except OSError:
+                pass
+            print(f"[纯净高质模式] 已自动清理 {purged} 个旧版盲切镜头（跳过占用 {locked} 个），确保镜头库 100% 由 AI 精审入库！", flush=True)
 
     qa_mod = load_mod("qa", ROOT / "engine/01b_filter_and_tag.py")
     recolor_mod = load_mod("rec", ROOT / "engine/01c_recolor_product.py")
@@ -348,8 +387,10 @@ def run_ai_smart_slice(sku_dir: Path, max_videos: int = 30, force_reslice: bool 
     total_in_tok = 0
     total_out_tok = 0
     saved_clips = 0
+    rejected_clips = 0
     recolored_clips = 0
     cloned_fws_cnt = 0
+    done_videos = 0
     valid_slots = {"01_hook_pain", "02_action_demo", "03_proof_result", "04_product_closeup"}
     vf_path = sku_dir / "viral_frameworks.json"
     cloned_fws: list[dict] = json.loads(vf_path.read_text(encoding="utf-8")) if vf_path.exists() else []
@@ -357,7 +398,11 @@ def run_ai_smart_slice(sku_dir: Path, max_videos: int = 30, force_reslice: bool 
     forbidden_low = [w.lower() for w in (prof.get("forbidden_words") or [])]
 
     workers = max(1, min(8, int(cfg.get("concurrency", 2) or 2)))
-    print(f"=== AI 视觉智能拆镜 + 爆款框架克隆启动 | 模型={cfg['model']} | 并发={workers} | 待审原片={len(videos)} ===", flush=True)
+    print(f"=== AI 视觉智能拆镜启动 | 模型={cfg['model']} | 并发={workers} | 待审原片={len(videos)} (已审跳过={len(done_set)}) ===", flush=True)
+    if not videos:
+        print("[PROGRESS 1/1 | 全部已精审入库，无需重复耗 Token] 0 条待审", flush=True)
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+        return {"processed_videos": 0, "saved_ai_clips": 0, "recolored_clips": 0, "input_tokens": 0, "output_tokens": 0, "estimated_cost_rmb": 0.0}
 
     def _analyze_one(v_idx: int, mp4: Path):
         dur = probe_duration(mp4)
@@ -372,29 +417,34 @@ def run_ai_smart_slice(sku_dir: Path, max_videos: int = 30, force_reslice: bool 
         except Exception as exc:
             return (v_idx, mp4, dur, None, None, None, str(exc))
 
-    analyzed_results = []
-    if workers > 1 and len(videos) > 1:
-        from concurrent.futures import ThreadPoolExecutor
-        with ThreadPoolExecutor(max_workers=workers) as ex:
-            futs = [ex.submit(_analyze_one, idx, mp4) for idx, mp4 in enumerate(videos, 1)]
-            for fut in futs:
-                analyzed_results.append(fut.result())
-    else:
-        for idx, mp4 in enumerate(videos, 1):
-            analyzed_results.append(_analyze_one(idx, mp4))
+    def _iter_results():
+        if workers > 1 and len(videos) > 1:
+            from concurrent.futures import ThreadPoolExecutor, as_completed
+            with ThreadPoolExecutor(max_workers=workers) as ex:
+                futs = [ex.submit(_analyze_one, idx, mp4) for idx, mp4 in enumerate(videos, 1)]
+                for fut in as_completed(futs):
+                    yield fut.result()
+        else:
+            for idx, mp4 in enumerate(videos, 1):
+                yield _analyze_one(idx, mp4)
 
-    for v_idx, mp4, dur, segs, ext_fw, usage, err in analyzed_results:
+    for v_idx, mp4, dur, segs, ext_fw, usage, err in _iter_results():
+        done_videos += 1
         if err == "skip_short":
+            done_set.add(mp4.name)
+            manifest_path.write_text(json.dumps(sorted(done_set), ensure_ascii=False, indent=2), encoding="utf-8")
+            print(f"[PROGRESS {done_videos}/{len(videos)} | 入库={saved_clips} | 拦截={rejected_clips} | Token={total_in_tok + total_out_tok}] 跳过短片 {mp4.name}", flush=True)
             continue
         if err is not None:
             print(f"  [VLM Error] {mp4.name}: {err}", flush=True)
+            print(f"[PROGRESS {done_videos}/{len(videos)} | 入库={saved_clips} | 拦截={rejected_clips} | Token={total_in_tok + total_out_tok}] 异常 {mp4.name}", flush=True)
             continue
 
         in_t = int(usage.get("prompt_tokens") or 1600)
         out_t = int(usage.get("completion_tokens") or 180)
         total_in_tok += in_t
         total_out_tok += out_t
-        print(f"[{v_idx}/{len(videos)}] {mp4.name} ({dur:.1f}s) -> AI 识出 {len(segs)} 个有效分镜 (Tokens: in={in_t}, out={out_t})", flush=True)
+        print(f"[{done_videos}/{len(videos)}] {mp4.name} ({dur:.1f}s) -> AI 识出 {len(segs)} 个候选分镜 (Tokens: in={in_t}, out={out_t})", flush=True)
 
         # Save reverse-engineered viral framework if valid & compliant!
         if isinstance(ext_fw, dict) and ext_fw.get("beats"):
@@ -428,6 +478,11 @@ def run_ai_smart_slice(sku_dir: Path, max_videos: int = 30, force_reslice: bool 
             slot = seg.get("slot", "")
             if slot not in valid_slots:
                 continue
+            # Hard-reject dirty subtitles & PiP overlays reported by VLM
+            if seg.get("has_dirty_text") or seg.get("has_pip"):
+                rejected_clips += 1
+                print(f"    [拦截] {mp4.stem}_seg{s_idx:02d}: AI 检出硬字幕或画中画贴纸，拒绝入库", flush=True)
+                continue
             st = max(0.0, float(seg.get("start", 0.0)))
             et = min(dur, float(seg.get("end", 0.0)))
             if et - st < 1.4:
@@ -452,13 +507,21 @@ def run_ai_smart_slice(sku_dir: Path, max_videos: int = 30, force_reslice: bool 
             ok, q_reason = qa_mod.check_local_pixel_qa(frames)
             if not ok:
                 shutil.move(str(tmp_clip), str(sb / "_rejected" / clip_name))
+                rejected_clips += 1
                 print(f"    [拦截] {clip_name}: {q_reason}", flush=True)
                 continue
 
             dst_clip = sb / slot / clip_name
-            if seg.get("needs_recolor") and slot in ("02_action_demo", "04_product_closeup"):
-                det_c = str(seg.get("detected_color", "pink")).lower()
-                src_colors = [det_c] if det_c in ("pink", "cyan", "blue", "green", "yellow") else ["pink", "cyan", "blue"]
+            det_c = str(seg.get("detected_color", "purple")).lower()
+            # Guard HSV pink->purple recolor: only recolor pink on non-face product closeups (avoids turning pink lipstick purple!)
+            can_hsv_recolor = bool(seg.get("needs_recolor")) and slot in ("02_action_demo", "04_product_closeup") and (det_c != "pink" or slot == "04_product_closeup")
+            if seg.get("needs_recolor") and det_c == "pink" and slot == "02_action_demo":
+                shutil.move(str(tmp_clip), str(sb / "_rejected" / clip_name))
+                rejected_clips += 1
+                print(f"    [拦截] {clip_name}: 人脸实操镜头含粉色异色款，防口红变紫门禁拦截（建议 4080 ComfyUI 精换）", flush=True)
+                continue
+            if can_hsv_recolor:
+                src_colors = [det_c] if det_c in ("pink", "cyan", "blue", "green", "yellow") else ["cyan", "blue", "green"]
                 try:
                     recolor_mod.run_hsv_recolor(FFMPEG, tmp_clip, dst_clip, src_colors, prof.get("target_color_hex", "#A993E6"), sat_min=0.22)
                     tmp_clip.unlink(missing_ok=True)
@@ -475,6 +538,7 @@ def run_ai_smart_slice(sku_dir: Path, max_videos: int = 30, force_reslice: bool 
 
         done_set.add(mp4.name)
         manifest_path.write_text(json.dumps(sorted(done_set), ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"[PROGRESS {done_videos}/{len(videos)} | 入库={saved_clips} | 拦截={rejected_clips} | Token={total_in_tok + total_out_tok}] {mp4.name}", flush=True)
 
     shutil.rmtree(tmp_dir, ignore_errors=True)
     if not list((sb / "05_ending_packshot").glob("*.mp4")):
@@ -666,7 +730,7 @@ def generate_sku_vietnamese_scripts(sku_dir: Path) -> dict:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sku-dir", required=True)
-    ap.add_argument("--max-videos", type=int, default=30)
+    ap.add_argument("--max-videos", type=int, default=200)
     ap.add_argument("--force-reslice", action="store_true")
     ap.add_argument("--auto-render", type=int, default=0, help="Immediately render N ads after AI smart slicing")
     args = ap.parse_args()

@@ -34,7 +34,9 @@ COMFYUI_DIR = Path(r"D:\ComfyUI_4080")
 
 TASK_LOCK = threading.Lock()
 TASK_PROC: subprocess.Popen | None = None
+TASK_RUN_ID = 0
 TASK_STATE = {
+    "run_id": 0,
     "running": False,
     "label": "",
     "agent": "",
@@ -202,11 +204,35 @@ def _update_progress_from_line(line: str):
             TASK_STATE["progress"] = {"current": cur, "total": tot, "pct": pct, "detail": f"{cur}/{tot} ({pct}%) · {m2.group(3).strip()[:50]}"}
 
 
+def _kill_proc_tree(proc: subprocess.Popen | None):
+    if proc is None:
+        return
+    try:
+        if sys.platform == "win32":
+            subprocess.run(
+                ["taskkill", "/F", "/T", "/PID", str(proc.pid)],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                check=False,
+            )
+        else:
+            proc.terminate()
+    except Exception:
+        try:
+            proc.terminate()
+        except Exception:
+            pass
+
+
 def run_background_cmd(label: str, cmd: list[str], agent: str = "autopilot", sku_label: str = ""):
-    global TASK_PROC
+    global TASK_PROC, TASK_RUN_ID
     with TASK_LOCK:
         if TASK_STATE["running"]:
             return False, "已有任务正在运行，请先点【⏹ 停止任务】或等待完成。"
+        TASK_RUN_ID += 1
+        my_run_id = TASK_RUN_ID
+        TASK_STATE["run_id"] = my_run_id
         TASK_STATE["running"] = True
         TASK_STATE["label"] = label
         TASK_STATE["agent"] = agent
@@ -230,11 +256,17 @@ def run_background_cmd(label: str, cmd: list[str], agent: str = "autopilot", sku
                 encoding="utf-8",
                 errors="replace",
             )
-            TASK_PROC = proc
+            with TASK_LOCK:
+                if TASK_STATE["run_id"] != my_run_id:
+                    _kill_proc_tree(proc)
+                    return
+                TASK_PROC = proc
             assert proc.stdout is not None
             for line in proc.stdout:
                 clean = line.rstrip("\r\n")
                 with TASK_LOCK:
+                    if TASK_STATE["run_id"] != my_run_id:
+                        break
                     TASK_STATE["logs"].append(clean)
                     TASK_STATE["log_total"] += 1
                     if len(TASK_STATE["logs"]) > 500:
@@ -245,9 +277,11 @@ def run_background_cmd(label: str, cmd: list[str], agent: str = "autopilot", sku
                 except Exception:
                     pass
             rc = proc.wait()
-            TASK_PROC = None
             elapsed = round(time.time() - t0, 1)
             with TASK_LOCK:
+                if TASK_STATE["run_id"] != my_run_id:
+                    return
+                TASK_PROC = None
                 TASK_STATE["exit_code"] = rc
                 TASK_STATE["logs"].append(f"[{time.strftime('%H:%M:%S')}] 任务结束 (exit={rc}, 耗时 {elapsed}s)")
                 TASK_STATE["log_total"] += 1
@@ -255,13 +289,17 @@ def run_background_cmd(label: str, cmd: list[str], agent: str = "autopilot", sku
                 if rc == 0:
                     TASK_STATE["progress"]["pct"] = 100
                     TASK_STATE["progress"]["detail"] = f"全部完成 · 耗时 {elapsed}s"
+                else:
+                    TASK_STATE["progress"]["detail"] = f"任务异常终止 (exit={rc}) · 耗时 {elapsed}s，请查看下方日志"
             if rc == 0:
                 append_event("完成", "emerald", f"{label}", f"任务顺利收工 · 耗时 {elapsed}s", "成功", agent)
             else:
                 append_event("异常", "red", f"{label}", f"进程终止或返回码 exit={rc}", f"exit {rc}", agent)
         except Exception as exc:
-            TASK_PROC = None
             with TASK_LOCK:
+                if TASK_STATE["run_id"] != my_run_id:
+                    return
+                TASK_PROC = None
                 TASK_STATE["exit_code"] = -1
                 TASK_STATE["logs"].append(f"[ERROR] {exc}")
                 TASK_STATE["log_total"] += 1
@@ -291,17 +329,19 @@ def _compute_preindex_info(sku_dir: Path, vcfg: dict | None = None) -> dict:
             pass
     indexed_union = rule_set | ai_set
     raw_total = len(raw_files)
-    indexed_total = len(indexed_union)
-    pct = 100 if (raw_total > 0 and indexed_total >= raw_total) else (round(indexed_total * 100 / raw_total) if raw_total > 0 else 0)
     cfg = vcfg or {}
+    mode = cfg.get("mode", "rule")
+    active_indexed = len(ai_set) if mode == "vlm" else len(indexed_union)
+    pct = 100 if (raw_total > 0 and active_indexed >= raw_total) else (round(active_indexed * 100 / raw_total) if raw_total > 0 else 0)
     return {
         "raw_total": raw_total,
         "indexed_rule": len(rule_set),
         "indexed_ai": len(ai_set),
-        "indexed_total": indexed_total,
-        "unindexed": max(0, raw_total - indexed_total),
+        "indexed_total": active_indexed,
+        "unindexed": max(0, raw_total - active_indexed),
+        "unindexed_ai": max(0, raw_total - len(ai_set)),
         "index_pct": pct,
-        "mode": cfg.get("mode", "rule"),
+        "mode": mode,
         "concurrency": cfg.get("concurrency", 2),
     }
 
@@ -310,6 +350,10 @@ def list_skus() -> list[dict]:
     out = []
     if not PRODUCTS_DIR.exists():
         return out
+    try:
+        vcfg = _load_ai_slicer_mod().load_vision_config()
+    except Exception:
+        vcfg = {}
     for p in sorted(PRODUCTS_DIR.iterdir()):
         prof_path = p / "product_profile.json"
         if p.is_dir() and prof_path.exists():
@@ -325,7 +369,7 @@ def list_skus() -> list[dict]:
             )
             rej_cnt = len(list((sb / "_rejected").glob("*.mp4"))) if (sb / "_rejected").exists() else 0
             out_cnt = len(list((p / "output").glob("*.mp4"))) if (p / "output").exists() else 0
-            pidx = _compute_preindex_info(p)
+            pidx = _compute_preindex_info(p, vcfg)
             out.append({
                 "sku_id": p.name,
                 "name_zh": prof.get("product_name_zh", p.name),
@@ -476,6 +520,8 @@ class FactoryHandler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", mime or "application/octet-stream")
         self.send_header("Content-Length", str(len(data)))
+        if fpath.suffix.lower() in (".html", ".htm", ".js", ".css"):
+            self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
         if download:
             self.send_header("Content-Disposition", f'attachment; filename="{fpath.name}"')
         self.end_headers()
@@ -500,6 +546,7 @@ class FactoryHandler(BaseHTTPRequestHandler):
             self._send_json({
                 "config": {**cfg, "api_key": "", "has_key": bool(key), "masked_key": masked},
                 "presets": ai_s.PROVIDER_PRESETS,
+                "gemini_models": getattr(ai_s, "GEMINI_RECOMMENDED_MODELS", []),
                 "ollama_models": getattr(ai_s, "OLLAMA_RECOMMENDED_MODELS", []),
                 "ollama_online": _check_port("127.0.0.1", 11434),
             })
@@ -726,15 +773,18 @@ class FactoryHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/task/cancel":
-            global TASK_PROC
-            if TASK_PROC is not None:
-                try:
-                    TASK_PROC.terminate()
-                except Exception:
-                    pass
+            global TASK_PROC, TASK_RUN_ID
             with TASK_LOCK:
-                TASK_STATE["logs"].append(f"[{time.strftime('%H:%M:%S')}] 用户手动中止当前任务。")
+                TASK_RUN_ID += 1
+                TASK_STATE["run_id"] = TASK_RUN_ID
+                proc_to_kill = TASK_PROC
+                TASK_PROC = None
+                TASK_STATE["logs"].append(f"[{time.strftime('%H:%M:%S')}] 用户手动中止当前任务（已强制清理进程树）。")
+                TASK_STATE["log_total"] += 1
                 TASK_STATE["running"] = False
+                TASK_STATE["exit_code"] = -15
+                TASK_STATE["progress"]["detail"] = "已手动停止任务"
+            _kill_proc_tree(proc_to_kill)
             self._send_json({"ok": True})
             return
 
@@ -752,8 +802,8 @@ class FactoryHandler(BaseHTTPRequestHandler):
                 cmd = [py, str(ENGINE_DIR / "00d_ai_visual_scout_agent.py"), "--sku-dir", sku_dir, "--count", str(sc_cnt), "--auto-preindex"]
                 ok, msg = run_background_cmd(f"AI 视觉采集官看白底图全网自动搜同款 {sc_cnt} 条 ({sku_id})", cmd, agent="fetcher", sku_label=sku_id)
             elif action == "fetch_urls":
-                cmd = [py, str(ENGINE_DIR / "00_fetch_sources.py"), "--sku-dir", sku_dir, "--max-total", "0", "--auto-ingest"]
-                ok, msg = run_background_cmd(f"拉取无水印原片并自动切镜 ({sku_id})", cmd, agent="fetcher", sku_label=sku_id)
+                cmd = [py, str(ENGINE_DIR / "00_fetch_sources.py"), "--sku-dir", sku_dir, "--max-total", "0"]
+                ok, msg = run_background_cmd(f"拉取无水印原片 ({sku_id})", cmd, agent="fetcher", sku_label=sku_id)
             elif action == "ingest":
                 cmd = [py, str(ENGINE_DIR / "01_ingest_and_cut.py"), "--sku-dir", sku_dir]
                 ok, msg = run_background_cmd(f"转场切镜 + 刷新越南语定价尾帧 ({sku_id})", cmd, agent="slicer", sku_label=sku_id)

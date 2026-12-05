@@ -105,10 +105,11 @@ def compute_capacity_diagnostic(shot_bank: Path, ledger: dict, max_safe_reuse: i
     second_pool = max(1, counts["02_action_demo"] + counts["03_proof_result"] + counts["04_product_closeup"] - 1)
     max_unique_openings = opening_pool * second_pool
 
-    # Bottleneck slot determines how many ads we can render before a single clip exceeds max_safe_reuse
+    # Hero slots (action demo & product closeup) drive core production capacity; optional contrast slot (01_hook_pain) may have 0-4 clips
+    hero_min = min(counts["02_action_demo"], counts["04_product_closeup"])
     non_zero = [v for v in counts.values() if v > 0]
     min_slot = min(non_zero) if non_zero else 0
-    safe_batch_capacity = min_slot * max_safe_reuse
+    safe_batch_capacity = max(hero_min, min_slot) * max_safe_reuse
 
     use_map = ledger.get("clip_use_counts", {})
     uses = [use_map.get(c.name, 0) for c in all_clips] if all_clips else [0]
@@ -116,15 +117,15 @@ def compute_capacity_diagnostic(shot_bank: Path, ledger: dict, max_safe_reuse: i
     max_use = max(uses) if uses else 0
     used_openings = len(ledger.get("opening_pairs", []))
 
-    if min_slot < 5 or max_use >= max_safe_reuse * 2:
+    if hero_min < 5 or len(all_clips) < 16 or max_use >= max_safe_reuse * 2:
         status = "WARN_REPLENISH_NEEDED"
-        advice = "部分分镜槽镜头少于5个或单镜头复用已超上限，建议导入新一批 FastMoss 同款链接扩充镜头池。"
+        advice = "实操/特写核心分镜槽镜头少于5个或单镜头复用已超上限，建议导入新一批 FastMoss 同款链接扩充镜头池。"
     elif max_use >= max_safe_reuse:
         status = "MODERATE_FATIGUE"
         advice = f"单镜头最高已复用 {max_use} 次，短期日更安全，跑大批量投流建议补充 20+ 条新原片。"
     else:
         status = "HEALTHY"
-        advice = f"镜头池充沛！理论不撞首帧组合 {max_unique_openings} 种，安全高产额度约 {safe_batch_capacity} 条。"
+        advice = f"镜头池充沛 ({len(all_clips)} 个精审镜头)！理论不撞首帧组合 {max_unique_openings} 种，安全高产额度约 {safe_batch_capacity} 条。"
 
     return {
         "slot_counts": counts,
@@ -935,7 +936,7 @@ def main():
     t0 = time.time()
     for i in range(1, args.count + 1):
         mp4, qc, dur = build_one_ad(i, sku_dir, profile, out_dir, ledger, framework_group=args.framework_group, framework_id=args.framework_id)
-        print(f"[{i}/{args.count}] Built {mp4.name} ({dur}s) + {qc.name}", flush=True)
+        print(f"[PROGRESS {i}/{args.count} | 已出片={i} | 片长={dur}s] Built {mp4.name} + {qc.name}", flush=True)
     print(f"Batch complete: {args.count} anti-dup VN ads in {time.time() - t0:.2f}s", flush=True)
 
 
