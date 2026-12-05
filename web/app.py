@@ -700,7 +700,7 @@ class FactoryHandler(BaseHTTPRequestHandler):
                 "mode": mode,
                 "provider": body.get("provider", old.get("provider", "ollama")),
                 "base_url": body.get("base_url", old.get("base_url", "")).strip(),
-                "model": body.get("model", old.get("model", "")).strip(),
+                "model": ("gemini-3.5-flash-lite" if (body.get("provider", old.get("provider")) == "gemini" and body.get("model", "").strip() in ("", "gemini-2.5-flash", "gemini-2.0-flash")) else body.get("model", old.get("model", "")).strip()),
                 "concurrency": concurrency,
                 "api_key": new_key if new_key else old.get("api_key", ""),
             }

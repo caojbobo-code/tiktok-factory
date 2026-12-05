@@ -109,6 +109,9 @@ def load_vision_config() -> dict:
         except Exception:
             pass
     default_cfg["concurrency"] = max(1, min(8, int(default_cfg.get("concurrency", 2) or 2)))
+    # Auto-migrate retired Gemini models (Google returns 404 for these on new accounts)
+    if default_cfg.get("provider") == "gemini" and str(default_cfg.get("model", "")).strip() in ("", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash", "gemini-2.0-flash-lite"):
+        default_cfg["model"] = "gemini-3.5-flash-lite"
     if default_cfg.get("mode") not in ("rule", "vlm"):
         default_cfg["mode"] = "vlm" if default_cfg.get("api_key") else "rule"
     return default_cfg
