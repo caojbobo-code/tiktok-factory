@@ -3,158 +3,745 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TikTok Factory · 越南站多品投流自动化工厂</title>
+  <title>TikTok Factory · AI 出海指挥台 · 六个 AI 员工</title>
   <style>
-    :root { --bg:#0e1017; --card:#171a24; --border:#272c3d; --accent:#8c63e6; --accent2:#ff5722; --text:#f0f2f8; --muted:#9aa3b8; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); }
-    header { display:flex; align-items:center; justify-content:space-between; padding:14px 24px; background:#121520; border-bottom:1px solid var(--border); }
-    header h1 { margin:0; font-size:18px; display:flex; align-items:center; gap:10px; }
-    .pill { background:#231b38; color:#c8b2ff; padding:3px 10px; border-radius:999px; font-size:12px; }
-    main { max-width:1280px; margin:20px auto; padding:0 18px 40px; display:grid; grid-template-columns:360px 1fr; gap:18px; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:16px; }
-    .card h2 { margin:0 0 12px; font-size:15px; color:#d9e0f2; }
-    label { display:block; font-size:12px; color:var(--muted); margin:8px 0 4px; }
-    input, select, textarea { width:100%; background:#0f121b; border:1px solid var(--border); color:var(--text); border-radius:8px; padding:8px 10px; font-size:13px; }
-    textarea { min-height:110px; font-family:Consolas,monospace; resize:vertical; }
-    .row { display:flex; gap:8px; align-items:center; }
-    button { cursor:pointer; border:none; border-radius:8px; padding:9px 14px; font-size:13px; font-weight:600; color:#fff; background:var(--accent); transition:.15s; }
-    button:hover { filter:brightness(1.1); }
-    button.sec { background:#293044; color:#dce2f5; }
-    button.cta { background:var(--accent2); }
-    .slots { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
-    .slot { background:#10131d; border:1px solid var(--border); border-radius:8px; padding:8px; text-align:center; }
-    .slot b { display:block; font-size:18px; color:#c9b6ff; }
-    .slot span { font-size:11px; color:var(--muted); }
-    .id-img { width:100%; max-height:180px; object-fit:contain; background:#fff; border-radius:8px; margin-top:8px; }
-    #logbox { background:#090b10; border:1px solid var(--border); border-radius:8px; padding:10px; height:170px; overflow-y:auto; font-family:Consolas,monospace; font-size:12px; color:#a9f5b5; white-space:pre-wrap; }
-    .videos { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px; margin-top:12px; }
-    .vcard { background:#10131d; border:1px solid var(--border); border-radius:10px; padding:10px; }
-    .vcard video { width:100%; border-radius:8px; background:#000; max-height:320px; }
-    .vcard .vtitle { font-size:12px; margin:8px 0 6px; word-break:break-all; color:#dce2f5; }
-    .vcard .vacts { display:flex; gap:6px; flex-wrap:wrap; }
-    .vcard a { font-size:12px; color:#c8b2ff; text-decoration:none; background:#231b38; padding:4px 8px; border-radius:6px; }
-    .modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); align-items:center; justify-content:center; z-index:99; }
-    .modal { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; width:420px; }
-    @media (max-width:900px) { main { grid-template-columns:1fr; } }
+    :root {
+      --bg: #080b12;
+      --panel: #0e131f;
+      --panel2: #121929;
+      --border: #1e273b;
+      --border-hi: #2d3b59;
+      --text: #eef2ff;
+      --muted: #8492b4;
+      --dim: #546180;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+      --pink: #ec4899;
+      --cyan: #06b6d4;
+      --blue: #3b82f6;
+      --emerald: #10b981;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 18% 0%, #13192b 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    /* macOS Window Top Chrome */
+    .chrome {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 20px;
+      background: rgba(10, 14, 23, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .chrome-left { display: flex; align-items: center; gap: 12px; }
+    .dots { display: flex; gap: 7px; }
+    .dots i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+    .dots i:nth-child(1) { background: #ff5f56; }
+    .dots i:nth-child(2) { background: #ffbd2e; }
+    .dots i:nth-child(3) { background: #27c93f; }
+    .chrome-title { color: var(--muted); font-size: 12.5px; letter-spacing: 0.3px; }
+    .chrome-title strong { color: var(--text); font-weight: 600; }
+    .chrome-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+      border: 1px solid rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.1); color: #fbbf24;
+    }
+    .badge-pill.ok { border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.1); color: #34d399; }
+
+    /* Main 2-Column Command Grid */
+    .shell {
+      max-width: 1560px;
+      margin: 16px auto 36px;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 336px;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1120px) { .shell { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(18, 25, 41, 0.88) 0%, rgba(12, 17, 29, 0.94) 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11.5px; color: var(--muted); text-transform: uppercase;
+      letter-spacing: 0.6px; margin-bottom: 12px;
+    }
+
+    /* 1. Hero KPI Header */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 200px;
+      gap: 18px;
+      align-items: center;
+      border-color: #26324d;
+    }
+    @media (max-width: 820px) { .hero { grid-template-columns: 1fr; } }
+    .hero-brand { display: flex; gap: 14px; align-items: center; }
+    .term-icon {
+      width: 56px; height: 56px; border-radius: 14px; flex-shrink: 0;
+      background: rgba(236, 72, 153, 0.1);
+      border: 1.5px solid rgba(236, 72, 153, 0.55);
+      box-shadow: 0 0 22px rgba(236, 72, 153, 0.22);
+      display: flex; align-items: center; justify-content: center;
+      font-family: Consolas, monospace; font-size: 22px; font-weight: 700; color: #f472b6;
+    }
+    .hero-h1 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 21px; font-weight: 800; }
+    .cat-tag {
+      font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px;
+      background: rgba(236, 72, 153, 0.15); border: 1px solid rgba(236, 72, 153, 0.4); color: #f9a8d4;
+    }
+    .live-line { display: flex; align-items: center; gap: 7px; color: #cbd5e1; font-size: 12.5px; margin-bottom: 5px; }
+    .pulse-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald); animation: blink 1.6s infinite;
+    }
+    .pulse-dot.busy { background: var(--pink); box-shadow: 0 0 12px var(--pink); }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .active-pill {
+      display: inline-block; padding: 2px 9px; border-radius: 6px; font-size: 11.5px;
+      background: rgba(59, 130, 246, 0.14); border: 1px solid rgba(59, 130, 246, 0.4); color: #93c5fd;
+    }
+    .motto { font-size: 11.5px; color: var(--dim); margin-top: 4px; }
+
+    .hero-kpi { text-align: center; }
+    .hero-num {
+      font-size: 44px; font-weight: 800; letter-spacing: -1px; line-height: 1.05;
+      color: #fff; text-shadow: 0 0 28px rgba(236, 72, 153, 0.45);
+      font-family: "Segoe UI", Consolas, monospace;
+    }
+    .hero-num small { font-size: 18px; color: #f472b6; font-weight: 600; margin-left: 4px; }
+    .hero-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .hero-sub b { color: #f472b6; }
+
+    .hero-mini { display: flex; flex-direction: column; gap: 6px; border-left: 1px solid var(--border); padding-left: 16px; }
+    .mini-row { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--muted); }
+    .mini-row b { font-size: 19px; font-family: Consolas, monospace; color: #fff; }
+    .mini-row b.green { color: #34d399; }
+    .mini-row b.red { color: #f87171; }
+
+    /* 2. LIVE FLOW Pipeline */
+    .sku-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px; margin-bottom: 16px;
+    }
+    .sku-chip {
+      background: #0b101b; border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 12px; cursor: pointer; transition: 0.16s; position: relative;
+    }
+    .sku-chip:hover { border-color: var(--border-hi); transform: translateY(-1px); }
+    .sku-chip.active {
+      border-color: var(--pink);
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.12), rgba(14, 19, 31, 0.95));
+      box-shadow: 0 0 18px rgba(236, 72, 153, 0.14);
+    }
+    .sku-chip-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13px; margin-bottom: 3px; }
+    .sku-chip-sub { font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; }
+    .sku-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); }
+
+    .flow-nodes {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
+      padding: 14px 6px; position: relative; margin-bottom: 12px;
+    }
+    @media (max-width: 760px) { .flow-nodes { grid-template-columns: repeat(3, 1fr); } }
+    .flow-node {
+      text-align: center; position: relative; cursor: pointer; z-index: 2;
+    }
+    .flow-circle {
+      width: 50px; height: 50px; margin: 0 auto 7px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+      background: #0c1220; border: 1.5px solid var(--c, var(--purple));
+      color: var(--c, var(--purple)); transition: 0.2s;
+      box-shadow: inset 0 0 12px rgba(255,255,255,0.03);
+    }
+    .flow-node:hover .flow-circle, .flow-node.running .flow-circle {
+      box-shadow: 0 0 22px var(--c), inset 0 0 12px var(--c);
+      transform: scale(1.07);
+    }
+    .flow-name { font-weight: 700; font-size: 12.5px; color: var(--c); }
+    .flow-stat { font-size: 11px; color: var(--muted); margin-top: 2px; font-family: Consolas, monospace; }
+
+    .kpi-row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 760px) { .kpi-row4 { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-box {
+      background: #0b0f1a; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    }
+    .kpi-box span { display: block; font-size: 11px; color: var(--muted); }
+    .kpi-box b { display: block; font-size: 22px; font-family: Consolas, monospace; margin: 2px 0; color: #fff; }
+    .kpi-box small { font-size: 11px; color: var(--dim); }
+
+    /* 3. Middle Split: Left Engine/SKU Card + Right Terminal */
+    .mid-split {
+      display: grid; grid-template-columns: 1.08fr 1fr; gap: 14px; margin-bottom: 14px;
+    }
+    @media (max-width: 920px) { .mid-split { grid-template-columns: 1fr; } }
+    .mid-split .panel { margin-bottom: 0; height: 100%; display: flex; flex-direction: column; }
+
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .tab-btn {
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active {
+      background: rgba(168, 85, 247, 0.16); border-color: rgba(168, 85, 247, 0.45); color: #e9d5ff;
+    }
+    .tab-pane { display: none; flex: 1; }
+    .tab-pane.active { display: block; }
+
+    /* Dual-Mode Pre-Index Cards (Borrowed & Upgraded from Gulang AI Editor) */
+    .idx-bar-wrap {
+      background: #090d16; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;
+    }
+    .idx-bar-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; }
+    .idx-track { height: 7px; background: #182032; border-radius: 999px; overflow: hidden; }
+    .idx-fill {
+      height: 100%; background: linear-gradient(90deg, var(--purple), var(--pink));
+      box-shadow: 0 0 12px var(--pink); transition: width 0.35s ease;
+    }
+    .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .mode-card {
+      background: #0a0f1a; border: 1.5px solid var(--border); border-radius: 10px;
+      padding: 9px 11px; cursor: pointer; transition: 0.15s;
+    }
+    .mode-card.active {
+      border-color: var(--purple); background: rgba(168, 85, 247, 0.11);
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.15);
+    }
+    .mode-card b { display: block; font-size: 12.5px; color: #f3e8ff; margin-bottom: 3px; }
+    .mode-card span { font-size: 11px; color: var(--muted); display: block; line-height: 1.35; }
+
+    .model-pills { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 8px; }
+    .mpill {
+      font-size: 11px; padding: 3px 8px; border-radius: 6px; cursor: pointer;
+      background: #141c2e; border: 1px solid var(--border); color: #cbd5e1; font-family: Consolas, monospace;
+    }
+    .mpill:hover, .mpill.active { border-color: var(--cyan); color: #67e8f9; background: rgba(6, 182, 212, 0.12); }
+
+    label { display: block; font-size: 11.5px; color: var(--muted); margin: 7px 0 3px; }
+    input, select, textarea {
+      width: 100%; background: #090d16; border: 1px solid var(--border);
+      color: var(--text); border-radius: 8px; padding: 7px 9px; font-size: 12.5px;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--purple); }
+    textarea { min-height: 92px; font-family: Consolas, monospace; resize: vertical; }
+    .row { display: flex; gap: 8px; align-items: center; }
+
+    button {
+      cursor: pointer; border: 1px solid transparent; border-radius: 8px;
+      padding: 8px 12px; font-size: 12.5px; font-weight: 600; color: #fff;
+      background: linear-gradient(135deg, #8b5cf6, #ec4899); transition: 0.15s;
+    }
+    button:hover { filter: brightness(1.1); }
+    button.sec { background: #161f33; border-color: var(--border-hi); color: #dbe4ff; }
+    button.cyan { background: linear-gradient(135deg, #0891b2, #2563eb); }
+    button.emerald { background: linear-gradient(135deg, #059669, #0d9488); }
+
+    /* Terminal Panel ($ tail -f ops.log) */
+    .term-box {
+      flex: 1; min-height: 235px; max-height: 295px; overflow-y: auto;
+      background: #060911; border: 1px solid #192236; border-radius: 10px;
+      padding: 10px 12px; font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 11.8px; line-height: 1.55; color: #cbd5e1;
+    }
+    .log-line { word-break: break-all; margin-bottom: 2px; }
+    .lt-tag { padding: 1px 5px; border-radius: 4px; font-size: 10.5px; font-weight: 700; margin-right: 5px; }
+    .lt-dl { background: rgba(245,158,11,0.18); color: #fbbf24; }
+    .lt-ok { background: rgba(16,185,129,0.18); color: #34d399; }
+    .lt-out { background: rgba(236,72,153,0.2); color: #f472b6; }
+    .lt-err { background: rgba(239,68,68,0.2); color: #f87171; }
+    .lt-cmd { color: #38bdf8; }
+
+    /* 4. Trend Sparkline + Video Gallery */
+    .spark-row {
+      display: grid; grid-template-columns: 280px 1fr; gap: 18px; align-items: center;
+      padding: 10px 12px; background: #0a0f1a; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 12px;
+    }
+    @media (max-width: 760px) { .spark-row { grid-template-columns: 1fr; } }
+    .videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 12px; margin-top: 10px; }
+    .vcard { background: #0a0f1a; border: 1px solid var(--border); border-radius: 10px; padding: 9px; }
+    .vcard video { width: 100%; border-radius: 8px; background: #000; max-height: 300px; }
+    .vcard .vtitle { font-size: 11.5px; margin: 7px 0 5px; word-break: break-all; color: #dce4f7; }
+    .vcard .vacts { display: flex; gap: 6px; flex-wrap: wrap; }
+    .vcard a {
+      font-size: 11.5px; color: #e9d5ff; text-decoration: none;
+      background: rgba(168, 85, 247, 0.16); border: 1px solid rgba(168, 85, 247, 0.35);
+      padding: 3px 8px; border-radius: 6px;
+    }
+
+    /* 5. EVENT LOG · 每个动作都有原因 */
+    .ev-list { display: flex; flex-direction: column; gap: 8px; max-height: 290px; overflow-y: auto; }
+    .ev-item {
+      display: grid; grid-template-columns: 62px 54px 1fr auto; gap: 10px; align-items: start;
+      padding: 8px 10px; background: #0a0f1a; border: 1px solid var(--border); border-radius: 9px;
+    }
+    .ev-time { font-family: Consolas, monospace; color: var(--dim); font-size: 11.5px; padding-top: 2px; }
+    .ev-pill {
+      text-align: center; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 5px;
+    }
+    .c-amber { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+    .c-purple { background: rgba(168,85,247,0.16); color: #c084fc; border: 1px solid rgba(168,85,247,0.35); }
+    .c-pink { background: rgba(236,72,153,0.16); color: #f472b6; border: 1px solid rgba(236,72,153,0.35); }
+    .c-cyan { background: rgba(6,182,212,0.16); color: #22d3ee; border: 1px solid rgba(6,182,212,0.35); }
+    .c-blue { background: rgba(59,130,246,0.16); color: #60a5fa; border: 1px solid rgba(59,130,246,0.35); }
+    .c-emerald { background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
+    .c-red { background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
+    .ev-title { font-weight: 700; color: #f1f5f9; font-size: 12.5px; }
+    .ev-reason { color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+    .ev-delta { font-family: Consolas, monospace; font-weight: 700; font-size: 12px; color: #34d399; white-space: nowrap; }
+
+    /* Right Sidebar: 6 Vertical AI Employee Cards */
+    .agents-col { display: flex; flex-direction: column; gap: 11px; }
+    .agent-card {
+      background: linear-gradient(180deg, #101626 0%, #0b101b 100%);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px 14px;
+      position: relative;
+      transition: 0.18s;
+    }
+    .agent-card:hover { border-color: var(--ac); box-shadow: 0 0 20px rgba(0,0,0,0.45); }
+    .agent-card.active {
+      border-color: var(--ac);
+      box-shadow: 0 0 22px color-mix(in srgb, var(--ac) 30%, transparent);
+    }
+    .ag-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .ag-id { display: flex; align-items: center; gap: 9px; }
+    .ag-ico {
+      width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      font-size: 14px; border: 1px solid var(--ac); color: var(--ac);
+      background: color-mix(in srgb, var(--ac) 12%, transparent);
+    }
+    .ag-name { font-weight: 800; font-size: 14px; color: #fff; }
+    .ag-en { font-size: 10.5px; color: var(--dim); font-family: Consolas, monospace; margin-left: 4px; letter-spacing: 0.5px; }
+    .ag-state {
+      font-size: 11px; padding: 2px 8px; border-radius: 6px;
+      border: 1px solid var(--border-hi); color: var(--muted); background: #0d1322;
+    }
+    .agent-card.active .ag-state {
+      color: var(--ac); border-color: var(--ac);
+      background: color-mix(in srgb, var(--ac) 15%, transparent);
+    }
+    .ag-desc { font-size: 12px; color: #cbd5e1; margin-bottom: 3px; }
+    .ag-rule { font-size: 11.5px; font-weight: 600; color: var(--ac); margin-bottom: 7px; }
+    .ag-foot { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+    .ag-bar { height: 4px; background: #192236; border-radius: 999px; overflow: hidden; margin-bottom: 9px; }
+    .ag-bar i { display: block; height: 100%; background: var(--ac); border-radius: 999px; transition: width 0.35s; }
+    .ag-actions { display: flex; gap: 6px; }
+    .ag-actions button { padding: 5px 9px; font-size: 11.5px; flex: 1; }
+
+    .slots6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 8px; }
+    .sbox { background: #090d16; border: 1px solid var(--border); border-radius: 8px; padding: 7px; text-align: center; }
+    .sbox b { display: block; font-size: 17px; color: #d8b4fe; font-family: Consolas, monospace; }
+    .sbox span { font-size: 10.5px; color: var(--muted); }
+    .id-preview { width: 78px; height: 78px; object-fit: contain; background: #fff; border-radius: 8px; flex-shrink: 0; }
+
+    /* Modal */
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); align-items: center; justify-content: center; z-index: 99; }
+    .modal { background: var(--panel); border: 1px solid var(--border-hi); border-radius: 14px; padding: 20px; width: 420px; }
   </style>
 </head>
 <body>
-<header>
-  <h1>TikTok Factory <span class="pill">本地零Token · 6维防重投流工厂</span></h1>
-  <div class="row">
-    <select id="skuSelect" style="width:210px" onchange="loadSku()"></select>
-    <button class="sec" onclick="openModal()">+ 新建产品 SKU</button>
-    <button class="sec" onclick="runAction('git_sync')">🔄 同步 GitHub</button>
+
+<!-- Top Window Chrome -->
+<header class="chrome">
+  <div class="chrome-left">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="chrome-title">
+      <strong>TikTok Factory · AI 出海指挥台</strong> · 六个 AI 员工 · 每个动作都有原因
+    </div>
+  </div>
+  <div class="chrome-right">
+    <span id="gpuBadge" class="badge-pill ok">● RTX 4080 SUPER · 本地零Token引擎</span>
+    <span id="comfyBadge" class="badge-pill" onclick="openOrStartComfy()" style="cursor:pointer" title="点击启动或打开 ComfyUI 4080 换刀工作台">● ComfyUI 4080 待命</span>
+    <select id="skuSelect" style="width:225px;padding:5px 9px" onchange="loadSku()"></select>
+    <button class="sec" style="padding:5px 10px" onclick="openModal()">+ 新建 SKU</button>
+    <button class="sec" style="padding:5px 10px" onclick="runAction('git_sync')">🔄 同步 GitHub</button>
   </div>
 </header>
 
-<main>
-  <!-- Left Column: SKU config & Sourcing -->
+<div class="shell">
+  <!-- LEFT MAIN COMMAND AREA -->
   <div>
-    <div class="card">
-      <h2>1. 当前产品与 VND 售价</h2>
-      <img id="idImg" class="id-img" alt="商品白底图" />
-      <div class="row" style="margin-top:8px">
-        <div style="flex:1"><label>1 支售价</label><input id="price1" /></div>
-        <div style="flex:1"><label>2 支套装价</label><input id="price2" /></div>
-      </div>
-      <div class="row" style="margin-top:10px">
-        <button class="sec" onclick="savePrices()" style="flex:1">保存价格</button>
-        <button onclick="runAction('ingest')" style="flex:1">刷新尾帧 & 拆镜</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>2. FastMoss 一键导入 & 链接池</h2>
-      <label>直接上传 FastMoss 导出的 CSV / Excel（自动排重、去图文、按播放降序）</label>
-      <input id="fmFile" type="file" accept=".csv,.xlsx,.txt" />
-      <div class="row" style="margin-top:8px">
-        <label style="display:flex;align-items:center;gap:6px;margin:0;flex:1;color:#dce2f5">
-          <input id="fmExVn" type="checkbox" checked style="width:auto" /> 自动排除越南区
-        </label>
-        <label style="margin:0;white-space:nowrap">单达人上限</label>
-        <input id="fmMaxCr" type="number" value="1" min="1" max="5" style="width:54px;padding:5px" />
-        <button onclick="importFastMoss()">导入解析</button>
-      </div>
-      <div id="fmMsg" style="font-size:12px;color:#a9f5b5;margin-top:6px"></div>
-      <label style="margin-top:10px">当前待下载链接池 (urls.txt)</label>
-      <textarea id="urlsBox"></textarea>
-      <div class="row" style="margin-top:10px">
-        <button class="sec" onclick="saveUrls()" style="flex:1">保存链接</button>
-        <button onclick="runAction('fetch_urls')" style="flex:1">下载并自动拆镜</button>
-      </div>
-    </div>
-
-    <div class="card" style="border-color:#4b3582">
-      <h2>🧠 AI 视觉大脑（看片拆镜 · 认形状同款 · 异色自动改淡紫）</h2>
-      <label>选择视觉模型通道（入库审片仅1次，日出500条成片仅耗约¥0.15）</label>
-      <select id="vlmProvider" onchange="onProviderChange()"></select>
-      <div class="row" style="margin-top:6px">
-        <div style="flex:1"><label>模型名</label><input id="vlmModel" /></div>
-        <div style="flex:1"><label>API Key <span id="vlmKeyBadge" style="color:#a9f5b5"></span></label><input id="vlmKey" type="password" placeholder="粘贴 API Key (Ollama免填)" /></div>
-      </div>
-      <label>接口地址 (Base URL)</label>
-      <input id="vlmUrl" />
-      <div class="row" style="margin-top:10px">
-        <button class="sec" onclick="saveVisionConfig()" style="flex:1">💾 保存密钥</button>
-        <button class="sec" onclick="testVisionConfig()" style="flex:1">🔌 测试连通</button>
-        <button onclick="runAction('ai_slice')" style="flex:1.3">👁️ 仅 AI 拆镜入库</button>
-      </div>
-      <div id="vlmTestMsg" style="font-size:12px;color:#a9f5b5;margin-top:6px"></div>
-    </div>
-
-    <div class="card">
-      <h2>3. 镜头槽位库存</h2>
-      <div class="slots" id="slotGrid"></div>
-      <div class="row" style="margin-top:10px">
-        <button class="sec" onclick="runAction('filter')" style="width:100%">本地规则盲筛黑边 / 静帧</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Right Column: Anti-Dup Health, Batch Render, Logs & Video Gallery -->
-  <div>
-    <div class="card">
-      <h2>4. 6维防重健康度 & 零Token一键全自动流水线</h2>
-      <div class="slots" id="dedupGrid" style="grid-template-columns:repeat(4,1fr);margin-bottom:8px"></div>
-      <div id="dedupAdvice" style="font-size:12px;color:#a9f5b5;margin-bottom:12px;padding:8px 10px;background:#10131d;border-radius:8px;border:1px solid var(--border)"></div>
-      <div class="row" style="flex-wrap:wrap">
-        <label style="margin:0;white-space:nowrap">出片数：</label>
-        <input id="renderCount" type="number" value="10" min="1" max="500" style="width:76px" />
-        <button class="cta" onclick="runAction('ai_slice_and_render')">🧠 AI 看片拆镜 → 剪辑出片</button>
-        <button onclick="runAction('render')">🚀 直接用现有库存混剪</button>
-        <button class="sec" onclick="runAction('autopilot')">⚡ 全自动增量流水线</button>
-        <button class="sec" onclick="downloadAllZip()">📦 下载全部 (.zip)</button>
-      </div>
-      <div style="margin-top:12px">
-        <div class="row" style="justify-content:space-between;margin-bottom:4px">
-          <span style="font-size:12px;color:var(--muted)" id="taskStatus">状态：空闲</span>
+    <!-- 1. HERO KPI HEADER -->
+    <section class="panel hero">
+      <div class="hero-brand">
+        <div class="term-icon">&gt;_</div>
+        <div>
+          <h1 class="hero-h1">
+            AI 出海指挥台 <span class="cat-tag" id="marketBadge">越南站 · 美妆个护</span>
+          </h1>
+          <div class="live-line">
+            <span class="pulse-dot" id="heroDot"></span>
+            <span id="clockText">--:--:--</span> · <span id="heroSkuName">加载中...</span>
+          </div>
+          <div><span class="active-pill" id="heroTaskPill">6 个 AI 员工就绪 · 等待派活</span></div>
+          <div class="motto">确定性本地流水线 · 素材一次索引，混剪无限零 Token</div>
         </div>
-        <div id="logbox">等待指令...</div>
+      </div>
+
+      <div class="hero-kpi">
+        <div class="hero-num"><span id="heroOutCount">0</span><small>条成片</small></div>
+        <div class="hero-sub" id="heroPriceSub">定价加载中...</div>
+        <div class="hero-sub">不撞首帧池 <b id="heroUniquePool">0</b> 组 · 安全高产额度 <b id="heroSafeCap">0</b> 条</div>
+      </div>
+
+      <div class="hero-mini">
+        <div class="mini-row"><span>无水印原片</span><b id="miniRaw">0</b></div>
+        <div class="mini-row"><span>精审入库镜</span><b class="green" id="miniClips">0</b></div>
+        <div class="mini-row"><span>质检已淘汰</span><b class="red" id="miniRej">0</b></div>
+      </div>
+    </section>
+
+    <!-- 2. LIVE FLOW PIPELINE -->
+    <section class="panel">
+      <div class="sec-head">
+        <span>LIVE FLOW · 采集 → 拆镜预索引 → 质检 → 换装 → 混剪 → 守望</span>
+        <span id="skuCountLabel">在库 0 款商品</span>
+      </div>
+
+      <!-- Multi-SKU Switcher Cards -->
+      <div class="sku-strip" id="skuStrip"></div>
+
+      <!-- 6 Circular Agent Flow Nodes -->
+      <div class="flow-nodes">
+        <div class="flow-node" id="fn-fetcher" style="--c:var(--amber)" onclick="runAction('fetch_urls')" title="点击拉取 urls.txt 无水印原片">
+          <div class="flow-circle">📡</div>
+          <div class="flow-name">采集官</div>
+          <div class="flow-stat" id="fs-fetcher">原片 0</div>
+        </div>
+        <div class="flow-node" id="fn-slicer" style="--c:var(--purple)" onclick="runPreindex()" title="点击按当前档位执行素材预索引">
+          <div class="flow-circle">🧠</div>
+          <div class="flow-name">拆镜官</div>
+          <div class="flow-stat" id="fs-slicer">索引 0%</div>
+        </div>
+        <div class="flow-node" id="fn-qa" style="--c:var(--pink)" onclick="runAction('filter')" title="点击运行黑边/静帧/色彩门禁">
+          <div class="flow-circle">🛡️</div>
+          <div class="flow-name">质检官</div>
+          <div class="flow-stat" id="fs-qa">合格 0</div>
+        </div>
+        <div class="flow-node" id="fn-studio" style="--c:var(--cyan)" onclick="openOrStartComfy()" title="点击启动 ComfyUI 4080 或 HSV 改色">
+          <div class="flow-circle">🎨</div>
+          <div class="flow-name">换装官</div>
+          <div class="flow-stat" id="fs-studio">4080 就绪</div>
+        </div>
+        <div class="flow-node" id="fn-editor" style="--c:var(--blue)" onclick="runAction('render')" title="点击复用预索引库立即混剪出片">
+          <div class="flow-circle">🎬</div>
+          <div class="flow-name">混剪官</div>
+          <div class="flow-stat" id="fs-editor">成片 0</div>
+        </div>
+        <div class="flow-node" id="fn-autopilot" style="--c:var(--emerald)" onclick="runAction('autopilot')" title="点击运行全自动增量流水线">
+          <div class="flow-circle">⚡</div>
+          <div class="flow-name">守望官</div>
+          <div class="flow-stat" id="fs-autopilot">全自动</div>
+        </div>
+      </div>
+
+      <!-- 4 Summary KPI Boxes -->
+      <div class="kpi-row4">
+        <div class="kpi-box">
+          <span>素材预索引完成度</span>
+          <b id="kpiIndexPct">0%</b>
+          <small id="kpiIndexSub">0 / 0 原片已建索引</small>
+        </div>
+        <div class="kpi-box">
+          <span>防撞审首双镜锁</span>
+          <b id="kpiLockedPairs">0 / 0</b>
+          <small>前 6 秒视觉组合硬锁不重</small>
+        </div>
+        <div class="kpi-box">
+          <span>多维叙事母框架</span>
+          <b id="kpiFwTotal">0</b>
+          <small id="kpiFwSub">本地裂变 + AI 扒款轮转</small>
+        </div>
+        <div class="kpi-box">
+          <span>终端审计日志</span>
+          <b id="kpiLogLines">第 0 行</b>
+          <small>每一步决策都有原因留痕</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MIDDLE SPLIT: Dual-Mode Pre-Index Engine (Left) + Live Ops Terminal (Right) -->
+    <div class="mid-split">
+      <!-- Left Operational Card -->
+      <section class="panel">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('preindex', this)">🧠 素材预索引双档引擎</button>
+          <button class="tab-btn" onclick="switchTab('sku', this)">💰 定价与 6 槽库存</button>
+          <button class="tab-btn" onclick="switchTab('source', this)">📥 FastMoss 与链接池</button>
+        </div>
+
+        <!-- TAB 1: Dual-Mode Pre-Index Engine -->
+        <div class="tab-pane active" id="tab-preindex">
+          <div class="idx-bar-wrap">
+            <div class="idx-bar-head">
+              <span>📦 素材预索引进度（一次打标落盘，后续混剪 0 Token 无限复用）</span>
+              <strong id="idxPctLabel" style="color:#f472b6">0%</strong>
+            </div>
+            <div class="idx-track"><div class="idx-fill" id="idxBarFill" style="width:0%"></div></div>
+            <div style="font-size:11px;color:var(--muted);margin-top:5px" id="idxDetailText">
+              已建库 0 / 0 条原片（规则切镜 0 · AI 语义精审 0）
+            </div>
+          </div>
+
+          <div class="mode-grid">
+            <div class="mode-card active" id="mc-rule" onclick="selectIndexMode('rule')">
+              <b>⚡ 档位 1：极速规则识别（0 显存）</b>
+              <span>按画面转场切镜 + 像素黑边/主推色门禁归槽，不跑大模型，秒级完成</span>
+            </div>
+            <div class="mode-card" id="mc-vlm" onclick="selectIndexMode('vlm')">
+              <b>👁️ 档位 2：AI 视觉精审（4080 本地 / 云端）</b>
+              <span>看故事板识同款模具、分痛点/实操/实证/特写、异色自动改淡紫</span>
+            </div>
+          </div>
+
+          <div id="vlmConfigArea" style="background:#090d16;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px">
+            <div class="row">
+              <div style="flex:1.5">
+                <label style="margin-top:0">视觉模型通道</label>
+                <select id="vlmProvider" onchange="onProviderChange()"></select>
+              </div>
+              <div style="width:86px">
+                <label style="margin-top:0">并发数</label>
+                <input id="vlmConcurrency" type="number" min="1" max="8" value="2" />
+              </div>
+            </div>
+            <div class="model-pills" id="ollamaPills"></div>
+            <div class="row">
+              <div style="flex:1"><label>模型名称</label><input id="vlmModel" /></div>
+              <div style="flex:1"><label>API Key <span id="vlmKeyBadge" style="color:#34d399"></span></label><input id="vlmKey" type="password" placeholder="本机 Ollama 免填 Key" /></div>
+            </div>
+            <label>接口地址 (Base URL)</label>
+            <input id="vlmUrl" />
+            <div class="row" style="margin-top:8px">
+              <button class="sec" onclick="saveVisionConfig()" style="flex:1">💾 保存引擎配置</button>
+              <button class="sec" onclick="testVisionConfig()" style="flex:1">🔌 测试视觉连通</button>
+            </div>
+            <div id="vlmTestMsg" style="font-size:11.5px;color:#34d399;margin-top:6px"></div>
+          </div>
+
+          <div class="row">
+            <button onclick="runPreindex()" style="flex:1.5">🚀 按当前档位执行素材预索引</button>
+            <button class="sec" onclick="runAction('filter')" style="flex:1">🛡️ 仅跑像素黑边质检</button>
+          </div>
+        </div>
+
+        <!-- TAB 2: SKU Pricing & 6-Slot Bank -->
+        <div class="tab-pane" id="tab-sku">
+          <div class="row" style="align-items:center;gap:12px;background:#090d16;padding:10px;border-radius:10px;border:1px solid var(--border)">
+            <img id="idImg" class="id-preview" alt="白底图" />
+            <div style="flex:1">
+              <div style="font-weight:700;font-size:13.5px" id="skuTitleCard">--</div>
+              <div class="row" style="margin-top:4px">
+                <div style="flex:1"><label style="margin:0 0 2px">1 支售价</label><input id="price1" /></div>
+                <div style="flex:1"><label style="margin:0 0 2px">2 支套装价</label><input id="price2" /></div>
+              </div>
+            </div>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <button class="sec" onclick="savePrices()" style="flex:1">保存 VND 定价</button>
+            <button class="cyan" onclick="runAction('ingest')" style="flex:1">刷新越南语尾帧 & 拆镜</button>
+          </div>
+          <label style="margin-top:12px">当前 SKU 六槽原子镜头库存</label>
+          <div class="slots6" id="slotGrid"></div>
+        </div>
+
+        <!-- TAB 3: FastMoss & URLs -->
+        <div class="tab-pane" id="tab-source">
+          <label style="margin-top:0">导入 FastMoss 表格 (.csv / .xlsx / .txt · 自动同达人排重、去图文)</label>
+          <input id="fmFile" type="file" accept=".csv,.xlsx,.txt" />
+          <div class="row" style="margin-top:7px">
+            <label style="display:flex;align-items:center;gap:6px;margin:0;flex:1;color:#dbe4ff">
+              <input id="fmExVn" type="checkbox" checked style="width:auto" /> 自动排除越南区
+            </label>
+            <span style="font-size:11.5px;color:var(--muted)">单达人上限</span>
+            <input id="fmMaxCr" type="number" value="1" min="1" max="5" style="width:54px" />
+            <button onclick="importFastMoss()">导入排重</button>
+          </div>
+          <div id="fmMsg" style="font-size:11.5px;color:#34d399;margin-top:5px"></div>
+          <label>待下载跨平台无水印链接池 (urls.txt)</label>
+          <textarea id="urlsBox"></textarea>
+          <div class="row" style="margin-top:8px">
+            <button class="sec" onclick="saveUrls()" style="flex:1">保存 urls.txt</button>
+            <button onclick="runAction('fetch_urls')" style="flex:1.3">📡 下载无水印原片并切镜</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Live Ops Terminal ($ tail -f ops.log) -->
+      <section class="panel">
+        <div class="sec-head" style="margin-bottom:8px">
+          <span style="font-family:Consolas,monospace;color:#e2e8f0;text-transform:none">$ tail -f ops.log</span>
+          <span id="termStatusBadge" style="color:#34d399">● IDLE</span>
+        </div>
+        <div class="term-box" id="logbox">等待指挥台派发任务...</div>
+
+        <div style="margin-top:11px;padding-top:10px;border-top:1px solid var(--border)">
+          <div class="row" style="flex-wrap:wrap">
+            <span style="font-size:12px;color:var(--muted);white-space:nowrap">批量条数</span>
+            <input id="renderCount" type="number" value="10" min="1" max="500" style="width:70px" />
+            <button onclick="runAction('render')" style="flex:1.2">🎬 复用索引秒级混剪</button>
+            <button class="emerald" onclick="runAction('autopilot')" style="flex:1.2">⚡ 全自动增量跑通</button>
+            <button class="sec" onclick="downloadAllZip()" title="打包下载当前SKU全部MP4">📦 ZIP</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 4. OUTPUT SPARKLINE & VIDEO GALLERY -->
+    <section class="panel">
+      <div class="sec-head">
+        <span>今日战绩 · 产能趋势与成片质检预览 (<span id="outCount">0</span> 条已出片)</span>
+        <button class="sec" style="padding:3px 9px;font-size:11px" onclick="loadSku()">刷新成片库</button>
+      </div>
+
+      <div class="spark-row">
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)">
+            <span>起点 0 条</span>
+            <span>当前累计 <strong style="color:#f472b6;font-size:16px" id="sparkNow">0 条</strong></span>
+          </div>
+          <div class="idx-track" style="margin:7px 0"><div class="idx-fill" id="capBarFill" style="width:0%"></div></div>
+          <div style="font-size:11px;color:var(--muted)" id="dedupAdvice">防重账本就绪</div>
+        </div>
+        <div id="sparkSvgWrap" style="height:64px;width:100%"></div>
+      </div>
+
+      <div class="videos" id="videoGrid"></div>
+    </section>
+
+    <!-- 5. EVENT LOG · 每个动作都有原因 -->
+    <section class="panel">
+      <div class="sec-head">
+        <span>EVENT LOG · 每个动作都有原因</span>
+        <span id="evCountLabel">0 条决策记录 · 最新在上</span>
+      </div>
+      <div class="ev-list" id="eventList"></div>
+    </section>
+  </div>
+
+  <!-- RIGHT SIDEBAR: 6 AI EMPLOYEE CARDS -->
+  <aside class="agents-col">
+    <div class="agent-card" id="ag-fetcher" style="--ac:var(--amber)">
+      <div class="ag-top">
+        <div class="ag-id"><div class="ag-ico">📡</div><div><span class="ag-name">采集官</span><span class="ag-en">FETCHER</span></div></div>
+        <span class="ag-state" id="as-fetcher">待命</span>
+      </div>
+      <div class="ag-desc">扫 FastMoss 表 · 达人排重 · 拉无水印原片</div>
+      <div class="ag-rule">每个达人限取 1 条 · 图文帖直接剔除</div>
+      <div class="ag-foot"><span id="af-fetcher">链接池 0 条</span><span id="ap-fetcher">原片 0</span></div>
+      <div class="ag-bar"><i id="ab-fetcher" style="width:20%"></i></div>
+      <div class="ag-actions">
+        <button class="sec" onclick="switchTabByIndex(2)">导入表格/链接</button>
+        <button class="sec" onclick="runAction('fetch_urls')">立即拉片</button>
       </div>
     </div>
 
-    <div class="card">
-      <div class="row" style="justify-content:space-between">
-        <h2 style="margin:0">5. 成品视频与质检预览 (<span id="outCount">0</span>)</h2>
-        <button class="sec" onclick="loadSku()">刷新列表</button>
+    <div class="agent-card" id="ag-slicer" style="--ac:var(--purple)">
+      <div class="ag-top">
+        <div class="ag-id"><div class="ag-ico">🧠</div><div><span class="ag-name">拆镜官</span><span class="ag-en">PRE-INDEX</span></div></div>
+        <span class="ag-state" id="as-slicer">待命</span>
       </div>
-      <div class="videos" id="videoGrid"></div>
+      <div class="ag-desc">双档画面识别 · 原子分镜预索引落盘</div>
+      <div class="ag-rule">一次预索引建库 · 混剪出片 0 Token</div>
+      <div class="ag-foot"><span id="af-slicer">当前：极速规则档</span><span id="ap-slicer">索引 0%</span></div>
+      <div class="ag-bar"><i id="ab-slicer" style="width:0%"></i></div>
+      <div class="ag-actions">
+        <button class="sec" onclick="switchTabByIndex(0)">切换档位</button>
+        <button class="sec" onclick="runPreindex()">开始预索引</button>
+      </div>
     </div>
-  </div>
-</main>
+
+    <div class="agent-card" id="ag-qa" style="--ac:var(--pink)">
+      <div class="ag-top">
+        <div class="ag-id"><div class="ag-ico">🛡️</div><div><span class="ag-name">质检官</span><span class="ag-en">QA GATE</span></div></div>
+        <span class="ag-state" id="as-qa">待命</span>
+      </div>
+      <div class="ag-desc">查上下黑边 · 剪映花边 · 主推色门禁</div>
+      <div class="ag-rule">非同款/异色严禁混入实操与特写主槽</div>
+      <div class="ag-foot"><span id="af-qa">合格镜头 0</span><span id="ap-qa">已淘汰 0</span></div>
+      <div class="ag-bar"><i id="ab-qa" style="width:100%"></i></div>
+      <div class="ag-actions">
+        <button class="sec" onclick="runAction('filter')">执行本地像素门禁</button>
+      </div>
+    </div>
+
+    <div class="agent-card" id="ag-studio" style="--ac:var(--cyan)">
+      <div class="ag-top">
+        <div class="ag-id"><div class="ag-ico">🎨</div><div><span class="ag-name">换装官</span><span class="ag-en">4080 STUDIO</span></div></div>
+        <span class="ag-state" id="as-studio">待命</span>
+      </div>
+      <div class="ag-desc">同款异色 HSV 秒改紫 · 4080 局部换刀</div>
+      <div class="ag-rule">已挂载本地 Wan2.1-VACE 与 H3 模型库</div>
+      <div class="ag-foot"><span id="af-studio">目标色 #A993E6</span><span id="ap-studio">:8188</span></div>
+      <div class="ag-bar"><i id="ab-studio" style="width:75%"></i></div>
+      <div class="ag-actions">
+        <button class="sec" onclick="runAction('ai_slice')">AI 审片改紫</button>
+        <button class="cyan" onclick="openOrStartComfy()">打开 ComfyUI</button>
+      </div>
+    </div>
+
+    <div class="agent-card" id="ag-editor" style="--ac:var(--blue)">
+      <div class="ag-top">
+        <div class="ag-id"><div class="ag-ico">🎬</div><div><span class="ag-name">混剪官</span><span class="ag-en">6D EDITOR</span></div></div>
+        <span class="ag-state" id="as-editor">待命</span>
+      </div>
+      <div class="ag-desc">越南语口播裂变 · 丝滑变速 · 视口/声纹防重</div>
+      <div class="ag-rule">前 6 秒首双镜硬锁账本 · 绝不重复撞审</div>
+      <div class="ag-foot"><span id="af-editor">首帧池 0 组</span><span id="ap-editor">已出 0 条</span></div>
+      <div class="ag-bar"><i id="ab-editor" style="width:35%"></i></div>
+      <div class="ag-actions">
+        <button onclick="runAction('render')">立即批量混剪出片</button>
+      </div>
+    </div>
+
+    <div class="agent-card" id="ag-autopilot" style="--ac:var(--emerald)">
+      <div class="ag-top">
+        <div class="ag-id"><div class="ag-ico">⚡</div><div><span class="ag-name">守望官</span><span class="ag-en">AUTOPILOT</span></div></div>
+        <span class="ag-state" id="as-autopilot">待命</span>
+      </div>
+      <div class="ag-desc">增量拉片 → 预索引质检 → 出片 → 双机同步</div>
+      <div class="ag-rule">全流程防重账本留痕 · 支持 inbox 无人值守</div>
+      <div class="ag-foot"><span id="af-autopilot">零 Token 闭环</span><span id="ap-autopilot">Git 同步</span></div>
+      <div class="ag-bar"><i id="ab-autopilot" style="width:100%"></i></div>
+      <div class="ag-actions">
+        <button class="emerald" onclick="runAction('autopilot')">一键全自动</button>
+        <button class="sec" onclick="runAction('git_sync')">同步 Git</button>
+      </div>
+    </div>
+  </aside>
+</div>
 
 <!-- New SKU Modal -->
 <div class="modal-bg" id="modalBg">
   <div class="modal">
-    <h2 style="margin-top:0">新建产品 SKU</h2>
+    <h3 style="margin:0 0 10px">新建跨境商品线 (SKU)</h3>
     <label>SKU 英文代号（如 lip_gloss_vn）</label><input id="newSkuId" placeholder="lip_gloss_vn" />
-    <label>中文名称</label><input id="newNameZh" placeholder="水光唇釉" />
+    <label>中文名称</label><input id="newNameZh" placeholder="水光镜面唇釉" />
     <label>越南语名称</label><input id="newNameVi" placeholder="Son Bóng Lì" />
     <div class="row">
-      <div style="flex:1"><label>1件价</label><input id="newP1" value="17.000₫" /></div>
-      <div style="flex:1"><label>2件价</label><input id="newP2" value="32.000₫" /></div>
+      <div style="flex:1"><label>1 件售价</label><input id="newP1" value="17.000₫" /></div>
+      <div style="flex:1"><label>2 件套装价</label><input id="newP2" value="32.000₫" /></div>
     </div>
     <label>上传官方白底商品图 (PNG/JPG)</label><input id="newImg" type="file" accept="image/*" />
     <div class="row" style="margin-top:14px;justify-content:flex-end">
@@ -166,24 +753,115 @@
 
 <script>
 let currentSku = "";
+let allSkus = [];
 let vlmPresets = {};
+let ollamaModels = [];
+let currentMode = "rule";
+let comfyOnline = false;
+
+function tickClock() {
+  const now = new Date();
+  document.getElementById("clockText").textContent = now.toTimeString().slice(0, 8);
+}
+setInterval(tickClock, 1000);
+tickClock();
+
+function switchTab(name, btn) {
+  document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + name).classList.add("active");
+  if (btn) btn.classList.add("active");
+}
+function switchTabByIndex(idx) {
+  const names = ["preindex", "sku", "source"];
+  const btns = document.querySelectorAll(".tab-btn");
+  switchTab(names[idx], btns[idx]);
+}
+
+function selectIndexMode(mode, skipSave) {
+  currentMode = mode === "vlm" ? "vlm" : "rule";
+  document.getElementById("mc-rule").classList.toggle("active", currentMode === "rule");
+  document.getElementById("mc-vlm").classList.toggle("active", currentMode === "vlm");
+  document.getElementById("vlmConfigArea").style.opacity = currentMode === "vlm" ? "1" : "0.68";
+  document.getElementById("af-slicer").textContent = currentMode === "vlm"
+    ? `AI视觉档 (${document.getElementById("vlmModel").value || "VLM"})`
+    : "当前：极速规则档 (0显存)";
+  if (!skipSave) saveVisionConfig(true);
+}
+
+function pickOllamaModel(modelId) {
+  document.getElementById("vlmProvider").value = "ollama";
+  onProviderChange();
+  document.getElementById("vlmModel").value = modelId;
+  selectIndexMode("vlm", true);
+  saveVisionConfig(true);
+  renderOllamaPills();
+}
+
+function renderOllamaPills() {
+  const cur = document.getElementById("vlmModel").value;
+  document.getElementById("ollamaPills").innerHTML = ollamaModels.map(m =>
+    `<span class="mpill ${cur === m.id ? 'active' : ''}" onclick="pickOllamaModel('${m.id}')" title="点击切换本机 4080 离线视觉模型">${m.label}</span>`
+  ).join("");
+}
+
 async function init() {
   const vres = await fetch("/api/vision_config").then(r => r.json());
   vlmPresets = vres.presets || {};
+  ollamaModels = vres.ollama_models || [];
   const psel = document.getElementById("vlmProvider");
   psel.innerHTML = Object.entries(vlmPresets).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("");
   if (vres.config) {
-    psel.value = vres.config.provider || "dashscope";
+    psel.value = vres.config.provider || "ollama";
     document.getElementById("vlmModel").value = vres.config.model || "";
     document.getElementById("vlmUrl").value = vres.config.base_url || "";
-    document.getElementById("vlmKeyBadge").textContent = vres.config.has_key ? `(${vres.config.masked_key})` : "(未填)";
+    document.getElementById("vlmConcurrency").value = vres.config.concurrency || 2;
+    document.getElementById("vlmKeyBadge").textContent = vres.config.has_key ? `(${vres.config.masked_key})` : "(免填/未配)";
+    selectIndexMode(vres.config.mode || "rule", true);
   }
+  renderOllamaPills();
 
-  const res = await fetch("/api/skus").then(r => r.json());
-  const sel = document.getElementById("skuSelect");
-  sel.innerHTML = res.skus.map(s => `<option value="${s.sku_id}">${s.name_zh} (${s.sku_id})</option>`).join("");
-  if (res.skus.length) { currentSku = res.skus[0].sku_id; await loadSku(); }
+  await refreshSkus();
+  if (allSkus.length) {
+    const withOut = allSkus.find(s => s.output_count > 0);
+    currentSku = (withOut || allSkus[0]).sku_id;
+    document.getElementById("skuSelect").value = currentSku;
+    await loadSku();
+  }
+  pollTask();
   setInterval(pollTask, 1500);
+}
+
+async function refreshSkus() {
+  const res = await fetch("/api/skus").then(r => r.json());
+  allSkus = res.skus || [];
+  document.getElementById("skuCountLabel").textContent = `在库 ${allSkus.length} 款商品`;
+  const sel = document.getElementById("skuSelect");
+  sel.innerHTML = allSkus.map(s => `<option value="${s.sku_id}">${s.name_zh} (${s.sku_id})</option>`).join("");
+  if (currentSku) sel.value = currentSku;
+  renderSkuStrip();
+}
+
+function renderSkuStrip() {
+  document.getElementById("skuStrip").innerHTML = allSkus.map(s => `
+    <div class="sku-chip ${s.sku_id === currentSku ? 'active' : ''}" onclick="switchSku('${s.sku_id}')">
+      <div class="sku-chip-top">
+        <span>${s.name_zh}</span>
+        <span class="sku-dot" style="background:${s.output_count > 0 ? 'var(--emerald)' : (s.clip_count > 0 ? 'var(--amber)' : 'var(--dim)')}"></span>
+      </div>
+      <div class="sku-chip-sub">
+        <span>索引 ${s.index_pct}% · 镜头 ${s.clip_count}</span>
+        <strong style="color:${s.output_count > 0 ? '#f472b6' : 'var(--muted)'}">成片 ${s.output_count} 条</strong>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function switchSku(id) {
+  currentSku = id;
+  document.getElementById("skuSelect").value = id;
+  renderSkuStrip();
+  await loadSku();
 }
 
 function onProviderChange() {
@@ -192,46 +870,146 @@ function onProviderChange() {
     document.getElementById("vlmModel").value = vlmPresets[k].model;
     document.getElementById("vlmUrl").value = vlmPresets[k].base_url;
   }
+  renderOllamaPills();
 }
 
-async function saveVisionConfig() {
-  const res = await fetch("/api/vision_config/save", { method:"POST", body:JSON.stringify({
+async function saveVisionConfig(silent) {
+  const res = await fetch("/api/vision_config/save", { method: "POST", body: JSON.stringify({
+    mode: currentMode,
     provider: document.getElementById("vlmProvider").value,
     model: document.getElementById("vlmModel").value,
     base_url: document.getElementById("vlmUrl").value,
+    concurrency: parseInt(document.getElementById("vlmConcurrency").value || "2", 10),
     api_key: document.getElementById("vlmKey").value
   })}).then(r => r.json());
   if (res.ok) {
     document.getElementById("vlmKey").value = "";
     const vres = await fetch("/api/vision_config").then(r => r.json());
-    document.getElementById("vlmKeyBadge").textContent = vres.config.has_key ? `(${vres.config.masked_key})` : "(未填)";
-    document.getElementById("vlmTestMsg").textContent = "✅ 配置已保存，点击【🔌 测试连通】可立即验证 API。";
+    document.getElementById("vlmKeyBadge").textContent = vres.config.has_key ? `(${vres.config.masked_key})` : "(免填/未配)";
+    if (!silent) {
+      document.getElementById("vlmTestMsg").style.color = "#34d399";
+      document.getElementById("vlmTestMsg").textContent = "✅ 预索引双档配置已保存。";
+    }
   }
 }
 
 async function testVisionConfig() {
   const msg = document.getElementById("vlmTestMsg");
-  msg.style.color = "#ffd54f";
-  msg.textContent = "正在连接视觉大模型进行紫块识色自检...";
-  if (document.getElementById("vlmKey").value.trim()) {
-    await saveVisionConfig();
-  }
-  const res = await fetch("/api/vision_config/test", { method:"POST", body:"{}" }).then(r => r.json());
+  msg.style.color = "#fbbf24";
+  msg.textContent = "正在连接视觉模型执行紫块识色自检...";
+  await saveVisionConfig(true);
+  const res = await fetch("/api/vision_config/test", { method: "POST", body: "{}" }).then(r => r.json());
   if (res.ok) {
-    msg.style.color = "#a9f5b5";
-    msg.textContent = `✅ 连通成功！模型=${res.model} | 响应=${res.latency_s}s | 识色结果=${JSON.stringify(res.reply)}`;
+    msg.style.color = "#34d399";
+    msg.textContent = `✅ 连通成功！模型=${res.model} · 耗时=${res.latency_s}s`;
   } else {
-    msg.style.color = "#ff8a80";
+    msg.style.color = "#f87171";
     msg.textContent = `❌ 连接失败：${res.error}`;
   }
 }
 
+function renderSparkline(points, totalOut) {
+  const wrap = document.getElementById("sparkSvgWrap");
+  const w = 520, h = 58;
+  let pts = points && points.length ? points.map(p => p.count) : [0];
+  if (pts.length === 1) pts = [0, pts[0]];
+  const maxV = Math.max(1, ...pts);
+  const coords = pts.map((v, i) => {
+    const x = 10 + (i / Math.max(1, pts.length - 1)) * (w - 24);
+    const y = h - 10 - (v / maxV) * (h - 22);
+    return [x, y];
+  });
+  const lineD = "M " + coords.map(c => `${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(" L ");
+  const areaD = `${lineD} L ${coords[coords.length-1][0].toFixed(1)},${h-6} L ${coords[0][0].toFixed(1)},${h-6} Z`;
+  const last = coords[coords.length - 1];
+  wrap.innerHTML = `
+    <svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="pkGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ec4899" stop-opacity="0.42"/>
+          <stop offset="100%" stop-color="#ec4899" stop-opacity="0.0"/>
+        </linearGradient>
+      </defs>
+      <path d="${areaD}" fill="url(#pkGrad)"/>
+      <path d="${lineD}" fill="none" stroke="#f472b6" stroke-width="2.4"/>
+      <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="4.5" fill="#fff" stroke="#ec4899" stroke-width="2.5"/>
+    </svg>`;
+}
+
+function renderEvents(events) {
+  const rev = [...(events || [])].reverse();
+  document.getElementById("evCountLabel").textContent = `${rev.length} 条决策记录 · 最新在上`;
+  document.getElementById("eventList").innerHTML = rev.map(ev => `
+    <div class="ev-item">
+      <div class="ev-time">${ev.time || ""}</div>
+      <div class="ev-pill c-${ev.color || 'purple'}">${ev.tag || "记录"}</div>
+      <div>
+        <div class="ev-title">${escapeHtml(ev.title || "")}</div>
+        <div class="ev-reason">└ 原因 · ${escapeHtml(ev.reason || "")}</div>
+      </div>
+      <div class="ev-delta">${escapeHtml(ev.delta || "")}</div>
+    </div>
+  `).join("");
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+
 async function loadSku() {
   currentSku = document.getElementById("skuSelect").value;
+  await refreshSkus();
   const d = await fetch(`/api/sku?id=${encodeURIComponent(currentSku)}`).then(r => r.json());
+  const prof = d.profile || {};
+  const p1 = (prof.prices_vnd || {})["1"] || "17.000₫";
+  const p2 = (prof.prices_vnd || {})["2"] || "32.000₫";
+  const slots = d.slots || {};
+  const validClips = (slots["01_hook_pain"]||0) + (slots["02_action_demo"]||0) + (slots["03_proof_result"]||0) + (slots["04_product_closeup"]||0);
+  const pidx = d.preindex || { raw_total:0, indexed_total:0, indexed_rule:0, indexed_ai:0, index_pct:0 };
+  const ad = d.anti_dup || {};
+  const fw = d.frameworks || { total:0, cloned:0, names:[] };
+  const sv = d.services || {};
+
+  // Top Header & Hero
+  comfyOnline = !!sv.comfyui_online;
+  const cb = document.getElementById("comfyBadge");
+  cb.className = comfyOnline ? "badge-pill ok" : "badge-pill";
+  cb.textContent = comfyOnline ? "● ComfyUI 4080 在线 (:8188)" : (sv.comfyui_installed ? "● 启动 ComfyUI 4080 (:8188)" : "● ComfyUI 未装");
+
+  document.getElementById("heroSkuName").textContent = `${prof.product_name_zh || currentSku} (${currentSku})`;
+  document.getElementById("marketBadge").textContent = `${prof.market || "VN"}站 · 目标色 ${prof.target_color_hex || "#A993E6"}`;
+  document.getElementById("heroOutCount").textContent = d.outputs.length;
+  document.getElementById("heroPriceSub").textContent = `1支 ${p1} · 2支套装 ${p2}`;
+  document.getElementById("heroUniquePool").textContent = ad.max_unique_openings || 0;
+  document.getElementById("heroSafeCap").textContent = ad.safe_batch_capacity || 0;
+  document.getElementById("miniRaw").textContent = d.raw_count || 0;
+  document.getElementById("miniClips").textContent = validClips;
+  document.getElementById("miniRej").textContent = slots["_rejected"] || 0;
+
+  // Flow node stats & KPIs
+  document.getElementById("fs-fetcher").textContent = `原片 ${d.raw_count || 0}`;
+  document.getElementById("fs-slicer").textContent = `索引 ${pidx.index_pct}%`;
+  document.getElementById("fs-qa").textContent = `入库 ${validClips}`;
+  document.getElementById("fs-studio").textContent = comfyOnline ? "8188 在线" : "HSV+4080";
+  document.getElementById("fs-editor").textContent = `成片 ${d.outputs.length}`;
+
+  document.getElementById("kpiIndexPct").textContent = `${pidx.index_pct}%`;
+  document.getElementById("kpiIndexSub").textContent = `${pidx.indexed_total} / ${pidx.raw_total} 原片已建索引`;
+  document.getElementById("kpiLockedPairs").textContent = `${ad.used_opening_pairs||0} / ${ad.max_unique_openings||0}`;
+  document.getElementById("kpiFwTotal").textContent = `${fw.total} 套`;
+  document.getElementById("kpiFwSub").textContent = `含 AI 扒款 +${fw.cloned} 套`;
+
+  // Pre-Index Bar
+  document.getElementById("idxPctLabel").textContent = `${pidx.index_pct}%`;
+  document.getElementById("idxBarFill").style.width = `${pidx.index_pct}%`;
+  document.getElementById("idxDetailText").textContent =
+    `已建库 ${pidx.indexed_total} / ${pidx.raw_total} 条原片（规则切镜 ${pidx.indexed_rule} · AI 语义精审 ${pidx.indexed_ai} · 待索引 ${pidx.unindexed || 0}）`;
+
+  // SKU Tab
+  document.getElementById("skuTitleCard").textContent = `${prof.product_name_zh || currentSku} · ${prof.product_name_vi || ""}`;
   document.getElementById("idImg").src = d.has_identity ? `/api/media?sku=${currentSku}&kind=identity&t=${Date.now()}` : "";
-  document.getElementById("price1").value = (d.profile.prices_vnd || {})["1"] || "";
-  document.getElementById("price2").value = (d.profile.prices_vnd || {})["2"] || "";
+  document.getElementById("price1").value = p1;
+  document.getElementById("price2").value = p2;
   document.getElementById("urlsBox").value = d.urls_text || "";
 
   const labels = {
@@ -239,42 +1017,139 @@ async function loadSku() {
     "04_product_closeup":"本品特写", "05_ending_packshot":"定价尾帧", "untagged":"待筛切片"
   };
   document.getElementById("slotGrid").innerHTML = Object.entries(labels)
-    .map(([k,v]) => `<div class="slot"><b>${d.slots[k]||0}</b><span>${v}</span></div>`).join("");
+    .map(([k,v]) => `<div class="sbox"><b>${slots[k]||0}</b><span>${v}</span></div>`).join("");
 
-  const ad = d.anti_dup || {};
-  const fw = d.frameworks || {total:0, cloned:0, names:[]};
-  document.getElementById("dedupGrid").innerHTML = [
-    [`${fw.total}套 (+AI扒款${fw.cloned})`, "多维爆款母框架池"],
-    [ad.max_unique_openings || 0, "不撞首帧组合池"],
-    [`${ad.used_opening_pairs||0}/${ad.historical_rendered||0}`, "已锁首帧/累计出片"],
-    [`${ad.avg_clip_reuse||0}x (最高${ad.max_clip_reuse||0}x)`, "单镜头复用"]
-  ].map(([val, lbl]) => `<div class="slot"><b>${val}</b><span>${lbl}</span></div>`).join("");
-  document.getElementById("dedupAdvice").textContent = `防重诊断 [${ad.status || "READY"}]：${ad.advice || "就绪"} | 已激活框架：${(fw.names||[]).slice(0,5).join(" / ")} 等 ${fw.total} 套轮转`;
+  // Sidebar agent stats
+  document.getElementById("af-fetcher").textContent = `链接池 ${d.url_pool_count || 0} 条`;
+  document.getElementById("ap-fetcher").textContent = `已拉 ${d.raw_count || 0}`;
+  document.getElementById("ab-fetcher").style.width = `${Math.min(100, ((d.raw_count||0) / Math.max(1, d.url_pool_count||1)) * 100)}%`;
 
+  document.getElementById("ap-slicer").textContent = `索引 ${pidx.index_pct}%`;
+  document.getElementById("ab-slicer").style.width = `${pidx.index_pct}%`;
+
+  document.getElementById("af-qa").textContent = `合格入库 ${validClips}`;
+  document.getElementById("ap-qa").textContent = `淘汰 ${slots["_rejected"]||0}`;
+
+  document.getElementById("af-studio").textContent = `目标色 ${prof.target_color_hex || "#A993E6"}`;
+  document.getElementById("ap-studio").textContent = comfyOnline ? "8188 在线" : "点击启动";
+
+  document.getElementById("af-editor").textContent = `首帧池 ${ad.max_unique_openings||0} 组`;
+  document.getElementById("ap-editor").textContent = `已出 ${d.outputs.length} 条`;
+  const capPct = Math.min(100, Math.round((d.outputs.length / Math.max(1, ad.safe_batch_capacity || 16)) * 100));
+  document.getElementById("ab-editor").style.width = `${Math.max(12, capPct)}%`;
+
+  // Sparkline & Outputs
   document.getElementById("outCount").textContent = d.outputs.length;
-  document.getElementById("videoGrid").innerHTML = d.outputs.map(o => `
+  document.getElementById("sparkNow").textContent = `${d.outputs.length} 条`;
+  document.getElementById("capBarFill").style.width = `${Math.min(100, Math.max(8, capPct))}%`;
+  document.getElementById("dedupAdvice").textContent = `[${ad.status || "READY"}] ${ad.advice || "镜头库就绪"}`;
+  renderSparkline(d.trend || [], d.outputs.length);
+
+  document.getElementById("videoGrid").innerHTML = d.outputs.length ? d.outputs.map(o => `
     <div class="vcard">
       <video controls preload="metadata" src="/api/media?sku=${currentSku}&kind=output&name=${encodeURIComponent(o.name)}"></video>
-      <div class="vtitle">${o.name} (${o.size_mb} MB)</div>
+      <div class="vtitle">${o.name} <span style="color:var(--muted)">(${o.size_mb} MB)</span></div>
       <div class="vacts">
-        <a href="/api/media?sku=${currentSku}&kind=output&name=${encodeURIComponent(o.name)}&dl=1">下载MP4</a>
-        ${o.qc ? `<a target="_blank" href="/api/media?sku=${currentSku}&kind=output&name=${encodeURIComponent(o.qc)}">查看6格质检图</a>` : ""}
+        <a href="/api/media?sku=${currentSku}&kind=output&name=${encodeURIComponent(o.name)}&dl=1">⬇ 下载 MP4</a>
+        ${o.qc ? `<a target="_blank" href="/api/media?sku=${currentSku}&kind=output&name=${encodeURIComponent(o.qc)}">🔍 6格质检图</a>` : ""}
       </div>
     </div>
-  `).join("");
+  `).join("") : `<div style="color:var(--dim);padding:16px">当前 SKU 暂无成片 — 可点击上方【🎬 复用索引秒级混剪】或【⚡ 全自动增量跑通】立即生成。</div>`;
+
+  renderEvents(d.events || []);
+}
+
+async function runPreindex() {
+  await saveVisionConfig(true);
+  const res = await fetch("/api/run", {
+    method: "POST",
+    body: JSON.stringify({ sku_id: currentSku, action: "preindex", mode: currentMode })
+  }).then(r => r.json());
+  if (!res.ok) alert(res.message || res.error);
+  pollTask();
+}
+
+async function openOrStartComfy() {
+  if (comfyOnline) {
+    window.open("http://127.0.0.1:8188", "_blank");
+    return;
+  }
+  const res = await fetch("/api/comfyui/start", { method: "POST", body: "{}" }).then(r => r.json());
+  if (!res.ok) return alert(res.error || "启动失败");
+  document.getElementById("comfyBadge").textContent = "● ComfyUI 启动中 (约8秒)...";
+  setTimeout(() => { loadSku(); window.open("http://127.0.0.1:8188", "_blank"); }, 6000);
+}
+
+async function runAction(action) {
+  const count = parseInt(document.getElementById("renderCount").value || "5", 10);
+  const res = await fetch("/api/run", { method: "POST", body: JSON.stringify({ sku_id: currentSku, action, count }) }).then(r => r.json());
+  if (!res.ok) alert(res.message || res.error);
+  pollTask();
+}
+
+function formatTerminalLogs(lines) {
+  return lines.map(ln => {
+    const s = escapeHtml(ln);
+    if (s.startsWith("$ ")) return `<div class="log-line lt-cmd">${s}</div>`;
+    if (s.includes("[Downloaded")) return `<div class="log-line"><span class="lt-tag lt-dl">采集</span>${s}</div>`;
+    if (s.includes("[AI入库") || s.includes("Auto-sliced") || s.includes("Built Vietnamese")) return `<div class="log-line"><span class="lt-tag lt-ok">索引</span>${s}</div>`;
+    if (s.includes("[Rendered")) return `<div class="log-line"><span class="lt-tag lt-out">出片</span>${s}</div>`;
+    if (s.includes("[拦截]") || s.includes("[ERROR]") || s.includes("Error")) return `<div class="log-line"><span class="lt-tag lt-err">拦截</span>${s}</div>`;
+    return `<div class="log-line">${s}</div>`;
+  }).join("");
+}
+
+let wasRunning = false;
+async function pollTask() {
+  const t = await fetch("/api/task").then(r => r.json());
+  const dot = document.getElementById("heroDot");
+  const pill = document.getElementById("heroTaskPill");
+  const tbadge = document.getElementById("termStatusBadge");
+  dot.classList.toggle("busy", !!t.running);
+
+  const agents = ["fetcher", "slicer", "qa", "studio", "editor", "autopilot"];
+  agents.forEach(a => {
+    const active = t.running && t.agent === a;
+    document.getElementById("ag-" + a)?.classList.toggle("active", active);
+    document.getElementById("fn-" + a)?.classList.toggle("running", active);
+    const stEl = document.getElementById("as-" + a);
+    if (stEl) stEl.textContent = active ? "执行中" : "待命";
+  });
+
+  if (t.running) {
+    pill.textContent = `● 正在执行 · ${t.label}`;
+    tbadge.style.color = "#f472b6";
+    tbadge.textContent = `● RUNNING [${(t.agent||"").toUpperCase()}]`;
+  } else {
+    pill.textContent = t.label ? `上次完成 · ${t.label} (exit=${t.exit_code})` : "6 个 AI 员工就绪 · 等待派活";
+    tbadge.style.color = "#34d399";
+    tbadge.textContent = "● LIVE / IDLE";
+  }
+
+  document.getElementById("kpiLogLines").textContent = `第 ${t.log_total || (t.logs ? t.logs.length : 0)} 行`;
+  const box = document.getElementById("logbox");
+  if (t.logs && t.logs.length) {
+    box.innerHTML = formatTerminalLogs(t.logs);
+    box.scrollTop = box.scrollHeight;
+  }
+  if (t.events) renderEvents(t.events);
+  if (wasRunning && !t.running) loadSku();
+  wasRunning = t.running;
 }
 
 async function savePrices() {
-  await fetch("/api/sku/save_prices", { method:"POST", body:JSON.stringify({
+  await fetch("/api/sku/save_prices", { method: "POST", body: JSON.stringify({
     sku_id: currentSku, price_1: document.getElementById("price1").value, price_2: document.getElementById("price2").value
   })});
-  alert("价格已保存！点击“刷新尾帧 & 拆镜”即可更新尾帧价格牌。");
+  await loadSku();
+  alert("VND 售价已保存！点击【刷新越南语尾帧 & 拆镜】即可重绘尾帧价格牌。");
 }
 
 async function saveUrls() {
-  await fetch("/api/sku/save_urls", { method:"POST", body:JSON.stringify({
+  await fetch("/api/sku/save_urls", { method: "POST", body: JSON.stringify({
     sku_id: currentSku, urls_text: document.getElementById("urlsBox").value
   })});
+  await loadSku();
   alert("urls.txt 已保存！");
 }
 
@@ -282,10 +1157,8 @@ async function importFastMoss() {
   const f = document.getElementById("fmFile").files[0];
   if (!f) return alert("请先选择 FastMoss 导出的 .csv / .xlsx / .txt 文件");
   const b64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(f); });
-  const res = await fetch("/api/sku/import_fastmoss", { method:"POST", body:JSON.stringify({
-    sku_id: currentSku,
-    filename: f.name,
-    file_b64: b64,
+  const res = await fetch("/api/sku/import_fastmoss", { method: "POST", body: JSON.stringify({
+    sku_id: currentSku, filename: f.name, file_b64: b64,
     exclude_vn: document.getElementById("fmExVn").checked,
     max_per_creator: parseInt(document.getElementById("fmMaxCr").value || "1", 10),
     limit: 150
@@ -293,41 +1166,19 @@ async function importFastMoss() {
   if (res.error) return alert(res.error);
   const st = res.summary.stats;
   document.getElementById("fmMsg").textContent =
-    `导入完成：保留 ${st.kept} 条不同达人视频（原始 ${st.total_rows} 行，已排除越南 ${st.skipped_vn} / 图文 ${st.skipped_photo} / 同达人重复 ${st.skipped_dup_creator}）`;
+    `✅ 排重完成：保留 ${st.kept} 条不同达人视频（原始 ${st.total_rows} 行，剔除同达人重复 ${st.skipped_dup_creator} / 图文 ${st.skipped_photo}）`;
   await loadSku();
 }
 
-async function runAction(action) {
-  const count = parseInt(document.getElementById("renderCount").value || "5", 10);
-  const res = await fetch("/api/run", { method:"POST", body:JSON.stringify({ sku_id: currentSku, action, count }) }).then(r => r.json());
-  if (!res.ok) alert(res.message || res.error);
-  pollTask();
-}
-
-let wasRunning = false;
-async function pollTask() {
-  const t = await fetch("/api/task").then(r => r.json());
-  document.getElementById("taskStatus").textContent = t.running ? `运行中：${t.label}` : (t.label ? `已完成：${t.label} (exit=${t.exit_code})` : "状态：空闲");
-  const box = document.getElementById("logbox");
-  if (t.logs && t.logs.length) { box.textContent = t.logs.join("\n"); box.scrollTop = box.scrollHeight; }
-  if (wasRunning && !t.running) { loadSku(); }
-  wasRunning = t.running;
-}
-
-function downloadAllZip() {
-  window.location.href = `/api/download_zip?sku=${encodeURIComponent(currentSku)}`;
-}
-
+function downloadAllZip() { window.location.href = `/api/download_zip?sku=${encodeURIComponent(currentSku)}`; }
 function openModal() { document.getElementById("modalBg").style.display = "flex"; }
 function closeModal() { document.getElementById("modalBg").style.display = "none"; }
 
 async function createSku() {
   const file = document.getElementById("newImg").files[0];
   let b64 = "";
-  if (file) {
-    b64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(file); });
-  }
-  const res = await fetch("/api/sku/create", { method:"POST", body:JSON.stringify({
+  if (file) b64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(file); });
+  const res = await fetch("/api/sku/create", { method: "POST", body: JSON.stringify({
     sku_id: document.getElementById("newSkuId").value,
     name_zh: document.getElementById("newNameZh").value,
     name_vi: document.getElementById("newNameVi").value,
@@ -337,8 +1188,8 @@ async function createSku() {
   })}).then(r => r.json());
   if (res.error) return alert(res.error);
   closeModal();
-  await init();
-  document.getElementById("skuSelect").value = res.sku_id;
+  currentSku = res.sku_id;
+  await refreshSkus();
   await loadSku();
 }
 

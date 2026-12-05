@@ -133,15 +133,16 @@ def run_sku_pipeline(
     ai_slicer = load_mod("ai_slicer", ENGINE_DIR / "01d_ai_smart_slicer.py")
     vcfg = ai_slicer.load_vision_config()
     use_ai_slicer = False
-    if vcfg.get("provider") != "ollama" and vcfg.get("api_key"):
-        use_ai_slicer = True
-    elif vcfg.get("provider") == "ollama":
-        try:
-            import urllib.request
-            urllib.request.urlopen("http://127.0.0.1:11434/api/tags", timeout=1.5)
+    if vcfg.get("mode", "rule") == "vlm":
+        if vcfg.get("provider") != "ollama" and vcfg.get("api_key"):
             use_ai_slicer = True
-        except Exception:
-            use_ai_slicer = False
+        elif vcfg.get("provider") == "ollama":
+            try:
+                import urllib.request
+                urllib.request.urlopen("http://127.0.0.1:11434/api/tags", timeout=1.5)
+                use_ai_slicer = True
+            except Exception:
+                use_ai_slicer = False
 
     passed_new = 0
     rejected_new = 0

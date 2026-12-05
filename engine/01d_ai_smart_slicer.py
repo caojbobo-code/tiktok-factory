@@ -68,6 +68,13 @@ PROVIDER_PRESETS = {
     },
 }
 
+OLLAMA_RECOMMENDED_MODELS = [
+    {"id": "qwen2.5vl:7b", "label": "qwen2.5vl:7b · 4080推荐(6GB)"},
+    {"id": "qwen2.5vl:3b", "label": "qwen2.5vl:3b · 极速轻量(3GB)"},
+    {"id": "qwen3-vl:8b", "label": "qwen3-vl:8b · 新一代视觉(6.5GB)"},
+    {"id": "qwen2.5vl:32b", "label": "qwen2.5vl:32b · 高精大模型"},
+]
+
 
 def load_mod(name: str, path: Path):
     spec = importlib.util.spec_from_file_location(name, str(path))
@@ -79,10 +86,12 @@ def load_mod(name: str, path: Path):
 
 def load_vision_config() -> dict:
     default_cfg = {
-        "provider": "gemini",
-        "base_url": PROVIDER_PRESETS["gemini"]["base_url"],
-        "model": PROVIDER_PRESETS["gemini"]["model"],
+        "mode": "rule",
+        "provider": "ollama",
+        "base_url": PROVIDER_PRESETS["ollama"]["base_url"],
+        "model": PROVIDER_PRESETS["ollama"]["model"],
         "api_key": os.environ.get("VLM_API_KEY", ""),
+        "concurrency": 2,
     }
     if CONFIG_PATH.exists():
         try:
@@ -90,6 +99,9 @@ def load_vision_config() -> dict:
             default_cfg.update({k: v for k, v in saved.items() if v is not None})
         except Exception:
             pass
+    default_cfg["concurrency"] = max(1, min(8, int(default_cfg.get("concurrency", 2) or 2)))
+    if default_cfg.get("mode") not in ("rule", "vlm"):
+        default_cfg["mode"] = "vlm" if default_cfg.get("api_key") else "rule"
     return default_cfg
 
 
@@ -336,16 +348,38 @@ def run_ai_smart_slice(sku_dir: Path, max_videos: int = 30, force_reslice: bool 
     existing_fw_ids = {x.get("id") for x in cloned_fws}
     forbidden_low = [w.lower() for w in (prof.get("forbidden_words") or [])]
 
-    print(f"=== AI 视觉智能拆镜 + 爆款框架克隆启动 | 模型={cfg['model']} | 待审原片={len(videos)} ===", flush=True)
-    for v_idx, mp4 in enumerate(videos, 1):
+    workers = max(1, min(8, int(cfg.get("concurrency", 2) or 2)))
+    print(f"=== AI 视觉智能拆镜 + 爆款框架克隆启动 | 模型={cfg['model']} | 并发={workers} | 待审原片={len(videos)} ===", flush=True)
+
+    def _analyze_one(v_idx: int, mp4: Path):
         dur = probe_duration(mp4)
         if dur < 3.0:
-            continue
-        storyboard, _ = build_timestamped_storyboard(mp4, dur, tmp_dir)
+            return (v_idx, mp4, dur, None, None, None, "skip_short")
+        v_tmp = tmp_dir / f"v_{v_idx:03d}"
+        v_tmp.mkdir(parents=True, exist_ok=True)
+        storyboard, _ = build_timestamped_storyboard(mp4, dur, v_tmp)
         try:
             segs, ext_fw, usage = query_storyboard_vlm(identity_img, storyboard, dur, prof, cfg)
+            return (v_idx, mp4, dur, segs, ext_fw, usage, None)
         except Exception as exc:
-            print(f"  [VLM Error] {mp4.name}: {exc}", flush=True)
+            return (v_idx, mp4, dur, None, None, None, str(exc))
+
+    analyzed_results = []
+    if workers > 1 and len(videos) > 1:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            futs = [ex.submit(_analyze_one, idx, mp4) for idx, mp4 in enumerate(videos, 1)]
+            for fut in futs:
+                analyzed_results.append(fut.result())
+    else:
+        for idx, mp4 in enumerate(videos, 1):
+            analyzed_results.append(_analyze_one(idx, mp4))
+
+    for v_idx, mp4, dur, segs, ext_fw, usage, err in analyzed_results:
+        if err == "skip_short":
+            continue
+        if err is not None:
+            print(f"  [VLM Error] {mp4.name}: {err}", flush=True)
             continue
 
         in_t = int(usage.get("prompt_tokens") or 1600)

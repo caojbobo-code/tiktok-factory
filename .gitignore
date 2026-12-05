@@ -18,6 +18,7 @@ _rejected/
 untagged/
 shot_bank_cross/
 config/ai_vision.json
+config/ops_events.json
 _ai_sliced_manifest.json
 _ai_sb_tmp/
 raw_videos/

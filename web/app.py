@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
-"""TikTok Factory Web UI Server (zero external web-framework dependencies).
+"""TikTok Factory — AI Command Center Web UI Server (Zero-Token Local + Dual-Mode Pre-Index Engine).
 
 Features:
-- Multi-SKU switcher & new-SKU creator (with white-bg product_identity.png upload)
-- Paste cross-platform URLs & run 00_fetch_sources.py / 01_ingest_and_cut.py / 01b_filter_and_tag.py
-- Live shot-bank slot counters + 1-click batch render (02_mix_and_render.py --count N)
-- Live streaming log viewer, in-browser MP4 player, QC grid viewer, and ZIP download of all outputs
-- Binds 0.0.0.0:8788 so another PC on the same LAN/Tailscale can open it directly
+- 1:1 Obsidian AI Command Center telemetry (6 AI Employees, Live Flow, Ops Terminal, Structured Event Log with Reasons)
+- Decoupled Material Pre-Indexing Engine (0-GPU Fast Rule Mode vs Local Ollama Qwen-VL / Cloud VLM Mode + Concurrency)
+- Multi-SKU switcher & creator, FastMoss importer, 6D Anti-Dup Batch Render, QC Viewer, ComfyUI 4080 Studio status & launcher
 """
 from __future__ import annotations
 
@@ -17,7 +15,8 @@ import io
 import json
 import mimetypes
 from pathlib import Path
-import shutil
+import re
+import socket
 import subprocess
 import sys
 import threading
@@ -29,28 +28,176 @@ ROOT = Path(__file__).resolve().parent.parent
 PRODUCTS_DIR = ROOT / "products"
 ENGINE_DIR = ROOT / "engine"
 WEB_DIR = ROOT / "web"
+CONFIG_DIR = ROOT / "config"
+EVENTS_PATH = CONFIG_DIR / "ops_events.json"
+COMFYUI_DIR = Path(r"D:\ComfyUI_4080")
 
 TASK_LOCK = threading.Lock()
 TASK_STATE = {
     "running": False,
     "label": "",
+    "agent": "",
     "logs": [],
+    "log_total": 0,
     "exit_code": None,
     "started_at": None,
 }
+EVENTS_LOCK = threading.Lock()
 
 
-def run_background_cmd(label: str, cmd: list[str]):
+def _check_port(host: str, port: int, timeout: float = 0.12) -> bool:
+    try:
+        with socket.create_connection((host, port), timeout=timeout):
+            return True
+    except Exception:
+        return False
+
+
+def load_events() -> list[dict]:
+    with EVENTS_LOCK:
+        if EVENTS_PATH.exists():
+            try:
+                data = json.loads(EVENTS_PATH.read_text(encoding="utf-8"))
+                if isinstance(data, list) and data:
+                    return data[-100:]
+            except Exception:
+                pass
+    seeded = _seed_initial_events()
+    save_events(seeded)
+    return seeded
+
+
+def save_events(events: list[dict]):
+    with EVENTS_LOCK:
+        CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+        EVENTS_PATH.write_text(json.dumps(events[-100:], ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def append_event(tag: str, color: str, title: str, reason: str, delta: str = "", agent: str = "system"):
+    ev = {
+        "time": time.strftime("%H:%M:%S"),
+        "tag": tag,
+        "color": color,
+        "title": title,
+        "reason": reason,
+        "delta": delta,
+        "agent": agent,
+    }
+    events = load_events()
+    events.append(ev)
+    save_events(events)
+
+
+def _seed_initial_events() -> list[dict]:
+    """Seed authentic audit records from existing local SKU artifacts if ops_events.json does not exist yet."""
+    seeded = []
+    if not PRODUCTS_DIR.exists():
+        return seeded
+    for sku_dir in sorted(PRODUCTS_DIR.iterdir()):
+        if not sku_dir.is_dir() or not (sku_dir / "product_profile.json").exists():
+            continue
+        prof = json.loads((sku_dir / "product_profile.json").read_text(encoding="utf-8"))
+        name_zh = prof.get("product_name_zh", sku_dir.name)
+        raw_mp4s = sorted((sku_dir / "raw_videos").glob("*.mp4")) if (sku_dir / "raw_videos").exists() else []
+        if raw_mp4s:
+            seeded.append({
+                "time": time.strftime("%H:%M:%S", time.localtime(raw_mp4s[-1].stat().st_mtime)),
+                "tag": "采集",
+                "color": "amber",
+                "title": f"{name_zh} · 拉取无水印原片",
+                "reason": f"达人排重入库 · 已缓存 {len(raw_mp4s)} 条高清母片",
+                "delta": f"{len(raw_mp4s)} 条原片",
+                "agent": "fetcher",
+            })
+        sb = sku_dir / "shot_bank"
+        rej = len(list((sb / "_rejected").glob("*.mp4"))) if (sb / "_rejected").exists() else 0
+        if rej > 0:
+            seeded.append({
+                "time": time.strftime("%H:%M:%S"),
+                "tag": "淘汰",
+                "color": "red",
+                "title": f"{name_zh} · 质检门禁拦截",
+                "reason": "检测到上下黑边 / 剪映花边底框 / 时长不足 1.2s",
+                "delta": f"拦截 {rej} 镜",
+                "agent": "qa",
+            })
+        valid_clips = sum(
+            len(list((sb / s).glob("*.mp4")))
+            for s in ("01_hook_pain", "02_action_demo", "03_proof_result", "04_product_closeup")
+            if (sb / s).exists()
+        )
+        if valid_clips > 0:
+            seeded.append({
+                "time": time.strftime("%H:%M:%S"),
+                "tag": "索引",
+                "color": "purple",
+                "title": f"{name_zh} · 原子镜头预索引建库",
+                "reason": "按痛点/实操/实证/特写四槽归档 · 后续混剪 0 Token 直接复用",
+                "delta": f"+{valid_clips} 镜",
+                "agent": "slicer",
+            })
+        out_dir = sku_dir / "output"
+        if out_dir.exists():
+            for mp4 in sorted(out_dir.glob("*.mp4"), key=lambda x: x.stat().st_mtime):
+                mb = round(mp4.stat().st_size / (1024 * 1024), 2)
+                seeded.append({
+                    "time": time.strftime("%H:%M:%S", time.localtime(mp4.stat().st_mtime)),
+                    "tag": "出片",
+                    "color": "pink",
+                    "title": mp4.name,
+                    "reason": "6维防重混剪 · 前6秒首双镜硬锁 + 越南语配音字幕高光",
+                    "delta": f"{mb} MB",
+                    "agent": "editor",
+                })
+    return seeded[-60:]
+
+
+def _parse_line_into_event(line: str, sku_label: str, agent: str):
+    s = line.strip()
+    if not s:
+        return
+    if "[Downloaded" in s:
+        fn = s.split("]", 1)[-1].strip()
+        append_event("采集", "amber", f"无水印原片入库 · {fn}", "TikTok 高清直链拉取 · 跳过图文帖与重复达人", "+1 原片", "fetcher")
+    elif "Auto-sliced" in s:
+        m = re.search(r"Auto-sliced\s+(\d+)\s+atomic clips from\s+(\S+)", s)
+        if m:
+            append_event("拆镜", "purple", f"转场自动切镜 · {m.group(2)}", "画面转场阈值 0.22 切分原子片段，送入像素质检", f"+{m.group(1)} 切片", "slicer")
+    elif "[AI入库+自动改淡紫" in s:
+        detail = s.split("]", 1)[-1].strip()
+        append_event("换装", "cyan", f"AI 识款 + HSV 改紫入库", detail[:90], "改紫入库", "studio")
+    elif "[AI入库" in s:
+        detail = s.split("]", 1)[-1].strip()
+        append_event("索引", "purple", f"AI 语义拆镜归槽", detail[:90], "+1 精审镜", "slicer")
+    elif "[拦截]" in s:
+        detail = s.split("]", 1)[-1].strip()
+        append_event("淘汰", "red", "质检门禁拦截废片", detail[:90], "不入库", "qa")
+    elif "[+新增爆款框架]" in s:
+        detail = s.split("]", 1)[-1].strip()
+        append_event("扒款", "pink", "克隆爆款叙事结构", detail[:90], "+1 框架", "slicer")
+    elif "Built Vietnamese ending packshot" in s:
+        append_event("尾帧", "purple", f"更新越南语官方定价尾帧 ({sku_label})", "融合官方白底图 + 最新 VND 单支/双支组合价", "尾帧就绪", "slicer")
+    elif "[Rendered" in s:
+        detail = s.split("]", 1)[-1].strip()
+        append_event("出片", "pink", f"成片渲染完成 · {detail}", "6维防重参数微扰 + 账本锁定首双镜组合", "+1 成片", "editor")
+
+
+def run_background_cmd(label: str, cmd: list[str], agent: str = "autopilot", sku_label: str = ""):
     with TASK_LOCK:
         if TASK_STATE["running"]:
             return False, "已有任务正在运行，请稍候完成。"
         TASK_STATE["running"] = True
         TASK_STATE["label"] = label
-        TASK_STATE["logs"] = [f"[{time.strftime('%H:%M:%S')}] 启动任务: {label}", f"$ {' '.join(cmd)}"]
+        TASK_STATE["agent"] = agent
+        TASK_STATE["logs"] = [f"[{time.strftime('%H:%M:%S')}] 启动任务 [{agent.upper()}]: {label}", f"$ {' '.join(cmd)}"]
+        TASK_STATE["log_total"] += 2
         TASK_STATE["exit_code"] = None
         TASK_STATE["started_at"] = time.time()
 
+    append_event("启动", "blue", label, f"调度 AI 员工 [{agent.upper()}] 执行本地确定性管线", "运行中", agent)
+
     def worker():
+        t0 = time.time()
         try:
             proc = subprocess.Popen(
                 cmd,
@@ -62,23 +209,71 @@ def run_background_cmd(label: str, cmd: list[str]):
             )
             assert proc.stdout is not None
             for line in proc.stdout:
+                clean = line.rstrip("\r\n")
                 with TASK_LOCK:
-                    TASK_STATE["logs"].append(line.rstrip("\r\n"))
-                    if len(TASK_STATE["logs"]) > 400:
-                        TASK_STATE["logs"] = TASK_STATE["logs"][-400:]
+                    TASK_STATE["logs"].append(clean)
+                    TASK_STATE["log_total"] += 1
+                    if len(TASK_STATE["logs"]) > 500:
+                        TASK_STATE["logs"] = TASK_STATE["logs"][-500:]
+                try:
+                    _parse_line_into_event(clean, sku_label or label, agent)
+                except Exception:
+                    pass
             rc = proc.wait()
+            elapsed = round(time.time() - t0, 1)
             with TASK_LOCK:
                 TASK_STATE["exit_code"] = rc
-                TASK_STATE["logs"].append(f"[{time.strftime('%H:%M:%S')}] 任务结束 (exit={rc})")
+                TASK_STATE["logs"].append(f"[{time.strftime('%H:%M:%S')}] 任务结束 (exit={rc}, 耗时 {elapsed}s)")
+                TASK_STATE["log_total"] += 1
                 TASK_STATE["running"] = False
+            if rc == 0:
+                append_event("完成", "emerald", f"{label}", f"任务顺利收工 · 耗时 {elapsed}s", "成功", agent)
+            else:
+                append_event("异常", "red", f"{label}", f"进程返回码 exit={rc}，请查看右侧 ops.log 排查", f"exit {rc}", agent)
         except Exception as exc:
             with TASK_LOCK:
                 TASK_STATE["exit_code"] = -1
                 TASK_STATE["logs"].append(f"[ERROR] {exc}")
+                TASK_STATE["log_total"] += 1
                 TASK_STATE["running"] = False
+            append_event("异常", "red", f"{label}", str(exc)[:90], "失败", agent)
 
     threading.Thread(target=worker, daemon=True).start()
     return True, "started"
+
+
+def _compute_preindex_info(sku_dir: Path, vcfg: dict | None = None) -> dict:
+    raw_dir = sku_dir / "raw_videos"
+    raw_files = {p.name for p in raw_dir.glob("*.mp4")} if raw_dir.exists() else set()
+    rule_set: set[str] = set()
+    ai_set: set[str] = set()
+    r_path = raw_dir / "_sliced_manifest.json"
+    a_path = raw_dir / "_ai_sliced_manifest.json"
+    if r_path.exists():
+        try:
+            rule_set = set(json.loads(r_path.read_text(encoding="utf-8"))) & raw_files
+        except Exception:
+            pass
+    if a_path.exists():
+        try:
+            ai_set = set(json.loads(a_path.read_text(encoding="utf-8"))) & raw_files
+        except Exception:
+            pass
+    indexed_union = rule_set | ai_set
+    raw_total = len(raw_files)
+    indexed_total = len(indexed_union)
+    pct = 100 if (raw_total > 0 and indexed_total >= raw_total) else (round(indexed_total * 100 / raw_total) if raw_total > 0 else 0)
+    cfg = vcfg or {}
+    return {
+        "raw_total": raw_total,
+        "indexed_rule": len(rule_set),
+        "indexed_ai": len(ai_set),
+        "indexed_total": indexed_total,
+        "unindexed": max(0, raw_total - indexed_total),
+        "index_pct": pct,
+        "mode": cfg.get("mode", "rule"),
+        "concurrency": cfg.get("concurrency", 2),
+    }
 
 
 def list_skus() -> list[dict]:
@@ -92,14 +287,38 @@ def list_skus() -> list[dict]:
                 prof = json.loads(prof_path.read_text(encoding="utf-8"))
             except Exception:
                 prof = {"sku_id": p.name}
+            sb = p / "shot_bank"
+            clip_cnt = sum(
+                len(list((sb / s).glob("*.mp4")))
+                for s in ("01_hook_pain", "02_action_demo", "03_proof_result", "04_product_closeup")
+                if (sb / s).exists()
+            )
+            rej_cnt = len(list((sb / "_rejected").glob("*.mp4"))) if (sb / "_rejected").exists() else 0
+            out_cnt = len(list((p / "output").glob("*.mp4"))) if (p / "output").exists() else 0
+            pidx = _compute_preindex_info(p)
             out.append({
                 "sku_id": p.name,
                 "name_zh": prof.get("product_name_zh", p.name),
                 "name_vi": prof.get("product_name_vi", ""),
+                "market": prof.get("market", "VN"),
                 "prices_vnd": prof.get("prices_vnd", {}),
                 "target_color_hex": prof.get("target_color_hex", "#A993E6"),
+                "raw_count": pidx["raw_total"],
+                "clip_count": clip_cnt,
+                "rejected_count": rej_cnt,
+                "output_count": out_cnt,
+                "index_pct": pidx["index_pct"],
             })
     return out
+
+
+def _load_ai_slicer_mod():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("ai_s", str(ENGINE_DIR / "01d_ai_smart_slicer.py"))
+    ai_s = importlib.util.module_from_spec(spec)
+    assert spec and spec.loader
+    spec.loader.exec_module(ai_s)
+    return ai_s
 
 
 def get_sku_status(sku_id: str) -> dict:
@@ -115,10 +334,16 @@ def get_sku_status(sku_id: str) -> dict:
 
     out_dir = sku_dir / "output"
     outputs = []
+    trend_points = []
     if out_dir.exists():
-        for mp4 in sorted(out_dir.glob("*.mp4"), key=lambda x: x.stat().st_mtime, reverse=True):
-            # Match qc_ file if present
-            stem_parts = mp4.stem.split("_vn_")
+        chron = sorted(out_dir.glob("*.mp4"), key=lambda x: x.stat().st_mtime)
+        for idx, mp4 in enumerate(chron, 1):
+            trend_points.append({
+                "idx": idx,
+                "time": time.strftime("%H:%M", time.localtime(mp4.stat().st_mtime)),
+                "count": idx,
+            })
+        for mp4 in reversed(chron):
             qc_name = None
             for cand in out_dir.glob("qc_*.jpg"):
                 if mp4.stem.startswith(cand.stem.replace("qc_", "")):
@@ -127,12 +352,17 @@ def get_sku_status(sku_id: str) -> dict:
             outputs.append({
                 "name": mp4.name,
                 "size_mb": round(mp4.stat().st_size / (1024 * 1024), 2),
+                "mtime": time.strftime("%m-%d %H:%M", time.localtime(mp4.stat().st_mtime)),
                 "qc": qc_name,
             })
 
     urls_file = sku_dir / "raw_videos/urls.txt"
     urls_text = urls_file.read_text(encoding="utf-8") if urls_file.exists() else ""
-    raw_count = len(list((sku_dir / "raw_videos").glob("*.mp4"))) if (sku_dir / "raw_videos").exists() else 0
+    url_lines = [ln.strip() for ln in urls_text.splitlines() if ln.strip().startswith("http")]
+
+    ai_s = _load_ai_slicer_mod()
+    vcfg = ai_s.load_vision_config()
+    preindex = _compute_preindex_info(sku_dir, vcfg)
 
     anti_dup = {}
     fw_info = {"total": 0, "cloned": 0, "names": []}
@@ -159,27 +389,40 @@ def get_sku_status(sku_id: str) -> dict:
     except Exception as exc:
         anti_dup = {"status": "UNKNOWN", "advice": str(exc)}
 
+    services = {
+        "gpu_name": "RTX 4080 SUPER · 16GB",
+        "comfyui_installed": (COMFYUI_DIR / "main.py").exists(),
+        "comfyui_online": _check_port("127.0.0.1", 8188),
+        "ollama_online": _check_port("127.0.0.1", 11434),
+    }
+
     return {
         "sku_id": sku_id,
         "profile": prof,
         "slots": slots,
-        "raw_count": raw_count,
+        "raw_count": preindex["raw_total"],
+        "url_pool_count": len(url_lines),
+        "preindex": preindex,
         "outputs": outputs,
+        "trend": trend_points,
         "urls_text": urls_text,
         "has_identity": (sku_dir / "product_identity.png").exists(),
         "anti_dup": anti_dup,
         "frameworks": fw_info,
+        "services": services,
+        "events": load_events()[-40:],
     }
 
 
 class FactoryHandler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
-        pass  # Keep console clean
+        pass
 
     def _send_json(self, obj, status: int = 200):
         body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -215,15 +458,16 @@ class FactoryHandler(BaseHTTPRequestHandler):
             self._send_json({"skus": list_skus()})
             return
         if path == "/api/vision_config":
-            import importlib.util
-            spec = importlib.util.spec_from_file_location("ai_s", str(ENGINE_DIR / "01d_ai_smart_slicer.py"))
-            ai_s = importlib.util.module_from_spec(spec)
-            assert spec and spec.loader
-            spec.loader.exec_module(ai_s)
+            ai_s = _load_ai_slicer_mod()
             cfg = ai_s.load_vision_config()
             key = cfg.get("api_key", "")
             masked = (key[:6] + "..." + key[-4:]) if len(key) > 12 else ("已配置" if key else "")
-            self._send_json({"config": {**cfg, "api_key": "", "has_key": bool(key), "masked_key": masked}, "presets": ai_s.PROVIDER_PRESETS})
+            self._send_json({
+                "config": {**cfg, "api_key": "", "has_key": bool(key), "masked_key": masked},
+                "presets": ai_s.PROVIDER_PRESETS,
+                "ollama_models": getattr(ai_s, "OLLAMA_RECOMMENDED_MODELS", []),
+                "ollama_online": _check_port("127.0.0.1", 11434),
+            })
             return
         if path == "/api/sku":
             sku_id = (qs.get("id") or [""])[0]
@@ -234,7 +478,9 @@ class FactoryHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/task":
             with TASK_LOCK:
-                self._send_json(dict(TASK_STATE))
+                payload = dict(TASK_STATE)
+            payload["events"] = load_events()[-35:]
+            self._send_json(payload)
             return
         if path == "/api/media":
             sku_id = (qs.get("sku") or [""])[0]
@@ -285,7 +531,6 @@ class FactoryHandler(BaseHTTPRequestHandler):
             if dst.exists():
                 self._send_json({"error": f"SKU {sku_id} 已存在"}, 400)
                 return
-            # Clone template profile from eyebrow_razor_vn if present
             tpl_prof = PRODUCTS_DIR / "eyebrow_razor_vn/product_profile.json"
             prof = json.loads(tpl_prof.read_text(encoding="utf-8")) if tpl_prof.exists() else {}
             prof["sku_id"] = sku_id
@@ -298,7 +543,7 @@ class FactoryHandler(BaseHTTPRequestHandler):
             prof["packshot_headline"] = body.get("packshot_headline", prof["product_name_vi"].upper()[:28])
             prof["packshot_price_badge"] = f"1 CÂY {p1}  •  COMBO 2 CÂY {p2}"
 
-            for sub in ("raw_videos", "shot_bank/01_hook_pain", "shot_bank/02_action_demo", "shot_bank/03_proof_result", "shot_bank/04_product_closeup", "shot_bank/05_ending_packshot", "output"):
+            for sub in ("raw_videos", "inbox/processed", "shot_bank/01_hook_pain", "shot_bank/02_action_demo", "shot_bank/03_proof_result", "shot_bank/04_product_closeup", "shot_bank/05_ending_packshot", "shot_bank/untagged", "shot_bank/_rejected", "output"):
                 (dst / sub).mkdir(parents=True, exist_ok=True)
             (dst / "product_profile.json").write_text(json.dumps(prof, ensure_ascii=False, indent=2), encoding="utf-8")
             (dst / "raw_videos/urls.txt").write_text("# 每行贴一条 TikTok / 抖音 / YouTube 链接\n", encoding="utf-8")
@@ -307,6 +552,7 @@ class FactoryHandler(BaseHTTPRequestHandler):
                 if "," in img_b64:
                     img_b64 = img_b64.split(",", 1)[1]
                 (dst / "product_identity.png").write_bytes(base64.b64decode(img_b64))
+            append_event("建品", "purple", f"新建商品线 · {prof['product_name_zh']} ({sku_id})", f"定价 1支 {p1} / 2支 {p2} · 初始化 6 槽镜头库", "新 SKU", "slicer")
             self._send_json({"ok": True, "sku_id": sku_id})
             return
 
@@ -316,6 +562,8 @@ class FactoryHandler(BaseHTTPRequestHandler):
             u_path = PRODUCTS_DIR / sku_id / "raw_videos/urls.txt"
             u_path.parent.mkdir(parents=True, exist_ok=True)
             u_path.write_text(urls_text, encoding="utf-8")
+            cnt = sum(1 for ln in urls_text.splitlines() if ln.strip().startswith("http"))
+            append_event("采集", "amber", f"更新待拉取链接池 ({sku_id})", "手动保存 urls.txt 跨平台视频源", f"{cnt} 条链接", "fetcher")
             self._send_json({"ok": True})
             return
 
@@ -340,36 +588,52 @@ class FactoryHandler(BaseHTTPRequestHandler):
                 import importlib.util
                 spec = importlib.util.spec_from_file_location("fm", str(ENGINE_DIR / "00_import_fastmoss.py"))
                 fm = importlib.util.module_from_spec(spec)
+                assert spec and spec.loader
                 spec.loader.exec_module(fm)
                 summary = fm.import_into_sku(tmp_file, sku_dir, exclude_vn=exclude_vn, max_per_creator=max_per_creator, limit=limit)
+                st = summary.get("stats", {})
+                append_event(
+                    "采集",
+                    "amber",
+                    f"FastMoss 表格排重导入 · {filename}",
+                    f"原始 {st.get('total_rows',0)} 行 · 剔除同达人重复 {st.get('skipped_dup_creator',0)} / 图文 {st.get('skipped_photo',0)} / 越南区 {st.get('skipped_vn',0)}",
+                    f"保留 {st.get('kept',0)} 条",
+                    "fetcher",
+                )
             finally:
                 tmp_file.unlink(missing_ok=True)
             self._send_json({"ok": True, "summary": summary})
             return
 
         if path == "/api/vision_config/save":
-            cfg_path = ROOT / "config/ai_vision.json"
+            cfg_path = CONFIG_DIR / "ai_vision.json"
             cfg_path.parent.mkdir(parents=True, exist_ok=True)
             old = json.loads(cfg_path.read_text(encoding="utf-8")) if cfg_path.exists() else {}
             new_key = body.get("api_key", "").strip()
+            mode = body.get("mode", old.get("mode", "rule"))
+            if mode not in ("rule", "vlm"):
+                mode = "rule"
+            concurrency = max(1, min(8, int(body.get("concurrency", old.get("concurrency", 2)) or 2)))
             saved = {
-                "provider": body.get("provider", "dashscope"),
-                "base_url": body.get("base_url", "").strip(),
-                "model": body.get("model", "").strip(),
+                "mode": mode,
+                "provider": body.get("provider", old.get("provider", "ollama")),
+                "base_url": body.get("base_url", old.get("base_url", "")).strip(),
+                "model": body.get("model", old.get("model", "")).strip(),
+                "concurrency": concurrency,
                 "api_key": new_key if new_key else old.get("api_key", ""),
             }
             cfg_path.write_text(json.dumps(saved, ensure_ascii=False, indent=2), encoding="utf-8")
-            self._send_json({"ok": True})
+            mode_lbl = "极速规则档 (0显存)" if mode == "rule" else f"AI视觉档 ({saved['model']} · 并发{concurrency})"
+            append_event("配置", "purple", "切换素材预索引识别引擎", f"当前档位：{mode_lbl}", mode.upper(), "slicer")
+            self._send_json({"ok": True, "saved": {**saved, "api_key": ""}})
             return
 
         if path == "/api/vision_config/test":
-            import importlib.util
-            spec = importlib.util.spec_from_file_location("ai_t", str(ENGINE_DIR / "01d_ai_smart_slicer.py"))
-            ai_t = importlib.util.module_from_spec(spec)
-            assert spec and spec.loader
-            spec.loader.exec_module(ai_t)
+            ai_t = _load_ai_slicer_mod()
             try:
                 res = ai_t.test_vision_connection()
+                if res.get("ok"):
+                    append_event("连通", "emerald", f"视觉大脑自检通过 · {res.get('model')}", f"延迟 {res.get('latency_s')}s · 紫块识色准确", f"{res.get('latency_s')}s", "slicer")
                 self._send_json(res)
             except Exception as exc:
                 self._send_json({"ok": False, "error": str(exc)}, 400)
@@ -383,7 +647,28 @@ class FactoryHandler(BaseHTTPRequestHandler):
             prof["prices_vnd"] = {"1": p1, "2": p2}
             prof["packshot_price_badge"] = f"1 CÂY {p1}  •  COMBO 2 CÂY {p2}"
             prof_path.write_text(json.dumps(prof, ensure_ascii=False, indent=2), encoding="utf-8")
+            append_event("定价", "purple", f"更新 VND 售价配置 ({sku_id})", f"1支 {p1} · 2支套装 {p2}", p1, "slicer")
             self._send_json({"ok": True})
+            return
+
+        if path == "/api/comfyui/start":
+            if _check_port("127.0.0.1", 8188):
+                self._send_json({"ok": True, "already_running": True, "url": "http://127.0.0.1:8188"})
+                return
+            comfy_py = COMFYUI_DIR / "venv/Scripts/python.exe"
+            comfy_main = COMFYUI_DIR / "main.py"
+            if not comfy_py.exists() or not comfy_main.exists():
+                self._send_json({"ok": False, "error": "未检测到 D:\\ComfyUI_4080 环境"}, 404)
+                return
+            subprocess.Popen(
+                [str(comfy_py), str(comfy_main), "--listen", "127.0.0.1", "--port", "8188"],
+                cwd=str(COMFYUI_DIR),
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+            append_event("换装", "cyan", "启动 ComfyUI 4080 AI 换刀工作台", "已挂载本地 Wan2.1-VACE 与 H3 模型库 · 监听 :8188", ":8188", "studio")
+            self._send_json({"ok": True, "url": "http://127.0.0.1:8188"})
             return
 
         if path == "/api/run":
@@ -392,34 +677,45 @@ class FactoryHandler(BaseHTTPRequestHandler):
             sku_dir = str(PRODUCTS_DIR / sku_id)
             py = sys.executable
 
+            ai_s = _load_ai_slicer_mod()
+            vcfg = ai_s.load_vision_config()
+
             if action == "fetch_urls":
                 cmd = [py, str(ENGINE_DIR / "00_fetch_sources.py"), "--sku-dir", sku_dir, "--max-total", "0", "--auto-ingest"]
-                ok, msg = run_background_cmd(f"下载 urls.txt 并自动拆镜 ({sku_id})", cmd)
+                ok, msg = run_background_cmd(f"拉取无水印原片并自动切镜 ({sku_id})", cmd, agent="fetcher", sku_label=sku_id)
             elif action == "ingest":
                 cmd = [py, str(ENGINE_DIR / "01_ingest_and_cut.py"), "--sku-dir", sku_dir]
-                ok, msg = run_background_cmd(f"拆镜 + 更新越南语尾帧 ({sku_id})", cmd)
+                ok, msg = run_background_cmd(f"转场切镜 + 刷新越南语定价尾帧 ({sku_id})", cmd, agent="slicer", sku_label=sku_id)
+            elif action == "preindex":
+                req_mode = body.get("mode") or vcfg.get("mode", "rule")
+                if req_mode == "vlm":
+                    cmd = [py, str(ENGINE_DIR / "01d_ai_smart_slicer.py"), "--sku-dir", sku_dir]
+                    ok, msg = run_background_cmd(f"素材预索引 [AI视觉档 · {vcfg.get('model')}] ({sku_id})", cmd, agent="slicer", sku_label=sku_id)
+                else:
+                    cmd = [py, str(ENGINE_DIR / "03_local_autopilot.py"), "--sku", sku_id, "--max-downloads", "0", "--render-count", "0"]
+                    ok, msg = run_background_cmd(f"素材预索引 [极速规则档 · 0显存切镜+质检归槽] ({sku_id})", cmd, agent="slicer", sku_label=sku_id)
             elif action == "filter":
                 cmd = [py, str(ENGINE_DIR / "01b_filter_and_tag.py"), "--sku-dir", sku_dir, "--local-only"]
-                ok, msg = run_background_cmd(f"黑边/静帧自动过筛 ({sku_id})", cmd)
+                ok, msg = run_background_cmd(f"像素级黑边/静帧/花边底框质检 ({sku_id})", cmd, agent="qa", sku_label=sku_id)
             elif action == "ai_slice":
                 cmd = [py, str(ENGINE_DIR / "01d_ai_smart_slicer.py"), "--sku-dir", sku_dir]
-                ok, msg = run_background_cmd(f"AI 视觉大脑智能看片拆镜 + 自动改色入库 ({sku_id})", cmd)
+                ok, msg = run_background_cmd(f"AI 视觉精审拆镜 + 异色自动改淡紫 ({sku_id})", cmd, agent="studio", sku_label=sku_id)
             elif action == "ai_slice_and_render":
                 count = max(1, min(500, int(body.get("count", 10))))
                 cmd = [py, str(ENGINE_DIR / "01d_ai_smart_slicer.py"), "--sku-dir", sku_dir, "--auto-render", str(count)]
-                ok, msg = run_background_cmd(f"AI 智能看片拆镜 -> 6维防重出片 {count} 条 ({sku_id})", cmd)
+                ok, msg = run_background_cmd(f"AI 视觉预索引 -> 6维防重出片 {count} 条 ({sku_id})", cmd, agent="editor", sku_label=sku_id)
             elif action == "render":
                 count = max(1, min(500, int(body.get("count", 5))))
                 cmd = [py, str(ENGINE_DIR / "02_mix_and_render.py"), "--sku-dir", sku_dir, "--count", str(count)]
-                ok, msg = run_background_cmd(f"6维防重批量生成 {count} 条投流片 ({sku_id})", cmd)
+                ok, msg = run_background_cmd(f"直接复用预索引库 · 6维防重出片 {count} 条 ({sku_id})", cmd, agent="editor", sku_label=sku_id)
             elif action == "autopilot":
                 count = max(1, min(500, int(body.get("count", 20))))
                 max_dl = max(0, min(200, int(body.get("max_downloads", 20))))
                 cmd = [py, str(ENGINE_DIR / "03_local_autopilot.py"), "--sku", sku_id, "--max-downloads", str(max_dl), "--render-count", str(count)]
-                ok, msg = run_background_cmd(f"零Token全自动流水线 (增量下载{max_dl}+质检+出片{count}条: {sku_id})", cmd)
+                ok, msg = run_background_cmd(f"全自动流水线 (拉片{max_dl} + 预索引质检 + 出片{count}条: {sku_id})", cmd, agent="autopilot", sku_label=sku_id)
             elif action == "git_sync":
                 cmd = ["powershell", "-ExecutionPolicy", "Bypass", "-File", str(ROOT / "sync_to_git.ps1")]
-                ok, msg = run_background_cmd("一键同步最新配置与代码到 GitHub", cmd)
+                ok, msg = run_background_cmd("一键同步最新配置与代码到 GitHub", cmd, agent="autopilot", sku_label=sku_id)
             else:
                 self._send_json({"error": f"Unknown action: {action}"}, 400)
                 return
@@ -436,7 +732,7 @@ def main():
     ap.add_argument("--port", type=int, default=8788)
     args = ap.parse_args()
     srv = ThreadingHTTPServer((args.host, args.port), FactoryHandler)
-    print(f"TikTok Factory Web UI listening on http://127.0.0.1:{args.port} (LAN: http://<本机IP>:{args.port})", flush=True)
+    print(f"TikTok Factory AI Command Center listening on http://127.0.0.1:{args.port} (LAN: http://<本机IP>:{args.port})", flush=True)
     srv.serve_forever()
 
 

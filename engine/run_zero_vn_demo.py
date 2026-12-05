@@ -13,7 +13,7 @@ import sys
 import imageio_ffmpeg
 import yt_dlp
 
-ROOT = Path(r"C:\Users\Administrator\.gemini\antigravity\scratch\tiktok-factory")
+ROOT = Path(__file__).resolve().parent.parent
 OLD_SKU = ROOT / "products/eyebrow_razor_vn"
 NEW_SKU = ROOT / "products/eyebrow_razor_zero_vn"
 FF = shutil.which("ffmpeg") or imageio_ffmpeg.get_ffmpeg_exe()
