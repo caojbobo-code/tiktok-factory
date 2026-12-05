@@ -134,6 +134,18 @@ def get_sku_status(sku_id: str) -> dict:
     urls_text = urls_file.read_text(encoding="utf-8") if urls_file.exists() else ""
     raw_count = len(list((sku_dir / "raw_videos").glob("*.mp4"))) if (sku_dir / "raw_videos").exists() else 0
 
+    anti_dup = {}
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("mix_diag", str(ENGINE_DIR / "02_mix_and_render.py"))
+        mix_mod = importlib.util.module_from_spec(spec)
+        assert spec and spec.loader
+        spec.loader.exec_module(mix_mod)
+        ledger = mix_mod.load_ledger(sb)
+        anti_dup = mix_mod.compute_capacity_diagnostic(sb, ledger)
+    except Exception as exc:
+        anti_dup = {"status": "UNKNOWN", "advice": str(exc)}
+
     return {
         "sku_id": sku_id,
         "profile": prof,
@@ -142,6 +154,7 @@ def get_sku_status(sku_id: str) -> dict:
         "outputs": outputs,
         "urls_text": urls_text,
         "has_identity": (sku_dir / "product_identity.png").exists(),
+        "anti_dup": anti_dup,
     }
 
 
@@ -338,7 +351,15 @@ class FactoryHandler(BaseHTTPRequestHandler):
             elif action == "render":
                 count = max(1, min(500, int(body.get("count", 5))))
                 cmd = [py, str(ENGINE_DIR / "02_mix_and_render.py"), "--sku-dir", sku_dir, "--count", str(count)]
-                ok, msg = run_background_cmd(f"批量生成 {count} 条越南语投流片 ({sku_id})", cmd)
+                ok, msg = run_background_cmd(f"6维防重批量生成 {count} 条投流片 ({sku_id})", cmd)
+            elif action == "autopilot":
+                count = max(1, min(500, int(body.get("count", 20))))
+                max_dl = max(0, min(200, int(body.get("max_downloads", 20))))
+                cmd = [py, str(ENGINE_DIR / "03_local_autopilot.py"), "--sku", sku_id, "--max-downloads", str(max_dl), "--render-count", str(count)]
+                ok, msg = run_background_cmd(f"零Token全自动流水线 (增量下载{max_dl}+质检+出片{count}条: {sku_id})", cmd)
+            elif action == "git_sync":
+                cmd = ["powershell", "-ExecutionPolicy", "Bypass", "-File", str(ROOT / "sync_to_git.ps1")]
+                ok, msg = run_background_cmd("一键同步最新配置与代码到 GitHub", cmd)
             else:
                 self._send_json({"error": f"Unknown action: {action}"}, 400)
                 return

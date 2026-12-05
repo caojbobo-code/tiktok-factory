@@ -41,10 +41,11 @@
 </head>
 <body>
 <header>
-  <h1>TikTok Factory <span class="pill">多品越南投流自动化</span></h1>
+  <h1>TikTok Factory <span class="pill">本地零Token · 6维防重投流工厂</span></h1>
   <div class="row">
     <select id="skuSelect" style="width:210px" onchange="loadSku()"></select>
     <button class="sec" onclick="openModal()">+ 新建产品 SKU</button>
+    <button class="sec" onclick="runAction('git_sync')">🔄 同步 GitHub</button>
   </div>
 </header>
 
@@ -94,15 +95,18 @@
     </div>
   </div>
 
-  <!-- Right Column: Batch Render, Logs & Video Gallery -->
+  <!-- Right Column: Anti-Dup Health, Batch Render, Logs & Video Gallery -->
   <div>
     <div class="card">
-      <h2>4. 一键批量出片（越南语配音 + 跳动字幕 + 防重复）</h2>
-      <div class="row">
-        <label style="margin:0;white-space:nowrap">生成数量：</label>
-        <input id="renderCount" type="number" value="5" min="1" max="500" style="width:90px" />
-        <button class="cta" onclick="runAction('render')">🚀 开始批量生成</button>
-        <button class="sec" onclick="downloadAllZip()">📦 打包下载全部成片 (.zip)</button>
+      <h2>4. 6维防重健康度 & 零Token一键全自动流水线</h2>
+      <div class="slots" id="dedupGrid" style="grid-template-columns:repeat(4,1fr);margin-bottom:8px"></div>
+      <div id="dedupAdvice" style="font-size:12px;color:#a9f5b5;margin-bottom:12px;padding:8px 10px;background:#10131d;border-radius:8px;border:1px solid var(--border)"></div>
+      <div class="row" style="flex-wrap:wrap">
+        <label style="margin:0;white-space:nowrap">出片数：</label>
+        <input id="renderCount" type="number" value="10" min="1" max="500" style="width:76px" />
+        <button class="cta" onclick="runAction('render')">🚀 6维防重批量出片</button>
+        <button onclick="runAction('autopilot')">⚡ 一键零Token全自动跑通 (增量下载+切片+出片)</button>
+        <button class="sec" onclick="downloadAllZip()">📦 下载全部 (.zip)</button>
       </div>
       <div style="margin-top:12px">
         <div class="row" style="justify-content:space-between;margin-bottom:4px">
@@ -165,6 +169,15 @@ async function loadSku() {
   };
   document.getElementById("slotGrid").innerHTML = Object.entries(labels)
     .map(([k,v]) => `<div class="slot"><b>${d.slots[k]||0}</b><span>${v}</span></div>`).join("");
+
+  const ad = d.anti_dup || {};
+  document.getElementById("dedupGrid").innerHTML = [
+    [ad.max_unique_openings || 0, "不撞首帧组合池"],
+    [ad.safe_batch_capacity || 0, "安全高产额度"],
+    [`${ad.used_opening_pairs||0}/${ad.historical_rendered||0}`, "已锁首帧/累计出片"],
+    [`${ad.avg_clip_reuse||0}x (最高${ad.max_clip_reuse||0}x)`, "单镜头复用"]
+  ].map(([val, lbl]) => `<div class="slot"><b>${val}</b><span>${lbl}</span></div>`).join("");
+  document.getElementById("dedupAdvice").textContent = `防重诊断 [${ad.status || "READY"}]：${ad.advice || "就绪"}`;
 
   document.getElementById("outCount").textContent = d.outputs.length;
   document.getElementById("videoGrid").innerHTML = d.outputs.map(o => `

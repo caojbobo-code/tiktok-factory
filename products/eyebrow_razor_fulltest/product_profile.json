@@ -190,5 +190,47 @@
         }
       ]
     }
-  ]
+  ],
+  "beat_pool": {
+    "01_hook_pain": [
+      "Trời ơi, đừng cạo râu hay lông mặt bằng dao thường nữa, dễ trầy da lắm luôn!",
+      "Anh em xem cây dao nhỏ xíu này mà đi râu cằm ngọt như không vậy đó.",
+      "Ai hay bị dao cạo thường làm xước đỏ chân mày thì đổi liền qua em dao hai đầu này đi.",
+      "Cây còn lại chồng dùng tỉa râu cằm, ria mép với lông mai cực kỳ gọn gàng luôn.",
+      "Đừng dùng lưỡi lam trần để tỉa chân mày nữa mọi người ơi, vừa nguy hiểm vừa dễ lẹm mày.",
+      "Lông mày mọc lởm chởm hay ria mép xanh rì mà gặp em dao tím hai đầu này là gọn lẹ trong tích tắc."
+    ],
+    "02_action_demo": [
+      "Chị em nào hay tự tỉa chân mày tại nhà thì nhất định phải sắm em dao hai đầu này nha.",
+      "Đầu lưỡi thiết kế ôm sát khuôn mày, gạt nhẹ tới đâu là sạch lông thừa tới đó luôn.",
+      "Chỉ cần nghiêng nhẹ cây dao bốn mươi lăm độ, đi êm ru quanh trán, má và đuôi mày.",
+      "Đỉnh nhất là cái đầu nhỏ này, luồn tỉa lông cạnh mũi với lông vành tai cực chuẩn không sợ đứt tay.",
+      "Nam cạo râu mép gọn gàng, nữ dùng tỉa chân mày với lông tơ má trước khi đánh nền cực mịn.",
+      "Đầu nhỏ tỉa được cả những góc hẹp quanh cánh mũi mà dao bản to bình thường chịu thua."
+    ],
+    "03_proof_result": [
+      "Đưa nhẹ mấy đường thôi mà sạch bong nguyên đống râu vụn với lông tơ trên tay luôn đó.",
+      "Nhìn thành quả trên tay nè, cạo êm ru nhờ có răng lưới bảo vệ không lo trầy xước.",
+      "Cạo xong nhìn lớp lông tơ rớt ra là hiểu sao đánh kem nền ăn tiệp vào da liền.",
+      "Lưỡi thép có răng bảo vệ đi tới đâu sạch tới đó, người mới tập cạo lần đầu cũng yên tâm.",
+      "Quẹt nhẹ mà gom sạch cả lông măng lẫn râu cứng, da láng mịn nhìn mê thực sự.",
+      "Không cần bọt cạo cầu kỳ, đi khô nhẹ tay vẫn êm ái không hề châm chích hay ửng đỏ."
+    ],
+    "04_product_closeup": [
+      "Em này là dao cạo hai đầu có lưới bảo vệ siêu mịn, kèm nắp đậy trong suốt cực kỳ vệ sinh.",
+      "Một đầu bản to cạo lông tơ má cực nhanh, một đầu nhỏ tỉa khung chân mày nét căng.",
+      "Thiết kế hai đầu tiện lợi, mỗi đầu đều có nắp chắn bụi bỏ túi xách đi làm hay du lịch đều gọn.",
+      "Ba mươi hai nghìn mà được hẳn hai cây dao màu tím nhám kèm bốn nắp đậy xịn sò nè mọi người!",
+      "Thân dao nhám cầm cực chắc tay không trơn trượt, rãnh lưới bảo vệ nhỏ li ti an toàn cho da nhạy cảm.",
+      "Mua combo hai cây chia ra mỗi người một cây vừa sạch sẽ vệ sinh vừa tiết kiệm gấp đôi."
+    ],
+    "05_ending_packshot": [
+      "Một cây chỉ mười bảy nghìn, lấy combo hai cây chỉ còn ba mươi hai nghìn thôi. Bấm ngay giỏ hàng màu cam bên dưới nhé!",
+      "Giá siêu hời, lẻ một cây mười bảy nghìn, combo hai cây ba mươi hai nghìn. Chốt đơn trong giỏ hàng ngay kẻo hết!",
+      "Lẻ một cây mười bảy nghìn, mua luôn hai cây chỉ ba mươi hai nghìn xài cả nhà. Bấm giỏ hàng bên dưới đặt ngay!",
+      "Một cây mười bảy nghìn, combo hai cây ba mươi hai nghìn xài cả năm. Nhấn giỏ hàng màu cam góc trái nha!",
+      "Đang có giá ưu đãi mười bảy nghìn một cây, hai cây ba mươi hai nghìn, bấm vào giỏ hàng chốt liền tay nhé!",
+      "Rẻ bằng ly trà sữa mà dùng bền cực kỳ, một cây mười bảy nghìn, hai cây ba mươi hai nghìn ở giỏ hàng bên dưới nha!"
+    ]
+  }
 }

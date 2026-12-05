@@ -20,5 +20,8 @@ shot_bank_cross/
 raw_videos/
 output/
 shot_bank/
+inbox/
+_dedup_ledger.json
+_sliced_manifest.json
 _chk/
 *.log
