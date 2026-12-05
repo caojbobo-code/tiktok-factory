@@ -211,10 +211,10 @@ BUILTIN_EYEBROW_FRAMEWORKS: list[dict] = [
         "archetype": "半杯奶茶钱价格锚点流 (下沉市场高CTR)",
         "voice": "vi-VN-HoaiMyNeural",
         "beats": [
-            {"slot": "01_hook_pain", "options": [
+            {"slot": "01_hook_pain", "overlay": {"type": "vs_badge", "tone": "red", "text": "RA TIỆM TỈA MÀY: 50.000₫ / LẦN"}, "options": [
                 "Ra tiệm tỉa chân mày một lần đã mấy chục nghìn, trong khi chưa tới nửa ly trà sữa đã mua được em này!",
             ]},
-            {"slot": "04_product_closeup", "prefer_keyword": "twopack", "options": [
+            {"slot": "04_product_closeup", "prefer_keyword": "twopack", "overlay": {"type": "vs_badge", "tone": "green", "text": "TỰ LÀM Ở NHÀ: 17.000₫ • 2 CÂY 32.000₫"}, "options": [
                 "Mười bảy nghìn một cây, ba mươi hai nghìn được hẳn hai cây dao hai đầu tím nhám kèm bốn nắp chắn bụi.",
             ]},
             {"slot": "02_action_demo", "montage_cuts": 3, "options": [
@@ -460,20 +460,20 @@ BUILTIN_EYEBROW_FRAMEWORKS: list[dict] = [
             ]},
         ],
     },
-    # === CROSS-CATEGORY UNIVERSAL HIGH-ROAS FRAMEWORKS (Borrowed from Cleaning / 3C / Live / Skit / ASMR Hits!) ===
+    # === CROSS-CATEGORY UNIVERSAL HIGH-ROAS FRAMEWORKS (With Authentic Native Visual Overlays!) ===
     {
         "id": "cross01_cleaning_vs_fake",
         "category_group": "cross",
-        "archetype": "跨类目(家居清洁爆款)·旧款vs新款极限打假对比流",
+        "archetype": "跨类目(家居清洁爆款)·旧款vs新款极限打假对比流 [带红绿对比标签]",
         "voice": "vi-VN-HoaiMyNeural",
         "beats": [
-            {"slot": "01_hook_pain", "prefer_keyword": "oldpain", "options": [
+            {"slot": "01_hook_pain", "prefer_keyword": "oldpain", "overlay": {"type": "vs_badge", "tone": "red", "text": "DAO LƯỠI TRẦN CŨ: DỄ XƯỚC ĐỎ DA"}, "options": [
                 "Dừng lại ngay! Đừng dùng mấy cây dao lưỡi trần rẻ tiền làm xước đỏ mặt nữa, so thử trực tiếp là thấy khác một trời một vực!",
             ]},
-            {"slot": "04_product_closeup", "prefer_keyword": "dualhead", "options": [
+            {"slot": "04_product_closeup", "prefer_keyword": "dualhead", "overlay": {"type": "vs_badge", "tone": "green", "text": "DAO 2 ĐẦU LƯỚI BẢO VỆ AN TOÀN"}, "options": [
                 "Bên này là em dao hai đầu tím nhám có răng lưới bảo vệ vi điểm, cầm chắc tay mà an toàn gấp mấy lần dao cũ.",
             ]},
-            {"slot": "02_action_demo", "montage_cuts": 2, "options": [
+            {"slot": "02_action_demo", "montage_cuts": 2, "overlay": {"type": "vs_badge", "tone": "green", "text": "LƯỚT ÊM KHÔNG RÁT • SẠCH GỌN"}, "options": [
                 "Lướt một đường nhẹ nhàng qua lông mày với lông tơ má là sạch bóng, không hề châm chích hay đỏ rát.",
             ]},
             {"slot": "03_proof_result", "prefer_keyword": "hairproof", "options": [
@@ -487,16 +487,16 @@ BUILTIN_EYEBROW_FRAMEWORKS: list[dict] = [
     {
         "id": "cross02_3c_micro_tech",
         "category_group": "cross",
-        "archetype": "跨类目(3C数码爆款)·微距防割黑科技结构拆解流",
+        "archetype": "跨类目(3C数码爆款)·微距防割黑科技结构拆解流 [带参数HUD标牌]",
         "voice": "vi-VN-NamMinhNeural",
         "beats": [
-            {"slot": "04_product_closeup", "prefer_keyword": "dualhead", "options": [
+            {"slot": "04_product_closeup", "prefer_keyword": "dualhead", "overlay": {"type": "tech_hud", "title": "CẤU TRÚC LƯỚI VI ĐIỂM 0.1mm", "sub": "Rãnh bảo vệ chống phạm biểu bì da"}, "options": [
                 "Tại sao cùng là lưỡi thép mà cây dao tím này miết trên tay không đứt còn dao thường sơ sẩy là chảy máu?",
             ]},
-            {"slot": "02_action_demo", "prefer_keyword": "safetest", "options": [
+            {"slot": "02_action_demo", "prefer_keyword": "safetest", "overlay": {"type": "tech_hud", "title": "TEST THỰC TẾ TRÊN DA", "sub": "Gạt khô trực tiếp êm ru không trầy"}, "options": [
                 "Bí mật nằm ở lớp lưới chắn vi điểm bọc sát mép lưỡi, chỉ cho sợi lông lọt qua chứ không chạm sâu vào biểu bì da.",
             ]},
-            {"slot": "02_action_demo", "montage_cuts": 2, "options": [
+            {"slot": "02_action_demo", "montage_cuts": 2, "overlay": {"type": "tech_hud", "title": "THIẾT KẾ 2 ĐẦU CHUYÊN BIỆT", "sub": "Đầu lớn cạo má • Đầu mini tỉa mày/mũi"}, "options": [
                 "Kết hợp cấu trúc hai đầu một to một nhỏ giúp vừa cạo diện rộng vừa tỉa góc hẹp chuẩn từng milimet.",
             ]},
             {"slot": "05_ending_packshot", "options": [
@@ -507,13 +507,13 @@ BUILTIN_EYEBROW_FRAMEWORKS: list[dict] = [
     {
         "id": "cross03_live_comment_clapback",
         "category_group": "cross",
-        "archetype": "跨类目(直播间切片爆款)·评论区质疑现场硬核打脸流",
+        "archetype": "跨类目(评论区回复爆款)·质疑评论贴纸现场实测流 [带原生评论气泡]",
         "voice": "vi-VN-HoaiMyNeural",
         "beats": [
-            {"slot": "01_hook_pain", "options": [
+            {"slot": "02_action_demo", "overlay": {"type": "comment_reply", "user": "minhanh_99", "text": "17k chắc dao cùn lắm cạo sao nổi, sợ xước mặt quá..."}, "options": [
                 "Hôm qua có bạn bình luận bảo dao mười bảy nghìn chắc cùn lắm cạo không nổi đâu, nay em test trực tiếp trước camera luôn nha!",
             ]},
-            {"slot": "02_action_demo", "montage_cuts": 2, "options": [
+            {"slot": "02_action_demo", "montage_cuts": 2, "overlay": {"type": "vs_badge", "tone": "green", "text": "TEST TRỰC TIẾP: ĐI KHÔ VẪN NGỌT"}, "options": [
                 "Nhìn kỹ nè, không cần bọt không cần kem gì hết, đi khô nhẹ tay qua chân mày với lông mặt vẫn đứt ngọt lịm.",
             ]},
             {"slot": "03_proof_result", "prefer_keyword": "hairproof", "options": [
@@ -530,13 +530,13 @@ BUILTIN_EYEBROW_FRAMEWORKS: list[dict] = [
     {
         "id": "cross04_couple_skit_reversal",
         "category_group": "cross",
-        "archetype": "跨类目(剧情反转爆款)·老公偷用修眉刀真香种草流",
+        "archetype": "跨类目(剧情反转爆款)·老公偷用修眉刀真香种草流 [带顶部POV剧情条]",
         "voice": "vi-VN-HoaiMyNeural",
         "beats": [
-            {"slot": "02_action_demo", "prefer_keyword": "stubble", "options": [
+            {"slot": "02_action_demo", "prefer_keyword": "stubble", "overlay": {"type": "pov_banner", "text": "POV: Mua dao tỉa mày mà chồng dùng ghiền hơn vợ"}, "options": [
                 "Mua cây dao tỉa chân mày về để bàn trang điểm mà quay đi quay lại thấy ông chồng cầm tỉa râu mép với lông mũi mê mẩn luôn!",
             ]},
-            {"slot": "04_product_closeup", "prefer_keyword": "twopack", "options": [
+            {"slot": "04_product_closeup", "prefer_keyword": "twopack", "overlay": {"type": "vs_badge", "tone": "green", "text": "COMBO 2 CÂY 32.000₫ • CHIA ĐÔI VỆ SINH"}, "options": [
                 "May mà lúc đặt em khôn lấy luôn combo hai cây ba mươi hai nghìn, mỗi đứa một cây có nắp đậy riêng khỏi giành nhau.",
             ]},
             {"slot": "02_action_demo", "prefer_keyword": "brow", "options": [
@@ -632,6 +632,7 @@ def instantiate_framework(fw: dict, profile: dict, rng: random.Random) -> dict:
             "text": picked_txt,
             "prefer_keyword": b.get("prefer_keyword"),
             "montage_cuts": int(b.get("montage_cuts", 1)),
+            "overlay": b.get("overlay"),
         })
     voices = profile.get("voices") or ["vi-VN-HoaiMyNeural"]
     voice = fw.get("voice") if (fw.get("voice") and rng.random() < 0.75) else rng.choice(voices)

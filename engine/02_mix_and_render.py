@@ -31,7 +31,7 @@ import time
 import wave
 import edge_tts
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 W, H = 720, 1280
 FPS = 30
@@ -367,14 +367,20 @@ def build_combinatorial_script(
         beats = []
         for b in base_fw["beats"]:
             s = b["slot"]
-            choices = [ln for ln in pool[s] if ln not in used_texts] or pool[s]
-            picked = rng.choice(choices)
+            # If this beat carries a framework-defining visual overlay (e.g. comment reply bubble / POV banner),
+            # keep its framework-matched voiceover options so voice & on-screen sticker always match 100%!
+            if b.get("overlay") and b.get("options"):
+                picked = rng.choice(b["options"])
+            else:
+                choices = [ln for ln in pool[s] if ln not in used_texts] or pool[s]
+                picked = rng.choice(choices)
             used_texts.add(picked)
             beats.append({
                 "slot": s,
                 "text": picked,
                 "prefer_keyword": b.get("prefer_keyword"),
                 "montage_cuts": int(b.get("montage_cuts", 1)),
+                "overlay": b.get("overlay"),
             })
         shash = hashlib.sha1("|".join(x["text"] for x in beats).encode("utf-8")).hexdigest()[:12]
         if shash not in seen_hashes:
@@ -560,6 +566,123 @@ def assemble_slot_video(
     return [c1], []
 
 
+def _load_font(size: int, bold: bool = True) -> ImageFont.FreeTypeFont:
+    candidates = (
+        ["C:/Windows/Fonts/arialbd.ttf", "C:/Windows/Fonts/segoeui.ttf"]
+        if bold
+        else ["C:/Windows/Fonts/arial.ttf", "C:/Windows/Fonts/segoeui.ttf"]
+    )
+    for fp in candidates:
+        if Path(fp).exists():
+            return ImageFont.truetype(fp, size)
+    return ImageFont.load_default()
+
+
+def _wrap_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont, max_w: int) -> list[str]:
+    words = text.split()
+    lines, cur = [], ""
+    for w in words:
+        test = (cur + " " + w).strip()
+        if draw.textbbox((0, 0), test, font=font)[2] <= max_w or not cur:
+            cur = test
+        else:
+            lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def render_overlay_card_png(overlay: dict, out_png: Path, rng: random.Random) -> bool:
+    """Render crisp native-TikTok RGBA visual sticker overlay matching the framework's promise."""
+    ov_type = overlay.get("type", "")
+    if not ov_type:
+        return False
+    canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(canvas)
+
+    if ov_type == "comment_reply":
+        # Authentic TikTok white rounded Comment Reply Sticker Card (upper-left safe zone)
+        users = ["minhanh_99", "thuha_beauty", "linhchi.2k", "quynhnhu_vn", "ngocmai.review"]
+        user = overlay.get("user") if rng.random() < 0.4 else rng.choice(users)
+        text = overlay.get("text", "17k chắc dao cùn lắm cạo sao nổi...")
+        f_sub = _load_font(22, bold=False)
+        f_txt = _load_font(28, bold=True)
+        f_av = _load_font(26, bold=True)
+
+        box_x, box_y, box_w = 34, 140, 560
+        lines = _wrap_text(draw, text, f_txt, box_w - 104)
+        box_h = 56 + len(lines) * 36 + 22
+
+        # Soft drop shadow + white rounded bubble + speech tail
+        draw.rounded_rectangle([box_x + 4, box_y + 6, box_x + box_w + 4, box_y + box_h + 6], radius=22, fill=(0, 0, 0, 95))
+        draw.rounded_rectangle([box_x, box_y, box_x + box_w, box_y + box_h], radius=22, fill=(255, 255, 255, 248))
+        draw.polygon([(box_x + 28, box_y + box_h - 2), (box_x + 56, box_y + box_h - 2), (box_x + 24, box_y + box_h + 22)], fill=(255, 255, 255, 248))
+
+        # Avatar circle
+        av_x, av_y, av_r = box_x + 20, box_y + 24, 24
+        av_col = rng.choice([(139, 92, 246, 255), (236, 72, 153, 255), (14, 165, 233, 255), (245, 158, 11, 255)])
+        draw.ellipse([av_x, av_y, av_x + av_r * 2, av_y + av_r * 2], fill=av_col)
+        init_ch = user[0].upper()
+        ib = draw.textbbox((0, 0), init_ch, font=f_av)
+        draw.text((av_x + av_r - (ib[2] - ib[0]) // 2, av_y + av_r - (ib[3] - ib[1]) // 2 - 4), init_ch, fill=(255, 255, 255, 255), font=f_av)
+
+        # Header & wrapped bold comment text
+        draw.text((box_x + 82, box_y + 18), f"Trả lời bình luận của @{user}", fill=(100, 116, 139, 255), font=f_sub)
+        ty = box_y + 50
+        for ln in lines:
+            draw.text((box_x + 82, ty), ln, fill=(15, 23, 42, 255), font=f_txt)
+            ty += 36
+
+    elif ov_type == "vs_badge":
+        tone = overlay.get("tone", "green")
+        text = overlay.get("text", "")
+        bg = (220, 38, 38, 242) if tone == "red" else (22, 163, 74, 242)
+        border = (254, 202, 202, 255) if tone == "red" else (187, 247, 208, 255)
+        f_b = _load_font(28, bold=True)
+        bb = draw.textbbox((0, 0), text, font=f_b)
+        tw, th = bb[2] - bb[0], bb[3] - bb[1]
+        pw, ph = min(W - 48, tw + 56), th + 32
+        px, py = (W - pw) // 2, 118
+        draw.rounded_rectangle([px + 3, py + 5, px + pw + 3, py + ph + 5], radius=18, fill=(0, 0, 0, 110))
+        draw.rounded_rectangle([px, py, px + pw, py + ph], radius=18, fill=bg, outline=border, width=2)
+        draw.text((px + (pw - tw) // 2, py + (ph - th) // 2 - 3), text, fill=(255, 255, 255, 255), font=f_b)
+
+    elif ov_type == "tech_hud":
+        title = overlay.get("title", "")
+        sub = overlay.get("sub", "")
+        f_t = _load_font(27, bold=True)
+        f_s = _load_font(22, bold=False)
+        bw, bh = 560, 96
+        bx, by = 34, 124
+        draw.rounded_rectangle([bx, by, bx + bw, by + bh], radius=16, fill=(12, 16, 28, 224), outline=(169, 147, 230, 235), width=2)
+        draw.rounded_rectangle([bx + 12, by + 16, bx + 20, by + bh - 16], radius=4, fill=(169, 147, 230, 255))
+        draw.text((bx + 34, by + 16), title, fill=(255, 255, 255, 255), font=f_t)
+        draw.text((bx + 34, by + 54), sub, fill=(103, 232, 249, 255), font=f_s)
+
+    elif ov_type == "pov_banner":
+        text = overlay.get("text", "")
+        f_p = _load_font(29, bold=True)
+        lines = _wrap_text(draw, text, f_p, W - 120)
+        lh = 38
+        ph = len(lines) * lh + 28
+        pw = W - 76
+        px, py = 38, 124
+        draw.rounded_rectangle([px + 3, py + 5, px + pw + 3, py + ph + 5], radius=20, fill=(0, 0, 0, 100))
+        draw.rounded_rectangle([px, py, px + pw, py + ph], radius=20, fill=(255, 255, 255, 246))
+        ty = py + 14
+        for ln in lines:
+            lb = draw.textbbox((0, 0), ln, font=f_p)
+            lw = lb[2] - lb[0]
+            draw.text((px + (pw - lw) // 2, ty), ln, fill=(15, 23, 42, 255), font=f_p)
+            ty += lh
+    else:
+        return False
+
+    canvas.save(out_png)
+    return True
+
+
 def build_qc_strip(identity_png: Path, final_mp4: Path, timestamps: list[float], out_jpg: Path):
     tmp = out_jpg.parent / "_qc_tmp"
     tmp.mkdir(exist_ok=True)
@@ -645,6 +768,7 @@ def build_one_ad(idx: int, sku_dir: Path, profile: dict, out_dir: Path, ledger: 
             "start_global": t_cursor,
             "duration": seg_dur,
             "words": words,
+            "overlay": beat.get("overlay"),
         })
 
         slot_mp4s, inner_cuts = assemble_slot_video(
@@ -702,17 +826,40 @@ def build_one_ad(idx: int, sku_dir: Path, profile: dict, out_dir: Path, ledger: 
         bar_color = rng.choice(["0xA993E6@0.88", "0xFFD54F@0.88", "0x4DD0E1@0.88"])
         prog_bar = f",drawbox=x=0:y=0:w='iw*(t/{max(1.0, t_cursor):.2f})':h=6:color={bar_color}:t=fill"
 
+    # Render native visual overlay PNGs (comment reply bubble / VS badges / tech HUD / POV banner) per beat
+    overlay_inputs: list[str] = []
+    overlay_filters: list[str] = []
+    cur_v = "[v0]"
+    next_in_idx = 3
+    for seg_i, seg in enumerate(timed_segs):
+        ov = seg.get("overlay")
+        if ov and isinstance(ov, dict):
+            ov_png = work / f"ov_{seg_i:02d}.png"
+            if render_overlay_card_png(ov, ov_png, rng):
+                overlay_inputs += ["-i", str(ov_png)]
+                st_t = round(seg["start_global"], 2)
+                et_t = round(seg["start_global"] + seg["duration"], 2)
+                out_v = f"[vo_{seg_i:02d}]"
+                overlay_filters.append(f"{cur_v}[{next_in_idx}:v]overlay=0:0:enable='between(t,{st_t:.2f},{et_t:.2f})'{out_v}")
+                cur_v = out_v
+                next_in_idx += 1
+
     vo_vol = round(rng.uniform(1.18, 1.26), 2)
     bgm_vol = round(rng.uniform(0.22, 0.29), 2)
     cq_val = str(rng.choice([19, 20, 21]))
 
     final_mp4 = out_dir / f"{profile['sku_id']}_v{seq_no:04d}_{tpl['id']}.mp4"
-    vf_chain = f"[0:v]ass='{ass_escaped}'{prog_bar}[v];[1:a]volume={vo_vol}[vo];[2:a]volume={bgm_vol}[bgm];[vo][bgm]amix=inputs=2:duration=first:normalize=0[a]"
+    ov_chain = (";" + ";".join(overlay_filters)) if overlay_filters else ""
+    vf_chain = (
+        f"[0:v]ass='{ass_escaped}'{prog_bar}[v0]{ov_chain};"
+        f"[1:a]volume={vo_vol}[vo];[2:a]volume={bgm_vol}[bgm];"
+        f"[vo][bgm]amix=inputs=2:duration=first:normalize=0[a]"
+    )
     cmd = [
         FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
-        "-i", str(v_cat), "-i", str(vo_full), "-i", str(bgm_wav),
+        "-i", str(v_cat), "-i", str(vo_full), "-i", str(bgm_wav), *overlay_inputs,
         "-filter_complex", vf_chain,
-        "-map", "[v]", "-map", "[a]",
+        "-map", cur_v, "-map", "[a]",
         "-c:v", "h264_nvenc", "-preset", "p4", "-cq", cq_val,
         "-c:a", "aac", "-b:a", "128k",
         "-map_metadata", "-1", "-movflags", "+faststart",
@@ -722,9 +869,9 @@ def build_one_ad(idx: int, sku_dir: Path, profile: dict, out_dir: Path, ledger: 
     if res.returncode != 0:
         cmd = [
             FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
-            "-i", str(v_cat), "-i", str(vo_full), "-i", str(bgm_wav),
+            "-i", str(v_cat), "-i", str(vo_full), "-i", str(bgm_wav), *overlay_inputs,
             "-filter_complex", vf_chain,
-            "-map", "[v]", "-map", "[a]",
+            "-map", cur_v, "-map", "[a]",
             "-c:v", "libx264", "-preset", "fast", "-crf", "19",
             "-c:a", "aac", "-b:a", "128k",
             "-map_metadata", "-1", "-movflags", "+faststart",
