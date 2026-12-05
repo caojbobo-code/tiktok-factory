@@ -17,6 +17,9 @@ _tts_cache/
 _rejected/
 untagged/
 shot_bank_cross/
+config/ai_vision.json
+_ai_sliced_manifest.json
+_ai_sb_tmp/
 raw_videos/
 output/
 shot_bank/

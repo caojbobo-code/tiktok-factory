@@ -429,8 +429,9 @@ def render_subclip(src: Path, target_dur: float, out_mp4: Path, rng: random.Rand
 def source_id_of(clip_path: Path) -> str:
     """Extract creator/source video identifier so one video doesn't repeat the same creator."""
     stem = clip_path.stem
-    if "_auto_" in stem:
-        return stem.split("_auto_")[0]
+    for sep in ("_auto_", "_ai_"):
+        if sep in stem:
+            return stem.split(sep)[0]
     parts = stem.split("_")
     if len(parts) >= 3 and parts[0] in ("tt", "url", "net"):
         return "_".join(parts[:3])

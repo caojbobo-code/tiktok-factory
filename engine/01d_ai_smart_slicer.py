@@ -1,0 +1,369 @@
+#!/usr/bin/env python3
+"""Step 1D: Multimodal AI Storyboard Smart Slicer, Same-Product Inspector & Auto-Recolor Router.
+
+Ultra-low-token architecture (~1,600 tokens per whole video -> ~0.15 RMB/day for 30 raw videos -> 500 remixed ads!):
+  1. Samples 1 frame per second (or adaptive step for >24s videos), stamps exact [03.0s] timecode badges on each frame,
+     and packs the whole video into ONE 4-column Storyboard Contact Sheet JPEG.
+  2. Sends Image 1 (official white-bg product_identity.png) + Image 2 (Timestamped Storyboard) in a SINGLE VLM call.
+     Supports:
+       - Google Gemini 2.5 Flash (OpenAI-compatible endpoint or native)
+       - Aliyun Bailian / DashScope (qwen-vl-max / qwen2.5-vl-72b-instruct)
+       - SiliconFlow (Qwen/Qwen2.5-VL-72B-Instruct)
+       - OpenAI (gpt-4o-mini / gpt-4o)
+       - Local Ollama (qwen2.5vl:3b / qwen2.5vl:7b on 127.0.0.1:11434, 0 tokens)
+  3. Even on continuous 1-take selfie videos without camera cuts, slices exact [start, end] semantic action beats:
+       - 01_hook_pain (old razor / pain contrast)
+       - 02_action_demo (shaving brow/peach-fuzz/stubble with matching dual-ended mold)
+       - 03_proof_result (shaved hair/stubble on palm/tissue/blade or smooth skin result)
+       - 04_product_closeup (holding up matching dual-ended razor / safety guard / caps closeup)
+  4. If VLM detects a matching dual-ended razor in pink/blue/green/cyan, automatically triggers HSV handle recolor
+     (01c_recolor_product.py) to convert it into our target color (#A993E6) before entering hero slots!
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import importlib.util
+import io
+import json
+import math
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import urllib.request
+import imageio_ffmpeg
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parent.parent
+CONFIG_PATH = ROOT / "config/ai_vision.json"
+FFMPEG = shutil.which("ffmpeg") or imageio_ffmpeg.get_ffmpeg_exe()
+
+PROVIDER_PRESETS = {
+    "dashscope": {
+        "name": "阿里百炼 Qwen2.5-VL-72B (国内直连·约1毛5/天)",
+        "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+        "model": "qwen2.5-vl-72b-instruct",
+    },
+    "gemini": {
+        "name": "Google Gemini 2.5 Flash (极速原生多模态·有免费额度)",
+        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        "model": "gemini-2.5-flash",
+    },
+    "siliconflow": {
+        "name": "硅基流动 Qwen2.5-VL-72B (高性价比国内源)",
+        "base_url": "https://api.siliconflow.cn/v1/chat/completions",
+        "model": "Qwen/Qwen2.5-VL-72B-Instruct",
+    },
+    "openai": {
+        "name": "OpenAI GPT-4o-mini (海外通用·约1毛/天)",
+        "base_url": "https://api.openai.com/v1/chat/completions",
+        "model": "gpt-4o-mini",
+    },
+    "ollama": {
+        "name": "本机离线 Ollama (qwen2.5vl:3b / 7b · 0 Token)",
+        "base_url": "http://127.0.0.1:11434/v1/chat/completions",
+        "model": "qwen2.5vl:7b",
+    },
+}
+
+
+def load_mod(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, str(path))
+    mod = importlib.util.module_from_spec(spec)
+    assert spec and spec.loader
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def load_vision_config() -> dict:
+    default_cfg = {
+        "provider": "dashscope",
+        "base_url": PROVIDER_PRESETS["dashscope"]["base_url"],
+        "model": PROVIDER_PRESETS["dashscope"]["model"],
+        "api_key": os.environ.get("VLM_API_KEY", ""),
+    }
+    if CONFIG_PATH.exists():
+        try:
+            saved = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+            default_cfg.update({k: v for k, v in saved.items() if v is not None})
+        except Exception:
+            pass
+    return default_cfg
+
+
+def probe_duration(path: Path) -> float:
+    res = subprocess.run([FFMPEG, "-hide_banner", "-i", str(path)], capture_output=True, text=True)
+    m = re.search(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", res.stderr)
+    if not m:
+        return 0.0
+    return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))
+
+
+def build_timestamped_storyboard(mp4: Path, dur: float, tmp_dir: Path) -> tuple[Image.Image, float]:
+    """Sample up to 24 frames across the video, stamp exact [04.5s] timecodes, and tile into a 4-col storyboard."""
+    step = max(1.0, round(dur / 24.0, 2))
+    timestamps = []
+    t = 0.3
+    while t < max(0.5, dur - 0.2) and len(timestamps) < 24:
+        timestamps.append(round(t, 1))
+        t += step
+
+    tw, th = 216, 384
+    cols = 4
+    rows = max(1, math.ceil(len(timestamps) / cols))
+    sheet = Image.new("RGB", (cols * tw, rows * th), (16, 18, 24))
+    draw = ImageDraw.Draw(sheet)
+    try:
+        font = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", 22)
+    except Exception:
+        font = ImageFont.load_default()
+
+    for idx, ts in enumerate(timestamps):
+        fp = tmp_dir / f"sb_{idx:02d}.jpg"
+        subprocess.run(
+            [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{ts:.2f}", "-i", str(mp4), "-frames:v", "1", str(fp)],
+            check=False,
+        )
+        if fp.exists():
+            im = Image.open(fp).convert("RGB").resize((tw, th), Image.Resampling.LANCZOS)
+            fp.unlink(missing_ok=True)
+            x0 = (idx % cols) * tw
+            y0 = (idx // cols) * th
+            sheet.paste(im, (x0, y0))
+            label = f"{ts:04.1f}s"
+            draw.rectangle([x0 + 6, y0 + 6, x0 + 84, y0 + 36], fill=(0, 0, 0))
+            draw.text((x0 + 12, y0 + 9), label, fill=(255, 230, 50), font=font)
+
+    return sheet, step
+
+
+def img_to_b64(img: Image.Image, max_w: int = 864, quality: int = 82) -> str:
+    im = img.copy()
+    if im.width > max_w:
+        im = im.resize((max_w, int(im.height * (max_w / im.width))), Image.Resampling.LANCZOS)
+    buf = io.BytesIO()
+    im.save(buf, format="JPEG", quality=quality)
+    return base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+def query_storyboard_vlm(identity_img: Image.Image, storyboard_img: Image.Image, dur: float, profile: dict, cfg: dict) -> tuple[list[dict], dict]:
+    target_hex = profile.get("target_color_hex", "#A993E6")
+    prompt = (
+        f"You are an expert TikTok e-commerce short-video editor and strict product-consistency inspector.\n"
+        f"Image 1 is our OFFICIAL HERO PRODUCT: {profile.get('product_name_zh')} ({profile.get('product_name_vi')}), target color {target_hex} (slim matte lavender/purple dual-ended razor with safety guard + frosted caps).\n"
+        f"Image 2 is a timestamped storyboard (0.0s to {dur:.1f}s) of a raw creator video.\n\n"
+        f"TASK: Slice this video into clean, usable 1.6s-6.0s atomic shots and classify each shot into a slot:\n"
+        f"- '01_hook_pain': Creator showing an OLD/wrong razor, bare metal blade, red scratch, or messy unshaven brow/stubble problem before shaving (non-matching razors ARE allowed ONLY here as contrast!).\n"
+        f"- '02_action_demo': Creator actively shaving eyebrow, facial peach fuzz, lip hair, or jaw stubble ON SKIN using the SAME slim dual-ended razor mold.\n"
+        f"- '03_proof_result': Showing shaved hair/stubble on palm/tissue/blade tip, or close-up smooth clean skin result after shaving.\n"
+        f"- '04_product_closeup': Holding up the slim dual-ended razor, showing both large & small heads, safety mesh guard, or translucent caps.\n\n"
+        f"STRICT RULES:\n"
+        f"1. SKIP talking-head-only idle moments, blurry transitions, CapCut floral template borders, or shots promoting a DIFFERENT shape single-blade razor in 02_action_demo / 04_product_closeup!\n"
+        f"2. If the razor in 02_action_demo or 04_product_closeup has the EXACT slim dual-ended mold but is pink/blue/green/cyan instead of purple, set \"needs_recolor\": true and \"detected_color\": \"pink\" (or blue/cyan/green).\n"
+        f"3. Each segment must be between 1.6s and 6.0s and within [0.0, {dur:.1f}].\n\n"
+        f"Reply ONLY with valid JSON object:\n"
+        f'{{"segments": [{{"start": 0.5, "end": 3.5, "slot": "02_action_demo", "same_mold": true, "detected_color": "purple", "needs_recolor": false, "reason": "short zh reason"}}]}}'
+    )
+
+    payload = {
+        "model": cfg["model"],
+        "temperature": 0.1,
+        "messages": [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": prompt},
+                    {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{img_to_b64(identity_img, 420, 85)}"}},
+                    {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{img_to_b64(storyboard_img, 864, 82)}"}},
+                ],
+            }
+        ],
+    }
+
+    api_key = cfg.get("api_key") or "ollama"
+    req = urllib.request.Request(
+        cfg["base_url"],
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {api_key}",
+            "User-Agent": "TikTokFactory/2.0",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=75) as resp:
+        raw_resp = json.loads(resp.read().decode("utf-8"))
+
+    usage = raw_resp.get("usage") or {}
+    content = raw_resp["choices"][0]["message"]["content"]
+    # Strip markdown code fences if present
+    cleaned = re.sub(r"^```(?:json)?|```$", "", content.strip(), flags=re.MULTILINE).strip()
+    m = re.search(r"\{.*\}", cleaned, re.S)
+    if not m:
+        raise ValueError(f"Unparseable VLM JSON: {content[:200]}")
+    parsed = json.loads(m.group(0))
+    return parsed.get("segments") or [], usage
+
+
+def cut_normalized_clip(src_mp4: Path, start: float, end: float, dst_mp4: Path) -> bool:
+    dur = round(end - start, 2)
+    if dur < 1.3:
+        return False
+    vf = "crop=iw*0.96:ih*0.96,scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,fps=30,format=yuv420p"
+    cmd = [
+        FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+        "-ss", f"{start:.2f}", "-i", str(src_mp4), "-t", f"{dur:.2f}",
+        "-vf", vf, "-c:v", "h264_nvenc", "-preset", "p4", "-cq", "20", "-an", str(dst_mp4),
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    if res.returncode != 0:
+        cmd = [
+            FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+            "-ss", f"{start:.2f}", "-i", str(src_mp4), "-t", f"{dur:.2f}",
+            "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-an", str(dst_mp4),
+        ]
+        subprocess.run(cmd, check=False)
+    return dst_mp4.exists() and dst_mp4.stat().st_size > 25_000
+
+
+def run_ai_smart_slice(sku_dir: Path, max_videos: int = 30, force_reslice: bool = False) -> dict:
+    cfg = load_vision_config()
+    if cfg["provider"] != "ollama" and not cfg.get("api_key"):
+        raise RuntimeError("尚未配置 AI 视觉大模型 API Key！请在 Web 控制台左上角【AI 视觉大脑】填入阿里百炼 / Gemini / 硅基流动 API Key（或切换为本机 Ollama）。")
+
+    prof = json.loads((sku_dir / "product_profile.json").read_text(encoding="utf-8"))
+    identity_img = Image.open(sku_dir / "product_identity.png").convert("RGB")
+    raw_dir = sku_dir / "raw_videos"
+    sb = sku_dir / "shot_bank"
+    for s in ("01_hook_pain", "02_action_demo", "03_proof_result", "04_product_closeup", "05_ending_packshot", "_rejected"):
+        (sb / s).mkdir(parents=True, exist_ok=True)
+
+    qa_mod = load_mod("qa", ROOT / "engine/01b_filter_and_tag.py")
+    recolor_mod = load_mod("rec", ROOT / "engine/01c_recolor_product.py")
+    ing_mod = load_mod("ing", ROOT / "engine/01_ingest_and_cut.py")
+    qa_mod.FFMPEG = FFMPEG
+
+    manifest_path = raw_dir / "_ai_sliced_manifest.json"
+    done_set: set[str] = set()
+    if manifest_path.exists() and not force_reslice:
+        try:
+            done_set = set(json.loads(manifest_path.read_text(encoding="utf-8")))
+        except Exception:
+            done_set = set()
+
+    videos = [p for p in sorted(raw_dir.glob("*.mp4")) if p.name not in done_set][:max_videos]
+    tmp_dir = sb / "_ai_sb_tmp"
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+
+    total_in_tok = 0
+    total_out_tok = 0
+    saved_clips = 0
+    recolored_clips = 0
+    valid_slots = {"01_hook_pain", "02_action_demo", "03_proof_result", "04_product_closeup"}
+
+    print(f"=== AI 视觉智能拆镜启动 | 模型={cfg['model']} | 待审原片={len(videos)} ===", flush=True)
+    for v_idx, mp4 in enumerate(videos, 1):
+        dur = probe_duration(mp4)
+        if dur < 3.0:
+            continue
+        storyboard, _ = build_timestamped_storyboard(mp4, dur, tmp_dir)
+        try:
+            segs, usage = query_storyboard_vlm(identity_img, storyboard, dur, prof, cfg)
+        except Exception as exc:
+            print(f"  [VLM Error] {mp4.name}: {exc}", flush=True)
+            continue
+
+        in_t = int(usage.get("prompt_tokens") or 1600)
+        out_t = int(usage.get("completion_tokens") or 120)
+        total_in_tok += in_t
+        total_out_tok += out_t
+        print(f"[{v_idx}/{len(videos)}] {mp4.name} ({dur:.1f}s) -> AI 识出 {len(segs)} 个有效分镜 (Tokens: in={in_t}, out={out_t})", flush=True)
+
+        for s_idx, seg in enumerate(segs, 1):
+            slot = seg.get("slot", "")
+            if slot not in valid_slots:
+                continue
+            st = max(0.0, float(seg.get("start", 0.0)))
+            et = min(dur, float(seg.get("end", 0.0)))
+            if et - st < 1.4:
+                continue
+            if et - st > 6.5:
+                et = st + 6.0
+
+            # Enforce strict hero consistency: non-matching mold NEVER enters 02_action_demo / 04_product_closeup
+            if slot in ("02_action_demo", "04_product_closeup") and seg.get("same_mold") is False:
+                slot = "01_hook_pain"
+
+            clip_name = f"{mp4.stem}_ai_{s_idx:02d}.mp4"
+            tmp_clip = tmp_dir / clip_name
+            if not cut_normalized_clip(mp4, st, et, tmp_clip):
+                continue
+
+            # Pixel QA gate (reject black bars / CapCut floral bottom borders)
+            c_dur = probe_duration(tmp_clip)
+            frames = qa_mod.extract_sample_frames(tmp_clip, c_dur, tmp_dir)
+            ok, q_reason = qa_mod.check_local_pixel_qa(frames)
+            if not ok:
+                shutil.move(str(tmp_clip), str(sb / "_rejected" / clip_name))
+                print(f"    [拦截] {clip_name}: {q_reason}", flush=True)
+                continue
+
+            dst_clip = sb / slot / clip_name
+            if seg.get("needs_recolor") and slot in ("02_action_demo", "04_product_closeup"):
+                det_c = str(seg.get("detected_color", "pink")).lower()
+                src_colors = [det_c] if det_c in ("pink", "cyan", "blue", "green", "yellow") else ["pink", "cyan", "blue"]
+                try:
+                    recolor_mod.process_video_hsv(FFMPEG, tmp_clip, dst_clip, src_colors, prof.get("target_color_hex", "#A993E6"))
+                    tmp_clip.unlink(missing_ok=True)
+                    recolored_clips += 1
+                    saved_clips += 1
+                    print(f"    [AI入库+自动改淡紫 -> {slot}] {clip_name} ({st:.1f}s-{et:.1f}s): {seg.get('reason','')}", flush=True)
+                    continue
+                except Exception:
+                    pass
+
+            shutil.move(str(tmp_clip), str(dst_clip))
+            saved_clips += 1
+            print(f"    [AI入库 -> {slot}] {clip_name} ({st:.1f}s-{et:.1f}s): {seg.get('reason','')}", flush=True)
+
+        done_set.add(mp4.name)
+        manifest_path.write_text(json.dumps(sorted(done_set), ensure_ascii=False, indent=2), encoding="utf-8")
+
+    shutil.rmtree(tmp_dir, ignore_errors=True)
+    if not list((sb / "05_ending_packshot").glob("*.mp4")):
+        ing_mod.build_vn_packshot(sku_dir, prof, FFMPEG)
+
+    # Estimate cost (~2 RMB / 1M tokens average on Qwen2.5-VL-72B / Gemini Flash)
+    est_rmb = round((total_in_tok * 0.002 + total_out_tok * 0.006) / 1000.0, 4)
+    summary = {
+        "processed_videos": len(videos),
+        "saved_ai_clips": saved_clips,
+        "recolored_clips": recolored_clips,
+        "input_tokens": total_in_tok,
+        "output_tokens": total_out_tok,
+        "estimated_cost_rmb": est_rmb,
+    }
+    print(f"=== AI 智能拆镜完成：新增 {saved_clips} 个精准语义分镜（自动改色 {recolored_clips} 个）| 总耗 Token={total_in_tok + total_out_tok} (约 ¥{est_rmb}) ===", flush=True)
+    return summary
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--sku-dir", required=True)
+    ap.add_argument("--max-videos", type=int, default=30)
+    ap.add_argument("--force-reslice", action="store_true")
+    ap.add_argument("--auto-render", type=int, default=0, help="Immediately render N ads after AI smart slicing")
+    args = ap.parse_args()
+
+    sku_dir = Path(args.sku_dir)
+    run_ai_smart_slice(sku_dir, max_videos=args.max_videos, force_reslice=args.force_reslice)
+    if args.auto_render > 0:
+        mix_py = ROOT / "engine/02_mix_and_render.py"
+        import sys
+        subprocess.run([sys.executable, str(mix_py), "--sku-dir", str(sku_dir), "--count", str(args.auto_render)], check=True)
+
+
+if __name__ == "__main__":
+    main()

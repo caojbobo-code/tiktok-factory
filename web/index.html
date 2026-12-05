@@ -86,11 +86,27 @@
       </div>
     </div>
 
+    <div class="card" style="border-color:#4b3582">
+      <h2>🧠 AI 视觉大脑（看片拆镜 · 认形状同款 · 异色自动改淡紫）</h2>
+      <label>选择视觉模型通道（入库审片仅1次，日出500条成片仅耗约¥0.15）</label>
+      <select id="vlmProvider" onchange="onProviderChange()"></select>
+      <div class="row" style="margin-top:6px">
+        <div style="flex:1"><label>模型名</label><input id="vlmModel" /></div>
+        <div style="flex:1"><label>API Key <span id="vlmKeyBadge" style="color:#a9f5b5"></span></label><input id="vlmKey" type="password" placeholder="粘贴 API Key (Ollama免填)" /></div>
+      </div>
+      <label>接口地址 (Base URL)</label>
+      <input id="vlmUrl" />
+      <div class="row" style="margin-top:10px">
+        <button class="sec" onclick="saveVisionConfig()" style="flex:1">💾 保存视觉大脑</button>
+        <button onclick="runAction('ai_slice')" style="flex:1">👁️ 仅运行 AI 拆镜分槽</button>
+      </div>
+    </div>
+
     <div class="card">
       <h2>3. 镜头槽位库存</h2>
       <div class="slots" id="slotGrid"></div>
       <div class="row" style="margin-top:10px">
-        <button class="sec" onclick="runAction('filter')" style="width:100%">自动过滤黑边 / 静帧</button>
+        <button class="sec" onclick="runAction('filter')" style="width:100%">本地规则盲筛黑边 / 静帧</button>
       </div>
     </div>
   </div>
@@ -104,8 +120,9 @@
       <div class="row" style="flex-wrap:wrap">
         <label style="margin:0;white-space:nowrap">出片数：</label>
         <input id="renderCount" type="number" value="10" min="1" max="500" style="width:76px" />
-        <button class="cta" onclick="runAction('render')">🚀 6维防重批量出片</button>
-        <button onclick="runAction('autopilot')">⚡ 一键零Token全自动跑通 (增量下载+切片+出片)</button>
+        <button class="cta" onclick="runAction('ai_slice_and_render')">🧠 AI 看片拆镜 → 剪辑出片</button>
+        <button onclick="runAction('render')">🚀 直接用现有库存混剪</button>
+        <button class="sec" onclick="runAction('autopilot')">⚡ 全自动增量流水线</button>
         <button class="sec" onclick="downloadAllZip()">📦 下载全部 (.zip)</button>
       </div>
       <div style="margin-top:12px">
@@ -147,12 +164,47 @@
 
 <script>
 let currentSku = "";
+let vlmPresets = {};
 async function init() {
+  const vres = await fetch("/api/vision_config").then(r => r.json());
+  vlmPresets = vres.presets || {};
+  const psel = document.getElementById("vlmProvider");
+  psel.innerHTML = Object.entries(vlmPresets).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("");
+  if (vres.config) {
+    psel.value = vres.config.provider || "dashscope";
+    document.getElementById("vlmModel").value = vres.config.model || "";
+    document.getElementById("vlmUrl").value = vres.config.base_url || "";
+    document.getElementById("vlmKeyBadge").textContent = vres.config.has_key ? `(${vres.config.masked_key})` : "(未填)";
+  }
+
   const res = await fetch("/api/skus").then(r => r.json());
   const sel = document.getElementById("skuSelect");
   sel.innerHTML = res.skus.map(s => `<option value="${s.sku_id}">${s.name_zh} (${s.sku_id})</option>`).join("");
   if (res.skus.length) { currentSku = res.skus[0].sku_id; await loadSku(); }
   setInterval(pollTask, 1500);
+}
+
+function onProviderChange() {
+  const k = document.getElementById("vlmProvider").value;
+  if (vlmPresets[k]) {
+    document.getElementById("vlmModel").value = vlmPresets[k].model;
+    document.getElementById("vlmUrl").value = vlmPresets[k].base_url;
+  }
+}
+
+async function saveVisionConfig() {
+  const res = await fetch("/api/vision_config/save", { method:"POST", body:JSON.stringify({
+    provider: document.getElementById("vlmProvider").value,
+    model: document.getElementById("vlmModel").value,
+    base_url: document.getElementById("vlmUrl").value,
+    api_key: document.getElementById("vlmKey").value
+  })}).then(r => r.json());
+  if (res.ok) {
+    document.getElementById("vlmKey").value = "";
+    const vres = await fetch("/api/vision_config").then(r => r.json());
+    document.getElementById("vlmKeyBadge").textContent = vres.config.has_key ? `(${vres.config.masked_key})` : "(未填)";
+    alert("AI 视觉大脑配置已保存！现在可直接点击【🧠 AI 看片拆镜 → 剪辑出片】。");
+  }
 }
 
 async function loadSku() {

@@ -200,6 +200,17 @@ class FactoryHandler(BaseHTTPRequestHandler):
         if path == "/api/skus":
             self._send_json({"skus": list_skus()})
             return
+        if path == "/api/vision_config":
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("ai_s", str(ENGINE_DIR / "01d_ai_smart_slicer.py"))
+            ai_s = importlib.util.module_from_spec(spec)
+            assert spec and spec.loader
+            spec.loader.exec_module(ai_s)
+            cfg = ai_s.load_vision_config()
+            key = cfg.get("api_key", "")
+            masked = (key[:6] + "..." + key[-4:]) if len(key) > 12 else ("已配置" if key else "")
+            self._send_json({"config": {**cfg, "api_key": "", "has_key": bool(key), "masked_key": masked}, "presets": ai_s.PROVIDER_PRESETS})
+            return
         if path == "/api/sku":
             sku_id = (qs.get("id") or [""])[0]
             try:
@@ -322,6 +333,21 @@ class FactoryHandler(BaseHTTPRequestHandler):
             self._send_json({"ok": True, "summary": summary})
             return
 
+        if path == "/api/vision_config/save":
+            cfg_path = ROOT / "config/ai_vision.json"
+            cfg_path.parent.mkdir(parents=True, exist_ok=True)
+            old = json.loads(cfg_path.read_text(encoding="utf-8")) if cfg_path.exists() else {}
+            new_key = body.get("api_key", "").strip()
+            saved = {
+                "provider": body.get("provider", "dashscope"),
+                "base_url": body.get("base_url", "").strip(),
+                "model": body.get("model", "").strip(),
+                "api_key": new_key if new_key else old.get("api_key", ""),
+            }
+            cfg_path.write_text(json.dumps(saved, ensure_ascii=False, indent=2), encoding="utf-8")
+            self._send_json({"ok": True})
+            return
+
         if path == "/api/sku/save_prices":
             sku_id = body.get("sku_id", "")
             prof_path = PRODUCTS_DIR / sku_id / "product_profile.json"
@@ -348,6 +374,13 @@ class FactoryHandler(BaseHTTPRequestHandler):
             elif action == "filter":
                 cmd = [py, str(ENGINE_DIR / "01b_filter_and_tag.py"), "--sku-dir", sku_dir, "--local-only"]
                 ok, msg = run_background_cmd(f"黑边/静帧自动过筛 ({sku_id})", cmd)
+            elif action == "ai_slice":
+                cmd = [py, str(ENGINE_DIR / "01d_ai_smart_slicer.py"), "--sku-dir", sku_dir]
+                ok, msg = run_background_cmd(f"AI 视觉大脑智能看片拆镜 + 自动改色入库 ({sku_id})", cmd)
+            elif action == "ai_slice_and_render":
+                count = max(1, min(500, int(body.get("count", 10))))
+                cmd = [py, str(ENGINE_DIR / "01d_ai_smart_slicer.py"), "--sku-dir", sku_dir, "--auto-render", str(count)]
+                ok, msg = run_background_cmd(f"AI 智能看片拆镜 -> 6维防重出片 {count} 条 ({sku_id})", cmd)
             elif action == "render":
                 count = max(1, min(500, int(body.get("count", 5))))
                 cmd = [py, str(ENGINE_DIR / "02_mix_and_render.py"), "--sku-dir", sku_dir, "--count", str(count)]

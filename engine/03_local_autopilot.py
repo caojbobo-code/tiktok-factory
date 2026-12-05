@@ -129,63 +129,80 @@ def run_sku_pipeline(
                 print(f"  [Downloaded {dl_cnt}/{max_downloads}] {out_mp4.name}", flush=True)
             time.sleep(1.1)
 
-    # 3. Incremental scene slicing & zero-token Pixel + Hero-Color QA
-    sliced_manifest_path = raw_dir / "_sliced_manifest.json"
-    sliced_done: set[str] = set()
-    if sliced_manifest_path.exists():
+    # 3. Smart slicing: automatically use 01d_ai_smart_slicer if VLM API key or local Ollama is active; else fallback to local QA
+    ai_slicer = load_mod("ai_slicer", ENGINE_DIR / "01d_ai_smart_slicer.py")
+    vcfg = ai_slicer.load_vision_config()
+    use_ai_slicer = False
+    if vcfg.get("provider") != "ollama" and vcfg.get("api_key"):
+        use_ai_slicer = True
+    elif vcfg.get("provider") == "ollama":
         try:
-            sliced_done = set(json.loads(sliced_manifest_path.read_text(encoding="utf-8")))
+            import urllib.request
+            urllib.request.urlopen("http://127.0.0.1:11434/api/tags", timeout=1.5)
+            use_ai_slicer = True
         except Exception:
-            sliced_done = set()
+            use_ai_slicer = False
 
-    to_slice = [p for p in sorted(raw_dir.glob("*.mp4")) if p.name not in sliced_done and has_video_stream(p)]
-    for mp4 in to_slice:
-        ing.auto_slice_video(FF, mp4, sb / "untagged", thresh=0.22)
-        sliced_done.add(mp4.name)
-    sliced_manifest_path.write_text(json.dumps(sorted(sliced_done), ensure_ascii=False, indent=2), encoding="utf-8")
-
-    # Route untagged clips via local QA + hero color gate
-    untagged_clips = sorted((sb / "untagged").glob("*.mp4"))
     passed_new = 0
     rejected_new = 0
-    if untagged_clips:
-        tmp_qa = sb / "_qa_tmp"
-        tmp_qa.mkdir(exist_ok=True)
-        check_purple = prof.get("target_color_hex", "").upper() == "#A993E6"
-        by_src: dict[str, list[tuple[Path, bool]]] = {}
-        for clip in untagged_clips:
-            dur = qa.probe_duration(clip)
-            if dur < 1.2:
-                shutil.move(str(clip), str(sb / "_rejected" / clip.name))
-                rejected_new += 1
-                continue
-            frames = qa.extract_sample_frames(clip, dur, tmp_qa)
-            ok, _ = qa.check_local_pixel_qa(frames)
-            if not ok:
-                shutil.move(str(clip), str(sb / "_rejected" / clip.name))
-                rejected_new += 1
-                continue
-            hero_ok = qa.has_purple_hero_product(frames) if check_purple else True
-            src_key = clip.stem.split("_auto_")[0]
-            by_src.setdefault(src_key, []).append((clip, hero_ok))
-            passed_new += 1
-        shutil.rmtree(tmp_qa, ignore_errors=True)
+    if use_ai_slicer:
+        print(f"[Autopilot] 检测到 AI 视觉大脑已就绪 ({vcfg.get('model')})，启用时间戳故事板精准语义拆镜 + 自动改色！", flush=True)
+        ai_sum = ai_slicer.run_ai_smart_slice(sku_dir, max_videos=max(10, max_downloads))
+        passed_new = ai_sum["saved_ai_clips"]
+    else:
+        sliced_manifest_path = raw_dir / "_sliced_manifest.json"
+        sliced_done: set[str] = set()
+        if sliced_manifest_path.exists():
+            try:
+                sliced_done = set(json.loads(sliced_manifest_path.read_text(encoding="utf-8")))
+            except Exception:
+                sliced_done = set()
 
-        for _, clist in by_src.items():
-            n = len(clist)
-            for i, (c, hero_ok) in enumerate(clist):
-                frac = i / max(1, n - 1) if n > 1 else 0.5
-                if not hero_ok:
-                    slot = "01_hook_pain" if i == 0 else "03_proof_result"
-                elif i == 0:
-                    slot = "01_hook_pain"
-                elif frac >= 0.78 and n >= 3:
-                    slot = "03_proof_result"
-                elif i % 2 == 1:
-                    slot = "02_action_demo"
-                else:
-                    slot = "04_product_closeup"
-                shutil.move(str(c), str(sb / slot / c.name))
+        to_slice = [p for p in sorted(raw_dir.glob("*.mp4")) if p.name not in sliced_done and has_video_stream(p)]
+        for mp4 in to_slice:
+            ing.auto_slice_video(FF, mp4, sb / "untagged", thresh=0.22)
+            sliced_done.add(mp4.name)
+        sliced_manifest_path.write_text(json.dumps(sorted(sliced_done), ensure_ascii=False, indent=2), encoding="utf-8")
+
+        untagged_clips = sorted((sb / "untagged").glob("*.mp4"))
+        if untagged_clips:
+            tmp_qa = sb / "_qa_tmp"
+            tmp_qa.mkdir(exist_ok=True)
+            check_purple = prof.get("target_color_hex", "").upper() == "#A993E6"
+            by_src: dict[str, list[tuple[Path, bool]]] = {}
+            for clip in untagged_clips:
+                dur = qa.probe_duration(clip)
+                if dur < 1.2:
+                    shutil.move(str(clip), str(sb / "_rejected" / clip.name))
+                    rejected_new += 1
+                    continue
+                frames = qa.extract_sample_frames(clip, dur, tmp_qa)
+                ok, _ = qa.check_local_pixel_qa(frames)
+                if not ok:
+                    shutil.move(str(clip), str(sb / "_rejected" / clip.name))
+                    rejected_new += 1
+                    continue
+                hero_ok = qa.has_purple_hero_product(frames) if check_purple else True
+                src_key = clip.stem.split("_auto_")[0]
+                by_src.setdefault(src_key, []).append((clip, hero_ok))
+                passed_new += 1
+            shutil.rmtree(tmp_qa, ignore_errors=True)
+
+            for _, clist in by_src.items():
+                n = len(clist)
+                for i, (c, hero_ok) in enumerate(clist):
+                    frac = i / max(1, n - 1) if n > 1 else 0.5
+                    if not hero_ok:
+                        slot = "01_hook_pain" if i == 0 else "03_proof_result"
+                    elif i == 0:
+                        slot = "01_hook_pain"
+                    elif frac >= 0.78 and n >= 3:
+                        slot = "03_proof_result"
+                    elif i % 2 == 1:
+                        slot = "02_action_demo"
+                    else:
+                        slot = "04_product_closeup"
+                    shutil.move(str(c), str(sb / slot / c.name))
 
     # Build official ending packshot if not built yet
     if not list((sb / "05_ending_packshot").glob("*.mp4")):
