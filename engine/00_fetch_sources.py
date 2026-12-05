@@ -24,8 +24,8 @@ import imageio_ffmpeg
 import yt_dlp
 
 
-def try_tikwm_download(url: str, raw_dir: Path, custom_stem: str | None = None) -> dict | None:
-    """Resolve TikTok Shop / creator video via public tikwm no-watermark API (skips photo posts cleanly)."""
+def resolve_tikwm_meta(url: str) -> dict | None:
+    """Resolve TikTok video metadata & CDN play URL via tikwm API without blocking on MP4 bytes."""
     if "tiktok.com" not in url.lower():
         return None
     api = "https://www.tikwm.com/api/?url=" + urllib.parse.quote(url)
@@ -43,24 +43,54 @@ def try_tikwm_download(url: str, raw_dir: Path, custom_stem: str | None = None) 
     if not play_url or not vid:
         return None
     safe_author = "".join(c for c in author if c.isalnum())[:16] or "tt"
-    fname = f"{custom_stem}.mp4" if custom_stem else f"tt_{safe_author}_{vid}.mp4"
+    return {
+        "play_url": play_url,
+        "id": vid,
+        "creator": author,
+        "safe_author": safe_author,
+        "title": d.get("title", ""),
+        "duration": d.get("duration"),
+        "url": url,
+    }
+
+
+def download_cdn_mp4(meta: dict, raw_dir: Path, custom_stem: str | None = None) -> dict | None:
+    """Atomically download MP4 bytes from TikWM CDN via .part temp file (prevents half-written corrupt MP4s)."""
+    fname = f"{custom_stem}.mp4" if custom_stem else f"tt_{meta['safe_author']}_{meta['id']}.mp4"
     out_path = raw_dir / fname
+    part_path = raw_dir / f"{fname}.part"
     if not out_path.exists() or out_path.stat().st_size < 50_000:
-        vreq = urllib.request.Request(play_url, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://www.tiktok.com/"})
-        with urllib.request.urlopen(vreq, timeout=30) as vresp:
-            out_path.write_bytes(vresp.read())
-    if out_path.stat().st_size < 50_000:
+        vreq = urllib.request.Request(meta["play_url"], headers={"User-Agent": "Mozilla/5.0", "Referer": "https://www.tiktok.com/"})
+        try:
+            with urllib.request.urlopen(vreq, timeout=45) as vresp:
+                part_path.write_bytes(vresp.read())
+            if part_path.stat().st_size < 50_000:
+                part_path.unlink(missing_ok=True)
+                return None
+            part_path.replace(out_path)
+        except Exception:
+            part_path.unlink(missing_ok=True)
+            return None
+    if not out_path.exists() or out_path.stat().st_size < 50_000:
         out_path.unlink(missing_ok=True)
         return None
     return {
         "region": "URL_LIST",
-        "id": vid,
-        "creator": author,
-        "title": d.get("title", ""),
-        "duration": d.get("duration"),
+        "id": meta["id"],
+        "creator": meta["creator"],
+        "title": meta["title"],
+        "duration": meta["duration"],
         "file": out_path.name,
-        "url": url,
+        "url": meta["url"],
     }
+
+
+def try_tikwm_download(url: str, raw_dir: Path, custom_stem: str | None = None) -> dict | None:
+    """Resolve TikTok Shop / creator video via public tikwm no-watermark API (skips photo posts cleanly)."""
+    meta = resolve_tikwm_meta(url)
+    if not meta or meta.get("skipped_photo"):
+        return meta
+    return download_cdn_mp4(meta, raw_dir, custom_stem=custom_stem)
 
 
 def get_ffmpeg_exe() -> str:
@@ -217,7 +247,8 @@ def download_from_urls_file(urls_file: Path, raw_dir: Path, ff_exe: str) -> list
     ok_cnt = 0
     cached_cnt = 0
     skip_cnt = 0
-    print(f"=== 开始批量拉取无水印原片：队列共 {total} 条链接 (本机已缓存 {len(existing_vids)} 条将自动秒跳过) ===", flush=True)
+    done_cnt = 0
+    print(f"=== 开始高速流水线拉取无水印原片：队列共 {total} 条链接 (4线程并行流拉取 · 本机已缓存 {len(existing_vids)} 条将秒跳过) ===", flush=True)
     print(f"[PROGRESS 0/{total} | 新增=0 | 已缓存=0 | 跳过=0] 准备连接下载通道...", flush=True)
 
     archive = raw_dir / "_downloaded_ids.txt"
@@ -236,47 +267,77 @@ def download_from_urls_file(urls_file: Path, raw_dir: Path, ff_exe: str) -> list
         "max_sleep_interval": 2,
         "retries": 1,
     }
-    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-        for idx, u in enumerate(urls, 1):
+
+    pending_futs: dict = {}
+
+    def _drain_ready(block_all: bool = False):
+        nonlocal ok_cnt, skip_cnt, done_cnt
+        done_list = [f for f in list(pending_futs) if block_all or f.done()]
+        for f in done_list:
+            meta = pending_futs.pop(f)
+            done_cnt += 1
+            try:
+                tw = f.result()
+            except Exception:
+                tw = None
+            if tw and tw.get("file"):
+                ok_cnt += 1
+                existing_vids.add(str(tw.get("id", "")))
+                downloaded.append(tw)
+                print(f"[TikWM OK] {tw['file']} ({tw.get('duration')}s)", flush=True)
+                print(f"[PROGRESS {done_cnt}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] {tw['file']}", flush=True)
+            else:
+                skip_cnt += 1
+                print(f"[PROGRESS {done_cnt}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] CDN 拉流超时跳过 ({meta.get('id', '')})", flush=True)
+
+    with ThreadPoolExecutor(max_workers=4) as cdn_pool, yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        for u in urls:
+            _drain_ready(block_all=False)
             if "tiktok.com" in u.lower():
                 if "/photo/" in u.lower():
                     skip_cnt += 1
-                    print(f"[PROGRESS {idx}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] 跳过图文帖", flush=True)
+                    done_cnt += 1
+                    print(f"[PROGRESS {done_cnt}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] 跳过图文帖", flush=True)
                     continue
                 m_vid = _re.search(r"/video/(\d+)", u)
                 if m_vid and m_vid.group(1) in existing_vids:
                     cached_cnt += 1
-                    print(f"[PROGRESS {idx}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] 已存在秒跳过 ({m_vid.group(1)})", flush=True)
+                    done_cnt += 1
+                    print(f"[PROGRESS {done_cnt}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] 已存在秒跳过 ({m_vid.group(1)})", flush=True)
                     continue
 
-                tw = None
+                meta = None
                 last_err = ""
                 for attempt in range(2):
                     try:
-                        tw = try_tikwm_download(u, raw_dir)
-                        if tw:
+                        meta = resolve_tikwm_meta(u)
+                        if meta:
                             break
                         last_err = "接口限流或视频已失效"
                     except Exception as exc:
                         last_err = str(exc)[:60]
                     time.sleep(1.5 + attempt)
 
-                if tw and tw.get("skipped_photo"):
+                if meta and meta.get("skipped_photo"):
                     skip_cnt += 1
-                    print(f"[PROGRESS {idx}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] 跳过图文轮播帖", flush=True)
-                elif tw and tw.get("file"):
-                    ok_cnt += 1
-                    existing_vids.add(str(tw.get("id", "")))
-                    downloaded.append(tw)
-                    print(f"[TikWM OK] {tw['file']} ({tw.get('duration')}s)", flush=True)
-                    print(f"[PROGRESS {idx}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] {tw['file']}", flush=True)
+                    done_cnt += 1
+                    print(f"[PROGRESS {done_cnt}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] 跳过图文轮播帖", flush=True)
+                elif meta and meta.get("play_url"):
+                    existing_vids.add(str(meta["id"]))
+                    # Submit CDN MP4 stream download in parallel while next URL resolves!
+                    pending_futs[cdn_pool.submit(download_cdn_mp4, meta, raw_dir)] = meta
+                    while len(pending_futs) >= 8:
+                        time.sleep(0.2)
+                        _drain_ready(block_all=False)
                 else:
                     skip_cnt += 1
-                    print(f"[PROGRESS {idx}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] 跳过不可用链接 ({last_err})", flush=True)
+                    done_cnt += 1
+                    print(f"[PROGRESS {done_cnt}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] 跳过不可用链接 ({last_err})", flush=True)
                 time.sleep(1.1)
                 continue
 
             # Non-TikTok platforms (YouTube Shorts / Douyin / Bilibili / Reels)
+            done_cnt += 1
             try:
                 info = ydl.extract_info(u, download=True)
                 if info:
@@ -284,13 +345,30 @@ def download_from_urls_file(urls_file: Path, raw_dir: Path, ff_exe: str) -> list
                     ok_cnt += 1
                     downloaded.append({"region": "URL_LIST", "id": info.get("id"), "title": info.get("title", ""), "duration": info.get("duration"), "file": fname, "url": u})
                     print(f"[URL OK] {fname}", flush=True)
-                    print(f"[PROGRESS {idx}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] {fname}", flush=True)
+                    print(f"[PROGRESS {done_cnt}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] {fname}", flush=True)
                 else:
                     skip_cnt += 1
-                    print(f"[PROGRESS {idx}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] 跳过外链", flush=True)
+                    print(f"[PROGRESS {done_cnt}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] 跳过外链", flush=True)
             except Exception as exc:
                 skip_cnt += 1
-                print(f"[PROGRESS {idx}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] 跳过 ({str(exc)[:50]})", flush=True)
+                print(f"[PROGRESS {done_cnt}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] 跳过 ({str(exc)[:50]})", flush=True)
+
+        # Wait for all remaining parallel CDN MP4 streams to finish cleanly
+        for f in as_completed(list(pending_futs)):
+            meta = pending_futs.pop(f)
+            done_cnt += 1
+            try:
+                tw = f.result()
+            except Exception:
+                tw = None
+            if tw and tw.get("file"):
+                ok_cnt += 1
+                downloaded.append(tw)
+                print(f"[TikWM OK] {tw['file']} ({tw.get('duration')}s)", flush=True)
+                print(f"[PROGRESS {done_cnt}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] {tw['file']}", flush=True)
+            else:
+                skip_cnt += 1
+                print(f"[PROGRESS {done_cnt}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] CDN 拉流超时跳过 ({meta.get('id', '')})", flush=True)
     return downloaded
 
 
