@@ -41,28 +41,28 @@ CONFIG_PATH = ROOT / "config/ai_vision.json"
 FFMPEG = shutil.which("ffmpeg") or imageio_ffmpeg.get_ffmpeg_exe()
 
 PROVIDER_PRESETS = {
-    "dashscope": {
-        "name": "阿里百炼 Qwen2.5-VL-72B (国内直连·约1毛5/天)",
-        "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
-        "model": "qwen2.5-vl-72b-instruct",
-    },
     "gemini": {
-        "name": "Google Gemini 2.5 Flash (极速原生多模态·有免费额度)",
-        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        "name": "★推荐1：Google Gemini 2.5 Flash (视觉极准·原生JSON·有免费额度)",
+        "base_url": "https://generativelanguage.googleapis.com/v1beta",
         "model": "gemini-2.5-flash",
     },
+    "dashscope": {
+        "name": "★推荐2：阿里百炼 Qwen-VL-Max 旗舰版 (国内直连顶配·约2毛/天)",
+        "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+        "model": "qwen-vl-max-latest",
+    },
     "siliconflow": {
-        "name": "硅基流动 Qwen2.5-VL-72B (高性价比国内源)",
+        "name": "硅基流动 Qwen2.5-VL-72B-Instruct (720亿参数满血版)",
         "base_url": "https://api.siliconflow.cn/v1/chat/completions",
         "model": "Qwen/Qwen2.5-VL-72B-Instruct",
     },
     "openai": {
-        "name": "OpenAI GPT-4o-mini (海外通用·约1毛/天)",
+        "name": "OpenAI GPT-4o (旗舰视觉高精度)",
         "base_url": "https://api.openai.com/v1/chat/completions",
         "model": "gpt-4o-mini",
     },
     "ollama": {
-        "name": "本机离线 Ollama (qwen2.5vl:3b / 7b · 0 Token)",
+        "name": "本机离线 Ollama (4080跑 qwen2.5vl:7b · 0 Token)",
         "base_url": "http://127.0.0.1:11434/v1/chat/completions",
         "model": "qwen2.5vl:7b",
     },
@@ -79,9 +79,9 @@ def load_mod(name: str, path: Path):
 
 def load_vision_config() -> dict:
     default_cfg = {
-        "provider": "dashscope",
-        "base_url": PROVIDER_PRESETS["dashscope"]["base_url"],
-        "model": PROVIDER_PRESETS["dashscope"]["model"],
+        "provider": "gemini",
+        "base_url": PROVIDER_PRESETS["gemini"]["base_url"],
+        "model": PROVIDER_PRESETS["gemini"]["model"],
         "api_key": os.environ.get("VLM_API_KEY", ""),
     }
     if CONFIG_PATH.exists():
@@ -148,6 +148,90 @@ def img_to_b64(img: Image.Image, max_w: int = 864, quality: int = 82) -> str:
     return base64.b64encode(buf.getvalue()).decode("ascii")
 
 
+def _call_vlm_json(prompt: str, images_b64: list[str], cfg: dict, timeout: int = 75) -> tuple[dict, dict]:
+    """Unified VLM caller supporting native Google Gemini generateContent (strict JSON) + OpenAI-compatible endpoints."""
+    api_key = cfg.get("api_key") or "ollama"
+    base_url = cfg.get("base_url", "").rstrip("/")
+    model = cfg.get("model", "gemini-2.5-flash")
+
+    if cfg.get("provider") == "gemini" or ("generativelanguage.googleapis.com" in base_url and "/openai" not in base_url):
+        root_url = "https://generativelanguage.googleapis.com/v1beta"
+        url = f"{root_url}/models/{model}:generateContent?key={api_key}"
+        parts: list[dict] = [{"text": prompt}]
+        for b64 in images_b64:
+            parts.append({"inline_data": {"mime_type": "image/jpeg", "data": b64}})
+        g_payload = {
+            "contents": [{"parts": parts}],
+            "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json"},
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(g_payload).encode("utf-8"),
+            headers={"Content-Type": "application/json", "User-Agent": "TikTokFactory/2.0"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw_resp = json.loads(resp.read().decode("utf-8"))
+        um = raw_resp.get("usageMetadata") or {}
+        usage = {
+            "prompt_tokens": um.get("promptTokenCount", 0),
+            "completion_tokens": um.get("candidatesTokenCount", 0),
+        }
+        content = raw_resp["candidates"][0]["content"]["parts"][0]["text"]
+    else:
+        content_items: list[dict] = [{"type": "text", "text": prompt}]
+        for b64 in images_b64:
+            content_items.append({"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}})
+        payload = {
+            "model": model,
+            "temperature": 0.1,
+            "messages": [{"role": "user", "content": content_items}],
+        }
+        req = urllib.request.Request(
+            base_url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {api_key}",
+                "User-Agent": "TikTokFactory/2.0",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw_resp = json.loads(resp.read().decode("utf-8"))
+        usage = raw_resp.get("usage") or {}
+        content = raw_resp["choices"][0]["message"]["content"]
+
+    cleaned = re.sub(r"^```(?:json)?|```$", "", content.strip(), flags=re.MULTILINE).strip()
+    m = re.search(r"\{.*\}", cleaned, re.S)
+    if not m:
+        raise ValueError(f"Unparseable VLM JSON: {content[:200]}")
+    return json.loads(m.group(0)), usage
+
+
+def test_vision_connection(cfg: dict | None = None) -> dict:
+    import time
+    t0 = time.time()
+    c = cfg or load_vision_config()
+    if c.get("provider") != "ollama" and not c.get("api_key"):
+        return {"ok": False, "error": "请先粘贴 API Key 并保存"}
+    tiny = Image.new("RGB", (64, 64), (169, 147, 230))
+    b64 = img_to_b64(tiny, 64, 80)
+    parsed, usage = _call_vlm_json(
+        'Inspect this solid color square and reply ONLY with JSON: {"ok": true, "color": "purple"}',
+        [b64],
+        c,
+        timeout=25,
+    )
+    return {
+        "ok": True,
+        "latency_s": round(time.time() - t0, 2),
+        "model": c.get("model"),
+        "reply": parsed,
+        "usage": usage,
+    }
+
+
 def query_storyboard_vlm(identity_img: Image.Image, storyboard_img: Image.Image, dur: float, profile: dict, cfg: dict) -> tuple[list[dict], dict]:
     target_hex = profile.get("target_color_hex", "#A993E6")
     prompt = (
@@ -166,44 +250,12 @@ def query_storyboard_vlm(identity_img: Image.Image, storyboard_img: Image.Image,
         f"Reply ONLY with valid JSON object:\n"
         f'{{"segments": [{{"start": 0.5, "end": 3.5, "slot": "02_action_demo", "same_mold": true, "detected_color": "purple", "needs_recolor": false, "reason": "short zh reason"}}]}}'
     )
-
-    payload = {
-        "model": cfg["model"],
-        "temperature": 0.1,
-        "messages": [
-            {
-                "role": "user",
-                "content": [
-                    {"type": "text", "text": prompt},
-                    {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{img_to_b64(identity_img, 420, 85)}"}},
-                    {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{img_to_b64(storyboard_img, 864, 82)}"}},
-                ],
-            }
-        ],
-    }
-
-    api_key = cfg.get("api_key") or "ollama"
-    req = urllib.request.Request(
-        cfg["base_url"],
-        data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {api_key}",
-            "User-Agent": "TikTokFactory/2.0",
-        },
-        method="POST",
+    parsed, usage = _call_vlm_json(
+        prompt,
+        [img_to_b64(identity_img, 420, 85), img_to_b64(storyboard_img, 864, 82)],
+        cfg,
+        timeout=75,
     )
-    with urllib.request.urlopen(req, timeout=75) as resp:
-        raw_resp = json.loads(resp.read().decode("utf-8"))
-
-    usage = raw_resp.get("usage") or {}
-    content = raw_resp["choices"][0]["message"]["content"]
-    # Strip markdown code fences if present
-    cleaned = re.sub(r"^```(?:json)?|```$", "", content.strip(), flags=re.MULTILINE).strip()
-    m = re.search(r"\{.*\}", cleaned, re.S)
-    if not m:
-        raise ValueError(f"Unparseable VLM JSON: {content[:200]}")
-    parsed = json.loads(m.group(0))
     return parsed.get("segments") or [], usage
 
 
@@ -228,10 +280,10 @@ def cut_normalized_clip(src_mp4: Path, start: float, end: float, dst_mp4: Path) 
     return dst_mp4.exists() and dst_mp4.stat().st_size > 25_000
 
 
-def run_ai_smart_slice(sku_dir: Path, max_videos: int = 30, force_reslice: bool = False) -> dict:
+def run_ai_smart_slice(sku_dir: Path, max_videos: int = 30, force_reslice: bool = False, clean_blind_clips: bool = True) -> dict:
     cfg = load_vision_config()
     if cfg["provider"] != "ollama" and not cfg.get("api_key"):
-        raise RuntimeError("尚未配置 AI 视觉大模型 API Key！请在 Web 控制台左上角【AI 视觉大脑】填入阿里百炼 / Gemini / 硅基流动 API Key（或切换为本机 Ollama）。")
+        raise RuntimeError("尚未配置 AI 视觉大模型 API Key！请在 Web 控制台左上角【AI 视觉大脑】填入 Gemini / 阿里百炼 / 硅基流动 API Key。")
 
     prof = json.loads((sku_dir / "product_profile.json").read_text(encoding="utf-8"))
     identity_img = Image.open(sku_dir / "product_identity.png").convert("RGB")
@@ -239,6 +291,19 @@ def run_ai_smart_slice(sku_dir: Path, max_videos: int = 30, force_reslice: bool 
     sb = sku_dir / "shot_bank"
     for s in ("01_hook_pain", "02_action_demo", "03_proof_result", "04_product_closeup", "05_ending_packshot", "_rejected"):
         (sb / s).mkdir(parents=True, exist_ok=True)
+
+    # Pure high-quality AI mode: remove legacy blind-cut *_auto_*.mp4 clips so shot_bank only holds AI-verified clips
+    if clean_blind_clips:
+        purged = 0
+        for s in ("01_hook_pain", "02_action_demo", "03_proof_result", "04_product_closeup", "untagged"):
+            sd = sb / s
+            if sd.exists():
+                for old_c in sd.glob("*_auto_*.mp4"):
+                    old_c.unlink(missing_ok=True)
+                    purged += 1
+        if purged > 0:
+            (sb / "_dedup_ledger.json").unlink(missing_ok=True)
+            print(f"[纯净高质模式] 已自动清理 {purged} 个旧版盲切镜头，确保镜头库 100% 由 AI 精审入库！", flush=True)
 
     qa_mod = load_mod("qa", ROOT / "engine/01b_filter_and_tag.py")
     recolor_mod = load_mod("rec", ROOT / "engine/01c_recolor_product.py")

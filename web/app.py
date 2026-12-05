@@ -348,6 +348,19 @@ class FactoryHandler(BaseHTTPRequestHandler):
             self._send_json({"ok": True})
             return
 
+        if path == "/api/vision_config/test":
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("ai_t", str(ENGINE_DIR / "01d_ai_smart_slicer.py"))
+            ai_t = importlib.util.module_from_spec(spec)
+            assert spec and spec.loader
+            spec.loader.exec_module(ai_t)
+            try:
+                res = ai_t.test_vision_connection()
+                self._send_json(res)
+            except Exception as exc:
+                self._send_json({"ok": False, "error": str(exc)}, 400)
+            return
+
         if path == "/api/sku/save_prices":
             sku_id = body.get("sku_id", "")
             prof_path = PRODUCTS_DIR / sku_id / "product_profile.json"
