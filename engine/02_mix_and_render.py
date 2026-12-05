@@ -312,58 +312,70 @@ def check_compliance(beats: list[dict], forbidden: list[str]):
                 raise ValueError(f"Compliance guard blocked '{bad}' in script: {b['text']}")
 
 
-def build_combinatorial_script(profile: dict, ledger: dict, rng: random.Random, variant_idx: int) -> dict:
-    """Zero-Token combinatorial script generator: mixes beat_pool & shot_templates into thousands of unique scripts."""
+def build_combinatorial_script(sku_dir: Path, profile: dict, ledger: dict, rng: random.Random, variant_idx: int) -> dict:
+    """Multi-Framework + Combinatorial Script Engine:
+    Rotates across 12+ built-in archetypes + SKU templates + AI-cloned viral_frameworks.json,
+    then cross-recombines beat_pool options when scaling to hundreds of videos!
+    """
+    import importlib.util
+    fw_spec = importlib.util.spec_from_file_location("fw_lib", str(Path(__file__).resolve().parent / "frameworks_library.py"))
+    fw_lib = importlib.util.module_from_spec(fw_spec)
+    assert fw_spec and fw_spec.loader
+    fw_spec.loader.exec_module(fw_lib)
+
+    all_fws = fw_lib.load_all_frameworks(sku_dir, profile)
+    seen_hashes = set(ledger.get("script_hashes", []))
+    total_done = ledger.get("total_rendered", 0)
+
+    # Rotate evenly across ALL available frameworks so consecutive videos always have different archetypes/durations/rhythms!
+    if all_fws:
+        for offset in range(len(all_fws) * 2):
+            fw = all_fws[(total_done + offset) % len(all_fws)]
+            inst = fw_lib.instantiate_framework(fw, profile, rng)
+            h = hashlib.sha1((inst["id"] + "|" + "|".join(b["text"] for b in inst["beats"])).encode("utf-8")).hexdigest()[:12]
+            if h not in seen_hashes:
+                inst["script_hash"] = h
+                return inst
+
+    # Deep fission fallback for ultra-large batches (hundreds/thousands of videos): combine framework skeletons with beat_pool
     pool: dict[str, list[str]] = {
-        "01_hook_pain": [],
-        "02_action_demo": [],
-        "03_proof_result": [],
-        "04_product_closeup": [],
-        "05_ending_packshot": [],
+        "01_hook_pain": [], "02_action_demo": [], "03_proof_result": [], "04_product_closeup": [], "05_ending_packshot": [],
     }
     for slot, lines in (profile.get("beat_pool") or {}).items():
         if slot in pool:
             for ln in lines:
                 if ln not in pool[slot]:
                     pool[slot].append(ln)
-    for tpl in profile.get("shot_templates", []):
-        for b in tpl.get("beats", []):
+    for fw in all_fws:
+        for b in fw.get("beats", []):
             s = b.get("slot")
-            txt = b.get("text", "").strip()
-            if s in pool and txt and txt not in pool[s]:
-                pool[s].append(txt)
-
-    # First few videos can use exact curated templates if never used before, then switch to full combinatorial fission
-    seen_hashes = set(ledger.get("script_hashes", []))
-    templates = profile.get("shot_templates", [])
-    if variant_idx <= len(templates):
-        cand_tpl = templates[variant_idx - 1]
-        h0 = hashlib.sha1("|".join(b["text"] for b in cand_tpl["beats"]).encode("utf-8")).hexdigest()[:12]
-        if h0 not in seen_hashes:
-            return {
-                "id": cand_tpl["id"],
-                "voice": cand_tpl.get("voice") or rng.choice(profile["voices"]),
-                "rate": cand_tpl.get("rate", "+11%"),
-                "beats": cand_tpl["beats"],
-                "script_hash": h0,
-            }
+            for ln in (b.get("options") or []):
+                if s in pool and ln and ln not in pool[s]:
+                    pool[s].append(ln)
 
     for _ in range(80):
-        topo = rng.choice(TOPOLOGIES)
+        base_fw = rng.choice(all_fws) if all_fws else {"id": "mix", "archetype": "自由拓扑裂变", "beats": [{"slot": s} for s in rng.choice(TOPOLOGIES)]}
         used_texts: set[str] = set()
         beats = []
-        for s in topo:
+        for b in base_fw["beats"]:
+            s = b["slot"]
             choices = [ln for ln in pool[s] if ln not in used_texts] or pool[s]
             picked = rng.choice(choices)
             used_texts.add(picked)
-            beats.append({"slot": s, "text": picked})
-        shash = hashlib.sha1("|".join(b["text"] for b in beats).encode("utf-8")).hexdigest()[:12]
+            beats.append({
+                "slot": s,
+                "text": picked,
+                "prefer_keyword": b.get("prefer_keyword"),
+                "montage_cuts": int(b.get("montage_cuts", 1)),
+            })
+        shash = hashlib.sha1("|".join(x["text"] for x in beats).encode("utf-8")).hexdigest()[:12]
         if shash not in seen_hashes:
             break
 
     voice = rng.choice(profile.get("voices") or ["vi-VN-HoaiMyNeural"])
     return {
-        "id": f"vn_mix_{shash[:6]}",
+        "id": f"{base_fw['id'][:14]}_{shash[:5]}",
+        "archetype": base_fw.get("archetype", "裂变框架"),
         "voice": voice,
         "rate": "+11%",
         "beats": beats,
@@ -449,8 +461,9 @@ def assemble_slot_video(
     ledger: dict,
     chosen_clip_names: list[str],
     prefer_keyword: str | None = None,
-) -> list[Path]:
-    """Least-Used-First clip scheduler + Opening-Pair Hard Lock + Multi-Creator anti-repeat."""
+    montage_cuts: int = 1,
+) -> tuple[list[Path], list[float]]:
+    """Least-Used-First clip scheduler + Rapid Montage Multi-Cut support + Opening-Pair Hard Lock."""
     slot_dir = shot_bank / slot
     cands = sorted(slot_dir.glob("*.mp4"))
     if not cands:
@@ -480,13 +493,35 @@ def assemble_slot_video(
             use_counts[picked.name] = use_counts.get(picked.name, 0) + 1
         return picked
 
-    primary = pick_least_used(cands, prefer_keyword, enforce_opening_lock=(beat_idx == 1))
+    # Rapid multi-creator montage mode (e.g. 3 fast ~1.3s cuts inside one sentence!)
+    if montage_cuts >= 2 and len(cands) >= 2 and allow_flip and target_dur >= 2.2:
+        n_cuts = min(montage_cuts, len(cands), max(2, int(target_dur // 1.05)))
+        sub_clips = []
+        inner_offsets = []
+        rem = target_dur
+        elapsed = 0.0
+        for ci in range(n_cuts):
+            enforce_op = (beat_idx == 0 and ci == 1) or (beat_idx == 1 and ci == 0 and len(chosen_clip_names) == 1)
+            clip_p = pick_least_used(cands, prefer_keyword, enforce_opening_lock=enforce_op)
+            chosen_clip_names.append(clip_p.name)
+            used_sources.add(source_id_of(clip_p))
+            seg_d = round(rem / (n_cuts - ci) * rng.uniform(0.92, 1.08), 3) if ci < n_cuts - 1 else round(rem, 3)
+            seg_d = max(0.75, min(rem - 0.6 * (n_cuts - 1 - ci), seg_d)) if ci < n_cuts - 1 else max(0.5, rem)
+            rem -= seg_d
+            elapsed += seg_d
+            if ci < n_cuts - 1:
+                inner_offsets.append(elapsed)
+            out_c = work / f"b{beat_idx:02d}_m{ci:02d}.mp4"
+            render_subclip(clip_p, seg_d, out_c, rng, allow_flip=True)
+            sub_clips.append(out_c)
+        return sub_clips, inner_offsets
+
+    primary = pick_least_used(cands, prefer_keyword, enforce_opening_lock=(beat_idx == 1 and len(chosen_clip_names) == 1))
     chosen_clip_names.append(primary.name)
     if allow_flip:
         used_sources.add(source_id_of(primary))
     p_dur = probe_duration(primary)
 
-    # Special editorial rule: if proof clip is short, lead in ONLY with exact-mold 02_action_demo clip
     if slot == "03_proof_result" and p_dur < target_dur - 0.35:
         lead_cands = sorted((shot_bank / "02_action_demo").glob("*.mp4"))
         if lead_cands:
@@ -498,9 +533,8 @@ def assemble_slot_video(
             c2 = work / f"b{beat_idx:02d}_proof.mp4"
             render_subclip(lead, lead_dur, c1, rng, allow_flip=True)
             render_subclip(primary, proof_dur, c2, rng, allow_flip=True)
-            return [c1, c2]
+            return [c1, c2], [lead_dur]
 
-    # If beat > 4.6s and slot has multiple clips, split across 2 distinct creators to double visual pacing & dedup
     if target_dur > 4.6 and len(cands) >= 2 and allow_flip:
         others = [c for c in cands if source_id_of(c) != source_id_of(primary)] or [c for c in cands if c != primary]
         secondary = pick_least_used(others)
@@ -511,11 +545,11 @@ def assemble_slot_video(
         c2 = work / f"b{beat_idx:02d}_part2.mp4"
         render_subclip(primary, d1, c1, rng, allow_flip=True)
         render_subclip(secondary, d2, c2, rng, allow_flip=True)
-        return [c1, c2]
+        return [c1, c2], [d1]
 
     c1 = work / f"b{beat_idx:02d}_main.mp4"
     render_subclip(primary, target_dur, c1, rng, allow_flip=allow_flip)
-    return [c1]
+    return [c1], []
 
 
 def build_qc_strip(identity_png: Path, final_mp4: Path, timestamps: list[float], out_jpg: Path):
@@ -542,7 +576,7 @@ def build_one_ad(idx: int, sku_dir: Path, profile: dict, out_dir: Path, ledger: 
     seed_val = int(time.time() * 1000) % 1_000_000 + idx * 7919 + ledger.get("total_rendered", 0) * 131
     rng = random.Random(seed_val)
 
-    tpl = build_combinatorial_script(profile, ledger, rng, idx)
+    tpl = build_combinatorial_script(sku_dir, profile, ledger, rng, idx)
     check_compliance(tpl["beats"], profile.get("forbidden_words", []))
 
     voice = tpl["voice"]
@@ -605,10 +639,22 @@ def build_one_ad(idx: int, sku_dir: Path, profile: dict, out_dir: Path, ledger: 
             "words": words,
         })
 
-        slot_mp4s = assemble_slot_video(
-            beat["slot"], seg_dur, shot_bank, work, b_idx, rng, used_sources, ledger, chosen_clip_names, prefer_keyword=beat.get("prefer_keyword")
+        slot_mp4s, inner_cuts = assemble_slot_video(
+            beat["slot"],
+            seg_dur,
+            shot_bank,
+            work,
+            b_idx,
+            rng,
+            used_sources,
+            ledger,
+            chosen_clip_names,
+            prefer_keyword=beat.get("prefer_keyword"),
+            montage_cuts=int(beat.get("montage_cuts", 1)),
         )
         v_clips.extend(slot_mp4s)
+        for ic in inner_cuts:
+            cut_times.append(t_cursor + ic)
 
         t_cursor += seg_dur
         if b_idx < len(tpl["beats"]) - 1:
@@ -678,13 +724,13 @@ def build_one_ad(idx: int, sku_dir: Path, profile: dict, out_dir: Path, ledger: 
         ]
         subprocess.run(cmd, check=True)
 
-    sample_ts = [
-        0.8,
-        timed_segs[1]["start_global"] + max(0.5, timed_segs[1]["duration"] - 0.6),
-        timed_segs[2]["start_global"] + 1.0,
-        timed_segs[3]["start_global"] + 1.5,
-        max(1.0, t_cursor - 0.7),
-    ]
+    body_segs = timed_segs[:-1] if len(timed_segs) > 1 else timed_segs
+    sample_ts = []
+    for k in range(4):
+        s_obj = body_segs[min(k, len(body_segs) - 1)]
+        frac = 0.35 if k < len(body_segs) else 0.72
+        sample_ts.append(s_obj["start_global"] + max(0.35, s_obj["duration"] * frac))
+    sample_ts.append(max(1.0, t_cursor - 0.7))
     qc_jpg = out_dir / f"qc_{profile['sku_id']}_v{seq_no:04d}.jpg"
     build_qc_strip(sku_dir / "product_identity.png", final_mp4, sample_ts, qc_jpg)
     shutil.rmtree(work, ignore_errors=True)

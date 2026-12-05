@@ -242,13 +242,14 @@ async function loadSku() {
     .map(([k,v]) => `<div class="slot"><b>${d.slots[k]||0}</b><span>${v}</span></div>`).join("");
 
   const ad = d.anti_dup || {};
+  const fw = d.frameworks || {total:0, cloned:0, names:[]};
   document.getElementById("dedupGrid").innerHTML = [
+    [`${fw.total}套 (+AI扒款${fw.cloned})`, "多维爆款母框架池"],
     [ad.max_unique_openings || 0, "不撞首帧组合池"],
-    [ad.safe_batch_capacity || 0, "安全高产额度"],
     [`${ad.used_opening_pairs||0}/${ad.historical_rendered||0}`, "已锁首帧/累计出片"],
     [`${ad.avg_clip_reuse||0}x (最高${ad.max_clip_reuse||0}x)`, "单镜头复用"]
   ].map(([val, lbl]) => `<div class="slot"><b>${val}</b><span>${lbl}</span></div>`).join("");
-  document.getElementById("dedupAdvice").textContent = `防重诊断 [${ad.status || "READY"}]：${ad.advice || "就绪"}`;
+  document.getElementById("dedupAdvice").textContent = `防重诊断 [${ad.status || "READY"}]：${ad.advice || "就绪"} | 已激活框架：${(fw.names||[]).slice(0,5).join(" / ")} 等 ${fw.total} 套轮转`;
 
   document.getElementById("outCount").textContent = d.outputs.length;
   document.getElementById("videoGrid").innerHTML = d.outputs.map(o => `

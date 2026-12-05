@@ -232,23 +232,26 @@ def test_vision_connection(cfg: dict | None = None) -> dict:
     }
 
 
-def query_storyboard_vlm(identity_img: Image.Image, storyboard_img: Image.Image, dur: float, profile: dict, cfg: dict) -> tuple[list[dict], dict]:
+def query_storyboard_vlm(identity_img: Image.Image, storyboard_img: Image.Image, dur: float, profile: dict, cfg: dict) -> tuple[list[dict], dict | None, dict]:
     target_hex = profile.get("target_color_hex", "#A993E6")
+    p1 = (profile.get("prices_vnd") or {}).get("1", "17.000₫")
+    p2 = (profile.get("prices_vnd") or {}).get("2", "32.000₫")
+    forbidden = ", ".join(profile.get("forbidden_words") or ["tiktok", "100%", "vĩnh viễn"])
     prompt = (
-        f"You are an expert TikTok e-commerce short-video editor and strict product-consistency inspector.\n"
-        f"Image 1 is our OFFICIAL HERO PRODUCT: {profile.get('product_name_zh')} ({profile.get('product_name_vi')}), target color {target_hex} (slim matte lavender/purple dual-ended razor with safety guard + frosted caps).\n"
-        f"Image 2 is a timestamped storyboard (0.0s to {dur:.1f}s) of a raw creator video.\n\n"
-        f"TASK: Slice this video into clean, usable 1.6s-6.0s atomic shots and classify each shot into a slot:\n"
-        f"- '01_hook_pain': Creator showing an OLD/wrong razor, bare metal blade, red scratch, or messy unshaven brow/stubble problem before shaving (non-matching razors ARE allowed ONLY here as contrast!).\n"
-        f"- '02_action_demo': Creator actively shaving eyebrow, facial peach fuzz, lip hair, or jaw stubble ON SKIN using the SAME slim dual-ended razor mold.\n"
-        f"- '03_proof_result': Showing shaved hair/stubble on palm/tissue/blade tip, or close-up smooth clean skin result after shaving.\n"
-        f"- '04_product_closeup': Holding up the slim dual-ended razor, showing both large & small heads, safety mesh guard, or translucent caps.\n\n"
-        f"STRICT RULES:\n"
-        f"1. SKIP talking-head-only idle moments, blurry transitions, CapCut floral template borders, or shots promoting a DIFFERENT shape single-blade razor in 02_action_demo / 04_product_closeup!\n"
-        f"2. If the razor in 02_action_demo or 04_product_closeup has the EXACT slim dual-ended mold but is pink/blue/green/cyan instead of purple, set \"needs_recolor\": true and \"detected_color\": \"pink\" (or blue/cyan/green).\n"
-        f"3. Each segment must be between 1.6s and 6.0s and within [0.0, {dur:.1f}].\n\n"
-        f"Reply ONLY with valid JSON object:\n"
-        f'{{"segments": [{{"start": 0.5, "end": 3.5, "slot": "02_action_demo", "same_mold": true, "detected_color": "purple", "needs_recolor": false, "reason": "short zh reason"}}]}}'
+        f"You are an expert TikTok e-commerce short-video editor, viral framework analyst, and strict product-consistency inspector.\n"
+        f"Image 1 is our OFFICIAL HERO PRODUCT: {profile.get('product_name_zh')} ({profile.get('product_name_vi')}), target color {target_hex}, prices: 1 piece={p1}, combo 2 pieces={p2}.\n"
+        f"Image 2 is a timestamped storyboard (0.0s to {dur:.1f}s) of a top-performing creator video.\n\n"
+        f"TASK A — ATOMIC SHOT SLICING:\n"
+        f"Slice this video into clean 1.6s-6.0s shots with slot in ['01_hook_pain','02_action_demo','03_proof_result','04_product_closeup'] "
+        f"and fine subtag in ['oldpain','safetest','brow','fuzz','stubble','dualhead','twopack','hairproof'].\n"
+        f"- SKIP idle talking heads, blurry frames, CapCut bottom floral banners, or DIFFERENT-shape razors in 02_action_demo / 04_product_closeup.\n"
+        f"- If 02_action_demo / 04_product_closeup shows the EXACT slim dual-ended mold in pink/blue/green/cyan, set \"needs_recolor\": true.\n\n"
+        f"TASK B — VIRAL FRAMEWORK CLONING (0 extra cost!):\n"
+        f"Reverse-engineer this video's persuasion framework (4 to 6 beats ending with '05_ending_packshot') and write a fresh, natural Vietnamese voiceover adaptation "
+        f"mentioning our prices ({p1} / {p2}). NEVER use forbidden words ({forbidden}). Set montage_cuts=2 or 3 on rapid multi-cut beats.\n\n"
+        f"Reply ONLY with valid JSON:\n"
+        f'{{"segments": [{{"start": 0.5, "end": 3.5, "slot": "02_action_demo", "subtag": "brow", "same_mold": true, "detected_color": "purple", "needs_recolor": false, "reason": "short zh"}}], '
+        f'"extracted_framework": {{"archetype": "中文总结该爆款框架套路名", "beats": [{{"slot": "02_action_demo", "subtag": "brow", "montage_cuts": 1, "text_vi": "Vietnamese line..."}}]}}}}'
     )
     parsed, usage = _call_vlm_json(
         prompt,
@@ -256,7 +259,7 @@ def query_storyboard_vlm(identity_img: Image.Image, storyboard_img: Image.Image,
         cfg,
         timeout=75,
     )
-    return parsed.get("segments") or [], usage
+    return parsed.get("segments") or [], parsed.get("extracted_framework"), usage
 
 
 def cut_normalized_clip(src_mp4: Path, start: float, end: float, dst_mp4: Path) -> bool:
@@ -326,25 +329,58 @@ def run_ai_smart_slice(sku_dir: Path, max_videos: int = 30, force_reslice: bool 
     total_out_tok = 0
     saved_clips = 0
     recolored_clips = 0
+    cloned_fws_cnt = 0
     valid_slots = {"01_hook_pain", "02_action_demo", "03_proof_result", "04_product_closeup"}
+    vf_path = sku_dir / "viral_frameworks.json"
+    cloned_fws: list[dict] = json.loads(vf_path.read_text(encoding="utf-8")) if vf_path.exists() else []
+    existing_fw_ids = {x.get("id") for x in cloned_fws}
+    forbidden_low = [w.lower() for w in (prof.get("forbidden_words") or [])]
 
-    print(f"=== AI 视觉智能拆镜启动 | 模型={cfg['model']} | 待审原片={len(videos)} ===", flush=True)
+    print(f"=== AI 视觉智能拆镜 + 爆款框架克隆启动 | 模型={cfg['model']} | 待审原片={len(videos)} ===", flush=True)
     for v_idx, mp4 in enumerate(videos, 1):
         dur = probe_duration(mp4)
         if dur < 3.0:
             continue
         storyboard, _ = build_timestamped_storyboard(mp4, dur, tmp_dir)
         try:
-            segs, usage = query_storyboard_vlm(identity_img, storyboard, dur, prof, cfg)
+            segs, ext_fw, usage = query_storyboard_vlm(identity_img, storyboard, dur, prof, cfg)
         except Exception as exc:
             print(f"  [VLM Error] {mp4.name}: {exc}", flush=True)
             continue
 
         in_t = int(usage.get("prompt_tokens") or 1600)
-        out_t = int(usage.get("completion_tokens") or 120)
+        out_t = int(usage.get("completion_tokens") or 180)
         total_in_tok += in_t
         total_out_tok += out_t
         print(f"[{v_idx}/{len(videos)}] {mp4.name} ({dur:.1f}s) -> AI 识出 {len(segs)} 个有效分镜 (Tokens: in={in_t}, out={out_t})", flush=True)
+
+        # Save reverse-engineered viral framework if valid & compliant!
+        if isinstance(ext_fw, dict) and ext_fw.get("beats"):
+            fw_id = f"ai_cloned_{re.sub(r'[^A-Za-z0-9_]', '', mp4.stem)[:20]}"
+            raw_beats = ext_fw.get("beats") or []
+            clean_beats = []
+            for rb in raw_beats[:6]:
+                bslot = rb.get("slot", "")
+                btxt = str(rb.get("text_vi") or rb.get("text") or "").strip()
+                if bslot in (valid_slots | {"05_ending_packshot"}) and btxt and not any(bad in btxt.lower() for bad in forbidden_low):
+                    clean_beats.append({
+                        "slot": bslot,
+                        "prefer_keyword": rb.get("subtag"),
+                        "montage_cuts": max(1, min(3, int(rb.get("montage_cuts", 1)))),
+                        "options": [btxt],
+                    })
+            if len(clean_beats) >= 3 and fw_id not in existing_fw_ids:
+                if clean_beats[-1]["slot"] != "05_ending_packshot":
+                    clean_beats.append({"slot": "05_ending_packshot", "options": ["Một cây mười bảy nghìn, combo hai cây ba mươi hai nghìn ở giỏ hàng bên dưới nhé!"]})
+                cloned_fws.append({
+                    "id": fw_id,
+                    "archetype": f"AI扒款·{ext_fw.get('archetype', mp4.stem[:12])}",
+                    "beats": clean_beats,
+                })
+                existing_fw_ids.add(fw_id)
+                vf_path.write_text(json.dumps(cloned_fws, ensure_ascii=False, indent=2), encoding="utf-8")
+                cloned_fws_cnt += 1
+                print(f"    [+新增爆款框架] {fw_id}: {ext_fw.get('archetype', '')} ({len(clean_beats)} 拍)", flush=True)
 
         for s_idx, seg in enumerate(segs, 1):
             slot = seg.get("slot", "")
@@ -361,7 +397,9 @@ def run_ai_smart_slice(sku_dir: Path, max_videos: int = 30, force_reslice: bool 
             if slot in ("02_action_demo", "04_product_closeup") and seg.get("same_mold") is False:
                 slot = "01_hook_pain"
 
-            clip_name = f"{mp4.stem}_ai_{s_idx:02d}.mp4"
+            subtag = re.sub(r"[^a-z]", "", str(seg.get("subtag") or "").lower())[:12]
+            tag_suffix = f"_{subtag}" if subtag else ""
+            clip_name = f"{mp4.stem}_ai_{s_idx:02d}{tag_suffix}.mp4"
             tmp_clip = tmp_dir / clip_name
             if not cut_normalized_clip(mp4, st, et, tmp_clip):
                 continue

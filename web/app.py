@@ -135,6 +135,7 @@ def get_sku_status(sku_id: str) -> dict:
     raw_count = len(list((sku_dir / "raw_videos").glob("*.mp4"))) if (sku_dir / "raw_videos").exists() else 0
 
     anti_dup = {}
+    fw_info = {"total": 0, "cloned": 0, "names": []}
     try:
         import importlib.util
         spec = importlib.util.spec_from_file_location("mix_diag", str(ENGINE_DIR / "02_mix_and_render.py"))
@@ -143,6 +144,18 @@ def get_sku_status(sku_id: str) -> dict:
         spec.loader.exec_module(mix_mod)
         ledger = mix_mod.load_ledger(sb)
         anti_dup = mix_mod.compute_capacity_diagnostic(sb, ledger)
+
+        fspec = importlib.util.spec_from_file_location("fw_l", str(ENGINE_DIR / "frameworks_library.py"))
+        fw_l = importlib.util.module_from_spec(fspec)
+        assert fspec and fspec.loader
+        fspec.loader.exec_module(fw_l)
+        all_fws = fw_l.load_all_frameworks(sku_dir, prof)
+        cloned_cnt = sum(1 for x in all_fws if str(x.get("id", "")).startswith("ai_cloned_"))
+        fw_info = {
+            "total": len(all_fws),
+            "cloned": cloned_cnt,
+            "names": [x.get("archetype", x.get("id")) for x in all_fws],
+        }
     except Exception as exc:
         anti_dup = {"status": "UNKNOWN", "advice": str(exc)}
 
@@ -155,6 +168,7 @@ def get_sku_status(sku_id: str) -> dict:
         "urls_text": urls_text,
         "has_identity": (sku_dir / "product_identity.png").exists(),
         "anti_dup": anti_dup,
+        "frameworks": fw_info,
     }
 
 
