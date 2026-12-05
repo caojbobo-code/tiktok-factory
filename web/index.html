@@ -593,11 +593,11 @@
             <button onclick="importFastMoss()">导入排重</button>
           </div>
           <div id="fmMsg" style="font-size:11.5px;color:#34d399;margin-top:5px"></div>
-          <label>待下载跨平台无水印链接池 (urls.txt)</label>
-          <textarea id="urlsBox"></textarea>
+          <label>待下载跨平台无水印链接池 (urls.txt) · <span id="urlsLiveCnt" style="color:#34d399;font-weight:700">0 条有效链接</span></label>
+          <textarea id="urlsBox" oninput="updateUrlCount()" placeholder="直接把 100+ 条 TikTok / FastMoss 链接粘贴到这里，点下方下载会自动保存并全部拉取！"></textarea>
           <div class="row" style="margin-top:8px">
-            <button class="sec" onclick="saveUrls()" style="flex:1">保存 urls.txt</button>
-            <button onclick="runAction('fetch_urls')" style="flex:1.3">📡 下载无水印原片并切镜</button>
+            <button class="sec" onclick="saveUrls(false)" style="flex:1">💾 保存 urls.txt</button>
+            <button onclick="runAction('fetch_urls')" style="flex:1.4">📡 自动保存并下载全部链接</button>
           </div>
         </div>
       </section>
@@ -606,7 +606,20 @@
       <section class="panel">
         <div class="sec-head" style="margin-bottom:8px">
           <span style="font-family:Consolas,monospace;color:#e2e8f0;text-transform:none">$ tail -f ops.log</span>
-          <span id="termStatusBadge" style="color:#34d399">● IDLE</span>
+          <div class="row" style="gap:8px">
+            <span id="termStatusBadge" style="color:#34d399">● IDLE</span>
+            <button id="cancelTaskBtn" class="sec" onclick="cancelTask()" style="display:none;padding:3px 9px;font-size:11px;border-color:rgba(248,113,113,.5);color:#fca5a5">⏹ 停止任务</button>
+          </div>
+        </div>
+        <div id="liveProgWrap" style="margin-bottom:9px;padding:9px 11px;border-radius:9px;background:rgba(15,23,42,.85);border:1px solid rgba(139,92,246,.32);display:none">
+          <div class="row" style="justify-content:space-between;margin-bottom:5px;font-size:11.5px">
+            <span id="liveProgLabel" style="color:#e9d5ff;font-weight:600">准备中...</span>
+            <span id="liveProgPct" style="color:#34d399;font-family:Consolas,monospace;font-weight:700">0%</span>
+          </div>
+          <div style="height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden">
+            <div id="liveProgBar" style="height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#8b5cf6,#ec4899,#34d399);transition:width .35s ease"></div>
+          </div>
+          <div id="liveProgDetail" style="font-size:11px;color:#94a3b8;margin-top:5px;font-family:Consolas,monospace">等待进度回报...</div>
         </div>
         <div class="term-box" id="logbox">等待指挥台派发任务...</div>
 
@@ -981,9 +994,9 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 }
 
-async function loadSku() {
+async function loadSku(silent = false) {
   currentSku = document.getElementById("skuSelect").value;
-  await refreshSkus();
+  if (!silent) await refreshSkus();
   const d = await fetch(`/api/sku?id=${encodeURIComponent(currentSku)}`).then(r => r.json());
   const prof = d.profile || {};
   const p1 = (prof.prices_vnd || {})["1"] || "17.000₫";
@@ -1030,12 +1043,18 @@ async function loadSku() {
   document.getElementById("idxDetailText").textContent =
     `已建库 ${pidx.indexed_total} / ${pidx.raw_total} 条原片（规则切镜 ${pidx.indexed_rule} · AI 语义精审 ${pidx.indexed_ai} · 待索引 ${pidx.unindexed || 0}）`;
 
-  // SKU Tab
+  // SKU Tab (do not overwrite inputs while silent live-polling!)
   document.getElementById("skuTitleCard").textContent = `${prof.product_name_zh || currentSku} · ${prof.product_name_vi || ""}`;
-  document.getElementById("idImg").src = d.has_identity ? `/api/media?sku=${currentSku}&kind=identity&t=${Date.now()}` : "";
-  document.getElementById("price1").value = p1;
-  document.getElementById("price2").value = p2;
-  document.getElementById("urlsBox").value = d.urls_text || "";
+  if (!silent) {
+    document.getElementById("idImg").src = d.has_identity ? `/api/media?sku=${currentSku}&kind=identity&t=${Date.now()}` : "";
+    document.getElementById("price1").value = p1;
+    document.getElementById("price2").value = p2;
+    const ubox = document.getElementById("urlsBox");
+    if (document.activeElement !== ubox) {
+      ubox.value = d.urls_text || "";
+      updateUrlCount();
+    }
+  }
 
   const labels = {
     "01_hook_pain":"痛点钩子", "02_action_demo":"本品实操", "03_proof_result":"实证对比",
@@ -1070,20 +1089,24 @@ async function loadSku() {
   document.getElementById("dedupAdvice").textContent = `[${ad.status || "READY"}] ${ad.advice || "镜头库就绪"}`;
   renderSparkline(d.trend || [], d.outputs.length);
 
-  document.getElementById("videoGrid").innerHTML = d.outputs.length ? d.outputs.map(o => `
-    <div class="vcard">
-      <video controls preload="metadata" src="/api/media?sku=${currentSku}&kind=output&name=${encodeURIComponent(o.name)}"></video>
-      <div class="vtitle">${o.name} <span style="color:var(--muted)">(${o.size_mb} MB)</span></div>
-      <div class="vacts">
-        <a href="/api/media?sku=${currentSku}&kind=output&name=${encodeURIComponent(o.name)}&dl=1">⬇ 下载 MP4</a>
-        ${o.qc ? `<a target="_blank" href="/api/media?sku=${currentSku}&kind=output&name=${encodeURIComponent(o.qc)}">🔍 6格质检图</a>` : ""}
+  if (!silent) {
+    document.getElementById("videoGrid").innerHTML = d.outputs.length ? d.outputs.map(o => `
+      <div class="vcard">
+        <video controls preload="metadata" src="/api/media?sku=${currentSku}&kind=output&name=${encodeURIComponent(o.name)}"></video>
+        <div class="vtitle">${o.name} <span style="color:var(--muted)">(${o.size_mb} MB)</span></div>
+        <div class="vacts">
+          <a href="/api/media?sku=${currentSku}&kind=output&name=${encodeURIComponent(o.name)}&dl=1">⬇ 下载 MP4</a>
+          ${o.qc ? `<a target="_blank" href="/api/media?sku=${currentSku}&kind=output&name=${encodeURIComponent(o.qc)}">🔍 6格质检图</a>` : ""}
+        </div>
       </div>
-    </div>
-  `).join("") : `<div style="color:var(--dim);padding:16px">当前 SKU 暂无成片 — 可点击上方【🎬 复用索引秒级混剪】或【⚡ 全自动增量跑通】立即生成。</div>`;
+    `).join("") : `<div style="color:var(--dim);padding:16px">当前 SKU 暂无成片 — 可点击上方【🎬 按所选框架秒级混剪】或【⚡ 全自动增量跑通】立即生成。</div>`;
+  }
 
   renderEvents(d.events || []);
-  window._fwItems = (d.frameworks && d.frameworks.items) ? d.frameworks.items : [];
-  refreshFwSelect();
+  if (!silent) {
+    window._fwItems = (d.frameworks && d.frameworks.items) ? d.frameworks.items : [];
+    refreshFwSelect();
+  }
 }
 
 function refreshFwSelect() {
@@ -1117,7 +1140,24 @@ async function openOrStartComfy() {
   setTimeout(() => { loadSku(); window.open("http://127.0.0.1:8188", "_blank"); }, 6000);
 }
 
+function updateUrlCount() {
+  const txt = (document.getElementById("urlsBox") || {}).value || "";
+  const cnt = txt.split(/\r?\n/).filter(l => /https?:\/\//.test(l.trim()) && !l.trim().startsWith("#")).length;
+  const el = document.getElementById("urlsLiveCnt");
+  if (el) el.textContent = `${cnt} 条有效链接`;
+}
+
+async function cancelTask() {
+  if (!confirm("确定要停止当前正在运行的后台任务吗？")) return;
+  await fetch("/api/task/cancel", { method: "POST", body: "{}" });
+  pollTask();
+}
+
 async function runAction(action) {
+  // Automatically save pasted URLs in urlsBox before fetching or running autopilot so 100+ pasted URLs are NEVER lost!
+  if (action === "fetch_urls" || action === "autopilot") {
+    await saveUrls(true);
+  }
   const count = parseInt((document.getElementById("renderCount") || {}).value || "5", 10);
   const scout_count = parseInt((document.getElementById("scoutCount") || {}).value || "8", 10);
   const framework_group = (document.getElementById("fwGroup") || {}).value || "all";
@@ -1134,39 +1174,73 @@ function formatTerminalLogs(lines) {
   return lines.map(ln => {
     const s = escapeHtml(ln);
     if (s.startsWith("$ ")) return `<div class="log-line lt-cmd">${s}</div>`;
-    if (s.includes("[Downloaded")) return `<div class="log-line"><span class="lt-tag lt-dl">采集</span>${s}</div>`;
+    if (s.includes("[PROGRESS")) return `<div class="log-line"><span class="lt-tag lt-dl">进度</span>${s}</div>`;
+    if (s.includes("[Downloaded") || s.includes("[TikWM OK]") || s.includes("[URL OK]")) return `<div class="log-line"><span class="lt-tag lt-dl">采集</span>${s}</div>`;
     if (s.includes("[AI入库") || s.includes("Auto-sliced") || s.includes("Built Vietnamese")) return `<div class="log-line"><span class="lt-tag lt-ok">索引</span>${s}</div>`;
-    if (s.includes("[Rendered")) return `<div class="log-line"><span class="lt-tag lt-out">出片</span>${s}</div>`;
+    if (s.includes("[Rendered") || s.includes("Built ")) return `<div class="log-line"><span class="lt-tag lt-out">出片</span>${s}</div>`;
     if (s.includes("[拦截]") || s.includes("[ERROR]") || s.includes("Error")) return `<div class="log-line"><span class="lt-tag lt-err">拦截</span>${s}</div>`;
     return `<div class="log-line">${s}</div>`;
   }).join("");
 }
 
 let wasRunning = false;
+let liveTickCount = 0;
 async function pollTask() {
   const t = await fetch("/api/task").then(r => r.json());
   const dot = document.getElementById("heroDot");
   const pill = document.getElementById("heroTaskPill");
   const tbadge = document.getElementById("termStatusBadge");
+  const cancelBtn = document.getElementById("cancelTaskBtn");
+  const progWrap = document.getElementById("liveProgWrap");
   dot.classList.toggle("busy", !!t.running);
+  if (cancelBtn) cancelBtn.style.display = t.running ? "inline-flex" : "none";
 
+  const prog = t.progress || { current: 0, total: 0, pct: 0, detail: "" };
   const agents = ["fetcher", "slicer", "qa", "studio", "editor", "autopilot"];
   agents.forEach(a => {
     const active = t.running && t.agent === a;
     document.getElementById("ag-" + a)?.classList.toggle("active", active);
     document.getElementById("fn-" + a)?.classList.toggle("running", active);
     const stEl = document.getElementById("as-" + a);
-    if (stEl) stEl.textContent = active ? "执行中" : "待命";
+    if (stEl) stEl.textContent = active ? (prog.total > 0 ? `执行中 ${prog.pct}%` : "执行中...") : "待命";
+    if (active && prog.total > 0) {
+      const barEl = document.getElementById("ab-" + a);
+      if (barEl) barEl.style.width = `${Math.max(4, prog.pct)}%`;
+      const fsEl = document.getElementById("fs-" + a);
+      if (fsEl) fsEl.textContent = `${prog.current}/${prog.total} (${prog.pct}%)`;
+    }
   });
 
   if (t.running) {
-    pill.textContent = `● 正在执行 · ${t.label}`;
+    const elapsedSec = t.started_at ? Math.max(0, Math.round(Date.now() / 1000 - t.started_at)) : 0;
+    pill.textContent = prog.total > 0 ? `● 执行中 ${prog.current}/${prog.total} (${prog.pct}%) · ${t.label}` : `● 正在执行 · ${t.label}`;
     tbadge.style.color = "#f472b6";
-    tbadge.textContent = `● RUNNING [${(t.agent||"").toUpperCase()}]`;
+    tbadge.textContent = `● RUNNING [${(t.agent||"").toUpperCase()}] ${elapsedSec}s`;
+    if (progWrap) {
+      progWrap.style.display = "block";
+      document.getElementById("liveProgLabel").textContent = t.label || "运行中";
+      document.getElementById("liveProgPct").textContent = prog.total > 0 ? `${prog.pct}%` : `${elapsedSec}s`;
+      document.getElementById("liveProgBar").style.width = prog.total > 0 ? `${Math.max(3, prog.pct)}%` : `${Math.min(95, (elapsedSec * 3) % 100)}%`;
+      document.getElementById("liveProgDetail").textContent = prog.detail || `已运行 ${elapsedSec} 秒...`;
+    }
+    // Live-refresh counters & SKU cards every ~3s while running so numbers tick up in real time!
+    liveTickCount++;
+    if (liveTickCount % 2 === 0) {
+      loadSku(true);
+    }
   } else {
     pill.textContent = t.label ? `上次完成 · ${t.label} (exit=${t.exit_code})` : "6 个 AI 员工就绪 · 等待派活";
     tbadge.style.color = "#34d399";
     tbadge.textContent = "● LIVE / IDLE";
+    if (progWrap && prog.pct === 100 && t.label) {
+      progWrap.style.display = "block";
+      document.getElementById("liveProgLabel").textContent = `✅ ${t.label}`;
+      document.getElementById("liveProgPct").textContent = "100%";
+      document.getElementById("liveProgBar").style.width = "100%";
+      document.getElementById("liveProgDetail").textContent = prog.detail || "已完成";
+    } else if (progWrap) {
+      progWrap.style.display = "none";
+    }
   }
 
   document.getElementById("kpiLogLines").textContent = `第 ${t.log_total || (t.logs ? t.logs.length : 0)} 行`;
@@ -1176,7 +1250,7 @@ async function pollTask() {
     box.scrollTop = box.scrollHeight;
   }
   if (t.events) renderEvents(t.events);
-  if (wasRunning && !t.running) loadSku();
+  if (wasRunning && !t.running) loadSku(false);
   wasRunning = t.running;
 }
 
@@ -1203,12 +1277,15 @@ async function generateSkuScripts() {
   }
 }
 
-async function saveUrls() {
+async function saveUrls(silent = false) {
   await fetch("/api/sku/save_urls", { method: "POST", body: JSON.stringify({
     sku_id: currentSku, urls_text: document.getElementById("urlsBox").value
   })});
-  await loadSku();
-  alert("urls.txt 已保存！");
+  updateUrlCount();
+  if (!silent) {
+    await loadSku(false);
+    alert("urls.txt 已保存！");
+  }
 }
 
 async function importFastMoss() {
@@ -1219,7 +1296,7 @@ async function importFastMoss() {
     sku_id: currentSku, filename: f.name, file_b64: b64,
     exclude_vn: document.getElementById("fmExVn").checked,
     max_per_creator: parseInt(document.getElementById("fmMaxCr").value || "1", 10),
-    limit: 150
+    limit: 500
   })}).then(r => r.json());
   if (res.error) return alert(res.error);
   const st = res.summary.stats;

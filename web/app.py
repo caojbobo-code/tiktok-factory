@@ -33,6 +33,7 @@ EVENTS_PATH = CONFIG_DIR / "ops_events.json"
 COMFYUI_DIR = Path(r"D:\ComfyUI_4080")
 
 TASK_LOCK = threading.Lock()
+TASK_PROC: subprocess.Popen | None = None
 TASK_STATE = {
     "running": False,
     "label": "",
@@ -41,6 +42,7 @@ TASK_STATE = {
     "log_total": 0,
     "exit_code": None,
     "started_at": None,
+    "progress": {"current": 0, "total": 0, "pct": 0, "detail": ""},
 }
 EVENTS_LOCK = threading.Lock()
 
@@ -156,7 +158,7 @@ def _parse_line_into_event(line: str, sku_label: str, agent: str):
     s = line.strip()
     if not s:
         return
-    if "[Downloaded" in s:
+    if "[Downloaded" in s or "[TikWM OK]" in s or "[URL OK]" in s:
         fn = s.split("]", 1)[-1].strip()
         append_event("采集", "amber", f"无水印原片入库 · {fn}", "TikTok 高清直链拉取 · 跳过图文帖与重复达人", "+1 原片", "fetcher")
     elif "Auto-sliced" in s:
@@ -182,10 +184,29 @@ def _parse_line_into_event(line: str, sku_label: str, agent: str):
         append_event("出片", "pink", f"成片渲染完成 · {detail}", "6维防重参数微扰 + 账本锁定首双镜组合", "+1 成片", "editor")
 
 
+def _update_progress_from_line(line: str):
+    """Extract live progress bar percentage and details from engine stdout lines."""
+    m = re.search(r"\[PROGRESS\s+(\d+)/(\d+)\s*\|\s*([^\]]+)\]\s*(.*)", line)
+    if m:
+        cur, tot = int(m.group(1)), max(1, int(m.group(2)))
+        pct = min(100, int(round(cur * 100 / tot)))
+        detail = f"{cur}/{tot} ({pct}%) · {m.group(3).strip()}"
+        with TASK_LOCK:
+            TASK_STATE["progress"] = {"current": cur, "total": tot, "pct": pct, "detail": detail}
+        return
+    m2 = re.search(r"\[(?:Rendered|Downloaded|AI验货入库|Shorts验货入库)?\s*(\d+)/(\d+)\]\s*(.*)", line)
+    if m2:
+        cur, tot = int(m2.group(1)), max(1, int(m2.group(2)))
+        pct = min(100, int(round(cur * 100 / tot)))
+        with TASK_LOCK:
+            TASK_STATE["progress"] = {"current": cur, "total": tot, "pct": pct, "detail": f"{cur}/{tot} ({pct}%) · {m2.group(3).strip()[:50]}"}
+
+
 def run_background_cmd(label: str, cmd: list[str], agent: str = "autopilot", sku_label: str = ""):
+    global TASK_PROC
     with TASK_LOCK:
         if TASK_STATE["running"]:
-            return False, "已有任务正在运行，请稍候完成。"
+            return False, "已有任务正在运行，请先点【⏹ 停止任务】或等待完成。"
         TASK_STATE["running"] = True
         TASK_STATE["label"] = label
         TASK_STATE["agent"] = agent
@@ -193,10 +214,12 @@ def run_background_cmd(label: str, cmd: list[str], agent: str = "autopilot", sku
         TASK_STATE["log_total"] += 2
         TASK_STATE["exit_code"] = None
         TASK_STATE["started_at"] = time.time()
+        TASK_STATE["progress"] = {"current": 0, "total": 0, "pct": 0, "detail": "正在初始化任务..."}
 
     append_event("启动", "blue", label, f"调度 AI 员工 [{agent.upper()}] 执行本地确定性管线", "运行中", agent)
 
     def worker():
+        global TASK_PROC
         t0 = time.time()
         try:
             proc = subprocess.Popen(
@@ -207,6 +230,7 @@ def run_background_cmd(label: str, cmd: list[str], agent: str = "autopilot", sku
                 encoding="utf-8",
                 errors="replace",
             )
+            TASK_PROC = proc
             assert proc.stdout is not None
             for line in proc.stdout:
                 clean = line.rstrip("\r\n")
@@ -216,21 +240,27 @@ def run_background_cmd(label: str, cmd: list[str], agent: str = "autopilot", sku
                     if len(TASK_STATE["logs"]) > 500:
                         TASK_STATE["logs"] = TASK_STATE["logs"][-500:]
                 try:
+                    _update_progress_from_line(clean)
                     _parse_line_into_event(clean, sku_label or label, agent)
                 except Exception:
                     pass
             rc = proc.wait()
+            TASK_PROC = None
             elapsed = round(time.time() - t0, 1)
             with TASK_LOCK:
                 TASK_STATE["exit_code"] = rc
                 TASK_STATE["logs"].append(f"[{time.strftime('%H:%M:%S')}] 任务结束 (exit={rc}, 耗时 {elapsed}s)")
                 TASK_STATE["log_total"] += 1
                 TASK_STATE["running"] = False
+                if rc == 0:
+                    TASK_STATE["progress"]["pct"] = 100
+                    TASK_STATE["progress"]["detail"] = f"全部完成 · 耗时 {elapsed}s"
             if rc == 0:
                 append_event("完成", "emerald", f"{label}", f"任务顺利收工 · 耗时 {elapsed}s", "成功", agent)
             else:
-                append_event("异常", "red", f"{label}", f"进程返回码 exit={rc}，请查看右侧 ops.log 排查", f"exit {rc}", agent)
+                append_event("异常", "red", f"{label}", f"进程终止或返回码 exit={rc}", f"exit {rc}", agent)
         except Exception as exc:
+            TASK_PROC = None
             with TASK_LOCK:
                 TASK_STATE["exit_code"] = -1
                 TASK_STATE["logs"].append(f"[ERROR] {exc}")
@@ -577,8 +607,8 @@ class FactoryHandler(BaseHTTPRequestHandler):
             filename = Path(body.get("filename", "fastmoss.csv")).name
             file_b64 = body.get("file_b64", "")
             exclude_vn = bool(body.get("exclude_vn", True))
-            max_per_creator = max(1, min(10, int(body.get("max_per_creator", 1))))
-            limit = max(1, min(500, int(body.get("limit", 150))))
+            max_per_creator = max(1, min(20, int(body.get("max_per_creator", 1))))
+            limit = max(1, min(1000, int(body.get("limit", 500))))
             if not file_b64:
                 self._send_json({"error": "请先选择 FastMoss 导出的 .csv / .xlsx / .txt 文件"}, 400)
                 return
@@ -693,6 +723,19 @@ class FactoryHandler(BaseHTTPRequestHandler):
             )
             append_event("换装", "cyan", "启动 ComfyUI 4080 AI 换刀工作台", "已挂载本地 Wan2.1-VACE 与 H3 模型库 · 监听 :8188", ":8188", "studio")
             self._send_json({"ok": True, "url": "http://127.0.0.1:8188"})
+            return
+
+        if path == "/api/task/cancel":
+            global TASK_PROC
+            if TASK_PROC is not None:
+                try:
+                    TASK_PROC.terminate()
+                except Exception:
+                    pass
+            with TASK_LOCK:
+                TASK_STATE["logs"].append(f"[{time.strftime('%H:%M:%S')}] 用户手动中止当前任务。")
+                TASK_STATE["running"] = False
+            self._send_json({"ok": True})
             return
 
         if path == "/api/run":

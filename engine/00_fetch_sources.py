@@ -195,14 +195,34 @@ def download_one(cand: dict, raw_dir: Path, ff_exe: str, video_only: bool) -> di
 def download_from_urls_file(urls_file: Path, raw_dir: Path, ff_exe: str) -> list[dict]:
     if not urls_file.exists():
         return []
-    urls = [ln.strip() for ln in urls_file.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.strip().startswith("#")]
+    import re as _re
+    raw_lines = urls_file.read_text(encoding="utf-8", errors="ignore").splitlines()
+    urls: list[str] = []
+    seen_u: set[str] = set()
+    for ln in raw_lines:
+        s = ln.strip()
+        if not s or s.startswith("#"):
+            continue
+        m_url = _re.search(r"https?://[^\s,;\t\"'<>]+", s)
+        if m_url:
+            u = m_url.group(0).strip()
+            if u not in seen_u:
+                seen_u.add(u)
+                urls.append(u)
     if not urls:
         return []
+
+    existing_vids = {p.stem.split("_")[-1] for p in raw_dir.glob("*.mp4") if p.stat().st_size > 50_000}
+    total = len(urls)
+    ok_cnt = 0
+    cached_cnt = 0
+    skip_cnt = 0
+    print(f"=== 开始批量拉取无水印原片：队列共 {total} 条链接 (本机已缓存 {len(existing_vids)} 条将自动秒跳过) ===", flush=True)
+    print(f"[PROGRESS 0/{total} | 新增=0 | 已缓存=0 | 跳过=0] 准备连接下载通道...", flush=True)
 
     archive = raw_dir / "_downloaded_ids.txt"
     downloaded = []
     ydl_opts = {
-        # Compatible with TikTok, Douyin, Bilibili, Reels, YouTube (avoids rejecting unknown vcodec tags)
         "format": "bv*+ba/best",
         "merge_output_format": "mp4",
         "ffmpeg_location": ff_exe,
@@ -212,33 +232,65 @@ def download_from_urls_file(urls_file: Path, raw_dir: Path, ff_exe: str) -> list
         "quiet": True,
         "no_warnings": True,
         "socket_timeout": 20,
-        "sleep_interval": 2,
-        "max_sleep_interval": 4,
-        "retries": 2,
+        "sleep_interval": 1,
+        "max_sleep_interval": 2,
+        "retries": 1,
     }
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-        for u in urls:
+        for idx, u in enumerate(urls, 1):
             if "tiktok.com" in u.lower():
-                try:
-                    tw = try_tikwm_download(u, raw_dir)
-                    time.sleep(1.1)
-                    if tw and tw.get("skipped_photo"):
-                        print(f"[Skip Photo] {u}", flush=True)
-                        continue
-                    if tw and tw.get("file"):
-                        downloaded.append(tw)
-                        print(f"[TikWM OK] {tw['file']} ({tw.get('duration')}s)", flush=True)
-                        continue
-                except Exception as exc:
-                    print(f"[TikWM Fallback] {u}: {exc}", flush=True)
+                if "/photo/" in u.lower():
+                    skip_cnt += 1
+                    print(f"[PROGRESS {idx}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] 跳过图文帖", flush=True)
+                    continue
+                m_vid = _re.search(r"/video/(\d+)", u)
+                if m_vid and m_vid.group(1) in existing_vids:
+                    cached_cnt += 1
+                    print(f"[PROGRESS {idx}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] 已存在秒跳过 ({m_vid.group(1)})", flush=True)
+                    continue
+
+                tw = None
+                last_err = ""
+                for attempt in range(2):
+                    try:
+                        tw = try_tikwm_download(u, raw_dir)
+                        if tw:
+                            break
+                        last_err = "接口限流或视频已失效"
+                    except Exception as exc:
+                        last_err = str(exc)[:60]
+                    time.sleep(1.5 + attempt)
+
+                if tw and tw.get("skipped_photo"):
+                    skip_cnt += 1
+                    print(f"[PROGRESS {idx}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] 跳过图文轮播帖", flush=True)
+                elif tw and tw.get("file"):
+                    ok_cnt += 1
+                    existing_vids.add(str(tw.get("id", "")))
+                    downloaded.append(tw)
+                    print(f"[TikWM OK] {tw['file']} ({tw.get('duration')}s)", flush=True)
+                    print(f"[PROGRESS {idx}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] {tw['file']}", flush=True)
+                else:
+                    skip_cnt += 1
+                    print(f"[PROGRESS {idx}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] 跳过不可用链接 ({last_err})", flush=True)
+                time.sleep(1.1)
+                continue
+
+            # Non-TikTok platforms (YouTube Shorts / Douyin / Bilibili / Reels)
             try:
                 info = ydl.extract_info(u, download=True)
                 if info:
                     fname = Path(ydl.prepare_filename(info)).with_suffix(".mp4").name
+                    ok_cnt += 1
                     downloaded.append({"region": "URL_LIST", "id": info.get("id"), "title": info.get("title", ""), "duration": info.get("duration"), "file": fname, "url": u})
                     print(f"[URL OK] {fname}", flush=True)
+                    print(f"[PROGRESS {idx}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] {fname}", flush=True)
+                else:
+                    skip_cnt += 1
+                    print(f"[PROGRESS {idx}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] 跳过外链", flush=True)
             except Exception as exc:
-                print(f"[URL Warn] {u}: {exc}", flush=True)
+                skip_cnt += 1
+                print(f"[PROGRESS {idx}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] 跳过 ({str(exc)[:50]})", flush=True)
     return downloaded
 
 
