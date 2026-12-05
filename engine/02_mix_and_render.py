@@ -331,7 +331,13 @@ def build_combinatorial_script(
     assert fw_spec and fw_spec.loader
     fw_spec.loader.exec_module(fw_lib)
 
-    all_fws = fw_lib.load_all_frameworks(sku_dir, profile, group_filter=framework_group, framework_id=framework_id)
+    all_fws = fw_lib.load_all_frameworks(
+        sku_dir,
+        profile,
+        group_filter=framework_group,
+        framework_id=framework_id,
+        strict_shot_bank=sku_dir / "shot_bank",
+    )
     seen_hashes = set(ledger.get("script_hashes", []))
     total_done = ledger.get("total_rendered", 0)
 
@@ -367,9 +373,8 @@ def build_combinatorial_script(
         beats = []
         for b in base_fw["beats"]:
             s = b["slot"]
-            # If this beat carries a framework-defining visual overlay (e.g. comment reply bubble / POV banner),
-            # keep its framework-matched voiceover options so voice & on-screen sticker always match 100%!
-            if b.get("overlay") and b.get("options"):
+            # Always keep framework-matched text when beat requires a specific visual subtag or visual overlay!
+            if (b.get("require_subtag") or b.get("overlay")) and b.get("options"):
                 picked = rng.choice(b["options"])
             else:
                 choices = [ln for ln in pool[s] if ln not in used_texts] or pool[s]
@@ -378,7 +383,8 @@ def build_combinatorial_script(
             beats.append({
                 "slot": s,
                 "text": picked,
-                "prefer_keyword": b.get("prefer_keyword"),
+                "require_subtag": b.get("require_subtag"),
+                "prefer_keyword": b.get("prefer_keyword") or b.get("require_subtag"),
                 "montage_cuts": int(b.get("montage_cuts", 1)),
                 "overlay": b.get("overlay"),
             })
@@ -476,12 +482,19 @@ def assemble_slot_video(
     chosen_clip_names: list[str],
     prefer_keyword: str | None = None,
     montage_cuts: int = 1,
+    require_subtag: str | None = None,
 ) -> tuple[list[Path], list[float]]:
-    """Least-Used-First clip scheduler + Rapid Montage Multi-Cut support + Opening-Pair Hard Lock."""
+    """Least-Used-First clip scheduler + STRICT require_subtag audio-visual lock + Rapid Montage Cuts."""
     slot_dir = shot_bank / slot
     cands = sorted(slot_dir.glob("*.mp4"))
     if not cands:
         raise FileNotFoundError(f"No clips in {slot_dir}")
+
+    # HARD AUDIO-VISUAL SYNC LOCK: if beat requires a specific visual action subtag, strictly filter to matching clips!
+    if require_subtag:
+        strict_matched = [c for c in cands if f"_{require_subtag.lower()}" in c.stem.lower()]
+        if strict_matched:
+            cands = strict_matched
 
     allow_flip = (slot != "05_ending_packshot")
     use_counts: dict[str, int] = ledger["clip_use_counts"]
@@ -783,6 +796,7 @@ def build_one_ad(idx: int, sku_dir: Path, profile: dict, out_dir: Path, ledger: 
             chosen_clip_names,
             prefer_keyword=beat.get("prefer_keyword"),
             montage_cuts=int(beat.get("montage_cuts", 1)),
+            require_subtag=beat.get("require_subtag"),
         )
         v_clips.extend(slot_mp4s)
         for ic in inner_cuts:

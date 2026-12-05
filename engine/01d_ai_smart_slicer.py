@@ -250,20 +250,28 @@ def query_storyboard_vlm(identity_img: Image.Image, storyboard_img: Image.Image,
     p2 = (profile.get("prices_vnd") or {}).get("2", "32.000₫")
     forbidden = ", ".join(profile.get("forbidden_words") or ["tiktok", "100%", "vĩnh viễn"])
     prompt = (
-        f"You are an expert TikTok e-commerce short-video editor, viral framework analyst, and strict product-consistency inspector.\n"
+        f"You are a RUTHLESS TikTok e-commerce video QA inspector and precision editor.\n"
         f"Image 1 is our OFFICIAL HERO PRODUCT: {profile.get('product_name_zh')} ({profile.get('product_name_vi')}), target color {target_hex}, prices: 1 piece={p1}, combo 2 pieces={p2}.\n"
-        f"Image 2 is a timestamped storyboard (0.0s to {dur:.1f}s) of a top-performing creator video.\n\n"
-        f"TASK A — ATOMIC SHOT SLICING:\n"
-        f"Slice this video into clean 1.6s-6.0s shots with slot in ['01_hook_pain','02_action_demo','03_proof_result','04_product_closeup'] "
-        f"and fine subtag in ['oldpain','safetest','brow','fuzz','stubble','dualhead','twopack','hairproof'].\n"
-        f"- SKIP idle talking heads, blurry frames, CapCut bottom floral banners, or DIFFERENT-shape razors in 02_action_demo / 04_product_closeup.\n"
-        f"- If 02_action_demo / 04_product_closeup shows the EXACT slim dual-ended mold in pink/blue/green/cyan, set \"needs_recolor\": true.\n\n"
-        f"TASK B — VIRAL FRAMEWORK CLONING (0 extra cost!):\n"
-        f"Reverse-engineer this video's persuasion framework (4 to 6 beats ending with '05_ending_packshot') and write a fresh, natural Vietnamese voiceover adaptation "
-        f"mentioning our prices ({p1} / {p2}). NEVER use forbidden words ({forbidden}). Set montage_cuts=2 or 3 on rapid multi-cut beats.\n\n"
+        f"Image 2 is a timestamped storyboard (0.0s to {dur:.1f}s) of a candidate video.\n\n"
+        f"TASK A — STRICT CLEAN-FRAME ATOMIC SHOT SLICING:\n"
+        f"ONLY extract 1.6s-6.0s segments that are 100% VISUALLY CLEAN and EXACTLY match one of these fine action subtags:\n"
+        f"- 01_hook_pain / oldpain: visibly showing an OLD/wrong razor or bare metal blade contrast.\n"
+        f"- 02_action_demo / brow: actively shaving female EYEBROW with the exact slim dual-ended razor mold.\n"
+        f"- 02_action_demo / fuzz: actively shaving facial PEACH FUZZ / cheek / arm / leg hair with the exact slim dual-ended razor mold.\n"
+        f"- 02_action_demo / stubble: actively shaving male BEARD / mustache / jaw / nose-edge hair with the exact slim dual-ended razor mold.\n"
+        f"- 02_action_demo / safetest: rubbing the safety-mesh blade directly on PALM or BACK OF HAND to prove it does not cut skin.\n"
+        f"- 03_proof_result / hairproof: visibly showing shaved hair/stubble pile on palm, fingers, tissue, or blade tip.\n"
+        f"- 03_proof_result / smoothskin: clean close-up of smooth shaved brow/skin right after shaving.\n"
+        f"- 04_product_closeup / dualhead: clear macro closeup of our slim dual-ended razor (safety guard / large & small blades).\n"
+        f"- 04_product_closeup / twopack: holding 2 purple dual-ended razors or translucent frosted caps / packaging.\n\n"
+        f"ZERO-TOLERANCE REJECTION RULES (DO NOT EXTRACT THESE SEGMENTS!):\n"
+        f"1. REJECT any frame with baked-in foreign subtitles/captions (English, Indonesian, Thai, Tagalog, Chinese text) in the middle or lower half of the screen!\n"
+        f"2. REJECT any frame with picture-in-picture (PiP) overlay faces, reaction boxes, split-screen borders, or CapCut floral templates!\n"
+        f"3. REJECT idle talking-head segments where the creator is just speaking without demonstrating the razor or proof!\n"
+        f"4. REJECT any different-shape single-blade or electric razor from 02_action_demo / 04_product_closeup!\n"
+        f"5. If a clean segment shows the EXACT slim dual-ended mold in pink/blue/green/cyan, set \"needs_recolor\": true.\n\n"
         f"Reply ONLY with valid JSON:\n"
-        f'{{"segments": [{{"start": 0.5, "end": 3.5, "slot": "02_action_demo", "subtag": "brow", "same_mold": true, "detected_color": "purple", "needs_recolor": false, "reason": "short zh"}}], '
-        f'"extracted_framework": {{"archetype": "中文总结该爆款框架套路名", "beats": [{{"slot": "02_action_demo", "subtag": "brow", "montage_cuts": 1, "text_vi": "Vietnamese line..."}}]}}}}'
+        f'{{"segments": [{{"start": 0.5, "end": 3.5, "slot": "02_action_demo", "subtag": "brow", "same_mold": true, "has_dirty_text": false, "has_pip": false, "detected_color": "purple", "needs_recolor": false, "reason": "short zh"}}]}}'
     )
     parsed, usage = _call_vlm_json(
         prompt,
@@ -452,7 +460,7 @@ def run_ai_smart_slice(sku_dir: Path, max_videos: int = 30, force_reslice: bool 
                 det_c = str(seg.get("detected_color", "pink")).lower()
                 src_colors = [det_c] if det_c in ("pink", "cyan", "blue", "green", "yellow") else ["pink", "cyan", "blue"]
                 try:
-                    recolor_mod.process_video_hsv(FFMPEG, tmp_clip, dst_clip, src_colors, prof.get("target_color_hex", "#A993E6"))
+                    recolor_mod.run_hsv_recolor(FFMPEG, tmp_clip, dst_clip, src_colors, prof.get("target_color_hex", "#A993E6"), sat_min=0.22)
                     tmp_clip.unlink(missing_ok=True)
                     recolored_clips += 1
                     saved_clips += 1

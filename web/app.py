@@ -379,7 +379,7 @@ def get_sku_status(sku_id: str) -> dict:
         fw_l = importlib.util.module_from_spec(fspec)
         assert fspec and fspec.loader
         fspec.loader.exec_module(fw_l)
-        all_fws = fw_l.load_all_frameworks(sku_dir, prof)
+        all_fws = fw_l.load_all_frameworks(sku_dir, prof, strict_shot_bank=sb)
         cloned_cnt = sum(1 for x in all_fws if x.get("category_group") == "cloned" or str(x.get("id", "")).startswith(("ai_cloned_", "cloned_")))
         cross_cnt = sum(1 for x in all_fws if x.get("category_group") == "cross")
         native_cnt = sum(1 for x in all_fws if x.get("category_group") == "native")
