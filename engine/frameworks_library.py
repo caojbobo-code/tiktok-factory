@@ -285,34 +285,279 @@ BUILTIN_EYEBROW_FRAMEWORKS: list[dict] = [
             ]},
         ],
     },
+    # === ULTRA-SHORT 8-11s HIGH-COMPLETION VIRAL FLASH TIER (3 BEATS) ===
+    {
+        "id": "fw13_ultrashort_9s_hook",
+        "archetype": "9秒极速痛点直给流 (高完播冲动单)",
+        "voice": "vi-VN-HoaiMyNeural",
+        "beats": [
+            {"slot": "02_action_demo", "montage_cuts": 2, "options": [
+                "Cạo sạch chân mày với lông mặt chỉ ba giây, êm ru không rát da!",
+            ]},
+            {"slot": "03_proof_result", "prefer_keyword": "hairproof", "options": [
+                "Nhìn đống lông vụn sạch bong nhờ lưỡi lưới bảo vệ nè!",
+            ]},
+            {"slot": "05_ending_packshot", "options": [
+                "Chỉ mười bảy nghìn, hai cây ba mươi hai nghìn ở giỏ hàng!",
+            ]},
+        ],
+    },
+    {
+        "id": "fw14_ultrashort_10s_palm_test",
+        "archetype": "10秒手心防刮暴击流 (强信任极速转化)",
+        "voice": "vi-VN-NamMinhNeural",
+        "beats": [
+            {"slot": "02_action_demo", "prefer_keyword": "safetest", "options": [
+                "Miết thẳng lên lòng bàn tay vẫn không xước da nhờ lưới bảo vệ!",
+            ]},
+            {"slot": "04_product_closeup", "prefer_keyword": "dualhead", "options": [
+                "Dao hai đầu lớn nhỏ tím nhám kèm nắp đậy siêu sạch.",
+            ]},
+            {"slot": "05_ending_packshot", "options": [
+                "Lẻ mười bảy nghìn, combo hai cây ba mươi hai nghìn chốt liền!",
+            ]},
+        ],
+    },
+    {
+        "id": "fw15_ultrashort_10s_price_shock",
+        "archetype": "10秒17K低价闪切流 (GMV Max跑量神器)",
+        "voice": "vi-VN-HoaiMyNeural",
+        "beats": [
+            {"slot": "04_product_closeup", "prefer_keyword": "twopack", "options": [
+                "Ba mươi hai nghìn hai cây dao tím hai đầu kèm bốn nắp đậy!",
+            ]},
+            {"slot": "02_action_demo", "montage_cuts": 3, "options": [
+                "Tỉa mày, cạo ria mép, dọn lông tơ mặt cực gọn trong tích tắc!",
+            ]},
+            {"slot": "05_ending_packshot", "options": [
+                "Nhấn giỏ hàng màu cam bên dưới săn giá hời ngay nha!",
+            ]},
+        ],
+    },
+    # === DEEP REVIEW 26-36s HIGH-WATCH-TIME TIER (7-8 BEATS) ===
+    {
+        "id": "fw16_deep_28s_qa_objections",
+        "archetype": "28秒买家3大顾虑答疑测评流 (高停留强拔草)",
+        "voice": "vi-VN-HoaiMyNeural",
+        "beats": [
+            {"slot": "01_hook_pain", "prefer_keyword": "oldpain", "options": [
+                "Nhiều bạn hỏi em dùng dao cạo lông mặt có bị xước đỏ hay làm lông mọc cứng hơn không, nay em giải đáp hết luôn nha!",
+            ]},
+            {"slot": "04_product_closeup", "prefer_keyword": "dualhead", "options": [
+                "Thứ nhất, cây dao tím hai đầu này không phải lưỡi trần bình thường mà có hàng răng lưới bảo vệ siêu mịn.",
+            ]},
+            {"slot": "02_action_demo", "prefer_keyword": "safetest", "options": [
+                "Quẹt trực tiếp trên da tay hay da mặt đều lướt êm ru, người mới tập tỉa chân mày lần đầu cũng cực kỳ yên tâm.",
+            ]},
+            {"slot": "02_action_demo", "prefer_keyword": "fuzz", "options": [
+                "Thứ hai, khi nghiêng nhẹ bốn mươi lăm độ đi xuôi chiều lông, lưỡi dao chỉ cắt gọn phần ngọn lông tơ sát bề mặt.",
+            ]},
+            {"slot": "03_proof_result", "prefer_keyword": "hairproof", "options": [
+                "Nhìn lớp lông măng gom sạch trên tay nè, cạo xong thoa dưỡng ẩm hay đánh kem nền tiệp da mịn màng thấy rõ.",
+            ]},
+            {"slot": "02_action_demo", "prefer_keyword": "brow", "options": [
+                "Thứ ba, cây dao có tận hai đầu lớn nhỏ tiện lợi, đầu lớn cạo má trán còn đầu nhỏ định hình đuôi mày với cánh mũi.",
+            ]},
+            {"slot": "05_ending_packshot", "options": [
+                "Một cây chỉ mười bảy nghìn, lấy combo hai cây chỉ ba mươi hai nghìn có đủ bốn nắp đậy vệ sinh. Bấm giỏ hàng màu cam bên dưới đặt ngay nha!",
+            ]},
+        ],
+    },
+    {
+        "id": "fw17_deep_32s_fullface_5zones",
+        "archetype": "32秒全脸5大部位实操深测流 (男女通吃高转化)",
+        "voice": "vi-VN-HoaiMyNeural",
+        "beats": [
+            {"slot": "04_product_closeup", "prefer_keyword": "twopack", "options": [
+                "Chỉ một cây dao cạo tím hai đầu nhỏ xíu thế này thôi mà dọn sạch được tận năm vùng lông thừa trên gương mặt đó mọi người!",
+            ]},
+            {"slot": "02_action_demo", "prefer_keyword": "brow", "options": [
+                "Vùng một là khung chân mày: dùng đầu nhỏ tỉa sạch lông lởm chởm dưới bầu mắt mà không sợ lẹm vào dáng mày chính.",
+            ]},
+            {"slot": "02_action_demo", "prefer_keyword": "fuzz", "options": [
+                "Vùng hai là lông tơ hai bên má với trán: xoay sang đầu bản to lướt nhẹ giúp da sáng hẳn và đánh nền không còn bị mốc.",
+            ]},
+            {"slot": "02_action_demo", "prefer_keyword": "stubble", "options": [
+                "Vùng ba là ria mép với râu cằm: cả nam lẫn nữ đều tỉa gọn gàng trong vài giây mà không cần bọt cạo cầu kỳ.",
+            ]},
+            {"slot": "02_action_demo", "montage_cuts": 2, "options": [
+                "Vùng bốn và năm là mấy góc hẹp quanh cánh mũi và vành tai mà dao cạo bản to bình thường không thể luồn vào được.",
+            ]},
+            {"slot": "03_proof_result", "prefer_keyword": "hairproof", "options": [
+                "Xem thành quả rớt ra tay nè, gọn gàng sạch sẽ mà da vẫn êm ái nhờ lớp lưới chắn bảo vệ an toàn.",
+            ]},
+            {"slot": "04_product_closeup", "prefer_keyword": "dualhead", "options": [
+                "Dùng xong chỉ cần lau sạch rồi đậy hai nắp trong suốt lại, bỏ túi xách mang đi làm hay du lịch cực kỳ vệ sinh.",
+            ]},
+            {"slot": "05_ending_packshot", "options": [
+                "Lẻ chỉ mười bảy nghìn một cây, mua combo hai cây ba mươi hai nghìn xài cả nhà quá hời. Chốt đơn trong giỏ hàng góc trái ngay nha!",
+            ]},
+        ],
+    },
+    {
+        "id": "fw18_deep_30s_male_unboxing_vs_shaver",
+        "archetype": "30秒男声开箱对比电动剃须刀流 (高客单家庭装)",
+        "voice": "vi-VN-NamMinhNeural",
+        "beats": [
+            {"slot": "01_hook_pain", "options": [
+                "Anh em dùng máy cạo râu điện xịn mấy triệu nhiều khi vẫn bó tay với mấy sợi râu mép lẻ tẻ hay lông mày rậm đúng không?",
+            ]},
+            {"slot": "04_product_closeup", "prefer_keyword": "twopack", "options": [
+                "Đây là lý do mình thủ sẵn hai cây dao cạo hai đầu màu tím nhám này, nhỏ gọn bằng cây bút nhưng giải quyết triệt để mọi góc chết.",
+            ]},
+            {"slot": "02_action_demo", "prefer_keyword": "stubble", "options": [
+                "Đầu nhỏ thiết kế chuẩn xác giúp tỉa gọn phần giao giữa hai đầu mày, khóe mũi với râu cằm cực kỳ sắc nét.",
+            ]},
+            {"slot": "02_action_demo", "montage_cuts": 2, "options": [
+                "Đầu lớn thì đi nhanh phần lông mai với râu quai nón, cạo khô trực tiếp vẫn lướt ngọt mà không lo trầy xước nhờ lưới bảo vệ.",
+            ]},
+            {"slot": "03_proof_result", "prefer_keyword": "hairproof", "options": [
+                "Gạt nhẹ mấy đường râu vụn rớt đầy tay, mặt mũi nhìn sáng sủa chỉn chu hẳn trước khi ra ngoài gặp khách.",
+            ]},
+            {"slot": "04_product_closeup", "options": [
+                "Mỗi đầu đều có nắp chắn bụi trong suốt, bỏ cốp xe hay balo đi công tác đều gọn gàng sạch sẽ.",
+            ]},
+            {"slot": "05_ending_packshot", "options": [
+                "Một cây có mười bảy nghìn, lấy luôn combo hai cây ba mươi hai nghìn chia vợ một cây chồng một cây. Bấm giỏ hàng bên dưới đặt ngay anh em nhé!",
+            ]},
+        ],
+    },
+    # === LONG-FORM 42-50s MASTERCLASS / ORGANIC TRAFFIC POOL TIER (10 BEATS) ===
+    {
+        "id": "fw19_long_44s_complete_masterclass",
+        "archetype": "44秒长视频保姆级对比+实测+囤货全攻略 (自然流长视频池)",
+        "voice": "vi-VN-HoaiMyNeural",
+        "beats": [
+            {"slot": "01_hook_pain", "prefer_keyword": "oldpain", "options": [
+                "Trước đây mỗi lần tự tỉa chân mày ở nhà là em sợ xanh mặt vì dao thường lưỡi trần rất dễ cứa đỏ da hoặc lỡ tay cạo lệch mất dáng mày.",
+            ]},
+            {"slot": "04_product_closeup", "prefer_keyword": "twopack", "options": [
+                "Từ hồi đổi qua combo hai cây dao cạo hai đầu màu tím nhám này thì đúng kiểu chân ái, giá rẻ bất ngờ mà dùng sướng tay hơn hẳn.",
+            ]},
+            {"slot": "04_product_closeup", "prefer_keyword": "dualhead", "options": [
+                "Điểm ăn tiền nhất nằm ở thiết kế hai đầu riêng biệt tích hợp trên cùng một thân dao nhám chống trượt, cầm chắc tay cực kỳ.",
+            ]},
+            {"slot": "02_action_demo", "prefer_keyword": "safetest", "options": [
+                "Cả hai lưỡi thép đều được bọc rãnh lưới bảo vệ siêu mịn, em thử miết trực tiếp trên da tay thế này vẫn êm ru không hề trầy xước.",
+            ]},
+            {"slot": "02_action_demo", "prefer_keyword": "fuzz", "options": [
+                "Khi muốn dọn lông tơ quanh trán, hai bên má hay ria mép trước lúc trang điểm, mọi người cứ dùng đầu bản to nghiêng nhẹ bốn mươi lăm độ.",
+            ]},
+            {"slot": "02_action_demo", "prefer_keyword": "brow", "options": [
+                "Còn tới bước tỉa chi tiết đỉnh mày, đuôi mày và vùng bầu mắt hẹp thì xoay ngay sang đầu nhỏ mini, đi nét nào chuẩn nét đó.",
+            ]},
+            {"slot": "03_proof_result", "prefer_keyword": "hairproof", "options": [
+                "Mọi người nhìn lớp lông tơ và râu vụn gom sạch trên tay nè, cạo xong sờ da láng mịn hẳn, đánh phấn nền ăn tiệp vào da không bị mốc.",
+            ]},
+            {"slot": "02_action_demo", "prefer_keyword": "stubble", "options": [
+                "Không chỉ chị em phụ nữ đâu, các anh nam dùng tỉa râu cằm, lông mày rậm với góc cánh mũi cũng cực kỳ gọn gàng và nhanh chóng.",
+            ]},
+            {"slot": "04_product_closeup", "options": [
+                "Mỗi cây đều có đủ hai nắp đậy trong suốt kín đáo, dùng xong lau khô đậy lại là sạch bong, mang đi du lịch hay đi làm cực tiện.",
+            ]},
+            {"slot": "05_ending_packshot", "options": [
+                "Giá đang ưu đãi lẻ một cây chỉ mười bảy nghìn, lấy combo hai cây chỉ ba mươi hai nghìn kèm bốn nắp đậy dùng cả năm. Bấm ngay giỏ hàng màu cam bên dưới săn liền kẻo hết nha!",
+            ]},
+        ],
+    },
+    # === CROSS-CATEGORY UNIVERSAL HIGH-ROAS FRAMEWORKS (Borrowed from Cleaning / 3C / Live / Skit / ASMR Hits!) ===
+    {
+        "id": "cross01_cleaning_vs_fake",
+        "category_group": "cross",
+        "archetype": "跨类目(家居清洁爆款)·旧款vs新款极限打假对比流",
+        "voice": "vi-VN-HoaiMyNeural",
+        "beats": [
+            {"slot": "01_hook_pain", "prefer_keyword": "oldpain", "options": [
+                "Dừng lại ngay! Đừng dùng mấy cây dao lưỡi trần rẻ tiền làm xước đỏ mặt nữa, so thử trực tiếp là thấy khác một trời một vực!",
+            ]},
+            {"slot": "04_product_closeup", "prefer_keyword": "dualhead", "options": [
+                "Bên này là em dao hai đầu tím nhám có răng lưới bảo vệ vi điểm, cầm chắc tay mà an toàn gấp mấy lần dao cũ.",
+            ]},
+            {"slot": "02_action_demo", "montage_cuts": 2, "options": [
+                "Lướt một đường nhẹ nhàng qua lông mày với lông tơ má là sạch bóng, không hề châm chích hay đỏ rát.",
+            ]},
+            {"slot": "03_proof_result", "prefer_keyword": "hairproof", "options": [
+                "Nhìn đống lông vụn sạch bong trên tay là hiểu vì sao ai đổi sang loại này xong đều vứt hết dao cũ!",
+            ]},
+            {"slot": "05_ending_packshot", "options": [
+                "Một cây mười bảy nghìn, hai cây ba mươi hai nghìn ở giỏ hàng màu cam, đổi ngay kẻo tiếc nha!",
+            ]},
+        ],
+    },
+    {
+        "id": "cross02_3c_micro_tech",
+        "category_group": "cross",
+        "archetype": "跨类目(3C数码爆款)·微距防割黑科技结构拆解流",
+        "voice": "vi-VN-NamMinhNeural",
+        "beats": [
+            {"slot": "04_product_closeup", "prefer_keyword": "dualhead", "options": [
+                "Tại sao cùng là lưỡi thép mà cây dao tím này miết trên tay không đứt còn dao thường sơ sẩy là chảy máu?",
+            ]},
+            {"slot": "02_action_demo", "prefer_keyword": "safetest", "options": [
+                "Bí mật nằm ở lớp lưới chắn vi điểm bọc sát mép lưỡi, chỉ cho sợi lông lọt qua chứ không chạm sâu vào biểu bì da.",
+            ]},
+            {"slot": "02_action_demo", "montage_cuts": 2, "options": [
+                "Kết hợp cấu trúc hai đầu một to một nhỏ giúp vừa cạo diện rộng vừa tỉa góc hẹp chuẩn từng milimet.",
+            ]},
+            {"slot": "05_ending_packshot", "options": [
+                "Công nghệ gọn nhẹ giá chỉ mười bảy nghìn một cây, combo hai cây ba mươi hai nghìn ngay giỏ hàng bên dưới!",
+            ]},
+        ],
+    },
+    {
+        "id": "cross03_live_comment_clapback",
+        "category_group": "cross",
+        "archetype": "跨类目(直播间切片爆款)·评论区质疑现场硬核打脸流",
+        "voice": "vi-VN-HoaiMyNeural",
+        "beats": [
+            {"slot": "01_hook_pain", "options": [
+                "Hôm qua có bạn bình luận bảo dao mười bảy nghìn chắc cùn lắm cạo không nổi đâu, nay em test trực tiếp trước camera luôn nha!",
+            ]},
+            {"slot": "02_action_demo", "montage_cuts": 2, "options": [
+                "Nhìn kỹ nè, không cần bọt không cần kem gì hết, đi khô nhẹ tay qua chân mày với lông mặt vẫn đứt ngọt lịm.",
+            ]},
+            {"slot": "03_proof_result", "prefer_keyword": "hairproof", "options": [
+                "Đó, gom sạch nguyên lớp lông tơ trên tay luôn chứ đùa à, lại còn có lưới bảo vệ êm ru không hề rát da!",
+            ]},
+            {"slot": "04_product_closeup", "prefer_keyword": "twopack", "options": [
+                "Cây hai đầu tím nhám kèm nắp đậy đàng hoàng mà lấy combo hai cây tính ra có mười sáu nghìn một cây.",
+            ]},
+            {"slot": "05_ending_packshot", "options": [
+                "Bấm giỏ hàng màu cam đặt thử đi, nhận hàng test xong đảm bảo quay lại khen tới tấp nha!",
+            ]},
+        ],
+    },
+    {
+        "id": "cross04_couple_skit_reversal",
+        "category_group": "cross",
+        "archetype": "跨类目(剧情反转爆款)·老公偷用修眉刀真香种草流",
+        "voice": "vi-VN-HoaiMyNeural",
+        "beats": [
+            {"slot": "02_action_demo", "prefer_keyword": "stubble", "options": [
+                "Mua cây dao tỉa chân mày về để bàn trang điểm mà quay đi quay lại thấy ông chồng cầm tỉa râu mép với lông mũi mê mẩn luôn!",
+            ]},
+            {"slot": "04_product_closeup", "prefer_keyword": "twopack", "options": [
+                "May mà lúc đặt em khôn lấy luôn combo hai cây ba mươi hai nghìn, mỗi đứa một cây có nắp đậy riêng khỏi giành nhau.",
+            ]},
+            {"slot": "02_action_demo", "prefer_keyword": "brow", "options": [
+                "Vợ dùng đầu nhỏ tỉa mày với dọn lông tơ trước khi đánh nền cực ăn phấn, chồng dùng cạo râu cằm gọn gàng tức thì.",
+            ]},
+            {"slot": "05_ending_packshot", "options": [
+                "Lẻ mười bảy nghìn, hai cây chỉ ba mươi hai nghìn quá hời cho cả hai vợ chồng, bấm giỏ hàng chốt liền nha!",
+            ]},
+        ],
+    },
 ]
 
 
-def load_all_frameworks(sku_dir: Path, profile: dict) -> list[dict]:
-    """Combine built-in multi-archetype frameworks + SKU shot_templates + AI-cloned viral_frameworks.json."""
+def load_all_frameworks(sku_dir: Path, profile: dict, group_filter: str = "all", framework_id: str = "") -> list[dict]:
+    """Combine Native Category frameworks + Cross-Category Viral frameworks + AI/FastMoss Cloned frameworks.
+    Supports filtering by group_filter ('all' | 'native' | 'cross' | 'cloned') or targeting an exact framework_id!
+    """
     out: list[dict] = []
     seen_ids: set[str] = set()
 
-    # 1. Include 12 diverse built-in frameworks if SKU is eyebrow/facial razor, else convert shot_templates
-    is_razor = "dao cạo" in profile.get("product_name_vi", "").lower() or "修眉刀" in profile.get("product_name_zh", "")
-    if is_razor:
-        for fw in BUILTIN_EYEBROW_FRAMEWORKS:
-            out.append(fw)
-            seen_ids.add(fw["id"])
-
-    # 2. Include SKU's own shot_templates
-    for tpl in profile.get("shot_templates", []):
-        tid = tpl.get("id", f"tpl_{len(out)+1}")
-        if tid not in seen_ids:
-            out.append({
-                "id": tid,
-                "archetype": tpl.get("name", tid),
-                "voice": tpl.get("voice"),
-                "beats": [{"slot": b["slot"], "prefer_keyword": b.get("prefer_keyword"), "options": [b["text"]]} for b in tpl.get("beats", [])],
-            })
-            seen_ids.add(tid)
-
-    # 3. Include AI-cloned viral frameworks extracted from top-selling FastMoss videos!
+    # 1. Cloned viral frameworks (from FastMoss top-sellers / AI storyboard cloner)
     vf_path = sku_dir / "viral_frameworks.json"
     if vf_path.exists():
         try:
@@ -320,12 +565,60 @@ def load_all_frameworks(sku_dir: Path, profile: dict) -> list[dict]:
             for fw in cloned:
                 fid = fw.get("id", "")
                 if fid and fid not in seen_ids and fw.get("beats"):
-                    out.append(fw)
+                    item = {**fw, "category_group": fw.get("category_group", "cloned")}
+                    out.append(item)
                     seen_ids.add(fid)
         except Exception:
             pass
 
-    return out
+    # 2. Built-in Native & Cross-Category frameworks
+    is_razor = "dao cạo" in profile.get("product_name_vi", "").lower() or "修眉刀" in profile.get("product_name_zh", "")
+    cross_ids = {"fw03_rapid_ugc_mashup", "fw09_price_anchor_milk_tea", "fw11_closeup_satisfying_shave", "cross01_cleaning_vs_fake", "cross02_3c_micro_tech", "cross03_live_comment_clapback", "cross04_couple_skit_reversal"}
+    if is_razor:
+        for fw in BUILTIN_EYEBROW_FRAMEWORKS:
+            if fw["id"] not in seen_ids:
+                grp = fw.get("category_group") or ("cross" if fw["id"] in cross_ids else "native")
+                out.append({**fw, "category_group": grp})
+                seen_ids.add(fw["id"])
+    else:
+        # For non-razor new SKUs, still include cross-category templates if present in viral_frameworks or shot_templates
+        pass
+
+    # 3. SKU's own shot_templates (Native)
+    for tpl in profile.get("shot_templates", []):
+        tid = tpl.get("id", f"tpl_{len(out)+1}")
+        if tid not in seen_ids:
+            out.append({
+                "id": tid,
+                "category_group": "native",
+                "archetype": tpl.get("name", tid),
+                "voice": tpl.get("voice"),
+                "beats": [{"slot": b["slot"], "prefer_keyword": b.get("prefer_keyword"), "options": [b["text"]]} for b in tpl.get("beats", [])],
+            })
+            seen_ids.add(tid)
+
+    # Apply exact framework_id or category_group filter
+    if framework_id:
+        exact = [x for x in out if x.get("id") == framework_id]
+        if exact:
+            return exact
+    if group_filter in ("native", "cross", "cloned"):
+        filtered = [x for x in out if x.get("category_group") == group_filter]
+        if filtered:
+            return filtered
+
+    # When 'all', interleave cross -> native -> cloned so every batch tests all 3 pillars!
+    by_g = [
+        [x for x in out if x.get("category_group") == "cross"],
+        [x for x in out if x.get("category_group") == "native"],
+        [x for x in out if x.get("category_group") == "cloned"],
+    ]
+    interleaved = []
+    while any(by_g):
+        for bucket in by_g:
+            if bucket:
+                interleaved.append(bucket.pop(0))
+    return interleaved or out
 
 
 def instantiate_framework(fw: dict, profile: dict, rng: random.Random) -> dict:

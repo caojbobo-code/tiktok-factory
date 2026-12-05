@@ -380,11 +380,16 @@ def get_sku_status(sku_id: str) -> dict:
         assert fspec and fspec.loader
         fspec.loader.exec_module(fw_l)
         all_fws = fw_l.load_all_frameworks(sku_dir, prof)
-        cloned_cnt = sum(1 for x in all_fws if str(x.get("id", "")).startswith("ai_cloned_"))
+        cloned_cnt = sum(1 for x in all_fws if x.get("category_group") == "cloned" or str(x.get("id", "")).startswith(("ai_cloned_", "cloned_")))
+        cross_cnt = sum(1 for x in all_fws if x.get("category_group") == "cross")
+        native_cnt = sum(1 for x in all_fws if x.get("category_group") == "native")
         fw_info = {
             "total": len(all_fws),
+            "native": native_cnt,
+            "cross": cross_cnt,
             "cloned": cloned_cnt,
             "names": [x.get("archetype", x.get("id")) for x in all_fws],
+            "items": [{"id": x.get("id"), "group": x.get("category_group", "native"), "archetype": x.get("archetype", x.get("id"))} for x in all_fws],
         }
     except Exception as exc:
         anti_dup = {"status": "UNKNOWN", "advice": str(exc)}
@@ -699,7 +704,11 @@ class FactoryHandler(BaseHTTPRequestHandler):
             ai_s = _load_ai_slicer_mod()
             vcfg = ai_s.load_vision_config()
 
-            if action == "fetch_urls":
+            if action == "ai_scout":
+                sc_cnt = max(1, min(50, int(body.get("scout_count", 8))))
+                cmd = [py, str(ENGINE_DIR / "00d_ai_visual_scout_agent.py"), "--sku-dir", sku_dir, "--count", str(sc_cnt), "--auto-preindex"]
+                ok, msg = run_background_cmd(f"AI 视觉采集官看白底图全网自动搜同款 {sc_cnt} 条 ({sku_id})", cmd, agent="fetcher", sku_label=sku_id)
+            elif action == "fetch_urls":
                 cmd = [py, str(ENGINE_DIR / "00_fetch_sources.py"), "--sku-dir", sku_dir, "--max-total", "0", "--auto-ingest"]
                 ok, msg = run_background_cmd(f"拉取无水印原片并自动切镜 ({sku_id})", cmd, agent="fetcher", sku_label=sku_id)
             elif action == "ingest":
@@ -716,6 +725,9 @@ class FactoryHandler(BaseHTTPRequestHandler):
             elif action == "filter":
                 cmd = [py, str(ENGINE_DIR / "01b_filter_and_tag.py"), "--sku-dir", sku_dir, "--local-only"]
                 ok, msg = run_background_cmd(f"像素级黑边/静帧/花边底框质检 ({sku_id})", cmd, agent="qa", sku_label=sku_id)
+            elif action == "clone_frameworks":
+                cmd = [py, str(ENGINE_DIR / "01e_clone_viral_frameworks.py"), "--sku-dir", sku_dir]
+                ok, msg = run_background_cmd(f"从爆款原片批量逆向复刻新框架 ({sku_id})", cmd, agent="slicer", sku_label=sku_id)
             elif action == "ai_slice":
                 cmd = [py, str(ENGINE_DIR / "01d_ai_smart_slicer.py"), "--sku-dir", sku_dir]
                 ok, msg = run_background_cmd(f"AI 视觉精审拆镜 + 异色自动改淡紫 ({sku_id})", cmd, agent="studio", sku_label=sku_id)
@@ -725,8 +737,13 @@ class FactoryHandler(BaseHTTPRequestHandler):
                 ok, msg = run_background_cmd(f"AI 视觉预索引 -> 6维防重出片 {count} 条 ({sku_id})", cmd, agent="editor", sku_label=sku_id)
             elif action == "render":
                 count = max(1, min(500, int(body.get("count", 5))))
-                cmd = [py, str(ENGINE_DIR / "02_mix_and_render.py"), "--sku-dir", sku_dir, "--count", str(count)]
-                ok, msg = run_background_cmd(f"直接复用预索引库 · 6维防重出片 {count} 条 ({sku_id})", cmd, agent="editor", sku_label=sku_id)
+                fw_group = body.get("framework_group", "all")
+                fw_id = body.get("framework_id", "")
+                cmd = [py, str(ENGINE_DIR / "02_mix_and_render.py"), "--sku-dir", sku_dir, "--count", str(count), "--framework-group", fw_group]
+                if fw_id:
+                    cmd += ["--framework-id", fw_id]
+                tag_lbl = fw_id or fw_group
+                ok, msg = run_background_cmd(f"按框架 [{tag_lbl}] 6维防重出片 {count} 条 ({sku_id})", cmd, agent="editor", sku_label=sku_id)
             elif action == "autopilot":
                 count = max(1, min(500, int(body.get("count", 20))))
                 max_dl = max(0, min(200, int(body.get("max_downloads", 20))))

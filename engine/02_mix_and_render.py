@@ -179,7 +179,7 @@ def synth_tts(text: str, voice: str, rate: str, out_mp3: Path, cache_dir: Path, 
     last_err = None
     for attempt in range(1, retries + 1):
         try:
-            words = asyncio.run(_tts_async(text, voice, rate, out_mp3))
+            words = asyncio.run(asyncio.wait_for(_tts_async(text, voice, rate, out_mp3), timeout=20))
             shutil.copy2(out_mp3, c_mp3)
             c_json.write_text(json.dumps(words, ensure_ascii=False), encoding="utf-8")
             return words
@@ -312,10 +312,18 @@ def check_compliance(beats: list[dict], forbidden: list[str]):
                 raise ValueError(f"Compliance guard blocked '{bad}' in script: {b['text']}")
 
 
-def build_combinatorial_script(sku_dir: Path, profile: dict, ledger: dict, rng: random.Random, variant_idx: int) -> dict:
+def build_combinatorial_script(
+    sku_dir: Path,
+    profile: dict,
+    ledger: dict,
+    rng: random.Random,
+    variant_idx: int,
+    framework_group: str = "all",
+    framework_id: str = "",
+) -> dict:
     """Multi-Framework + Combinatorial Script Engine:
-    Rotates across 12+ built-in archetypes + SKU templates + AI-cloned viral_frameworks.json,
-    then cross-recombines beat_pool options when scaling to hundreds of videos!
+    Rotates across Native Category frameworks, Cross-Category Viral frameworks, and Cloned FastMoss frameworks,
+    or targets a specific framework_group / framework_id on demand!
     """
     import importlib.util
     fw_spec = importlib.util.spec_from_file_location("fw_lib", str(Path(__file__).resolve().parent / "frameworks_library.py"))
@@ -323,7 +331,7 @@ def build_combinatorial_script(sku_dir: Path, profile: dict, ledger: dict, rng: 
     assert fw_spec and fw_spec.loader
     fw_spec.loader.exec_module(fw_lib)
 
-    all_fws = fw_lib.load_all_frameworks(sku_dir, profile)
+    all_fws = fw_lib.load_all_frameworks(sku_dir, profile, group_filter=framework_group, framework_id=framework_id)
     seen_hashes = set(ledger.get("script_hashes", []))
     total_done = ledger.get("total_rendered", 0)
 
@@ -572,11 +580,11 @@ def build_qc_strip(identity_png: Path, final_mp4: Path, timestamps: list[float],
     shutil.rmtree(tmp, ignore_errors=True)
 
 
-def build_one_ad(idx: int, sku_dir: Path, profile: dict, out_dir: Path, ledger: dict):
+def build_one_ad(idx: int, sku_dir: Path, profile: dict, out_dir: Path, ledger: dict, framework_group: str = "all", framework_id: str = ""):
     seed_val = int(time.time() * 1000) % 1_000_000 + idx * 7919 + ledger.get("total_rendered", 0) * 131
     rng = random.Random(seed_val)
 
-    tpl = build_combinatorial_script(sku_dir, profile, ledger, rng, idx)
+    tpl = build_combinatorial_script(sku_dir, profile, ledger, rng, idx, framework_group=framework_group, framework_id=framework_id)
     check_compliance(tpl["beats"], profile.get("forbidden_words", []))
 
     voice = tpl["voice"]
@@ -744,6 +752,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sku-dir", required=True)
     ap.add_argument("--count", type=int, default=5)
+    ap.add_argument("--framework-group", default="all", choices=["all", "native", "cross", "cloned"])
+    ap.add_argument("--framework-id", default="")
     ap.add_argument("--diagnose-only", action="store_true")
     args = ap.parse_args()
 
@@ -763,7 +773,7 @@ def main():
 
     t0 = time.time()
     for i in range(1, args.count + 1):
-        mp4, qc, dur = build_one_ad(i, sku_dir, profile, out_dir, ledger)
+        mp4, qc, dur = build_one_ad(i, sku_dir, profile, out_dir, ledger, framework_group=args.framework_group, framework_id=args.framework_id)
         print(f"[{i}/{args.count}] Built {mp4.name} ({dur}s) + {qc.name}", flush=True)
     print(f"Batch complete: {args.count} anti-dup VN ads in {time.time() - t0:.2f}s", flush=True)
 

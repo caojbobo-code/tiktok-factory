@@ -541,8 +541,9 @@
           </div>
 
           <div class="row">
-            <button onclick="runPreindex()" style="flex:1.5">🚀 按当前档位执行素材预索引</button>
-            <button class="sec" onclick="runAction('filter')" style="flex:1">🛡️ 仅跑像素黑边质检</button>
+            <button onclick="runPreindex()" style="flex:1.4">🚀 按当前档位执行素材预索引</button>
+            <button class="cyan" onclick="runAction('clone_frameworks')" style="flex:1.1">🔥 复刻原片爆款框架</button>
+            <button class="sec" onclick="runAction('filter')" style="flex:0.9">🛡️ 像素质检</button>
           </div>
         </div>
 
@@ -570,9 +571,18 @@
           <div class="slots6" id="slotGrid"></div>
         </div>
 
-        <!-- TAB 3: FastMoss & URLs -->
+        <!-- TAB 3: AI Visual Scout + FastMoss & URLs -->
         <div class="tab-pane" id="tab-source">
-          <label style="margin-top:0">导入 FastMoss 表格 (.csv / .xlsx / .txt · 自动同达人排重、去图文)</label>
+          <div style="padding:10px;border-radius:10px;background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.38);margin-bottom:10px">
+            <div style="font-size:12.5px;font-weight:700;color:#e9d5ff;margin-bottom:5px">🤖 采集官 AI 全自动寻片（只需商品白底图，免手动找链接/导表格）</div>
+            <div style="font-size:11px;color:#cbd5e1;margin-bottom:8px">AI 看白底官图自动生成 5 国非越南语关键词 → 全网搜同款 → 验货拉片 → 自动切镜并复刻爆款框架</div>
+            <div class="row">
+              <span style="font-size:11.5px;color:var(--muted);white-space:nowrap">自动寻片数</span>
+              <input id="scoutCount" type="number" value="8" min="1" max="50" style="width:62px" />
+              <button class="emerald" onclick="runAction('ai_scout')" style="flex:1">🤖 AI 看图自动搜全球同款并入库</button>
+            </div>
+          </div>
+          <label style="margin-top:0">（可选补充）导入 FastMoss 表格 (.csv / .xlsx / .txt · 自动排重、去图文)</label>
           <input id="fmFile" type="file" accept=".csv,.xlsx,.txt" />
           <div class="row" style="margin-top:7px">
             <label style="display:flex;align-items:center;gap:6px;margin:0;flex:1;color:#dbe4ff">
@@ -601,10 +611,21 @@
         <div class="term-box" id="logbox">等待指挥台派发任务...</div>
 
         <div style="margin-top:11px;padding-top:10px;border-top:1px solid var(--border)">
+          <div class="row" style="margin-bottom:7px;flex-wrap:wrap">
+            <select id="fwGroup" style="flex:1;min-width:155px" onchange="refreshFwSelect()">
+              <option value="all">🔥 全部框架轮转 (本类目+跨类目+复刻)</option>
+              <option value="native">🎯 仅跑【本类目爆款框架】</option>
+              <option value="cross">⚡ 仅跑【跨类目爆款框架】(清洁/3C/直播/剧情)</option>
+              <option value="cloned">🧬 仅跑【FastMoss 复刻爆款框架】</option>
+            </select>
+            <select id="fwId" style="flex:1.25;min-width:175px">
+              <option value="">自动轮转当前分组全部框架</option>
+            </select>
+          </div>
           <div class="row" style="flex-wrap:wrap">
             <span style="font-size:12px;color:var(--muted);white-space:nowrap">批量条数</span>
             <input id="renderCount" type="number" value="10" min="1" max="500" style="width:70px" />
-            <button onclick="runAction('render')" style="flex:1.2">🎬 复用索引秒级混剪</button>
+            <button onclick="runAction('render')" style="flex:1.2">🎬 按所选框架秒级混剪</button>
             <button class="emerald" onclick="runAction('autopilot')" style="flex:1.2">⚡ 全自动增量跑通</button>
             <button class="sec" onclick="downloadAllZip()" title="打包下载当前SKU全部MP4">📦 ZIP</button>
           </div>
@@ -1061,6 +1082,18 @@ async function loadSku() {
   `).join("") : `<div style="color:var(--dim);padding:16px">当前 SKU 暂无成片 — 可点击上方【🎬 复用索引秒级混剪】或【⚡ 全自动增量跑通】立即生成。</div>`;
 
   renderEvents(d.events || []);
+  window._fwItems = (d.frameworks && d.frameworks.items) ? d.frameworks.items : [];
+  refreshFwSelect();
+}
+
+function refreshFwSelect() {
+  const grp = (document.getElementById("fwGroup") || {}).value || "all";
+  const sel = document.getElementById("fwId");
+  if (!sel) return;
+  const list = (window._fwItems || []).filter(x => grp === "all" || x.group === grp);
+  const tagMap = { native: "本类目", cross: "跨类目", cloned: "复刻" };
+  sel.innerHTML = `<option value="">自动轮转当前分组全部 (${list.length}套)</option>` +
+    list.map(x => `<option value="${x.id}">[${tagMap[x.group] || x.group}] ${x.archetype}</option>`).join("");
 }
 
 async function runPreindex() {
@@ -1085,8 +1118,14 @@ async function openOrStartComfy() {
 }
 
 async function runAction(action) {
-  const count = parseInt(document.getElementById("renderCount").value || "5", 10);
-  const res = await fetch("/api/run", { method: "POST", body: JSON.stringify({ sku_id: currentSku, action, count }) }).then(r => r.json());
+  const count = parseInt((document.getElementById("renderCount") || {}).value || "5", 10);
+  const scout_count = parseInt((document.getElementById("scoutCount") || {}).value || "8", 10);
+  const framework_group = (document.getElementById("fwGroup") || {}).value || "all";
+  const framework_id = (document.getElementById("fwId") || {}).value || "";
+  const res = await fetch("/api/run", {
+    method: "POST",
+    body: JSON.stringify({ sku_id: currentSku, action, count, scout_count, framework_group, framework_id })
+  }).then(r => r.json());
   if (!res.ok) alert(res.message || res.error);
   pollTask();
 }
