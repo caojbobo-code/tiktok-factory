@@ -1,0 +1,24 @@
+# Heavy media files & caches (keep Git repo lightweight for instant sync across PCs)
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.mp3
+*.m4a
+*.wav
+*.zip
+__pycache__/
+*.pyc
+.tools/
+_work_*/
+_qc_tmp/
+_qa_tmp/
+_tts_cache/
+_rejected/
+untagged/
+shot_bank_cross/
+raw_videos/
+output/
+shot_bank/
+_chk/
+*.log

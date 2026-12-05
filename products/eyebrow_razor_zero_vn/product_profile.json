@@ -1,0 +1,194 @@
+{
+  "sku_id": "eyebrow_razor_zero_vn",
+  "product_name_zh": "淡紫色双头安全修眉刀",
+  "product_name_vi": "Dao Cạo Lông Mày 2 Đầu Lưới Bảo Vệ",
+  "market": "VN",
+  "target_color_hex": "#A993E6",
+  "prices_vnd": {
+    "1": "17.000₫",
+    "2": "32.000₫"
+  },
+  "forbidden_words": [
+    "tiktok",
+    "vĩnh viễn",
+    "100%",
+    "cam kết không mọc lại"
+  ],
+  "voices": [
+    "vi-VN-HoaiMyNeural",
+    "vi-VN-NamMinhNeural"
+  ],
+  "caption_font": "Arial",
+  "search_queries": {
+    "US_EU": [
+      "eyebrow razor shaping tutorial #shorts",
+      "dermaplaning face razor peach fuzz #shorts",
+      "facial eyebrow trimmer razor #shorts",
+      "how to shave eyebrows with razor #shorts",
+      "dermaplaning at home razor #shorts"
+    ],
+    "MY_SG": [
+      "pencukur kening 2 in 1 #shorts",
+      "cukur kening guna pisau #shorts",
+      "eyebrow razor shopee malaysia #shorts"
+    ],
+    "ID_SEA": [
+      "pisau cukur alis 2 sisi #shorts",
+      "cara cukur alis pakai pisau #shorts",
+      "alat cukur alis dan bulu wajah #shorts"
+    ],
+    "TH_SEA": [
+      "มีดกันคิ้ว #shorts",
+      "กันคิ้วเอง #shorts"
+    ],
+    "CN": [
+      "双头修眉刀 修眉教程 #shorts",
+      "安全防刮伤修眉刀 #shorts"
+    ]
+  },
+  "packshot_headline": "DAO CẠO 2 ĐẦU AN TOÀN",
+  "packshot_price_badge": "1 CÂY 17.000₫  •  COMBO 2 CÂY 32.000₫",
+  "packshot_cta": "BẤM GIỎ HÀNG MÀU CAM NGAY",
+  "shot_templates": [
+    {
+      "id": "vn_fw01_stubble_proof",
+      "name": "框架1：胡渣实证+男女通用爆量",
+      "voice": "vi-VN-HoaiMyNeural",
+      "rate": "+12%",
+      "beats": [
+        {
+          "slot": "01_hook_pain",
+          "text": "Trời ơi, đừng cạo râu hay lông mặt bằng dao thường nữa, nhìn đi nè!"
+        },
+        {
+          "slot": "03_proof_result",
+          "text": "Đưa nhẹ mấy đường thôi mà sạch bong nguyên đống râu vụn trên tay luôn đó."
+        },
+        {
+          "slot": "04_product_closeup",
+          "text": "Em này là dao cạo hai đầu có lưới bảo vệ siêu mịn, kèm nắp đậy cực kỳ sạch sẽ."
+        },
+        {
+          "slot": "02_action_demo",
+          "text": "Nam cạo râu mép, tỉa lông mũi lông tai gọn gàng, nữ dùng tỉa chân mày với lông tơ siêu êm, không hề rát da."
+        },
+        {
+          "slot": "05_ending_packshot",
+          "text": "Một cây chỉ mười bảy nghìn, lấy combo hai cây chỉ còn ba mươi hai nghìn thôi. Bấm ngay giỏ hàng màu cam bên dưới nhé!"
+        }
+      ]
+    },
+    {
+      "id": "vn_fw02_female_brow_hook",
+      "name": "框架2：女生修眉前置+跨区动作混剪",
+      "voice": "vi-VN-HoaiMyNeural",
+      "rate": "+10%",
+      "beats": [
+        {
+          "slot": "02_action_demo",
+          "text": "Chị em nào hay tự tỉa chân mày tại nhà thì nhất định phải có em dao hai đầu này nha."
+        },
+        {
+          "slot": "02_action_demo",
+          "text": "Đầu lưỡi thiết kế ôm sát khuôn mày, gạt nhẹ tới đâu là sạch lông thừa tới đó luôn."
+        },
+        {
+          "slot": "04_product_closeup",
+          "text": "Một đầu bản to cạo lông tơ má cực nhanh, một đầu nhỏ tỉa viền chân mày nét căng."
+        },
+        {
+          "slot": "03_proof_result",
+          "text": "Nhìn thành quả trên tay nè, cạo êm ru nhờ có răng lưới bảo vệ không lo trầy xước."
+        },
+        {
+          "slot": "05_ending_packshot",
+          "text": "Giá siêu hời, một cây mười bảy nghìn, combo hai cây chỉ ba mươi hai nghìn. Chốt đơn trong giỏ hàng ngay kẻo hết!"
+        }
+      ]
+    },
+    {
+      "id": "vn_fw03_precision_male_voice",
+      "name": "框架3：男声硬核测评+耳鼻死角精修",
+      "voice": "vi-VN-NamMinhNeural",
+      "rate": "+11%",
+      "beats": [
+        {
+          "slot": "01_hook_pain",
+          "text": "Anh em xem cây dao nhỏ xíu này mà đi râu cằm ngọt như không vậy đó."
+        },
+        {
+          "slot": "02_action_demo",
+          "text": "Đỉnh nhất là cái đầu nhỏ này, luồn tỉa lông cạnh mũi với lông vành tai cực kỳ chuẩn mà không sợ đứt tay."
+        },
+        {
+          "slot": "03_proof_result",
+          "text": "Cạo xong nhìn râu rớt ra tay là thấy độ sắc bén nhưng vẫn êm da cỡ nào rồi."
+        },
+        {
+          "slot": "04_product_closeup",
+          "text": "Thiết kế hai đầu tiện lợi, mỗi đầu có nắp trong suốt mang đi làm hay du lịch đều gọn."
+        },
+        {
+          "slot": "05_ending_packshot",
+          "text": "Lẻ một cây mười bảy nghìn, mua luôn hai cây chỉ ba mươi hai nghìn xài chung cả nhà. Bấm giỏ hàng bên dưới đặt ngay!"
+        }
+      ]
+    },
+    {
+      "id": "vn_fw04_value_combo_32k",
+      "name": "框架4：32k家庭双支装性价比强促单",
+      "voice": "vi-VN-HoaiMyNeural",
+      "rate": "+13%",
+      "beats": [
+        {
+          "slot": "04_product_closeup",
+          "text": "Ba mươi hai nghìn mà được hẳn hai cây dao cạo hai đầu kèm bốn nắp đậy vệ sinh nè mọi người ơi!"
+        },
+        {
+          "slot": "02_action_demo",
+          "text": "Một cây vợ để bàn trang điểm tỉa chân mày, cạo lông tơ mặt trước khi đánh nền cực mịn."
+        },
+        {
+          "slot": "01_hook_pain",
+          "text": "Cây còn lại chồng dùng tỉa râu cằm, ria mép với lông mai cực kỳ gọn gàng luôn."
+        },
+        {
+          "slot": "03_proof_result",
+          "text": "Lưỡi thép có răng bảo vệ đi tới đâu sạch tới đó, người mới tập cạo cũng yên tâm."
+        },
+        {
+          "slot": "05_ending_packshot",
+          "text": "Mua lẻ mười bảy nghìn một cây, lấy combo hai cây chỉ ba mươi hai nghìn quá hời. Đặt ngay trong giỏ hàng nha!"
+        }
+      ]
+    },
+    {
+      "id": "vn_fw05_makeup_peach_fuzz",
+      "name": "框架5：妆前去绒毛+跨区欧美/东南亚实操",
+      "voice": "vi-VN-HoaiMyNeural",
+      "rate": "+11%",
+      "beats": [
+        {
+          "slot": "02_action_demo",
+          "text": "Bí quyết để đánh kem nền không bị mốc cakey chính là dọn sạch lớp lông tơ trên mặt đó chị em."
+        },
+        {
+          "slot": "02_action_demo",
+          "text": "Chỉ cần nghiêng nhẹ cây dao hai đầu này bốn mươi lăm độ, đi êm ru quanh trán, má và đuôi mày."
+        },
+        {
+          "slot": "04_product_closeup",
+          "text": "Thân dao cầm chắc tay, đầu lưỡi có lưới an toàn kèm nắp đậy chống bụi mang theo túi xách siêu tiện."
+        },
+        {
+          "slot": "02_action_demo",
+          "text": "Đầu nhỏ còn tỉa được cả viền mũi và những góc hẹp mà dao thường không làm được."
+        },
+        {
+          "slot": "05_ending_packshot",
+          "text": "Một cây chỉ mười bảy nghìn, combo hai cây ba mươi hai nghìn xài cả năm. Nhấn giỏ hàng màu cam bên dưới nhé!"
+        }
+      ]
+    }
+  ]
+}

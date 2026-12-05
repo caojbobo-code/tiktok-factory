@@ -1,0 +1,66 @@
+{
+  "_note": "Exact verified atomic shot slices from src_01_shave_demo.mp4 (05_7593331671261269269.mp4)",
+  "source_video": "src_01_shave_demo.mp4",
+  "clips": [
+    {
+      "name": "src01_chin_stubble_a",
+      "slot": "01_hook_pain",
+      "start": 0.2,
+      "end": 5.8
+    },
+    {
+      "name": "src01_chin_stubble_b",
+      "slot": "01_hook_pain",
+      "start": 6.0,
+      "end": 11.8
+    },
+    {
+      "name": "src01_hands_2pack_caps_a",
+      "slot": "04_product_closeup",
+      "start": 12.2,
+      "end": 16.2
+    },
+    {
+      "name": "src01_mustache_shave",
+      "slot": "01_hook_pain",
+      "start": 16.5,
+      "end": 22.4
+    },
+    {
+      "name": "src01_palm_hair_proof",
+      "slot": "03_proof_result",
+      "start": 22.75,
+      "end": 24.15
+    },
+    {
+      "name": "src01_female_brow_cheek",
+      "slot": "02_action_demo",
+      "start": 24.3,
+      "end": 30.3
+    },
+    {
+      "name": "src01_sideburn_shave",
+      "slot": "02_action_demo",
+      "start": 30.6,
+      "end": 34.2
+    },
+    {
+      "name": "src01_hands_2pack_caps_b",
+      "slot": "04_product_closeup",
+      "start": 34.5,
+      "end": 39.4
+    },
+    {
+      "name": "src01_female_quick_brow",
+      "slot": "02_action_demo",
+      "start": 39.7,
+      "end": 41.4
+    },
+    {
+      "name": "src01_precision_nose_ear",
+      "slot": "02_action_demo",
+      "start": 41.7,
+      "end": 50.3
+    }
+  ]
+}

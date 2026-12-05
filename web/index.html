@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TikTok Factory · 越南站多品投流自动化工厂</title>
+  <style>
+    :root { --bg:#0e1017; --card:#171a24; --border:#272c3d; --accent:#8c63e6; --accent2:#ff5722; --text:#f0f2f8; --muted:#9aa3b8; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); }
+    header { display:flex; align-items:center; justify-content:space-between; padding:14px 24px; background:#121520; border-bottom:1px solid var(--border); }
+    header h1 { margin:0; font-size:18px; display:flex; align-items:center; gap:10px; }
+    .pill { background:#231b38; color:#c8b2ff; padding:3px 10px; border-radius:999px; font-size:12px; }
+    main { max-width:1280px; margin:20px auto; padding:0 18px 40px; display:grid; grid-template-columns:360px 1fr; gap:18px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:16px; }
+    .card h2 { margin:0 0 12px; font-size:15px; color:#d9e0f2; }
+    label { display:block; font-size:12px; color:var(--muted); margin:8px 0 4px; }
+    input, select, textarea { width:100%; background:#0f121b; border:1px solid var(--border); color:var(--text); border-radius:8px; padding:8px 10px; font-size:13px; }
+    textarea { min-height:110px; font-family:Consolas,monospace; resize:vertical; }
+    .row { display:flex; gap:8px; align-items:center; }
+    button { cursor:pointer; border:none; border-radius:8px; padding:9px 14px; font-size:13px; font-weight:600; color:#fff; background:var(--accent); transition:.15s; }
+    button:hover { filter:brightness(1.1); }
+    button.sec { background:#293044; color:#dce2f5; }
+    button.cta { background:var(--accent2); }
+    .slots { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
+    .slot { background:#10131d; border:1px solid var(--border); border-radius:8px; padding:8px; text-align:center; }
+    .slot b { display:block; font-size:18px; color:#c9b6ff; }
+    .slot span { font-size:11px; color:var(--muted); }
+    .id-img { width:100%; max-height:180px; object-fit:contain; background:#fff; border-radius:8px; margin-top:8px; }
+    #logbox { background:#090b10; border:1px solid var(--border); border-radius:8px; padding:10px; height:170px; overflow-y:auto; font-family:Consolas,monospace; font-size:12px; color:#a9f5b5; white-space:pre-wrap; }
+    .videos { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px; margin-top:12px; }
+    .vcard { background:#10131d; border:1px solid var(--border); border-radius:10px; padding:10px; }
+    .vcard video { width:100%; border-radius:8px; background:#000; max-height:320px; }
+    .vcard .vtitle { font-size:12px; margin:8px 0 6px; word-break:break-all; color:#dce2f5; }
+    .vcard .vacts { display:flex; gap:6px; flex-wrap:wrap; }
+    .vcard a { font-size:12px; color:#c8b2ff; text-decoration:none; background:#231b38; padding:4px 8px; border-radius:6px; }
+    .modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); align-items:center; justify-content:center; z-index:99; }
+    .modal { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; width:420px; }
+    @media (max-width:900px) { main { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+<header>
+  <h1>TikTok Factory <span class="pill">多品越南投流自动化</span></h1>
+  <div class="row">
+    <select id="skuSelect" style="width:210px" onchange="loadSku()"></select>
+    <button class="sec" onclick="openModal()">+ 新建产品 SKU</button>
+  </div>
+</header>
+
+<main>
+  <!-- Left Column: SKU config & Sourcing -->
+  <div>
+    <div class="card">
+      <h2>1. 当前产品与 VND 售价</h2>
+      <img id="idImg" class="id-img" alt="商品白底图" />
+      <div class="row" style="margin-top:8px">
+        <div style="flex:1"><label>1 支售价</label><input id="price1" /></div>
+        <div style="flex:1"><label>2 支套装价</label><input id="price2" /></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="sec" onclick="savePrices()" style="flex:1">保存价格</button>
+        <button onclick="runAction('ingest')" style="flex:1">刷新尾帧 & 拆镜</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. FastMoss 一键导入 & 链接池</h2>
+      <label>直接上传 FastMoss 导出的 CSV / Excel（自动排重、去图文、按播放降序）</label>
+      <input id="fmFile" type="file" accept=".csv,.xlsx,.txt" />
+      <div class="row" style="margin-top:8px">
+        <label style="display:flex;align-items:center;gap:6px;margin:0;flex:1;color:#dce2f5">
+          <input id="fmExVn" type="checkbox" checked style="width:auto" /> 自动排除越南区
+        </label>
+        <label style="margin:0;white-space:nowrap">单达人上限</label>
+        <input id="fmMaxCr" type="number" value="1" min="1" max="5" style="width:54px;padding:5px" />
+        <button onclick="importFastMoss()">导入解析</button>
+      </div>
+      <div id="fmMsg" style="font-size:12px;color:#a9f5b5;margin-top:6px"></div>
+      <label style="margin-top:10px">当前待下载链接池 (urls.txt)</label>
+      <textarea id="urlsBox"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="sec" onclick="saveUrls()" style="flex:1">保存链接</button>
+        <button onclick="runAction('fetch_urls')" style="flex:1">下载并自动拆镜</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. 镜头槽位库存</h2>
+      <div class="slots" id="slotGrid"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="sec" onclick="runAction('filter')" style="width:100%">自动过滤黑边 / 静帧</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column: Batch Render, Logs & Video Gallery -->
+  <div>
+    <div class="card">
+      <h2>4. 一键批量出片（越南语配音 + 跳动字幕 + 防重复）</h2>
+      <div class="row">
+        <label style="margin:0;white-space:nowrap">生成数量：</label>
+        <input id="renderCount" type="number" value="5" min="1" max="500" style="width:90px" />
+        <button class="cta" onclick="runAction('render')">🚀 开始批量生成</button>
+        <button class="sec" onclick="downloadAllZip()">📦 打包下载全部成片 (.zip)</button>
+      </div>
+      <div style="margin-top:12px">
+        <div class="row" style="justify-content:space-between;margin-bottom:4px">
+          <span style="font-size:12px;color:var(--muted)" id="taskStatus">状态：空闲</span>
+        </div>
+        <div id="logbox">等待指令...</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">5. 成品视频与质检预览 (<span id="outCount">0</span>)</h2>
+        <button class="sec" onclick="loadSku()">刷新列表</button>
+      </div>
+      <div class="videos" id="videoGrid"></div>
+    </div>
+  </div>
+</main>
+
+<!-- New SKU Modal -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h2 style="margin-top:0">新建产品 SKU</h2>
+    <label>SKU 英文代号（如 lip_gloss_vn）</label><input id="newSkuId" placeholder="lip_gloss_vn" />
+    <label>中文名称</label><input id="newNameZh" placeholder="水光唇釉" />
+    <label>越南语名称</label><input id="newNameVi" placeholder="Son Bóng Lì" />
+    <div class="row">
+      <div style="flex:1"><label>1件价</label><input id="newP1" value="17.000₫" /></div>
+      <div style="flex:1"><label>2件价</label><input id="newP2" value="32.000₫" /></div>
+    </div>
+    <label>上传官方白底商品图 (PNG/JPG)</label><input id="newImg" type="file" accept="image/*" />
+    <div class="row" style="margin-top:14px;justify-content:flex-end">
+      <button class="sec" onclick="closeModal()">取消</button>
+      <button onclick="createSku()">确认创建</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentSku = "";
+async function init() {
+  const res = await fetch("/api/skus").then(r => r.json());
+  const sel = document.getElementById("skuSelect");
+  sel.innerHTML = res.skus.map(s => `<option value="${s.sku_id}">${s.name_zh} (${s.sku_id})</option>`).join("");
+  if (res.skus.length) { currentSku = res.skus[0].sku_id; await loadSku(); }
+  setInterval(pollTask, 1500);
+}
+
+async function loadSku() {
+  currentSku = document.getElementById("skuSelect").value;
+  const d = await fetch(`/api/sku?id=${encodeURIComponent(currentSku)}`).then(r => r.json());
+  document.getElementById("idImg").src = d.has_identity ? `/api/media?sku=${currentSku}&kind=identity&t=${Date.now()}` : "";
+  document.getElementById("price1").value = (d.profile.prices_vnd || {})["1"] || "";
+  document.getElementById("price2").value = (d.profile.prices_vnd || {})["2"] || "";
+  document.getElementById("urlsBox").value = d.urls_text || "";
+
+  const labels = {
+    "01_hook_pain":"痛点钩子", "02_action_demo":"本品实操", "03_proof_result":"实证对比",
+    "04_product_closeup":"本品特写", "05_ending_packshot":"定价尾帧", "untagged":"待筛切片"
+  };
+  document.getElementById("slotGrid").innerHTML = Object.entries(labels)
+    .map(([k,v]) => `<div class="slot"><b>${d.slots[k]||0}</b><span>${v}</span></div>`).join("");
+
+  document.getElementById("outCount").textContent = d.outputs.length;
+  document.getElementById("videoGrid").innerHTML = d.outputs.map(o => `
+    <div class="vcard">
+      <video controls preload="metadata" src="/api/media?sku=${currentSku}&kind=output&name=${encodeURIComponent(o.name)}"></video>
+      <div class="vtitle">${o.name} (${o.size_mb} MB)</div>
+      <div class="vacts">
+        <a href="/api/media?sku=${currentSku}&kind=output&name=${encodeURIComponent(o.name)}&dl=1">下载MP4</a>
+        ${o.qc ? `<a target="_blank" href="/api/media?sku=${currentSku}&kind=output&name=${encodeURIComponent(o.qc)}">查看6格质检图</a>` : ""}
+      </div>
+    </div>
+  `).join("");
+}
+
+async function savePrices() {
+  await fetch("/api/sku/save_prices", { method:"POST", body:JSON.stringify({
+    sku_id: currentSku, price_1: document.getElementById("price1").value, price_2: document.getElementById("price2").value
+  })});
+  alert("价格已保存！点击“刷新尾帧 & 拆镜”即可更新尾帧价格牌。");
+}
+
+async function saveUrls() {
+  await fetch("/api/sku/save_urls", { method:"POST", body:JSON.stringify({
+    sku_id: currentSku, urls_text: document.getElementById("urlsBox").value
+  })});
+  alert("urls.txt 已保存！");
+}
+
+async function importFastMoss() {
+  const f = document.getElementById("fmFile").files[0];
+  if (!f) return alert("请先选择 FastMoss 导出的 .csv / .xlsx / .txt 文件");
+  const b64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(f); });
+  const res = await fetch("/api/sku/import_fastmoss", { method:"POST", body:JSON.stringify({
+    sku_id: currentSku,
+    filename: f.name,
+    file_b64: b64,
+    exclude_vn: document.getElementById("fmExVn").checked,
+    max_per_creator: parseInt(document.getElementById("fmMaxCr").value || "1", 10),
+    limit: 150
+  })}).then(r => r.json());
+  if (res.error) return alert(res.error);
+  const st = res.summary.stats;
+  document.getElementById("fmMsg").textContent =
+    `导入完成：保留 ${st.kept} 条不同达人视频（原始 ${st.total_rows} 行，已排除越南 ${st.skipped_vn} / 图文 ${st.skipped_photo} / 同达人重复 ${st.skipped_dup_creator}）`;
+  await loadSku();
+}
+
+async function runAction(action) {
+  const count = parseInt(document.getElementById("renderCount").value || "5", 10);
+  const res = await fetch("/api/run", { method:"POST", body:JSON.stringify({ sku_id: currentSku, action, count }) }).then(r => r.json());
+  if (!res.ok) alert(res.message || res.error);
+  pollTask();
+}
+
+let wasRunning = false;
+async function pollTask() {
+  const t = await fetch("/api/task").then(r => r.json());
+  document.getElementById("taskStatus").textContent = t.running ? `运行中：${t.label}` : (t.label ? `已完成：${t.label} (exit=${t.exit_code})` : "状态：空闲");
+  const box = document.getElementById("logbox");
+  if (t.logs && t.logs.length) { box.textContent = t.logs.join("\n"); box.scrollTop = box.scrollHeight; }
+  if (wasRunning && !t.running) { loadSku(); }
+  wasRunning = t.running;
+}
+
+function downloadAllZip() {
+  window.location.href = `/api/download_zip?sku=${encodeURIComponent(currentSku)}`;
+}
+
+function openModal() { document.getElementById("modalBg").style.display = "flex"; }
+function closeModal() { document.getElementById("modalBg").style.display = "none"; }
+
+async function createSku() {
+  const file = document.getElementById("newImg").files[0];
+  let b64 = "";
+  if (file) {
+    b64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(file); });
+  }
+  const res = await fetch("/api/sku/create", { method:"POST", body:JSON.stringify({
+    sku_id: document.getElementById("newSkuId").value,
+    name_zh: document.getElementById("newNameZh").value,
+    name_vi: document.getElementById("newNameVi").value,
+    price_1: document.getElementById("newP1").value,
+    price_2: document.getElementById("newP2").value,
+    identity_b64: b64
+  })}).then(r => r.json());
+  if (res.error) return alert(res.error);
+  closeModal();
+  await init();
+  document.getElementById("skuSelect").value = res.sku_id;
+  await loadSku();
+}
+
+init();
+</script>
+</body>
+</html>
