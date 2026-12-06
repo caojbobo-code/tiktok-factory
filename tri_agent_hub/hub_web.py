@@ -3,21 +3,161 @@
 from __future__ import annotations
 
 import argparse
+from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 import threading
+import time
 from urllib.parse import parse_qs, urlparse
 
 HUB_DIR = Path(__file__).resolve().parent
+ROOT_DIR = HUB_DIR.parent
+WF_DIR = ROOT_DIR / "workflows"
+READY_DIR = HUB_DIR / "shared_files" / "ready_to_upload"
+OUTREACH_LEDGER = ROOT_DIR / "config" / "outreach_ledger.json"
+AUTO_LISTING_LEDGER = ROOT_DIR / "config" / "auto_listing_ledger.json"
 sys.path.insert(0, str(HUB_DIR))
 import hub_core as core
 import hub_mcp as mcp_mod
 
 TYPING_LOCK = threading.Lock()
 TYPING_STATE: dict[str, str] = {}  # agent -> status text
+
+WF_LOCK = threading.Lock()
+WF_STATE: dict[str, dict] = {
+    "wf1": {"running": False, "pid": None, "cmd": "", "started_at": "", "exit_code": None, "logs": deque(maxlen=160), "proc": None},
+    "wf2": {"running": False, "pid": None, "cmd": "", "started_at": "", "exit_code": None, "logs": deque(maxlen=160), "proc": None},
+    "wf3": {"running": False, "pid": None, "cmd": "", "started_at": "", "exit_code": None, "logs": deque(maxlen=160), "proc": None},
+}
+
+
+def _wf_reader(wf_id: str, proc: subprocess.Popen):
+    try:
+        assert proc.stdout is not None
+        for line in iter(proc.stdout.readline, ""):
+            txt = line.rstrip("\r\n")
+            if txt:
+                with WF_LOCK:
+                    WF_STATE[wf_id]["logs"].append(txt)
+    finally:
+        rc = proc.wait()
+        with WF_LOCK:
+            st = WF_STATE[wf_id]
+            st["running"] = False
+            st["exit_code"] = rc
+            st["proc"] = None
+            st["logs"].append(f"[EXIT] process finished with code {rc}")
+
+
+def _wf_start(wf_id: str, cmd: list[str]) -> dict:
+    with WF_LOCK:
+        st = WF_STATE.get(wf_id)
+        if not st:
+            return {"ok": False, "error": f"Unknown workflow: {wf_id}"}
+        if st["running"] and st["proc"] is not None:
+            return {"ok": False, "error": f"{wf_id} 正在运行中 (PID {st['pid']})，请先停止再重启"}
+        st["logs"].clear()
+        st["logs"].append(f"[START] {' '.join(cmd)}")
+        env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1")
+        proc = subprocess.Popen(
+            cmd,
+            cwd=str(ROOT_DIR),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            env=env,
+        )
+        st["running"] = True
+        st["pid"] = proc.pid
+        st["cmd"] = " ".join(cmd)
+        st["started_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+        st["exit_code"] = None
+        st["proc"] = proc
+    threading.Thread(target=_wf_reader, args=(wf_id, proc), daemon=True).start()
+    return {"ok": True, "wf_id": wf_id, "pid": proc.pid, "cmd": " ".join(cmd)}
+
+
+def _wf_stop(wf_id: str) -> dict:
+    with WF_LOCK:
+        st = WF_STATE.get(wf_id)
+        if not st:
+            return {"ok": False, "error": f"Unknown workflow: {wf_id}"}
+        proc = st.get("proc")
+        if not proc or not st["running"]:
+            return {"ok": True, "message": f"{wf_id} 当前未运行"}
+        st["logs"].append("[STOP] 老板请求终止工作流进程...")
+    try:
+        proc.terminate()
+        try:
+            proc.wait(timeout=4)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+    return {"ok": True, "wf_id": wf_id, "message": f"{wf_id} 已停止"}
+
+
+def _list_ready_skus() -> list[dict]:
+    items = []
+    if READY_DIR.exists():
+        for d in sorted(READY_DIR.iterdir()):
+            if not d.is_dir():
+                continue
+            lj = d / "listing.json"
+            img_dir = d / "images"
+            pngs = sorted(img_dir.glob("main_0*.png")) if img_dir.exists() else []
+            if not pngs:
+                pngs = sorted(d.glob("*.png"))
+            title = d.name
+            if lj.exists():
+                try:
+                    data = json.loads(lj.read_text(encoding="utf-8"))
+                    title = data.get("title_vi") or data.get("product_name_zh") or d.name
+                except Exception:
+                    pass
+            items.append({
+                "slug": d.name,
+                "path": str(d),
+                "has_json": lj.exists(),
+                "png_count": len(pngs),
+                "title": title[:68],
+            })
+    return items
+
+
+def _wf_status() -> dict:
+    outreach = {"total_invited": 0, "target": 2000, "waves": 0}
+    if OUTREACH_LEDGER.exists():
+        try:
+            ld = json.loads(OUTREACH_LEDGER.read_text(encoding="utf-8"))
+            outreach["total_invited"] = int(ld.get("total_invited") or len(ld.get("invited_handles") or []))
+            outreach["waves"] = len(ld.get("batches") or ld.get("waves") or [])
+        except Exception:
+            pass
+    wfs = {}
+    with WF_LOCK:
+        for k, st in WF_STATE.items():
+            wfs[k] = {
+                "running": st["running"],
+                "pid": st["pid"],
+                "cmd": st["cmd"],
+                "started_at": st["started_at"],
+                "exit_code": st["exit_code"],
+                "logs": list(st["logs"])[-80:],
+            }
+    return {
+        "ok": True,
+        "workflows": wfs,
+        "ready_skus": _list_ready_skus(),
+        "outreach": outreach,
+    }
 
 
 def _set_typing(agent: str, text: str | None):
@@ -95,6 +235,9 @@ class HubHandler(BaseHTTPRequestHandler):
             owner = (qs.get("owner") or [None])[0]
             status = (qs.get("status") or [None])[0]
             self._send_json({"tasks": core.list_tasks(owner, status)})
+            return
+        if path == "/api/workflows/status":
+            self._send_json(_wf_status())
             return
         self.send_error(404, "Not found")
 
@@ -252,6 +395,67 @@ class HubHandler(BaseHTTPRequestHandler):
             ch = body.get("channel", "general")
             threading.Thread(target=_run_codex_bg, args=(prompt, body.get("from_agent", "antigravity"), ch, (body.get("title") or "").strip()), daemon=True).start()
             self._send_json({"ok": True, "message": "已携带共享上下文派发给本机 Codex 执行！"})
+            return
+
+        if path == "/api/workflows/run":
+            wf_id = (body.get("wf_id") or "").strip()
+            py = sys.executable
+            if wf_id == "wf1":
+                slug = (body.get("sku_slug") or "").strip()
+                if not slug:
+                    self._send_json({"ok": False, "error": "请填写 SKU 目录名 (sku_slug)"}, 400)
+                    return
+                cmd = [py, "-u", str(WF_DIR / "wf1_benchmark_listing_studio.py"), "--sku-slug", slug]
+                if body.get("name_zh"):
+                    cmd += ["--name-zh", str(body["name_zh"]).strip()]
+                if body.get("benchmark_id"):
+                    cmd += ["--benchmark-id", str(body["benchmark_id"]).strip()]
+                if body.get("benchmark_ref"):
+                    cmd += ["--benchmark-ref", str(body["benchmark_ref"]).strip()]
+                if body.get("prices"):
+                    cmd += ["--prices", str(body["prices"]).strip()]
+                if body.get("skip_codex"):
+                    cmd.append("--skip-codex")
+                if body.get("skip_images"):
+                    cmd.append("--skip-images")
+                self._send_json(_wf_start("wf1", cmd))
+                return
+            if wf_id == "wf2":
+                sku_dir = (body.get("sku_dir") or "").strip()
+                if not sku_dir:
+                    self._send_json({"ok": False, "error": "请选择或填写 SKU 目录"}, 400)
+                    return
+                p = Path(sku_dir)
+                if not p.is_absolute():
+                    p = READY_DIR / sku_dir
+                cmd = [
+                    py, "-u", str(WF_DIR / "wf2_auto_listing_uploader.py"),
+                    "--sku-dir", str(p),
+                    "--mode", "publish" if body.get("mode") == "publish" else "draft",
+                    "--stock", str(int(body.get("stock") or 0)),
+                    "--weight-g", str(int(body.get("weight_g") or 80)),
+                ]
+                if body.get("product_id"):
+                    cmd += ["--product-id", str(body["product_id"]).strip()]
+                self._send_json(_wf_start("wf2", cmd))
+                return
+            if wf_id == "wf3":
+                cmd = [
+                    py, "-u", str(WF_DIR / "wf3_auto_affiliate_outreach.py"),
+                    "--products", str(body.get("products") or "1738703397814371726,1738679748299097486").strip(),
+                    "--commission", str(int(body.get("commission") or 15)),
+                    "--target", str(int(body.get("target") or 2000)),
+                    "--batch-size", str(int(body.get("batch_size") or 50)),
+                    "--wave-prefix", str(body.get("wave_prefix") or "AutoNewPool").strip(),
+                ]
+                self._send_json(_wf_start("wf3", cmd))
+                return
+            self._send_json({"ok": False, "error": f"不支持的工作流: {wf_id}"}, 400)
+            return
+
+        if path == "/api/workflows/stop":
+            wf_id = (body.get("wf_id") or "").strip()
+            self._send_json(_wf_stop(wf_id))
             return
 
         self.send_error(404, "Not found")

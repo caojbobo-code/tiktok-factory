@@ -24,6 +24,8 @@ config/seller_browser_profile/
 config/tasks/
 config/fastmoss.json
 config/gmvmax_publish_queue.json
+config/outreach_ledger.json
+config/auto_listing_ledger.json
 _ai_sliced_manifest.json
 _ai_sb_tmp/
 raw_videos/

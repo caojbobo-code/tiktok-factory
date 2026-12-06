@@ -164,6 +164,22 @@
     .pbtn { margin-top: 8px; width: 100%; padding: 8px; border-radius: 8px; border: none; background: linear-gradient(135deg,#8b5cf6,#ec4899); color: #fff; font-weight: 700; font-size: 12px; cursor: pointer; }
     .tlist { display: flex; flex-direction: column; gap: 6px; max-height: 190px; overflow-y: auto; }
     .titem { background: #0a0d16; border: 1px solid var(--border); border-radius: 8px; padding: 7px 8px; font-size: 11.5px; }
+
+    /* AUTOMATION WORKFLOWS CENTER */
+    .wf-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+    @media (max-width: 1180px) { .wf-grid { grid-template-columns: 1fr; } }
+    .wf-card { background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--wfc, #a855f7); border-radius: 13px; padding: 14px; display: flex; flex-direction: column; gap: 9px; }
+    .wf-head { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
+    .wf-title { font-weight: 800; font-size: 14px; color: #fff; }
+    .wf-desc { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+    .wf-form { display: flex; flex-direction: column; gap: 6px; }
+    .wf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .wf-form label { font-size: 10.5px; color: var(--muted); display: block; margin-bottom: 2px; }
+    .wf-form input, .wf-form select { width: 100%; background: #0a0d16; border: 1px solid var(--border); color: var(--text); border-radius: 7px; padding: 6px 8px; font-size: 12px; font-family: inherit; }
+    .wf-actions { display: flex; gap: 6px; margin-top: 2px; }
+    .btn-stop { padding: 7px 11px; border: 1px solid rgba(239,68,68,.5); border-radius: 8px; cursor: pointer; background: rgba(239,68,68,.16); color: #fca5a5; font-weight: 700; font-size: 12px; }
+    .btn-stop:hover { background: rgba(239,68,68,.28); }
+    .wf-log { background: #070a12; border: 1px solid #1e293b; border-radius: 9px; padding: 8px 10px; font-family: Consolas, monospace; font-size: 11px; color: #93c5fd; height: 155px; overflow-y: auto; white-space: pre-wrap; word-break: break-all; margin-top: auto; }
   </style>
 </head>
 <body>
@@ -181,6 +197,7 @@
 
     <div class="nav-tabs">
       <button class="ntab active" id="nav-kanban" onclick="switchView('kanban')"><span>📊 可视化任务看板</span><span class="sm-pill sm-todo" id="nav-todo-cnt">0待批</span></button>
+      <button class="ntab" id="nav-workflows" onclick="switchView('workflows')"><span>🤖 自动化工作流中心</span><span class="sm-pill sm-ok" id="nav-wf-cnt">3引擎</span></button>
       <button class="ntab" id="nav-scout" onclick="switchView('scout')"><span>🔍 选品官 SCOUT 雷达</span><span class="sm-pill sm-ok" id="nav-scout-cnt">0品</span></button>
       <button class="ntab" id="nav-chat" onclick="switchView('chat')"><span>💬 四方协作群聊</span><span style="font-size:11px">#总指挥群</span></button>
     </div>
@@ -254,7 +271,109 @@
       </div>
     </section>
 
-    <!-- VIEW 2: VISUAL PRODUCT SCOUT RADAR -->
+    <!-- VIEW 2: AUTOMATION WORKFLOWS CENTER -->
+    <section class="pane" id="view-workflows">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 15px">
+        <div>
+          <div style="font-weight:800;font-size:14px">🤖 自动化工作流中心 · 告别手动点网页（本土店全自动 3 件套）</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">WF2/WF3 使用本机持久化登录目录 <code>config/seller_browser_profile</code>（首次运行弹出 Chrome 登一次商家后台，之后永久免登录自动跑；遇验证码安全暂停）。</div>
+        </div>
+        <div style="font-size:12px;color:#34d399;font-weight:700" id="wfSummary">就绪 · 3 个工作流引擎在线</div>
+      </div>
+
+      <div class="wf-grid">
+        <!-- WF1 -->
+        <div class="wf-card" style="--wfc:#a855f7">
+          <div class="wf-head">
+            <div>
+              <div class="wf-title">🎨 WF1 · 对标链接主图 & 详情页工坊</div>
+              <div class="wf-desc">输入对标ID/原图 → Codex V2 越南语文案 + 5张主图锚定重绘 + 双审 QA 门禁</div>
+            </div>
+            <span class="sm-pill sm-ok" id="wf1-badge">待命</span>
+          </div>
+          <div class="wf-form">
+            <div class="wf-row">
+              <div><label>SKU 目录名 (英文slug)</label><input id="wf1-slug" placeholder="如 oval_face_sponge" /></div>
+              <div><label>中文品名</label><input id="wf1-name" placeholder="如 椭圆洗脸扑" /></div>
+            </div>
+            <div class="wf-row">
+              <div><label>对标商品 ID</label><input id="wf1-bid" placeholder="如 1737974311968343195" /></div>
+              <div><label>对标阶梯价 (₫)</label><input id="wf1-prices" placeholder="14900,26900,36900" /></div>
+            </div>
+            <div><label>对标裁剪原图路径 (可选·强烈推荐锁外观)</label><input id="wf1-ref" placeholder="d:\tk视频工作站\...\ref.png" /></div>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin-top:2px"><input type="checkbox" id="wf1-skip-codex" style="width:auto" /> 已有 listing.json，仅重绘 5 主图 + 双审</label>
+          </div>
+          <div class="wf-actions">
+            <button class="btn-approve" onclick="runWF('wf1')">▶ 启动对标主图+详情</button>
+            <button class="btn-stop" onclick="stopWF('wf1')">■ 停止</button>
+          </div>
+          <div class="wf-log" id="wf1-log">等待启动 WF1...</div>
+        </div>
+
+        <!-- WF2 -->
+        <div class="wf-card" style="--wfc:#10b981">
+          <div class="wf-head">
+            <div>
+              <div class="wf-title">🚀 WF2 · 本土店自动上架机器人</div>
+              <div class="wf-desc">读取 ready_to_upload 双审包 → 自动传 5 图 + 填越南语标题详情 + 填价格与越南仓库存</div>
+            </div>
+            <span class="sm-pill sm-ok" id="wf2-badge">待命</span>
+          </div>
+          <div class="wf-form">
+            <div><label>选择已生成的 SKU 上架包</label><select id="wf2-sku"></select></div>
+            <div class="wf-row">
+              <div>
+                <label>上架模式</label>
+                <select id="wf2-mode">
+                  <option value="draft">保存草稿 (安全预建)</option>
+                  <option value="publish">直接发布上架 (现货)</option>
+                </select>
+              </div>
+              <div><label>每个 SKU 越南仓库存</label><input id="wf2-stock" type="number" value="1000" min="0" /></div>
+            </div>
+            <div class="wf-row">
+              <div><label>更新已有商品/草稿 ID (留空则新建)</label><input id="wf2-pid" placeholder="如 1738967422904927630" /></div>
+              <div><label>预估重量 (g)</label><input id="wf2-weight" type="number" value="80" min="10" /></div>
+            </div>
+          </div>
+          <div class="wf-actions">
+            <button class="btn-approve" onclick="runWF('wf2')">▶ 启动自动上架</button>
+            <button class="btn-stop" onclick="stopWF('wf2')">■ 停止</button>
+          </div>
+          <div class="wf-log" id="wf2-log">等待启动 WF2...</div>
+        </div>
+
+        <!-- WF3 -->
+        <div class="wf-card" style="--wfc:#f59e0b">
+          <div class="wf-head">
+            <div>
+              <div class="wf-title">🤝 WF3 · 达人自动建联机器人 (SOP v3.0)</div>
+              <div class="wf-desc">只走「查找达人」全新池 (Lv0-2无限额) + 跨天去重账本，绝不碰旧池，自动避开重叠！</div>
+            </div>
+            <span class="sm-pill sm-ok" id="wf3-badge">待命</span>
+          </div>
+          <div class="wf-form">
+            <div><label>主推商品 ID (逗号分隔)</label><input id="wf3-products" value="1738703397814371726,1738679748299097486" /></div>
+            <div class="wf-row">
+              <div><label>定向佣金 (%)</label><input id="wf3-comm" type="number" value="15" min="1" max="50" /></div>
+              <div><label>目标新增达人数</label><input id="wf3-target" type="number" value="2000" min="50" step="50" /></div>
+            </div>
+            <div class="wf-row">
+              <div><label>每批人数</label><input id="wf3-batch" type="number" value="50" min="10" max="50" /></div>
+              <div><label>波次前缀</label><input id="wf3-prefix" value="AutoNewPool" /></div>
+            </div>
+            <div style="font-size:11px;color:#fbbf24" id="wf3-ledger">去重账本累计全新建联：0 / 2000</div>
+          </div>
+          <div class="wf-actions">
+            <button class="btn-approve" onclick="runWF('wf3')">▶ 启动自动建联</button>
+            <button class="btn-stop" onclick="stopWF('wf3')">■ 立即暂停</button>
+          </div>
+          <div class="wf-log" id="wf3-log">等待启动 WF3...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: VISUAL PRODUCT SCOUT RADAR -->
     <section class="pane" id="view-scout">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 15px">
         <div>
@@ -332,17 +451,19 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&l
 
 function switchView(v) {
   currentView = v;
-  ["kanban", "scout", "chat"].forEach(k => {
+  ["kanban", "workflows", "scout", "chat"].forEach(k => {
     document.getElementById("nav-" + k).classList.toggle("active", k === v);
     document.getElementById("view-" + k).classList.toggle("active", k === v);
   });
   const titles = {
-    kanban: ["📊 可视化总调度任务看板", "点卡片上的「✅ 老板一键批准并派发」即刻放行执行，无需切回聊天框"],
-    scout:  ["🔍 选品官 SCOUT 爆款雷达", "FastMoss 越南专业版 + Gió Mát DNA 实时评分 · 一键拍板发越南仓或跨境测品"],
-    chat:   ["💬 四方协作群聊 (#总指挥群)", "所有批准记录、交接报告与 @Codex 自动回复实时同步于此"],
+    kanban:    ["📊 可视化总调度任务看板", "点卡片上的「✅ 老板一键批准并派发」即刻放行执行，无需切回聊天框"],
+    workflows: ["🤖 自动化工作流中心", "1. 对标主图详情页 · 2. 自动上架填库存 · 3. 达人全新池自动建联（一键启停）"],
+    scout:     ["🔍 选品官 SCOUT 爆款雷达", "FastMoss 越南专业版 + Gió Mát DNA 实时评分 · 一键拍板发越南仓或跨境测品"],
+    chat:      ["💬 四方协作群聊 (#总指挥群)", "所有批准记录、交接报告与 @Codex 自动回复实时同步于此"],
   };
   document.getElementById("headTitle").textContent = titles[v][0];
   document.getElementById("headSub").textContent = titles[v][1];
+  if (v === "workflows") refreshWorkflows();
 }
 
 function toggleAgentFilter(ag) {
@@ -602,9 +723,84 @@ function copySyncBrief(ag) {
   navigator.clipboard.writeText(txt).then(() => alert(`已复制 ${ag} 同步接单指令！直接发给 ${ag} 即可看到所有记录并自动执行。`));
 }
 
+let wfSkuPopulated = false;
+async function refreshWorkflows() {
+  try {
+    const d = await fetch("/api/workflows/status").then(r => r.json());
+    if (!d.ok) return;
+    const wfs = d.workflows || {};
+    let runningCnt = 0;
+    ["wf1", "wf2", "wf3"].forEach(id => {
+      const st = wfs[id] || {};
+      if (st.running) runningCnt++;
+      const b = document.getElementById(id + "-badge");
+      if (b) {
+        if (st.running) { b.className = "sm-pill sm-run"; b.textContent = `运行中 PID ${st.pid}`; }
+        else if (st.exit_code === 0) { b.className = "sm-pill sm-ok"; b.textContent = "已完成"; }
+        else if (st.exit_code !== null && st.exit_code !== undefined) { b.className = "sm-pill sm-todo"; b.textContent = `已停(${st.exit_code})`; }
+        else { b.className = "sm-pill sm-ok"; b.textContent = "待命"; }
+      }
+      const logEl = document.getElementById(id + "-log");
+      if (logEl && st.logs && st.logs.length) {
+        logEl.textContent = st.logs.join("\n");
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+    });
+    const navPill = document.getElementById("nav-wf-cnt");
+    if (navPill) {
+      navPill.className = runningCnt > 0 ? "sm-pill sm-run" : "sm-pill sm-ok";
+      navPill.textContent = runningCnt > 0 ? `${runningCnt}运行中` : "3引擎";
+    }
+    const sumEl = document.getElementById("wfSummary");
+    if (sumEl) sumEl.textContent = runningCnt > 0 ? `⚡ 当前有 ${runningCnt} 个工作流在后台自动运行` : `就绪 · 共 ${(d.ready_skus||[]).length} 个标准 SKU 上架包可用`;
+    const led = d.outreach || {};
+    const ledEl = document.getElementById("wf3-ledger");
+    if (ledEl) ledEl.textContent = `去重账本累计全新建联：${led.total_invited || 0} / ${led.target || 2000}（已完成 ${led.waves || 0} 波）`;
+    const sel = document.getElementById("wf2-sku");
+    if (sel && !wfSkuPopulated && (d.ready_skus || []).length) {
+      sel.innerHTML = d.ready_skus.map(s => `<option value="${esc(s.slug)}">${esc(s.slug)} (${s.png_count}图 · ${esc(s.title.slice(0,26))})</option>`).join("");
+      wfSkuPopulated = true;
+    }
+  } catch (e) {}
+}
+
+async function runWF(id) {
+  let payload = { wf_id: id };
+  if (id === "wf1") {
+    payload.sku_slug = document.getElementById("wf1-slug").value.trim();
+    payload.name_zh = document.getElementById("wf1-name").value.trim();
+    payload.benchmark_id = document.getElementById("wf1-bid").value.trim();
+    payload.prices = document.getElementById("wf1-prices").value.trim();
+    payload.benchmark_ref = document.getElementById("wf1-ref").value.trim();
+    payload.skip_codex = document.getElementById("wf1-skip-codex").checked;
+  } else if (id === "wf2") {
+    payload.sku_dir = document.getElementById("wf2-sku").value;
+    payload.mode = document.getElementById("wf2-mode").value;
+    payload.stock = Number(document.getElementById("wf2-stock").value || 0);
+    payload.product_id = document.getElementById("wf2-pid").value.trim();
+    payload.weight_g = Number(document.getElementById("wf2-weight").value || 80);
+  } else if (id === "wf3") {
+    payload.products = document.getElementById("wf3-products").value.trim();
+    payload.commission = Number(document.getElementById("wf3-comm").value || 15);
+    payload.target = Number(document.getElementById("wf3-target").value || 2000);
+    payload.batch_size = Number(document.getElementById("wf3-batch").value || 50);
+    payload.wave_prefix = document.getElementById("wf3-prefix").value.trim();
+  }
+  const res = await fetch("/api/workflows/run", { method: "POST", body: JSON.stringify(payload) }).then(r => r.json());
+  if (!res.ok) alert(res.error || "启动失败");
+  refreshWorkflows();
+}
+
+async function stopWF(id) {
+  const res = await fetch("/api/workflows/stop", { method: "POST", body: JSON.stringify({ wf_id: id }) }).then(r => r.json());
+  if (!res.ok) alert(res.error || "停止失败");
+  refreshWorkflows();
+}
+
 document.getElementById("chatInput").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat(); } });
 refresh(true);
-setInterval(() => refresh(false), 2500);
+refreshWorkflows();
+setInterval(() => { refresh(false); refreshWorkflows(); }, 2500);
 </script>
 </body>
 </html>
