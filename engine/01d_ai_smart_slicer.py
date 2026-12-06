@@ -253,7 +253,14 @@ def _call_vlm_json(prompt: str, images_b64: list[str], cfg: dict, timeout: int =
     m = re.search(r"\{.*\}", cleaned, re.S)
     if not m:
         raise ValueError(f"Unparseable VLM JSON: {content[:200]}")
-    return json.loads(m.group(0)), usage
+    raw_json = m.group(0)
+    try:
+        return json.loads(raw_json), usage
+    except json.JSONDecodeError:
+        # Repair common minor VLM JSON formatting glitches (trailing commas / stray newlines)
+        repaired = re.sub(r",\s*([}\]])", r"\1", raw_json)
+        repaired = re.sub(r'("\s*)\n(\s*")', r'\1,\n\2', repaired)
+        return json.loads(repaired), usage
 
 
 def test_vision_connection(cfg: dict | None = None) -> dict:
@@ -281,33 +288,53 @@ def test_vision_connection(cfg: dict | None = None) -> dict:
 
 def query_storyboard_vlm(identity_img: Image.Image, storyboard_img: Image.Image, dur: float, profile: dict, cfg: dict) -> tuple[list[dict], dict | None, dict]:
     target_hex = profile.get("target_color_hex", "#A993E6")
-    p1 = (profile.get("prices_vnd") or {}).get("1", "17.000₫")
-    p2 = (profile.get("prices_vnd") or {}).get("2", "32.000₫")
-    forbidden = ", ".join(profile.get("forbidden_words") or ["tiktok", "100%", "vĩnh viễn"])
-    prompt = (
-        f"You are a RUTHLESS TikTok e-commerce video QA inspector and precision editor.\n"
-        f"Image 1 is our OFFICIAL HERO PRODUCT: {profile.get('product_name_zh')} ({profile.get('product_name_vi')}), target color {target_hex}, prices: 1 piece={p1}, combo 2 pieces={p2}.\n"
-        f"Image 2 is a timestamped storyboard (0.0s to {dur:.1f}s) of a candidate video.\n\n"
-        f"TASK A — STRICT CLEAN-FRAME ATOMIC SHOT SLICING:\n"
-        f"ONLY extract 1.6s-6.0s segments that are 100% VISUALLY CLEAN and EXACTLY match one of these fine action subtags:\n"
-        f"- 01_hook_pain / oldpain: visibly showing an OLD/wrong razor or bare metal blade contrast.\n"
-        f"- 02_action_demo / brow: actively shaving female EYEBROW with the exact slim dual-ended razor mold.\n"
-        f"- 02_action_demo / fuzz: actively shaving facial PEACH FUZZ / cheek / arm / leg hair with the exact slim dual-ended razor mold.\n"
-        f"- 02_action_demo / stubble: actively shaving male BEARD / mustache / jaw / nose-edge hair with the exact slim dual-ended razor mold.\n"
-        f"- 02_action_demo / safetest: rubbing the safety-mesh blade directly on PALM or BACK OF HAND to prove it does not cut skin.\n"
-        f"- 03_proof_result / hairproof: visibly showing shaved hair/stubble pile on palm, fingers, tissue, or blade tip.\n"
-        f"- 03_proof_result / smoothskin: clean close-up of smooth shaved brow/skin right after shaving.\n"
-        f"- 04_product_closeup / dualhead: clear macro closeup of our slim dual-ended razor (safety guard / large & small blades).\n"
-        f"- 04_product_closeup / twopack: holding 2 purple dual-ended razors or translucent frosted caps / packaging.\n\n"
-        f"ZERO-TOLERANCE REJECTION RULES (DO NOT EXTRACT THESE SEGMENTS!):\n"
-        f"1. REJECT any frame with baked-in foreign subtitles/captions (English, Indonesian, Thai, Tagalog, Chinese text) in the middle or lower half of the screen!\n"
-        f"2. REJECT any frame with picture-in-picture (PiP) overlay faces, reaction boxes, split-screen borders, or CapCut floral templates!\n"
-        f"3. REJECT idle talking-head segments where the creator is just speaking without demonstrating the razor or proof!\n"
-        f"4. REJECT any different-shape single-blade or electric razor from 02_action_demo / 04_product_closeup!\n"
-        f"5. If a clean segment shows the EXACT slim dual-ended mold in pink/blue/green/cyan, set \"needs_recolor\": true.\n\n"
-        f"Reply ONLY with valid JSON:\n"
-        f'{{"segments": [{{"start": 0.5, "end": 3.5, "slot": "02_action_demo", "subtag": "brow", "same_mold": true, "has_dirty_text": false, "has_pip": false, "detected_color": "purple", "needs_recolor": false, "reason": "short zh"}}]}}'
-    )
+    prices = profile.get("prices_vnd") or {}
+    price_str = ", ".join(f"{k}={v}" for k, v in prices.items()) if prices else "1=17.000₫, 2=32.000₫"
+    is_razor = "dao cạo" in (profile.get("product_name_vi") or "").lower() or "修眉刀" in (profile.get("product_name_zh") or "")
+
+    if is_razor:
+        prompt = (
+            f"You are a RUTHLESS TikTok e-commerce video QA inspector and precision editor.\n"
+            f"Image 1 is our OFFICIAL HERO PRODUCT: {profile.get('product_name_zh')} ({profile.get('product_name_vi')}), target color {target_hex}, prices: {price_str}.\n"
+            f"Image 2 is a timestamped storyboard (0.0s to {dur:.1f}s) of a candidate video.\n\n"
+            f"TASK A — STRICT CLEAN-FRAME ATOMIC SHOT SLICING:\n"
+            f"ONLY extract 1.6s-6.0s segments that are 100% VISUALLY CLEAN and EXACTLY match one of these fine action subtags:\n"
+            f"- 01_hook_pain / oldpain: visibly showing an OLD/wrong razor or bare metal blade contrast.\n"
+            f"- 02_action_demo / brow: actively shaving female EYEBROW with the exact slim dual-ended razor mold.\n"
+            f"- 02_action_demo / fuzz: actively shaving facial PEACH FUZZ / cheek / arm / leg hair with the exact slim dual-ended razor mold.\n"
+            f"- 02_action_demo / stubble: actively shaving male BEARD / mustache / jaw / nose-edge hair with the exact slim dual-ended razor mold.\n"
+            f"- 02_action_demo / safetest: rubbing the safety-mesh blade directly on PALM or BACK OF HAND to prove it does not cut skin.\n"
+            f"- 03_proof_result / hairproof: visibly showing shaved hair/stubble pile on palm, fingers, tissue, or blade tip.\n"
+            f"- 03_proof_result / smoothskin: clean close-up of smooth shaved brow/skin right after shaving.\n"
+            f"- 04_product_closeup / dualhead: clear macro closeup of our slim dual-ended razor (safety guard / large & small blades).\n"
+            f"- 04_product_closeup / twopack: holding 2 purple dual-ended razors or translucent frosted caps / packaging.\n\n"
+            f"ZERO-TOLERANCE REJECTION RULES (DO NOT EXTRACT THESE SEGMENTS!):\n"
+            f"1. REJECT any frame with baked-in foreign subtitles/captions (English, Indonesian, Thai, Tagalog, Chinese text) ANYWHERE on screen (TOP, MIDDLE, or BOTTOM)!\n"
+            f"2. REJECT any frame with picture-in-picture (PiP) overlay faces, reaction boxes, split-screen borders, or CapCut floral templates!\n"
+            f"3. REJECT idle talking-head segments where the creator is just speaking without demonstrating the razor or proof!\n"
+            f"4. REJECT ANY WRONG TOOL — NEVER accept makeup brushes (spoolies/angled brow brushes), cylindrical electric/LED eyebrow trimmers/pens, tweezers, scissors, single-blade razors, or unrelated cosmetics in ANY slot!\n"
+            f"5. If a clean segment shows the EXACT slim manual dual-ended razor mold in pink/blue/green/cyan, set \"needs_recolor\": true.\n\n"
+            f"Reply ONLY with valid JSON:\n"
+            f'{{"segments": [{{"start": 0.5, "end": 3.5, "slot": "02_action_demo", "subtag": "brow", "same_mold": true, "has_dirty_text": false, "has_pip": false, "detected_color": "purple", "needs_recolor": false, "reason": "short zh"}}]}}'
+        )
+    else:
+        prompt = (
+            f"You are a precision TikTok e-commerce video editor and QA inspector.\n"
+            f"Image 1 is our OFFICIAL HERO PRODUCT: {profile.get('product_name_zh')} ({profile.get('product_name_vi')}), prices: {price_str}.\n"
+            f"Image 2 is a timestamped storyboard (0.0s to {dur:.1f}s) of a candidate demonstration video for this product.\n\n"
+            f"TASK — CLEAN ATOMIC SHOT SLICING (extract 2 to 6 strong 1.8s-6.0s segments):\n"
+            f"Classify each clean visual segment into one of these 4 exact slots:\n"
+            f"- 01_hook_pain / pain: showing the everyday mess, grease, dirty old tool/sponge, or problem before using the hero product.\n"
+            f"- 02_action_demo / demo: hands actively demonstrating or using the hero product ({profile.get('product_name_zh')}) on a real surface/object.\n"
+            f"- 03_proof_result / proof: clear visual result, sparkling clean finish, easy rinsing, before/after payoff, or durability proof.\n"
+            f"- 04_product_closeup / closeup: clear close-up of the hero product texture, structure, weave/material, or multi-piece stack/bundle.\n\n"
+            f"QUALITY RULES:\n"
+            f"1. Skip idle talking-head frames where the product is not shown.\n"
+            f"2. Skip heavy split-screen/PiP reaction overlays or huge center text walls (small corner captions are acceptable if the main product action is clear).\n"
+            f"3. Set same_mold=true whenever the segment clearly shows the same type of product as Image 1, and needs_recolor=false.\n\n"
+            f"Reply ONLY with valid JSON:\n"
+            f'{{"segments": [{{"start": 0.5, "end": 3.8, "slot": "02_action_demo", "subtag": "demo", "same_mold": true, "has_dirty_text": false, "has_pip": false, "detected_color": "silver", "needs_recolor": false, "reason": "short zh"}}]}}'
+        )
     parsed, usage = _call_vlm_json(
         prompt,
         [img_to_b64(identity_img, 420, 85), img_to_b64(storyboard_img, 864, 82)],

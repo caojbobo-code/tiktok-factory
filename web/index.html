@@ -764,6 +764,8 @@
             <button class="sec" onclick="runAction('scout')" title="按标杆 Gió Mát DNA 运行选品官打分">🔍 选品官</button>
             <button class="sec" onclick="downloadAllZip(false)" title="打包全部未作废 MP4">📦 ZIP</button>
             <button class="sec" onclick="downloadAllZip(true)" title="仅打包已标【通过】的 MP4">✅ 仅通过</button>
+            <button class="cyan" onclick="runAuditAgent(false)" title="AI 成片审计官逐条检查串品/外文字幕，自动标记通过或打回并隔离坏镜头">🛡️ AI 审计审片</button>
+            <button onclick="runAuditAgent(true)" style="background:linear-gradient(135deg,#f59e0b,#ef4444)" title="审计后自动把打回作废的条数重新补剪干净成片">🔁 审计并打回重剪</button>
           </div>
         </div>
       </section>
@@ -1252,14 +1254,16 @@ async function loadSku(silent = false) {
       const fwTxt = o.archetype || o.framework_id || "";
       return `
       <div class="vcard ${st === 'approved' ? 'approved' : (st === 'rejected' ? 'rejected' : '')}">
-        <video controls preload="metadata" src="/api/media?sku=${currentSku}&kind=output&name=${encodeURIComponent(o.name)}"></video>
+        <video controls preload="none" ${o.qc ? `poster="/api/media?sku=${currentSku}&kind=output&name=${encodeURIComponent(o.qc)}"` : ""} src="/api/media?sku=${currentSku}&kind=output&name=${encodeURIComponent(o.name)}"></video>
         <div class="vtitle">${o.name} <span style="color:var(--muted)">(${o.size_mb} MB)</span></div>
         <div class="vmeta">
           ${fwTxt ? `<span class="vbadge">🎬 ${escapeHtml(fwTxt)}</span>` : ""}
           ${o.voice_persona ? `<span class="vbadge">🎙️ ${escapeHtml(o.voice_persona)}</span>` : ""}
           ${o.clips_count ? `<span class="vbadge">${o.clips_count} 镜</span>` : ""}
           ${o.duration ? `<span class="vbadge">${o.duration}s</span>` : ""}
+          ${o.audit_verdict ? `<span class="vbadge" style="border-color:${o.audit_verdict==='APPROVE'?'rgba(16,185,129,.55)':'rgba(239,68,68,.55)'};color:${o.audit_verdict==='APPROVE'?'#34d399':'#fca5a5'}">🛡️ ${o.audit_verdict==='APPROVE'?'合格':'打回重剪'} ${o.audit_score ?? ''}分</span>` : ""}
         </div>
+        ${o.audit_reason ? `<div style="font-size:11px;line-height:1.4;padding:4px 8px;margin:2px 0 6px;border-radius:6px;background:${o.audit_verdict==='APPROVE'?'rgba(16,185,129,.08)':'rgba(239,68,68,.1)'};color:${o.audit_verdict==='APPROVE'?'#a7f3d0':'#fecaca'}">${escapeHtml(o.audit_reason)}${(o.audit_quarantined&&o.audit_quarantined.length)?` · 已隔离 ${o.audit_quarantined.length} 坏镜`:''}</div>` : ""}
         <div class="vacts">
           <button class="rev-btn ${st === 'approved' ? 'on-ok' : ''}" onclick="reviewOutput('${encodeURIComponent(o.name)}','${st === 'approved' ? 'pending' : 'approved'}')">✅ 通过</button>
           <button class="rev-btn ${st === 'rejected' ? 'on-no' : ''}" onclick="reviewOutput('${encodeURIComponent(o.name)}','${st === 'rejected' ? 'pending' : 'rejected'}')">❌ 作废</button>
@@ -1412,6 +1416,16 @@ async function reviewOutput(encName, status) {
     body: JSON.stringify({ sku_id: currentSku, name, status })
   }).then(r => r.json());
   if (res.ok) await loadSku(false);
+}
+
+async function runAuditAgent(autoReedit = false) {
+  if (!currentSku) return;
+  const res = await fetch("/api/output/audit", {
+    method: "POST",
+    body: JSON.stringify({ sku_id: currentSku, auto_reedit: autoReedit })
+  }).then(r => r.json());
+  if (!res.ok) return alert(res.error || "启动审计官失败");
+  pollTask();
 }
 
 let currentAdsMode = "browser";
@@ -1580,7 +1594,8 @@ async function pollTask() {
     document.getElementById("fn-" + a)?.classList.toggle("running", active);
     const stEl = document.getElementById("as-" + a);
     if (stEl) stEl.textContent = active ? (aprog.total > 0 ? `执行中 ${aprog.pct}%` : "执行中...") : "待命";
-    if (active && aprog.total > 0) {
+    const sameSkuTask = (!t.sku_label || t.sku_label === currentSku) || (a === "editor" && (!rt.sku_label || rt.sku_label === currentSku));
+    if (active && sameSkuTask && aprog.total > 0) {
       const barEl = document.getElementById("ab-" + a);
       if (barEl) barEl.style.width = `${Math.max(4, aprog.pct)}%`;
       const fsEl = document.getElementById("fs-" + a);

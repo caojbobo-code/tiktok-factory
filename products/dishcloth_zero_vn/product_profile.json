@@ -1,0 +1,184 @@
+{
+  "sku_id": "dishcloth_zero_vn",
+  "product_name_zh": "不沾油加厚钢丝洗碗布",
+  "product_name_vi": "Khăn Rửa Bát Lưới Bạc Không Dính Dầu Mỡ",
+  "market": "VN",
+  "target_color_hex": "#CBD5E1",
+  "prices_vnd": {
+    "10": "19.900₫",
+    "20": "29.900₫"
+  },
+  "forbidden_words": [
+    "tiktok",
+    "vĩnh viễn",
+    "100%",
+    "chống gỉ tuyệt đối"
+  ],
+  "voices": [
+    "vi-VN-HoaiMyNeural",
+    "vi-VN-NamMinhNeural"
+  ],
+  "caption_font": "Arial",
+  "search_queries": {
+    "US_EU": [
+      "steel wire dishcloth kitchen cleaning #shorts",
+      "wire miracle cleaning cloth non scratch #shorts",
+      "multipurpose wire dishwashing rags #shorts"
+    ],
+    "MY_SG": [
+      "kain lap dapur dawai keluli #shorts",
+      "kain basuh pinggan anti minyak #shorts"
+    ],
+    "ID_SEA": [
+      "kain lap cuci piring kawat baja #shorts",
+      "lap dapur serbaguna anti lengket #shorts"
+    ],
+    "TH_SEA": [
+      "ผ้าล้างจานใยโลหะ #shorts"
+    ],
+    "CN": [
+      "钢丝洗碗布 不沾油抹布 #shorts"
+    ]
+  },
+  "packshot_headline": "KHĂN RỬA BÁT LƯỚI BẠC KHÔNG DÍNH DẦU",
+  "packshot_price_badge": "COMBO 10 MIẾNG 19.900₫  •  20 MIẾNG 29.900₫",
+  "packshot_cta": "BẤM GIỎ HÀNG MÀU CAM NGAY",
+  "shot_templates": [
+    {
+      "id": "dc_fw01_grease_wipe_proof",
+      "name": "洗碗布框架1：去油污直击+不伤锅实测",
+      "voice": "vi-VN-HoaiMyNeural",
+      "rate": "+12%",
+      "beats": [
+        {
+          "slot": "01_hook_pain",
+          "text": "Chị em ơi, bỏ ngay búi sắt rỉ sét với miếng mút bám dầu nhớt trong bếp đi nha!"
+        },
+        {
+          "slot": "02_action_demo",
+          "text": "Đổi sang khăn rửa bát lưới bạc này, cọ nồi chảo cháy khét hay vết dầu mỡ đi sạch trong vài đường thôi."
+        },
+        {
+          "slot": "03_proof_result",
+          "text": "Nhìn bề mặt chảo chống dính với bếp ga nè, sạch bóng mà không hề bị xước một vết luôn."
+        },
+        {
+          "slot": "04_product_closeup",
+          "text": "Bề mặt dệt sợi lưới mịn siêu thoát nước, rửa xong xả nhẹ nước sạch là trôi hết dầu, không hôi ẩm mốc."
+        },
+        {
+          "slot": "05_ending_packshot",
+          "text": "Combo mười miếng chỉ mười chín nghìn chín trăm, lấy hai mươi miếng chỉ hai mươi chín nghìn chín trăm. Bấm giỏ hàng màu cam chốt ngay nhé!"
+        }
+      ]
+    },
+    {
+      "id": "dc_fw02_nonscratch_pan_demo",
+      "name": "洗碗布框架2：不沾锅保护+一布多用厨房神器",
+      "voice": "vi-VN-HoaiMyNeural",
+      "rate": "+10%",
+      "beats": [
+        {
+          "slot": "02_action_demo",
+          "text": "Nhà nào dùng chảo chống dính hay bếp từ thì nhất định phải sắm ngay xấp khăn lưới này."
+        },
+        {
+          "slot": "04_product_closeup",
+          "text": "Sợi lưới bạc dệt dày dặn, mềm tay không đâm xước như bùi nhùi sắt cũ đâu nha."
+        },
+        {
+          "slot": "02_action_demo",
+          "text": "Vừa rửa bát đĩa, lau bếp, vừa cọ bồn rửa với rau củ gọn gàng cực kỳ tiện."
+        },
+        {
+          "slot": "03_proof_result",
+          "text": "Dầu mỡ bám dày cỡ nào chà nhẹ cũng bong sạch, xả nước là khô ráo ngay lập tức."
+        },
+        {
+          "slot": "05_ending_packshot",
+          "text": "Giá siêu hời chỉ hơn một nghìn một miếng, combo mười miếng mười chín nghìn chín trăm. Nhấn giỏ hàng bên dưới đặt liền nha!"
+        }
+      ]
+    },
+    {
+      "id": "dc_fw03_fast_dry_no_smell",
+      "name": "洗碗布框架3：快干不发臭+主妇省心囤货",
+      "voice": "vi-VN-NamMinhNeural",
+      "rate": "+11%",
+      "beats": [
+        {
+          "slot": "01_hook_pain",
+          "text": "Mấy miếng bọt biển rửa chén dùng mấy hôm là nhớt với có mùi khó chịu đúng không?"
+        },
+        {
+          "slot": "04_product_closeup",
+          "text": "Xem thiết kế mắt lưới rỗng của khăn lưới bạc này nè, vắt nhẹ là ráo nước ngay."
+        },
+        {
+          "slot": "02_action_demo",
+          "text": "Dùng khô lau bụi hay thấm nước tạo bọt rửa nồi chảo đều sạch nhanh gọn lẹ."
+        },
+        {
+          "slot": "03_proof_result",
+          "text": "Treo lên góc bếp thoáng mát, dùng bền cả tháng không bị rách hay bám mỡ."
+        },
+        {
+          "slot": "05_ending_packshot",
+          "text": "Lấy ngay combo hai mươi miếng chỉ hai mươi chín nghìn chín trăm dùng dần cả năm, bấm giỏ hàng màu cam chốt đơn ngay!"
+        }
+      ]
+    },
+    {
+      "id": "dc_fw04_value_20pack_hook",
+      "name": "洗碗布框架4：高性价比20片囤货爆单",
+      "voice": "vi-VN-HoaiMyNeural",
+      "rate": "+12%",
+      "beats": [
+        {
+          "slot": "03_proof_result",
+          "text": "Nhìn đáy nồi sáng bóng sau khi lau bằng khăn lưới bạc này là mê liền luôn đó!"
+        },
+        {
+          "slot": "02_action_demo",
+          "text": "Chỉ cần vài giọt nước rửa chén thôi là tạo bọt dày mịn, đánh bay vết bẩn cứng đầu."
+        },
+        {
+          "slot": "04_product_closeup",
+          "text": "Đường viền may chắc chắn không bung sợi, mềm mại an toàn cho da tay."
+        },
+        {
+          "slot": "02_action_demo",
+          "text": "Dùng lau bếp ga, bồn rửa mặt hay chà xoong nồi đều cực kỳ êm và sạch."
+        },
+        {
+          "slot": "05_ending_packshot",
+          "text": "Mười miếng chỉ mười chín nghìn chín trăm, hai mươi miếng chỉ hai mươi chín nghìn chín trăm. Chốt đơn trong giỏ hàng ngay kẻo hết ưu đãi!"
+        }
+      ]
+    },
+    {
+      "id": "dc_fw05_reverse_closeup_15s",
+      "name": "洗碗布框架5：15秒特写快节奏冲动下单",
+      "voice": "vi-VN-HoaiMyNeural",
+      "rate": "+13%",
+      "beats": [
+        {
+          "slot": "04_product_closeup",
+          "text": "Đây là chiếc khăn rửa bát lưới bạc đang cháy hàng khắp bếp Việt nè mọi người ơi!"
+        },
+        {
+          "slot": "02_action_demo",
+          "text": "Cọ nồi chảo sạch tinh tươm mà không lo trầy lớp chống dính."
+        },
+        {
+          "slot": "03_proof_result",
+          "text": "Xả qua nước sạch là trôi dầu ngay, phơi siêu nhanh khô luôn."
+        },
+        {
+          "slot": "05_ending_packshot",
+          "text": "Combo mười miếng chỉ mười chín nghìn chín trăm, bấm giỏ hàng màu cam rinh ngay vài chục miếng về thay dần nha!"
+        }
+      ]
+    }
+  ]
+}

@@ -752,6 +752,10 @@ def get_sku_status(sku_id: str) -> dict:
                 "voice_persona": m_rec.get("voice_persona", ""),
                 "duration": m_rec.get("duration"),
                 "clips_count": len(m_rec.get("clips") or []),
+                "audit_verdict": m_rec.get("audit_verdict", ""),
+                "audit_score": m_rec.get("audit_score"),
+                "audit_reason": m_rec.get("audit_reason", ""),
+                "audit_quarantined": m_rec.get("audit_quarantined") or [],
             })
 
     urls_file = sku_dir / "raw_videos/urls.txt"
@@ -1250,6 +1254,24 @@ class FactoryHandler(BaseHTTPRequestHandler):
             tag_lbl = {"approved": "通过", "rejected": "作废", "pending": "待审"}[status]
             append_event("审核", "emerald" if status == "approved" else ("red" if status == "rejected" else "blue"), f"成片人工审核 [{tag_lbl}] · {name}", "ZIP 打包将自动跳过作废成片", tag_lbl, "editor")
             self._send_json({"ok": True, "status": status})
+            return
+
+        if path == "/api/output/audit":
+            sku_id = body.get("sku_id", "")
+            auto_reedit = bool(body.get("auto_reedit", False))
+            only_pending = bool(body.get("only_pending", False))
+            sku_dir = PRODUCTS_DIR / sku_id
+            if not sku_dir.exists():
+                self._send_json({"error": "SKU not found"}, 404)
+                return
+            cmd = [sys.executable, "-u", str(ENGINE_DIR / "07_output_auditor_agent.py"), "--sku-dir", str(sku_dir), "--workers", "3"]
+            if only_pending:
+                cmd.append("--only-pending")
+            if auto_reedit:
+                cmd.append("--auto-reedit")
+            lbl = f"🛡️ AI 成片审计官{'+打回重剪' if auto_reedit else ''} ({sku_id})"
+            res = _start_task(cmd, lbl, "qa", sku_id, channel="render")
+            self._send_json(res, 200 if res.get("ok") else 409)
             return
 
         if path == "/api/task/cancel":

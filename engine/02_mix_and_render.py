@@ -234,27 +234,48 @@ async def _tts_async(text: str, voice: str, rate: str, pitch: str, out_mp3: Path
     return words
 
 
-def synth_tts(text: str, voice: str, rate: str, out_mp3: Path, cache_dir: Path, pitch: str = "+0Hz", retries: int = 4) -> list[dict]:
+def synth_tts(text: str, voice: str, rate: str, out_mp3: Path, cache_dir: Path, pitch: str = "+0Hz", retries: int = 3) -> list[dict]:
     cache_dir.mkdir(parents=True, exist_ok=True)
-    key = hashlib.sha256(f"{voice}|{rate}|{pitch}|{text}".encode("utf-8")).hexdigest()[:16]
+    clean_text = re.sub(r"[\u200b-\u200f\ufeff]+", "", (text or "").strip())
+    key = hashlib.sha256(f"{voice}|{rate}|{pitch}|{clean_text}".encode("utf-8")).hexdigest()[:16]
     c_mp3 = cache_dir / f"{key}.mp3"
     c_json = cache_dir / f"{key}.json"
-    if c_mp3.exists() and c_json.exists():
+    if c_mp3.exists() and c_json.exists() and c_mp3.stat().st_size > 1000:
         shutil.copy2(c_mp3, out_mp3)
         return json.loads(c_json.read_text(encoding="utf-8"))
 
     last_err = None
-    for attempt in range(1, retries + 1):
+    attempts_cfg = [
+        (voice, rate, pitch),
+        (voice, rate, "+0Hz"),
+        ("vi-VN-HoaiMyNeural", "+10%", "+0Hz"),
+    ][: max(1, retries)]
+    for attempt, (v_try, r_try, p_try) in enumerate(attempts_cfg, start=1):
         try:
-            words = asyncio.run(asyncio.wait_for(_tts_async(text, voice, rate, pitch, out_mp3), timeout=20))
+            words = asyncio.run(asyncio.wait_for(_tts_async(clean_text, v_try, r_try, p_try, out_mp3), timeout=20))
+            if not out_mp3.exists() or out_mp3.stat().st_size < 1000:
+                raise RuntimeError("Empty TTS mp3 output")
             shutil.copy2(out_mp3, c_mp3)
             c_json.write_text(json.dumps(words, ensure_ascii=False), encoding="utf-8")
+            time.sleep(0.4)
             return words
         except Exception as exc:
             last_err = exc
-            if attempt < retries:
-                time.sleep(1.2 * attempt)
-    raise RuntimeError(f"Edge-TTS failed after {retries} attempts: {last_err}") from last_err
+            if attempt < len(attempts_cfg):
+                time.sleep(1.5 * attempt)
+
+    # Zero-crash fallback: Google Vietnamese TTS (gTTS) when Microsoft Edge-TTS rate-limits or drops
+    try:
+        from gtts import gTTS
+        gTTS(text=clean_text, lang="vi", slow=False).save(str(out_mp3))
+        if out_mp3.exists() and out_mp3.stat().st_size > 1000:
+            shutil.copy2(out_mp3, c_mp3)
+            c_json.write_text("[]", encoding="utf-8")
+            print(f"[TTS Fallback -> gTTS] Edge-TTS throttled, seamlessly synthesized via gTTS ({out_mp3.stat().st_size}B)", flush=True)
+            return []
+    except Exception as g_exc:
+        last_err = f"Edge-TTS: {last_err} | gTTS: {g_exc}"
+    raise RuntimeError(f"All TTS engines failed: {last_err}")
 
 
 def fallback_words(text: str, duration: float) -> list[dict]:
@@ -1039,6 +1060,9 @@ def main():
         except LookupError as skip_err:
             print(f"[跳过出片] {skip_err}", flush=True)
             break
+        except Exception as ad_err:
+            print(f"[WARN 跳过单条 {i}/{args.count}] {ad_err}", flush=True)
+            time.sleep(2.0)
     print(f"Batch complete: {rendered_ok}/{args.count} anti-dup VN ads in {time.time() - t0:.2f}s", flush=True)
 
 
