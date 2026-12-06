@@ -193,6 +193,48 @@ class HubHandler(BaseHTTPRequestHandler):
             res = core.update_task(int(body["task_id"]), body.get("status"), body.get("actor", "user"), body.get("result"), body.get("output_files"), body.get("owner"), body.get("channel", "general"))
             self._send_json(res)
             return
+        if path == "/api/task/approve":
+            tid = int(body["task_id"])
+            res = core.approve_and_dispatch_task(tid, actor=body.get("actor", "user"), note=body.get("note", ""))
+            auto_started = False
+            if res.get("ok") and res.get("owner") == "codex":
+                threading.Thread(
+                    target=_run_codex_bg,
+                    args=(res.get("spec") or res.get("title"), "user", body.get("channel", "general"), res.get("title")),
+                    daemon=True,
+                ).start()
+                auto_started = True
+            res["auto_started"] = auto_started
+            self._send_json(res)
+            return
+        if path == "/api/scout/approve_product":
+            pname = body.get("cluster") or body.get("name") or "新选爆品"
+            mode = body.get("mode", "vn")
+            price = body.get("aov_vnd", 0)
+            url = body.get("url", "")
+            if mode == "crossborder":
+                res = core.create_task(
+                    f"【选品官批准·跨境测品】先上跨境店 jackcao 测5天：{pname}",
+                    owner="grokbot2",
+                    creator="user",
+                    priority="high",
+                    spec=f"老板已在总控台选品官页一键批准该品走跨境零备货测品！参考价约 {price:,}₫，来源 {url}。请 GrokBot #2 先上架跨境店并挂联盟测5天点击与自然出单。",
+                )
+            else:
+                res = core.create_task(
+                    f"【选品官批准·备货发越南】改写上架本土店：{pname}",
+                    owner="codex",
+                    creator="user",
+                    priority="high",
+                    spec=f"老板已在总控台一键批准该爆品发往越南仓！请 Codex 为「{pname}」（参考价 {price:,}₫，来源 {url}）生成越南语防重 SEO 标题、SKU 组合定价、5条双语卖点、改图指令与 1688 采购词，完成后自动转交 GrokBot #2 建草稿。",
+                )
+                threading.Thread(
+                    target=_run_codex_bg,
+                    args=(f"老板已批准新品「{pname}」(参考价 {price:,}₫) 发往越南仓，请直接生成完整防重越南语SEO标题、SKU定价、5条双语卖点、改图指令与1688采购词并回报到群里。", "user", "sourcing", f"新品上架包: {pname}"),
+                    daemon=True,
+                ).start()
+            self._send_json(res)
+            return
         if path == "/api/artifact/share":
             res = core.share_artifact(body.get("name", ""), body.get("author", "user"), body.get("path", ""), body.get("summary", ""), body.get("tags", ""))
             self._send_json(res)

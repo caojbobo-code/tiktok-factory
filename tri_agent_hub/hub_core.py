@@ -439,6 +439,66 @@ def dispatch_to_codex(
         return {"ok": False, "task_id": tid, "error": str(exc)}
 
 
+def approve_and_dispatch_task(task_id: int, actor: str = "user", note: str = "") -> dict:
+    """Boss 1-click approval directly from the Web Console: marks task approved, posts audit log, and triggers worker."""
+    with get_conn() as conn:
+        row = conn.execute("SELECT * FROM tasks WHERE id = ?", (task_id,)).fetchone()
+        if not row:
+            return {"ok": False, "error": f"Task #{task_id} not found"}
+        owner = row["owner"]
+        title = row["title"]
+        spec = row["spec"]
+        new_status = "in_progress"
+        stamp = _now()
+        approved_note = f"[老板已于 {stamp} 在总控台一键批准放行]" + (f" 备注：{note}" if note else "")
+        merged_result = (row["result"] + "\n" if row["result"] else "") + approved_note
+        conn.execute(
+            "UPDATE tasks SET updated_at=?, status=?, result=? WHERE id=?",
+            (stamp, new_status, merged_result, task_id),
+        )
+        conn.commit()
+
+    # Write per-agent trigger dispatch file so external agents (GrokBot #1/#2) can poll & auto-execute
+    q_dir = HUB_DIR / "dispatch_queue"
+    q_dir.mkdir(parents=True, exist_ok=True)
+    trig_path = q_dir / f"{owner}_approved_task_{task_id}.md"
+    trig_path.write_text(
+        f"# 老板已一键批准放行 · 任务 #{task_id}\n"
+        f"- 执行 Agent: `{owner}`\n"
+        f"- 批准时间: `{stamp}`\n"
+        f"- 任务标题: {title}\n"
+        f"- 详细要求:\n{spec}\n"
+        f"- 执行完请回报: `python d:\\tk视频工作站\\tri_agent_hub\\hub_cli.py task-update --id {task_id} --status done --actor {owner} --result \"完成说明\"`\n",
+        encoding="utf-8",
+    )
+
+    post_message(
+        actor,
+        owner,
+        f"✅ 老板已在总控台一键批准放行任务 #{task_id}【{title}】！请 @{owner} 立刻开始执行。",
+        topic=f"老板已批准 #{task_id}",
+        attachments=[str(trig_path)],
+    )
+    return {"ok": True, "task_id": task_id, "owner": owner, "title": title, "spec": spec, "status": new_status, "trigger_file": str(trig_path)}
+
+
+def get_scout_products() -> list[dict]:
+    scout_dir = SHARED_DIR / "product_scout"
+    items = []
+    for fn in ("fastmoss_vn_scout_latest.json", "scout_report_20261206.json"):
+        p = scout_dir / fn
+        if p.exists():
+            try:
+                data = json.loads(p.read_text(encoding="utf-8"))
+                if isinstance(data, list):
+                    for d in data:
+                        d.setdefault("source_file", fn)
+                    items.extend(data)
+            except Exception:
+                pass
+    return items
+
+
 def get_overview(channel: str = "all") -> dict:
     tasks = list_tasks(limit=50)
     msgs = read_inbox("all", limit=80, channel=channel if channel != "all" else None)
@@ -460,6 +520,7 @@ def get_overview(channel: str = "all") -> dict:
         "tasks": tasks,
         "messages": msgs,
         "artifacts": arts,
+        "scout_products": get_scout_products(),
         "hub_dir": str(HUB_DIR),
         "shared_dir": str(SHARED_DIR),
     }
