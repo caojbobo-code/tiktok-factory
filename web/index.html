@@ -506,6 +506,7 @@
           <button class="tab-btn" onclick="switchTab('sku', this)">💰 定价与库存</button>
           <button class="tab-btn" onclick="switchTab('source', this)">📥 链接池</button>
           <button class="tab-btn" onclick="switchTab('clips', this); loadClips();">🎞️ 镜头库质检</button>
+          <button class="tab-btn" onclick="switchTab('ads', this); loadAdsConfig();">🚀 GMV Max 投流</button>
         </div>
 
         <!-- TAB 1: Dual-Mode Pre-Index Engine -->
@@ -652,6 +653,59 @@
             <span id="clipCountLbl" style="margin-left:auto;font-size:11px;color:var(--muted)">--</span>
           </div>
           <div class="clip-grid" id="clipGrid">点击上方分类加载已入库镜头缩略图...</div>
+        </div>
+
+        <!-- TAB 5: TikTok Shop GMV Max Push (Dual Mode: Browser Assist + Official API) -->
+        <div class="tab-pane" id="tab-ads">
+          <div style="padding:9px 11px;border-radius:10px;background:#090d16;border:1px solid var(--border);margin-bottom:8px">
+            <div class="row" style="justify-content:space-between;font-size:12px">
+              <span>🚀 待推成片队列（自动跳过已推 & 已作废）</span>
+              <strong id="adsQueueStat" style="color:#34d399">待推 0 条 · 已推 0 条</strong>
+            </div>
+          </div>
+          <div class="mode-grid">
+            <div class="mode-card active" id="am-browser" onclick="selectAdsMode('browser')">
+              <b>🌐 模式 1：本机浏览器辅助上传（现成可用）</b>
+              <span>打开独立 Chrome 保持 Seller Center 登录态，手动过登录/验证码后自动批量注入 MP4</span>
+            </div>
+            <div class="mode-card" id="am-api" onclick="selectAdsMode('api')">
+              <b>⚡ 模式 2：官方 Marketing API（日推 500 条）</b>
+              <span>直连 business-api.tiktok.com v1.3 上传 video_id 并自动绑定到 GMV Max 计划</span>
+            </div>
+          </div>
+
+          <div id="adsBrowserBox" style="background:#090d16;border:1px solid var(--border);border-radius:9px;padding:9px 11px;margin-bottom:8px">
+            <label style="margin-top:0">TikTok Shop 店铺后台 GMV Max 计划链接</label>
+            <input id="adsSellerUrl" placeholder="https://seller-vn.tiktok.com/compass/gmv-max" />
+          </div>
+
+          <div id="adsApiBox" style="display:none;background:#090d16;border:1px solid var(--border);border-radius:9px;padding:9px 11px;margin-bottom:8px">
+            <div class="row">
+              <div style="flex:1"><label style="margin-top:0">Access Token <span id="adsTokBadge" style="color:#34d399"></span></label><input id="adsToken" type="password" placeholder="TikTok Developer Portal Token" /></div>
+              <div style="flex:1"><label style="margin-top:0">Advertiser ID (广告主ID)</label><input id="adsAdvId" placeholder="7xxxxxxxxxxxxxxx" /></div>
+            </div>
+            <div class="row">
+              <div style="flex:1"><label>GMV Max Campaign ID (留空则只传素材库)</label><input id="adsCampId" placeholder="18xxxxxxxxxxxxxx" /></div>
+              <div style="flex:1"><label>Store ID (店铺ID · 可选)</label><input id="adsStoreId" placeholder="7xxxxxxxxxxxxxxx" /></div>
+            </div>
+            <div class="row" style="margin-top:7px">
+              <button class="sec" onclick="testAdsApi()" style="flex:1">🔌 测试官方 API 连通</button>
+            </div>
+            <div id="adsTestMsg" style="font-size:11px;color:#34d399;margin-top:5px"></div>
+          </div>
+
+          <div class="row" style="margin-bottom:8px">
+            <span style="font-size:11.5px;color:var(--muted);white-space:nowrap">单批推送条数</span>
+            <input id="adsBatchSize" type="number" value="10" min="1" max="100" style="width:66px" />
+            <label style="display:flex;align-items:center;gap:5px;margin:0;flex:1;color:#dbe4ff">
+              <input id="adsOnlyApproved" type="checkbox" style="width:auto" /> 仅推送人工标【✅ 通过】的成片
+            </label>
+            <button class="sec" onclick="saveAdsConfig(false)" style="padding:6px 10px">💾 保存配置</button>
+          </div>
+          <div class="row">
+            <button onclick="pushToAds()" style="flex:1.6">🚀 一键推送待推成片到 GMV Max</button>
+            <button class="sec" onclick="resetAdsLedger()" style="flex:0.7" title="清空已推送记录，重新推送">重置账本</button>
+          </div>
         </div>
       </section>
 
@@ -894,10 +948,11 @@ function switchTab(name, btn) {
   if (btn) btn.classList.add("active");
 }
 function switchTabByIndex(idx) {
-  const names = ["preindex", "sku", "source", "clips"];
+  const names = ["preindex", "sku", "source", "clips", "ads"];
   const btns = document.querySelectorAll(".tab-btn");
   switchTab(names[idx], btns[idx]);
   if (idx === 3) loadClips();
+  if (idx === 4) loadAdsConfig();
 }
 
 function selectIndexMode(mode, skipSave) {
@@ -1354,6 +1409,86 @@ async function reviewOutput(encName, status) {
     body: JSON.stringify({ sku_id: currentSku, name, status })
   }).then(r => r.json());
   if (res.ok) await loadSku(false);
+}
+
+let currentAdsMode = "browser";
+function selectAdsMode(mode) {
+  currentAdsMode = mode === "api" ? "api" : "browser";
+  document.getElementById("am-browser")?.classList.toggle("active", currentAdsMode === "browser");
+  document.getElementById("am-api")?.classList.toggle("active", currentAdsMode === "api");
+  const bb = document.getElementById("adsBrowserBox");
+  const ab = document.getElementById("adsApiBox");
+  if (bb) bb.style.display = currentAdsMode === "browser" ? "block" : "none";
+  if (ab) ab.style.display = currentAdsMode === "api" ? "block" : "none";
+}
+
+async function loadAdsConfig() {
+  if (!currentSku) return;
+  const res = await fetch(`/api/ads_config?sku=${encodeURIComponent(currentSku)}`).then(r => r.json());
+  const c = res.config || {};
+  const q = res.queue || {};
+  selectAdsMode(c.mode || "browser");
+  document.getElementById("adsSellerUrl").value = c.seller_gmv_url || "https://seller-vn.tiktok.com/compass/gmv-max";
+  document.getElementById("adsAdvId").value = c.advertiser_id || "";
+  document.getElementById("adsCampId").value = c.campaign_id || "";
+  document.getElementById("adsStoreId").value = c.store_id || "";
+  document.getElementById("adsBatchSize").value = c.batch_size || 10;
+  document.getElementById("adsOnlyApproved").checked = !!c.only_approved;
+  document.getElementById("adsTokBadge").textContent = c.has_token ? `(${c.masked_token})` : "(未配置)";
+  document.getElementById("adsQueueStat").textContent = `待推 ${q.pending_count || 0} 条 · 已推 ${q.pushed_count || 0} 条 · 跳过作废 ${q.skipped_rejected || 0} 条`;
+}
+
+async function saveAdsConfig(silent = false) {
+  const res = await fetch("/api/ads_config/save", {
+    method: "POST",
+    body: JSON.stringify({
+      mode: currentAdsMode,
+      seller_gmv_url: document.getElementById("adsSellerUrl").value,
+      access_token: document.getElementById("adsToken").value,
+      advertiser_id: document.getElementById("adsAdvId").value,
+      campaign_id: document.getElementById("adsCampId").value,
+      store_id: document.getElementById("adsStoreId").value,
+      batch_size: parseInt(document.getElementById("adsBatchSize").value || "10", 10),
+      only_approved: document.getElementById("adsOnlyApproved").checked,
+    })
+  }).then(r => r.json());
+  if (res.ok) {
+    document.getElementById("adsToken").value = "";
+    await loadAdsConfig();
+    if (!silent) alert("TikTok GMV Max 投流配置已保存！");
+  }
+}
+
+async function testAdsApi() {
+  const el = document.getElementById("adsTestMsg");
+  el.style.color = "#fbbf24";
+  el.textContent = "正在连接 TikTok Marketing API v1.3 校验广告主权限...";
+  await saveAdsConfig(true);
+  const res = await fetch("/api/ads_config/test", { method: "POST", body: "{}" }).then(r => r.json());
+  if (res.ok) {
+    el.style.color = "#34d399";
+    el.textContent = `✅ 连通成功！广告主=${res.advertiser_name} · 延迟=${res.latency_s}s`;
+  } else {
+    el.style.color = "#f87171";
+    el.textContent = `❌ 连接失败：${res.error}`;
+  }
+}
+
+async function pushToAds() {
+  await saveAdsConfig(true);
+  const bsz = parseInt(document.getElementById("adsBatchSize").value || "10", 10);
+  const res = await fetch("/api/run", {
+    method: "POST",
+    body: JSON.stringify({ sku_id: currentSku, action: "push_ads", ads_mode: currentAdsMode, batch_size: bsz })
+  }).then(r => r.json());
+  if (!res.ok) alert(res.message || res.error);
+  pollTask();
+}
+
+async function resetAdsLedger() {
+  if (!confirm("确定清空当前 SKU 的已推送账本？清空后可重新推送之前的成片。")) return;
+  await fetch("/api/ads/reset_ledger", { method: "POST", body: JSON.stringify({ sku_id: currentSku }) });
+  await loadAdsConfig();
 }
 
 async function cancelTask(channel = "ingest") {

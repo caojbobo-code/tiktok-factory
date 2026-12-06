@@ -19,6 +19,9 @@ untagged/
 shot_bank_cross/
 config/ai_vision.json
 config/ops_events.json
+config/tiktok_ads.json
+config/seller_browser_profile/
+config/tasks/
 _ai_sliced_manifest.json
 _ai_sb_tmp/
 raw_videos/

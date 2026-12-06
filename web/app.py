@@ -892,6 +892,26 @@ class FactoryHandler(BaseHTTPRequestHandler):
                 "ollama_online": _check_port("127.0.0.1", 11434),
             })
             return
+        if path == "/api/ads_config":
+            sku_id = (qs.get("sku") or [""])[0]
+            ads_m = _load_cached_mod("ads_m", ENGINE_DIR / "05_push_to_tiktok_ads.py")
+            cfg = ads_m.load_ads_config()
+            tok = cfg.get("access_token", "")
+            masked = (tok[:6] + "..." + tok[-4:]) if len(tok) > 12 else ("已配置" if tok else "")
+            q_info = {"pending_count": 0, "pushed_count": 0, "skipped_rejected": 0, "pending_names": []}
+            if sku_id and (PRODUCTS_DIR / sku_id).exists():
+                q = ads_m.get_push_queue(PRODUCTS_DIR / sku_id, only_approved=cfg["only_approved"])
+                q_info = {
+                    "pending_count": len(q["pending_names"]),
+                    "pushed_count": q["pushed_count"],
+                    "skipped_rejected": q["skipped_rejected"],
+                    "pending_names": q["pending_names"][:20],
+                }
+            self._send_json({
+                "config": {**cfg, "access_token": "", "has_token": bool(tok), "masked_token": masked},
+                "queue": q_info,
+            })
+            return
         if path == "/api/sku":
             sku_id = (qs.get("id") or [""])[0]
             try:
@@ -1159,6 +1179,33 @@ class FactoryHandler(BaseHTTPRequestHandler):
             self._send_json({"ok": True, "url": "http://127.0.0.1:8188"})
             return
 
+        if path == "/api/ads_config/save":
+            ads_m = _load_cached_mod("ads_m", ENGINE_DIR / "05_push_to_tiktok_ads.py")
+            saved = ads_m.save_ads_config(body)
+            mode_lbl = "官方 Marketing API (全自动)" if saved["mode"] == "api" else "本机浏览器辅助上传 (Seller Center)"
+            append_event("投流", "cyan", "保存 TikTok Shop GMV Max 投流配置", f"模式：{mode_lbl} · 单批 {saved['batch_size']} 条", saved["mode"].upper(), "autopilot")
+            self._send_json({"ok": True, "saved": {**saved, "access_token": ""}})
+            return
+
+        if path == "/api/ads_config/test":
+            ads_m = _load_cached_mod("ads_m", ENGINE_DIR / "05_push_to_tiktok_ads.py")
+            try:
+                res = ads_m.test_api_connection()
+                if res.get("ok"):
+                    append_event("连通", "emerald", f"TikTok Marketing API 连通通过 · {res.get('advertiser_name')}", f"延迟 {res.get('latency_s')}s · 状态 {res.get('status')}", f"{res.get('latency_s')}s", "autopilot")
+                self._send_json(res, 200 if res.get("ok") else 400)
+            except Exception as exc:
+                self._send_json({"ok": False, "error": str(exc)}, 400)
+            return
+
+        if path == "/api/ads/reset_ledger":
+            sku_id = body.get("sku_id", "")
+            lp = PRODUCTS_DIR / sku_id / "output/_pushed_ads_ledger.json"
+            lp.unlink(missing_ok=True)
+            append_event("投流", "amber", f"清空已推送账本 ({sku_id})", "所有未作废成片重新进入待推队列", "重置", "autopilot")
+            self._send_json({"ok": True})
+            return
+
         if path == "/api/sku/clip/delete":
             sku_id = body.get("sku_id", "")
             slot = body.get("slot", "")
@@ -1261,6 +1308,14 @@ class FactoryHandler(BaseHTTPRequestHandler):
                 if max_per_cr > 0:
                     cmd += ["--max-per-creator", str(max_per_cr)]
                 ok, msg = run_background_cmd(f"并行流水线：边下载·边审片·边入库 ({sku_id})", cmd, agent="autopilot", sku_label=sku_id, channel="ingest")
+            elif action == "push_ads":
+                ads_m = _load_cached_mod("ads_m", ENGINE_DIR / "05_push_to_tiktok_ads.py")
+                acfg = ads_m.load_ads_config()
+                rmode = body.get("ads_mode") or acfg["mode"]
+                bsz = max(1, min(100, int(body.get("batch_size") or acfg["batch_size"] or 10)))
+                cmd = [py, str(ENGINE_DIR / "05_push_to_tiktok_ads.py"), "--sku-dir", sku_dir, "--mode", rmode, "--batch-size", str(bsz)]
+                mlbl = "官方 API" if rmode == "api" else "可见浏览器辅助"
+                ok, msg = run_background_cmd(f"推送成片到 TikTok GMV Max [{mlbl} · {bsz}条] ({sku_id})", cmd, agent="autopilot", sku_label=sku_id, channel="ingest")
             elif action == "expand_scripts":
                 cmd = [py, str(ENGINE_DIR / "01f_expand_vietnamese_scripts.py"), "--sku-dir", sku_dir, "--per-bucket", "40"]
                 ok, msg = run_background_cmd(f"AI 扩容 400 句合规越南语台词库 (40句/拍 · {sku_id})", cmd, agent="editor", sku_label=sku_id, channel="ingest")
