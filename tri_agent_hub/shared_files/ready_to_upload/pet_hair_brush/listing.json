@@ -1,0 +1,67 @@
+{
+    "sku_slug":  "pet_hair_brush",
+    "name_zh":  "一键清理宠物梳毛梳",
+    "benchmark_product_id":  null,
+    "category_hint_vi":  "Thú cưng / Lược chải lông",
+    "title_vi":  "Lược chải lông chó mèo có nút gạt lông, dùng để chải hằng ngày tại nhà, bộ 1–3 cây",
+    "description_vi":  "✨ ĐIỂM NỔI BẬT\n• Dùng để chải nhẹ và gom lông rụng trên bộ lông chó mèo.\n• Nút gạt giúp lấy phần lông đã gom trên đầu lược.\n• Tay cầm giúp giữ lược khi chải theo chiều lông mọc.\n• Có thể chải từng vùng nhỏ trong lúc chăm sóc tại nhà.\n• Có bộ nhiều cây để dùng riêng cho từng thú cưng hoặc để dự phòng.\n\n📦 PHÂN LOẠI SẢN PHẨM\n• 1 cây lược chải lông\n• 2 cây lược chải lông\n• 3 cây lược chải lông\nMỗi bộ gồm các cây lược cùng mẫu. Màu theo ảnh phân loại của shop.\n\n📏 THÔNG SỐ KỸ THUẬT\n• Dạng lược chải lông thú cưng có nút gạt. Màu theo ảnh mẫu thực tế của shop.\n• Vật liệu tay cầm, răng lược, kích thước và khối lượng kiện chờ xác nhận trên mẫu.\n• Dùng để chải nhẹ cho chó mèo tại nhà.\n\n💡 HƯỚNG DẪN SỬ DỤNG\n1. Để thú cưng ở tư thế thoải mái rồi chải nhẹ theo chiều lông mọc.\n2. Nhấc lược khỏi thú cưng rồi bấm nút để lấy phần lông đã gom.\n3. Tránh kéo mạnh qua búi rối hoặc chải trên vùng da trầy xước.\n\n🛡️ CAM KẾT CỦA SHOP KIM CÁT TÂM ĐIỆN\nĐơn có hàng sẵn được chuẩn bị tại kho Việt Nam. Shop dự kiến gửi trong 24 giờ khi lịch xử lý đơn cho phép.\nNếu giao thiếu, sai phân loại hoặc sản phẩm bị lỗi, hãy nhắn shop để được hỗ trợ theo chính sách đổi trả và hoàn tiền áp dụng. Bạn có thể gửi ảnh hoặc video mở hộp để shop kiểm tra.",
+    "weight_g":  null,
+    "dimensions_cm":  {
+                          "l":  null,
+                          "w":  null,
+                          "h":  null
+                      },
+    "commission_open_pct":  15,
+    "commission_shop_ads_pct":  5,
+    "publish_mode":  "draft_until_stock_confirmed",
+    "skus":  [
+                 {
+                     "sku_code":  "KC-PH-1",
+                     "variant_vi":  "1 cây lược chải lông",
+                     "promo_price_vnd":  19900,
+                     "retail_price_vnd":  25900,
+                     "init_stock":  0
+                 },
+                 {
+                     "sku_code":  "KC-PH-2",
+                     "variant_vi":  "2 cây lược chải lông",
+                     "promo_price_vnd":  36900,
+                     "retail_price_vnd":  45900,
+                     "init_stock":  0
+                 },
+                 {
+                     "sku_code":  "KC-PH-3",
+                     "variant_vi":  "3 cây lược chải lông",
+                     "promo_price_vnd":  52900,
+                     "retail_price_vnd":  64900,
+                     "init_stock":  0
+                 }
+             ],
+    "image_briefs":  [
+                         {
+                             "file":  "images/main_01_hook.png",
+                             "overlay_vi":  "BẤM NÚT, GẠT LÔNG | BỘ 2 CÂY",
+                             "prompt_en":  "Create an original photorealistic 1000 × 1000 px square e-commerce PNG, at most 2 MB. Use the verified shop sample of a pet grooming brush with a hair-release button. Preserve its actual button location, teeth, proportions, handle and stock colors. Do not substitute a human styling comb or claim a pet health benefit. Use a subdued dusty-sage gradient. Arrange exactly two real brushes diagonally, one front and one rear three-quarter view, clearly showing the brush head and release button. Leave upper-left and lower-right text areas. Keep the product legible at thumbnail size. Render a text-free plate. Add the supplied Vietnamese overlay in post, preserving diacritics and splitting labels at vertical bars. Use measured dimensions only. No benchmark photos, logos, extra claims or watermarks."
+                         },
+                         {
+                             "file":  "images/main_02_compare.png",
+                             "overlay_vi":  "TRƯỚC: LÔNG BÁM LƯỢC | SAU: ĐÃ GẠT LÔNG",
+                             "prompt_en":  "Create an original photorealistic 1000 × 1000 px square e-commerce PNG, at most 2 MB. Use the verified shop sample of a pet grooming brush with a hair-release button. Preserve its actual button location, teeth, proportions, handle and stock colors. Do not substitute a human styling comb or claim a pet health benefit. Make a matched split-screen from real sample captures at the same framing. Show collected fur on the brush head before release and the actual result after pressing the button away from the animal. Do not digitally remove residual fur. Keep the product legible at thumbnail size. Render a text-free plate. Add the supplied Vietnamese overlay in post, preserving diacritics and splitting labels at vertical bars. Use measured dimensions only. No benchmark photos, logos, extra claims or watermarks."
+                         },
+                         {
+                             "file":  "images/main_03_bundle.png",
+                             "overlay_vi":  "1 CÂY | 2 CÂY | 3 CÂY | COMBO TIẾT KIỆM",
+                             "prompt_en":  "Create an original photorealistic 1000 × 1000 px square e-commerce PNG, at most 2 MB. Use the verified shop sample of a pet grooming brush with a hair-release button. Preserve its actual button location, teeth, proportions, handle and stock colors. Do not substitute a human styling comb or claim a pet health benefit. Arrange one, two and three actual brushes on separate aligned cards, all units visible and countable. Accent the center card and use only shop stock colors. Keep the product legible at thumbnail size. Render a text-free plate. Add the supplied Vietnamese overlay in post, preserving diacritics and splitting labels at vertical bars. Use measured dimensions only. No benchmark photos, logos, extra claims or watermarks."
+                         },
+                         {
+                             "file":  "images/main_04_detail.png",
+                             "overlay_vi":  "NÚT GẠT LÔNG | ĐẦU LƯỢC",
+                             "prompt_en":  "Create an original photorealistic 1000 × 1000 px square e-commerce PNG, at most 2 MB. Use the verified shop sample of a pet grooming brush with a hair-release button. Preserve its actual button location, teeth, proportions, handle and stock colors. Do not substitute a human styling comb or claim a pet health benefit. Show a close view of the real release button and a second close view of the real brush teeth. Reserve centimeter callouts for measured handle length and brush head width. Keep the product legible at thumbnail size. Render a text-free plate. Add the supplied Vietnamese overlay in post, preserving diacritics and splitting labels at vertical bars. Use measured dimensions only. No benchmark photos, logos, extra claims or watermarks."
+                         },
+                         {
+                             "file":  "images/main_05_trust.png",
+                             "overlay_vi":  "GỬI TỪ KHO VN | ĐÓNG GÓI KỸ | HỖ TRỢ ĐỔI TRẢ",
+                             "prompt_en":  "Create an original photorealistic 1000 × 1000 px square e-commerce PNG, at most 2 MB. Use the verified shop sample of a pet grooming brush with a hair-release button. Preserve its actual button location, teeth, proportions, handle and stock colors. Do not substitute a human styling comb or claim a pet health benefit. Show a relaxed pet and a hand gently brushing in the direction of hair growth using the actual brush. Use a neutral living room and reserve the bottom strip for three icons. Use the three service labels only once the shop confirms the applicable terms. Add a 24-hour dispatch badge only when that timing is confirmed. Keep the product legible at thumbnail size. Render a text-free plate. Add the supplied Vietnamese overlay in post, preserving diacritics and splitting labels at vertical bars. Use measured dimensions only. No benchmark photos, logos, extra claims or watermarks."
+                         }
+                     ]
+}

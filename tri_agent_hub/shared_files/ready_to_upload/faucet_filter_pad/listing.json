@@ -1,0 +1,67 @@
+{
+    "sku_slug":  "faucet_filter_pad",
+    "name_zh":  "厨房水龙头外套式过滤棉套装",
+    "benchmark_product_id":  "1737989366273049755",
+    "category_hint_vi":  "Nhà bếp / Phụ kiện vòi nước",
+    "title_vi":  "Túi bông lọc đầu vòi nước kèm dây dán, dùng cho bồn rửa bếp, bộ 10, 20 hoặc 50 miếng",
+    "description_vi":  "✨ ĐIỂM NỔI BẬT\n• Túi bông trùm lên đầu vòi tại bồn rửa bếp.\n• Dây dán đi kèm để giữ miệng túi quanh đầu vòi vừa khớp.\n• Có thể tháo túi ra để thay khi bẩn hoặc rách.\n• Ba quy cách để chọn lượng bông dự phòng phù hợp.\n• Từng túi có thể lấy riêng khi cần thay cho vòi rửa.\n\n📦 PHÂN LOẠI SẢN PHẨM\n• 10 miếng trắng + 1 dây dán\n• 20 miếng trắng + 2 dây dán\n• 50 miếng trắng + 5 dây dán\n\n📏 THÔNG SỐ KỸ THUẬT\n• Dạng túi bông lọc màu trắng, kèm dây dán. Thành phần sợi và màu dây theo mẫu thực tế.\n• Kiểm tra độ vừa với đầu vòi trước khi dùng. Kích thước và khối lượng kiện chờ shop đo.\n• Dùng ở bồn rửa bếp. Sản phẩm không dùng để xử lý nước uống.\n\n💡 HƯỚNG DẪN SỬ DỤNG\n1. Khóa vòi, trùm túi bông lên đầu vòi đã lau sạch.\n2. Dùng dây dán để cố định miệng túi rồi mở nước nhẹ để kiểm tra độ vừa.\n3. Thay túi khi bẩn, rách hoặc nước chảy chậm.\n\n🛡️ CAM KẾT CỦA SHOP KIM CÁT TÂM ĐIỆN\nĐơn có hàng sẵn được chuẩn bị tại kho Việt Nam. Shop dự kiến gửi trong 24 giờ khi lịch xử lý đơn cho phép.\nNếu giao thiếu, sai phân loại hoặc sản phẩm bị lỗi, hãy nhắn shop để được hỗ trợ theo chính sách đổi trả và hoàn tiền áp dụng. Bạn có thể gửi ảnh hoặc video mở hộp để shop kiểm tra.",
+    "weight_g":  null,
+    "dimensions_cm":  {
+                          "l":  null,
+                          "w":  null,
+                          "h":  null
+                      },
+    "commission_open_pct":  15,
+    "commission_shop_ads_pct":  5,
+    "publish_mode":  "draft_until_stock_confirmed",
+    "skus":  [
+                 {
+                     "sku_code":  "KC-FF-1",
+                     "variant_vi":  "10 miếng trắng + 1 dây dán",
+                     "promo_price_vnd":  10900,
+                     "retail_price_vnd":  14900,
+                     "init_stock":  0
+                 },
+                 {
+                     "sku_code":  "KC-FF-2",
+                     "variant_vi":  "20 miếng trắng + 2 dây dán",
+                     "promo_price_vnd":  20900,
+                     "retail_price_vnd":  27900,
+                     "init_stock":  0
+                 },
+                 {
+                     "sku_code":  "KC-FF-3",
+                     "variant_vi":  "50 miếng trắng + 5 dây dán",
+                     "promo_price_vnd":  39900,
+                     "retail_price_vnd":  49900,
+                     "init_stock":  0
+                 }
+             ],
+    "image_briefs":  [
+                         {
+                             "file":  "images/main_01_hook.png",
+                             "overlay_vi":  "TRÙM VÒI, CỐ ĐỊNH | BỘ 20 MIẾNG",
+                             "prompt_en":  "Create an original photorealistic 1000 × 1000 px square e-commerce PNG, at most 2 MB. Use the verified shop sample of a white slip-over faucet filter pouch and its actual fastening strap. Preserve the weave, shape, seams, color and closure. Do not depict pressure boosting, drinking-water purification, or untested splash reduction. In a muted pale-lilac studio, arrange the filter pouch and strap at a diagonal with a three-quarter macro view. Show a neatly folded actual 20-pouch bundle with two straps while the main pouch in focus is part of that bundle. Reserve upper-left and lower-right label areas. Keep the product legible at thumbnail size. Render a text-free plate. Add the supplied Vietnamese overlay in post, preserving diacritics and splitting labels at vertical bars. Use measured dimensions only. No benchmark photos, logos, extra claims or watermarks."
+                         },
+                         {
+                             "file":  "images/main_02_compare.png",
+                             "overlay_vi":  "TRƯỚC: ĐẦU VÒI TRẦN | SAU: ĐÃ GẮN TÚI LỌC",
+                             "prompt_en":  "Create an original photorealistic 1000 × 1000 px square e-commerce PNG, at most 2 MB. Use the verified shop sample of a white slip-over faucet filter pouch and its actual fastening strap. Preserve the weave, shape, seams, color and closure. Do not depict pressure boosting, drinking-water purification, or untested splash reduction. Show a matched split-screen of the same kitchen faucet with water turned off: bare on the left and with the actual pouch correctly fitted on the right. Use the same angle, lens, faucet and installation height. Keep the product legible at thumbnail size. Render a text-free plate. Add the supplied Vietnamese overlay in post, preserving diacritics and splitting labels at vertical bars. Use measured dimensions only. No benchmark photos, logos, extra claims or watermarks."
+                         },
+                         {
+                             "file":  "images/main_03_bundle.png",
+                             "overlay_vi":  "10 MIẾNG + 1 DÂY | 20 MIẾNG + 2 DÂY | 50 MIẾNG + 5 DÂY | COMBO TIẾT KIỆM",
+                             "prompt_en":  "Create an original photorealistic 1000 × 1000 px square e-commerce PNG, at most 2 MB. Use the verified shop sample of a white slip-over faucet filter pouch and its actual fastening strap. Preserve the weave, shape, seams, color and closure. Do not depict pressure boosting, drinking-water purification, or untested splash reduction. Create three columns using verified photographs of the actual grouped quantities, with 10 pouches and 1 strap, 20 and 2, and 50 and 5. Use stacks and omit any extra straps. Highlight the center card. Keep the product legible at thumbnail size. Render a text-free plate. Add the supplied Vietnamese overlay in post, preserving diacritics and splitting labels at vertical bars. Use measured dimensions only. No benchmark photos, logos, extra claims or watermarks."
+                         },
+                         {
+                             "file":  "images/main_04_detail.png",
+                             "overlay_vi":  "MIỆNG TÚI LỌC | DÂY DÁN CỐ ĐỊNH",
+                             "prompt_en":  "Create an original photorealistic 1000 × 1000 px square e-commerce PNG, at most 2 MB. Use the verified shop sample of a white slip-over faucet filter pouch and its actual fastening strap. Preserve the weave, shape, seams, color and closure. Do not depict pressure boosting, drinking-water purification, or untested splash reduction. Use one full pouch view and a macro inset showing the mouth seam and the actual strap fastening. Reserve centimeter callouts for measured pouch width and suitable faucet fit only. Keep the product legible at thumbnail size. Render a text-free plate. Add the supplied Vietnamese overlay in post, preserving diacritics and splitting labels at vertical bars. Use measured dimensions only. No benchmark photos, logos, extra claims or watermarks."
+                         },
+                         {
+                             "file":  "images/main_05_trust.png",
+                             "overlay_vi":  "GỬI TỪ KHO VN | ĐÓNG GÓI KỸ | HỖ TRỢ ĐỔI TRẢ",
+                             "prompt_en":  "Create an original photorealistic 1000 × 1000 px square e-commerce PNG, at most 2 MB. Use the verified shop sample of a white slip-over faucet filter pouch and its actual fastening strap. Preserve the weave, shape, seams, color and closure. Do not depict pressure boosting, drinking-water purification, or untested splash reduction. Show one verified pouch correctly fitted to a compatible faucet above a real neutral kitchen sink. Keep the bottom strip free for shop service icons. Use the three service labels only once the shop confirms the applicable terms. Add a 24-hour dispatch badge only when that timing is confirmed. Keep the product legible at thumbnail size. Render a text-free plate. Add the supplied Vietnamese overlay in post, preserving diacritics and splitting labels at vertical bars. Use measured dimensions only. No benchmark photos, logos, extra claims or watermarks."
+                         }
+                     ]
+}
