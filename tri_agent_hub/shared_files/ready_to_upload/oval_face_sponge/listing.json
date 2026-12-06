@@ -1,0 +1,74 @@
+{
+  "sku_slug": "oval_face_sponge",
+  "name_zh": "椭圆带手带洗脸海绵组合",
+  "benchmark_product_id": "1737974311968343195",
+  "category_hint_vi": "Chăm sóc da / Dụng cụ rửa mặt",
+  "title_vi": "Mút rửa mặt oval có quai luồn tay dùng cùng sữa rửa mặt, chọn 1, 2 hoặc 3 miếng",
+  "description_vi": "✨ ĐIỂM NỔI BẬT\n• Luồn ngón tay qua quai để giữ miếng mút khi rửa mặt.\n• Dáng oval giúp đưa miếng mút qua vùng má và cằm.\n• Dùng cùng sữa rửa mặt sau khi làm ướt miếng mút.\n• Có thể xả sạch rồi để ráo nơi thoáng sau khi dùng.\n• Bộ nhiều màu giúp phân biệt miếng đang dùng và miếng dự phòng.\n\n📦 PHÂN LOẠI SẢN PHẨM\n• 1 miếng xanh lá: 1 miếng mút màu xanh lá.\n• 1 miếng vàng: 1 miếng mút màu vàng.\n• 2 miếng xanh lá và vàng: 1 miếng xanh lá và 1 miếng vàng.\n• 3 miếng xanh lá vàng tím: 1 miếng xanh lá, 1 miếng vàng và 1 miếng tím.\n\n📏 THÔNG SỐ KỸ THUẬT\n• Cấu tạo: miếng mút dạng oval có quai luồn tay. Thành phần mút và quai chờ xác nhận theo mẫu.\n• Màu: xanh lá, vàng và tím theo từng phân loại.\n• Dùng cùng sữa rửa mặt trong bước làm sạch da mặt hằng ngày.\n• Kích thước đóng gói và khối lượng kiện hàng chờ shop đo trên mẫu thực tế.\n\n💡 HƯỚNG DẪN SỬ DỤNG\n1. Làm ướt miếng mút bằng nước sạch và luồn ngón tay qua quai.\n2. Dùng cùng sữa rửa mặt và nhẹ nhàng lướt qua vùng má, cằm.\n3. Xả sạch miếng mút, bóp nhẹ cho bớt nước và để ráo ở nơi thoáng.\n\n🛡️ CAM KẾT CỦA SHOP KIM CÁT TÂM ĐIỆN\nĐơn có hàng sẵn được chuẩn bị và gửi từ kho tại Việt Nam, dự kiến trong 24 giờ theo lịch xử lý đơn của shop.\nNếu hàng bị lỗi, giao thiếu hoặc sai phân loại, hãy nhắn shop để được hỗ trợ đổi trả hoặc hoàn tiền theo chính sách áp dụng. Bạn có thể gửi ảnh hoặc video mở hộp để shop kiểm tra.",
+  "weight_g": null,
+  "dimensions_cm": {
+    "l": null,
+    "w": null,
+    "h": null
+  },
+  "commission_open_pct": 15.0,
+  "commission_shop_ads_pct": 5.0,
+  "publish_mode": "draft_until_stock_confirmed",
+  "skus": [
+    {
+      "sku_code": "KC-FS-GN1",
+      "variant_vi": "1 miếng xanh lá",
+      "promo_price_vnd": 16900,
+      "retail_price_vnd": 22900,
+      "init_stock": 0
+    },
+    {
+      "sku_code": "KC-FS-YL1",
+      "variant_vi": "1 miếng vàng",
+      "promo_price_vnd": 16900,
+      "retail_price_vnd": 22900,
+      "init_stock": 0
+    },
+    {
+      "sku_code": "KC-FS-MX2",
+      "variant_vi": "2 miếng xanh lá và vàng",
+      "promo_price_vnd": 29900,
+      "retail_price_vnd": 39900,
+      "init_stock": 0
+    },
+    {
+      "sku_code": "KC-FS-MX3",
+      "variant_vi": "3 miếng xanh lá vàng tím",
+      "promo_price_vnd": 41900,
+      "retail_price_vnd": 52900,
+      "init_stock": 0
+    }
+  ],
+  "image_briefs": [
+    {
+      "file": "images/main_01_hook.png",
+      "overlay_vi": "CÓ QUAI, DỄ CẦM | BỘ 2 MIẾNG",
+      "prompt_en": "Create an original photorealistic e-commerce composition, 1000 × 1000 px, square PNG under 2 MB. Use actual shop reference photos of the oval cleansing sponges. Preserve thickness, pore texture, the one real strap and seam layout, and the green, yellow and purple color samples. On a misty lilac surface, place one green sponge strap-side up and one yellow sponge face-side up. Show both whole oval silhouettes and true texture. Use a diagonal three-quarter arrangement, soft studio shadows and a restrained Morandi gradient. Reserve the upper-left for the first overlay and the lower-right for the bundle badge. Use natural textures, sharp product edges and subtle shadows. Keep the product clear at mobile thumbnail size. Render a clean image plate with writable negative space. Add the paired Vietnamese overlay afterwards in a Unicode font, preserving every accent and using vertical bars only as text-block dividers. No rival photos, logos, watermarks, or extra copy."
+    },
+    {
+      "file": "images/main_02_compare.png",
+      "overlay_vi": "TRƯỚC: CHƯA LUỒN TAY | SAU: GIỮ BẰNG QUAI",
+      "prompt_en": "Create an original photorealistic e-commerce composition, 1000 × 1000 px, square PNG under 2 MB. Use actual shop reference photos of the oval cleansing sponges. Preserve thickness, pore texture, the one real strap and seam layout, and the green, yellow and purple color samples. Use the same green damp sponge and the same sink edge. On the left the fingers approach the loose sponge. On the right two fingers sit under its actual strap. Avoid skin condition comparisons. Create an even split-screen comparison with matched scale and camera position. Use a muted left side and a brighter right side without altering the real outcome. Keep each overlay above its own panel. Use natural textures, sharp product edges and subtle shadows. Keep the product clear at mobile thumbnail size. Render a clean image plate with writable negative space. Add the paired Vietnamese overlay afterwards in a Unicode font, preserving every accent and using vertical bars only as text-block dividers. No rival photos, logos, watermarks, or extra copy."
+    },
+    {
+      "file": "images/main_03_bundle.png",
+      "overlay_vi": "1 MIẾNG | 2 MIẾNG XANH VÀNG | 3 MIẾNG XANH VÀNG TÍM | COMBO TIẾT KIỆM",
+      "prompt_en": "Create an original photorealistic e-commerce composition, 1000 × 1000 px, square PNG under 2 MB. Use actual shop reference photos of the oval cleansing sponges. Preserve thickness, pore texture, the one real strap and seam layout, and the green, yellow and purple color samples. Left card shows one green sponge. Center shows green and yellow. Right shows green, yellow and purple. Keep each face visible without overlap. Build three clean cards with aligned baselines and enough separation to count every piece. Give the two-unit card a subtle accent border and reserve space for titles and the savings badge. Use natural textures, sharp product edges and subtle shadows. Keep the product clear at mobile thumbnail size. Render a clean image plate with writable negative space. Add the paired Vietnamese overlay afterwards in a Unicode font, preserving every accent and using vertical bars only as text-block dividers. No rival photos, logos, watermarks, or extra copy."
+    },
+    {
+      "file": "images/main_04_detail.png",
+      "overlay_vi": "QUAI LUỒN TAY | DÁNG OVAL",
+      "prompt_en": "Create an original photorealistic e-commerce composition, 1000 × 1000 px, square PNG under 2 MB. Use actual shop reference photos of the oval cleansing sponges. Preserve thickness, pore texture, the one real strap and seam layout, and the green, yellow and purple color samples. Photograph the strap attachment at macro scale and include an edge-on inset for thickness. Use the real fabric texture and subtle side lighting. Use an original macro layout, one overall view and one inset. Reserve space for centimeter arrows in post; label only values measured on the actual sample and omit unverified dimensions. Use natural textures, sharp product edges and subtle shadows. Keep the product clear at mobile thumbnail size. Render a clean image plate with writable negative space. Add the paired Vietnamese overlay afterwards in a Unicode font, preserving every accent and using vertical bars only as text-block dividers. No rival photos, logos, watermarks, or extra copy."
+    },
+    {
+      "file": "images/main_05_trust.png",
+      "overlay_vi": "GIAO NHANH 24H | ĐÓNG GÓI KỸ | ĐỔI TRẢ DỄ DÀNG",
+      "prompt_en": "Create an original photorealistic e-commerce composition, 1000 × 1000 px, square PNG under 2 MB. Use actual shop reference photos of the oval cleansing sponges. Preserve thickness, pore texture, the one real strap and seam layout, and the green, yellow and purple color samples. Show the product near a bathroom sink under soft morning light with a hand holding it by the strap. A plain cleanser bottle appears softly out of focus and clearly serves as a prop. Keep a clean bottom band for three line icons and their exact Vietnamese labels. Add the 24-hour and returns badges only after the shop confirms those terms apply. Use an unbranded packaging prop only if it reflects actual packing. Use natural textures, sharp product edges and subtle shadows. Keep the product clear at mobile thumbnail size. Render a clean image plate with writable negative space. Add the paired Vietnamese overlay afterwards in a Unicode font, preserving every accent and using vertical bars only as text-block dividers. No rival photos, logos, watermarks, or extra copy."
+    }
+  ]
+}

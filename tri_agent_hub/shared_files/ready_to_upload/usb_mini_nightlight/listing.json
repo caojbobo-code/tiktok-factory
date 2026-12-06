@@ -1,0 +1,74 @@
+{
+  "sku_slug": "usb_mini_nightlight",
+  "name_zh": "USB迷你小夜灯",
+  "benchmark_product_id": "1736385453088146587",
+  "category_hint_vi": "Đèn chiếu sáng / Đèn ngủ USB",
+  "title_vi": "Đèn ngủ LED mini cắm USB cho góc bàn và đầu giường, ánh trắng hoặc vàng ấm, bộ 1, 2 hoặc 5 đèn",
+  "description_vi": "✨ ĐIỂM NỔI BẬT\n• Cắm vào cổng USB tương thích để cấp nguồn cho đèn.\n• Chọn ánh vàng ấm để thêm ánh sáng cho góc đầu giường.\n• Chọn ánh trắng để chiếu sáng một vùng nhỏ trên bàn.\n• Dáng mini, dễ cất cùng các phụ kiện USB.\n• Có bộ hai màu sáng và bộ năm đèn trắng.\n\n📦 PHÂN LOẠI SẢN PHẨM\n• 1 đèn vàng ấm: 1 đèn ánh vàng ấm.\n• 1 đèn trắng: 1 đèn ánh trắng.\n• 2 đèn trắng và vàng ấm: 1 đèn ánh trắng và 1 đèn ánh vàng ấm.\n• 5 đèn ánh sáng trắng: 5 đèn ánh trắng.\n\n📏 THÔNG SỐ KỸ THUẬT\n• Nguồn sáng: LED. Cấp nguồn qua USB tương thích.\n• Vật liệu vỏ, chuẩn đầu cắm và thông số nguồn điện chờ đối chiếu mẫu.\n• Dùng chiếu sáng cục bộ. Các phân loại chỉ gồm đèn theo số lượng đã chọn.\n• Kích thước đóng gói và khối lượng kiện hàng chờ shop đo trên mẫu thực tế.\n\n💡 HƯỚNG DẪN SỬ DỤNG\n1. Đối chiếu đầu cắm và thông số nguồn của đèn với cổng USB định dùng.\n2. Cắm nhẹ đèn vào cổng tương thích và đặt ở góc cần thêm ánh sáng.\n3. Rút đèn khi không dùng và cất ở nơi khô ráo.\n\n🛡️ CAM KẾT CỦA SHOP KIM CÁT TÂM ĐIỆN\nĐơn có hàng sẵn được chuẩn bị và gửi từ kho tại Việt Nam, dự kiến trong 24 giờ theo lịch xử lý đơn của shop.\nNếu hàng bị lỗi, giao thiếu hoặc sai phân loại, hãy nhắn shop để được hỗ trợ đổi trả hoặc hoàn tiền theo chính sách áp dụng. Bạn có thể gửi ảnh hoặc video mở hộp để shop kiểm tra.",
+  "weight_g": null,
+  "dimensions_cm": {
+    "l": null,
+    "w": null,
+    "h": null
+  },
+  "commission_open_pct": 13.5,
+  "commission_shop_ads_pct": 5.0,
+  "publish_mode": "draft_until_stock_confirmed",
+  "skus": [
+    {
+      "sku_code": "KC-UL-WW1",
+      "variant_vi": "1 đèn vàng ấm",
+      "promo_price_vnd": 13900,
+      "retail_price_vnd": 18900,
+      "init_stock": 0
+    },
+    {
+      "sku_code": "KC-UL-WH1",
+      "variant_vi": "1 đèn trắng",
+      "promo_price_vnd": 13900,
+      "retail_price_vnd": 18900,
+      "init_stock": 0
+    },
+    {
+      "sku_code": "KC-UL-MX2",
+      "variant_vi": "2 đèn trắng và vàng ấm",
+      "promo_price_vnd": 19900,
+      "retail_price_vnd": 27900,
+      "init_stock": 0
+    },
+    {
+      "sku_code": "KC-UL-WH5",
+      "variant_vi": "5 đèn ánh sáng trắng",
+      "promo_price_vnd": 30900,
+      "retail_price_vnd": 44900,
+      "init_stock": 0
+    }
+  ],
+  "image_briefs": [
+    {
+      "file": "images/main_01_hook.png",
+      "overlay_vi": "ĐÈN LED USB MINI | BỘ 2 ĐÈN",
+      "prompt_en": "Create an original photorealistic e-commerce composition, 1000 × 1000 px, square PNG under 2 MB. Use photos of the exact lights from the shop, preserving the housing, diffuser, plug type and finish. White and warm mean emitted light colors; do not recolor the housings to imply two housing variants. Place the two unplugged lights diagonally on a light slate gradient, with both plug ends and both diffusers unobstructed. Use a separate tested white-versus-warm swatch only if based on real lit samples. Use a diagonal three-quarter arrangement, soft studio shadows and a restrained Morandi gradient. Reserve the upper-left for the first overlay and the lower-right for the bundle badge. Use natural textures, sharp product edges and subtle shadows. Keep the product clear at mobile thumbnail size. Render a clean image plate with writable negative space. Add the paired Vietnamese overlay afterwards in a Unicode font, preserving every accent and using vertical bars only as text-block dividers. No rival photos, logos, watermarks, or extra copy."
+    },
+    {
+      "file": "images/main_02_compare.png",
+      "overlay_vi": "TRƯỚC: CHƯA CẮM ĐÈN | SAU: SÁNG GÓC BÀN",
+      "prompt_en": "Create an original photorealistic e-commerce composition, 1000 × 1000 px, square PNG under 2 MB. Use photos of the exact lights from the shop, preserving the housing, diffuser, plug type and finish. White and warm mean emitted light colors; do not recolor the housings to imply two housing variants. Shoot the exact same corner and compatible power source from a locked camera with fixed exposure and white balance, once unplugged and once with the sample lit. Show only the actual localized pool of light captured from the sample, without glow inflation. Create an even split-screen comparison with matched scale and camera position. Use a muted left side and a brighter right side without altering the real outcome. Keep each overlay above its own panel. Use natural textures, sharp product edges and subtle shadows. Keep the product clear at mobile thumbnail size. Render a clean image plate with writable negative space. Add the paired Vietnamese overlay afterwards in a Unicode font, preserving every accent and using vertical bars only as text-block dividers. No rival photos, logos, watermarks, or extra copy."
+    },
+    {
+      "file": "images/main_03_bundle.png",
+      "overlay_vi": "1 ĐÈN | 2 ĐÈN TRẮNG VÀ VÀNG ẤM | 5 ĐÈN TRẮNG | COMBO TIẾT KIỆM",
+      "prompt_en": "Create an original photorealistic e-commerce composition, 1000 × 1000 px, square PNG under 2 MB. Use photos of the exact lights from the shop, preserving the housing, diffuser, plug type and finish. White and warm mean emitted light colors; do not recolor the housings to imply two housing variants. Use one white-output light in the left card, one white-output and one warm-output light in the middle, and five identical white-output lights in the right. Rely on labels for off-state light colors and keep all seven card items individually countable across the center and right cards. Build three clean cards with aligned baselines and enough separation to count every piece. Give the two-unit card a subtle accent border and reserve space for titles and the savings badge. Use natural textures, sharp product edges and subtle shadows. Keep the product clear at mobile thumbnail size. Render a clean image plate with writable negative space. Add the paired Vietnamese overlay afterwards in a Unicode font, preserving every accent and using vertical bars only as text-block dividers. No rival photos, logos, watermarks, or extra copy."
+    },
+    {
+      "file": "images/main_04_detail.png",
+      "overlay_vi": "ĐẦU CẮM USB | MẶT ĐÈN LED",
+      "prompt_en": "Create an original photorealistic e-commerce composition, 1000 × 1000 px, square PNG under 2 MB. Use photos of the exact lights from the shop, preserving the housing, diffuser, plug type and finish. White and warm mean emitted light colors; do not recolor the housings to imply two housing variants. Show the actual plug in a tight macro inset and a side profile of the diffuser. Keep connector geometry accurate and leave power ratings or USB protocol off the image unless verified. Use an original macro layout, one overall view and one inset. Reserve space for centimeter arrows in post; label only values measured on the actual sample and omit unverified dimensions. Use natural textures, sharp product edges and subtle shadows. Keep the product clear at mobile thumbnail size. Render a clean image plate with writable negative space. Add the paired Vietnamese overlay afterwards in a Unicode font, preserving every accent and using vertical bars only as text-block dividers. No rival photos, logos, watermarks, or extra copy."
+    },
+    {
+      "file": "images/main_05_trust.png",
+      "overlay_vi": "GIAO NHANH 24H | ĐÓNG GÓI KỸ | ĐỔI TRẢ DỄ DÀNG",
+      "prompt_en": "Create an original photorealistic e-commerce composition, 1000 × 1000 px, square PNG under 2 MB. Use photos of the exact lights from the shop, preserving the housing, diffuser, plug type and finish. White and warm mean emitted light colors; do not recolor the housings to imply two housing variants. Shoot a bedside shelf with the warm sample plugged into an actually compatible source. Light only the immediate corner. Keep the unbranded power source clearly a prop and avoid eyesight or blue-light claims. Keep a clean bottom band for three line icons and their exact Vietnamese labels. Add the 24-hour and returns badges only after the shop confirms those terms apply. Use an unbranded packaging prop only if it reflects actual packing. Use natural textures, sharp product edges and subtle shadows. Keep the product clear at mobile thumbnail size. Render a clean image plate with writable negative space. Add the paired Vietnamese overlay afterwards in a Unicode font, preserving every accent and using vertical bars only as text-block dividers. No rival photos, logos, watermarks, or extra copy."
+    }
+  ]
+}

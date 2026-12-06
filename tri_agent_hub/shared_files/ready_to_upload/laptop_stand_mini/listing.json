@@ -1,0 +1,74 @@
+{
+  "sku_slug": "laptop_stand_mini",
+  "name_zh": "迷你折叠笔记本支架（1对）",
+  "benchmark_product_id": "1736384311671555227",
+  "category_hint_vi": "Phụ kiện máy tính / Giá đỡ laptop",
+  "title_vi": "Giá đỡ laptop mini gập gọn nâng phía sau máy khi gõ, bộ 1, 2 hoặc 3 đôi bạc đen",
+  "description_vi": "✨ ĐIỂM NỔI BẬT\n• Nâng phần sau laptop để tạo độ nghiêng khi gõ.\n• Gập hai chân đỡ lại sau khi dùng để dễ cất trong túi laptop.\n• Một đôi gồm hai chân, kê hai bên phía sau máy.\n• Tạo khoảng trống giữa mặt bàn và phần sau laptop.\n• Có bộ nhiều đôi để dùng ở bàn làm việc và bàn học.\n\n📦 PHÂN LOẠI SẢN PHẨM\n• 1 đôi bạc (2 chân): 1 đôi màu bạc, gồm 2 chân đỡ.\n• 1 đôi đen (2 chân): 1 đôi màu đen, gồm 2 chân đỡ.\n• 2 đôi bạc đen (4 chân): 1 đôi bạc và 1 đôi đen, tổng 4 chân đỡ.\n• 3 đôi bạc đen (6 chân): 2 đôi bạc và 1 đôi đen, tổng 6 chân đỡ.\n\n📏 THÔNG SỐ KỸ THUẬT\n• Kiểu dáng: chân đỡ mini có bản lề gập. Màu: bạc và đen.\n• Chất liệu thân và bề mặt tiếp xúc chờ đối chiếu với mẫu.\n• Dùng để kê laptop trên bàn phẳng. Kiểm tra vị trí lỗ thoát gió và độ ổn định của máy.\n• Kích thước đóng gói và khối lượng kiện hàng chờ shop đo trên mẫu thực tế.\n\n💡 HƯỚNG DẪN SỬ DỤNG\n1. Mở hai chân đỡ và đặt cân đối dưới hai bên phía sau laptop.\n2. Kiểm tra máy đứng vững và lỗ thoát gió vẫn thông thoáng trước khi gõ.\n3. Nhấc laptop lên rồi gập chân đỡ để cất.\n\n🛡️ CAM KẾT CỦA SHOP KIM CÁT TÂM ĐIỆN\nĐơn có hàng sẵn được chuẩn bị và gửi từ kho tại Việt Nam, dự kiến trong 24 giờ theo lịch xử lý đơn của shop.\nNếu hàng bị lỗi, giao thiếu hoặc sai phân loại, hãy nhắn shop để được hỗ trợ đổi trả hoặc hoàn tiền theo chính sách áp dụng. Bạn có thể gửi ảnh hoặc video mở hộp để shop kiểm tra.",
+  "weight_g": null,
+  "dimensions_cm": {
+    "l": null,
+    "w": null,
+    "h": null
+  },
+  "commission_open_pct": 15.0,
+  "commission_shop_ads_pct": 5.0,
+  "publish_mode": "draft_until_stock_confirmed",
+  "skus": [
+    {
+      "sku_code": "KC-LS-AG1",
+      "variant_vi": "1 đôi bạc (2 chân)",
+      "promo_price_vnd": 24900,
+      "retail_price_vnd": 32900,
+      "init_stock": 0
+    },
+    {
+      "sku_code": "KC-LS-BK1",
+      "variant_vi": "1 đôi đen (2 chân)",
+      "promo_price_vnd": 24900,
+      "retail_price_vnd": 32900,
+      "init_stock": 0
+    },
+    {
+      "sku_code": "KC-LS-MX2",
+      "variant_vi": "2 đôi bạc đen (4 chân)",
+      "promo_price_vnd": 42900,
+      "retail_price_vnd": 54900,
+      "init_stock": 0
+    },
+    {
+      "sku_code": "KC-LS-MX3",
+      "variant_vi": "3 đôi bạc đen (6 chân)",
+      "promo_price_vnd": 59900,
+      "retail_price_vnd": 74900,
+      "init_stock": 0
+    }
+  ],
+  "image_briefs": [
+    {
+      "file": "images/main_01_hook.png",
+      "overlay_vi": "GẬP GỌN, KÊ CAO | BỘ 2 ĐÔI",
+      "prompt_en": "Create an original photorealistic e-commerce composition, 1000 × 1000 px, square PNG under 2 MB. Use reference photos of the shop’s own miniature folding rear laptop feet. Match the actual hinge, pad profile, attachment method and silver or black finish. A pair means two separate feet. Show four feet: two silver and two black, one of each color open and one folded. Arrange them on a cool lilac studio surface, with no laptop in the hero. Use a diagonal three-quarter arrangement, soft studio shadows and a restrained Morandi gradient. Reserve the upper-left for the first overlay and the lower-right for the bundle badge. Use natural textures, sharp product edges and subtle shadows. Keep the product clear at mobile thumbnail size. Render a clean image plate with writable negative space. Add the paired Vietnamese overlay afterwards in a Unicode font, preserving every accent and using vertical bars only as text-block dividers. No rival photos, logos, watermarks, or extra copy."
+    },
+    {
+      "file": "images/main_02_compare.png",
+      "overlay_vi": "TRƯỚC: MÁY ĐẶT PHẲNG | SAU: NÂNG PHÍA SAU",
+      "prompt_en": "Create an original photorealistic e-commerce composition, 1000 × 1000 px, square PNG under 2 MB. Use reference photos of the shop’s own miniature folding rear laptop feet. Match the actual hinge, pad profile, attachment method and silver or black finish. A pair means two separate feet. Photograph the same unbranded laptop from desk height. On the left it rests flat. On the right the real feet lift its rear; show the gap and both support points without implying a temperature result. Create an even split-screen comparison with matched scale and camera position. Use a muted left side and a brighter right side without altering the real outcome. Keep each overlay above its own panel. Use natural textures, sharp product edges and subtle shadows. Keep the product clear at mobile thumbnail size. Render a clean image plate with writable negative space. Add the paired Vietnamese overlay afterwards in a Unicode font, preserving every accent and using vertical bars only as text-block dividers. No rival photos, logos, watermarks, or extra copy."
+    },
+    {
+      "file": "images/main_03_bundle.png",
+      "overlay_vi": "1 ĐÔI = 2 CHÂN | 2 ĐÔI = 4 CHÂN | 3 ĐÔI = 6 CHÂN | COMBO TIẾT KIỆM",
+      "prompt_en": "Create an original photorealistic e-commerce composition, 1000 × 1000 px, square PNG under 2 MB. Use reference photos of the shop’s own miniature folding rear laptop feet. Match the actual hinge, pad profile, attachment method and silver or black finish. A pair means two separate feet. Left card has a silver pair. Center has one silver and one black pair. Right has two silver and one black pair. Give each pair a clear gap. Build three clean cards with aligned baselines and enough separation to count every piece. Give the two-unit card a subtle accent border and reserve space for titles and the savings badge. Use natural textures, sharp product edges and subtle shadows. Keep the product clear at mobile thumbnail size. Render a clean image plate with writable negative space. Add the paired Vietnamese overlay afterwards in a Unicode font, preserving every accent and using vertical bars only as text-block dividers. No rival photos, logos, watermarks, or extra copy."
+    },
+    {
+      "file": "images/main_04_detail.png",
+      "overlay_vi": "BẢN LỀ GẬP | BỀ MẶT TIẾP XÚC",
+      "prompt_en": "Create an original photorealistic e-commerce composition, 1000 × 1000 px, square PNG under 2 MB. Use reference photos of the shop’s own miniature folding rear laptop feet. Match the actual hinge, pad profile, attachment method and silver or black finish. A pair means two separate feet. Show one folded silver foot beside a side-on open view. Use a fine inset of the hinge and the actual contact pad. Keep scale lines outside the silhouette. Use an original macro layout, one overall view and one inset. Reserve space for centimeter arrows in post; label only values measured on the actual sample and omit unverified dimensions. Use natural textures, sharp product edges and subtle shadows. Keep the product clear at mobile thumbnail size. Render a clean image plate with writable negative space. Add the paired Vietnamese overlay afterwards in a Unicode font, preserving every accent and using vertical bars only as text-block dividers. No rival photos, logos, watermarks, or extra copy."
+    },
+    {
+      "file": "images/main_05_trust.png",
+      "overlay_vi": "GIAO NHANH 24H | ĐÓNG GÓI KỸ | ĐỔI TRẢ DỄ DÀNG",
+      "prompt_en": "Create an original photorealistic e-commerce composition, 1000 × 1000 px, square PNG under 2 MB. Use reference photos of the shop’s own miniature folding rear laptop feet. Match the actual hinge, pad profile, attachment method and silver or black finish. A pair means two separate feet. Set an unbranded laptop on the correctly positioned pair at a small home-office desk, shot low enough to show the feet doing the work. Keep notebooks and the computer visually secondary. Keep a clean bottom band for three line icons and their exact Vietnamese labels. Add the 24-hour and returns badges only after the shop confirms those terms apply. Use an unbranded packaging prop only if it reflects actual packing. Use natural textures, sharp product edges and subtle shadows. Keep the product clear at mobile thumbnail size. Render a clean image plate with writable negative space. Add the paired Vietnamese overlay afterwards in a Unicode font, preserving every accent and using vertical bars only as text-block dividers. No rival photos, logos, watermarks, or extra copy."
+    }
+  ]
+}

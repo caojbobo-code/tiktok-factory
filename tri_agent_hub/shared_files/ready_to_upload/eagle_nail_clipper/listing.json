@@ -1,0 +1,74 @@
+{
+  "sku_slug": "eagle_nail_clipper",
+  "name_zh": "鹰嘴不锈钢指甲钳",
+  "benchmark_product_id": "1736240817373611163",
+  "category_hint_vi": "Chăm sóc cá nhân / Dụng cụ cắt móng",
+  "title_vi": "Kềm cắt móng chân mũi đại bàng, lưỡi inox dùng tại nhà, bộ 1, 2 hoặc 3 kềm",
+  "description_vi": "✨ ĐIỂM NỔI BẬT\n• Đầu cong kiểu mũi đại bàng để tỉa từng đoạn nhỏ ở mép móng.\n• Lưỡi inox có thể lau sạch và lau khô sau khi dùng.\n• Hai tay cầm giúp thao tác bóp mở bằng một tay.\n• Dáng gọn, dễ cất cùng dụng cụ chăm sóc móng cá nhân.\n• Hai màu cán giúp phân biệt dụng cụ của từng người.\n\n📦 PHÂN LOẠI SẢN PHẨM\n• 1 kềm cán đen: 1 kềm cán đen.\n• 1 kềm cán đỏ: 1 kềm cán đỏ.\n• 2 kềm cán đen đỏ: 1 kềm cán đen và 1 kềm cán đỏ.\n• 3 kềm cán đen đỏ: 2 kềm cán đen và 1 kềm cán đỏ.\n\n📏 THÔNG SỐ KỸ THUẬT\n• Kiểu kềm: đầu cong mũi đại bàng, cán đen hoặc đỏ.\n• Chất liệu: lưỡi inox theo quy cách. Mác thép và vật liệu cán chờ đối chiếu mẫu.\n• Dùng để cắt, tỉa móng tại nhà.\n• Kích thước đóng gói và khối lượng kiện hàng chờ shop đo trên mẫu thực tế.\n\n💡 HƯỚNG DẪN SỬ DỤNG\n1. Lau sạch kềm và đặt mũi kềm ở phần mép móng cần cắt.\n2. Bóp nhẹ tay cầm, tỉa từng đoạn ngắn và tránh cắt sát da.\n3. Lau sạch, lau khô kềm và cất ở nơi khô ráo.\n\n🛡️ CAM KẾT CỦA SHOP KIM CÁT TÂM ĐIỆN\nĐơn có hàng sẵn được chuẩn bị và gửi từ kho tại Việt Nam, dự kiến trong 24 giờ theo lịch xử lý đơn của shop.\nNếu hàng bị lỗi, giao thiếu hoặc sai phân loại, hãy nhắn shop để được hỗ trợ đổi trả hoặc hoàn tiền theo chính sách áp dụng. Bạn có thể gửi ảnh hoặc video mở hộp để shop kiểm tra.",
+  "weight_g": null,
+  "dimensions_cm": {
+    "l": null,
+    "w": null,
+    "h": null
+  },
+  "commission_open_pct": 14.0,
+  "commission_shop_ads_pct": 5.0,
+  "publish_mode": "draft_until_stock_confirmed",
+  "skus": [
+    {
+      "sku_code": "KC-NC-BK1",
+      "variant_vi": "1 kềm cán đen",
+      "promo_price_vnd": 34900,
+      "retail_price_vnd": 44900,
+      "init_stock": 0
+    },
+    {
+      "sku_code": "KC-NC-RD1",
+      "variant_vi": "1 kềm cán đỏ",
+      "promo_price_vnd": 34900,
+      "retail_price_vnd": 44900,
+      "init_stock": 0
+    },
+    {
+      "sku_code": "KC-NC-MX2",
+      "variant_vi": "2 kềm cán đen đỏ",
+      "promo_price_vnd": 64900,
+      "retail_price_vnd": 79900,
+      "init_stock": 0
+    },
+    {
+      "sku_code": "KC-NC-MX3",
+      "variant_vi": "3 kềm cán đen đỏ",
+      "promo_price_vnd": 89900,
+      "retail_price_vnd": 109900,
+      "init_stock": 0
+    }
+  ],
+  "image_briefs": [
+    {
+      "file": "images/main_01_hook.png",
+      "overlay_vi": "MŨI CONG, DỄ TỈA | BỘ 2 KỀM",
+      "prompt_en": "Create an original photorealistic e-commerce composition, 1000 × 1000 px, square PNG under 2 MB. Use the shop’s own black- and red-handled eagle-beak nippers as reference. Preserve the curve of the closed jaw, spring or hinge only where present, and both handles on every tool. Show two closed nippers on a pale ceramic-gray gradient, one black and one red, with rims softly lit and the hooked tips clearly separated. Use a diagonal three-quarter arrangement, soft studio shadows and a restrained Morandi gradient. Reserve the upper-left for the first overlay and the lower-right for the bundle badge. Use natural textures, sharp product edges and subtle shadows. Keep the product clear at mobile thumbnail size. Render a clean image plate with writable negative space. Add the paired Vietnamese overlay afterwards in a Unicode font, preserving every accent and using vertical bars only as text-block dividers. No rival photos, logos, watermarks, or extra copy."
+    },
+    {
+      "file": "images/main_02_compare.png",
+      "overlay_vi": "TRƯỚC: MÉP MÓNG DÀI | SAU: ĐÃ TỈA GỌN",
+      "prompt_en": "Create an original photorealistic e-commerce composition, 1000 × 1000 px, square PNG under 2 MB. Use the shop’s own black- and red-handled eagle-beak nippers as reference. Preserve the curve of the closed jaw, spring or hinge only where present, and both handles on every tool. Use a single detached practice nail tip photographed before and after a small trim, on matching neutral cards. Set the nipper near the right edge; show no skin or wounds. Create an even split-screen comparison with matched scale and camera position. Use a muted left side and a brighter right side without altering the real outcome. Keep each overlay above its own panel. Use natural textures, sharp product edges and subtle shadows. Keep the product clear at mobile thumbnail size. Render a clean image plate with writable negative space. Add the paired Vietnamese overlay afterwards in a Unicode font, preserving every accent and using vertical bars only as text-block dividers. No rival photos, logos, watermarks, or extra copy."
+    },
+    {
+      "file": "images/main_03_bundle.png",
+      "overlay_vi": "1 KỀM | 2 KỀM ĐEN ĐỎ | 3 KỀM ĐEN ĐỎ | COMBO TIẾT KIỆM",
+      "prompt_en": "Create an original photorealistic e-commerce composition, 1000 × 1000 px, square PNG under 2 MB. Use the shop’s own black- and red-handled eagle-beak nippers as reference. Preserve the curve of the closed jaw, spring or hinge only where present, and both handles on every tool. Lay out one black tool, then black plus red, then two black and one red. Space the tools so the handles of one nipper cannot be mistaken for separate tools. Build three clean cards with aligned baselines and enough separation to count every piece. Give the two-unit card a subtle accent border and reserve space for titles and the savings badge. Use natural textures, sharp product edges and subtle shadows. Keep the product clear at mobile thumbnail size. Render a clean image plate with writable negative space. Add the paired Vietnamese overlay afterwards in a Unicode font, preserving every accent and using vertical bars only as text-block dividers. No rival photos, logos, watermarks, or extra copy."
+    },
+    {
+      "file": "images/main_04_detail.png",
+      "overlay_vi": "LƯỠI INOX | ĐẦU MŨI ĐẠI BÀNG",
+      "prompt_en": "Create an original photorealistic e-commerce composition, 1000 × 1000 px, square PNG under 2 MB. Use the shop’s own black- and red-handled eagle-beak nippers as reference. Preserve the curve of the closed jaw, spring or hinge only where present, and both handles on every tool. Use a macro side profile of the closed cutting jaw, a small complete reference view and neutral diffuse light to preserve the steel finish. Add no steel grade or angle. Use an original macro layout, one overall view and one inset. Reserve space for centimeter arrows in post; label only values measured on the actual sample and omit unverified dimensions. Use natural textures, sharp product edges and subtle shadows. Keep the product clear at mobile thumbnail size. Render a clean image plate with writable negative space. Add the paired Vietnamese overlay afterwards in a Unicode font, preserving every accent and using vertical bars only as text-block dividers. No rival photos, logos, watermarks, or extra copy."
+    },
+    {
+      "file": "images/main_05_trust.png",
+      "overlay_vi": "GIAO NHANH 24H | ĐÓNG GÓI KỸ | ĐỔI TRẢ DỄ DÀNG",
+      "prompt_en": "Create an original photorealistic e-commerce composition, 1000 × 1000 px, square PNG under 2 MB. Use the shop’s own black- and red-handled eagle-beak nippers as reference. Preserve the curve of the closed jaw, spring or hinge only where present, and both handles on every tool. Place a clean closed nipper on a folded towel next to a small personal grooming tray in a bright bathroom. Keep any optional props visually distinct from the product. Keep a clean bottom band for three line icons and their exact Vietnamese labels. Add the 24-hour and returns badges only after the shop confirms those terms apply. Use an unbranded packaging prop only if it reflects actual packing. Use natural textures, sharp product edges and subtle shadows. Keep the product clear at mobile thumbnail size. Render a clean image plate with writable negative space. Add the paired Vietnamese overlay afterwards in a Unicode font, preserving every accent and using vertical bars only as text-block dividers. No rival photos, logos, watermarks, or extra copy."
+    }
+  ]
+}

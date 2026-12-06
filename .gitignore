@@ -37,4 +37,5 @@ _chk/
 tri_agent_hub/hub.db*
 tri_agent_hub/_codex_last_msg_*.txt
 tri_agent_hub/BOARD_SUMMARY.md
+tri_agent_hub/dispatch_queue/
 tri_agent_hub/shared_files/grokbot_handoff/

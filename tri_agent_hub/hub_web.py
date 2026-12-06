@@ -162,12 +162,14 @@ class HubHandler(BaseHTTPRequestHandler):
             low = content.lower()
             # Auto-detect @mentions
             mentions_codex = bool(re.search(r"@(codex|chatgpt|gpt)\b", low))
+            mentions_grok2 = bool(re.search(r"@(grokbot2|grok2)\b", low))
             mentions_grok = bool(re.search(r"@(grokbot|grok)\b", low))
             mentions_agy = bool(re.search(r"@(antigravity|agy|总调度)", low))
             to_ag = body.get("to_agent") or (
-                "codex" if mentions_codex and not mentions_grok
-                else "grokbot" if mentions_grok and not mentions_codex
-                else "antigravity" if mentions_agy and not mentions_codex and not mentions_grok
+                "codex" if mentions_codex and not mentions_grok and not mentions_grok2
+                else "grokbot2" if mentions_grok2 and not mentions_codex and not mentions_grok
+                else "grokbot" if mentions_grok and not mentions_codex and not mentions_grok2
+                else "antigravity" if mentions_agy and not mentions_codex and not mentions_grok and not mentions_grok2
                 else "all"
             )
             saved = core.post_message(from_ag, to_ag, content, topic=body.get("topic", ""), channel=ch)
@@ -175,6 +177,9 @@ class HubHandler(BaseHTTPRequestHandler):
             if mentions_codex and from_ag != "codex":
                 threading.Thread(target=_run_codex_bg, args=(content, from_ag, ch, f"群聊指令: {content[:32]}"), daemon=True).start()
                 triggered.append("codex")
+            if mentions_grok2 and from_ag != "grokbot2":
+                core.create_task(f"群聊派单: {content[:36]}", owner="grokbot2", creator=from_ag, spec=content, channel=ch, silent=True)
+                triggered.append("grokbot2")
             if mentions_grok and from_ag != "grokbot":
                 core.create_task(f"群聊派单: {content[:36]}", owner="grokbot", creator=from_ag, spec=content, channel=ch, silent=True)
                 triggered.append("grokbot")
@@ -222,15 +227,15 @@ class HubHandler(BaseHTTPRequestHandler):
                 )
             else:
                 res = core.create_task(
-                    f"【选品官批准·备货发越南】改写上架本土店：{pname}",
+                    f"【选品官批准·备货发越南】Codex 按 V1 模板出包：{pname}",
                     owner="codex",
                     creator="user",
                     priority="high",
-                    spec=f"老板已在总控台一键批准该爆品发往越南仓！请 Codex 为「{pname}」（参考价 {price:,}₫，来源 {url}）生成越南语防重 SEO 标题、SKU 组合定价、5条双语卖点、改图指令与 1688 采购词，完成后自动转交 GrokBot #2 建草稿。",
+                    spec=f"老板已在总控台一键批准该爆品发往越南仓！请 Codex 严格按 LISTING_TEMPLATE_V1.md 为「{pname}」（参考价 {price:,}₫，来源 {url}）生成标准 ready_to_upload 目录（listing.json + detail_copy_vi.txt + 5主图提示词），完成后交已登本土店的 GrokBot #1 对齐价格建草稿。",
                 )
                 threading.Thread(
                     target=_run_codex_bg,
-                    args=(f"老板已批准新品「{pname}」(参考价 {price:,}₫) 发往越南仓，请直接生成完整防重越南语SEO标题、SKU定价、5条双语卖点、改图指令与1688采购词并回报到群里。", "user", "sourcing", f"新品上架包: {pname}"),
+                    args=(f"老板已批准新品「{pname}」(参考价 {price:,}₫) 发往越南仓，请严格按 d:\\tk视频工作站\\tri_agent_hub\\shared_files\\LISTING_TEMPLATE_V1.md 在 ready_to_upload 下生成标准 listing.json + detail_copy_vi.txt + 5主图提示词，完成后交 GrokBot #1 对齐价格上架。", "user", "sourcing", f"新品模板上架包: {pname}"),
                     daemon=True,
                 ).start()
             self._send_json(res)

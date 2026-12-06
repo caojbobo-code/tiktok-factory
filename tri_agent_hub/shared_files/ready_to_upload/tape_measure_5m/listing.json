@@ -1,0 +1,67 @@
+{
+  "sku_slug": "tape_measure_5m",
+  "name_zh": "5米/16FT自锁卷尺",
+  "benchmark_product_id": "1735491579876967579",
+  "category_hint_vi": "Dụng cụ đo / Thước cuộn",
+  "title_vi": "Thước dây cuộn 5 m/16 ft tự khóa, vạch mét và inch để đo bàn kệ, bộ 1, 2 hoặc 3 thước",
+  "description_vi": "✨ ĐIỂM NỔI BẬT\n• Dây thước dài 5 m để đo bàn, kệ và khoảng trống trong nhà.\n• Cơ chế tự khóa giữ dây ở vị trí đã kéo để đọc số đo.\n• Vạch mét và inch giúp đối chiếu hai hệ đơn vị.\n• Đầu móc giúp lấy mốc từ mép bàn hoặc mép tấm gỗ.\n• Dây thu vào vỏ sau khi đo để dễ cất trong hộp đồ nghề.\n\n📦 PHÂN LOẠI SẢN PHẨM\n• 1 thước 5 m/16 ft: 1 thước cuộn dài 5 m/16 ft.\n• 2 thước 5 m/16 ft: 2 thước cuộn, mỗi thước dài 5 m/16 ft.\n• 3 thước 5 m/16 ft: 3 thước cuộn, mỗi thước dài 5 m/16 ft. Màu vỏ theo mẫu thực tế của shop.\n\n📏 THÔNG SỐ KỸ THUẬT\n• Dây thước thép dài 5 m/16 ft theo quy cách, có vạch mét và inch.\n• Vật liệu vỏ và cơ chế tự khóa chờ kiểm tra trên mẫu thực tế.\n• Dùng để đo đồ nội thất, mặt bàn và khoảng trống trong nhà.\n• Kích thước đóng gói và khối lượng kiện hàng chờ shop đo trên mẫu thực tế.\n\n💡 HƯỚNG DẪN SỬ DỤNG\n1. Móc đầu thước vào mép cần đo rồi kéo dây thẳng tới điểm còn lại.\n2. Kiểm tra dây đã được giữ và đọc số đo theo hàng vạch cần dùng.\n3. Giữ đầu dây, nhả khóa theo cấu tạo mẫu và cho dây thu vào từ từ.\n\n🛡️ CAM KẾT CỦA SHOP KIM CÁT TÂM ĐIỆN\nĐơn có hàng sẵn được chuẩn bị và gửi từ kho tại Việt Nam, dự kiến trong 24 giờ theo lịch xử lý đơn của shop.\nNếu hàng bị lỗi, giao thiếu hoặc sai phân loại, hãy nhắn shop để được hỗ trợ đổi trả hoặc hoàn tiền theo chính sách áp dụng. Bạn có thể gửi ảnh hoặc video mở hộp để shop kiểm tra.",
+  "weight_g": null,
+  "dimensions_cm": {
+    "l": null,
+    "w": null,
+    "h": null
+  },
+  "commission_open_pct": 13.5,
+  "commission_shop_ads_pct": 5.0,
+  "publish_mode": "draft_until_stock_confirmed",
+  "skus": [
+    {
+      "sku_code": "KC-TM-5M1",
+      "variant_vi": "1 thước 5 m/16 ft",
+      "promo_price_vnd": 19900,
+      "retail_price_vnd": 26900,
+      "init_stock": 0
+    },
+    {
+      "sku_code": "KC-TM-5M2",
+      "variant_vi": "2 thước 5 m/16 ft",
+      "promo_price_vnd": 36900,
+      "retail_price_vnd": 48900,
+      "init_stock": 0
+    },
+    {
+      "sku_code": "KC-TM-5M3",
+      "variant_vi": "3 thước 5 m/16 ft",
+      "promo_price_vnd": 51900,
+      "retail_price_vnd": 67900,
+      "init_stock": 0
+    }
+  ],
+  "image_briefs": [
+    {
+      "file": "images/main_01_hook.png",
+      "overlay_vi": "KÉO RA, TỰ KHÓA | BỘ 2 THƯỚC",
+      "prompt_en": "Create an original photorealistic e-commerce composition, 1000 × 1000 px, square PNG under 2 MB. Use the exact shop sample of the 5 m / 16 ft tape measure. Preserve case shape and color, hook shape, control placement and authentic metric and inch markings. Show auto-lock only if reproduced on the real unit. Avoid drop-resistance claims. Show two identical verified 5 m tape measures on a warm gray gradient, one with a short diagonal length of tape out and one closed. Keep the hook and the cases fully visible. Use a diagonal three-quarter arrangement, soft studio shadows and a restrained Morandi gradient. Reserve the upper-left for the first overlay and the lower-right for the bundle badge. Use natural textures, sharp product edges and subtle shadows. Keep the product clear at mobile thumbnail size. Render a clean image plate with writable negative space. Add the paired Vietnamese overlay afterwards in a Unicode font, preserving every accent and using vertical bars only as text-block dividers. No rival photos, logos, watermarks, or extra copy."
+    },
+    {
+      "file": "images/main_02_compare.png",
+      "overlay_vi": "TRƯỚC: DÂY ĐANG KÉO | SAU: DÂY ĐƯỢC GIỮ",
+      "prompt_en": "Create an original photorealistic e-commerce composition, 1000 × 1000 px, square PNG under 2 MB. Use the exact shop sample of the 5 m / 16 ft tape measure. Preserve case shape and color, hook shape, control placement and authentic metric and inch markings. Show auto-lock only if reproduced on the real unit. Avoid drop-resistance claims. Capture two states of the actual tape at the same table edge. Left shows a hand pulling the blade, right shows the blade holding at the same point without a hand on the lock. Use the unedited physical result. Create an even split-screen comparison with matched scale and camera position. Use a muted left side and a brighter right side without altering the real outcome. Keep each overlay above its own panel. Use natural textures, sharp product edges and subtle shadows. Keep the product clear at mobile thumbnail size. Render a clean image plate with writable negative space. Add the paired Vietnamese overlay afterwards in a Unicode font, preserving every accent and using vertical bars only as text-block dividers. No rival photos, logos, watermarks, or extra copy."
+    },
+    {
+      "file": "images/main_03_bundle.png",
+      "overlay_vi": "1 THƯỚC | 2 THƯỚC | 3 THƯỚC | COMBO TIẾT KIỆM",
+      "prompt_en": "Create an original photorealistic e-commerce composition, 1000 × 1000 px, square PNG under 2 MB. Use the exact shop sample of the 5 m / 16 ft tape measure. Preserve case shape and color, hook shape, control placement and authentic metric and inch markings. Show auto-lock only if reproduced on the real unit. Avoid drop-resistance claims. Photograph one, two and three matched 5 m tape measures on three neutral cards. In each card, face every housing toward the camera and show only real stock colors. Build three clean cards with aligned baselines and enough separation to count every piece. Give the two-unit card a subtle accent border and reserve space for titles and the savings badge. Use natural textures, sharp product edges and subtle shadows. Keep the product clear at mobile thumbnail size. Render a clean image plate with writable negative space. Add the paired Vietnamese overlay afterwards in a Unicode font, preserving every accent and using vertical bars only as text-block dividers. No rival photos, logos, watermarks, or extra copy."
+    },
+    {
+      "file": "images/main_04_detail.png",
+      "overlay_vi": "VẠCH MÉT VÀ INCH | ĐẦU MÓC",
+      "prompt_en": "Create an original photorealistic e-commerce composition, 1000 × 1000 px, square PNG under 2 MB. Use the exact shop sample of the 5 m / 16 ft tape measure. Preserve case shape and color, hook shape, control placement and authentic metric and inch markings. Show auto-lock only if reproduced on the real unit. Avoid drop-resistance claims. Use a photograph crop of the original blade for readable graduations and an inset of the hook and control. Preserve the source numerals; add no fabricated graduations or measurement values. Use an original macro layout, one overall view and one inset. Reserve space for centimeter arrows in post; label only values measured on the actual sample and omit unverified dimensions. Use natural textures, sharp product edges and subtle shadows. Keep the product clear at mobile thumbnail size. Render a clean image plate with writable negative space. Add the paired Vietnamese overlay afterwards in a Unicode font, preserving every accent and using vertical bars only as text-block dividers. No rival photos, logos, watermarks, or extra copy."
+    },
+    {
+      "file": "images/main_05_trust.png",
+      "overlay_vi": "GIAO NHANH 24H | ĐÓNG GÓI KỸ | ĐỔI TRẢ DỄ DÀNG",
+      "prompt_en": "Create an original photorealistic e-commerce composition, 1000 × 1000 px, square PNG under 2 MB. Use the exact shop sample of the 5 m / 16 ft tape measure. Preserve case shape and color, hook shape, control placement and authentic metric and inch markings. Show auto-lock only if reproduced on the real unit. Avoid drop-resistance claims. Stage the hook on the edge of a wooden shelf while a hand holds the tape body at the opposite end. Keep the tape straight, show a real measured span and place the icon band below the working area. Keep a clean bottom band for three line icons and their exact Vietnamese labels. Add the 24-hour and returns badges only after the shop confirms those terms apply. Use an unbranded packaging prop only if it reflects actual packing. Use natural textures, sharp product edges and subtle shadows. Keep the product clear at mobile thumbnail size. Render a clean image plate with writable negative space. Add the paired Vietnamese overlay afterwards in a Unicode font, preserving every accent and using vertical bars only as text-block dividers. No rival photos, logos, watermarks, or extra copy."
+    }
+  ]
+}

@@ -195,17 +195,17 @@
         </div>
         <div class="bot-row" style="--c:var(--codex)" onclick="toggleAgentFilter('codex')">
           <div class="av" style="--c:var(--codex)">C</div>
-          <div class="bot-meta"><div class="bot-name">ChatGPT · Codex</div><div class="bot-role">批准即自动唤醒执行</div></div>
+          <div class="bot-meta"><div class="bot-name">ChatGPT · Codex</div><div class="bot-role">主图提示词/详情/SKU包</div></div>
           <span class="sm-pill sm-ok" id="sb-codex">待命</span>
         </div>
         <div class="bot-row" style="--c:var(--grok)" onclick="toggleAgentFilter('grokbot')">
           <div class="av" style="--c:var(--grok)">G1</div>
-          <div class="bot-meta"><div class="bot-name">GrokBot #1</div><div class="bot-role">本土60秒建联/日报</div></div>
+          <div class="bot-meta"><div class="bot-name">GrokBot #1</div><div class="bot-role">本土建联 + 对齐上架</div></div>
           <span class="sm-pill sm-todo" id="sb-grokbot">0待干</span>
         </div>
         <div class="bot-row" style="--c:var(--grok2)" onclick="toggleAgentFilter('grokbot2')">
           <div class="av" style="--c:var(--grok2)">G2</div>
-          <div class="bot-meta"><div class="bot-name">GrokBot #2 ($30)</div><div class="bot-role">上架/跨境测品/2号店</div></div>
+          <div class="bot-meta"><div class="bot-name">GrokBot #2 ($30)</div><div class="bot-role">跨境测品 / 2号店</div></div>
           <span class="sm-pill sm-todo" id="sb-grokbot2">0待干</span>
         </div>
       </div>
@@ -278,9 +278,9 @@
       <input id="newTTitle" placeholder="任务标题（如：把修眉刀佣金提到15%）" />
       <div style="display:flex;gap:6px;margin-top:6px">
         <select id="newTOwner" style="flex:1">
-          <option value="grokbot">GrokBot #1 (本土建联)</option>
-          <option value="grokbot2">GrokBot #2 (上架/跨境)</option>
-          <option value="codex">Codex (派完自动执行)</option>
+          <option value="grokbot">GrokBot #1 (本土建联+上架)</option>
+          <option value="codex">Codex (主图/详情/SKU·自动执行)</option>
+          <option value="grokbot2">GrokBot #2 (跨境测品/2号店)</option>
           <option value="antigravity">Antigravity (总调度)</option>
         </select>
         <select id="newTPrio" style="width:82px"><option value="high">高优</option><option value="normal">普通</option></select>
@@ -316,9 +316,9 @@ let latestData = null;
 const AGENT_META = {
   user:        { name: "老板",             role: "决策者",    av: "你", c: "#3b82f6" },
   antigravity: { name: "Antigravity",      role: "总调度",    av: "A",  c: "#a855f7" },
-  codex:       { name: "ChatGPT · Codex",  role: "自动执行",  av: "C",  c: "#10b981" },
-  grokbot:     { name: "GrokBot #1",       role: "本土建联",  av: "G1", c: "#f59e0b" },
-  grokbot2:    { name: "GrokBot #2 ($30)", role: "上架/跨境", av: "G2", c: "#fb923c" },
+  codex:       { name: "ChatGPT · Codex",  role: "主图/文案/SKU", av: "C",  c: "#10b981" },
+  grokbot:     { name: "GrokBot #1",       role: "本土建联+上架", av: "G1", c: "#f59e0b" },
+  grokbot2:    { name: "GrokBot #2 ($30)", role: "跨境/2号店", av: "G2", c: "#fb923c" },
 };
 const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 
@@ -358,6 +358,11 @@ async function approveTask(id, owner) {
 
 async function setStatus(id, status) {
   await fetch("/api/task/update", { method: "POST", body: JSON.stringify({ task_id: id, status, actor: "user" }) });
+  refresh(false);
+}
+
+async function reassignOwner(id, newOwner) {
+  await fetch("/api/task/update", { method: "POST", body: JSON.stringify({ task_id: id, owner: newOwner, actor: "user" }) });
   refresh(false);
 }
 
@@ -438,6 +443,9 @@ function renderKanban(d) {
         ${t.result ? `<div class="kcard-res">${esc(t.result.slice(0,360))}</div>` : ""}
         <div class="kcard-btns">
           ${t.status === "todo" ? `<button class="btn-approve" onclick="approveTask(${t.id},'${t.owner}')">✅ 老板一键批准并派发</button>` : ""}
+          <select class="btn-sm" style="padding:5px 6px;background:#0a0d16;color:#cbd5e1" title="改派执行人" onchange="reassignOwner(${t.id}, this.value)">
+            ${["grokbot","codex","grokbot2","antigravity"].map(ag => `<option value="${ag}" ${t.owner===ag?'selected':''}>派:${AGENT_META[ag].name}</option>`).join("")}
+          </select>
           ${t.status !== "done" ? `<button class="btn-sm" onclick="setStatus(${t.id},'done')">✔ 完工</button>` : ""}
           ${t.status === "done" ? `<button class="btn-sm" onclick="setStatus(${t.id},'todo')">↩ 重开</button>` : ""}
         </div>
