@@ -37,13 +37,79 @@ W, H = 720, 1280
 FPS = 30
 FFMPEG = None
 
-# 4 high-contrast ASS BGR highlight palettes (&H00BBGGRR&)
+# 8 high-contrast ASS BGR highlight palettes (&H00BBGGRR&) for 500 ads/day visual diversity
 CAPTION_THEMES = [
-    {"name": "cyber_yellow", "hl": "&H003CEBFF&", "outline": "&H00181024&"},
-    {"name": "mint_neon",    "hl": "&H0078FF50&", "outline": "&H00142010&"},
-    {"name": "sky_cyan",     "hl": "&H00FFE638&", "outline": "&H0022160C&"},
-    {"name": "coral_gold",   "hl": "&H0048B8FF&", "outline": "&H00181226&"},
+    {"name": "cyber_yellow",  "hl": "&H003CEBFF&", "outline": "&H00181024&"},
+    {"name": "mint_neon",     "hl": "&H0078FF50&", "outline": "&H00142010&"},
+    {"name": "sky_cyan",      "hl": "&H00FFE638&", "outline": "&H0022160C&"},
+    {"name": "coral_gold",    "hl": "&H0048B8FF&", "outline": "&H00181226&"},
+    {"name": "lavender_pop",  "hl": "&H00F6A8C8&", "outline": "&H00241028&"},
+    {"name": "sunset_orange", "hl": "&H00208CFF&", "outline": "&H001A1220&"},
+    {"name": "lime_punch",    "hl": "&H0040F5A8&", "outline": "&H00102018&"},
+    {"name": "rose_pink",     "hl": "&H00A070FF&", "outline": "&H0022101C&"},
 ]
+
+# 30 Distinct Vietnamese Acoustic Voice Personas (20 Female + 10 Male) across 3 Speed Tiers (+4% / +11% / +18%)
+# Combines Edge-TTS neural voice + rate + neural pitch + FFmpeg formant & vocal EQ shaping for 500 ads/day voice anti-dup!
+_EQ_PROFILES = {
+    "clean":   "highpass=f=85,equalizer=f=3200:t=q:w=1.2:g=1.5",
+    "warm":    "highpass=f=80,equalizer=f=240:t=q:w=1.1:g=2.2,equalizer=f=5000:t=q:w=1.2:g=-1.2",
+    "bright":  "highpass=f=100,equalizer=f=4200:t=q:w=1.3:g=2.8",
+    "studio":  "highpass=f=90,equalizer=f=180:t=q:w=1.0:g=1.6,equalizer=f=3600:t=q:w=1.4:g=2.2",
+    "airy":    "highpass=f=110,equalizer=f=6500:t=q:w=1.5:g=2.5,equalizer=f=300:t=q:w=1.0:g=-1.0",
+    "podcast": "highpass=f=75,equalizer=f=200:t=q:w=1.0:g=2.5,equalizer=f=2800:t=q:w=1.2:g=1.8",
+}
+
+VOICE_PERSONAS: list[dict] = [
+    # 20 Female personas (vi-VN-HoaiMyNeural) across +4% / +11% / +18%
+    {"id": "vn_f01", "gender": "F", "voice": "vi-VN-HoaiMyNeural", "rate": "+4%",  "pitch": "-5Hz", "formant": 0.972, "eq": "warm"},
+    {"id": "vn_f02", "gender": "F", "voice": "vi-VN-HoaiMyNeural", "rate": "+4%",  "pitch": "-2Hz", "formant": 0.986, "eq": "podcast"},
+    {"id": "vn_f03", "gender": "F", "voice": "vi-VN-HoaiMyNeural", "rate": "+4%",  "pitch": "+0Hz", "formant": 1.000, "eq": "clean"},
+    {"id": "vn_f04", "gender": "F", "voice": "vi-VN-HoaiMyNeural", "rate": "+4%",  "pitch": "+3Hz", "formant": 1.014, "eq": "studio"},
+    {"id": "vn_f05", "gender": "F", "voice": "vi-VN-HoaiMyNeural", "rate": "+4%",  "pitch": "+6Hz", "formant": 1.028, "eq": "airy"},
+    {"id": "vn_f06", "gender": "F", "voice": "vi-VN-HoaiMyNeural", "rate": "+4%",  "pitch": "-4Hz", "formant": 0.980, "eq": "bright"},
+    {"id": "vn_f07", "gender": "F", "voice": "vi-VN-HoaiMyNeural", "rate": "+11%", "pitch": "-6Hz", "formant": 0.968, "eq": "warm"},
+    {"id": "vn_f08", "gender": "F", "voice": "vi-VN-HoaiMyNeural", "rate": "+11%", "pitch": "-3Hz", "formant": 0.982, "eq": "studio"},
+    {"id": "vn_f09", "gender": "F", "voice": "vi-VN-HoaiMyNeural", "rate": "+11%", "pitch": "-1Hz", "formant": 0.994, "eq": "clean"},
+    {"id": "vn_f10", "gender": "F", "voice": "vi-VN-HoaiMyNeural", "rate": "+11%", "pitch": "+2Hz", "formant": 1.008, "eq": "bright"},
+    {"id": "vn_f11", "gender": "F", "voice": "vi-VN-HoaiMyNeural", "rate": "+11%", "pitch": "+4Hz", "formant": 1.020, "eq": "airy"},
+    {"id": "vn_f12", "gender": "F", "voice": "vi-VN-HoaiMyNeural", "rate": "+11%", "pitch": "+7Hz", "formant": 1.032, "eq": "clean"},
+    {"id": "vn_f13", "gender": "F", "voice": "vi-VN-HoaiMyNeural", "rate": "+11%", "pitch": "+1Hz", "formant": 0.990, "eq": "podcast"},
+    {"id": "vn_f14", "gender": "F", "voice": "vi-VN-HoaiMyNeural", "rate": "+18%", "pitch": "-4Hz", "formant": 0.976, "eq": "studio"},
+    {"id": "vn_f15", "gender": "F", "voice": "vi-VN-HoaiMyNeural", "rate": "+18%", "pitch": "-1Hz", "formant": 0.992, "eq": "clean"},
+    {"id": "vn_f16", "gender": "F", "voice": "vi-VN-HoaiMyNeural", "rate": "+18%", "pitch": "+2Hz", "formant": 1.006, "eq": "bright"},
+    {"id": "vn_f17", "gender": "F", "voice": "vi-VN-HoaiMyNeural", "rate": "+18%", "pitch": "+5Hz", "formant": 1.022, "eq": "airy"},
+    {"id": "vn_f18", "gender": "F", "voice": "vi-VN-HoaiMyNeural", "rate": "+18%", "pitch": "+8Hz", "formant": 1.036, "eq": "bright"},
+    {"id": "vn_f19", "gender": "F", "voice": "vi-VN-HoaiMyNeural", "rate": "+18%", "pitch": "+3Hz", "formant": 1.012, "eq": "podcast"},
+    {"id": "vn_f20", "gender": "F", "voice": "vi-VN-HoaiMyNeural", "rate": "+18%", "pitch": "-2Hz", "formant": 0.984, "eq": "warm"},
+    # 10 Male personas (vi-VN-NamMinhNeural) across +4% / +11% / +18%
+    {"id": "vn_m01", "gender": "M", "voice": "vi-VN-NamMinhNeural", "rate": "+4%",  "pitch": "-6Hz", "formant": 0.968, "eq": "podcast"},
+    {"id": "vn_m02", "gender": "M", "voice": "vi-VN-NamMinhNeural", "rate": "+4%",  "pitch": "-2Hz", "formant": 0.988, "eq": "warm"},
+    {"id": "vn_m03", "gender": "M", "voice": "vi-VN-NamMinhNeural", "rate": "+4%",  "pitch": "+2Hz", "formant": 1.010, "eq": "studio"},
+    {"id": "vn_m04", "gender": "M", "voice": "vi-VN-NamMinhNeural", "rate": "+11%", "pitch": "-5Hz", "formant": 0.974, "eq": "warm"},
+    {"id": "vn_m05", "gender": "M", "voice": "vi-VN-NamMinhNeural", "rate": "+11%", "pitch": "-1Hz", "formant": 0.995, "eq": "clean"},
+    {"id": "vn_m06", "gender": "M", "voice": "vi-VN-NamMinhNeural", "rate": "+11%", "pitch": "+3Hz", "formant": 1.016, "eq": "bright"},
+    {"id": "vn_m07", "gender": "M", "voice": "vi-VN-NamMinhNeural", "rate": "+11%", "pitch": "+6Hz", "formant": 1.030, "eq": "airy"},
+    {"id": "vn_m08", "gender": "M", "voice": "vi-VN-NamMinhNeural", "rate": "+18%", "pitch": "-3Hz", "formant": 0.982, "eq": "studio"},
+    {"id": "vn_m09", "gender": "M", "voice": "vi-VN-NamMinhNeural", "rate": "+18%", "pitch": "+1Hz", "formant": 1.005, "eq": "clean"},
+    {"id": "vn_m10", "gender": "M", "voice": "vi-VN-NamMinhNeural", "rate": "+18%", "pitch": "+5Hz", "formant": 1.024, "eq": "bright"},
+]
+
+
+def pick_voice_persona(preferred_voice: str | None, ledger: dict, rng: random.Random) -> dict:
+    """Pick Least-Used-First persona from 30 acoustic presets (+4% / +11% / +18% speeds)."""
+    v_uses: dict[str, int] = ledger.setdefault("voice_use_counts", {})
+    if preferred_voice == "vi-VN-NamMinhNeural":
+        pool = [p for p in VOICE_PERSONAS if p["gender"] == "M"]
+    elif preferred_voice == "vi-VN-HoaiMyNeural" and rng.random() < 0.72:
+        pool = [p for p in VOICE_PERSONAS if p["gender"] == "F"]
+    else:
+        pool = VOICE_PERSONAS
+    min_u = min(v_uses.get(p["id"], 0) for p in pool)
+    fresh = [p for p in pool if v_uses.get(p["id"], 0) <= min_u]
+    picked = rng.choice(fresh)
+    v_uses[picked["id"]] = v_uses.get(picked["id"], 0) + 1
+    return picked
 
 TOPOLOGIES = [
     ["01_hook_pain", "02_action_demo", "04_product_closeup", "03_proof_result", "05_ending_packshot"],
@@ -154,8 +220,8 @@ def _to_ass_time(sec: float) -> str:
     return f"{h}:{m:02d}:{si:02d}.{cs:02d}"
 
 
-async def _tts_async(text: str, voice: str, rate: str, out_mp3: Path):
-    comm = edge_tts.Communicate(text, voice, rate=rate)
+async def _tts_async(text: str, voice: str, rate: str, pitch: str, out_mp3: Path):
+    comm = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch)
     words = []
     with open(out_mp3, "wb") as f:
         async for chunk in comm.stream():
@@ -168,9 +234,9 @@ async def _tts_async(text: str, voice: str, rate: str, out_mp3: Path):
     return words
 
 
-def synth_tts(text: str, voice: str, rate: str, out_mp3: Path, cache_dir: Path, retries: int = 4) -> list[dict]:
+def synth_tts(text: str, voice: str, rate: str, out_mp3: Path, cache_dir: Path, pitch: str = "+0Hz", retries: int = 4) -> list[dict]:
     cache_dir.mkdir(parents=True, exist_ok=True)
-    key = hashlib.sha256(f"{voice}|{rate}|{text}".encode("utf-8")).hexdigest()[:16]
+    key = hashlib.sha256(f"{voice}|{rate}|{pitch}|{text}".encode("utf-8")).hexdigest()[:16]
     c_mp3 = cache_dir / f"{key}.mp3"
     c_json = cache_dir / f"{key}.json"
     if c_mp3.exists() and c_json.exists():
@@ -180,7 +246,7 @@ def synth_tts(text: str, voice: str, rate: str, out_mp3: Path, cache_dir: Path, 
     last_err = None
     for attempt in range(1, retries + 1):
         try:
-            words = asyncio.run(asyncio.wait_for(_tts_async(text, voice, rate, out_mp3), timeout=20))
+            words = asyncio.run(asyncio.wait_for(_tts_async(text, voice, rate, pitch, out_mp3), timeout=20))
             shutil.copy2(out_mp3, c_mp3)
             c_json.write_text(json.dumps(words, ensure_ascii=False), encoding="utf-8")
             return words
@@ -356,7 +422,7 @@ def build_combinatorial_script(
     if all_fws:
         for offset in range(len(all_fws) * 2):
             fw = all_fws[(total_done + offset) % len(all_fws)]
-            inst = fw_lib.instantiate_framework(fw, profile, rng)
+            inst = fw_lib.instantiate_framework(fw, profile, rng, sku_dir=sku_dir, ledger=ledger)
             h = hashlib.sha1((inst["id"] + "|" + "|".join(b["text"] for b in inst["beats"])).encode("utf-8")).hexdigest()[:12]
             if h not in seen_hashes:
                 inst["script_hash"] = h
@@ -528,8 +594,7 @@ def assemble_slot_video(
         min_u = min(use_counts.get(c.name, 0) for c in fresh)
         low_tier = [c for c in fresh if use_counts.get(c.name, 0) <= min_u + 1]
         picked = rng.choice(low_tier)
-        if allow_flip:
-            use_counts[picked.name] = use_counts.get(picked.name, 0) + 1
+        use_counts[picked.name] = use_counts.get(picked.name, 0) + 1
         return picked
 
     # Rapid multi-creator montage mode (e.g. 3 fast ~1.3s cuts inside one sentence!)
@@ -735,8 +800,11 @@ def build_one_ad(idx: int, sku_dir: Path, profile: dict, out_dir: Path, ledger: 
     tpl = build_combinatorial_script(sku_dir, profile, ledger, rng, idx, framework_group=framework_group, framework_id=framework_id)
     check_compliance(tpl["beats"], profile.get("forbidden_words", []))
 
-    voice = tpl["voice"]
-    rate = tpl["rate"]
+    persona = pick_voice_persona(tpl.get("voice"), ledger, rng)
+    voice = persona["voice"]
+    rate = persona["rate"]
+    v_pitch = persona["pitch"]
+    eq_chain = _EQ_PROFILES.get(persona.get("eq", "clean"), _EQ_PROFILES["clean"])
     shot_bank = sku_dir / "shot_bank"
     tts_cache = sku_dir / "shot_bank/_tts_cache"
     seq_no = ledger.get("total_rendered", 0) + 1
@@ -751,12 +819,12 @@ def build_one_ad(idx: int, sku_dir: Path, profile: dict, out_dir: Path, ledger: 
     chosen_clip_names: list[str] = []
     t_cursor = 0.0
 
-    # Duration-preserving subtle formant/pitch shift factor (+-1.8%) so audio fingerprint is unique per video
-    pitch_f = round(rng.uniform(0.982, 1.018), 4)
+    # Persona formant factor + micro-jitter so every video has a distinct vocal signature
+    pitch_f = round(persona["formant"] * rng.uniform(0.992, 1.008), 4)
 
     for b_idx, beat in enumerate(tpl["beats"]):
         raw_mp3 = work / f"vo_{b_idx:02d}.mp3"
-        words = synth_tts(beat["text"], voice, rate, raw_mp3, tts_cache)
+        words = synth_tts(beat["text"], voice, rate, raw_mp3, tts_cache, pitch=v_pitch)
 
         trim_wav = work / f"vo_trim_{b_idx:02d}.wav"
         subprocess.run([
@@ -765,6 +833,7 @@ def build_one_ad(idx: int, sku_dir: Path, profile: dict, out_dir: Path, ledger: 
             "-af", (
                 "silenceremove=start_periods=1:start_silence=0.02:start_threshold=-45dB:"
                 "stop_periods=-1:stop_duration=0.05:stop_threshold=-42dB,"
+                f"{eq_chain},"
                 f"aresample=44100,asetrate=44100*{pitch_f:.4f},aresample=44100,atempo={1.0 / pitch_f:.4f}"
             ),
             "-ar", "44100", "-ac", "1", str(trim_wav),
@@ -923,6 +992,7 @@ def build_one_ad(idx: int, sku_dir: Path, profile: dict, out_dir: Path, ledger: 
     ometa[final_mp4.name] = {
         "framework_id": tpl.get("id", ""),
         "archetype": tpl.get("archetype", ""),
+        "voice_persona": f"{persona['id']} ({rate})",
         "duration": round(t_cursor, 2),
         "clips": chosen_clip_names,
         "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),

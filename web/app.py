@@ -749,6 +749,7 @@ def get_sku_status(sku_id: str) -> dict:
                 "status": m_rec.get("status", "pending"),
                 "framework_id": m_rec.get("framework_id", ""),
                 "archetype": m_rec.get("archetype", ""),
+                "voice_persona": m_rec.get("voice_persona", ""),
                 "duration": m_rec.get("duration"),
                 "clips_count": len(m_rec.get("clips") or []),
             })
@@ -1260,6 +1261,9 @@ class FactoryHandler(BaseHTTPRequestHandler):
                 if max_per_cr > 0:
                     cmd += ["--max-per-creator", str(max_per_cr)]
                 ok, msg = run_background_cmd(f"并行流水线：边下载·边审片·边入库 ({sku_id})", cmd, agent="autopilot", sku_label=sku_id, channel="ingest")
+            elif action == "expand_scripts":
+                cmd = [py, str(ENGINE_DIR / "01f_expand_vietnamese_scripts.py"), "--sku-dir", sku_dir, "--per-bucket", "40"]
+                ok, msg = run_background_cmd(f"AI 扩容 400 句合规越南语台词库 (40句/拍 · {sku_id})", cmd, agent="editor", sku_label=sku_id, channel="ingest")
             elif action == "ingest":
                 cmd = [py, str(ENGINE_DIR / "01_ingest_and_cut.py"), "--sku-dir", sku_dir]
                 ok, msg = run_background_cmd(f"转场切镜 + 刷新越南语定价尾帧 ({sku_id})", cmd, agent="slicer", sku_label=sku_id, channel="ingest")

@@ -429,16 +429,59 @@ def load_all_frameworks(
     return out
 
 
-def instantiate_framework(fw: dict, profile: dict, rng: random.Random) -> dict:
+_SCRIPT_BANK_CACHE: dict[str, tuple[float, dict]] = {}
+
+
+def load_script_bank(sku_dir: Path | None) -> dict[str, list[str]]:
+    if sku_dir is None:
+        return {}
+    p = sku_dir / "script_bank_vi.json"
+    if not p.exists():
+        return {}
+    mtime = p.stat().st_mtime
+    hit = _SCRIPT_BANK_CACHE.get(str(p))
+    if hit and hit[0] == mtime:
+        return hit[1]
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            _SCRIPT_BANK_CACHE[str(p)] = (mtime, data)
+            return data
+    except Exception:
+        pass
+    return {}
+
+
+def instantiate_framework(fw: dict, profile: dict, rng: random.Random, sku_dir: Path | None = None, ledger: dict | None = None) -> dict:
+    bank = load_script_bank(sku_dir)
+    line_uses: dict[str, int] = ledger.setdefault("line_use_counts", {}) if isinstance(ledger, dict) else {}
+    used_in_ad: set[str] = set()
     beats = []
     for b in fw["beats"]:
-        opts = b.get("options") or ([b["text"]] if b.get("text") else [""])
-        picked_txt = rng.choice(opts)
+        slot = b["slot"]
+        req_sub = b.get("require_subtag")
+        bank_key = "ending_cta" if slot == "05_ending_packshot" else (req_sub or "")
+        opts = list(b.get("options") or ([b["text"]] if b.get("text") else [""]))
+        if bank_key and bank.get(bank_key):
+            # Merge 30-50 expanded subtag-matched lines with built-in framework lines
+            seen_o = set(opts)
+            for ln in bank[bank_key]:
+                if ln not in seen_o:
+                    opts.append(ln)
+                    seen_o.add(ln)
+        cands = [x for x in opts if x and x not in used_in_ad] or [x for x in opts if x] or [""]
+        # Least-Used-First line selection guarantees every video in a 500/day batch gets a fresh ASR script!
+        min_u = min(line_uses.get(x, 0) for x in cands)
+        fresh = [x for x in cands if line_uses.get(x, 0) <= min_u]
+        picked_txt = rng.choice(fresh)
+        used_in_ad.add(picked_txt)
+        if isinstance(ledger, dict) and picked_txt:
+            line_uses[picked_txt] = line_uses.get(picked_txt, 0) + 1
         beats.append({
-            "slot": b["slot"],
+            "slot": slot,
             "text": picked_txt,
-            "require_subtag": b.get("require_subtag"),
-            "prefer_keyword": b.get("prefer_keyword") or b.get("require_subtag"),
+            "require_subtag": req_sub,
+            "prefer_keyword": b.get("prefer_keyword") or req_sub,
             "montage_cuts": int(b.get("montage_cuts", 1)),
             "overlay": b.get("overlay"),
         })

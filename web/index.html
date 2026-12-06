@@ -587,7 +587,10 @@
             <button class="cyan" onclick="runAction('ingest')" style="flex:1">刷新越南语尾帧 & 拆镜</button>
           </div>
           <div class="row" style="margin-top:8px">
-            <button class="primary" onclick="generateSkuScripts()" style="width:100%">✨ AI 看官图一键生成新品越南语多框架文案池</button>
+            <button class="primary" onclick="runAction('expand_scripts')" style="flex:1">🔥 AI 扩容 400 句越南语台词库 (40句/拍 · 日产500条防重)</button>
+          </div>
+          <div class="row" style="margin-top:6px">
+            <button class="sec" onclick="generateSkuScripts()" style="width:100%">✨ AI 看官图生成新品专属框架</button>
           </div>
           <div id="skuScriptMsg" style="font-size:11px;color:var(--emerald);margin-top:4px"></div>
           <label style="margin-top:12px">当前 SKU 六槽原子镜头库存</label>
@@ -1195,6 +1198,7 @@ async function loadSku(silent = false) {
         <div class="vtitle">${o.name} <span style="color:var(--muted)">(${o.size_mb} MB)</span></div>
         <div class="vmeta">
           ${fwTxt ? `<span class="vbadge">🎬 ${escapeHtml(fwTxt)}</span>` : ""}
+          ${o.voice_persona ? `<span class="vbadge">🎙️ ${escapeHtml(o.voice_persona)}</span>` : ""}
           ${o.clips_count ? `<span class="vbadge">${o.clips_count} 镜</span>` : ""}
           ${o.duration ? `<span class="vbadge">${o.duration}s</span>` : ""}
         </div>
