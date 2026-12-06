@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tri-Bot 总控台 & 协作群 · Antigravity(总调度) × Codex × GrokBot #1/#2</title>
+  <style>
+    :root {
+      --bg: #0a0a0d;
+      --side: #111217;
+      --card: #16181f;
+      --card2: #1c1f29;
+      --border: #232632;
+      --border-hi: #34394c;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --dim: #6b7280;
+      --agy: #a855f7;
+      --codex: #10b981;
+      --grok: #f59e0b;
+      --grok2: #fb923c;
+      --user: #3b82f6;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13.5px; overflow: hidden; }
+
+    .app { display: grid; grid-template-columns: 256px minmax(0, 1fr) 320px; height: 100vh; }
+    @media (max-width: 1120px) { .app { grid-template-columns: 230px minmax(0, 1fr); } .right-drawer { display: none; } }
+
+    /* LEFT SIDEBAR */
+    .sidebar {
+      background: var(--side); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; padding: 14px 12px; gap: 14px; overflow-y: auto;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 4px 6px; }
+    .brand-logo {
+      width: 32px; height: 32px; border-radius: 9px; background: #fff; color: #0a0a0d;
+      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px;
+    }
+    .brand-title { font-weight: 700; font-size: 14.5px; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #0c0d11; padding: 4px; border-radius: 10px; border: 1px solid var(--border); }
+    .ms-btn {
+      padding: 7px 6px; border: none; border-radius: 7px; cursor: pointer; font-size: 12px; font-weight: 700;
+      background: transparent; color: var(--muted); transition: 0.14s;
+    }
+    .ms-btn.active { background: #fff; color: #0a0a0d; }
+
+    .nav-label { font-size: 11px; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: 0.6px; padding: 0 8px; margin-bottom: 5px; }
+    .ch-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 10px; border-radius: 9px; cursor: pointer; color: var(--muted); font-weight: 500; transition: 0.14s;
+    }
+    .ch-item:hover { background: var(--card); color: var(--text); }
+    .ch-item.active { background: var(--card2); color: #fff; font-weight: 600; }
+
+    .bot-list { display: flex; flex-direction: column; gap: 7px; }
+    .bot-row {
+      display: flex; align-items: center; gap: 9px; padding: 8px 9px; border-radius: 10px;
+      background: var(--card); border: 1px solid var(--border); cursor: pointer; transition: 0.15s;
+    }
+    .bot-row:hover { border-color: var(--border-hi); }
+    .av {
+      width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 700;
+      border: 1.5px solid var(--c, #666); background: color-mix(in srgb, var(--c, #666) 16%, #111); color: #fff;
+    }
+    .bot-meta { min-width: 0; flex: 1; }
+    .bot-name { font-size: 12.5px; font-weight: 700; display: flex; align-items: center; gap: 5px; }
+    .bot-role { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat-mini { font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 999px; white-space: nowrap; }
+    .sm-todo { background: rgba(245,158,11,.18); color: #fbbf24; }
+    .sm-run { background: rgba(59,130,246,.2); color: #60a5fa; }
+    .sm-ok { background: rgba(16,185,129,.18); color: #34d399; }
+
+    .side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 7px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .side-btn {
+      width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 12px; font-weight: 600;
+      cursor: pointer; text-align: left; text-decoration: none; display: block; transition: 0.14s;
+    }
+    .side-btn:hover { background: var(--card2); border-color: var(--border-hi); }
+
+    /* CENTER WORKSPACE */
+    .main-col { display: flex; flex-direction: column; height: 100vh; min-width: 0; background: var(--bg); }
+    .chat-head {
+      height: 56px; padding: 0 22px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+      background: rgba(10, 10, 13, 0.9);
+    }
+    .ch-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .ch-desc { font-size: 12px; color: var(--muted); margin-left: 4px; font-weight: 400; }
+    .typing-pill {
+      display: none; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #34d399; font-size: 12px; font-weight: 600;
+    }
+    .typing-pill.show { display: inline-flex; }
+
+    /* BOSS MASTER DISPATCH CONSOLE VIEW */
+    .console-view { flex: 1; overflow-y: auto; padding: 18px 22px; display: none; flex-direction: column; gap: 16px; }
+    .console-view.active { display: flex; }
+
+    .kpi-grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+    .kpi-card span { display: block; font-size: 11.5px; color: var(--muted); }
+    .kpi-card b { display: block; font-size: 26px; font-family: Consolas, monospace; margin-top: 2px; }
+
+    .agent-lanes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 900px) { .agent-lanes { grid-template-columns: repeat(2, 1fr); } }
+    .lane-card {
+      background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--c);
+      border-radius: 11px; padding: 11px 12px; cursor: pointer; transition: 0.15s;
+    }
+    .lane-card:hover, .lane-card.selected { border-color: var(--c); background: var(--card2); }
+    .lane-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+    .lane-nums { display: flex; gap: 8px; font-size: 11.5px; color: var(--muted); }
+    .lane-nums b { font-family: Consolas, monospace; }
+
+    .filter-bar { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .fpills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .fpill {
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    }
+    .fpill.active { background: #fff; color: #0a0a0d; border-color: #fff; }
+
+    .task-board { display: flex; flex-direction: column; gap: 9px; }
+    .tb-row {
+      background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--sc, var(--dim));
+      border-radius: 11px; padding: 12px 14px;
+    }
+    .tb-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 5px; flex-wrap: wrap; }
+    .tb-title { font-weight: 700; font-size: 13.5px; color: #fff; }
+    .tb-spec { font-size: 12px; color: var(--muted); margin-bottom: 6px; line-height: 1.5; }
+    .tb-res { background: #0c0d12; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #d1fae5; white-space: pre-wrap; margin-bottom: 6px; }
+    .tb-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tbtn {
+      padding: 4px 9px; border-radius: 6px; border: 1px solid var(--border-hi);
+      background: var(--card2); color: var(--text); font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .tbtn:hover { background: #2c3142; }
+    .tbtn.ok { border-color: rgba(16,185,129,.5); color: #34d399; }
+    .tbtn.run { border-color: rgba(59,130,246,.5); color: #60a5fa; }
+
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .b-todo { background: rgba(245,158,11,.18); color: #fbbf24; }
+    .b-in_progress { background: rgba(59,130,246,.2); color: #60a5fa; }
+    .b-done { background: rgba(16,185,129,.18); color: #34d399; }
+    .b-blocked { background: rgba(239,68,68,.2); color: #f87171; }
+    .b-review { background: rgba(168,85,247,.2); color: #d8b4fe; }
+
+    /* CHAT VIEW */
+    .chat-view { flex: 1; display: none; flex-direction: column; min-height: 0; }
+    .chat-view.active { display: flex; }
+    .messages { flex: 1; overflow-y: auto; padding: 18px 24px; display: flex; flex-direction: column; gap: 15px; }
+    .msg { display: flex; gap: 12px; max-width: 860px; width: 100%; }
+    .msg.mine { align-self: flex-end; flex-direction: row-reverse; }
+    .msg-body { min-width: 0; flex: 1; }
+    .msg-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 12px; }
+    .msg.mine .msg-head { justify-content: flex-end; }
+    .msg-author { font-weight: 700; color: #fff; }
+    .role-chip { font-size: 10.5px; padding: 1px 7px; border-radius: 999px; font-weight: 600; border: 1px solid var(--border-hi); color: var(--muted); background: var(--card); }
+    .role-chip.antigravity { border-color: rgba(168,85,247,.5); color: #d8b4fe; background: rgba(168,85,247,.14); }
+    .role-chip.codex { border-color: rgba(16,185,129,.5); color: #34d399; background: rgba(16,185,129,.14); }
+    .role-chip.grokbot, .role-chip.grokbot2 { border-color: rgba(245,158,11,.5); color: #fbbf24; background: rgba(245,158,11,.14); }
+    .msg-time { color: var(--dim); font-size: 11px; font-family: Consolas, monospace; }
+    .bubble { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 11px 14px; white-space: pre-wrap; word-break: break-word; line-height: 1.58; color: #e5e7eb; }
+    .msg.mine .bubble { background: #1d2438; border-color: #2e3b5c; color: #f8fafc; }
+    .msg.codex .bubble { border-left: 3px solid var(--codex); }
+    .msg.grokbot .bubble, .msg.grokbot2 .bubble { border-left: 3px solid var(--grok); }
+    .msg.antigravity .bubble { border-left: 3px solid var(--agy); }
+    .mention { color: #60a5fa; font-weight: 700; }
+
+    .composer-wrap { padding: 12px 24px 16px; border-top: 1px solid var(--border); background: var(--bg); }
+    .quick-mentions { display: flex; gap: 7px; margin-bottom: 8px; flex-wrap: wrap; align-items: center; }
+    .qchip { padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; cursor: pointer; background: var(--card); border: 1px solid var(--border); color: var(--muted); }
+    .qchip:hover { color: #fff; border-color: var(--border-hi); }
+    .composer { display: flex; align-items: flex-end; gap: 10px; background: var(--card); border: 1px solid var(--border-hi); border-radius: 18px; padding: 9px 12px 9px 16px; }
+    .composer textarea { flex: 1; background: transparent; border: none; color: #fff; font-size: 13.5px; resize: none; min-height: 24px; max-height: 130px; outline: none; font-family: inherit; }
+    .send-btn { width: 36px; height: 36px; border-radius: 50%; border: none; cursor: pointer; flex-shrink: 0; background: #fff; color: #0a0a0d; font-size: 16px; font-weight: 800; }
+
+    /* RIGHT DRAWER */
+    .right-drawer { background: var(--side); border-left: 1px solid var(--border); display: flex; flex-direction: column; padding: 14px; gap: 14px; overflow-y: auto; }
+    .rsec { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .rsec h3 { margin: 0 0 8px; font-size: 12.5px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+    .rsec label { display: block; font-size: 11px; color: var(--muted); margin: 7px 0 3px; }
+    .rsec textarea, .rsec input, .rsec select { width: 100%; background: #0d0e13; border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 7px 9px; font-size: 12px; font-family: inherit; }
+    .save-ctx-btn { margin-top: 8px; width: 100%; padding: 7px; border-radius: 8px; border: 1px solid rgba(168,85,247,.5); background: rgba(168,85,247,.16); color: #e9d5ff; font-weight: 600; font-size: 12px; cursor: pointer; }
+    .tlist { display: flex; flex-direction: column; gap: 7px; max-height: 210px; overflow-y: auto; }
+    .titem { background: #0d0e13; border: 1px solid var(--border); border-radius: 8px; padding: 8px 9px; font-size: 12px; }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">⚡</div>
+      <div>
+        <div class="brand-title">Tri-Bot 总控台</div>
+        <div class="brand-sub">Antigravity 总调度 · 四方协同</div>
+      </div>
+    </div>
+
+    <div class="mode-switch">
+      <button class="ms-btn active" id="btn-console" onclick="switchView('console')">📊 任务总控台</button>
+      <button class="ms-btn" id="btn-chat" onclick="switchView('chat')">💬 群聊频道</button>
+    </div>
+
+    <div>
+      <div class="nav-label">群聊频道</div>
+      <div class="ch-item active" id="ch-general" onclick="switchChannel('general')"><span># 总指挥群</span><span style="font-size:11px">全员</span></div>
+      <div class="ch-item" id="ch-sourcing" onclick="switchChannel('sourcing')"><span># 选品与拉片</span><span style="font-size:11px">素材</span></div>
+      <div class="ch-item" id="ch-scripts" onclick="switchChannel('scripts')"><span># 代码与脚本</span><span style="font-size:11px">研发</span></div>
+    </div>
+
+    <div>
+      <div class="nav-label">Agent 实时工单状态</div>
+      <div class="bot-list">
+        <div class="bot-row" onclick="filterByAgent('antigravity')">
+          <div class="av" style="--c:var(--agy)">A</div>
+          <div class="bot-meta">
+            <div class="bot-name">Antigravity</div>
+            <div class="bot-role">总调度 · 混剪/选品/4080</div>
+          </div>
+          <span class="stat-mini sm-ok" id="sb-antigravity">在线</span>
+        </div>
+        <div class="bot-row" onclick="filterByAgent('codex')">
+          <div class="av" style="--c:var(--codex)">C</div>
+          <div class="bot-meta">
+            <div class="bot-name">ChatGPT · Codex</div>
+            <div class="bot-role">代码/文案/测算执行</div>
+          </div>
+          <span class="stat-mini sm-ok" id="sb-codex">待命</span>
+        </div>
+        <div class="bot-row" onclick="filterByAgent('grokbot')">
+          <div class="av" style="--c:var(--grok)">G1</div>
+          <div class="bot-meta">
+            <div class="bot-name">GrokBot #1</div>
+            <div class="bot-role">本土60秒建联/日报</div>
+          </div>
+          <span class="stat-mini sm-todo" id="sb-grokbot">0待干</span>
+        </div>
+        <div class="bot-row" onclick="filterByAgent('grokbot2')">
+          <div class="av" style="--c:var(--grok2)">G2</div>
+          <div class="bot-meta">
+            <div class="bot-name">GrokBot #2 ($30)</div>
+            <div class="bot-role">上架/跨境测品/2号店</div>
+          </div>
+          <span class="stat-mini sm-todo" id="sb-grokbot2">0待干</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-foot">
+      <button class="side-btn" onclick="copyGrokPrompt(1)">📋 复制 GrokBot #1 接单口令</button>
+      <button class="side-btn" onclick="copyGrokPrompt(2)">📋 复制 GrokBot #2 ($30) 口令</button>
+      <a class="side-btn" href="http://127.0.0.1:8788" target="_blank">🎬 打开 AI 出海指挥台 (:8788)</a>
+    </div>
+  </aside>
+
+  <!-- CENTER MAIN AREA -->
+  <main class="main-col">
+    <div class="chat-head">
+      <div class="ch-title">
+        <span id="headTitle">📊 总调度任务总控台</span>
+        <span class="ch-desc" id="headDesc">一眼掌握所有已派发任务 · 谁在干 · 谁还没干 · 交付结果</span>
+      </div>
+      <div class="typing-pill" id="typingPill">● <span id="typingText">Codex 执行中...</span></div>
+    </div>
+
+    <!-- VIEW 1: BOSS MASTER DISPATCH CONSOLE (DEFAULT) -->
+    <section class="console-view active" id="view-console">
+      <div class="kpi-grid4">
+        <div class="kpi-card"><span>🔴 还没干 (TODO 待领)</span><b style="color:#fbbf24" id="k-todo">0</b></div>
+        <div class="kpi-card"><span>🔵 正在干 (IN_PROGRESS)</span><b style="color:#60a5fa" id="k-run">0</b></div>
+        <div class="kpi-card"><span>🟢 已完成 (DONE)</span><b style="color:#34d399" id="k-done">0</b></div>
+        <div class="kpi-card"><span>⚠️ 阻塞/异常 (BLOCKED)</span><b style="color:#f87171" id="k-blk">0</b></div>
+      </div>
+
+      <div class="agent-lanes" id="agentLanes"></div>
+
+      <div class="filter-bar">
+        <div class="fpills">
+          <span class="fpill active" id="fs-all" onclick="setStatusFilter('all')">全部任务</span>
+          <span class="fpill" id="fs-todo" onclick="setStatusFilter('todo')">🔴 还没干</span>
+          <span class="fpill" id="fs-in_progress" onclick="setStatusFilter('in_progress')">🔵 正在干</span>
+          <span class="fpill" id="fs-done" onclick="setStatusFilter('done')">🟢 已完成</span>
+          <span class="fpill" id="fs-blocked" onclick="setStatusFilter('blocked')">⚠️ 卡住</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted)" id="filterHint">当前显示：全部 Agent</div>
+      </div>
+
+      <div class="task-board" id="taskBoard"></div>
+    </section>
+
+    <!-- VIEW 2: GROKBOT-STYLE GROUP CHAT -->
+    <section class="chat-view" id="view-chat">
+      <div class="messages" id="msgStream"></div>
+      <div class="composer-wrap">
+        <div class="quick-mentions">
+          <span style="font-size:11px;color:var(--dim)">快捷派活：</span>
+          <span class="qchip" onclick="insertMention('@codex ')">🟢 @Codex 立即干活(自动回群)</span>
+          <span class="qchip" onclick="insertMention('@grokbot ')">🟡 @GrokBot#1 本土建联</span>
+          <span class="qchip" onclick="insertMention('@grokbot2 ')">🟠 @GrokBot#2 上架/跨境</span>
+          <span class="qchip" onclick="insertMention('@antigravity ')">🟣 @Antigravity 总调度</span>
+        </div>
+        <div class="composer">
+          <textarea id="chatInput" rows="1" placeholder="在群里直接说话，@codex 会自动带共享记忆唤醒本机 Codex 回群... (Enter 发送)"></textarea>
+          <button class="send-btn" onclick="sendChat()" title="发送">↑</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- RIGHT DRAWER: QUICK DISPATCH + SHARED MEMORY + ARTIFACTS -->
+  <aside class="right-drawer">
+    <div class="rsec">
+      <h3><span>⚡ 老板 / 总调度一键派新活</span></h3>
+      <label style="margin-top:0">任务标题</label>
+      <input id="newTTitle" placeholder="如：把修眉刀佣金调到 15% 并跑 500 达人" />
+      <div style="display:flex;gap:6px;margin-top:6px">
+        <select id="newTOwner" style="flex:1">
+          <option value="grokbot">派给 GrokBot #1</option>
+          <option value="grokbot2">派给 GrokBot #2 ($30)</option>
+          <option value="codex">派给 Codex (自动执行)</option>
+          <option value="antigravity">派给 Antigravity</option>
+        </select>
+        <select id="newTPrio" style="width:92px">
+          <option value="high">高优</option>
+          <option value="normal">普通</option>
+        </select>
+      </div>
+      <label>详细要求</label>
+      <textarea id="newTSpec" rows="2" placeholder="写明验收标准与文件路径..."></textarea>
+      <button class="save-ctx-btn" onclick="dispatchNewTask()">🚀 派发任务</button>
+    </div>
+
+    <div class="rsec">
+      <h3><span>📌 共享项目记忆（全员可见）</span></h3>
+      <label style="margin-top:0">当前目标 (Current Goal)</label>
+      <textarea id="ctxGoal" rows="3"></textarea>
+      <label>核心背景 (Background)</label>
+      <textarea id="ctxBg" rows="4"></textarea>
+      <button class="save-ctx-btn" onclick="saveContext()">💾 保存同步给全部 Bot</button>
+      <div id="ctxMsg" style="font-size:11px;color:#34d399;margin-top:4px"></div>
+    </div>
+
+    <div class="rsec">
+      <h3><span>📦 共享交付文件</span></h3>
+      <div class="tlist" id="artList"></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+let currentView = "console";
+let currentChannel = "general";
+let statusFilter = "all";
+let agentFilter = "all";
+let lastMsgCount = -1;
+let ctxLoaded = false;
+let latestOverview = null;
+
+const CH_TITLES = { general: "# 总指挥群", sourcing: "# 选品与拉片", scripts: "# 代码与脚本" };
+const AGENT_META = {
+  user:        { name: "老板 (你)",         role: "决策者",    av: "你", c: "#3b82f6" },
+  antigravity: { name: "Antigravity",      role: "总调度",    av: "A",  c: "#a855f7" },
+  codex:       { name: "ChatGPT · Codex",  role: "执行官",    av: "C",  c: "#10b981" },
+  grokbot:     { name: "GrokBot #1",       role: "本土建联官", av: "G1", c: "#f59e0b" },
+  grokbot2:    { name: "GrokBot #2 ($30)", role: "上架/跨境官", av: "G2", c: "#fb923c" },
+};
+const STATUS_LABEL = { todo: "🔴 还没干 (TODO)", in_progress: "🔵 正在干", done: "🟢 已完成", blocked: "⚠️ 卡住", review: "🟣 待验收" };
+const STATUS_COLOR = { todo: "#f59e0b", in_progress: "#3b82f6", done: "#10b981", blocked: "#ef4444", review: "#a855f7" };
+
+const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+const formatBody = txt => esc(txt).replace(/(@(?:codex|chatgpt|grokbot2|grokbot|grok|antigravity|all))/gi, '<span class="mention">$1</span>');
+
+function switchView(v) {
+  currentView = v;
+  document.getElementById("btn-console").classList.toggle("active", v === "console");
+  document.getElementById("btn-chat").classList.toggle("active", v === "chat");
+  document.getElementById("view-console").classList.toggle("active", v === "console");
+  document.getElementById("view-chat").classList.toggle("active", v === "chat");
+  if (v === "console") {
+    document.getElementById("headTitle").textContent = "📊 总调度任务总控台";
+    document.getElementById("headDesc").textContent = "一眼掌握所有已派发任务 · 谁在干 · 谁还没干 · 交付结果";
+  } else {
+    document.getElementById("headTitle").textContent = CH_TITLES[currentChannel] || "# 总指挥群";
+    document.getElementById("headDesc").textContent = "4 个 AI 成员共享右侧项目记忆，无需重复转述背景";
+  }
+}
+
+function switchChannel(ch) {
+  currentChannel = ch;
+  lastMsgCount = -1;
+  document.querySelectorAll(".ch-item").forEach(e => e.classList.remove("active"));
+  document.getElementById("ch-" + ch).classList.add("active");
+  switchView("chat");
+  refresh(true);
+}
+
+function setStatusFilter(st) {
+  statusFilter = st;
+  document.querySelectorAll(".fpill").forEach(e => e.classList.remove("active"));
+  document.getElementById("fs-" + st)?.classList.add("active");
+  if (latestOverview) renderConsole(latestOverview);
+}
+
+function filterByAgent(ag) {
+  agentFilter = (agentFilter === ag) ? "all" : ag;
+  switchView("console");
+  if (latestOverview) renderConsole(latestOverview);
+}
+
+function insertMention(prefix) {
+  switchView("chat");
+  const el = document.getElementById("chatInput");
+  if (!el.value.startsWith(prefix)) el.value = prefix + el.value;
+  el.focus();
+}
+
+function renderConsole(d) {
+  const tasks = d.tasks || [];
+  const cnt = { todo: 0, in_progress: 0, done: 0, blocked: 0 };
+  const byAg = { antigravity: { todo:0, in_progress:0, done:0 }, codex: { todo:0, in_progress:0, done:0 }, grokbot: { todo:0, in_progress:0, done:0 }, grokbot2: { todo:0, in_progress:0, done:0 } };
+  tasks.forEach(t => {
+    if (cnt[t.status] !== undefined) cnt[t.status]++;
+    const ag = byAg[t.owner];
+    if (ag && ag[t.status] !== undefined) ag[t.status]++;
+  });
+
+  document.getElementById("k-todo").textContent = cnt.todo;
+  document.getElementById("k-run").textContent = cnt.in_progress;
+  document.getElementById("k-done").textContent = cnt.done;
+  document.getElementById("k-blk").textContent = cnt.blocked;
+
+  // Sidebar live pills
+  ["antigravity", "codex", "grokbot", "grokbot2"].forEach(ag => {
+    const el = document.getElementById("sb-" + ag);
+    if (!el) return;
+    const st = byAg[ag];
+    if (st.in_progress > 0) { el.className = "stat-mini sm-run"; el.textContent = `${st.in_progress}在干`; }
+    else if (st.todo > 0) { el.className = "stat-mini sm-todo"; el.textContent = `${st.todo}未干`; }
+    else { el.className = "stat-mini sm-ok"; el.textContent = `全完(${st.done})`; }
+  });
+
+  // 4 Agent Lanes
+  document.getElementById("agentLanes").innerHTML = ["antigravity", "codex", "grokbot", "grokbot2"].map(ag => {
+    const m = AGENT_META[ag];
+    const st = byAg[ag];
+    const stateTxt = st.in_progress > 0 ? "🔵 干活中" : (st.todo > 0 ? "🔴 有活没干" : "🟢 空闲/已完");
+    return `
+      <div class="lane-card ${agentFilter === ag ? 'selected' : ''}" style="--c:${m.c}" onclick="filterByAgent('${ag}')">
+        <div class="lane-head"><span>${m.name}</span><span style="font-size:11px">${stateTxt}</span></div>
+        <div class="lane-nums">
+          <span>未干 <b style="color:#fbbf24">${st.todo}</b></span>
+          <span>在干 <b style="color:#60a5fa">${st.in_progress}</b></span>
+          <span>已完 <b style="color:#34d399">${st.done}</b></span>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("filterHint").textContent =
+    `当前筛选：${agentFilter === "all" ? "全部 Agent" : AGENT_META[agentFilter].name} · ${statusFilter === "all" ? "全部状态" : STATUS_LABEL[statusFilter]}`;
+
+  const filtered = tasks.filter(t => (agentFilter === "all" || t.owner === agentFilter) && (statusFilter === "all" || t.status === statusFilter));
+  document.getElementById("taskBoard").innerHTML = filtered.length ? filtered.map(t => {
+    const om = AGENT_META[t.owner] || { name: t.owner, c: "#6b7280" };
+    return `
+      <div class="tb-row" style="--sc:${STATUS_COLOR[t.status] || '#6b7280'}">
+        <div class="tb-top">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span style="font-family:Consolas,monospace;color:var(--dim)">#${t.id}</span>
+            <span class="role-chip ${t.owner}">${esc(om.name)}</span>
+            <span class="tb-title">${esc(t.title)}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="badge b-${t.status}">${STATUS_LABEL[t.status] || t.status}</span>
+            <span style="font-size:11px;color:var(--dim);font-family:Consolas,monospace">${esc((t.updated_at || "").slice(5, 16))}</span>
+          </div>
+        </div>
+        ${t.spec ? `<div class="tb-spec">任务要求：${esc(t.spec)}</div>` : ""}
+        ${t.result ? `<div class="tb-res">交付结果：${esc(t.result.slice(0, 600))}</div>` : ""}
+        <div class="tb-actions">
+          ${t.status !== "in_progress" ? `<button class="tbtn run" onclick="setTaskStatus(${t.id},'in_progress')">▶ 标为正在干</button>` : ""}
+          ${t.status !== "done" ? `<button class="tbtn ok" onclick="setTaskStatus(${t.id},'done')">✔ 标为已完成</button>` : ""}
+          ${t.status !== "todo" ? `<button class="tbtn" onclick="setTaskStatus(${t.id},'todo')">↩ 退回待干</button>` : ""}
+        </div>
+      </div>
+    `;
+  }).join("") : `<div style="color:var(--dim);padding:28px;text-align:center">当前筛选条件下暂无任务</div>`;
+}
+
+async function setTaskStatus(id, status) {
+  await fetch("/api/task/update", { method: "POST", body: JSON.stringify({ task_id: id, status, actor: "user" }) });
+  refresh(false);
+}
+
+async function dispatchNewTask() {
+  const title = document.getElementById("newTTitle").value.trim();
+  const owner = document.getElementById("newTOwner").value;
+  const priority = document.getElementById("newTPrio").value;
+  const spec = document.getElementById("newTSpec").value.trim();
+  if (!title) return alert("请输入任务标题");
+  if (owner === "codex") {
+    await fetch("/api/dispatch_codex", { method: "POST", body: JSON.stringify({ title, prompt: spec || title, from_agent: "user", channel: currentChannel }) });
+  } else {
+    await fetch("/api/task/create", { method: "POST", body: JSON.stringify({ title, owner, creator: "user", priority, spec, channel: currentChannel }) });
+  }
+  document.getElementById("newTTitle").value = "";
+  document.getElementById("newTSpec").value = "";
+  refresh(true);
+}
+
+async function refresh(forceScroll) {
+  const d = await fetch(`/api/overview?channel=${encodeURIComponent(currentChannel)}`).then(r => r.json());
+  latestOverview = d;
+  renderConsole(d);
+
+  const tp = d.typing || {};
+  const tKeys = Object.keys(tp);
+  const pill = document.getElementById("typingPill");
+  if (tKeys.length) {
+    document.getElementById("typingText").textContent = tp[tKeys[0]];
+    pill.classList.add("show");
+  } else {
+    pill.classList.remove("show");
+  }
+
+  const ae = document.activeElement;
+  if (!ctxLoaded || (ae !== document.getElementById("ctxGoal") && ae !== document.getElementById("ctxBg"))) {
+    document.getElementById("ctxGoal").value = d.context.current_goal || "";
+    document.getElementById("ctxBg").value = d.context.background || "";
+    ctxLoaded = true;
+  }
+
+  const msgs = d.messages || [];
+  if (forceScroll || msgs.length !== lastMsgCount) {
+    const stream = document.getElementById("msgStream");
+    stream.innerHTML = msgs.map(m => {
+      const meta = AGENT_META[m.from_agent] || { name: m.from_agent, role: "Bot", av: "B", c: "#6b7280" };
+      const isMine = m.from_agent === "user";
+      return `
+        <div class="msg ${isMine ? 'mine' : m.from_agent}">
+          <div class="av" style="--c:${meta.c}">${meta.av}</div>
+          <div class="msg-body">
+            <div class="msg-head">
+              <span class="msg-author">${esc(meta.name)}</span>
+              <span class="role-chip ${m.from_agent}">${esc(meta.role)}</span>
+              ${m.to_agent && m.to_agent !== "all" ? `<span style="color:var(--dim)">→ @${esc(m.to_agent)}</span>` : ""}
+              <span class="msg-time">${esc((m.created_at || "").slice(11))}</span>
+            </div>
+            <div class="bubble">${formatBody(m.content)}</div>
+          </div>
+        </div>
+      `;
+    }).join("");
+    stream.scrollTop = stream.scrollHeight;
+    lastMsgCount = msgs.length;
+  }
+
+  const arts = d.artifacts || [];
+  document.getElementById("artList").innerHTML = arts.slice(0, 12).map(a => `
+    <div class="titem">
+      <div style="font-size:11.5px;color:var(--muted);margin-bottom:2px"><strong>${esc(a.author)}</strong> · ${esc(a.name)}</div>
+      <div style="font-family:Consolas,monospace;font-size:11px;color:#93c5fd;word-break:break-all">${esc(a.path)}</div>
+    </div>
+  `).join("");
+}
+
+async function sendChat() {
+  const el = document.getElementById("chatInput");
+  const content = el.value.trim();
+  if (!content) return;
+  el.value = "";
+  await fetch("/api/chat/send", { method: "POST", body: JSON.stringify({ from_agent: "user", channel: currentChannel, content }) });
+  refresh(true);
+}
+
+async function saveContext() {
+  await fetch("/api/context/save", {
+    method: "POST",
+    body: JSON.stringify({ actor: "user", current_goal: document.getElementById("ctxGoal").value, background: document.getElementById("ctxBg").value })
+  });
+  const m = document.getElementById("ctxMsg");
+  m.textContent = "✅ 已保存同步给全部 4 个 AI 成员！";
+  setTimeout(() => { m.textContent = ""; }, 3000);
+}
+
+function copyGrokPrompt(num) {
+  const ag = num === 2 ? "grokbot2" : "grokbot";
+  const role = num === 2 ? "GrokBot #2 ($30 · 上架/跨境测品/2号店)" : "GrokBot #1 (本土主力 · 60秒极速建联/日报)";
+  const txt = `你作为「${role}」(${ag}) 接入本机总控台（Antigravity 总调度）。请先执行：\n1) 读取最新项目背景：python d:\\tk视频工作站\\tri_agent_hub\\hub_cli.py context\n2) 查看派给你的未干任务：python d:\\tk视频工作站\\tri_agent_hub\\hub_cli.py tasks --owner ${ag}\n3) 开始干活时把任务标为 in_progress，干完标 done：python d:\\tk视频工作站\\tri_agent_hub\\hub_cli.py task-update --id <ID> --status in_progress --actor ${ag}`;
+  navigator.clipboard.writeText(txt).then(() => alert(`已复制 ${role} 接单口令！`));
+}
+
+document.getElementById("chatInput").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat(); }
+});
+
+refresh(true);
+setInterval(() => refresh(false), 2500);
+</script>
+</body>
+</html>

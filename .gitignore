@@ -22,6 +22,8 @@ config/ops_events.json
 config/tiktok_ads.json
 config/seller_browser_profile/
 config/tasks/
+config/fastmoss.json
+config/gmvmax_publish_queue.json
 _ai_sliced_manifest.json
 _ai_sb_tmp/
 raw_videos/
@@ -32,3 +34,7 @@ _dedup_ledger.json
 _sliced_manifest.json
 _chk/
 *.log
+tri_agent_hub/hub.db*
+tri_agent_hub/_codex_last_msg_*.txt
+tri_agent_hub/BOARD_SUMMARY.md
+tri_agent_hub/shared_files/grokbot_handoff/

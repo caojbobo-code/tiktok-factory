@@ -1361,6 +1361,12 @@ class FactoryHandler(BaseHTTPRequestHandler):
             elif action == "git_sync":
                 cmd = ["powershell", "-ExecutionPolicy", "Bypass", "-File", str(ROOT / "sync_to_git.ps1")]
                 ok, msg = run_background_cmd("一键同步最新配置与代码到 GitHub", cmd, agent="autopilot", sku_label=sku_id, channel="ingest")
+            elif action == "scout":
+                cmd = [py, str(ENGINE_DIR / "04_product_scout.py")]
+                ok, msg = run_background_cmd("选品官 SCOUT · 按 Gió Mát DNA 跑分筛品", cmd, agent="fetcher", sku_label=sku_id, channel="ingest")
+            elif action == "enqueue_gmvmax":
+                cmd = [py, str(ENGINE_DIR / "05_auto_publish_queue.py"), "--sku", sku_id]
+                ok, msg = run_background_cmd(f"成片自动入队 → GMV Max 发布队列 ({sku_id})", cmd, agent="autopilot", sku_label=sku_id, channel="ingest")
             else:
                 self._send_json({"error": f"Unknown action: {action}"}, 400)
                 return
