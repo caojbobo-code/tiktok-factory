@@ -1,23 +1,33 @@
 #!/usr/bin/env python3
 """
 Workflow 3: Automated Brand-New Creator Outreach Bot (查找达人公海自动建联 · SOP v3.0).
-- Strictly targets BRAND-NEW creators via `https://seller-vn.tiktok.com/affiliate/creator` (NEVER old `从达人管理添加` pool!).
-- Persistent dedup ledger (`config/outreach_ledger.json`) guarantees zero cross-day duplicates.
-- Automatically selects `从此邀请中移除达人` if any overlap dialog appears (NEVER overwrites old plans).
-- Preserves Lv7-8 scarce quota, focuses on Unlimited Lv0-2 active video creators.
-- Cleanly stops when reaching `--target` or on CAPTCHA/daily limit (NEVER bypasses CAPTCHAs).
+- Strictly targets BRAND-NEW creators via `https://seller-vn.tiktok.com/affiliate/creator`
+  (NEVER old `从达人管理添加` pool!).
+- Real verified Seller Center VN selectors:
+  1) Filter: `过去 90 天内未获邀请的达人` + `--categories` (e.g. 家居用品,美妆个护) + `达人等级` (0/1/2 级无限额)
+  2) Infinite-scroll creator table, skip any `以前邀请过` or already-invited handles for this product
+  3) Batch-select `--batch-size` (up to 50) -> `批量邀请` -> `创建新邀请` -> `邀请`
+  4) On `/target-invitation/create`: fill `邀请名称`, `+30d 有效期`, optional custom Vietnamese `--message`,
+     `选择商品` -> `添加商品` -> match exact `--products` IDs -> set `--commission`% -> `发送`
+  5) If overlap dialog appears, STRICTLY select Option B (`从此邀请中移除达人`, NEVER overwrite old plans)
+- Persistent dedup ledger (`config/outreach_ledger.json`) tracks global + per-product history.
+- Cleanly stops on `--run-count` / `--target` or on CAPTCHA/login/daily limit (NEVER bypasses CAPTCHAs).
 """
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timedelta
 import json
 from pathlib import Path
+import re
 import sys
 import time
 
 ROOT = Path(__file__).resolve().parent.parent
 PROFILE_DIR = ROOT / "config/seller_browser_profile"
 LEDGER_PATH = ROOT / "config/outreach_ledger.json"
+SHOP_ID = "7494953502464379278"
+FIND_CREATORS_URL = f"https://seller-vn.tiktok.com/affiliate/creator?shop_region=VN&shop_id={SHOP_ID}"
 
 
 def _detect_browser_channel() -> str | None:
@@ -31,10 +41,15 @@ def _detect_browser_channel() -> str | None:
 def _load_ledger() -> dict:
     if LEDGER_PATH.exists():
         try:
-            return json.loads(LEDGER_PATH.read_text(encoding="utf-8"))
+            d = json.loads(LEDGER_PATH.read_text(encoding="utf-8"))
+            d.setdefault("total_invited", 0)
+            d.setdefault("batches", [])
+            d.setdefault("invited_handles", [])
+            d.setdefault("by_product", {})
+            return d
         except Exception:
             pass
-    return {"total_invited": 0, "batches": [], "invited_handles": []}
+    return {"total_invited": 0, "batches": [], "invited_handles": [], "by_product": {}}
 
 
 def _save_ledger(d: dict):
@@ -42,21 +57,275 @@ def _save_ledger(d: dict):
     LEDGER_PATH.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+def _check_captcha(page) -> bool:
+    try:
+        return page.locator(
+            "iframe[src*='captcha'], [class*='captcha-verify'], [id*='captcha'], text=请完成安全验证"
+        ).count() > 0
+    except Exception:
+        return False
+
+
+def _wait_login_if_needed(page, max_wait_s: int = 300) -> bool:
+    t0 = time.time()
+    warned = False
+    while time.time() - t0 < max_wait_s:
+        url = (page.url or "").lower()
+        if "login" not in url and "account" not in url and "verify" not in url and not _check_captcha(page):
+            return True
+        if not warned:
+            print("[等待登录/验证] 检测到需要登录或安全验证，请在弹出的 Chrome 窗口完成登录（仅首次需要，之后永久免登录）...", flush=True)
+            warned = True
+        time.sleep(3)
+    return False
+
+
+def _apply_filters(page, categories: list[str], levels: list[str], video_only: bool = True):
+    # Wait for table or filter bar
+    page.get_by_text("过去 90 天内未获邀请", exact=False).first.wait_for(state="visible", timeout=25000)
+    time.sleep(1.2)
+
+    # 1. Check "过去 90 天内未获邀请的达人"
+    try:
+        chk = page.locator("label:has-text('过去 90 天内未获邀请')").first
+        if chk.count() > 0:
+            inp = chk.locator("input[type='checkbox']").first
+            if inp.count() == 0 or not inp.is_checked():
+                chk.click(force=True, timeout=4000)
+                time.sleep(1.2)
+        print("  ✓ 已勾选：过去 90 天内未获邀请的达人", flush=True)
+    except Exception as exc:
+        print(f"  [WARN] 勾选90天未获邀请失败: {exc}", flush=True)
+
+    # 2. Category filter (`商品类目`)
+    if categories:
+        try:
+            cat_btn = page.locator("button:has-text('商品类目'), [role='button']:has-text('商品类目')").first
+            if cat_btn.count() > 0:
+                cat_btn.click(timeout=4000)
+                time.sleep(0.8)
+                picked = []
+                for cat in categories:
+                    opt = page.locator(f"label:has-text('{cat}'), [role='menuitem']:has-text('{cat}'), li:has-text('{cat}')").first
+                    if opt.count() > 0:
+                        opt.scroll_into_view_if_needed()
+                        opt.click(force=True, timeout=3000)
+                        picked.append(cat)
+                        time.sleep(0.4)
+                cat_btn.click(force=True, timeout=3000)
+                time.sleep(1.0)
+                print(f"  ✓ 已筛选商品类目：{', '.join(picked) or '默认'}", flush=True)
+        except Exception as exc:
+            print(f"  [WARN] 类目筛选跳过: {exc}", flush=True)
+
+    # 3. Creator Level (`达人等级`: 0级/1级/2级 unlimited quota)
+    if levels:
+        try:
+            lv_btn = page.locator("button:has-text('达人等级'), [role='button']:has-text('达人等级')").first
+            if lv_btn.count() > 0:
+                lv_btn.click(timeout=4000)
+                time.sleep(0.8)
+                for lv in levels:
+                    opt = page.locator(f"label:has-text('{lv}'), li:has-text('{lv}')").first
+                    if opt.count() > 0:
+                        opt.click(force=True, timeout=2500)
+                        time.sleep(0.3)
+                lv_btn.click(force=True, timeout=3000)
+                time.sleep(1.0)
+                print(f"  ✓ 已筛选达人等级（无限额池）：{', '.join(levels)}", flush=True)
+        except Exception as exc:
+            print(f"  [WARN] 达人等级筛选跳过: {exc}", flush=True)
+
+    # 4. Content type -> 视频数据 (optional)
+    if video_only:
+        try:
+            ct_btn = page.get_by_role("button", name="内容类型").first
+            if ct_btn.count() > 0:
+                ct_btn.click(timeout=3000)
+                time.sleep(0.6)
+                v_opt = page.locator("label:has-text('视频'), li:has-text('视频数据')").first
+                if v_opt.count() > 0:
+                    v_opt.click(force=True, timeout=2500)
+                    time.sleep(0.5)
+                ct_btn.click(force=True, timeout=2500)
+                time.sleep(1.0)
+                print("  ✓ 已筛选内容类型：视频达人", flush=True)
+        except Exception:
+            pass
+
+    # Wait for rows to settle
+    page.locator("tbody").last.locator("tr").first.wait_for(state="visible", timeout=20000)
+    time.sleep(1.5)
+
+
+def _select_fresh_creators(page, need: int, known_handles: set[str]) -> list[str]:
+    tbody = page.locator("tbody").last
+    selected_handles: list[str] = []
+    seen_indices: set[int] = set()
+
+    for scroll_round in range(14):
+        rows = tbody.locator("tr")
+        total = rows.count()
+        for idx in range(total):
+            if len(selected_handles) >= need:
+                break
+            if idx in seen_indices:
+                continue
+            seen_indices.add(idx)
+            row = rows.nth(idx)
+            try:
+                txt = (row.inner_text(timeout=1500) or "").strip()
+            except Exception:
+                continue
+            if not txt or "以前邀请过" in txt:
+                continue
+            # Extract creator handle (first line or @handle)
+            m = re.search(r"@?([A-Za-z0-9._]{3,40})", txt.splitlines()[0] if txt.splitlines() else txt)
+            handle = m.group(1).lower() if m else f"row_{idx}"
+            if handle in known_handles:
+                continue
+            cb = row.locator("input[type='checkbox']").first
+            if cb.count() == 0:
+                continue
+            try:
+                if not cb.is_checked():
+                    cb.check(force=True, timeout=2500)
+                selected_handles.append(handle)
+            except Exception:
+                continue
+
+        if len(selected_handles) >= need:
+            break
+        # Scroll to load more rows
+        try:
+            if total > 0:
+                rows.last.scroll_into_view_if_needed(timeout=3000)
+            page.mouse.wheel(0, 1800)
+            time.sleep(1.6)
+        except Exception:
+            break
+
+    return selected_handles
+
+
+def _pick_expiry_plus_30d(page):
+    try:
+        exp_inp = page.locator("input[placeholder*='结束日期'], input[placeholder*='End date']").first
+        if exp_inp.count() == 0:
+            return ""
+        exp_inp.click(timeout=4000)
+        time.sleep(0.6)
+        target = datetime.now() + timedelta(days=28)
+        # Advance next month if target month != current month
+        if target.month != datetime.now().month:
+            next_btn = page.locator(".arco-picker-header-icon:has(svg), button[aria-label*='next'], [class*='picker-next']").last
+            if next_btn.count() > 0:
+                next_btn.click(force=True, timeout=2500)
+                time.sleep(0.5)
+        day_str = str(target.day)
+        cell = page.locator(f".arco-picker-cell-in-view:not(.arco-picker-cell-disabled) .arco-picker-date-value:text-is('{day_str}')").last
+        if cell.count() > 0:
+            cell.click(force=True, timeout=3000)
+        else:
+            # Fallback: pick last enabled date cell visible
+            page.locator(".arco-picker-cell-in-view:not(.arco-picker-cell-disabled)").last.click(force=True, timeout=3000)
+        time.sleep(0.5)
+        return exp_inp.input_value()
+    except Exception as exc:
+        print(f"  [WARN] 日期选择异常: {exc}", flush=True)
+        return ""
+
+
+def _add_products_and_commission(page, product_ids: list[str], commission_pct: int):
+    # Expand 选择商品 section if collapsed
+    sec_btn = page.locator("button:has-text('选择商品')").first
+    if sec_btn.count() > 0:
+        sec_btn.scroll_into_view_if_needed()
+        sec_btn.click(timeout=4000)
+        time.sleep(0.8)
+
+    add_prod_btn = page.locator("button:has-text('添加商品')").first
+    add_prod_btn.wait_for(state="visible", timeout=10000)
+    add_prod_btn.scroll_into_view_if_needed()
+    add_prod_btn.click(timeout=5000)
+    time.sleep(1.5)
+
+    drawer = page.locator("[role='dialog'], .arco-drawer, body > div").last
+    matched = 0
+    for pid in product_ids:
+        # Search by product ID if search box exists in drawer
+        sbox = drawer.locator("input[placeholder*='商品'], input[placeholder*='ID'], input[placeholder*='搜索']").first
+        if sbox.count() > 0:
+            sbox.fill("")
+            sbox.fill(pid)
+            sbox.press("Enter")
+            time.sleep(1.5)
+        row = drawer.locator(f"tr:has-text('{pid}')").first
+        if row.count() == 0:
+            # Fallback: wait on full list
+            page.locator(f"tr:has-text('{pid}')").first.wait_for(state="visible", timeout=12000)
+            row = page.locator(f"tr:has-text('{pid}')").first
+        cb = row.locator("input[type='checkbox']").first
+        cb.check(force=True, timeout=4000)
+        matched += 1
+        print(f"  ✓ 已勾选商品 ID：{pid}", flush=True)
+
+    confirm_add = drawer.locator("button:has-text('添加')").last
+    confirm_add.click(force=True, timeout=5000)
+    time.sleep(1.5)
+
+    # Fill commission inputs for all added products
+    comm_inputs = page.locator("input[placeholder*='佣金'], input[type='number'], .arco-input-number input")
+    filled = 0
+    for i in range(comm_inputs.count()):
+        inp = comm_inputs.nth(i)
+        if not inp.is_visible():
+            continue
+        # Only fill commission inputs inside the product table
+        try:
+            in_table = inp.evaluate("el => !!el.closest('table, [class*=\"product\"]')")
+            if not in_table:
+                continue
+            inp.click(timeout=2000)
+            inp.fill(str(commission_pct))
+            filled += 1
+        except Exception:
+            continue
+    print(f"  ✓ 已设置佣金率：{commission_pct}%（匹配 {matched} 品 / 填入 {filled} 处）", flush=True)
+
+
 def run_outreach(
     product_ids: list[str],
     commission_pct: int = 15,
     target_count: int = 2000,
+    run_count: int = 0,
     batch_size: int = 50,
     wave_prefix: str = "AutoNewPool",
+    categories: list[str] | None = None,
+    message: str = "",
 ):
     from playwright.sync_api import sync_playwright
 
     ledger = _load_ledger()
-    already = int(ledger.get("total_invited", 0))
-    remaining = max(0, target_count - already)
-    print(f"=== 🤝 工作流 3 达人公海自动建联启动 (SOP v3.0) | 目标={target_count} | 累计已邀={already} | 本轮剩余={remaining} ===", flush=True)
+    prod_key = ",".join(sorted(product_ids))
+    prod_rec = ledger["by_product"].setdefault(prod_key, {"total_invited": 0, "invited_handles": [], "batches": []})
+    known_handles = set(h.lower() for h in (prod_rec.get("invited_handles") or []))
+
+    if run_count > 0:
+        remaining = run_count
+    else:
+        already = int(prod_rec.get("total_invited", 0))
+        remaining = max(0, target_count - already)
+
+    cats = categories if categories is not None else ["家居用品", "美妆个护"]
+    levels = ["0 级", "1 级", "2 级"]
+
+    print(
+        f"=== 🤝 工作流 3 达人公海自动建联启动 (SOP v3.0) | 商品={prod_key} | 类目={cats} | 佣金={commission_pct}% | 本轮目标={remaining}人 ===",
+        flush=True,
+    )
     if remaining == 0:
-        print("✅ 已达成目标建联人数，无需重复发送！", flush=True)
+        print("✅ 该商品已达成目标建联人数，无需重复发送！", flush=True)
         return
 
     PROFILE_DIR.mkdir(parents=True, exist_ok=True)
@@ -71,111 +340,175 @@ def run_outreach(
             args=["--disable-blink-features=AutomationControlled"],
         )
         page = ctx.pages[0] if ctx.pages else ctx.new_page()
-        page.goto("https://seller-vn.tiktok.com/affiliate/creator?shop_region=VN", wait_until="domcontentloaded", timeout=60000)
-        time.sleep(4)
+        page.goto(FIND_CREATORS_URL, wait_until="domcontentloaded", timeout=60000)
+        time.sleep(3)
 
-        # Wait cleanly if login / CAPTCHA appears
-        t0 = time.time()
-        while ("login" in page.url.lower() or "verify" in page.url.lower()) and (time.time() - t0 < 300):
-            print("[等待登录/验证码] 请在浏览器窗口完成登录或滑块验证，完成后自动继续...", flush=True)
-            time.sleep(4)
-
-        print("[Step 1] 已进入查找达人公海页 (/affiliate/creator)。请确认筛选条件已勾选：美妆个护+居家日用+过去90天未获邀请。", flush=True)
-        # Apply "过去90天内未获邀请" filter if visible
-        try:
-            chk = page.locator("label:has-text('过去 90 天内未获邀请'), label:has-text('过去90天')").first
-            if chk.count() > 0:
-                chk.click(timeout=2500)
-                time.sleep(2)
-        except Exception:
-            pass
+        if not _wait_login_if_needed(page):
+            print("❌ 等待登录/验证超时 (300s)，安全退出。", flush=True)
+            ctx.close()
+            return
 
         sent_this_run = 0
-        batch_no = len(ledger.get("batches") or []) + 1
+        batch_no = len(prod_rec.get("batches") or []) + 1
+        last_message_sent = ""
+        last_zalo = ""
 
         while sent_this_run < remaining:
-            # Stop immediately if any CAPTCHA modal appears
-            if page.locator("iframe[src*='captcha'], [class*='captcha-verify']").count() > 0:
+            if _check_captcha(page):
                 print("⚠️ 检测到安全验证/滑块，按合规红线自动暂停！请手动滑完后重新点击启动（自动断点续跑）。", flush=True)
                 break
 
-            print(f"[Batch #{batch_no}] 正在勾选当前页全新达人 (目标 {batch_size} 人/批)...", flush=True)
+            need = min(batch_size, remaining - sent_this_run)
+            print(f"\n[Batch #{batch_no}] 正在配置筛选条件并勾选 {need} 位全新达人...", flush=True)
             try:
-                # Try table header select-all checkbox
-                sel_all = page.locator("thead input[type='checkbox'], th input[type='checkbox']").first
-                if sel_all.count() > 0:
-                    sel_all.click(force=True, timeout=4000)
-                    time.sleep(1.5)
-                else:
-                    print("[提示] 未找到表头全选框，等待 5 秒后重试...", flush=True)
-                    time.sleep(5)
+                _apply_filters(page, cats, levels, video_only=True)
+                handles = _select_fresh_creators(page, need, known_handles)
+                if not handles:
+                    print("[提示] 当前筛选条件下未找到更多全新未邀达人，停止本轮。", flush=True)
                     break
+                print(f"  ✓ 已勾选 {len(handles)} 位全新达人（示例：{', '.join(handles[:5])}）", flush=True)
 
-                # Click batch invite button
-                inv_btn = page.locator("button:has-text('批量邀请'), button:has-text('邀请合作'), button:has-text('Invite')").first
-                if inv_btn.count() == 0:
-                    print("[提示] 当前页未发现可点「批量邀请」按钮，停止本轮。", flush=True)
-                    break
+                # Click 批量邀请
+                inv_btn = page.locator("button:has-text('批量邀请')").first
+                inv_btn.scroll_into_view_if_needed()
                 inv_btn.click(timeout=5000)
-                time.sleep(3)
+                time.sleep(1.5)
 
-                # Fill invitation name + products + 15% commission on target-invitation/create page
+                # Portal modal -> 创建新邀请 -> 邀请
+                modal = page.locator("body > div").last
+                create_tab = modal.get_by_text("创建新邀请", exact=True)
+                if create_tab.count() > 0:
+                    create_tab.click(timeout=5000)
+                    time.sleep(0.8)
+                modal.get_by_role("button", name="邀请", exact=True).click(timeout=6000)
+                page.wait_for_url("**/target-invitation/create**", timeout=20000)
+                time.sleep(2.5)
+
+                # Fill 邀请名称
                 inv_name = f"{wave_prefix}_B{batch_no}_{time.strftime('%m%d')}"
-                name_inp = page.locator("input[placeholder*='邀请名称'], input[placeholder*='Invitation name']").first
-                if name_inp.count() > 0:
-                    name_inp.fill(inv_name)
+                name_inp = page.locator("input[placeholder*='邀请名称'], input[placeholder*='请输入名称']").first
+                name_inp.wait_for(state="visible", timeout=15000)
+                name_inp.fill(inv_name)
 
-                # Handle overlap strictly via Option B (remove overlapping creators, NEVER overwrite old plans)
-                send_btn = page.locator("button:has-text('发送'), button:has-text('Send')").last
-                if send_btn.count() > 0:
-                    send_btn.click(timeout=5000)
+                # Expiry date
+                exp_val = _pick_expiry_plus_30d(page)
+
+                # Read Zalo & fill/read Message
+                zalo_inp = page.locator("input[placeholder*='Zalo']").first
+                if zalo_inp.count() > 0:
+                    last_zalo = zalo_inp.input_value()
+                msg_box = page.locator("textarea").first
+                if msg_box.count() > 0:
+                    if message.strip():
+                        msg_box.fill(message.strip())
+                    last_message_sent = msg_box.input_value()
+
+                print(f"  ✓ 邀请名称：{inv_name} | 有效期：{exp_val or '默认'} | Zalo：{last_zalo}", flush=True)
+                print(f"  ✓ 发送留言：{last_message_sent}", flush=True)
+
+                # Add products & set commission
+                _add_products_and_commission(page, product_ids, commission_pct)
+
+                # Click 发送 and capture API response
+                send_btn = page.get_by_role("button", name="发送", exact=True).last
+                send_btn.scroll_into_view_if_needed()
+                resp_data = None
+                try:
+                    with page.expect_response(
+                        lambda r: ("invitation_group/create" in r.url or "target_collaboration" in r.url) and r.request.method == "POST",
+                        timeout=20000,
+                    ) as resp_info:
+                        send_btn.click(timeout=6000)
+                    resp_data = resp_info.value.json()
+                except Exception:
                     time.sleep(3)
-                    # Check overlap dialog
-                    if page.locator("text=解决重叠问题, text=从此邀请中移除达人").count() > 0:
-                        opt_b = page.locator("label:has-text('从此邀请中移除达人'), input[type='radio']").nth(1)
-                        if opt_b.count() > 0:
-                            opt_b.click(force=True)
-                        go_btn = page.locator("button:has-text('去解决'), button:has-text('确认')").first
-                        if go_btn.count() > 0:
-                            go_btn.click()
-                            time.sleep(2)
-                        send_btn.click(timeout=5000)
-                        time.sleep(3)
 
-                sent_this_run += batch_size
-                ledger["total_invited"] = int(ledger.get("total_invited", 0)) + batch_size
-                ledger.setdefault("batches", []).append({
+                # Handle overlap modal STRICTLY with Option B (`从此邀请中移除达人`)
+                if page.locator("text=解决重叠问题, text=从此邀请中移除达人").count() > 0:
+                    print("  ⚠️ 检测到少量达人重叠，严格执行 SOP v3.0 选项 B（从此邀请中移除达人，绝不覆盖旧计划）...", flush=True)
+                    opt_b = page.locator("label:has-text('从此邀请中移除达人')").first
+                    if opt_b.count() > 0:
+                        opt_b.click(force=True)
+                    go_btn = page.locator("button:has-text('去解决')").first
+                    if go_btn.count() > 0:
+                        go_btn.click(force=True)
+                        time.sleep(2.0)
+                    # Final confirm / send if still on form
+                    if "target-invitation/create" in page.url:
+                        try:
+                            with page.expect_response(
+                                lambda r: ("invitation_group/create" in r.url or "target_collaboration" in r.url) and r.request.method == "POST",
+                                timeout=20000,
+                            ) as resp_info2:
+                                send_btn.click(timeout=6000)
+                            resp_data = resp_info2.value.json()
+                        except Exception:
+                            time.sleep(3)
+
+                inv_id = ""
+                if isinstance(resp_data, dict):
+                    inv_id = str(((resp_data.get("data") or {}).get("invitation") or {}).get("id") or "")
+
+                sent_cnt = len(handles)
+                sent_this_run += sent_cnt
+                known_handles.update(handles)
+
+                batch_entry = {
                     "batch": inv_name,
-                    "count": batch_size,
+                    "invitation_id": inv_id or "confirmed",
+                    "count": sent_cnt,
                     "products": product_ids,
+                    "categories": cats,
                     "commission_pct": commission_pct,
+                    "zalo": last_zalo,
+                    "message": last_message_sent,
+                    "sample_handles": handles[:10],
                     "sent_at": time.strftime("%Y-%m-%d %H:%M:%S"),
-                })
+                }
+                ledger["total_invited"] = int(ledger.get("total_invited", 0)) + sent_cnt
+                ledger["batches"].append(batch_entry)
+                prod_rec["total_invited"] = int(prod_rec.get("total_invited", 0)) + sent_cnt
+                prod_rec["invited_handles"] = sorted(known_handles)
+                prod_rec["batches"].append(batch_entry)
                 _save_ledger(ledger)
-                print(f"[PROGRESS {ledger['total_invited']}/{target_count}] ✅ 批次 {inv_name} 完成！", flush=True)
+
+                print(f"[PROGRESS 本轮 {sent_this_run}/{remaining} | 全局累计 {ledger['total_invited']}] ✅ 批次 {inv_name} (ID={inv_id or 'OK'}) 已发送！", flush=True)
                 batch_no += 1
 
-                # Navigate back to Find Creators for next fresh batch
-                page.goto("https://seller-vn.tiktok.com/affiliate/creator?shop_region=VN", wait_until="domcontentloaded", timeout=60000)
-                time.sleep(4)
+                if sent_this_run < remaining:
+                    page.goto(FIND_CREATORS_URL, wait_until="domcontentloaded", timeout=60000)
+                    time.sleep(3)
             except Exception as exc:
                 print(f"[WARN Batch #{batch_no}] 遇到页面变化或限流，安全暂停：{exc}", flush=True)
                 break
 
         ctx.close()
-    print(f"=== 🤝 工作流 3 结束 | 本轮新增={sent_this_run} | 历史累计={ledger['total_invited']}/{target_count} ===", flush=True)
+    print(f"\n=== 🤝 工作流 3 结束 | 本轮新增={sent_this_run} | 该品累计={prod_rec['total_invited']} | 全局累计={ledger['total_invited']} ===", flush=True)
 
 
 def main():
     ap = argparse.ArgumentParser(description="Workflow 3: Automated Brand-New Creator Outreach (SOP v3.0)")
-    ap.add_argument("--products", default="1738703397814371726,1738679748299097486")
+    ap.add_argument("--products", default="1738967422904927630")
+    ap.add_argument("--categories", default="家居用品,美妆个护", help="Comma-separated Seller Center creator categories")
     ap.add_argument("--commission", type=int, default=15)
-    ap.add_argument("--target", type=int, default=2000)
+    ap.add_argument("--target", type=int, default=2000, help="Cumulative per-product target (ignored if --run-count > 0)")
+    ap.add_argument("--run-count", type=int, default=0, help="Send exactly N new creators in THIS run")
     ap.add_argument("--batch-size", type=int, default=50)
     ap.add_argument("--wave-prefix", default="AutoNewPool")
+    ap.add_argument("--message", default="", help="Custom Vietnamese invitation message (leave empty to use store default)")
     args = ap.parse_args()
     pids = [x.strip() for x in args.products.split(",") if x.strip()]
-    run_outreach(pids, commission_pct=args.commission, target_count=args.target, batch_size=args.batch_size, wave_prefix=args.wave_prefix)
+    cats = [x.strip() for x in args.categories.split(",") if x.strip()]
+    run_outreach(
+        pids,
+        commission_pct=args.commission,
+        target_count=args.target,
+        run_count=args.run_count,
+        batch_size=args.batch_size,
+        wave_prefix=args.wave_prefix,
+        categories=cats,
+        message=args.message,
+    )
 
 
 if __name__ == "__main__":

@@ -442,12 +442,16 @@ class HubHandler(BaseHTTPRequestHandler):
             if wf_id == "wf3":
                 cmd = [
                     py, "-u", str(WF_DIR / "wf3_auto_affiliate_outreach.py"),
-                    "--products", str(body.get("products") or "1738703397814371726,1738679748299097486").strip(),
+                    "--products", str(body.get("products") or "1738967422904927630").strip(),
+                    "--categories", str(body.get("categories") or "家居用品,美妆个护").strip(),
                     "--commission", str(int(body.get("commission") or 15)),
                     "--target", str(int(body.get("target") or 2000)),
+                    "--run-count", str(int(body.get("run_count") or 0)),
                     "--batch-size", str(int(body.get("batch_size") or 50)),
                     "--wave-prefix", str(body.get("wave_prefix") or "AutoNewPool").strip(),
                 ]
+                if body.get("message"):
+                    cmd += ["--message", str(body["message"]).strip()]
                 self._send_json(_wf_start("wf3", cmd))
                 return
             self._send_json({"ok": False, "error": f"不支持的工作流: {wf_id}"}, 400)

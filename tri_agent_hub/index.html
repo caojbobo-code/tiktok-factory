@@ -353,15 +353,19 @@
             <span class="sm-pill sm-ok" id="wf3-badge">待命</span>
           </div>
           <div class="wf-form">
-            <div><label>主推商品 ID (逗号分隔)</label><input id="wf3-products" value="1738703397814371726,1738679748299097486" /></div>
+            <div class="wf-row">
+              <div><label>主推商品 ID (逗号分隔)</label><input id="wf3-products" value="1738967422904927630" /></div>
+              <div><label>达人商品类目</label><input id="wf3-cats" value="家居用品,美妆个护" /></div>
+            </div>
             <div class="wf-row">
               <div><label>定向佣金 (%)</label><input id="wf3-comm" type="number" value="15" min="1" max="50" /></div>
-              <div><label>目标新增达人数</label><input id="wf3-target" type="number" value="2000" min="50" step="50" /></div>
+              <div><label>本轮新增建联人数</label><input id="wf3-run" type="number" value="100" min="10" step="10" /></div>
             </div>
             <div class="wf-row">
               <div><label>每批人数</label><input id="wf3-batch" type="number" value="50" min="10" max="50" /></div>
-              <div><label>波次前缀</label><input id="wf3-prefix" value="AutoNewPool" /></div>
+              <div><label>波次前缀</label><input id="wf3-prefix" value="SpongeNewPool" /></div>
             </div>
+            <div><label>越南语邀约留言 (留空自动用店铺默认5000㎡平阳仓模板)</label><input id="wf3-msg" placeholder="留空则沿用店铺默认高转化越南语话术..." /></div>
             <div style="font-size:11px;color:#fbbf24" id="wf3-ledger">去重账本累计全新建联：0 / 2000</div>
           </div>
           <div class="wf-actions">
@@ -781,10 +785,13 @@ async function runWF(id) {
     payload.weight_g = Number(document.getElementById("wf2-weight").value || 80);
   } else if (id === "wf3") {
     payload.products = document.getElementById("wf3-products").value.trim();
+    payload.categories = document.getElementById("wf3-cats").value.trim();
     payload.commission = Number(document.getElementById("wf3-comm").value || 15);
-    payload.target = Number(document.getElementById("wf3-target").value || 2000);
+    payload.run_count = Number(document.getElementById("wf3-run").value || 100);
+    payload.target = 2000;
     payload.batch_size = Number(document.getElementById("wf3-batch").value || 50);
     payload.wave_prefix = document.getElementById("wf3-prefix").value.trim();
+    payload.message = document.getElementById("wf3-msg").value.trim();
   }
   const res = await fetch("/api/workflows/run", { method: "POST", body: JSON.stringify(payload) }).then(r => r.json());
   if (!res.ok) alert(res.error || "启动失败");
