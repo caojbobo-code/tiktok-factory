@@ -1270,8 +1270,8 @@ class FactoryHandler(BaseHTTPRequestHandler):
             if auto_reedit:
                 cmd.append("--auto-reedit")
             lbl = f"🛡️ AI 成片审计官{'+打回重剪' if auto_reedit else ''} ({sku_id})"
-            res = _start_task(cmd, lbl, "qa", sku_id, channel="render")
-            self._send_json(res, 200 if res.get("ok") else 409)
+            ok, msg = run_background_cmd(lbl, cmd, agent="qa", sku_label=sku_id, channel="render")
+            self._send_json({"ok": ok, "message": msg, "error": "" if ok else msg}, 200 if ok else 409)
             return
 
         if path == "/api/task/cancel":

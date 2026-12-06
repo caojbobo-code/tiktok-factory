@@ -759,9 +759,11 @@
           <div class="row" style="flex-wrap:wrap">
             <span style="font-size:12px;color:var(--muted);white-space:nowrap">批量条数</span>
             <input id="renderCount" type="number" value="10" min="1" max="500" style="width:70px" />
-            <button onclick="runAction('render')" style="flex:1.4">🎬 独立通道秒级混剪（可与采集并行）</button>
+            <button onclick="runAction('render')" style="min-width:210px;white-space:nowrap">🎬 独立通道秒级混剪（可与采集并行）</button>
             <button class="cyan" onclick="runAction('enqueue_gmvmax')" title="将当前成片排入 GMV Max 免挂车直传队列">📤 入队 GMV Max</button>
             <button class="sec" onclick="runAction('scout')" title="按标杆 Gió Mát DNA 运行选品官打分">🔍 选品官</button>
+          </div>
+          <div class="row" style="flex-wrap:wrap">
             <button class="sec" onclick="downloadAllZip(false)" title="打包全部未作废 MP4">📦 ZIP</button>
             <button class="sec" onclick="downloadAllZip(true)" title="仅打包已标【通过】的 MP4">✅ 仅通过</button>
             <button class="cyan" onclick="runAuditAgent(false)" title="AI 成片审计官逐条检查串品/外文字幕，自动标记通过或打回并隔离坏镜头">🛡️ AI 审计审片</button>
