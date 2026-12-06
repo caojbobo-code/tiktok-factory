@@ -314,35 +314,41 @@ STRICT_EYEBROW_FRAMEWORKS: list[dict] = [
 ]
 
 
-def framework_is_eligible(fw: dict, shot_bank: Path) -> bool:
-    """STRICT AUDIO-VISUAL INTEGRITY GATE:
-    Returns True ONLY if EVERY beat in `fw` has a genuinely matching clip in `shot_bank/`!
-    Never allows a framework to fake missing footage with an unrelated random clip.
+def inspect_framework_eligibility(fw: dict, shot_bank: Path) -> dict:
+    """STRICT AUDIO-VISUAL INTEGRITY GATE WITH DIAGNOSTICS:
+    Checks every beat's required (slot, require_subtag) AND montage_cuts count against shot_bank/.
+    Returns {"eligible": bool, "missing": [human-readable missing reasons]}.
     """
+    missing: list[str] = []
+    seen_req: set[str] = set()
     for b in fw.get("beats", []):
         slot = b.get("slot", "")
         sd = shot_bank / slot
-        if not sd.exists():
-            return False
-        clips = list(sd.glob("*.mp4"))
-        if not clips:
-            return False
+        clips = list(sd.glob("*.mp4")) if sd.exists() else []
         req_tag = b.get("require_subtag")
+        need_n = max(1, int(b.get("montage_cuts", 1) or 1)) if slot != "05_ending_packshot" else 1
         if req_tag:
             matched = [c for c in clips if f"_{req_tag.lower()}" in c.stem.lower()]
-            if not matched:
-                return False
-    return True
+            if len(matched) < need_n:
+                key = f"{req_tag}(需{need_n}有{len(matched)})"
+                if key not in seen_req:
+                    seen_req.add(key)
+                    missing.append(key)
+        else:
+            if len(clips) < need_n:
+                key = f"{slot}(需{need_n}有{len(clips)})"
+                if key not in seen_req:
+                    seen_req.add(key)
+                    missing.append(key)
+    return {"eligible": len(missing) == 0, "missing": missing}
 
 
-def load_all_frameworks(
-    sku_dir: Path,
-    profile: dict,
-    group_filter: str = "all",
-    framework_id: str = "",
-    strict_shot_bank: Path | None = None,
-) -> list[dict]:
-    """Load strictly verified Native + Honest Cross-Category + AI-Cloned frameworks."""
+def framework_is_eligible(fw: dict, shot_bank: Path) -> bool:
+    return inspect_framework_eligibility(fw, shot_bank)["eligible"]
+
+
+def load_framework_catalog(sku_dir: Path, profile: dict, shot_bank: Path | None = None) -> list[dict]:
+    """Return EVERY candidate framework annotated with {eligible, missing} for transparent UI & strict gating."""
     out: list[dict] = []
     seen_ids: set[str] = set()
 
@@ -350,7 +356,7 @@ def load_all_frameworks(
     if is_razor:
         for fw in STRICT_EYEBROW_FRAMEWORKS:
             if fw["id"] not in seen_ids:
-                out.append(fw)
+                out.append(dict(fw))
                 seen_ids.add(fw["id"])
     else:
         for tpl in profile.get("shot_templates", []):
@@ -365,7 +371,6 @@ def load_all_frameworks(
                 })
                 seen_ids.add(tid)
 
-    # Also load AI-cloned frameworks if present
     vf_path = sku_dir / "viral_frameworks.json"
     if vf_path.exists():
         try:
@@ -378,33 +383,50 @@ def load_all_frameworks(
         except Exception:
             pass
 
-    # Strict Shot-Bank Eligibility Gate (NEVER select a framework whose required visual subtags are missing!)
-    if strict_shot_bank is not None:
-        eligible = [x for x in out if framework_is_eligible(x, strict_shot_bank)]
-        if eligible:
-            out = eligible
+    if shot_bank is not None:
+        for fw in out:
+            chk = inspect_framework_eligibility(fw, shot_bank)
+            fw["eligible"] = chk["eligible"]
+            fw["missing"] = chk["missing"]
+    else:
+        for fw in out:
+            fw["eligible"] = True
+            fw["missing"] = []
 
+    # Interleave cross & native evenly within eligible first, then ineligible
+    def _interleave(items: list[dict]) -> list[dict]:
+        by_g = [
+            [x for x in items if x.get("category_group") == "cross"],
+            [x for x in items if x.get("category_group") == "native"],
+            [x for x in items if x.get("category_group") == "cloned"],
+        ]
+        res = []
+        while any(by_g):
+            for bucket in by_g:
+                if bucket:
+                    res.append(bucket.pop(0))
+        return res
+
+    elig = _interleave([x for x in out if x.get("eligible")])
+    inelig = _interleave([x for x in out if not x.get("eligible")])
+    return elig + inelig
+
+
+def load_all_frameworks(
+    sku_dir: Path,
+    profile: dict,
+    group_filter: str = "all",
+    framework_id: str = "",
+    strict_shot_bank: Path | None = None,
+) -> list[dict]:
+    """STRICT loader: NEVER falls back to ineligible frameworks or wrong groups. Returns [] if none match!"""
+    catalog = load_framework_catalog(sku_dir, profile, shot_bank=strict_shot_bank)
+    out = [x for x in catalog if x.get("eligible")] if strict_shot_bank is not None else catalog
     if framework_id:
-        exact = [x for x in out if x.get("id") == framework_id]
-        if exact:
-            return exact
+        return [x for x in out if x.get("id") == framework_id]
     if group_filter in ("native", "cross", "cloned"):
-        filtered = [x for x in out if x.get("category_group") == group_filter]
-        if filtered:
-            return filtered
-
-    # Interleave cross & native evenly
-    by_g = [
-        [x for x in out if x.get("category_group") == "cross"],
-        [x for x in out if x.get("category_group") == "native"],
-        [x for x in out if x.get("category_group") == "cloned"],
-    ]
-    interleaved = []
-    while any(by_g):
-        for bucket in by_g:
-            if bucket:
-                interleaved.append(bucket.pop(0))
-    return interleaved or out
+        return [x for x in out if x.get("category_group") == group_filter]
+    return out
 
 
 def instantiate_framework(fw: dict, profile: dict, rng: random.Random) -> dict:

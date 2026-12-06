@@ -777,17 +777,31 @@ def get_sku_status(sku_id: str) -> dict:
             anti_dup = mix_mod.compute_capacity_diagnostic(sb, ledger)
 
             fw_l = _load_cached_mod("fw_l", ENGINE_DIR / "frameworks_library.py")
-            all_fws = fw_l.load_all_frameworks(sku_dir, prof, strict_shot_bank=sb)
+            catalog = fw_l.load_framework_catalog(sku_dir, prof, shot_bank=sb)
+            all_fws = [x for x in catalog if x.get("eligible")]
             cloned_cnt = sum(1 for x in all_fws if x.get("category_group") == "cloned" or str(x.get("id", "")).startswith(("ai_cloned_", "cloned_")))
             cross_cnt = sum(1 for x in all_fws if x.get("category_group") == "cross")
             native_cnt = sum(1 for x in all_fws if x.get("category_group") == "native")
             fw_info = {
                 "total": len(all_fws),
+                "catalog_total": len(catalog),
                 "native": native_cnt,
+                "native_total": sum(1 for x in catalog if x.get("category_group") == "native"),
                 "cross": cross_cnt,
+                "cross_total": sum(1 for x in catalog if x.get("category_group") == "cross"),
                 "cloned": cloned_cnt,
+                "cloned_total": sum(1 for x in catalog if x.get("category_group") == "cloned"),
                 "names": [x.get("archetype", x.get("id")) for x in all_fws],
-                "items": [{"id": x.get("id"), "group": x.get("category_group", "native"), "archetype": x.get("archetype", x.get("id"))} for x in all_fws],
+                "items": [
+                    {
+                        "id": x.get("id"),
+                        "group": x.get("category_group", "native"),
+                        "archetype": x.get("archetype", x.get("id")),
+                        "eligible": bool(x.get("eligible", True)),
+                        "missing": x.get("missing") or [],
+                    }
+                    for x in catalog
+                ],
             }
             _DIAG_CACHE[sku_id] = (now_ts, diag_sig, anti_dup, fw_info)
         except Exception as exc:

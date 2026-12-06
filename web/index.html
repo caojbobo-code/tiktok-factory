@@ -689,9 +689,9 @@
           </div>
           <div class="row" style="margin-bottom:7px;flex-wrap:wrap">
             <select id="fwGroup" style="flex:1;min-width:155px" onchange="refreshFwSelect()">
-              <option value="all">🔥 全部框架轮转 (本类目+跨类目+复刻)</option>
+              <option value="all">🔥 全部可出框架轮转 (仅跑满足镜头的)</option>
               <option value="native">🎯 仅跑【本类目爆款框架】</option>
-              <option value="cross">⚡ 仅跑【跨类目爆款框架】(清洁/3C/直播/剧情)</option>
+              <option value="cross">⚡ 仅跑【跨类目爆款框架】(对比/3C/ASMR/快切)</option>
               <option value="cloned">🧬 仅跑【FastMoss 复刻爆款框架】</option>
             </select>
             <select id="fwId" style="flex:1.25;min-width:175px">
@@ -1210,7 +1210,17 @@ async function loadSku(silent = false) {
 
   renderEvents(d.events || []);
   if (!silent) {
+    window._fwInfo = d.frameworks || {};
     window._fwItems = (d.frameworks && d.frameworks.items) ? d.frameworks.items : [];
+    const gSel = document.getElementById("fwGroup");
+    if (gSel && d.frameworks) {
+      const f = d.frameworks;
+      const opts = gSel.options;
+      if (opts[0]) opts[0].textContent = `🔥 全部可出框架轮转 (满足 ${f.total||0}/${f.catalog_total||f.total||0} 套)`;
+      if (opts[1]) opts[1].textContent = `🎯 仅跑【本类目爆款】 (可出 ${f.native||0}/${f.native_total||f.native||0} 套)`;
+      if (opts[2]) opts[2].textContent = `⚡ 仅跑【跨类目爆款】 (可出 ${f.cross||0}/${f.cross_total||f.cross||0} 套)`;
+      if (opts[3]) opts[3].textContent = `🧬 仅跑【复刻框架】 (可出 ${f.cloned||0}/${f.cloned_total||f.cloned||0} 套)`;
+    }
     refreshFwSelect();
   }
 }
@@ -1220,9 +1230,15 @@ function refreshFwSelect() {
   const sel = document.getElementById("fwId");
   if (!sel) return;
   const list = (window._fwItems || []).filter(x => grp === "all" || x.group === grp);
+  const elig = list.filter(x => x.eligible !== false);
+  const locked = list.filter(x => x.eligible === false);
   const tagMap = { native: "本类目", cross: "跨类目", cloned: "复刻" };
-  sel.innerHTML = `<option value="">自动轮转当前分组全部 (${list.length}套)</option>` +
-    list.map(x => `<option value="${x.id}">[${tagMap[x.group] || x.group}] ${x.archetype}</option>`).join("");
+  let html = elig.length
+    ? `<option value="">✅ 自动轮转满足镜头的全部 (${elig.length}套可出 / 跳过${locked.length}套)</option>`
+    : `<option value="" disabled selected>🔒 当前分组无满足镜头的框架（将自动跳过，拒绝硬凑）</option>`;
+  html += elig.map(x => `<option value="${x.id}">✅ [${tagMap[x.group] || x.group}] ${x.archetype}</option>`).join("");
+  html += locked.map(x => `<option value="${x.id}" disabled>🔒 [缺 ${(x.missing||[]).join("+")}] ${x.archetype} (自动跳过)</option>`).join("");
+  sel.innerHTML = html;
 }
 
 async function runPreindex() {

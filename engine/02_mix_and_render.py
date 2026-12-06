@@ -339,6 +339,16 @@ def build_combinatorial_script(
         framework_id=framework_id,
         strict_shot_bank=sku_dir / "shot_bank",
     )
+    if not all_fws:
+        cat = fw_lib.load_framework_catalog(sku_dir, profile, shot_bank=sku_dir / "shot_bank")
+        if framework_id:
+            rel = [x for x in cat if x.get("id") == framework_id]
+        elif framework_group in ("native", "cross", "cloned"):
+            rel = [x for x in cat if x.get("category_group") == framework_group]
+        else:
+            rel = cat
+        miss_notes = "; ".join(f"{x.get('id')}: 缺{'/'.join(x.get('missing') or ['镜头'])}" for x in rel[:4])
+        raise LookupError(f"当前镜头库不满足所选框架需求，拒绝硬凑出片 ({miss_notes or '无可用镜头'})")
     seen_hashes = set(ledger.get("script_hashes", []))
     total_done = ledger.get("total_rendered", 0)
 
@@ -491,11 +501,12 @@ def assemble_slot_video(
     if not cands:
         raise FileNotFoundError(f"No clips in {slot_dir}")
 
-    # HARD AUDIO-VISUAL SYNC LOCK: if beat requires a specific visual action subtag, strictly filter to matching clips!
+    # HARD AUDIO-VISUAL SYNC LOCK: if beat requires a specific visual action subtag, strictly enforce match (NEVER substitute wrong clip!)
     if require_subtag:
         strict_matched = [c for c in cands if f"_{require_subtag.lower()}" in c.stem.lower()]
-        if strict_matched:
-            cands = strict_matched
+        if not strict_matched:
+            raise LookupError(f"槽位 {slot} 缺少必需镜头标签 _{require_subtag}，拒绝硬凑")
+        cands = strict_matched
 
     allow_flip = (slot != "05_ending_packshot")
     use_counts: dict[str, int] = ledger["clip_use_counts"]
@@ -949,10 +960,16 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
 
     t0 = time.time()
+    rendered_ok = 0
     for i in range(1, args.count + 1):
-        mp4, qc, dur = build_one_ad(i, sku_dir, profile, out_dir, ledger, framework_group=args.framework_group, framework_id=args.framework_id)
-        print(f"[PROGRESS {i}/{args.count} | 已出片={i} | 片长={dur}s] Built {mp4.name} + {qc.name}", flush=True)
-    print(f"Batch complete: {args.count} anti-dup VN ads in {time.time() - t0:.2f}s", flush=True)
+        try:
+            mp4, qc, dur = build_one_ad(i, sku_dir, profile, out_dir, ledger, framework_group=args.framework_group, framework_id=args.framework_id)
+            rendered_ok += 1
+            print(f"[PROGRESS {i}/{args.count} | 已出片={rendered_ok} | 片长={dur}s] Built {mp4.name} + {qc.name}", flush=True)
+        except LookupError as skip_err:
+            print(f"[跳过出片] {skip_err}", flush=True)
+            break
+    print(f"Batch complete: {rendered_ok}/{args.count} anti-dup VN ads in {time.time() - t0:.2f}s", flush=True)
 
 
 if __name__ == "__main__":
