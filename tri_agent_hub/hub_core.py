@@ -421,7 +421,7 @@ def dispatch_to_codex(
         full_prompt,
     ]
     try:
-        proc = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=240)
+        proc = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=420)
         reply = ""
         if out_file.exists():
             reply = out_file.read_text(encoding="utf-8", errors="replace").strip()
@@ -432,8 +432,8 @@ def dispatch_to_codex(
         update_task(tid, status="done" if ok else "blocked", actor="codex", result=reply, channel=channel, post_update=True)
         return {"ok": ok, "task_id": tid, "exit_code": proc.returncode, "reply": reply}
     except subprocess.TimeoutExpired:
-        update_task(tid, status="blocked", actor="codex", result="Codex CLI 执行超时 (240s)", channel=channel, post_update=True)
-        return {"ok": False, "task_id": tid, "error": "Codex CLI 执行超时 (240s)"}
+        update_task(tid, status="blocked", actor="codex", result="Codex CLI 执行超时 (420s)", channel=channel, post_update=True)
+        return {"ok": False, "task_id": tid, "error": "Codex CLI 执行超时 (420s)"}
     except Exception as exc:
         update_task(tid, status="blocked", actor="codex", result=str(exc), channel=channel, post_update=True)
         return {"ok": False, "task_id": tid, "error": str(exc)}

@@ -231,6 +231,13 @@
     <!-- VIEW 1: VISUAL KANBAN BOARD -->
     <section class="pane active" id="view-kanban">
       <div class="agent-grid4" id="agentGauges"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center" id="phaseBar">
+        <button class="btn-sm" id="ph-all" style="border-color:#a855f7;color:#e9d5ff" onclick="setPhaseFilter('all')">🔥 全部阶段</button>
+        <button class="btn-sm" id="ph-Day 1-3" onclick="setPhaseFilter('Day 1-3')">🩸 Day 1-3 止血提分</button>
+        <button class="btn-sm" id="ph-Day 4-10" onclick="setPhaseFilter('Day 4-10')">🎬 Day 4-10 扩品+日产50条</button>
+        <button class="btn-sm" id="ph-Day 11-20" onclick="setPhaseFilter('Day 11-20')">📈 Day 11-20 多链接+2号店</button>
+        <button class="btn-sm" id="ph-Day 21-30" onclick="setPhaseFilter('Day 21-30')">🏆 Day 21-30 冲锋千单</button>
+      </div>
       <div class="kanban">
         <div class="kcol">
           <div class="kcol-head"><span style="color:#fbbf24">⏳ 待老板批准 / 还没干</span><span class="kcnt" id="kc-todo">0</span></div>
@@ -309,6 +316,7 @@
 <script>
 let currentView = "kanban";
 let agentFilter = "all";
+let phaseFilter = "all";
 let lastMsgCount = -1;
 let ctxLoaded = false;
 let latestData = null;
@@ -340,6 +348,18 @@ function switchView(v) {
 function toggleAgentFilter(ag) {
   agentFilter = (agentFilter === ag) ? "all" : ag;
   switchView("kanban");
+  if (latestData) renderKanban(latestData);
+}
+
+function setPhaseFilter(ph) {
+  phaseFilter = ph;
+  ["all","Day 1-3","Day 4-10","Day 11-20","Day 21-30"].forEach(k => {
+    const el = document.getElementById("ph-" + k);
+    if (el) {
+      el.style.borderColor = (k === ph) ? "#a855f7" : "";
+      el.style.color = (k === ph) ? "#e9d5ff" : "";
+    }
+  });
   if (latestData) renderKanban(latestData);
 }
 
@@ -420,7 +440,7 @@ function renderKanban(d) {
     `;
   }).join("");
 
-  const vis = tasks.filter(t => agentFilter === "all" || t.owner === agentFilter);
+  const vis = tasks.filter(t => (agentFilter === "all" || t.owner === agentFilter) && (phaseFilter === "all" || (t.title || "").includes(phaseFilter)));
   const cols = {
     todo: vis.filter(t => t.status === "todo" || t.status === "blocked"),
     run:  vis.filter(t => t.status === "in_progress" || t.status === "review"),

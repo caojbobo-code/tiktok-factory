@@ -358,18 +358,18 @@ def load_framework_catalog(sku_dir: Path, profile: dict, shot_bank: Path | None 
             if fw["id"] not in seen_ids:
                 out.append(dict(fw))
                 seen_ids.add(fw["id"])
-    else:
-        for tpl in profile.get("shot_templates", []):
-            tid = tpl.get("id", f"tpl_{len(out)+1}")
-            if tid not in seen_ids:
-                out.append({
-                    "id": tid,
-                    "category_group": "native",
-                    "archetype": tpl.get("name", tid),
-                    "voice": tpl.get("voice"),
-                    "beats": [{"slot": b["slot"], "require_subtag": b.get("require_subtag"), "options": [b["text"]]} for b in tpl.get("beats", [])],
-                })
-                seen_ids.add(tid)
+    # Also include SKU-specific bucket shot_templates (enables FastMoss 5-bucket rule-sliced banks to render at scale)
+    for tpl in profile.get("shot_templates", []):
+        tid = tpl.get("id", f"tpl_{len(out)+1}")
+        if tid not in seen_ids:
+            out.append({
+                "id": tid,
+                "category_group": "native",
+                "archetype": tpl.get("name", tid),
+                "voice": tpl.get("voice"),
+                "beats": [{"slot": b["slot"], "require_subtag": b.get("require_subtag"), "options": [b["text"]]} for b in tpl.get("beats", [])],
+            })
+            seen_ids.add(tid)
 
     vf_path = sku_dir / "viral_frameworks.json"
     if vf_path.exists():
