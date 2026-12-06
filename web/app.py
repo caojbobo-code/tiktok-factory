@@ -10,12 +10,16 @@ from __future__ import annotations
 
 import argparse
 import base64
+import ctypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import importlib.util
 import io
 import json
 import mimetypes
+import os
 from pathlib import Path
 import re
+import shutil
 import socket
 import subprocess
 import sys
@@ -29,24 +33,95 @@ PRODUCTS_DIR = ROOT / "products"
 ENGINE_DIR = ROOT / "engine"
 WEB_DIR = ROOT / "web"
 CONFIG_DIR = ROOT / "config"
+TASKS_DIR = CONFIG_DIR / "tasks"
 EVENTS_PATH = CONFIG_DIR / "ops_events.json"
 COMFYUI_DIR = Path(r"D:\ComfyUI_4080")
 
+
+def _new_channel_state() -> dict:
+    return {
+        "run_id": 0,
+        "pid": None,
+        "running": False,
+        "label": "",
+        "agent": "",
+        "logs": [],
+        "log_total": 0,
+        "exit_code": None,
+        "started_at": None,
+        "progress": {"current": 0, "total": 0, "pct": 0, "detail": ""},
+        "lanes": {},
+    }
+
+
 TASK_LOCK = threading.Lock()
-TASK_PROC: subprocess.Popen | None = None
-TASK_RUN_ID = 0
-TASK_STATE = {
-    "run_id": 0,
-    "running": False,
-    "label": "",
-    "agent": "",
-    "logs": [],
-    "log_total": 0,
-    "exit_code": None,
-    "started_at": None,
-    "progress": {"current": 0, "total": 0, "pct": 0, "detail": ""},
+TASK_RUN_SEQ = 0
+CHANNELS: dict[str, dict] = {
+    "ingest": _new_channel_state(),
+    "render": _new_channel_state(),
 }
+LANE_NAMES = {"fetcher": "采集", "slicer": "拆镜", "qa": "质检", "studio": "换装", "editor": "混剪"}
+LANE_RE = re.compile(r"^\[LANE:(\w+)\]\s?(.*)$")
 EVENTS_LOCK = threading.Lock()
+_EVENTS_MEM: list[dict] | None = None
+_EVENTS_DIRTY = False
+_EVENTS_LAST_FLUSH = 0.0
+_MOD_CACHE: dict[str, tuple[float, object]] = {}
+_DIAG_CACHE: dict[str, tuple[float, tuple, dict, dict]] = {}
+_FFMPEG_EXE: str | None = None
+
+
+def _get_ffmpeg() -> str:
+    global _FFMPEG_EXE
+    if _FFMPEG_EXE:
+        return _FFMPEG_EXE
+    found = shutil.which("ffmpeg")
+    if found:
+        _FFMPEG_EXE = found
+    else:
+        import imageio_ffmpeg
+        _FFMPEG_EXE = imageio_ffmpeg.get_ffmpeg_exe()
+    return _FFMPEG_EXE
+
+
+def _load_cached_mod(name: str, path: Path):
+    mtime = path.stat().st_mtime
+    hit = _MOD_CACHE.get(name)
+    if hit and hit[0] == mtime:
+        return hit[1]
+    spec = importlib.util.spec_from_file_location(name, str(path))
+    mod = importlib.util.module_from_spec(spec)
+    assert spec and spec.loader
+    spec.loader.exec_module(mod)
+    _MOD_CACHE[name] = (mtime, mod)
+    return mod
+
+
+def _pid_alive(pid: int | None) -> bool:
+    if not pid or pid <= 0:
+        return False
+    if sys.platform == "win32":
+        try:
+            PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+            STILL_ACTIVE = 259
+            k32 = ctypes.windll.kernel32
+            h = k32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, int(pid))
+            if not h:
+                return False
+            try:
+                code = ctypes.c_ulong(0)
+                if k32.GetExitCodeProcess(h, ctypes.byref(code)):
+                    return code.value == STILL_ACTIVE
+                return False
+            finally:
+                k32.CloseHandle(h)
+        except Exception:
+            return False
+    try:
+        os.kill(pid, 0)
+        return True
+    except OSError:
+        return False
 
 
 def _check_port(host: str, port: int, timeout: float = 0.12) -> bool:
@@ -57,13 +132,32 @@ def _check_port(host: str, port: int, timeout: float = 0.12) -> bool:
         return False
 
 
+def _flush_events_locked(force: bool = False):
+    global _EVENTS_DIRTY, _EVENTS_LAST_FLUSH
+    if _EVENTS_MEM is None or (not _EVENTS_DIRTY and not force):
+        return
+    now = time.time()
+    if not force and (now - _EVENTS_LAST_FLUSH) < 2.0:
+        return
+    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+    EVENTS_PATH.write_text(json.dumps(_EVENTS_MEM[-100:], ensure_ascii=False, indent=2), encoding="utf-8")
+    _EVENTS_DIRTY = False
+    _EVENTS_LAST_FLUSH = now
+
+
 def load_events() -> list[dict]:
+    global _EVENTS_MEM, _EVENTS_LAST_FLUSH
     with EVENTS_LOCK:
+        if _EVENTS_MEM is not None:
+            _flush_events_locked(force=False)
+            return list(_EVENTS_MEM[-100:])
         if EVENTS_PATH.exists():
             try:
                 data = json.loads(EVENTS_PATH.read_text(encoding="utf-8"))
                 if isinstance(data, list) and data:
-                    return data[-100:]
+                    _EVENTS_MEM = data[-100:]
+                    _EVENTS_LAST_FLUSH = time.time()
+                    return list(_EVENTS_MEM)
             except Exception:
                 pass
     seeded = _seed_initial_events()
@@ -72,12 +166,15 @@ def load_events() -> list[dict]:
 
 
 def save_events(events: list[dict]):
+    global _EVENTS_MEM, _EVENTS_DIRTY
     with EVENTS_LOCK:
-        CONFIG_DIR.mkdir(parents=True, exist_ok=True)
-        EVENTS_PATH.write_text(json.dumps(events[-100:], ensure_ascii=False, indent=2), encoding="utf-8")
+        _EVENTS_MEM = list(events[-100:])
+        _EVENTS_DIRTY = True
+        _flush_events_locked(force=True)
 
 
 def append_event(tag: str, color: str, title: str, reason: str, delta: str = "", agent: str = "system"):
+    global _EVENTS_MEM, _EVENTS_DIRTY
     ev = {
         "time": time.strftime("%H:%M:%S"),
         "tag": tag,
@@ -87,9 +184,15 @@ def append_event(tag: str, color: str, title: str, reason: str, delta: str = "",
         "delta": delta,
         "agent": agent,
     }
-    events = load_events()
-    events.append(ev)
-    save_events(events)
+    if _EVENTS_MEM is None:
+        load_events()
+    with EVENTS_LOCK:
+        assert _EVENTS_MEM is not None
+        _EVENTS_MEM.append(ev)
+        if len(_EVENTS_MEM) > 120:
+            _EVENTS_MEM = _EVENTS_MEM[-100:]
+        _EVENTS_DIRTY = True
+        _flush_events_locked(force=False)
 
 
 def _seed_initial_events() -> list[dict]:
@@ -186,127 +289,269 @@ def _parse_line_into_event(line: str, sku_label: str, agent: str):
         append_event("出片", "pink", f"成片渲染完成 · {detail}", "6维防重参数微扰 + 账本锁定首双镜组合", "+1 成片", "editor")
 
 
-def _update_progress_from_line(line: str):
+def _set_progress(st: dict, lane: str | None, cur: int, tot: int, detail: str):
+    pct = min(100, int(round(cur * 100 / max(1, tot))))
+    with TASK_LOCK:
+        prog = {"current": cur, "total": tot, "pct": pct, "detail": detail}
+        if lane:
+            ln = st["lanes"].setdefault(lane, {})
+            ln.update(prog)
+            ln["ts"] = time.time()
+            parts = [f"{LANE_NAMES.get(k, k)} {v.get('current', 0)}/{v.get('total', 0)}" for k, v in st["lanes"].items() if v.get("total")]
+            main_lane = st["lanes"].get("fetcher") if st["lanes"].get("fetcher", {}).get("total") else ln
+            st["progress"] = {"current": main_lane.get("current", cur), "total": main_lane.get("total", tot), "pct": main_lane.get("pct", pct), "detail": " ｜ ".join(parts) or detail}
+        else:
+            st["progress"] = prog
+
+
+def _touch_lane(st: dict, lane: str):
+    with TASK_LOCK:
+        st["lanes"].setdefault(lane, {})["ts"] = time.time()
+
+
+def _update_progress_from_line(st: dict, line: str, lane: str | None = None):
     """Extract live progress bar percentage and details from engine stdout lines."""
     m = re.search(r"\[PROGRESS\s+(\d+)/(\d+)\s*\|\s*([^\]]+)\]\s*(.*)", line)
     if m:
         cur, tot = int(m.group(1)), max(1, int(m.group(2)))
         pct = min(100, int(round(cur * 100 / tot)))
-        detail = f"{cur}/{tot} ({pct}%) · {m.group(3).strip()}"
-        with TASK_LOCK:
-            TASK_STATE["progress"] = {"current": cur, "total": tot, "pct": pct, "detail": detail}
+        _set_progress(st, lane, cur, tot, f"{cur}/{tot} ({pct}%) · {m.group(3).strip()}")
         return
     m2 = re.search(r"\[(?:Rendered|Downloaded|AI验货入库|Shorts验货入库)?\s*(\d+)/(\d+)\]\s*(.*)", line)
     if m2:
         cur, tot = int(m2.group(1)), max(1, int(m2.group(2)))
         pct = min(100, int(round(cur * 100 / tot)))
-        with TASK_LOCK:
-            TASK_STATE["progress"] = {"current": cur, "total": tot, "pct": pct, "detail": f"{cur}/{tot} ({pct}%) · {m2.group(3).strip()[:50]}"}
+        _set_progress(st, lane, cur, tot, f"{cur}/{tot} ({pct}%) · {m2.group(3).strip()[:50]}")
+    elif lane:
+        _touch_lane(st, lane)
 
 
-def _kill_proc_tree(proc: subprocess.Popen | None):
-    if proc is None:
+def _kill_pid_tree(pid: int | None):
+    if not pid:
         return
     try:
         if sys.platform == "win32":
             subprocess.run(
-                ["taskkill", "/F", "/T", "/PID", str(proc.pid)],
+                ["taskkill", "/F", "/T", "/PID", str(pid)],
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
                 check=False,
             )
         else:
-            proc.terminate()
+            os.kill(pid, 15)
     except Exception:
-        try:
-            proc.terminate()
-        except Exception:
-            pass
+        pass
 
 
-def run_background_cmd(label: str, cmd: list[str], agent: str = "autopilot", sku_label: str = ""):
-    global TASK_PROC, TASK_RUN_ID
-    with TASK_LOCK:
-        if TASK_STATE["running"]:
-            return False, "已有任务正在运行，请先点【⏹ 停止任务】或等待完成。"
-        TASK_RUN_ID += 1
-        my_run_id = TASK_RUN_ID
-        TASK_STATE["run_id"] = my_run_id
-        TASK_STATE["running"] = True
-        TASK_STATE["label"] = label
-        TASK_STATE["agent"] = agent
-        TASK_STATE["logs"] = [f"[{time.strftime('%H:%M:%S')}] 启动任务 [{agent.upper()}]: {label}", f"$ {' '.join(cmd)}"]
-        TASK_STATE["log_total"] += 2
-        TASK_STATE["exit_code"] = None
-        TASK_STATE["started_at"] = time.time()
-        TASK_STATE["progress"] = {"current": 0, "total": 0, "pct": 0, "detail": "正在初始化任务..."}
+def _save_task_meta(channel: str, meta: dict):
+    TASKS_DIR.mkdir(parents=True, exist_ok=True)
+    (TASKS_DIR / f"{channel}.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    append_event("启动", "blue", label, f"调度 AI 员工 [{agent.upper()}] 执行本地确定性管线", "运行中", agent)
+
+def _clear_task_meta(channel: str):
+    try:
+        (TASKS_DIR / f"{channel}.json").unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
+def _start_log_tailer(channel: str, my_run_id: int, pid: int, log_path: Path, label: str, agent: str, sku_label: str, proc: subprocess.Popen | None = None, replay_events: bool = True):
+    st = CHANNELS[channel]
 
     def worker():
-        global TASK_PROC
-        t0 = time.time()
+        t0 = st.get("started_at") or time.time()
+        pos = 0
         try:
-            proc = subprocess.Popen(
-                cmd,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-            )
-            with TASK_LOCK:
-                if TASK_STATE["run_id"] != my_run_id:
-                    _kill_proc_tree(proc)
-                    return
-                TASK_PROC = proc
-            assert proc.stdout is not None
-            for line in proc.stdout:
-                clean = line.rstrip("\r\n")
+            while True:
+                if log_path.exists():
+                    with open(log_path, "r", encoding="utf-8", errors="replace") as f:
+                        f.seek(pos)
+                        chunk = f.read()
+                        pos = f.tell()
+                    if chunk:
+                        for raw_ln in chunk.splitlines():
+                            clean = raw_ln.rstrip("\r\n")
+                            with TASK_LOCK:
+                                if st["run_id"] != my_run_id:
+                                    return
+                                st["logs"].append(clean)
+                                st["log_total"] += 1
+                                if len(st["logs"]) > 500:
+                                    st["logs"] = st["logs"][-500:]
+                            try:
+                                lm = LANE_RE.match(clean)
+                                lane = lm.group(1) if lm else ("editor" if channel == "render" else None)
+                                body = lm.group(2) if lm else clean
+                                _update_progress_from_line(st, body, lane)
+                                if replay_events:
+                                    _parse_line_into_event(body, sku_label or label, agent)
+                            except Exception:
+                                pass
                 with TASK_LOCK:
-                    if TASK_STATE["run_id"] != my_run_id:
-                        break
-                    TASK_STATE["logs"].append(clean)
-                    TASK_STATE["log_total"] += 1
-                    if len(TASK_STATE["logs"]) > 500:
-                        TASK_STATE["logs"] = TASK_STATE["logs"][-500:]
-                try:
-                    _update_progress_from_line(clean)
-                    _parse_line_into_event(clean, sku_label or label, agent)
-                except Exception:
-                    pass
-            rc = proc.wait()
+                    if st["run_id"] != my_run_id:
+                        return
+                alive = (proc.poll() is None) if proc is not None else _pid_alive(pid)
+                if not alive:
+                    # Drain any final flushed bytes
+                    time.sleep(0.15)
+                    if log_path.exists():
+                        with open(log_path, "r", encoding="utf-8", errors="replace") as f:
+                            f.seek(pos)
+                            tail = f.read()
+                        for raw_ln in tail.splitlines():
+                            clean = raw_ln.rstrip("\r\n")
+                            with TASK_LOCK:
+                                if st["run_id"] != my_run_id:
+                                    return
+                                st["logs"].append(clean)
+                                st["log_total"] += 1
+                                if len(st["logs"]) > 500:
+                                    st["logs"] = st["logs"][-500:]
+                            try:
+                                lm = LANE_RE.match(clean)
+                                lane = lm.group(1) if lm else ("editor" if channel == "render" else None)
+                                body = lm.group(2) if lm else clean
+                                _update_progress_from_line(st, body, lane)
+                                if replay_events:
+                                    _parse_line_into_event(body, sku_label or label, agent)
+                            except Exception:
+                                pass
+                    break
+                time.sleep(0.35)
+
+            rc = proc.poll() if proc is not None else 0
             elapsed = round(time.time() - t0, 1)
             with TASK_LOCK:
-                if TASK_STATE["run_id"] != my_run_id:
+                if st["run_id"] != my_run_id:
                     return
-                TASK_PROC = None
-                TASK_STATE["exit_code"] = rc
-                TASK_STATE["logs"].append(f"[{time.strftime('%H:%M:%S')}] 任务结束 (exit={rc}, 耗时 {elapsed}s)")
-                TASK_STATE["log_total"] += 1
-                TASK_STATE["running"] = False
+                st["pid"] = None
+                st["exit_code"] = rc
+                st["logs"].append(f"[{time.strftime('%H:%M:%S')}] 任务结束 (exit={rc}, 耗时 {elapsed}s)")
+                st["log_total"] += 1
+                st["running"] = False
                 if rc == 0:
-                    TASK_STATE["progress"]["pct"] = 100
-                    TASK_STATE["progress"]["detail"] = f"全部完成 · 耗时 {elapsed}s"
+                    st["progress"]["pct"] = 100
+                    st["progress"]["detail"] = f"全部完成 · 耗时 {elapsed}s"
                 else:
-                    TASK_STATE["progress"]["detail"] = f"任务异常终止 (exit={rc}) · 耗时 {elapsed}s，请查看下方日志"
+                    st["progress"]["detail"] = f"任务异常终止 (exit={rc}) · 耗时 {elapsed}s，请查看下方日志"
+            _clear_task_meta(channel)
             if rc == 0:
                 append_event("完成", "emerald", f"{label}", f"任务顺利收工 · 耗时 {elapsed}s", "成功", agent)
             else:
                 append_event("异常", "red", f"{label}", f"进程终止或返回码 exit={rc}", f"exit {rc}", agent)
         except Exception as exc:
             with TASK_LOCK:
-                if TASK_STATE["run_id"] != my_run_id:
+                if st["run_id"] != my_run_id:
                     return
-                TASK_PROC = None
-                TASK_STATE["exit_code"] = -1
-                TASK_STATE["logs"].append(f"[ERROR] {exc}")
-                TASK_STATE["log_total"] += 1
-                TASK_STATE["running"] = False
+                st["pid"] = None
+                st["exit_code"] = -1
+                st["logs"].append(f"[ERROR] {exc}")
+                st["log_total"] += 1
+                st["running"] = False
+            _clear_task_meta(channel)
             append_event("异常", "red", f"{label}", str(exc)[:90], "失败", agent)
 
     threading.Thread(target=worker, daemon=True).start()
+
+
+def _reattach_existing_tasks():
+    """On server startup, reattach to any detached background task still alive so restarts never kill jobs!"""
+    global TASK_RUN_SEQ
+    if not TASKS_DIR.exists():
+        return
+    for ch in ("ingest", "render"):
+        mp = TASKS_DIR / f"{ch}.json"
+        if not mp.exists():
+            continue
+        try:
+            meta = json.loads(mp.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        pid = meta.get("pid")
+        log_path = Path(meta.get("log_path", ""))
+        if not _pid_alive(pid) or not log_path.exists():
+            _clear_task_meta(ch)
+            continue
+        st = CHANNELS[ch]
+        with TASK_LOCK:
+            TASK_RUN_SEQ += 1
+            my_run_id = TASK_RUN_SEQ
+            st["run_id"] = my_run_id
+            st["pid"] = pid
+            st["running"] = True
+            st["label"] = meta.get("label", f"已重连后台任务 ({ch})")
+            st["agent"] = meta.get("agent", "autopilot")
+            st["started_at"] = meta.get("started_at", time.time())
+            st["exit_code"] = None
+            st["logs"] = [f"[{time.strftime('%H:%M:%S')}] 已自动接回重启前正在运行的任务 (PID={pid}): {st['label']}"]
+            st["log_total"] = 1
+            st["progress"] = {"current": 0, "total": 0, "pct": 0, "detail": "已重连后台任务，正在同步进度..."}
+            st["lanes"] = {}
+        print(f"[Reattach] Reattached running {ch} task PID={pid}: {st['label']}", flush=True)
+        _start_log_tailer(ch, my_run_id, int(pid), log_path, st["label"], st["agent"], meta.get("sku_label", ""), proc=None, replay_events=False)
+
+
+def run_background_cmd(label: str, cmd: list[str], agent: str = "autopilot", sku_label: str = "", channel: str = "ingest"):
+    global TASK_RUN_SEQ
+    st = CHANNELS[channel]
+    with TASK_LOCK:
+        if st["running"]:
+            ch_name = "混剪出片通道" if channel == "render" else "采集/审片通道"
+            return False, f"{ch_name}已有任务正在运行，请先点【⏹ 停止任务】或等待完成。"
+        TASK_RUN_SEQ += 1
+        my_run_id = TASK_RUN_SEQ
+        st["run_id"] = my_run_id
+        st["running"] = True
+        st["label"] = label
+        st["agent"] = agent
+        st["logs"] = [f"[{time.strftime('%H:%M:%S')}] 启动任务 [{agent.upper()}]: {label}", f"$ {' '.join(cmd)}"]
+        st["log_total"] += 2
+        st["exit_code"] = None
+        st["started_at"] = time.time()
+        st["progress"] = {"current": 0, "total": 0, "pct": 0, "detail": "正在初始化任务..."}
+        st["lanes"] = {}
+
+    TASKS_DIR.mkdir(parents=True, exist_ok=True)
+    log_path = TASKS_DIR / f"{channel}.log"
+    log_f = open(log_path, "w", encoding="utf-8", errors="replace")
+    env = dict(os.environ, PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8")
+    cflags = 0
+    if sys.platform == "win32":
+        cflags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) | getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    try:
+        proc = subprocess.Popen(
+            cmd,
+            stdout=log_f,
+            stderr=subprocess.STDOUT,
+            stdin=subprocess.DEVNULL,
+            env=env,
+            creationflags=cflags,
+            start_new_session=(sys.platform != "win32"),
+        )
+    except Exception as exc:
+        log_f.close()
+        with TASK_LOCK:
+            st["running"] = False
+            st["exit_code"] = -1
+            st["logs"].append(f"[ERROR] 启动失败: {exc}")
+        return False, str(exc)
+    finally:
+        log_f.close()
+
+    with TASK_LOCK:
+        st["pid"] = proc.pid
+    _save_task_meta(channel, {
+        "pid": proc.pid,
+        "channel": channel,
+        "label": label,
+        "agent": agent,
+        "sku_label": sku_label,
+        "started_at": st["started_at"],
+        "log_path": str(log_path),
+    })
+    append_event("启动", "blue", label, f"调度 AI 员工 [{agent.upper()}] 执行本地独立管线 ({channel})", "运行中", agent)
+    _start_log_tailer(channel, my_run_id, proc.pid, log_path, label, agent, sku_label, proc=proc, replay_events=True)
     return True, "started"
 
 
@@ -387,12 +632,82 @@ def list_skus() -> list[dict]:
 
 
 def _load_ai_slicer_mod():
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("ai_s", str(ENGINE_DIR / "01d_ai_smart_slicer.py"))
-    ai_s = importlib.util.module_from_spec(spec)
-    assert spec and spec.loader
-    spec.loader.exec_module(ai_s)
-    return ai_s
+    return _load_cached_mod("ai_s", ENGINE_DIR / "01d_ai_smart_slicer.py")
+
+
+def _load_output_meta(out_dir: Path) -> dict:
+    mp = out_dir / "_output_meta.json"
+    if mp.exists():
+        try:
+            return json.loads(mp.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return {}
+
+
+def _save_output_meta(out_dir: Path, meta: dict):
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "_output_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def _ensure_clip_thumb(sku_dir: Path, slot: str, name: str) -> Path | None:
+    clip_path = sku_dir / "shot_bank" / slot / Path(name).name
+    if not clip_path.exists():
+        return None
+    thumbs_dir = sku_dir / "shot_bank" / "_thumbs"
+    thumbs_dir.mkdir(parents=True, exist_ok=True)
+    thumb_path = thumbs_dir / f"{slot}__{clip_path.stem}.jpg"
+    if thumb_path.exists() and thumb_path.stat().st_size > 500:
+        return thumb_path
+    try:
+        ff = _get_ffmpeg()
+        subprocess.run(
+            [ff, "-y", "-hide_banner", "-loglevel", "error", "-ss", "0.4", "-i", str(clip_path), "-frames:v", "1", "-vf", "scale=240:-1", "-q:v", "6", str(thumb_path)],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0) if sys.platform == "win32" else 0,
+            timeout=10,
+            check=False,
+        )
+        if not thumb_path.exists():
+            subprocess.run(
+                [ff, "-y", "-hide_banner", "-loglevel", "error", "-i", str(clip_path), "-frames:v", "1", "-vf", "scale=240:-1", "-q:v", "6", str(thumb_path)],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0) if sys.platform == "win32" else 0,
+                timeout=10,
+                check=False,
+            )
+    except Exception:
+        return None
+    return thumb_path if thumb_path.exists() else None
+
+
+def list_sku_clips(sku_id: str, slot_filter: str = "all") -> dict:
+    sku_dir = PRODUCTS_DIR / sku_id
+    sb = sku_dir / "shot_bank"
+    valid_slots = ["01_hook_pain", "02_action_demo", "03_proof_result", "04_product_closeup", "_rejected"]
+    slots_to_scan = valid_slots if slot_filter in ("", "all") else [s for s in valid_slots if s == slot_filter]
+    items = []
+    for sl in slots_to_scan:
+        sd = sb / sl
+        if not sd.exists():
+            continue
+        for mp4 in sorted(sd.glob("*.mp4"), key=lambda x: x.stat().st_mtime, reverse=True):
+            stem = mp4.stem
+            subtag = ""
+            if "_ai_" in stem:
+                parts = stem.split("_ai_", 1)[1].split("_")
+                if len(parts) >= 2:
+                    subtag = parts[-1]
+            items.append({
+                "slot": sl,
+                "name": mp4.name,
+                "subtag": subtag,
+                "size_kb": round(mp4.stat().st_size / 1024.0, 1),
+                "mtime": time.strftime("%m-%d %H:%M", time.localtime(mp4.stat().st_mtime)),
+            })
+    return {"sku_id": sku_id, "slot": slot_filter, "total": len(items), "clips": items[:240]}
 
 
 def get_sku_status(sku_id: str) -> dict:
@@ -407,6 +722,7 @@ def get_sku_status(sku_id: str) -> dict:
         slots[s] = len(list(sd.glob("*.mp4"))) if sd.exists() else 0
 
     out_dir = sku_dir / "output"
+    ometa = _load_output_meta(out_dir) if out_dir.exists() else {}
     outputs = []
     trend_points = []
     if out_dir.exists():
@@ -417,22 +733,31 @@ def get_sku_status(sku_id: str) -> dict:
                 "time": time.strftime("%H:%M", time.localtime(mp4.stat().st_mtime)),
                 "count": idx,
             })
+        qc_list = list(out_dir.glob("qc_*.jpg"))
         for mp4 in reversed(chron):
             qc_name = None
-            for cand in out_dir.glob("qc_*.jpg"):
+            for cand in qc_list:
                 if mp4.stem.startswith(cand.stem.replace("qc_", "")):
                     qc_name = cand.name
                     break
+            m_rec = ometa.get(mp4.name) or {}
             outputs.append({
                 "name": mp4.name,
                 "size_mb": round(mp4.stat().st_size / (1024 * 1024), 2),
                 "mtime": time.strftime("%m-%d %H:%M", time.localtime(mp4.stat().st_mtime)),
                 "qc": qc_name,
+                "status": m_rec.get("status", "pending"),
+                "framework_id": m_rec.get("framework_id", ""),
+                "archetype": m_rec.get("archetype", ""),
+                "duration": m_rec.get("duration"),
+                "clips_count": len(m_rec.get("clips") or []),
             })
 
     urls_file = sku_dir / "raw_videos/urls.txt"
     urls_text = urls_file.read_text(encoding="utf-8") if urls_file.exists() else ""
     url_lines = [ln.strip() for ln in urls_text.splitlines() if ln.strip().startswith("http")]
+    failed_file = sku_dir / "raw_videos/_failed_urls.txt"
+    failed_urls_count = sum(1 for ln in failed_file.read_text(encoding="utf-8", errors="ignore").splitlines() if ln.strip().startswith("http")) if failed_file.exists() else 0
 
     ai_s = _load_ai_slicer_mod()
     vcfg = ai_s.load_vision_config()
@@ -440,33 +765,33 @@ def get_sku_status(sku_id: str) -> dict:
 
     anti_dup = {}
     fw_info = {"total": 0, "cloned": 0, "names": []}
-    try:
-        import importlib.util
-        spec = importlib.util.spec_from_file_location("mix_diag", str(ENGINE_DIR / "02_mix_and_render.py"))
-        mix_mod = importlib.util.module_from_spec(spec)
-        assert spec and spec.loader
-        spec.loader.exec_module(mix_mod)
-        ledger = mix_mod.load_ledger(sb)
-        anti_dup = mix_mod.compute_capacity_diagnostic(sb, ledger)
+    diag_sig = (slots.get("01_hook_pain", 0), slots.get("02_action_demo", 0), slots.get("03_proof_result", 0), slots.get("04_product_closeup", 0), len(outputs))
+    cached_d = _DIAG_CACHE.get(sku_id)
+    now_ts = time.time()
+    if cached_d and (now_ts - cached_d[0]) < 4.0 and cached_d[1] == diag_sig:
+        anti_dup, fw_info = cached_d[2], cached_d[3]
+    else:
+        try:
+            mix_mod = _load_cached_mod("mix_diag", ENGINE_DIR / "02_mix_and_render.py")
+            ledger = mix_mod.load_ledger(sb)
+            anti_dup = mix_mod.compute_capacity_diagnostic(sb, ledger)
 
-        fspec = importlib.util.spec_from_file_location("fw_l", str(ENGINE_DIR / "frameworks_library.py"))
-        fw_l = importlib.util.module_from_spec(fspec)
-        assert fspec and fspec.loader
-        fspec.loader.exec_module(fw_l)
-        all_fws = fw_l.load_all_frameworks(sku_dir, prof, strict_shot_bank=sb)
-        cloned_cnt = sum(1 for x in all_fws if x.get("category_group") == "cloned" or str(x.get("id", "")).startswith(("ai_cloned_", "cloned_")))
-        cross_cnt = sum(1 for x in all_fws if x.get("category_group") == "cross")
-        native_cnt = sum(1 for x in all_fws if x.get("category_group") == "native")
-        fw_info = {
-            "total": len(all_fws),
-            "native": native_cnt,
-            "cross": cross_cnt,
-            "cloned": cloned_cnt,
-            "names": [x.get("archetype", x.get("id")) for x in all_fws],
-            "items": [{"id": x.get("id"), "group": x.get("category_group", "native"), "archetype": x.get("archetype", x.get("id"))} for x in all_fws],
-        }
-    except Exception as exc:
-        anti_dup = {"status": "UNKNOWN", "advice": str(exc)}
+            fw_l = _load_cached_mod("fw_l", ENGINE_DIR / "frameworks_library.py")
+            all_fws = fw_l.load_all_frameworks(sku_dir, prof, strict_shot_bank=sb)
+            cloned_cnt = sum(1 for x in all_fws if x.get("category_group") == "cloned" or str(x.get("id", "")).startswith(("ai_cloned_", "cloned_")))
+            cross_cnt = sum(1 for x in all_fws if x.get("category_group") == "cross")
+            native_cnt = sum(1 for x in all_fws if x.get("category_group") == "native")
+            fw_info = {
+                "total": len(all_fws),
+                "native": native_cnt,
+                "cross": cross_cnt,
+                "cloned": cloned_cnt,
+                "names": [x.get("archetype", x.get("id")) for x in all_fws],
+                "items": [{"id": x.get("id"), "group": x.get("category_group", "native"), "archetype": x.get("archetype", x.get("id"))} for x in all_fws],
+            }
+            _DIAG_CACHE[sku_id] = (now_ts, diag_sig, anti_dup, fw_info)
+        except Exception as exc:
+            anti_dup = {"status": "UNKNOWN", "advice": str(exc)}
 
     services = {
         "gpu_name": "RTX 4080 SUPER · 16GB",
@@ -481,6 +806,7 @@ def get_sku_status(sku_id: str) -> dict:
         "slots": slots,
         "raw_count": preindex["raw_total"],
         "url_pool_count": len(url_lines),
+        "failed_urls_count": failed_urls_count,
         "preindex": preindex,
         "outputs": outputs,
         "trend": trend_points,
@@ -558,15 +884,40 @@ class FactoryHandler(BaseHTTPRequestHandler):
             except Exception as exc:
                 self._send_json({"error": str(exc)}, 404)
             return
+        if path == "/api/sku/clips":
+            sku_id = (qs.get("id") or [""])[0]
+            slot = (qs.get("slot") or ["all"])[0]
+            try:
+                self._send_json(list_sku_clips(sku_id, slot))
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, 404)
+            return
         if path == "/api/task":
+            now_t = time.time()
             with TASK_LOCK:
-                payload = dict(TASK_STATE)
+                ing = dict(CHANNELS["ingest"])
+                ren = dict(CHANNELS["render"])
+                ing_lanes = {k: {**v, "active": bool(ing["running"] and now_t - v.get("ts", 0) < 25)} for k, v in ing["lanes"].items()}
+            if ren["running"]:
+                ing_lanes["editor"] = {**ren["progress"], "active": True, "ts": now_t}
+            payload = dict(ing)
+            payload["lanes"] = ing_lanes
+            payload["render_task"] = {
+                "running": ren["running"],
+                "label": ren["label"],
+                "exit_code": ren["exit_code"],
+                "started_at": ren["started_at"],
+                "progress": ren["progress"],
+                "logs": ren["logs"][-80:],
+                "log_total": ren["log_total"],
+            }
             payload["events"] = load_events()[-35:]
             self._send_json(payload)
             return
         if path == "/api/media":
             sku_id = (qs.get("sku") or [""])[0]
             kind = (qs.get("kind") or ["output"])[0]
+            slot = (qs.get("slot") or [""])[0]
             name = unquote((qs.get("name") or [""])[0])
             dl = (qs.get("dl") or ["0"])[0] == "1"
             base = PRODUCTS_DIR / sku_id
@@ -574,6 +925,20 @@ class FactoryHandler(BaseHTTPRequestHandler):
                 target = base / "product_identity.png"
             elif kind == "output":
                 target = base / "output" / Path(name).name
+            elif kind == "clip":
+                if slot not in ("01_hook_pain", "02_action_demo", "03_proof_result", "04_product_closeup", "_rejected"):
+                    self.send_error(400, "Bad slot")
+                    return
+                target = base / "shot_bank" / slot / Path(name).name
+            elif kind == "clip_thumb":
+                if slot not in ("01_hook_pain", "02_action_demo", "03_proof_result", "04_product_closeup", "_rejected"):
+                    self.send_error(400, "Bad slot")
+                    return
+                thumb = _ensure_clip_thumb(base, slot, name)
+                if not thumb:
+                    self.send_error(404, "Thumb failed")
+                    return
+                target = thumb
             else:
                 self.send_error(400, "Bad kind")
                 return
@@ -581,13 +946,20 @@ class FactoryHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/download_zip":
             sku_id = (qs.get("sku") or [""])[0]
+            only_approved = (qs.get("only_approved") or ["0"])[0] == "1"
             out_dir = PRODUCTS_DIR / sku_id / "output"
             if not out_dir.exists():
                 self.send_error(404, "No outputs")
                 return
+            ometa = _load_output_meta(out_dir)
             buf = io.BytesIO()
             with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
                 for mp4 in sorted(out_dir.glob("*.mp4")):
+                    st = (ometa.get(mp4.name) or {}).get("status", "pending")
+                    if st == "rejected":
+                        continue
+                    if only_approved and st != "approved":
+                        continue
                     zf.write(mp4, mp4.name)
             data = buf.getvalue()
             self.send_response(200)
@@ -772,19 +1144,77 @@ class FactoryHandler(BaseHTTPRequestHandler):
             self._send_json({"ok": True, "url": "http://127.0.0.1:8188"})
             return
 
+        if path == "/api/sku/clip/delete":
+            sku_id = body.get("sku_id", "")
+            slot = body.get("slot", "")
+            name = Path(body.get("name", "")).name
+            mode = body.get("mode", "reject")
+            if slot not in ("01_hook_pain", "02_action_demo", "03_proof_result", "04_product_closeup", "_rejected") or not name:
+                self._send_json({"error": "Invalid slot or clip name"}, 400)
+                return
+            sb = PRODUCTS_DIR / sku_id / "shot_bank"
+            src = sb / slot / name
+            if not src.exists():
+                self._send_json({"error": "Clip not found"}, 404)
+                return
+            if mode == "delete" or slot == "_rejected":
+                src.unlink(missing_ok=True)
+                act_txt = "永久删除镜头"
+            else:
+                rej_dir = sb / "_rejected"
+                rej_dir.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(src), str(rej_dir / name))
+                act_txt = "人工移出镜头库"
+            thumb = sb / "_thumbs" / f"{slot}__{Path(name).stem}.jpg"
+            thumb.unlink(missing_ok=True)
+            _DIAG_CACHE.pop(sku_id, None)
+            append_event("质检", "red", f"{act_txt} · {name}", f"从 {slot} 人工剔除审错镜头，不再参与混剪", "-1 镜头", "qa")
+            self._send_json({"ok": True})
+            return
+
+        if path == "/api/output/review":
+            sku_id = body.get("sku_id", "")
+            name = Path(body.get("name", "")).name
+            status = body.get("status", "pending")
+            if status not in ("approved", "rejected", "pending") or not name:
+                self._send_json({"error": "Invalid review status"}, 400)
+                return
+            out_dir = PRODUCTS_DIR / sku_id / "output"
+            ometa = _load_output_meta(out_dir)
+            rec = ometa.get(name) or {}
+            rec["status"] = status
+            ometa[name] = rec
+            _save_output_meta(out_dir, ometa)
+            tag_lbl = {"approved": "通过", "rejected": "作废", "pending": "待审"}[status]
+            append_event("审核", "emerald" if status == "approved" else ("red" if status == "rejected" else "blue"), f"成片人工审核 [{tag_lbl}] · {name}", "ZIP 打包将自动跳过作废成片", tag_lbl, "editor")
+            self._send_json({"ok": True, "status": status})
+            return
+
         if path == "/api/task/cancel":
-            global TASK_PROC, TASK_RUN_ID
+            global TASK_RUN_SEQ
+            req_ch = body.get("channel", "all")
+            targets = ["ingest", "render"] if req_ch == "all" else [req_ch]
+            pids_to_kill = []
             with TASK_LOCK:
-                TASK_RUN_ID += 1
-                TASK_STATE["run_id"] = TASK_RUN_ID
-                proc_to_kill = TASK_PROC
-                TASK_PROC = None
-                TASK_STATE["logs"].append(f"[{time.strftime('%H:%M:%S')}] 用户手动中止当前任务（已强制清理进程树）。")
-                TASK_STATE["log_total"] += 1
-                TASK_STATE["running"] = False
-                TASK_STATE["exit_code"] = -15
-                TASK_STATE["progress"]["detail"] = "已手动停止任务"
-            _kill_proc_tree(proc_to_kill)
+                for ch in targets:
+                    if ch not in CHANNELS:
+                        continue
+                    st = CHANNELS[ch]
+                    if not st["running"] and req_ch == "all":
+                        continue
+                    TASK_RUN_SEQ += 1
+                    st["run_id"] = TASK_RUN_SEQ
+                    if st["pid"]:
+                        pids_to_kill.append(st["pid"])
+                    st["pid"] = None
+                    st["logs"].append(f"[{time.strftime('%H:%M:%S')}] 用户手动中止当前任务（已强制清理进程树）。")
+                    st["log_total"] += 1
+                    st["running"] = False
+                    st["exit_code"] = -15
+                    st["progress"]["detail"] = "已手动停止任务"
+                    _clear_task_meta(ch)
+            for pid in pids_to_kill:
+                _kill_pid_tree(pid)
             self._send_json({"ok": True})
             return
 
@@ -793,6 +1223,7 @@ class FactoryHandler(BaseHTTPRequestHandler):
             action = body.get("action", "")
             sku_dir = str(PRODUCTS_DIR / sku_id)
             py = sys.executable
+            max_per_cr = max(0, min(20, int(body.get("max_per_creator", 0) or 0)))
 
             ai_s = _load_ai_slicer_mod()
             vcfg = ai_s.load_vision_config()
@@ -800,34 +1231,45 @@ class FactoryHandler(BaseHTTPRequestHandler):
             if action == "ai_scout":
                 sc_cnt = max(1, min(50, int(body.get("scout_count", 8))))
                 cmd = [py, str(ENGINE_DIR / "00d_ai_visual_scout_agent.py"), "--sku-dir", sku_dir, "--count", str(sc_cnt), "--auto-preindex"]
-                ok, msg = run_background_cmd(f"AI 视觉采集官看白底图全网自动搜同款 {sc_cnt} 条 ({sku_id})", cmd, agent="fetcher", sku_label=sku_id)
+                ok, msg = run_background_cmd(f"AI 视觉采集官看白底图全网自动搜同款 {sc_cnt} 条 ({sku_id})", cmd, agent="fetcher", sku_label=sku_id, channel="ingest")
             elif action == "fetch_urls":
                 cmd = [py, str(ENGINE_DIR / "00_fetch_sources.py"), "--sku-dir", sku_dir, "--max-total", "0"]
-                ok, msg = run_background_cmd(f"拉取无水印原片 ({sku_id})", cmd, agent="fetcher", sku_label=sku_id)
+                if max_per_cr > 0:
+                    cmd += ["--max-per-creator", str(max_per_cr)]
+                ok, msg = run_background_cmd(f"拉取无水印原片 ({sku_id})", cmd, agent="fetcher", sku_label=sku_id, channel="ingest")
+            elif action == "retry_failed":
+                cmd = [py, str(ENGINE_DIR / "00_fetch_sources.py"), "--sku-dir", sku_dir, "--max-total", "0", "--retry-failed"]
+                ok, msg = run_background_cmd(f"重试限流/失败链接 ({sku_id})", cmd, agent="fetcher", sku_label=sku_id, channel="ingest")
+            elif action == "pipeline":
+                rc = max(0, min(500, int(body.get("count", 0)))) if body.get("with_render") else 0
+                cmd = [py, str(ENGINE_DIR / "04_parallel_pipeline.py"), "--sku-dir", sku_dir, "--render-count", str(rc)]
+                if max_per_cr > 0:
+                    cmd += ["--max-per-creator", str(max_per_cr)]
+                ok, msg = run_background_cmd(f"并行流水线：边下载·边审片·边入库 ({sku_id})", cmd, agent="autopilot", sku_label=sku_id, channel="ingest")
             elif action == "ingest":
                 cmd = [py, str(ENGINE_DIR / "01_ingest_and_cut.py"), "--sku-dir", sku_dir]
-                ok, msg = run_background_cmd(f"转场切镜 + 刷新越南语定价尾帧 ({sku_id})", cmd, agent="slicer", sku_label=sku_id)
+                ok, msg = run_background_cmd(f"转场切镜 + 刷新越南语定价尾帧 ({sku_id})", cmd, agent="slicer", sku_label=sku_id, channel="ingest")
             elif action == "preindex":
                 req_mode = body.get("mode") or vcfg.get("mode", "rule")
                 if req_mode == "vlm":
                     cmd = [py, str(ENGINE_DIR / "01d_ai_smart_slicer.py"), "--sku-dir", sku_dir]
-                    ok, msg = run_background_cmd(f"素材预索引 [AI视觉档 · {vcfg.get('model')}] ({sku_id})", cmd, agent="slicer", sku_label=sku_id)
+                    ok, msg = run_background_cmd(f"素材预索引 [AI视觉档 · {vcfg.get('model')}] ({sku_id})", cmd, agent="slicer", sku_label=sku_id, channel="ingest")
                 else:
                     cmd = [py, str(ENGINE_DIR / "03_local_autopilot.py"), "--sku", sku_id, "--max-downloads", "0", "--render-count", "0"]
-                    ok, msg = run_background_cmd(f"素材预索引 [极速规则档 · 0显存切镜+质检归槽] ({sku_id})", cmd, agent="slicer", sku_label=sku_id)
+                    ok, msg = run_background_cmd(f"素材预索引 [极速规则档 · 0显存切镜+质检归槽] ({sku_id})", cmd, agent="slicer", sku_label=sku_id, channel="ingest")
             elif action == "filter":
                 cmd = [py, str(ENGINE_DIR / "01b_filter_and_tag.py"), "--sku-dir", sku_dir, "--local-only"]
-                ok, msg = run_background_cmd(f"像素级黑边/静帧/花边底框质检 ({sku_id})", cmd, agent="qa", sku_label=sku_id)
+                ok, msg = run_background_cmd(f"像素级黑边/静帧/花边底框质检 ({sku_id})", cmd, agent="qa", sku_label=sku_id, channel="ingest")
             elif action == "clone_frameworks":
                 cmd = [py, str(ENGINE_DIR / "01e_clone_viral_frameworks.py"), "--sku-dir", sku_dir]
-                ok, msg = run_background_cmd(f"从爆款原片批量逆向复刻新框架 ({sku_id})", cmd, agent="slicer", sku_label=sku_id)
+                ok, msg = run_background_cmd(f"从爆款原片批量逆向复刻新框架 ({sku_id})", cmd, agent="slicer", sku_label=sku_id, channel="ingest")
             elif action == "ai_slice":
                 cmd = [py, str(ENGINE_DIR / "01d_ai_smart_slicer.py"), "--sku-dir", sku_dir]
-                ok, msg = run_background_cmd(f"AI 视觉精审拆镜 + 异色自动改淡紫 ({sku_id})", cmd, agent="studio", sku_label=sku_id)
+                ok, msg = run_background_cmd(f"AI 视觉精审拆镜 + 异色自动改淡紫 ({sku_id})", cmd, agent="studio", sku_label=sku_id, channel="ingest")
             elif action == "ai_slice_and_render":
                 count = max(1, min(500, int(body.get("count", 10))))
                 cmd = [py, str(ENGINE_DIR / "01d_ai_smart_slicer.py"), "--sku-dir", sku_dir, "--auto-render", str(count)]
-                ok, msg = run_background_cmd(f"AI 视觉预索引 -> 6维防重出片 {count} 条 ({sku_id})", cmd, agent="editor", sku_label=sku_id)
+                ok, msg = run_background_cmd(f"AI 视觉预索引 -> 6维防重出片 {count} 条 ({sku_id})", cmd, agent="editor", sku_label=sku_id, channel="ingest")
             elif action == "render":
                 count = max(1, min(500, int(body.get("count", 5))))
                 fw_group = body.get("framework_group", "all")
@@ -836,15 +1278,16 @@ class FactoryHandler(BaseHTTPRequestHandler):
                 if fw_id:
                     cmd += ["--framework-id", fw_id]
                 tag_lbl = fw_id or fw_group
-                ok, msg = run_background_cmd(f"按框架 [{tag_lbl}] 6维防重出片 {count} 条 ({sku_id})", cmd, agent="editor", sku_label=sku_id)
+                # Runs on independent 'render' channel so downloading/slicing NEVER blocks rendering!
+                ok, msg = run_background_cmd(f"按框架 [{tag_lbl}] 6维防重出片 {count} 条 ({sku_id})", cmd, agent="editor", sku_label=sku_id, channel="render")
             elif action == "autopilot":
                 count = max(1, min(500, int(body.get("count", 20))))
                 max_dl = max(0, min(200, int(body.get("max_downloads", 20))))
                 cmd = [py, str(ENGINE_DIR / "03_local_autopilot.py"), "--sku", sku_id, "--max-downloads", str(max_dl), "--render-count", str(count)]
-                ok, msg = run_background_cmd(f"全自动流水线 (拉片{max_dl} + 预索引质检 + 出片{count}条: {sku_id})", cmd, agent="autopilot", sku_label=sku_id)
+                ok, msg = run_background_cmd(f"全自动流水线 (拉片{max_dl} + 预索引质检 + 出片{count}条: {sku_id})", cmd, agent="autopilot", sku_label=sku_id, channel="ingest")
             elif action == "git_sync":
                 cmd = ["powershell", "-ExecutionPolicy", "Bypass", "-File", str(ROOT / "sync_to_git.ps1")]
-                ok, msg = run_background_cmd("一键同步最新配置与代码到 GitHub", cmd, agent="autopilot", sku_label=sku_id)
+                ok, msg = run_background_cmd("一键同步最新配置与代码到 GitHub", cmd, agent="autopilot", sku_label=sku_id, channel="ingest")
             else:
                 self._send_json({"error": f"Unknown action: {action}"}, 400)
                 return
@@ -860,6 +1303,7 @@ def main():
     ap.add_argument("--host", default="0.0.0.0")
     ap.add_argument("--port", type=int, default=8788)
     args = ap.parse_args()
+    _reattach_existing_tasks()
     srv = ThreadingHTTPServer((args.host, args.port), FactoryHandler)
     print(f"TikTok Factory AI Command Center listening on http://127.0.0.1:{args.port} (LAN: http://<本机IP>:{args.port})", flush=True)
     srv.serve_forever()

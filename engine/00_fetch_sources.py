@@ -222,13 +222,21 @@ def download_one(cand: dict, raw_dir: Path, ff_exe: str, video_only: bool) -> di
     }
 
 
-def download_from_urls_file(urls_file: Path, raw_dir: Path, ff_exe: str) -> list[dict]:
+def download_from_urls_file(
+    urls_file: Path,
+    raw_dir: Path,
+    ff_exe: str,
+    max_per_creator: int = 0,
+    failed_out: Path | None = None,
+) -> list[dict]:
     if not urls_file.exists():
         return []
     import re as _re
     raw_lines = urls_file.read_text(encoding="utf-8", errors="ignore").splitlines()
     urls: list[str] = []
     seen_u: set[str] = set()
+    creator_counts: dict[str, int] = {}
+    dup_creator_skipped = 0
     for ln in raw_lines:
         s = ln.strip()
         if not s or s.startswith("#"):
@@ -236,10 +244,21 @@ def download_from_urls_file(urls_file: Path, raw_dir: Path, ff_exe: str) -> list
         m_url = _re.search(r"https?://[^\s,;\t\"'<>]+", s)
         if m_url:
             u = m_url.group(0).strip()
-            if u not in seen_u:
-                seen_u.add(u)
-                urls.append(u)
+            if u in seen_u:
+                continue
+            if max_per_creator > 0:
+                m_cr = _re.search(r"tiktok\.com/@([^/?#]+)", u, _re.I)
+                if m_cr:
+                    cr_key = m_cr.group(1).lower()
+                    if creator_counts.get(cr_key, 0) >= max_per_creator:
+                        dup_creator_skipped += 1
+                        continue
+                    creator_counts[cr_key] = creator_counts.get(cr_key, 0) + 1
+            seen_u.add(u)
+            urls.append(u)
     if not urls:
+        if failed_out and urls_file == failed_out:
+            failed_out.write_text("", encoding="utf-8")
         return []
 
     existing_vids = {p.stem.split("_")[-1] for p in raw_dir.glob("*.mp4") if p.stat().st_size > 50_000}
@@ -248,7 +267,9 @@ def download_from_urls_file(urls_file: Path, raw_dir: Path, ff_exe: str) -> list
     cached_cnt = 0
     skip_cnt = 0
     done_cnt = 0
-    print(f"=== 开始高速流水线拉取无水印原片：队列共 {total} 条链接 (4线程并行流拉取 · 本机已缓存 {len(existing_vids)} 条将秒跳过) ===", flush=True)
+    failed_urls: list[str] = []
+    cr_note = f" · 已按单达人上限({max_per_creator})筛除 {dup_creator_skipped} 条同达人重复" if max_per_creator > 0 else ""
+    print(f"=== 开始高速流水线拉取无水印原片：队列共 {total} 条链接{cr_note} (4线程并行流拉取 · 本机已缓存 {len(existing_vids)} 条将秒跳过) ===", flush=True)
     print(f"[PROGRESS 0/{total} | 新增=0 | 已缓存=0 | 跳过=0] 准备连接下载通道...", flush=True)
 
     archive = raw_dir / "_downloaded_ids.txt"
@@ -288,6 +309,8 @@ def download_from_urls_file(urls_file: Path, raw_dir: Path, ff_exe: str) -> list
                 print(f"[PROGRESS {done_cnt}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] {tw['file']}", flush=True)
             else:
                 skip_cnt += 1
+                if meta.get("url"):
+                    failed_urls.append(meta["url"])
                 print(f"[PROGRESS {done_cnt}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] CDN 拉流超时跳过 ({meta.get('id', '')})", flush=True)
 
     with ThreadPoolExecutor(max_workers=4) as cdn_pool, yt_dlp.YoutubeDL(ydl_opts) as ydl:
@@ -332,6 +355,7 @@ def download_from_urls_file(urls_file: Path, raw_dir: Path, ff_exe: str) -> list
                 else:
                     skip_cnt += 1
                     done_cnt += 1
+                    failed_urls.append(u)
                     print(f"[PROGRESS {done_cnt}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] 跳过不可用链接 ({last_err})", flush=True)
                 time.sleep(1.1)
                 continue
@@ -348,9 +372,11 @@ def download_from_urls_file(urls_file: Path, raw_dir: Path, ff_exe: str) -> list
                     print(f"[PROGRESS {done_cnt}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] {fname}", flush=True)
                 else:
                     skip_cnt += 1
+                    failed_urls.append(u)
                     print(f"[PROGRESS {done_cnt}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] 跳过外链", flush=True)
             except Exception as exc:
                 skip_cnt += 1
+                failed_urls.append(u)
                 print(f"[PROGRESS {done_cnt}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] 跳过 ({str(exc)[:50]})", flush=True)
 
         # Wait for all remaining parallel CDN MP4 streams to finish cleanly
@@ -368,7 +394,17 @@ def download_from_urls_file(urls_file: Path, raw_dir: Path, ff_exe: str) -> list
                 print(f"[PROGRESS {done_cnt}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] {tw['file']}", flush=True)
             else:
                 skip_cnt += 1
+                if meta.get("url"):
+                    failed_urls.append(meta["url"])
                 print(f"[PROGRESS {done_cnt}/{total} | 新增={ok_cnt} | 已缓存={cached_cnt} | 跳过={skip_cnt}] CDN 拉流超时跳过 ({meta.get('id', '')})", flush=True)
+
+    if failed_out is not None:
+        uniq_failed = list(dict.fromkeys(failed_urls))
+        failed_out.write_text("\n".join(uniq_failed) + ("\n" if uniq_failed else ""), encoding="utf-8")
+        if uniq_failed:
+            print(f"[失败清单] 已记录 {len(uniq_failed)} 条限流/超时链接到 {failed_out.name}，可随时点【重试失败链接】补拉。", flush=True)
+        else:
+            print("[失败清单] 本轮 0 条失败，失败清单已清空。", flush=True)
     return downloaded
 
 
@@ -378,6 +414,8 @@ def main():
     ap.add_argument("--per-query", type=int, default=12)
     ap.add_argument("--max-total", type=int, default=50)
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--max-per-creator", type=int, default=0, help="Cap videos per TikTok @creator in urls.txt (0=unlimited)")
+    ap.add_argument("--retry-failed", action="store_true", help="Retry only raw_videos/_failed_urls.txt")
     ap.add_argument("--auto-ingest", action="store_true")
     args = ap.parse_args()
 
@@ -388,7 +426,15 @@ def main():
     ff_exe = get_ffmpeg_exe()
 
     already_ids = {p.stem.split("_")[-1] for p in raw_dir.glob("net_*.mp4")}
-    results = download_from_urls_file(raw_dir / "urls.txt", raw_dir, ff_exe)
+    failed_path = raw_dir / "_failed_urls.txt"
+    src_list = failed_path if args.retry_failed else (raw_dir / "urls.txt")
+    results = download_from_urls_file(
+        src_list,
+        raw_dir,
+        ff_exe,
+        max_per_creator=0 if args.retry_failed else args.max_per_creator,
+        failed_out=failed_path,
+    )
 
     queries = profile.get("search_queries", {})
     if queries and args.max_total > 0:

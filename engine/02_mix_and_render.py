@@ -903,6 +903,21 @@ def build_one_ad(idx: int, sku_dir: Path, profile: dict, out_dir: Path, ledger: 
     sample_ts.append(max(1.0, t_cursor - 0.7))
     qc_jpg = out_dir / f"qc_{profile['sku_id']}_v{seq_no:04d}.jpg"
     build_qc_strip(sku_dir / "product_identity.png", final_mp4, sample_ts, qc_jpg)
+    # Persist per-output creative metadata (framework, clips used, review status) for GMV tracking & ZIP filtering
+    meta_path = out_dir / "_output_meta.json"
+    try:
+        ometa = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+    except Exception:
+        ometa = {}
+    ometa[final_mp4.name] = {
+        "framework_id": tpl.get("id", ""),
+        "archetype": tpl.get("archetype", ""),
+        "duration": round(t_cursor, 2),
+        "clips": chosen_clip_names,
+        "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "status": "pending",
+    }
+    meta_path.write_text(json.dumps(ometa, ensure_ascii=False, indent=2), encoding="utf-8")
     shutil.rmtree(work, ignore_errors=True)
     return final_mp4, qc_jpg, round(t_cursor, 2)
 

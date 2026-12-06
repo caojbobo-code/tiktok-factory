@@ -547,8 +547,20 @@ def run_ai_smart_slice(sku_dir: Path, max_videos: int = 200, force_reslice: bool
     if not list((sb / "05_ending_packshot").glob("*.mp4")):
         ing_mod.build_vn_packshot(sku_dir, prof, FFMPEG)
 
-    # Estimate cost (~2 RMB / 1M tokens average on Qwen2.5-VL-72B / Gemini Flash)
-    est_rmb = round((total_in_tok * 0.002 + total_out_tok * 0.006) / 1000.0, 4)
+    # Accurate per-model RMB cost estimation (1 USD ~= 7.25 RMB)
+    m_low = str(cfg.get("model", "")).lower()
+    prov = str(cfg.get("provider", "")).lower()
+    if prov == "ollama":
+        in_rate, out_rate = 0.0, 0.0
+    elif "flash-lite" in m_low:
+        in_rate, out_rate = 0.00055, 0.0022   # Gemini Flash-Lite (~$0.075 / $0.30 per 1M)
+    elif "gemini" in m_low or prov == "gemini":
+        in_rate, out_rate = 0.0022, 0.018     # Gemini Flash (~$0.30 / $2.50 per 1M)
+    elif prov == "dashscope" or "qwen-vl-max" in m_low:
+        in_rate, out_rate = 0.003, 0.009      # Aliyun Qwen-VL-Max
+    else:
+        in_rate, out_rate = 0.002, 0.006
+    est_rmb = round((total_in_tok * in_rate + total_out_tok * out_rate) / 1000.0, 4)
     summary = {
         "processed_videos": len(videos),
         "saved_ai_clips": saved_clips,
@@ -557,7 +569,8 @@ def run_ai_smart_slice(sku_dir: Path, max_videos: int = 200, force_reslice: bool
         "output_tokens": total_out_tok,
         "estimated_cost_rmb": est_rmb,
     }
-    print(f"=== AI 智能拆镜完成：新增 {saved_clips} 个精准语义分镜（自动改色 {recolored_clips} 个）| 总耗 Token={total_in_tok + total_out_tok} (约 ¥{est_rmb}) ===", flush=True)
+    cost_lbl = "¥0 (本机离线)" if prov == "ollama" else f"约 ¥{est_rmb}"
+    print(f"=== AI 智能拆镜完成：新增 {saved_clips} 个精准语义分镜（自动改色 {recolored_clips} 个）| 总耗 Token={total_in_tok + total_out_tok} ({cost_lbl} · {cfg.get('model','')}) ===", flush=True)
     return summary
 
 

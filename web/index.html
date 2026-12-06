@@ -278,10 +278,26 @@
     }
     @media (max-width: 760px) { .spark-row { grid-template-columns: 1fr; } }
     .videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 12px; margin-top: 10px; }
-    .vcard { background: #0a0f1a; border: 1px solid var(--border); border-radius: 10px; padding: 9px; }
+    .vcard { background: #0a0f1a; border: 1px solid var(--border); border-radius: 10px; padding: 9px; transition: .15s; }
+    .vcard.approved { border-color: rgba(16,185,129,0.6); box-shadow: 0 0 12px rgba(16,185,129,0.12); }
+    .vcard.rejected { opacity: 0.48; border-color: rgba(239,68,68,0.5); }
     .vcard video { width: 100%; border-radius: 8px; background: #000; max-height: 300px; }
-    .vcard .vtitle { font-size: 11.5px; margin: 7px 0 5px; word-break: break-all; color: #dce4f7; }
-    .vcard .vacts { display: flex; gap: 6px; flex-wrap: wrap; }
+    .vcard .vtitle { font-size: 11.5px; margin: 7px 0 4px; word-break: break-all; color: #dce4f7; }
+    .vcard .vmeta { font-size: 10.5px; color: var(--muted); margin-bottom: 6px; display:flex; gap:6px; flex-wrap:wrap; }
+    .vcard .vbadge { padding:1px 6px; border-radius:5px; background:#141c2e; border:1px solid var(--border); color:#cbd5e1; }
+    .vcard .vacts { display: flex; gap: 6px; flex-wrap: wrap; align-items:center; }
+    .vcard .rev-btn { padding:3px 7px; font-size:11px; border-radius:6px; background:#141c2e; border:1px solid var(--border-hi); color:#cbd5e1; }
+    .vcard .rev-btn.on-ok { background:rgba(16,185,129,0.22); border-color:#34d399; color:#34d399; }
+    .vcard .rev-btn.on-no { background:rgba(239,68,68,0.22); border-color:#f87171; color:#f87171; }
+    .clip-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); gap:8px; max-height:310px; overflow-y:auto; margin-top:8px; padding-right:2px; }
+    .clip-card { background:#090d16; border:1px solid var(--border); border-radius:8px; overflow:hidden; position:relative; }
+    .clip-card img { width:100%; aspect-ratio:9/14; object-fit:cover; display:block; cursor:pointer; background:#000; }
+    .clip-card .cinfo { padding:4px 6px; font-size:10px; color:var(--muted); display:flex; justify-content:space-between; align-items:center; gap:4px; }
+    .clip-card .ctag { color:#c084fc; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .clip-card .cdel { position:absolute; top:4px; right:4px; padding:2px 6px; font-size:10px; border-radius:5px; background:rgba(15,23,42,.82); border:1px solid rgba(248,113,113,.55); color:#fca5a5; }
+    .clip-card .cdel:hover { background:#dc2626; color:#fff; }
+    details.adv-box { margin-top:8px; background:#090d16; border:1px solid var(--border); border-radius:9px; padding:6px 10px; }
+    details.adv-box summary { cursor:pointer; font-size:11.5px; color:var(--muted); user-select:none; }
     .vcard a {
       font-size: 11.5px; color: #e9d5ff; text-decoration: none;
       background: rgba(168, 85, 247, 0.16); border: 1px solid rgba(168, 85, 247, 0.35);
@@ -487,8 +503,9 @@
       <section class="panel">
         <div class="tabs">
           <button class="tab-btn active" onclick="switchTab('preindex', this)">🧠 素材预索引双档引擎</button>
-          <button class="tab-btn" onclick="switchTab('sku', this)">💰 定价与 6 槽库存</button>
-          <button class="tab-btn" onclick="switchTab('source', this)">📥 FastMoss 与链接池</button>
+          <button class="tab-btn" onclick="switchTab('sku', this)">💰 定价与库存</button>
+          <button class="tab-btn" onclick="switchTab('source', this)">📥 链接池</button>
+          <button class="tab-btn" onclick="switchTab('clips', this); loadClips();">🎞️ 镜头库质检</button>
         </div>
 
         <!-- TAB 1: Dual-Mode Pre-Index Engine -->
@@ -541,10 +558,16 @@
           </div>
 
           <div class="row">
-            <button onclick="runPreindex()" style="flex:1.4">🚀 按当前档位执行素材预索引</button>
-            <button class="cyan" onclick="runAction('clone_frameworks')" style="flex:1.1">🔥 复刻原片爆款框架</button>
-            <button class="sec" onclick="runAction('filter')" style="flex:0.9">🛡️ 像素质检</button>
+            <button onclick="runAction('pipeline')" style="flex:1">🚀 一键并行流水线（边下载 · 边 AI 审片 · 边质检入库）</button>
           </div>
+          <details class="adv-box">
+            <summary>⚙️ 高级单步工具（仅审片 / 复刻框架 / 像素质检）</summary>
+            <div class="row" style="margin-top:8px">
+              <button class="sec" onclick="runPreindex()" style="flex:1.2">🧠 仅执行素材预索引</button>
+              <button class="cyan" onclick="runAction('clone_frameworks')" style="flex:1">🔥 复刻爆款框架</button>
+              <button class="sec" onclick="runAction('filter')" style="flex:0.8">🛡️ 像素质检</button>
+            </div>
+          </details>
         </div>
 
         <!-- TAB 2: SKU Pricing & 6-Slot Bank -->
@@ -593,12 +616,39 @@
             <button onclick="importFastMoss()">导入排重</button>
           </div>
           <div id="fmMsg" style="font-size:11.5px;color:#34d399;margin-top:5px"></div>
-          <label>待下载跨平台无水印链接池 (urls.txt) · <span id="urlsLiveCnt" style="color:#34d399;font-weight:700">0 条有效链接</span></label>
-          <textarea id="urlsBox" oninput="updateUrlCount()" placeholder="直接把 100+ 条 TikTok / FastMoss 链接粘贴到这里，点下方下载会自动保存并全部拉取！"></textarea>
-          <div class="row" style="margin-top:8px">
-            <button class="sec" onclick="saveUrls(false)" style="flex:1">💾 保存 urls.txt</button>
-            <button onclick="runAction('fetch_urls')" style="flex:1.4">📡 自动保存并下载全部链接</button>
+          <div class="row" style="margin-top:6px;justify-content:space-between">
+            <label style="margin:0">待下载无水印链接池 (urls.txt) · <span id="urlsLiveCnt" style="color:#34d399;font-weight:700">0 条有效链接</span></label>
+            <div class="row" style="gap:5px">
+              <span style="font-size:11px;color:var(--muted);white-space:nowrap">粘贴单达人上限</span>
+              <input id="urlMaxCr" type="number" value="2" min="0" max="20" title="0=不限，建议1-2防止同一达人撞脸" style="width:52px;padding:4px 6px;font-size:11.5px" />
+            </div>
           </div>
+          <textarea id="urlsBox" oninput="updateUrlCount()" placeholder="直接把 100+ 条 TikTok / FastMoss 链接粘贴到这里，点下方按钮会自动保存、按达人去重并边下边审！"></textarea>
+          <div class="row" style="margin-top:8px;flex-wrap:wrap">
+            <button class="sec" onclick="saveUrls(false)" style="flex:0.8">💾 保存</button>
+            <button onclick="runAction('pipeline')" style="flex:1.6">🚀 并行流水线（边下边审）</button>
+            <button id="retryFailedBtn" class="cyan" onclick="runAction('retry_failed')" style="display:none;flex:1">🔄 重试失败 (0)</button>
+          </div>
+          <details class="adv-box">
+            <summary>⚙️ 高级：仅下载不审片</summary>
+            <div class="row" style="margin-top:6px">
+              <button class="sec" onclick="runAction('fetch_urls')" style="flex:1">📡 仅下载全部链接（不触发 AI 审片）</button>
+            </div>
+          </details>
+        </div>
+
+        <!-- TAB 4: Visual Shot-Bank Gallery & Delete -->
+        <div class="tab-pane" id="tab-clips">
+          <div class="row" style="flex-wrap:wrap;gap:5px;margin-bottom:6px">
+            <button class="sec clip-slot-btn" data-slot="all" onclick="loadClips('all')" style="padding:4px 8px;font-size:11px">全部</button>
+            <button class="sec clip-slot-btn" data-slot="02_action_demo" onclick="loadClips('02_action_demo')" style="padding:4px 8px;font-size:11px">本品实操</button>
+            <button class="sec clip-slot-btn" data-slot="04_product_closeup" onclick="loadClips('04_product_closeup')" style="padding:4px 8px;font-size:11px">本品特写</button>
+            <button class="sec clip-slot-btn" data-slot="03_proof_result" onclick="loadClips('03_proof_result')" style="padding:4px 8px;font-size:11px">实证对比</button>
+            <button class="sec clip-slot-btn" data-slot="01_hook_pain" onclick="loadClips('01_hook_pain')" style="padding:4px 8px;font-size:11px">痛点钩子</button>
+            <button class="sec clip-slot-btn" data-slot="_rejected" onclick="loadClips('_rejected')" style="padding:4px 8px;font-size:11px">已淘汰</button>
+            <span id="clipCountLbl" style="margin-left:auto;font-size:11px;color:var(--muted)">--</span>
+          </div>
+          <div class="clip-grid" id="clipGrid">点击上方分类加载已入库镜头缩略图...</div>
         </div>
       </section>
 
@@ -624,6 +674,19 @@
         <div class="term-box" id="logbox">等待指挥台派发任务...</div>
 
         <div style="margin-top:11px;padding-top:10px;border-top:1px solid var(--border)">
+          <div id="renderProgWrap" style="display:none;margin-bottom:8px;padding:7px 10px;border-radius:8px;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.42)">
+            <div class="row" style="justify-content:space-between;font-size:11px">
+              <span id="renderProgLabel" style="color:#93c5fd;font-weight:700">🎬 混剪独立通道运行中...</span>
+              <div class="row" style="gap:6px">
+                <span id="renderProgPct" style="color:#34d399;font-family:Consolas,monospace;font-weight:700">0%</span>
+                <button class="sec" onclick="cancelTask('render')" style="padding:2px 7px;font-size:10.5px;border-color:rgba(248,113,113,.5);color:#fca5a5">⏹ 停混剪</button>
+              </div>
+            </div>
+            <div style="height:5px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin:4px 0">
+              <div id="renderProgBar" style="height:100%;width:0%;background:linear-gradient(90deg,#3b82f6,#ec4899);transition:width .3s"></div>
+            </div>
+            <div id="renderProgDetail" style="font-size:10.5px;color:#cbd5e1;font-family:Consolas,monospace">正在出片（不阻塞采集与审片）...</div>
+          </div>
           <div class="row" style="margin-bottom:7px;flex-wrap:wrap">
             <select id="fwGroup" style="flex:1;min-width:155px" onchange="refreshFwSelect()">
               <option value="all">🔥 全部框架轮转 (本类目+跨类目+复刻)</option>
@@ -638,9 +701,9 @@
           <div class="row" style="flex-wrap:wrap">
             <span style="font-size:12px;color:var(--muted);white-space:nowrap">批量条数</span>
             <input id="renderCount" type="number" value="10" min="1" max="500" style="width:70px" />
-            <button onclick="runAction('render')" style="flex:1.2">🎬 按所选框架秒级混剪</button>
-            <button class="emerald" onclick="runAction('autopilot')" style="flex:1.2">⚡ 全自动增量跑通</button>
-            <button class="sec" onclick="downloadAllZip()" title="打包下载当前SKU全部MP4">📦 ZIP</button>
+            <button onclick="runAction('render')" style="flex:1.4">🎬 独立通道秒级混剪（可与采集并行）</button>
+            <button class="sec" onclick="downloadAllZip(false)" title="打包全部未作废 MP4">📦 ZIP</button>
+            <button class="sec" onclick="downloadAllZip(true)" title="仅打包已标【通过】的 MP4">✅ 仅通过</button>
           </div>
         </div>
       </section>
@@ -649,7 +712,7 @@
     <!-- 4. OUTPUT SPARKLINE & VIDEO GALLERY -->
     <section class="panel">
       <div class="sec-head">
-        <span>今日战绩 · 产能趋势与成片质检预览 (<span id="outCount">0</span> 条已出片)</span>
+        <span>今日战绩 · 产能趋势与成片质检预览 (<span id="outCount">0</span> 条已出片 · <span id="outReviewStat" style="color:#34d399">通过 0 / 作废 0</span>)</span>
         <button class="sec" style="padding:3px 9px;font-size:11px" onclick="loadSku()">刷新成片库</button>
       </div>
 
@@ -691,7 +754,7 @@
       <div class="ag-bar"><i id="ab-fetcher" style="width:20%"></i></div>
       <div class="ag-actions">
         <button class="sec" onclick="switchTabByIndex(2)">导入表格/链接</button>
-        <button class="sec" onclick="runAction('fetch_urls')">立即拉片</button>
+        <button class="sec" onclick="runAction('pipeline')">并行拉片+审片</button>
       </div>
     </div>
 
@@ -770,6 +833,21 @@
   </aside>
 </div>
 
+<!-- Clip Preview Modal -->
+<div class="modal-bg" id="clipModalBg" onclick="if(event.target===this)closeClipModal()">
+  <div class="modal" style="width:360px;max-width:94vw;text-align:center">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <strong id="clipModalTitle" style="font-size:12px;word-break:break-all;text-align:left">--</strong>
+      <button class="sec" onclick="closeClipModal()" style="padding:3px 8px;font-size:11px">关闭</button>
+    </div>
+    <video id="clipModalVideo" controls autoplay loop style="width:100%;max-height:520px;border-radius:9px;background:#000"></video>
+    <div class="row" style="margin-top:10px;justify-content:space-between">
+      <span id="clipModalMeta" style="font-size:11px;color:var(--muted)">--</span>
+      <button id="clipModalDelBtn" class="sec" style="border-color:rgba(248,113,113,.55);color:#fca5a5;padding:5px 10px;font-size:11.5px">🗑️ 移出镜头库</button>
+    </div>
+  </div>
+</div>
+
 <!-- New SKU Modal -->
 <div class="modal-bg" id="modalBg">
   <div class="modal">
@@ -813,9 +891,10 @@ function switchTab(name, btn) {
   if (btn) btn.classList.add("active");
 }
 function switchTabByIndex(idx) {
-  const names = ["preindex", "sku", "source"];
+  const names = ["preindex", "sku", "source", "clips"];
   const btns = document.querySelectorAll(".tab-btn");
   switchTab(names[idx], btns[idx]);
+  if (idx === 3) loadClips();
 }
 
 function selectIndexMode(mode, skipSave) {
@@ -1067,7 +1146,14 @@ async function loadSku(silent = false) {
     "04_product_closeup":"本品特写", "05_ending_packshot":"定价尾帧", "untagged":"待筛切片"
   };
   document.getElementById("slotGrid").innerHTML = Object.entries(labels)
-    .map(([k,v]) => `<div class="sbox"><b>${slots[k]||0}</b><span>${v}</span></div>`).join("");
+    .map(([k,v]) => `<div class="sbox" style="cursor:pointer" title="点击预览该槽镜头" onclick="openSlotGallery('${k}')"><b>${slots[k]||0}</b><span>${v}</span></div>`).join("");
+
+  const rfBtn = document.getElementById("retryFailedBtn");
+  if (rfBtn) {
+    const fc = d.failed_urls_count || 0;
+    rfBtn.style.display = fc > 0 ? "inline-flex" : "none";
+    rfBtn.textContent = `🔄 重试失败 (${fc})`;
+  }
 
   // Sidebar agent stats
   document.getElementById("af-fetcher").textContent = `链接池 ${d.url_pool_count || 0} 条`;
@@ -1089,23 +1175,37 @@ async function loadSku(silent = false) {
   document.getElementById("ab-editor").style.width = `${Math.max(12, capPct)}%`;
 
   // Sparkline & Outputs
+  const appCnt = (d.outputs || []).filter(o => o.status === "approved").length;
+  const rejCnt = (d.outputs || []).filter(o => o.status === "rejected").length;
   document.getElementById("outCount").textContent = d.outputs.length;
+  const revEl = document.getElementById("outReviewStat");
+  if (revEl) revEl.textContent = `通过 ${appCnt} / 作废 ${rejCnt}`;
   document.getElementById("sparkNow").textContent = `${d.outputs.length} 条`;
   document.getElementById("capBarFill").style.width = `${Math.min(100, Math.max(8, capPct))}%`;
   document.getElementById("dedupAdvice").textContent = `[${ad.status || "READY"}] ${ad.advice || "镜头库就绪"}`;
   renderSparkline(d.trend || [], d.outputs.length);
 
   if (!silent) {
-    document.getElementById("videoGrid").innerHTML = d.outputs.length ? d.outputs.map(o => `
-      <div class="vcard">
+    document.getElementById("videoGrid").innerHTML = d.outputs.length ? d.outputs.map(o => {
+      const st = o.status || "pending";
+      const fwTxt = o.archetype || o.framework_id || "";
+      return `
+      <div class="vcard ${st === 'approved' ? 'approved' : (st === 'rejected' ? 'rejected' : '')}">
         <video controls preload="metadata" src="/api/media?sku=${currentSku}&kind=output&name=${encodeURIComponent(o.name)}"></video>
         <div class="vtitle">${o.name} <span style="color:var(--muted)">(${o.size_mb} MB)</span></div>
-        <div class="vacts">
-          <a href="/api/media?sku=${currentSku}&kind=output&name=${encodeURIComponent(o.name)}&dl=1">⬇ 下载 MP4</a>
-          ${o.qc ? `<a target="_blank" href="/api/media?sku=${currentSku}&kind=output&name=${encodeURIComponent(o.qc)}">🔍 6格质检图</a>` : ""}
+        <div class="vmeta">
+          ${fwTxt ? `<span class="vbadge">🎬 ${escapeHtml(fwTxt)}</span>` : ""}
+          ${o.clips_count ? `<span class="vbadge">${o.clips_count} 镜</span>` : ""}
+          ${o.duration ? `<span class="vbadge">${o.duration}s</span>` : ""}
         </div>
-      </div>
-    `).join("") : `<div style="color:var(--dim);padding:16px">当前 SKU 暂无成片 — 可点击上方【🎬 按所选框架秒级混剪】或【⚡ 全自动增量跑通】立即生成。</div>`;
+        <div class="vacts">
+          <button class="rev-btn ${st === 'approved' ? 'on-ok' : ''}" onclick="reviewOutput('${encodeURIComponent(o.name)}','${st === 'approved' ? 'pending' : 'approved'}')">✅ 通过</button>
+          <button class="rev-btn ${st === 'rejected' ? 'on-no' : ''}" onclick="reviewOutput('${encodeURIComponent(o.name)}','${st === 'rejected' ? 'pending' : 'rejected'}')">❌ 作废</button>
+          <a href="/api/media?sku=${currentSku}&kind=output&name=${encodeURIComponent(o.name)}&dl=1">⬇ MP4</a>
+          ${o.qc ? `<a target="_blank" href="/api/media?sku=${currentSku}&kind=output&name=${encodeURIComponent(o.qc)}">🔍 质检图</a>` : ""}
+        </div>
+      </div>`;
+    }).join("") : `<div style="color:var(--dim);padding:16px">当前 SKU 暂无成片 — 可点击上方【🎬 独立通道秒级混剪】立即生成（下载审片时也能同时出片）。</div>`;
   }
 
   renderEvents(d.events || []);
@@ -1153,25 +1253,110 @@ function updateUrlCount() {
   if (el) el.textContent = `${cnt} 条有效链接`;
 }
 
-async function cancelTask() {
-  if (!confirm("确定要停止当前正在运行的后台任务吗？")) return;
-  await fetch("/api/task/cancel", { method: "POST", body: "{}" });
+let currentClipSlot = "all";
+function openSlotGallery(slot) {
+  if (slot === "05_ending_packshot" || slot === "untagged") return;
+  switchTabByIndex(3);
+  loadClips(slot);
+}
+
+async function loadClips(slot) {
+  if (slot) currentClipSlot = slot;
+  document.querySelectorAll(".clip-slot-btn").forEach(b => {
+    b.style.borderColor = (b.dataset.slot === currentClipSlot) ? "var(--purple)" : "";
+    b.style.color = (b.dataset.slot === currentClipSlot) ? "#e9d5ff" : "";
+  });
+  const grid = document.getElementById("clipGrid");
+  if (!grid || !currentSku) return;
+  grid.innerHTML = `<div style="color:var(--muted);padding:12px">正在加载镜头缩略图...</div>`;
+  const res = await fetch(`/api/sku/clips?id=${encodeURIComponent(currentSku)}&slot=${encodeURIComponent(currentClipSlot)}`).then(r => r.json());
+  const clips = res.clips || [];
+  const lbl = document.getElementById("clipCountLbl");
+  if (lbl) lbl.textContent = `共 ${res.total || 0} 镜`;
+  if (!clips.length) {
+    grid.innerHTML = `<div style="color:var(--dim);padding:12px">当前分类暂无镜头。</div>`;
+    return;
+  }
+  const slotShort = { "01_hook_pain":"痛点", "02_action_demo":"实操", "03_proof_result":"实证", "04_product_closeup":"特写", "_rejected":"已淘汰" };
+  grid.innerHTML = clips.map(c => {
+    const encN = encodeURIComponent(c.name);
+    const encS = encodeURIComponent(c.slot);
+    const thumb = `/api/media?sku=${encodeURIComponent(currentSku)}&kind=clip_thumb&slot=${encS}&name=${encN}`;
+    return `
+      <div class="clip-card">
+        <img loading="lazy" src="${thumb}" alt="${escapeHtml(c.name)}" onclick="previewClip('${encS}','${encN}','${escapeHtml(c.subtag || slotShort[c.slot] || c.slot)}')" />
+        <button class="cdel" title="${c.slot === '_rejected' ? '永久删除' : '移出镜头库'}" onclick="deleteClip('${encS}','${encN}')">✕</button>
+        <div class="cinfo">
+          <span class="ctag">${escapeHtml(c.subtag || slotShort[c.slot] || c.slot)}</span>
+          <span>${c.size_kb}K</span>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function previewClip(encSlot, encName, tag) {
+  const slot = decodeURIComponent(encSlot);
+  const name = decodeURIComponent(encName);
+  document.getElementById("clipModalTitle").textContent = name;
+  document.getElementById("clipModalMeta").textContent = `${slot} · ${tag}`;
+  const vid = document.getElementById("clipModalVideo");
+  vid.src = `/api/media?sku=${encodeURIComponent(currentSku)}&kind=clip&slot=${encSlot}&name=${encName}`;
+  document.getElementById("clipModalDelBtn").onclick = async () => {
+    await deleteClip(encSlot, encName);
+    closeClipModal();
+  };
+  document.getElementById("clipModalBg").style.display = "flex";
+}
+
+function closeClipModal() {
+  const vid = document.getElementById("clipModalVideo");
+  vid.pause();
+  vid.src = "";
+  document.getElementById("clipModalBg").style.display = "none";
+}
+
+async function deleteClip(encSlot, encName) {
+  const slot = decodeURIComponent(encSlot);
+  const name = decodeURIComponent(encName);
+  const res = await fetch("/api/sku/clip/delete", {
+    method: "POST",
+    body: JSON.stringify({ sku_id: currentSku, slot, name, mode: slot === "_rejected" ? "delete" : "reject" })
+  }).then(r => r.json());
+  if (!res.ok) return alert(res.error || "删除失败");
+  await loadClips();
+  loadSku(true);
+}
+
+async function reviewOutput(encName, status) {
+  const name = decodeURIComponent(encName);
+  const res = await fetch("/api/output/review", {
+    method: "POST",
+    body: JSON.stringify({ sku_id: currentSku, name, status })
+  }).then(r => r.json());
+  if (res.ok) await loadSku(false);
+}
+
+async function cancelTask(channel = "ingest") {
+  const tip = channel === "render" ? "确定要停止当前【混剪出片】任务吗？" : "确定要停止当前正在运行的后台任务吗？";
+  if (!confirm(tip)) return;
+  await fetch("/api/task/cancel", { method: "POST", body: JSON.stringify({ channel }) });
   pollTask();
 }
 
 async function runAction(action) {
   // Automatically save pasted URLs in urlsBox before fetching or running autopilot (guard against empty box!)
-  if (action === "fetch_urls" || action === "autopilot") {
+  if (action === "fetch_urls" || action === "autopilot" || action === "pipeline") {
     const ubox = document.getElementById("urlsBox");
     if (ubox && ubox.value.trim()) await saveUrls(true);
   }
   const count = parseInt((document.getElementById("renderCount") || {}).value || "5", 10);
   const scout_count = parseInt((document.getElementById("scoutCount") || {}).value || "8", 10);
+  const max_per_creator = parseInt((document.getElementById("urlMaxCr") || {}).value || "0", 10);
   const framework_group = (document.getElementById("fwGroup") || {}).value || "all";
   const framework_id = (document.getElementById("fwId") || {}).value || "";
   const res = await fetch("/api/run", {
     method: "POST",
-    body: JSON.stringify({ sku_id: currentSku, action, count, scout_count, framework_group, framework_id })
+    body: JSON.stringify({ sku_id: currentSku, action, count, scout_count, max_per_creator, framework_group, framework_id })
   }).then(r => r.json());
   if (!res.ok) alert(res.message || res.error);
   pollTask();
@@ -1179,7 +1364,13 @@ async function runAction(action) {
 
 function formatTerminalLogs(lines) {
   return lines.map(ln => {
-    const s = escapeHtml(ln);
+    let s = escapeHtml(ln);
+    const lm = s.match(/^\[LANE:(\w+)\]\s?(.*)$/);
+    if (lm) {
+      const nm = { fetcher: "采集官", slicer: "拆镜官", qa: "质检官", studio: "换装官", editor: "混剪官", autopilot: "守望官" }[lm[1]] || lm[1];
+      const col = { fetcher: "lt-dl", slicer: "lt-ok", qa: "lt-err", studio: "lt-ok", editor: "lt-out", autopilot: "lt-cmd" }[lm[1]] || "lt-ok";
+      return `<div class="log-line"><span class="lt-tag ${col}">${nm}</span>${lm[2]}</div>`;
+    }
     if (s.startsWith("$ ")) return `<div class="log-line lt-cmd">${s}</div>`;
     if (s.includes("[PROGRESS")) return `<div class="log-line"><span class="lt-tag lt-dl">进度</span>${s}</div>`;
     if (s.includes("[Downloaded") || s.includes("[TikWM OK]") || s.includes("[URL OK]")) return `<div class="log-line"><span class="lt-tag lt-dl">采集</span>${s}</div>`;
@@ -1191,30 +1382,51 @@ function formatTerminalLogs(lines) {
 }
 
 let wasRunning = false;
+let wasRenderRunning = false;
 let liveTickCount = 0;
 async function pollTask() {
   const t = await fetch("/api/task").then(r => r.json());
+  const rt = t.render_task || { running: false, progress: { current: 0, total: 0, pct: 0, detail: "" } };
   const dot = document.getElementById("heroDot");
   const pill = document.getElementById("heroTaskPill");
   const tbadge = document.getElementById("termStatusBadge");
   const cancelBtn = document.getElementById("cancelTaskBtn");
   const progWrap = document.getElementById("liveProgWrap");
-  dot.classList.toggle("busy", !!t.running);
+  dot.classList.toggle("busy", !!(t.running || rt.running));
   if (cancelBtn) cancelBtn.style.display = t.running ? "inline-flex" : "none";
+
+  // Independent Render Channel bar (runs without blocking ingest/slicing!)
+  const rWrap = document.getElementById("renderProgWrap");
+  if (rWrap) {
+    if (rt.running) {
+      const rp = rt.progress || {};
+      const rSec = rt.started_at ? Math.max(0, Math.round(Date.now() / 1000 - rt.started_at)) : 0;
+      rWrap.style.display = "block";
+      document.getElementById("renderProgLabel").textContent = `🎬 ${rt.label || "混剪出片中"}`;
+      document.getElementById("renderProgPct").textContent = rp.total > 0 ? `${rp.pct}%` : `${rSec}s`;
+      document.getElementById("renderProgBar").style.width = rp.total > 0 ? `${Math.max(4, rp.pct)}%` : `${Math.min(95, (rSec * 5) % 100)}%`;
+      document.getElementById("renderProgDetail").textContent = rp.detail || `独立混剪通道运行中 (${rSec}s)...`;
+    } else {
+      rWrap.style.display = "none";
+    }
+  }
 
   const prog = t.progress || { current: 0, total: 0, pct: 0, detail: "" };
   const agents = ["fetcher", "slicer", "qa", "studio", "editor", "autopilot"];
+  const lanes = t.lanes || {};
   agents.forEach(a => {
-    const active = t.running && t.agent === a;
+    const lane = lanes[a];
+    const active = (t.running && (t.agent === a || (lane && lane.active))) || (a === "editor" && rt.running);
+    const aprog = (a === "editor" && rt.running && rt.progress && rt.progress.total > 0) ? rt.progress : ((lane && lane.total > 0) ? lane : prog);
     document.getElementById("ag-" + a)?.classList.toggle("active", active);
     document.getElementById("fn-" + a)?.classList.toggle("running", active);
     const stEl = document.getElementById("as-" + a);
-    if (stEl) stEl.textContent = active ? (prog.total > 0 ? `执行中 ${prog.pct}%` : "执行中...") : "待命";
-    if (active && prog.total > 0) {
+    if (stEl) stEl.textContent = active ? (aprog.total > 0 ? `执行中 ${aprog.pct}%` : "执行中...") : "待命";
+    if (active && aprog.total > 0) {
       const barEl = document.getElementById("ab-" + a);
-      if (barEl) barEl.style.width = `${Math.max(4, prog.pct)}%`;
+      if (barEl) barEl.style.width = `${Math.max(4, aprog.pct)}%`;
       const fsEl = document.getElementById("fs-" + a);
-      if (fsEl) fsEl.textContent = `${prog.current}/${prog.total} (${prog.pct}%)`;
+      if (fsEl) fsEl.textContent = `${aprog.current}/${aprog.total} (${aprog.pct}%)`;
     }
   });
 
@@ -1268,8 +1480,9 @@ async function pollTask() {
     lastLogTotal = curLogTotal;
   }
   if (t.events) renderEvents(t.events);
-  if (wasRunning && !t.running) loadSku(false);
+  if ((wasRunning && !t.running) || (wasRenderRunning && !rt.running)) loadSku(false);
   wasRunning = t.running;
+  wasRenderRunning = rt.running;
 }
 
 async function savePrices() {
@@ -1323,7 +1536,9 @@ async function importFastMoss() {
   await loadSku();
 }
 
-function downloadAllZip() { window.location.href = `/api/download_zip?sku=${encodeURIComponent(currentSku)}`; }
+function downloadAllZip(onlyApproved = false) {
+  window.location.href = `/api/download_zip?sku=${encodeURIComponent(currentSku)}${onlyApproved ? "&only_approved=1" : ""}`;
+}
 function openModal() { document.getElementById("modalBg").style.display = "flex"; }
 function closeModal() { document.getElementById("modalBg").style.display = "none"; }
 
