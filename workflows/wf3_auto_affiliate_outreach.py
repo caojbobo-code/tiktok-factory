@@ -162,49 +162,45 @@ def _apply_filters(page, categories: list[str], levels: list[str], video_only: b
 
 
 def _select_fresh_creators(page, need: int, known_handles: set[str]) -> list[str]:
-    tbody = page.locator("tbody").last
     selected_handles: list[str] = []
-    seen_indices: set[int] = set()
+    seen_handles: set[str] = set()
 
     for scroll_round in range(14):
-        rows = tbody.locator("tr")
+        rows = page.locator("table tbody tr").filter(has=page.locator("input[type='checkbox']"))
         total = rows.count()
-        for idx in range(total):
+        if total == 0:
+            rows = page.locator("table tr").filter(has=page.locator("input[type='checkbox']"))
+            total = rows.count()
+        try:
+            texts = rows.all_inner_texts()
+        except Exception:
+            texts = []
+        for idx, raw_txt in enumerate(texts):
             if len(selected_handles) >= need:
                 break
-            if idx in seen_indices:
+            txt = (raw_txt or "").strip()
+            if not txt or "以前邀请过" in txt or "达人姓名" in txt:
                 continue
-            seen_indices.add(idx)
-            row = rows.nth(idx)
-            try:
-                txt = (row.inner_text(timeout=1500) or "").strip()
-            except Exception:
-                continue
-            if not txt or "以前邀请过" in txt:
-                continue
-            # Extract creator handle (first line or @handle)
             m = re.search(r"@?([A-Za-z0-9._]{3,40})", txt.splitlines()[0] if txt.splitlines() else txt)
-            handle = m.group(1).lower() if m else f"row_{idx}"
-            if handle in known_handles:
+            handle = m.group(1).lower() if m else f"row_{scroll_round}_{idx}"
+            if handle in known_handles or handle in seen_handles:
                 continue
-            cb = row.locator("input[type='checkbox']").first
-            if cb.count() == 0:
-                continue
+            seen_handles.add(handle)
             try:
+                cb = rows.nth(idx).locator("input[type='checkbox']").first
                 if not cb.is_checked():
-                    cb.check(force=True, timeout=2500)
+                    cb.check(force=True, timeout=2000)
                 selected_handles.append(handle)
             except Exception:
                 continue
 
         if len(selected_handles) >= need:
             break
-        # Scroll to load more rows
         try:
             if total > 0:
                 rows.last.scroll_into_view_if_needed(timeout=3000)
-            page.mouse.wheel(0, 1800)
-            time.sleep(1.6)
+            page.mouse.wheel(0, 2000)
+            time.sleep(1.5)
         except Exception:
             break
 
