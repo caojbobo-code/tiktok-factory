@@ -1,0 +1,82 @@
+{
+  "sku_id": "usb_mini_nightlight_vn",
+  "product_name_zh": "USB迷你LED护眼小夜灯白光暖光",
+  "product_name_en": "mini usb led night light plug portable",
+  "product_name_vi": "Đèn Ngủ LED Mini Cắm Cổng USB Siêu Tiện",
+  "market": "VN",
+  "target_color_hex": "#FDE68A",
+  "prices_vnd": {
+    "1": "13.900₫",
+    "2": "24.900₫"
+  },
+  "forbidden_words": [
+    "tiktok",
+    "vĩnh viễn",
+    "100%"
+  ],
+  "voices": [
+    "vi-VN-HoaiMyNeural",
+    "vi-VN-NamMinhNeural"
+  ],
+  "caption_font": "Arial",
+  "search_queries": {
+    "EN": [
+      "mini usb led night light plug #shorts",
+      "portable usb night lamp power bank #shorts",
+      "mini usb bulb warm white light #shorts"
+    ]
+  },
+  "packshot_headline": "ĐÈN NGỦ LED MINI CẮM CỔNG USB",
+  "packshot_price_badge": "1 ĐÈN 13.900₫  •  COMBO 2 ĐÈN 24.900₫",
+  "packshot_cta": "BẤM GIỎ HÀNG MÀU CAM CHỐT NGAY",
+  "shot_templates": [
+    {
+      "id": "nl_fw01_powerbank_hook",
+      "name": "小夜灯框架1：插充电宝/床头即亮+停电应急",
+      "voice": "vi-VN-HoaiMyNeural",
+      "rate": "+12%",
+      "beats": [
+        {
+          "slot": "02_action_demo",
+          "text": "Chỉ hơn mười nghìn mà sở hữu ngay chiếc đèn ngủ LED mini cắm cổng USB siêu tiện này nè mọi người ơi!"
+        },
+        {
+          "slot": "04_product_closeup",
+          "text": "Cắm trực tiếp vào củ sạc điện thoại, sạc dự phòng hay laptop là sáng ngay lập tức, nhỏ gọn bỏ túi đi đâu cũng tiện."
+        },
+        {
+          "slot": "03_proof_result",
+          "text": "Ánh sáng dịu mắt không chói, có cả ánh sáng trắng với vàng ấm, làm đèn ngủ hay đèn dự phòng khi mất điện cực đỉnh."
+        },
+        {
+          "slot": "05_ending_packshot",
+          "text": "Một đèn chỉ mười ba nghìn chín trăm, lấy ngay combo hai đèn hai màu chỉ hai mươi bốn nghìn chín trăm. Bấm giỏ hàng chốt liền nha!"
+        }
+      ]
+    },
+    {
+      "id": "nl_fw02_fast_15s",
+      "name": "小夜灯框架2：15秒低价冲动囤货",
+      "voice": "vi-VN-NamMinhNeural",
+      "rate": "+13%",
+      "beats": [
+        {
+          "slot": "04_product_closeup",
+          "text": "Đèn ngủ mini cắm USB đang bán chạy rần rần vì vừa rẻ vừa sáng êm mắt cực kỳ luôn!"
+        },
+        {
+          "slot": "02_action_demo",
+          "text": "Cắm đâu sáng đó từ đầu giường, bàn học cho tới cục sạc dự phòng, tiêu thụ điện siêu tiết kiệm."
+        },
+        {
+          "slot": "03_proof_result",
+          "text": "Bật xuyên đêm dịu nhẹ dễ ngủ, mua sẵn vài cái để phòng ngủ với mang đi du lịch quá hời."
+        },
+        {
+          "slot": "05_ending_packshot",
+          "text": "Combo hai đèn chỉ hai mươi bốn nghìn chín trăm, sẵn kho Việt Nam giao nhanh. Chốt đơn trong giỏ hàng ngay!"
+        }
+      ]
+    }
+  ]
+}

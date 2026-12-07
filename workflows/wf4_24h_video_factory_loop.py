@@ -1,0 +1,335 @@
+#!/usr/bin/env python3
+"""
+Workflow 4: 24/7 Autonomous Self-Feeding Video Factory Daemon (24小时自驱采剪审全自动循环).
+Solves the "GPU idle between manual runs" bottleneck completely with ZERO chat-token overhead!
+
+Continuous Autonomous Loop across ALL active SKUs:
+  1) Inspect approved video inventory (`output/_output_meta.json` where status == 'approved') vs `--target-per-sku` (default 50).
+  2) Check `raw_videos/urls.txt` (auto-import any TikTok/Douyin/Reels URLs dropped by Scout/GrokBot/Boss via TikWM)
+     AND check clean `shot_bank/` health across core slots (`02_action_demo`, `03_proof_result`, `04_product_closeup`).
+  3) If clean clips < `--min-clips` (default 12) OR new links exist in `raw_videos/urls.txt`:
+     - Run `engine/00_fetch_sources.py` (imports `urls.txt` via TikWM + 4-thread multi-region YouTube Shorts search with `imageio_ffmpeg`)
+     - Run `engine/01d_ai_smart_slicer.py` (strict zero-foreign-text gate!)
+     - Self-heal: if any core slot is still empty despite having raw MP4s (e.g., foreign text overlays in top/bottom bars),
+       automatically create center clean-cropped copies (`clean_*.mp4`, trimming top 26% + bottom 10%) and re-slice once!
+  4) Batch-render `--batch-render` (default 10) anti-dup Vietnamese ads on RTX 4080 SUPER (NVENC) via `engine/02_mix_and_render.py`
+     (automatically obeys `framework_weights.json` & `hook_blacklist.json` from `08_creative_feedback_optimizer.py`!).
+  5) Auto-audit NEW videos only via `engine/07_output_auditor_agent.py --only-pending --workers 4`
+     (≥85 pts APPROVED; auto-quarantines bad clips into `_rejected/` while saving Gemini API cost!).
+  6) Auto-enqueue all APPROVED MP4s into `config/gmvmax_publish_queue.json` ready for TikTok Shop `创意作品` upload.
+  7) Rotate to next SKU and repeat 24/7 so the RTX 4080 SUPER never sits idle!
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+
+import imageio_ffmpeg
+
+ROOT = Path(__file__).resolve().parent.parent
+PRODUCTS_DIR = ROOT / "products"
+QUEUE_PATH = ROOT / "config/gmvmax_publish_queue.json"
+STATE_PATH = ROOT / "config/wf4_factory_loop_state.json"
+
+DEFAULT_ACTIVE_SKUS = [
+    "laptop_stand_mini_vn",
+    "eagle_nail_clipper_vn",
+    "usb_mini_nightlight_vn",
+    "oval_face_sponge_vn",
+    "dishcloth_zero_vn",
+    "eyebrow_razor_fulltest",
+]
+
+
+def _ffmpeg() -> str:
+    return shutil.which("ffmpeg") or imageio_ffmpeg.get_ffmpeg_exe()
+
+
+def _count_approved(sku_dir: Path) -> list[str]:
+    mp = sku_dir / "output" / "_output_meta.json"
+    if not mp.exists():
+        return []
+    try:
+        d = json.loads(mp.read_text(encoding="utf-8"))
+        return [
+            k for k, v in sorted(d.items())
+            if isinstance(v, dict) and v.get("status") == "approved" and (sku_dir / "output" / k).exists()
+        ]
+    except Exception:
+        return []
+
+
+def _count_clean_clips(sku_dir: Path) -> dict[str, int]:
+    sb = sku_dir / "shot_bank"
+    return {
+        s: len(list((sb / s).glob("*.mp4"))) if (sb / s).exists() else 0
+        for s in ("01_hook_pain", "02_action_demo", "03_proof_result", "04_product_closeup", "05_ending_packshot")
+    }
+
+
+def _sync_publish_queue(sku_slug: str, sku_dir: Path, approved_files: list[str]) -> int:
+    QUEUE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        q = json.loads(QUEUE_PATH.read_text(encoding="utf-8")) if QUEUE_PATH.exists() else {"items": []}
+        if isinstance(q, list):
+            q = {"items": q}
+    except Exception:
+        q = {"items": []}
+    items = q.setdefault("items", [])
+    existing = {it.get("path") for it in items if isinstance(it, dict)}
+    added = 0
+    for fn in approved_files:
+        fp = str((sku_dir / "output" / fn).resolve())
+        if fp not in existing:
+            items.append({
+                "sku": sku_slug,
+                "file": fn,
+                "path": fp,
+                "status": "ready_to_upload",
+                "added_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+            })
+            existing.add(fp)
+            added += 1
+    if added > 0:
+        tmp = QUEUE_PATH.with_suffix(".tmp")
+        tmp.write_text(json.dumps(q, ensure_ascii=False, indent=2), encoding="utf-8")
+        os.replace(tmp, QUEUE_PATH)
+    return added
+
+
+def _count_queue_pending() -> int:
+    if not QUEUE_PATH.exists():
+        return 0
+    try:
+        q = json.loads(QUEUE_PATH.read_text(encoding="utf-8"))
+        items = q if isinstance(q, list) else (q.get("items") or [])
+        return sum(1 for it in items if isinstance(it, dict) and it.get("status") == "ready_to_upload")
+    except Exception:
+        return 0
+
+
+def _self_heal_clean_crop(sku_dir: Path, max_files: int = 8) -> int:
+    """Create banner-free center-cropped copies (`clean_*.mp4`) for raw videos that failed strict foreign-text audit."""
+    raw_dir = sku_dir / "raw_videos"
+    if not raw_dir.exists():
+        return 0
+    ff = _ffmpeg()
+    raws = sorted(
+        [p for p in raw_dir.glob("*.mp4") if not p.name.startswith("clean_") and p.stat().st_size > 100_000],
+        key=lambda p: p.stat().st_mtime,
+        reverse=True,
+    )
+    created = 0
+    for src in raws[:max_files]:
+        dst = raw_dir / f"clean_{src.name}"
+        if dst.exists() and dst.stat().st_size > 50_000:
+            continue
+        cmd = [
+            ff, "-y", "-hide_banner", "-loglevel", "error",
+            "-i", str(src),
+            "-vf", "crop=iw*0.92:ih*0.64:iw*0.04:ih*0.26,scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280",
+            "-c:v", "h264_nvenc", "-preset", "p4", "-cq", "23",
+            "-an", str(dst),
+        ]
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=90)
+        if r.returncode != 0:
+            # CPU fallback if NVENC rejects unusual pixel format
+            cmd_cpu = [
+                ff, "-y", "-hide_banner", "-loglevel", "error",
+                "-i", str(src),
+                "-vf", "crop=iw*0.92:ih*0.64:iw*0.04:ih*0.26,scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280",
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+                "-an", str(dst),
+            ]
+            r = subprocess.run(cmd_cpu, capture_output=True, text=True, timeout=90)
+        if r.returncode == 0 and dst.exists() and dst.stat().st_size > 50_000:
+            created += 1
+        else:
+            dst.unlink(missing_ok=True)
+    return created
+
+
+def _save_state(state: dict):
+    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    tmp = STATE_PATH.with_suffix(".tmp")
+    tmp.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp, STATE_PATH)
+
+
+def _has_pending_urls(sku_dir: Path) -> bool:
+    u = sku_dir / "raw_videos" / "urls.txt"
+    if not u.exists():
+        return False
+    lines = [ln.strip() for ln in u.read_text(encoding="utf-8", errors="ignore").splitlines() if ln.strip().startswith("http")]
+    if not lines:
+        return False
+    mark = sku_dir / "raw_videos" / ".urls_imported_cnt"
+    prev = int(mark.read_text().strip()) if mark.exists() and mark.read_text().strip().isdigit() else 0
+    return len(lines) > prev
+
+
+def _mark_urls_imported(sku_dir: Path):
+    u = sku_dir / "raw_videos" / "urls.txt"
+    if not u.exists():
+        return
+    lines = [ln.strip() for ln in u.read_text(encoding="utf-8", errors="ignore").splitlines() if ln.strip().startswith("http")]
+    (sku_dir / "raw_videos" / ".urls_imported_cnt").write_text(str(len(lines)), encoding="utf-8")
+
+
+def run_cycle(
+    skus: list[str],
+    target_per_sku: int = 50,
+    batch_render: int = 10,
+    min_clips: int = 12,
+    loop_forever: bool = True,
+    sleep_s: int = 60,
+):
+    py = sys.executable
+    cycle = 0
+    pid = os.getpid()
+    print(f"=== 🏭 WF4 24小时自驱视频工厂启动 (PID {pid}) | SKUs={skus} | 每品目标={target_per_sku}条 | 每批={batch_render}条 ===", flush=True)
+
+    while True:
+        cycle += 1
+        did_work = False
+        summary: dict[str, dict] = {}
+
+        # Snapshot initial state before cycle
+        for s in skus:
+            sd = PRODUCTS_DIR / s
+            if (sd / "product_profile.json").exists():
+                cl = _count_clean_clips(sd)
+                ap = _count_approved(sd)
+                summary[s] = {
+                    "approved": len(ap),
+                    "core_clips": cl["02_action_demo"] + cl["03_proof_result"] + cl["04_product_closeup"],
+                    "target": target_per_sku,
+                    "phase": "queued",
+                }
+
+        for slug in skus:
+            sku_dir = PRODUCTS_DIR / slug
+            if not (sku_dir / "product_profile.json").exists():
+                continue
+
+            approved = _count_approved(sku_dir)
+            clips = _count_clean_clips(sku_dir)
+            core_clips = clips["02_action_demo"] + clips["03_proof_result"] + clips["04_product_closeup"]
+            summary[slug] = {"approved": len(approved), "core_clips": core_clips, "target": target_per_sku, "phase": "checking"}
+
+            if len(approved) >= target_per_sku:
+                _sync_publish_queue(slug, sku_dir, approved)
+                summary[slug]["phase"] = "done"
+                print(f"[Cycle #{cycle} | {slug}] ✅ 已达标 ({len(approved)}/{target_per_sku} 条过审)，切至下一品。", flush=True)
+                _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
+                continue
+
+            print(f"\n[Cycle #{cycle} | {slug}] 过审={len(approved)}/{target_per_sku} | 核心净镜头={core_clips} | 启动采剪审闭环...", flush=True)
+
+            # 1) Ensure 8 Vietnamese packshots exist
+            if clips["05_ending_packshot"] == 0 and (sku_dir / "product_identity.png").exists():
+                summary[slug]["phase"] = "packshots"
+                _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
+                subprocess.run([py, "-u", str(ROOT / "engine/01_ingest_and_cut.py"), "--sku-dir", str(sku_dir)], check=False)
+
+            # 2) Auto-harvest (imports urls.txt + multi-region YouTube Shorts) & AI smart slice
+            has_new_urls = _has_pending_urls(sku_dir)
+            if core_clips < min_clips or has_new_urls:
+                summary[slug]["phase"] = "harvesting"
+                _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
+                print(f"  [自动采源+导链] 运行 00_fetch_sources.py ({slug})...", flush=True)
+                subprocess.run(
+                    [py, "-u", str(ROOT / "engine/00_fetch_sources.py"), "--sku-dir", str(sku_dir), "--per-query", "8", "--max-total", "14", "--workers", "4"],
+                    check=False,
+                    timeout=360,
+                )
+                if has_new_urls:
+                    _mark_urls_imported(sku_dir)
+
+                summary[slug]["phase"] = "ai_slicing"
+                _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
+                print(f"  [AI 智能拆镜] 运行 01d_ai_smart_slicer.py ({slug})...", flush=True)
+                subprocess.run([py, "-u", str(ROOT / "engine/01d_ai_smart_slicer.py"), "--sku-dir", str(sku_dir), "--max-videos", "24"], check=False)
+                clips = _count_clean_clips(sku_dir)
+                core_clips = clips["02_action_demo"] + clips["03_proof_result"] + clips["04_product_closeup"]
+
+                # Self-heal if core slots still missing due to foreign text overlays in top/bottom banners
+                if clips["02_action_demo"] == 0 or clips["03_proof_result"] == 0 or clips["04_product_closeup"] == 0:
+                    summary[slug]["phase"] = "self_heal_crop"
+                    _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
+                    n_crop = _self_heal_clean_crop(sku_dir, max_files=8)
+                    if n_crop > 0:
+                        print(f"  [自愈净裁] 生成 {n_crop} 条去字净版源片，重跑 AI 拆镜...", flush=True)
+                        subprocess.run([py, "-u", str(ROOT / "engine/01d_ai_smart_slicer.py"), "--sku-dir", str(sku_dir), "--max-videos", "24"], check=False)
+                        clips = _count_clean_clips(sku_dir)
+                        core_clips = clips["02_action_demo"] + clips["03_proof_result"] + clips["04_product_closeup"]
+
+            if clips["02_action_demo"] == 0 or clips["03_proof_result"] == 0 or clips["04_product_closeup"] == 0:
+                summary[slug]["phase"] = "need_clips"
+                summary[slug]["core_clips"] = core_clips
+                print(f"  [WARN {slug}] 核心槽位仍缺镜头 ({clips})，先切下一品，下轮继续补采。", flush=True)
+                _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
+                continue
+
+            # 3) Batch render on RTX 4080 SUPER (NVENC)
+            need = min(batch_render, target_per_sku - len(approved))
+            summary[slug]["phase"] = f"rendering_{need}"
+            summary[slug]["core_clips"] = core_clips
+            _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
+            print(f"  [4080 混剪] 渲染 {need} 条防重越南语成片 ({slug})...", flush=True)
+            r_mix = subprocess.run(
+                [py, "-u", str(ROOT / "engine/02_mix_and_render.py"), "--sku-dir", str(sku_dir), "--count", str(need)],
+                check=False,
+            )
+
+            # 4) Mandatory AI Output Auditor Gate (--only-pending --workers 4 to save API & double speed)
+            if r_mix.returncode == 0:
+                summary[slug]["phase"] = "ai_auditing"
+                _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
+                print(f"  [AI 审片官] 仅审新片 + 自动隔离坏切片 ({slug})...", flush=True)
+                subprocess.run(
+                    [py, "-u", str(ROOT / "engine/07_output_auditor_agent.py"), "--sku-dir", str(sku_dir), "--only-pending", "--workers", "4"],
+                    check=False,
+                )
+
+            approved_after = _count_approved(sku_dir)
+            queued_new = _sync_publish_queue(slug, sku_dir, approved_after)
+            summary[slug] = {
+                "approved": len(approved_after),
+                "core_clips": core_clips,
+                "target": target_per_sku,
+                "phase": "done" if len(approved_after) >= target_per_sku else "cycling",
+            }
+            did_work = True
+            print(f"  [DONE {slug}] 本轮结束 -> 累计过审={len(approved_after)}/{target_per_sku} | 新入待传队列={queued_new} 条", flush=True)
+            _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
+
+        _save_state({"pid": pid, "cycle": cycle, "active_sku": "idle" if not did_work else "rotating", "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
+        if not loop_forever:
+            break
+        wait_sec = sleep_s if did_work else max(sleep_s, 300)
+        print(f"\n[Cycle #{cycle} 结束] 休眠 {wait_sec}s 后进入下一轮 24h 自动循环...", flush=True)
+        time.sleep(wait_sec)
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Workflow 4: 24/7 Self-Feeding Video Factory Daemon")
+    ap.add_argument("--skus", default=",".join(DEFAULT_ACTIVE_SKUS), help="Comma-separated SKU folder names under products/")
+    ap.add_argument("--target-per-sku", type=int, default=50)
+    ap.add_argument("--batch-render", type=int, default=10)
+    ap.add_argument("--min-clips", type=int, default=12)
+    ap.add_argument("--once", action="store_true", help="Run 1 full cycle and exit")
+    ap.add_argument("--sleep", type=int, default=60)
+    args = ap.parse_args()
+    skus = [s.strip() for s in args.skus.split(",") if s.strip()]
+    run_cycle(skus, target_per_sku=args.target_per_sku, batch_render=args.batch_render, min_clips=args.min_clips, loop_forever=not args.once, sleep_s=args.sleep)
+
+
+if __name__ == "__main__":
+    main()

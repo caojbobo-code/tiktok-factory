@@ -345,11 +345,16 @@ def query_storyboard_vlm(identity_img: Image.Image, storyboard_img: Image.Image,
     return parsed.get("segments") or [], parsed.get("extracted_framework"), usage
 
 
-def cut_normalized_clip(src_mp4: Path, start: float, end: float, dst_mp4: Path) -> bool:
+def cut_normalized_clip(src_mp4: Path, start: float, end: float, dst_mp4: Path, crop_top_pct: float = 0.0) -> bool:
     dur = round(end - start, 2)
     if dur < 1.3:
         return False
-    vf = "crop=iw*0.96:ih*0.96,scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,fps=30,format=yuv420p"
+    if crop_top_pct > 0.0:
+        # Physically slice off top foreign title/comment banners & bottom watermark band, zooming onto clean product action!
+        keep_h = max(0.55, round(1.0 - crop_top_pct - 0.08, 3))
+        vf = f"crop=iw*0.94:ih*{keep_h}:iw*0.03:ih*{crop_top_pct:.3f},scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,fps=30,format=yuv420p"
+    else:
+        vf = "crop=iw*0.96:ih*0.96,scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,fps=30,format=yuv420p"
     cmd = [
         FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
         "-ss", f"{start:.2f}", "-i", str(src_mp4), "-t", f"{dur:.2f}",

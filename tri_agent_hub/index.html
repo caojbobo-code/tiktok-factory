@@ -166,7 +166,7 @@
     .titem { background: #0a0d16; border: 1px solid var(--border); border-radius: 8px; padding: 7px 8px; font-size: 11.5px; }
 
     /* AUTOMATION WORKFLOWS CENTER */
-    .wf-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+    .wf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
     @media (max-width: 1180px) { .wf-grid { grid-template-columns: 1fr; } }
     .wf-card { background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--wfc, #a855f7); border-radius: 13px; padding: 14px; display: flex; flex-direction: column; gap: 9px; }
     .wf-head { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
@@ -197,7 +197,7 @@
 
     <div class="nav-tabs">
       <button class="ntab active" id="nav-kanban" onclick="switchView('kanban')"><span>📊 可视化任务看板</span><span class="sm-pill sm-todo" id="nav-todo-cnt">0待批</span></button>
-      <button class="ntab" id="nav-workflows" onclick="switchView('workflows')"><span>🤖 自动化工作流中心</span><span class="sm-pill sm-ok" id="nav-wf-cnt">3引擎</span></button>
+      <button class="ntab" id="nav-workflows" onclick="switchView('workflows')"><span>🤖 自动化工作流中心</span><span class="sm-pill sm-ok" id="nav-wf-cnt">4引擎</span></button>
       <button class="ntab" id="nav-scout" onclick="switchView('scout')"><span>🔍 选品官 SCOUT 雷达</span><span class="sm-pill sm-ok" id="nav-scout-cnt">0品</span></button>
       <button class="ntab" id="nav-chat" onclick="switchView('chat')"><span>💬 四方协作群聊</span><span style="font-size:11px">#总指挥群</span></button>
     </div>
@@ -275,10 +275,10 @@
     <section class="pane" id="view-workflows">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 15px">
         <div>
-          <div style="font-weight:800;font-size:14px">🤖 自动化工作流中心 · 告别手动点网页（本土店全自动 3 件套）</div>
-          <div style="font-size:12px;color:var(--muted);margin-top:2px">WF2/WF3 使用本机持久化登录目录 <code>config/seller_browser_profile</code>（首次运行弹出 Chrome 登一次商家后台，之后永久免登录自动跑；遇验证码安全暂停）。</div>
+          <div style="font-weight:800;font-size:14px">🤖 自动化工作流中心 · 告别空转（选品上架 + 达人建联 + 24h 自驱视频厂 4 件套）</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">WF2/WF3 复用持久化 Chrome 目录 <code>config/seller_browser_profile</code>；WF4 驱动本机 RTX 4080 SUPER 24 小时自动「采源/导链 → AI拆镜 → 混剪 → AI审片 → 入待传队列」。</div>
         </div>
-        <div style="font-size:12px;color:#34d399;font-weight:700" id="wfSummary">就绪 · 3 个工作流引擎在线</div>
+        <div style="font-size:12px;color:#34d399;font-weight:700" id="wfSummary">就绪 · 4 个工作流引擎在线</div>
       </div>
 
       <div class="wf-grid">
@@ -333,7 +333,7 @@
             </div>
             <div class="wf-row">
               <div><label>更新已有商品/草稿 ID (留空则新建)</label><input id="wf2-pid" placeholder="如 1738967422904927630" /></div>
-              <div><label>预估重量 (g)</label><input id="wf2-weight" type="number" value="80" min="10" /></div>
+              <div><label>预估重量 (g)</label><input id="wf2-weight" type="number" value="10" min="10" /></div>
             </div>
           </div>
           <div class="wf-actions">
@@ -373,6 +373,30 @@
             <button class="btn-stop" onclick="stopWF('wf3')">■ 立即暂停</button>
           </div>
           <div class="wf-log" id="wf3-log">等待启动 WF3...</div>
+        </div>
+
+        <!-- WF4 -->
+        <div class="wf-card" style="--wfc:#3b82f6">
+          <div class="wf-head">
+            <div>
+              <div class="wf-title">🏭 WF4 · 24h 自驱视频产线循环 (4080 不空转)</div>
+              <div class="wf-desc">自动轮巡全部 6 款在售品：采源/导 urls.txt → AI 零外语拆镜 → 4080 NVENC 混剪 → AI 仅审新片 → 入待传队列</div>
+            </div>
+            <span class="sm-pill sm-ok" id="wf4-badge">待命</span>
+          </div>
+          <div class="wf-form">
+            <div><label>轮巡 SKU 列表 (products/ 目录名，逗号分隔)</label><input id="wf4-skus" value="laptop_stand_mini_vn,eagle_nail_clipper_vn,usb_mini_nightlight_vn,oval_face_sponge_vn,dishcloth_zero_vn,eyebrow_razor_fulltest" /></div>
+            <div class="wf-row">
+              <div><label>每品目标过审成片数</label><input id="wf4-target" type="number" value="50" min="10" max="200" /></div>
+              <div><label>每轮混剪批次 (条)</label><input id="wf4-batch" type="number" value="10" min="4" max="30" /></div>
+            </div>
+            <div style="font-size:11px;color:#93c5fd;line-height:1.45" id="wf4-summary">产线状态读取中...</div>
+          </div>
+          <div class="wf-actions">
+            <button class="btn-approve" onclick="runWF('wf4')">▶ 启动 24h 自动循环</button>
+            <button class="btn-stop" onclick="stopWF('wf4')">■ 停止循环</button>
+          </div>
+          <div class="wf-log" id="wf4-log">等待启动 WF4（亦支持后台常驻守护进程自动更新状态）...</div>
         </div>
       </div>
     </section>
@@ -461,7 +485,7 @@ function switchView(v) {
   });
   const titles = {
     kanban:    ["📊 可视化总调度任务看板", "点卡片上的「✅ 老板一键批准并派发」即刻放行执行，无需切回聊天框"],
-    workflows: ["🤖 自动化工作流中心", "1. 对标主图详情页 · 2. 自动上架填库存 · 3. 达人全新池自动建联（一键启停）"],
+    workflows: ["🤖 自动化工作流中心", "1. 对标主图详情 · 2. 自动上架 · 3. 达人全新池建联 · 4. 24h 自驱视频厂（一键启停）"],
     scout:     ["🔍 选品官 SCOUT 爆款雷达", "FastMoss 越南专业版 + Gió Mát DNA 实时评分 · 一键拍板发越南仓或跨境测品"],
     chat:      ["💬 四方协作群聊 (#总指挥群)", "所有批准记录、交接报告与 @Codex 自动回复实时同步于此"],
   };
@@ -762,7 +786,7 @@ async function refreshWorkflows() {
     if (!d.ok) return;
     const wfs = d.workflows || {};
     let runningCnt = 0;
-    ["wf1", "wf2", "wf3"].forEach(id => {
+    ["wf1", "wf2", "wf3", "wf4"].forEach(id => {
       const st = wfs[id] || {};
       if (st.running) runningCnt++;
       const b = document.getElementById(id + "-badge");
@@ -778,10 +802,21 @@ async function refreshWorkflows() {
         logEl.scrollTop = logEl.scrollHeight;
       }
     });
+    const wf4s = d.wf4_state || {};
+    const wf4Sum = document.getElementById("wf4-summary");
+    if (wf4Sum && wf4s.skus) {
+      const lines = Object.entries(wf4s.skus).map(([k, v]) => `${k.replace(/_vn|_fulltest/g,"")}:${v.approved}/${v.target}(${v.phase||"ok"})`);
+      wf4Sum.textContent = `第${wf4s.cycle||0}轮 · 待传队列 ${wf4s.queue_pending||0} 条 · 更新 ${wf4s.updated_at||""} | ` + lines.join(" · ");
+      const b4 = document.getElementById("wf4-badge");
+      if (b4 && !(wfs.wf4 && wfs.wf4.running) && wf4s.active_sku && wf4s.active_sku !== "idle") {
+        b4.className = "sm-pill sm-run";
+        b4.textContent = `守护运行 #${wf4s.cycle||1}`;
+      }
+    }
     const navPill = document.getElementById("nav-wf-cnt");
     if (navPill) {
       navPill.className = runningCnt > 0 ? "sm-pill sm-run" : "sm-pill sm-ok";
-      navPill.textContent = runningCnt > 0 ? `${runningCnt}运行中` : "3引擎";
+      navPill.textContent = runningCnt > 0 ? `${runningCnt}运行中` : "4引擎";
     }
     const sumEl = document.getElementById("wfSummary");
     if (sumEl) sumEl.textContent = runningCnt > 0 ? `⚡ 当前有 ${runningCnt} 个工作流在后台自动运行` : `就绪 · 共 ${(d.ready_skus||[]).length} 个标准 SKU 上架包可用`;
@@ -820,6 +855,10 @@ async function runWF(id) {
     payload.batch_size = Number(document.getElementById("wf3-batch").value || 50);
     payload.wave_prefix = document.getElementById("wf3-prefix").value.trim();
     payload.message = document.getElementById("wf3-msg").value.trim();
+  } else if (id === "wf4") {
+    payload.skus = document.getElementById("wf4-skus").value.trim();
+    payload.target_per_sku = Number(document.getElementById("wf4-target").value || 50);
+    payload.batch_render = Number(document.getElementById("wf4-batch").value || 10);
   }
   const res = await fetch("/api/workflows/run", { method: "POST", body: JSON.stringify(payload) }).then(r => r.json());
   if (!res.ok) alert(res.error || "启动失败");

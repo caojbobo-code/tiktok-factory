@@ -1,0 +1,83 @@
+{
+  "sku_id": "eagle_nail_clipper_vn",
+  "product_name_zh": "25度鹰嘴脚趾甲钳不锈钢防滑柄",
+  "product_name_en": "ingrown toenail clipper eagle beak heavy duty",
+  "product_name_vi": "Kềm Cắt Móng Chân Mũi Đại Bàng 25 Độ",
+  "market": "VN",
+  "target_color_hex": "#D62828",
+  "prices_vnd": {
+    "1": "34.900₫",
+    "2": "64.900₫"
+  },
+  "forbidden_words": [
+    "tiktok",
+    "chữa khỏi",
+    "y tế",
+    "trị bệnh"
+  ],
+  "voices": [
+    "vi-VN-HoaiMyNeural",
+    "vi-VN-NamMinhNeural"
+  ],
+  "caption_font": "Arial",
+  "search_queries": {
+    "EN": [
+      "ingrown toenail clipper thick nails demo #shorts",
+      "heavy duty eagle beak toenail nipper #shorts",
+      "thick toenail trimmer scissors review #shorts"
+    ]
+  },
+  "packshot_headline": "KỀM CẮT KHÓE MÓNG MỎ CHIM 25°",
+  "packshot_price_badge": "1 KỀM 34.900₫  •  COMBO 2 KỀM 64.900₫",
+  "packshot_cta": "BẤM GIỎ HÀNG MÀU CAM CHỐT NGAY",
+  "shot_templates": [
+    {
+      "id": "ec_fw01_thick_nail_hook",
+      "name": "鹰嘴钳框架1：厚硬甲/嵌甲痛点+25度尖刃",
+      "voice": "vi-VN-NamMinhNeural",
+      "rate": "+12%",
+      "beats": [
+        {
+          "slot": "02_action_demo",
+          "text": "Móng chân dày cứng hay bị quặp khóe dùng bấm thường cắt rất đau và hay bị tước móng đúng không?"
+        },
+        {
+          "slot": "04_product_closeup",
+          "text": "Đổi ngay sang kềm cắt khóe mũi đại bàng nghiêng hai mươi lăm độ, lưỡi thép không gỉ siêu bén len sâu vào từng khóe."
+        },
+        {
+          "slot": "03_proof_result",
+          "text": "Tay cầm nhựa êm tay kết hợp lò xo đàn hồi kép, bấm nhẹ một cái là đứt gọn gàng không cần dùng nhiều lực."
+        },
+        {
+          "slot": "05_ending_packshot",
+          "text": "Một kềm chỉ ba mươi bốn nghìn chín trăm, lấy bộ hai kềm đen đỏ cho cả nhà chỉ sáu mươi bốn nghìn chín trăm. Chốt ngay giỏ hàng!"
+        }
+      ]
+    },
+    {
+      "id": "ec_fw02_closeup_15s",
+      "name": "鹰嘴钳框架2：15秒不锈钢锋利特写",
+      "voice": "vi-VN-HoaiMyNeural",
+      "rate": "+13%",
+      "beats": [
+        {
+          "slot": "04_product_closeup",
+          "text": "Nhà nào cũng nên có sẵn một cây kềm mũi mỏ chim thép không gỉ này để chăm sóc móng tại nhà nha!"
+        },
+        {
+          "slot": "02_action_demo",
+          "text": "Đầu mũi cong hai mươi lăm độ ôm sát đường cong móng, cắt khóe hay móng dày đều cực kỳ gọn và êm."
+        },
+        {
+          "slot": "03_proof_result",
+          "text": "Lò xo trợ lực bấm rất nhẹ tay, người lớn tuổi trong nhà cũng dễ dàng tự cắt móng an toàn."
+        },
+        {
+          "slot": "05_ending_packshot",
+          "text": "Chỉ ba mươi bốn nghìn chín trăm một cây, hàng sẵn kho Việt Nam. Nhấn giỏ hàng màu cam đặt liền nhé!"
+        }
+      ]
+    }
+  ]
+}

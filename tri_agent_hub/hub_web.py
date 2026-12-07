@@ -21,6 +21,7 @@ WF_DIR = ROOT_DIR / "workflows"
 READY_DIR = HUB_DIR / "shared_files" / "ready_to_upload"
 OUTREACH_LEDGER = ROOT_DIR / "config" / "outreach_ledger.json"
 AUTO_LISTING_LEDGER = ROOT_DIR / "config" / "auto_listing_ledger.json"
+WF4_STATE_FILE = ROOT_DIR / "config" / "wf4_factory_loop_state.json"
 sys.path.insert(0, str(HUB_DIR))
 import hub_core as core
 import hub_mcp as mcp_mod
@@ -33,6 +34,7 @@ WF_STATE: dict[str, dict] = {
     "wf1": {"running": False, "pid": None, "cmd": "", "started_at": "", "exit_code": None, "logs": deque(maxlen=160), "proc": None},
     "wf2": {"running": False, "pid": None, "cmd": "", "started_at": "", "exit_code": None, "logs": deque(maxlen=160), "proc": None},
     "wf3": {"running": False, "pid": None, "cmd": "", "started_at": "", "exit_code": None, "logs": deque(maxlen=160), "proc": None},
+    "wf4": {"running": False, "pid": None, "cmd": "", "started_at": "", "exit_code": None, "logs": deque(maxlen=160), "proc": None},
 }
 
 
@@ -149,6 +151,12 @@ def _wf_status() -> dict:
             outreach["waves"] = len(ld.get("batches") or ld.get("waves") or [])
         except Exception:
             pass
+    wf4_state = {}
+    if WF4_STATE_FILE.exists():
+        try:
+            wf4_state = json.loads(WF4_STATE_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            pass
     wfs = {}
     with WF_LOCK:
         for k, st in WF_STATE.items():
@@ -165,6 +173,7 @@ def _wf_status() -> dict:
         "workflows": wfs,
         "ready_skus": _list_ready_skus(),
         "outreach": outreach,
+        "wf4_state": wf4_state,
     }
 
 
@@ -482,7 +491,7 @@ class HubHandler(BaseHTTPRequestHandler):
                     "--sku-dir", str(p),
                     "--mode", "publish" if body.get("mode") == "publish" else "draft",
                     "--stock", str(int(body.get("stock") or 0)),
-                    "--weight-g", str(int(body.get("weight_g") or 80)),
+                    "--weight-g", str(int(body.get("weight_g") or 10)),
                 ]
                 if body.get("product_id"):
                     cmd += ["--product-id", str(body["product_id"]).strip()]
@@ -502,6 +511,20 @@ class HubHandler(BaseHTTPRequestHandler):
                 if body.get("message"):
                     cmd += ["--message", str(body["message"]).strip()]
                 self._send_json(_wf_start("wf3", cmd))
+                return
+            if wf_id == "wf4":
+                cmd = [
+                    py, "-u", str(WF_DIR / "wf4_24h_video_factory_loop.py"),
+                    "--target-per-sku", str(int(body.get("target_per_sku") or 50)),
+                    "--batch-render", str(int(body.get("batch_render") or 10)),
+                    "--min-clips", str(int(body.get("min_clips") or 12)),
+                    "--sleep", str(int(body.get("sleep") or 60)),
+                ]
+                if body.get("skus"):
+                    cmd += ["--skus", str(body["skus"]).strip()]
+                if body.get("once"):
+                    cmd.append("--once")
+                self._send_json(_wf_start("wf4", cmd))
                 return
             self._send_json({"ok": False, "error": f"不支持的工作流: {wf_id}"}, 400)
             return

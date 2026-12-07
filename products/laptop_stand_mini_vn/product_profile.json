@@ -1,0 +1,83 @@
+{
+  "sku_id": "laptop_stand_mini_vn",
+  "product_name_zh": "7mm超薄折叠笔记本迷你隐形支架",
+  "product_name_en": "invisible mini foldable laptop stand kickstand",
+  "product_name_vi": "Giá Đỡ Laptop Mini Gập Gọn 7mm 2 Mức Nâng",
+  "market": "VN",
+  "target_color_hex": "#D6DADF",
+  "prices_vnd": {
+    "1": "24.900₫",
+    "2": "43.900₫"
+  },
+  "forbidden_words": [
+    "tiktok",
+    "vĩnh viễn",
+    "100%",
+    "chữa khỏi"
+  ],
+  "voices": [
+    "vi-VN-HoaiMyNeural",
+    "vi-VN-NamMinhNeural"
+  ],
+  "caption_font": "Arial",
+  "search_queries": {
+    "EN": [
+      "invisible mini laptop stand foldable #shorts",
+      "mini portable laptop kickstand review #shorts",
+      "zinc alloy laptop feet stand cooling #shorts"
+    ]
+  },
+  "packshot_headline": "GIÁ ĐỠ LAPTOP MINI GẤP GỌN 7MM",
+  "packshot_price_badge": "1 ĐÔI 24.900₫  •  COMBO 2 ĐÔI 43.900₫",
+  "packshot_cta": "BẤM GIỎ HÀNG MÀU CAM CHỐT NGAY",
+  "shot_templates": [
+    {
+      "id": "ls_fw01_slim_cooling_hook",
+      "name": "支架框架1：7mm隐形不占包+散热抬头",
+      "voice": "vi-VN-NamMinhNeural",
+      "rate": "+12%",
+      "beats": [
+        {
+          "slot": "02_action_demo",
+          "text": "Làm việc với laptop cả ngày nóng máy lại đau mỏi cổ tay thì gắn ngay cặp chân đế mini gấp gọn này nha!"
+        },
+        {
+          "slot": "04_product_closeup",
+          "text": "Thiết kế hợp kim siêu mỏng chỉ bảy mi li mét, gấp phẳng ôm sát đáy máy bỏ balo không hề vướng víu."
+        },
+        {
+          "slot": "03_proof_result",
+          "text": "Mở ra một giây nâng nhẹ góc tám độ và mười ba độ, tạo khe thoáng tản nhiệt đáy máy cực mát luôn."
+        },
+        {
+          "slot": "05_ending_packshot",
+          "text": "Một đôi chỉ hai mươi bốn nghìn chín trăm, combo hai đôi bạc đen chỉ bốn mươi ba nghìn chín trăm. Bấm giỏ hàng chốt ngay!"
+        }
+      ]
+    },
+    {
+      "id": "ls_fw02_office_fast_15s",
+      "name": "支架框架2：15秒办公党冲动下单",
+      "voice": "vi-VN-HoaiMyNeural",
+      "rate": "+13%",
+      "beats": [
+        {
+          "slot": "04_product_closeup",
+          "text": "Nhỏ xíu mà có võ nè mọi người ơi, chân đế laptop vô hình dán keo nano siêu chắc không để lại vết."
+        },
+        {
+          "slot": "02_action_demo",
+          "text": "Chỉ cần bật nhẹ ra là nâng máy chuẩn tầm gõ, vừa êm cổ tay vừa giúp laptop thoáng gió đỡ nóng hẳn."
+        },
+        {
+          "slot": "03_proof_result",
+          "text": "Dùng xong gập gọn lại mỏng dính, mang đi học đi làm hay ra quán cà phê cực kỳ gọn nhẹ."
+        },
+        {
+          "slot": "05_ending_packshot",
+          "text": "Giá dùng thử chỉ hai mươi bốn nghìn chín trăm một đôi, sẵn kho Việt Nam giao nhanh. Đặt ngay trong giỏ hàng nha!"
+        }
+      ]
+    }
+  ]
+}
