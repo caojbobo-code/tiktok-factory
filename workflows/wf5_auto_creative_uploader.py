@@ -389,14 +389,19 @@ def run_uploader(
         if channel:
             launch_kwargs["channel"] = channel
         attached = False
-        try:
-            # Prefer attaching to the boss's already-logged-in Chrome (session cookies survive, zero relaunch)
-            browser = p.chromium.connect_over_cdp("http://127.0.0.1:9222", timeout=4000)
-            ctx = browser.contexts[0]
-            attached = True
-            print("[WF5] 已接管老板已登录的专用 Chrome (CDP 9222)", flush=True)
-        except Exception:
-            pass
+        for _cdp_try in range(2):
+            try:
+                # Prefer attaching to the boss's already-logged-in Chrome (session cookies survive, zero relaunch)
+                browser = p.chromium.connect_over_cdp("http://127.0.0.1:9222", timeout=15000)
+                ctx = browser.contexts[0]
+                attached = True
+                print("[WF5] 已接管老板已登录的专用 Chrome (CDP 9222)", flush=True)
+                break
+            except Exception as cdp_err:
+                if _cdp_try == 1:
+                    print(f"[WF5 WARN] CDP 9222 连接失败 ({cdp_err})，尝试独立上下文...", flush=True)
+                else:
+                    time.sleep(1.5)
         try:
             if not attached:
                 ctx = p.chromium.launch_persistent_context(**launch_kwargs)
