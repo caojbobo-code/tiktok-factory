@@ -136,7 +136,7 @@ def find_ffmpeg() -> str:
 
 
 def probe_duration(path: Path) -> float:
-    res = subprocess.run([FFMPEG, "-hide_banner", "-i", str(path)], capture_output=True, text=True)
+    res = subprocess.run([FFMPEG, "-hide_banner", "-i", str(path)], capture_output=True, text=True, encoding="utf-8", errors="replace")
     m = re.search(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", res.stderr)
     if not m:
         raise RuntimeError(f"Cannot parse duration for {path}: {res.stderr}")
@@ -562,7 +562,7 @@ def render_subclip(src: Path, target_dur: float, out_mp4: Path, rng: random.Rand
         "-vf", vf,
         "-c:v", "h264_nvenc", "-preset", "p4", "-cq", "20", "-an", str(out_mp4),
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True)
+    res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if res.returncode != 0:
         cmd = [
             FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
@@ -1041,7 +1041,7 @@ def build_one_ad(idx: int, sku_dir: Path, profile: dict, out_dir: Path, ledger: 
         "-map_metadata", "-1", "-movflags", "+faststart",
         str(final_mp4),
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True)
+    res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if res.returncode != 0:
         cmd = [
             FFMPEG, "-y", "-hide_banner", "-loglevel", "error",

@@ -49,6 +49,9 @@ def enable_silent_subprocesses():
             kwargs["startupinfo"] = si
             if kwargs.get("stdin") is None and sys.stdin is None:
                 kwargs["stdin"] = subprocess.DEVNULL
+        if (kwargs.get("text") or kwargs.get("universal_newlines")) and not kwargs.get("encoding"):
+            kwargs["encoding"] = "utf-8"
+            kwargs.setdefault("errors", "replace")
         return _orig_init(self, args, *pargs, **kwargs)
 
     subprocess.Popen.__init__ = _silent_init

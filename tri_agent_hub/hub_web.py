@@ -75,7 +75,7 @@ def _wf_start(wf_id: str, cmd: list[str]) -> dict:
             return {"ok": False, "error": f"{wf_id} 正在运行中 (PID {st['pid']})，请先停止再重启"}
         st["logs"].clear()
         st["logs"].append(f"[START] {' '.join(cmd)}")
-        env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1")
+        env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1", PYTHONUNBUFFERED="1")
         popen_kwargs: dict = {}
         if os.name == "nt":
             si = subprocess.STARTUPINFO()

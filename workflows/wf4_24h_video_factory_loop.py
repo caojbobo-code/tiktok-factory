@@ -246,7 +246,7 @@ def _comfy_reachable() -> bool:
 
 def _run_child(cmd: list[str], timeout: int | None = None) -> int:
     """Run child engine/workflow with real UTF-8 pipe + DEVNULL stdin (prevents pythonw WinError 6 & surfaces live logs)."""
-    env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1")
+    env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1", PYTHONUNBUFFERED="1")
     proc = subprocess.Popen(
         cmd,
         cwd=str(ROOT),
