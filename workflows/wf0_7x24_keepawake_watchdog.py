@@ -164,7 +164,7 @@ def main():
                         {
                             "wf_id": "wf4",
                             "skus": CORE4_SKUS,
-                            "target_per_sku": 80,
+                            "target_per_sku": 120,
                             "batch_render": 10,
                             "ai_hook_target": 0,
                             "sleep": 60,
