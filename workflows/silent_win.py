@@ -36,6 +36,28 @@ def enable_silent_subprocesses():
         return _orig_init(self, args, *pargs, **kwargs)
 
     subprocess.Popen.__init__ = _silent_init
+    try:
+        import asyncio.windows_utils as _awu
+        _orig_awu_init = _awu.Popen.__init__
+
+        def _silent_awu_init(self, args, *pargs, **kwargs):
+            cmd_str = " ".join(str(x) for x in args).lower() if isinstance(args, (list, tuple)) else str(args).lower()
+            is_browser_gui = ("chrome.exe" in cmd_str) or ("msedge.exe" in cmd_str)
+            if not is_browser_gui:
+                flags = int(kwargs.get("creationflags") or 0)
+                flags = (flags & ~DETACHED_PROCESS) | CREATE_NO_WINDOW
+                kwargs["creationflags"] = flags
+                si = kwargs.get("startupinfo")
+                if si is None:
+                    si = subprocess.STARTUPINFO()
+                si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+                si.wShowWindow = 0
+                kwargs["startupinfo"] = si
+            return _orig_awu_init(self, args, *pargs, **kwargs)
+
+        _awu.Popen.__init__ = _silent_awu_init
+    except Exception:
+        pass
 
 
 enable_silent_subprocesses()

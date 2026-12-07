@@ -22,6 +22,16 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+
+try:
+    import sys as _sw_sys
+    from pathlib import Path as _sw_Path
+    _sw_wf = str(_sw_Path(__file__).resolve().parent.parent / 'workflows')
+    if _sw_wf not in _sw_sys.path:
+        _sw_sys.path.insert(0, _sw_wf)
+    import silent_win  # noqa: F401
+except Exception:
+    pass
 import time
 import imageio_ffmpeg
 

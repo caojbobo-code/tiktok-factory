@@ -29,6 +29,12 @@ from urllib.parse import parse_qs, unquote, urlparse
 import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT / "workflows") not in sys.path:
+    sys.path.insert(0, str(ROOT / "workflows"))
+try:
+    import silent_win  # noqa: F401
+except Exception:
+    pass
 PRODUCTS_DIR = ROOT / "products"
 ENGINE_DIR = ROOT / "engine"
 WEB_DIR = ROOT / "web"
