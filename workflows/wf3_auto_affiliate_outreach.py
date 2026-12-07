@@ -301,23 +301,26 @@ def _add_products_and_commission(page, product_ids: list[str], commission_pct: i
         matched += 1
         print(f"  ✓ 已勾选商品 ID：{pid}", flush=True)
 
-    confirm_add = drawer.locator("button:has-text('添加')").last
+    confirm_add = drawer.locator("button:has-text('添加'), button:has-text('确定'), button:has-text('确认')").last
     confirm_add.click(force=True, timeout=5000)
-    time.sleep(1.5)
+    time.sleep(2.0)
 
-    # Fill commission inputs for all added products
-    comm_inputs = page.locator("input[placeholder*='佣金'], input[type='number'], .arco-input-number input")
+    # Fill commission inputs for all added products (TikTok Pulse uses text inputs inside table rows with % suffix, e.g. placeholder '1.00 - 80.00')
+    comm_inputs = page.locator(
+        "table input:not([type='checkbox']):not([type='radio']):not([type='search']), "
+        "input[placeholder*='佣金'], input[placeholder*='80'], input[placeholder*='1.00']"
+    )
     filled = 0
     for i in range(comm_inputs.count()):
         inp = comm_inputs.nth(i)
-        if not inp.is_visible():
-            continue
-        # Only fill commission inputs inside the product table
         try:
-            in_table = inp.evaluate("el => !!el.closest('table, [class*=\"product\"]')")
-            if not in_table:
+            if not inp.is_visible():
                 continue
-            inp.click(timeout=2000)
+            ph = (inp.get_attribute("placeholder") or "").lower()
+            if any(bad in ph for bad in ("搜索", "名称", "日期", "zalo", "phone", "email", "whats")):
+                continue
+            inp.scroll_into_view_if_needed(timeout=2000)
+            inp.click(force=True, timeout=2000)
             inp.fill(str(commission_pct))
             filled += 1
         except Exception:
