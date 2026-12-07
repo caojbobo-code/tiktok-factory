@@ -1,0 +1,104 @@
+{
+  "sku_id": "oval_face_sponge_vn",
+  "product_name_zh": "扁平椭圆细密微孔带手带洗脸扑",
+  "product_name_vi": "Bọt Biển Rửa Mặt Dáng Oval Có Quai Cầm",
+  "market": "VN",
+  "target_color_hex": "#8DCE49",
+  "prices_vnd": {
+    "1": "14.900₫",
+    "2": "26.900₫",
+    "3": "36.900₫"
+  },
+  "forbidden_words": [
+    "tiktok",
+    "trị mụn",
+    "diệt khuẩn 100%",
+    "vĩnh viễn"
+  ],
+  "voices": [
+    "vi-VN-HoaiMyNeural",
+    "vi-VN-NamMinhNeural"
+  ],
+  "caption_font": "Arial",
+  "packshot_headline": "BỌT BIỂN RỬA MẶT OVAL CÓ QUAI CẦM",
+  "packshot_price_badge": "1 MIẾNG 14.900₫  •  2 MIẾNG 26.900₫  •  3 MIẾNG 36.900₫",
+  "packshot_cta": "BẤM GIỎ HÀNG MÀU CAM CHỐT NGAY",
+  "shot_templates": [
+    {
+      "id": "sp_fw01_strap_grip_hook",
+      "name": "洗脸扑框架1：手带不滑手+丰富起泡实测",
+      "voice": "vi-VN-HoaiMyNeural",
+      "rate": "+12%",
+      "beats": [
+        {
+          "slot": "01_hook_pain",
+          "text": "Rửa mặt bằng tay không khó làm sạch sâu vùng cánh mũi với cằm lắm nha chị em!"
+        },
+        {
+          "slot": "02_action_demo",
+          "text": "Đổi sang miếng bọt biển rửa mặt dáng oval có quai luồn tay này, xỏ ngón tay vào cực chắc không bị tuột."
+        },
+        {
+          "slot": "03_proof_result",
+          "text": "Bề mặt lỗ xốp siêu mịn tạo bọt bông xốp với sữa rửa mặt, đưa nhẹ qua da êm ái cực kỳ."
+        },
+        {
+          "slot": "04_product_closeup",
+          "text": "Thân dẹt bo tròn vừa tay, quai vải lụa đồng màu gọn đẹp, rửa xong vắt nhẹ để nơi thoáng nhanh ráo."
+        },
+        {
+          "slot": "05_ending_packshot",
+          "text": "Một miếng chỉ mười bốn nghìn chín trăm, combo ba miếng ba màu xanh vàng tím chỉ ba mươi sáu nghìn chín trăm. Bấm giỏ hàng chốt ngay nhé!"
+        }
+      ]
+    },
+    {
+      "id": "sp_fw02_3color_combo_value",
+      "name": "洗脸扑框架2：3色区分交替使用+36.9k爆单组合",
+      "voice": "vi-VN-HoaiMyNeural",
+      "rate": "+11%",
+      "beats": [
+        {
+          "slot": "04_product_closeup",
+          "text": "Xem bộ ba miếng bọt biển rửa mặt màu xanh lá, vàng nhạt với tím khoai môn xinh xỉu nè!"
+        },
+        {
+          "slot": "02_action_demo",
+          "text": "Chỉ cần làm ướt miếng bọt biển, cho chút sữa rửa mặt rồi luồn tay qua quai massage nhẹ nhàng."
+        },
+        {
+          "slot": "03_proof_result",
+          "text": "Lỗ xốp siêu mịn lướt trên da cực êm, rửa sạch bọt nhanh gọn không bị thô rát."
+        },
+        {
+          "slot": "05_ending_packshot",
+          "text": "Lấy combo hai miếng chỉ hai mươi sáu nghìn chín trăm, ba miếng ba màu chỉ ba mươi sáu nghìn chín trăm giao kho Việt Nam. Đặt ngay trong giỏ hàng!"
+        }
+      ]
+    },
+    {
+      "id": "sp_fw03_quick_15s_asmr",
+      "name": "洗脸扑框架3：15秒近景快节奏冲动下单",
+      "voice": "vi-VN-HoaiMyNeural",
+      "rate": "+13%",
+      "beats": [
+        {
+          "slot": "02_action_demo",
+          "text": "Ai thích rửa mặt sạch thoáng mà êm da thì sắm ngay miếng bọt biển có quai cầm này đi!"
+        },
+        {
+          "slot": "04_product_closeup",
+          "text": "Dáng bầu dục gọn tay, lỗ xốp mịn đều, có dây quai cầm đồng màu siêu chắc chắn."
+        },
+        {
+          "slot": "03_proof_result",
+          "text": "Kết hợp sữa rửa mặt tạo bọt siêu thích, xả sạch phơi ráo dùng luân phiên tiện lắm luôn."
+        },
+        {
+          "slot": "05_ending_packshot",
+          "text": "Giá chỉ từ mười bốn nghìn chín trăm, combo ba miếng ba mươi sáu nghìn chín trăm. Nhấn giỏ hàng màu cam chốt liền nha!"
+        }
+      ]
+    }
+  ]
+}
