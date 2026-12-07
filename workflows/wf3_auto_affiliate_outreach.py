@@ -24,9 +24,12 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "workflows"))
+from cdp_lock import acquire_cdp_lock
 PROFILE_DIR = ROOT / "config/seller_browser_profile"
 LEDGER_PATH = ROOT / "config/outreach_ledger.json"
 SHOP_ID = "7494953502464379278"
+DEFAULT_CORE4_PRODUCTS = "1738679748299097486,1738703397814371726,1738967422904927630,1738967337902704014"
 FIND_CREATORS_URL = f"https://seller-vn.tiktok.com/affiliate/creator?shop_region=VN&shop_id={SHOP_ID}"
 
 
@@ -339,171 +342,235 @@ def run_outreach(
     PROFILE_DIR.mkdir(parents=True, exist_ok=True)
     channel = _detect_browser_channel()
 
-    with sync_playwright() as p:
-        ctx = p.chromium.launch_persistent_context(
-            user_data_dir=str(PROFILE_DIR),
-            channel=channel,
-            headless=False,
-            viewport={"width": 1440, "height": 920},
-            args=["--disable-blink-features=AutomationControlled"],
-        )
-        page = ctx.pages[0] if ctx.pages else ctx.new_page()
-        page.goto(FIND_CREATORS_URL, wait_until="domcontentloaded", timeout=60000)
-        time.sleep(3)
-
-        if not _wait_login_if_needed(page):
-            print("❌ 等待登录/验证超时 (300s)，安全退出。", flush=True)
-            ctx.close()
-            return
-
+    with acquire_cdp_lock("WF3", wait_timeout_s=600), sync_playwright() as p:
+        attached = False
+        ctx = None
+        try:
+            browser = p.chromium.connect_over_cdp("http://127.0.0.1:9222", timeout=4000)
+            ctx = browser.contexts[0]
+            attached = True
+            print("[WF3] 已接管老板已登录的专用 Chrome (CDP 9222)，独立新开标签页自动建联！", flush=True)
+        except Exception:
+            pass
+        if not attached:
+            launch_kwargs = dict(
+                user_data_dir=str(PROFILE_DIR),
+                headless=False,
+                viewport={"width": 1440, "height": 920},
+                args=["--disable-blink-features=AutomationControlled"],
+            )
+            if channel:
+                launch_kwargs["channel"] = channel
+            ctx = p.chromium.launch_persistent_context(**launch_kwargs)
+        page = ctx.new_page() if attached else (ctx.pages[0] if ctx.pages else ctx.new_page())
         sent_this_run = 0
-        batch_no = len(prod_rec.get("batches") or []) + 1
-        last_message_sent = ""
-        last_zalo = ""
-
-        while sent_this_run < remaining:
-            if _check_captcha(page):
-                print("⚠️ 检测到安全验证/滑块，按合规红线自动暂停！请手动滑完后重新点击启动（自动断点续跑）。", flush=True)
-                break
-
-            need = min(batch_size, remaining - sent_this_run)
-            print(f"\n[Batch #{batch_no}] 正在配置筛选条件并勾选 {need} 位全新达人...", flush=True)
+        try:
+            # Affiliate page redirects across seller-vn -> affiliate SPA; use wait_until="commit" then wait for filter UI!
             try:
-                _apply_filters(page, cats, levels, video_only=True)
-                handles = _select_fresh_creators(page, need, known_handles)
-                if not handles:
-                    if tier_idx + 1 < len(tier_queue):
-                        tier_idx += 1
-                        levels = tier_queue[tier_idx]
-                        print(f"[档位降级] 当前高等级池无剩余可邀/额度已满，自动切换至下一梯队：{levels}", flush=True)
-                        page.goto(FIND_CREATORS_URL, wait_until="domcontentloaded", timeout=60000)
-                        time.sleep(2.5)
-                        continue
-                    print("[提示] 全部等级梯队下均未找到更多全新未邀达人，停止本轮。", flush=True)
+                page.goto(FIND_CREATORS_URL, wait_until="commit", timeout=45000)
+            except Exception:
+                pass
+            time.sleep(5)
+
+            if not _wait_login_if_needed(page):
+                print("❌ 等待登录/验证超时 (300s)，安全退出。", flush=True)
+                return
+
+            batch_no = len(prod_rec.get("batches") or []) + 1
+            last_message_sent = ""
+            last_zalo = ""
+
+            while sent_this_run < remaining:
+                if _check_captcha(page):
+                    print("⚠️ 检测到安全验证/滑块，按合规红线自动暂停！请手动滑完后重新点击启动（自动断点续跑）。", flush=True)
                     break
-                print(f"  ✓ 已勾选 {len(handles)} 位全新达人（示例：{', '.join(handles[:5])}）", flush=True)
 
-                # Click 批量邀请
-                inv_btn = page.locator("button:has-text('批量邀请')").first
-                inv_btn.scroll_into_view_if_needed()
-                inv_btn.click(timeout=5000)
-                time.sleep(1.5)
-
-                # Portal modal -> 创建新邀请 -> 邀请
-                modal = page.locator("body > div").last
-                create_tab = modal.get_by_text("创建新邀请", exact=True)
-                if create_tab.count() > 0:
-                    create_tab.click(timeout=5000)
-                    time.sleep(0.8)
-                modal.get_by_role("button", name="邀请", exact=True).click(timeout=6000)
-                page.wait_for_url("**/target-invitation/create**", timeout=20000)
-                time.sleep(2.5)
-
-                # Fill 邀请名称
-                inv_name = f"{wave_prefix}_B{batch_no}_{time.strftime('%m%d')}"
-                name_inp = page.locator("input[placeholder*='邀请名称'], input[placeholder*='请输入名称']").first
-                name_inp.wait_for(state="visible", timeout=15000)
-                name_inp.fill(inv_name)
-
-                # Expiry date
-                exp_val = _pick_expiry_plus_30d(page)
-
-                # Read Zalo & fill/read Message
-                zalo_inp = page.locator("input[placeholder*='Zalo']").first
-                if zalo_inp.count() > 0:
-                    last_zalo = zalo_inp.input_value()
-                msg_box = page.locator("textarea").first
-                if msg_box.count() > 0:
-                    if message.strip():
-                        msg_box.fill(message.strip())
-                    last_message_sent = msg_box.input_value()
-
-                print(f"  ✓ 邀请名称：{inv_name} | 有效期：{exp_val or '默认'} | Zalo：{last_zalo}", flush=True)
-                print(f"  ✓ 发送留言：{last_message_sent}", flush=True)
-
-                # Add products & set commission
-                _add_products_and_commission(page, product_ids, commission_pct)
-
-                # Click 发送 and capture API response
-                send_btn = page.get_by_role("button", name="发送", exact=True).last
-                send_btn.scroll_into_view_if_needed()
-                resp_data = None
+                need = min(batch_size, remaining - sent_this_run)
+                print(f"\n[Batch #{batch_no} | 档位 {levels}] 正在配置筛选条件并勾选 {need} 位全新达人...", flush=True)
                 try:
-                    with page.expect_response(
-                        lambda r: ("invitation_group/create" in r.url or "target_collaboration" in r.url) and r.request.method == "POST",
-                        timeout=20000,
-                    ) as resp_info:
-                        send_btn.click(timeout=6000)
-                    resp_data = resp_info.value.json()
-                except Exception:
-                    time.sleep(3)
+                    _apply_filters(page, cats, levels, video_only=True)
+                    handles = _select_fresh_creators(page, need, known_handles)
+                    if not handles:
+                        if tier_idx + 1 < len(tier_queue):
+                            tier_idx += 1
+                            levels = tier_queue[tier_idx]
+                            print(f"[档位降级] 当前高等级池无剩余可邀/额度已满，自动切换至下一梯队：{levels}", flush=True)
+                            try:
+                                page.goto(FIND_CREATORS_URL, wait_until="commit", timeout=45000)
+                            except Exception:
+                                pass
+                            time.sleep(4)
+                            continue
+                        print("[提示] 全部等级梯队下均未找到更多全新未邀达人，停止本轮。", flush=True)
+                        break
+                    print(f"  ✓ 已勾选 {len(handles)} 位全新达人（示例：{', '.join(handles[:5])}）", flush=True)
 
-                # Handle overlap modal STRICTLY with Option B (`从此邀请中移除达人`)
-                if page.locator("text=解决重叠问题, text=从此邀请中移除达人").count() > 0:
-                    print("  ⚠️ 检测到少量达人重叠，严格执行 SOP v3.0 选项 B（从此邀请中移除达人，绝不覆盖旧计划）...", flush=True)
-                    opt_b = page.locator("label:has-text('从此邀请中移除达人')").first
-                    if opt_b.count() > 0:
-                        opt_b.click(force=True)
-                    go_btn = page.locator("button:has-text('去解决')").first
-                    if go_btn.count() > 0:
-                        go_btn.click(force=True)
-                        time.sleep(2.0)
-                    # Final confirm / send if still on form
-                    if "target-invitation/create" in page.url:
+                    # Click 批量邀请
+                    inv_btn = page.locator("button:has-text('批量邀请')").first
+                    inv_btn.scroll_into_view_if_needed()
+                    inv_btn.click(timeout=5000)
+                    time.sleep(1.5)
+
+                    # Portal modal -> 创建新邀请 -> 邀请
+                    modal = page.locator("[role='dialog'], .arco-modal, body > div").last
+                    create_tab = modal.get_by_text("创建新邀请", exact=True)
+                    if create_tab.count() > 0:
+                        create_tab.click(timeout=5000)
+                        time.sleep(0.8)
+                    modal.get_by_role("button", name="邀请", exact=True).click(timeout=6000)
+                    page.wait_for_url("**/target-invitation/create**", timeout=20000)
+                    time.sleep(2.5)
+
+                    # Fill 邀请名称
+                    inv_name = f"{wave_prefix}_B{batch_no}_{time.strftime('%m%d')}"
+                    name_inp = page.locator("input[placeholder*='邀请名称'], input[placeholder*='请输入名称']").first
+                    name_inp.wait_for(state="visible", timeout=15000)
+                    name_inp.fill(inv_name)
+
+                    # Expiry date
+                    exp_val = _pick_expiry_plus_30d(page)
+
+                    # Read Zalo & fill/read Message
+                    zalo_inp = page.locator("input[placeholder*='Zalo']").first
+                    if zalo_inp.count() > 0:
+                        last_zalo = zalo_inp.input_value()
+                    msg_box = page.locator("textarea").first
+                    if msg_box.count() > 0:
+                        if message.strip():
+                            msg_box.fill(message.strip())
+                        last_message_sent = msg_box.input_value()
+
+                    print(f"  ✓ 邀请名称：{inv_name} | 有效期：{exp_val or '默认'} | Zalo：{last_zalo}", flush=True)
+                    print(f"  ✓ 发送留言：{last_message_sent[:90]}", flush=True)
+
+                    # Add products & set commission
+                    _add_products_and_commission(page, product_ids, commission_pct)
+
+                    # Click 发送 and capture API response
+                    send_btn = page.get_by_role("button", name="发送", exact=True).last
+                    send_btn.scroll_into_view_if_needed()
+                    resp_data = None
+                    try:
+                        with page.expect_response(
+                            lambda r: ("invitation_group/create" in r.url or "target_collaboration" in r.url) and r.request.method == "POST",
+                            timeout=20000,
+                        ) as resp_info:
+                            send_btn.click(timeout=6000)
+                        resp_data = resp_info.value.json()
+                    except Exception:
+                        time.sleep(3)
+
+                    # Handle overlap modal STRICTLY with Option B (`从此邀请中移除达人`)
+                    if page.locator("text=解决重叠问题, text=从此邀请中移除达人").count() > 0:
+                        print("  ⚠️ 检测到少量达人重叠，严格执行 SOP v3.0 选项 B（从此邀请中移除达人，绝不覆盖旧计划）...", flush=True)
+                        opt_b = page.locator("label:has-text('从此邀请中移除达人')").first
+                        if opt_b.count() > 0:
+                            opt_b.click(force=True)
+                        go_btn = page.locator("button:has-text('去解决')").first
+                        if go_btn.count() > 0:
+                            go_btn.click(force=True)
+                            time.sleep(2.0)
+                        # Final confirm / send if still on form
+                        if "target-invitation/create" in page.url:
+                            try:
+                                with page.expect_response(
+                                    lambda r: ("invitation_group/create" in r.url or "target_collaboration" in r.url) and r.request.method == "POST",
+                                    timeout=20000,
+                                ) as resp_info2:
+                                    send_btn.click(timeout=6000)
+                                resp_data = resp_info2.value.json()
+                            except Exception:
+                                time.sleep(3)
+
+                    # Detect quota-limit / failure on high-tier creators and auto-downgrade!
+                    page_txt = ""
+                    try:
+                        page_txt = page.inner_text("body")[:1200]
+                    except Exception:
+                        pass
+                    inv_id = ""
+                    api_code = None
+                    if isinstance(resp_data, dict):
+                        api_code = resp_data.get("code")
+                        inv_id = str(
+                            ((resp_data.get("data") or {}).get("invitation") or {}).get("id")
+                            or (resp_data.get("data") or {}).get("invitation_group_id")
+                            or ""
+                        )
+
+                    quota_hit = any(k in page_txt for k in ("额度已用完", "超出限制", "达到上限", "limit reached", "quota")) or (api_code not in (None, 0))
+                    if quota_hit and not inv_id:
+                        print(f"  [额度已满/受限] 当前档位 {levels} 触发平台限额 (code={api_code})，尝试降级下一档位...", flush=True)
+                        if tier_idx + 1 < len(tier_queue):
+                            tier_idx += 1
+                            levels = tier_queue[tier_idx]
+                            try:
+                                page.goto(FIND_CREATORS_URL, wait_until="commit", timeout=45000)
+                            except Exception:
+                                pass
+                            time.sleep(4)
+                            continue
+                        break
+
+                    if not inv_id and "target-invitation/create" in (page.url or ""):
+                        print(f"  [WARN Batch #{batch_no}] 未捕获真实 Invitation ID 且页面仍停留在创建页，暂不计入账本，截图留证 config/_wf3_debug.png", flush=True)
+                        page.screenshot(path=str(ROOT / "config/_wf3_debug.png"))
+                        break
+
+                    sent_cnt = len(handles)
+                    sent_this_run += sent_cnt
+                    known_handles.update(handles)
+
+                    batch_entry = {
+                        "batch": inv_name,
+                        "invitation_id": inv_id or "confirmed_nav",
+                        "tier": ",".join(levels),
+                        "count": sent_cnt,
+                        "products": product_ids,
+                        "categories": cats,
+                        "commission_pct": commission_pct,
+                        "zalo": last_zalo,
+                        "message": last_message_sent,
+                        "sample_handles": handles[:10],
+                        "sent_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+                    }
+                    ledger["total_invited"] = int(ledger.get("total_invited", 0)) + sent_cnt
+                    ledger["batches"].append(batch_entry)
+                    prod_rec["total_invited"] = int(prod_rec.get("total_invited", 0)) + sent_cnt
+                    prod_rec["invited_handles"] = sorted(known_handles)
+                    prod_rec["batches"].append(batch_entry)
+                    _save_ledger(ledger)
+
+                    print(f"[PROGRESS 本轮 {sent_this_run}/{remaining} | 全局累计 {ledger['total_invited']}] ✅ 批次 {inv_name} (ID={inv_id or 'OK'}) 已发送！", flush=True)
+                    batch_no += 1
+
+                    if sent_this_run < remaining:
                         try:
-                            with page.expect_response(
-                                lambda r: ("invitation_group/create" in r.url or "target_collaboration" in r.url) and r.request.method == "POST",
-                                timeout=20000,
-                            ) as resp_info2:
-                                send_btn.click(timeout=6000)
-                            resp_data = resp_info2.value.json()
+                            page.goto(FIND_CREATORS_URL, wait_until="commit", timeout=45000)
                         except Exception:
-                            time.sleep(3)
-
-                inv_id = ""
-                if isinstance(resp_data, dict):
-                    inv_id = str(((resp_data.get("data") or {}).get("invitation") or {}).get("id") or "")
-
-                sent_cnt = len(handles)
-                sent_this_run += sent_cnt
-                known_handles.update(handles)
-
-                batch_entry = {
-                    "batch": inv_name,
-                    "invitation_id": inv_id or "confirmed",
-                    "count": sent_cnt,
-                    "products": product_ids,
-                    "categories": cats,
-                    "commission_pct": commission_pct,
-                    "zalo": last_zalo,
-                    "message": last_message_sent,
-                    "sample_handles": handles[:10],
-                    "sent_at": time.strftime("%Y-%m-%d %H:%M:%S"),
-                }
-                ledger["total_invited"] = int(ledger.get("total_invited", 0)) + sent_cnt
-                ledger["batches"].append(batch_entry)
-                prod_rec["total_invited"] = int(prod_rec.get("total_invited", 0)) + sent_cnt
-                prod_rec["invited_handles"] = sorted(known_handles)
-                prod_rec["batches"].append(batch_entry)
-                _save_ledger(ledger)
-
-                print(f"[PROGRESS 本轮 {sent_this_run}/{remaining} | 全局累计 {ledger['total_invited']}] ✅ 批次 {inv_name} (ID={inv_id or 'OK'}) 已发送！", flush=True)
-                batch_no += 1
-
-                if sent_this_run < remaining:
-                    page.goto(FIND_CREATORS_URL, wait_until="domcontentloaded", timeout=60000)
-                    time.sleep(3)
-            except Exception as exc:
-                print(f"[WARN Batch #{batch_no}] 遇到页面变化或限流，安全暂停：{exc}", flush=True)
-                break
-
-        ctx.close()
+                            pass
+                        time.sleep(4)
+                except Exception as exc:
+                    print(f"[WARN Batch #{batch_no}] 遇到页面变化或限流，截图至 config/_wf3_debug.png 并安全暂停：{exc}", flush=True)
+                    try:
+                        page.screenshot(path=str(ROOT / "config/_wf3_debug.png"))
+                    except Exception:
+                        pass
+                    break
+        finally:
+            try:
+                if attached:
+                    page.close()
+                elif ctx is not None:
+                    ctx.close()
+            except Exception:
+                pass
     print(f"\n=== 🤝 工作流 3 结束 | 本轮新增={sent_this_run} | 该品累计={prod_rec['total_invited']} | 全局累计={ledger['total_invited']} ===", flush=True)
 
 
 def main():
     ap = argparse.ArgumentParser(description="Workflow 3: Automated Brand-New Creator Outreach (SOP v3.0)")
-    ap.add_argument("--products", default="1738967422904927630")
+    ap.add_argument("--products", default=DEFAULT_CORE4_PRODUCTS)
     ap.add_argument("--categories", default="家居用品,美妆个护", help="Comma-separated Seller Center creator categories")
     ap.add_argument("--commission", type=int, default=15)
     ap.add_argument("--target", type=int, default=2000, help="Cumulative per-product target (ignored if --run-count > 0)")

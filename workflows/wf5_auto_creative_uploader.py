@@ -22,6 +22,8 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "workflows"))
+from cdp_lock import acquire_cdp_lock
 PROFILE_DIR = ROOT / "config/seller_browser_profile"
 QUEUE_PATH = ROOT / "config/gmvmax_publish_queue.json"
 STATE_PATH = ROOT / "config/wf5_uploader_state.json"
@@ -374,7 +376,7 @@ def run_uploader(
     uploaded_total = 0
     errors: list[str] = []
 
-    with sync_playwright() as p:
+    with acquire_cdp_lock("WF5", wait_timeout_s=600), sync_playwright() as p:
         launch_kwargs = dict(
             user_data_dir=str(PROFILE_DIR),
             headless=headless,

@@ -522,7 +522,7 @@ class HubHandler(BaseHTTPRequestHandler):
             if wf_id == "wf3":
                 cmd = [
                     py, "-u", str(WF_DIR / "wf3_auto_affiliate_outreach.py"),
-                    "--products", str(body.get("products") or "1738967422904927630").strip(),
+                    "--products", str(body.get("products") or "1738679748299097486,1738703397814371726,1738967422904927630,1738967337902704014").strip(),
                     "--categories", str(body.get("categories") or "家居用品,美妆个护").strip(),
                     "--commission", str(int(body.get("commission") or 15)),
                     "--target", str(int(body.get("target") or 2000)),
