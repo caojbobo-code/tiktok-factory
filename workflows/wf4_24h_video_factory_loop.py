@@ -65,6 +65,20 @@ def _count_approved(sku_dir: Path) -> list[str]:
         return []
 
 
+def _count_pending(sku_dir: Path) -> int:
+    mp = sku_dir / "output" / "_output_meta.json"
+    if not mp.exists():
+        return 0
+    try:
+        d = json.loads(mp.read_text(encoding="utf-8"))
+        return sum(
+            1 for k, v in d.items()
+            if isinstance(v, dict) and v.get("status") == "pending" and (sku_dir / "output" / k).exists()
+        )
+    except Exception:
+        return 0
+
+
 def _count_clean_clips(sku_dir: Path) -> dict[str, int]:
     sb = sku_dir / "shot_bank"
     return {
@@ -296,19 +310,25 @@ def run_cycle(
                 _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
                 continue
 
-            # 3) Batch render on RTX 4080 SUPER (NVENC)
-            need = min(batch_render, target_per_sku - len(approved))
-            summary[slug]["phase"] = f"rendering_{need}"
-            summary[slug]["core_clips"] = core_clips
-            _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
-            print(f"  [4080 混剪] 渲染 {need} 条防重越南语成片 ({slug})...", flush=True)
-            r_mix = subprocess.run(
-                [py, "-u", str(ROOT / "engine/02_mix_and_render.py"), "--sku-dir", str(sku_dir), "--count", str(need)],
-                check=False,
-            )
+            # 3) Batch render on RTX 4080 SUPER (NVENC) — skip rendering if >=20 unaudited pending videos already queued!
+            pending_cnt = _count_pending(sku_dir)
+            r_mix_ok = True
+            if pending_cnt >= 20:
+                print(f"  [背压保护 {slug}] 已有 {pending_cnt} 条待审成片积压（可能 Gemini API 达到月限额），跳过混剪直接尝试审片...", flush=True)
+            else:
+                need = min(batch_render, target_per_sku - len(approved))
+                summary[slug]["phase"] = f"rendering_{need}"
+                summary[slug]["core_clips"] = core_clips
+                _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
+                print(f"  [4080 混剪] 渲染 {need} 条防重越南语成片 ({slug})...", flush=True)
+                r_mix = subprocess.run(
+                    [py, "-u", str(ROOT / "engine/02_mix_and_render.py"), "--sku-dir", str(sku_dir), "--count", str(need)],
+                    check=False,
+                )
+                r_mix_ok = (r_mix.returncode == 0)
 
             # 4) Mandatory AI Output Auditor Gate (--only-pending --workers 4 to save API & double speed)
-            if r_mix.returncode == 0:
+            if r_mix_ok:
                 summary[slug]["phase"] = "ai_auditing"
                 _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
                 print(f"  [AI 审片官] 仅审新片 + 自动隔离坏切片 ({slug})...", flush=True)

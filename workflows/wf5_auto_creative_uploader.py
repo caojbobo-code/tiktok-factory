@@ -408,8 +408,26 @@ def run_uploader(
             for sku, sku_items in by_sku.items():
                 info = SKU_PRODUCT_MAP[sku]
                 todo = sku_items[:max_per_sku]
-                for i in range(0, len(todo), batch_size):
-                    chunk = todo[i : i + batch_size]
+                # When attached via CDP, Playwright caps each set_files() transfer at 50MB total -> chunk by <= 38MB
+                chunks: list[list[dict]] = []
+                if attached:
+                    cur: list[dict] = []
+                    cur_bytes = 0
+                    max_bytes = 38 * 1024 * 1024
+                    for it in todo:
+                        sz = Path(it["path"]).stat().st_size if Path(it["path"]).exists() else 0
+                        if cur and (cur_bytes + sz > max_bytes or len(cur) >= batch_size):
+                            chunks.append(cur)
+                            cur = []
+                            cur_bytes = 0
+                        cur.append(it)
+                        cur_bytes += sz
+                    if cur:
+                        chunks.append(cur)
+                else:
+                    chunks = [todo[i : i + batch_size] for i in range(0, len(todo), batch_size)]
+
+                for bi, chunk in enumerate(chunks, 1):
                     try:
                         ok = _upload_one_batch(page, sku, info, chunk)
                         if ok:
@@ -426,7 +444,7 @@ def run_uploader(
                                 "updated_at": now_str,
                             })
                         else:
-                            errors.append(f"{sku} batch {i // batch_size + 1} paused/skipped")
+                            errors.append(f"{sku} batch {bi} paused/skipped")
                             break
                     except Exception as exc:
                         err = f"{sku} batch failed: {exc}"
