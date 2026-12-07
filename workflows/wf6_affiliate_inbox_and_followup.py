@@ -34,7 +34,7 @@ import time
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "workflows"))
-from cdp_lock import acquire_cdp_lock, ensure_cdp_browser
+from cdp_lock import acquire_cdp_lock, ensure_cdp_browser, install_bytedance_blocker
 
 SHOP_ID = "7494953502464379278"
 IM_URL = f"https://seller-vn.tiktok.com/affiliate/im?shop_region=VN&shop_id={SHOP_ID}"
@@ -202,6 +202,7 @@ def run_wf6(
             return {"ok": False, "error": msg}
 
         page = ctx.new_page()
+        install_bytedance_blocker(page)
         try:
             # 1) Open Affiliate IM Inbox
             try:

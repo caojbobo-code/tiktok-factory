@@ -33,8 +33,64 @@ def _pid_alive(pid: int) -> bool:
     try:
         os.kill(pid, 0)
         return True
+
+
+def install_bytedance_blocker(page):
+    """Block `bytedance://` / `snssdk*://` / `aweme://` deep-link probes inside Playwright pages
+    so Windows never pops up '获取打开此 bytedance 链接的应用'."""
+    js = """() => {
+        const isBlocked = (u) => typeof u === 'string' && /^(bytedance|snssdk\\d*|aweme|lark|feishu):/i.test(u.trim());
+        const origOpen = window.open;
+        window.open = function(url, ...rest) {
+            if (isBlocked(url)) return null;
+            return origOpen.call(this, url, ...rest);
+        };
+        document.addEventListener('click', (e) => {
+            const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+            if (a && isBlocked(a.getAttribute('href'))) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+            }
+        }, true);
+    }"""
+    try:
+        page.add_init_script(js)
+    except Exception:
+        pass
+    try:
+        page.evaluate(js)
+    except Exception:
+        pass
     except PermissionError:
         return True
+
+
+def install_bytedance_blocker(page):
+    """Block `bytedance://` / `snssdk*://` / `aweme://` deep-link probes inside Playwright pages
+    so Windows never pops up '获取打开此 bytedance 链接的应用'."""
+    js = """() => {
+        const isBlocked = (u) => typeof u === 'string' && /^(bytedance|snssdk\\d*|aweme|lark|feishu):/i.test(u.trim());
+        const origOpen = window.open;
+        window.open = function(url, ...rest) {
+            if (isBlocked(url)) return null;
+            return origOpen.call(this, url, ...rest);
+        };
+        document.addEventListener('click', (e) => {
+            const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+            if (a && isBlocked(a.getAttribute('href'))) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+            }
+        }, true);
+    }"""
+    try:
+        page.add_init_script(js)
+    except Exception:
+        pass
+    try:
+        page.evaluate(js)
+    except Exception:
+        pass
     except OSError:
         return False
 
@@ -70,6 +126,34 @@ def ensure_cdp_browser(
     port = int(port)
     if cdp_is_up(port):
         return True
+
+
+def install_bytedance_blocker(page):
+    """Block `bytedance://` / `snssdk*://` / `aweme://` deep-link probes inside Playwright pages
+    so Windows never pops up '获取打开此 bytedance 链接的应用'."""
+    js = """() => {
+        const isBlocked = (u) => typeof u === 'string' && /^(bytedance|snssdk\\d*|aweme|lark|feishu):/i.test(u.trim());
+        const origOpen = window.open;
+        window.open = function(url, ...rest) {
+            if (isBlocked(url)) return null;
+            return origOpen.call(this, url, ...rest);
+        };
+        document.addEventListener('click', (e) => {
+            const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+            if (a && isBlocked(a.getAttribute('href'))) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+            }
+        }, true);
+    }"""
+    try:
+        page.add_init_script(js)
+    except Exception:
+        pass
+    try:
+        page.evaluate(js)
+    except Exception:
+        pass
     pdir = profile_dir or (PROFILE_9223 if port == 9223 else PROFILE_9222)
     pdir.mkdir(parents=True, exist_ok=True)
     exe = _find_chrome_exe()
@@ -114,6 +198,34 @@ def ensure_cdp_browser(
         except Exception as exc:
             print(f"[CDP {port}] Cookie 同步提示: {exc}", flush=True)
     return True
+
+
+def install_bytedance_blocker(page):
+    """Block `bytedance://` / `snssdk*://` / `aweme://` deep-link probes inside Playwright pages
+    so Windows never pops up '获取打开此 bytedance 链接的应用'."""
+    js = """() => {
+        const isBlocked = (u) => typeof u === 'string' && /^(bytedance|snssdk\\d*|aweme|lark|feishu):/i.test(u.trim());
+        const origOpen = window.open;
+        window.open = function(url, ...rest) {
+            if (isBlocked(url)) return null;
+            return origOpen.call(this, url, ...rest);
+        };
+        document.addEventListener('click', (e) => {
+            const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+            if (a && isBlocked(a.getAttribute('href'))) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+            }
+        }, true);
+    }"""
+    try:
+        page.add_init_script(js)
+    except Exception:
+        pass
+    try:
+        page.evaluate(js)
+    except Exception:
+        pass
 
 
 @contextmanager

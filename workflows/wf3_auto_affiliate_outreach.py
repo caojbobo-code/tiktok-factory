@@ -28,7 +28,7 @@ import time
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "workflows"))
-from cdp_lock import acquire_cdp_lock, ensure_cdp_browser
+from cdp_lock import acquire_cdp_lock, ensure_cdp_browser, install_bytedance_blocker
 
 PROFILE_DIR = ROOT / "config/seller_browser_profile"
 LEDGER_PATH = ROOT / "config/outreach_ledger.json"
@@ -475,6 +475,7 @@ def run_outreach(
                 launch_kwargs["channel"] = channel
             ctx = p.chromium.launch_persistent_context(**launch_kwargs)
         page = ctx.new_page() if attached else (ctx.pages[0] if ctx.pages else ctx.new_page())
+        install_bytedance_blocker(page)
 
         try:
             try:
