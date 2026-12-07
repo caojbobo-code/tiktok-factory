@@ -322,6 +322,7 @@ def _add_products_and_commission(page, product_ids: list[str], commission_pct: i
             inp.scroll_into_view_if_needed(timeout=2000)
             inp.click(force=True, timeout=2000)
             inp.fill(str(commission_pct))
+            inp.press("Tab")
             filled += 1
         except Exception:
             continue
@@ -489,16 +490,17 @@ def run_outreach(
                     # Add products & set commission
                     _add_products_and_commission(page, product_ids, commission_pct)
 
-                    # Click 发送 and capture API response (use force=True in case Seller Assistant overlays bottom-right)
+                    # Click 发送 via DOM .click() so floating Seller Assistant sidebar can NEVER intercept pointer coordinates!
                     send_btn = page.get_by_role("button", name="发送", exact=True).last
-                    send_btn.scroll_into_view_if_needed()
+                    send_btn.wait_for(state="visible", timeout=10000)
+                    time.sleep(0.8)
                     resp_data = None
                     try:
                         with page.expect_response(
                             lambda r: ("invitation_group/create" in r.url or "target_collaboration" in r.url) and r.request.method == "POST",
                             timeout=20000,
                         ) as resp_info:
-                            send_btn.click(force=True, timeout=6000)
+                            send_btn.evaluate("el => el.click()")
                         resp_data = resp_info.value.json()
                     except Exception:
                         time.sleep(3)
@@ -508,11 +510,11 @@ def run_outreach(
                         print("  ⚠️ 检测到少量达人重叠，严格执行 SOP v3.0 选项 B（从此邀请中移除达人，绝不覆盖旧计划）...", flush=True)
                         opt_b = page.locator("label:has-text('从此邀请中移除达人')").first
                         if opt_b.count() > 0:
-                            opt_b.click(force=True)
+                            opt_b.evaluate("el => el.click()")
                         go_btn = page.locator("button:has-text('去解决')").first
                         if go_btn.count() > 0:
-                            go_btn.click(force=True)
-                            time.sleep(2.0)
+                            go_btn.evaluate("el => el.click()")
+                            time.sleep(2.5)
                         # Final confirm / send if still on form
                         if "target-invitation/create" in page.url:
                             try:
@@ -520,7 +522,7 @@ def run_outreach(
                                     lambda r: ("invitation_group/create" in r.url or "target_collaboration" in r.url) and r.request.method == "POST",
                                     timeout=20000,
                                 ) as resp_info2:
-                                    send_btn.click(timeout=6000)
+                                    send_btn.evaluate("el => el.click()")
                                 resp_data = resp_info2.value.json()
                             except Exception:
                                 time.sleep(3)
