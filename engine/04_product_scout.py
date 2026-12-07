@@ -16,12 +16,31 @@ ROOT = Path(__file__).resolve().parent.parent
 BENCH_CSV = ROOT / "tri_agent_hub/shared_files/grokbot_handoff/benchmark/商品贡献_本轮30天.csv"
 OUT_DIR = ROOT / "tri_agent_hub/shared_files/product_scout"
 
-# Risk keywords that hurt VN local fulfillment, customs, or store SPS score
+# Risk & Compliance Gate keywords (`Flag · 合规检查`) that hurt fulfillment, customs, or store SPS score
 RISK_KEYWORDS = {
-    "liquid_cosmetic": ["kem", "serum", "dầu", "nước hoa", "tinh dầu", "sữa rửa", "gel", "son", "bột", "液体", "膏", "油", "粉", "喷雾"],
-    "heavy_fragile": ["gốm", "sứ", "thủy tinh", "pha lê", "khoan", "tượng", "陶瓷", "玻璃", "电钻", "摆件", "重"],
-    "size_return_risk": ["áo", "quần", "giày", "dép", "váy", "size", "衣服", "鞋", "尺码"],
+    "liquid_cosmetic": [
+        "kem dưỡng", "kem chống nắng", "kem nền", "serum", "nước hoa", "tinh dầu",
+        "dầu gội", "dầu xả", "dầu dưỡng", "dầu tẩy trang", "sữa rửa mặt", "sữa tắm",
+        "xịt thơm", "xịt khoáng", "nước tẩy", "gel rửa", "son môi", "液体", "香薰液",
+        "精油", "喷雾", "乳液", "洗面奶", "洗手液", "精华液", "膏体",
+    ],
+    "battery_elec": ["pin lithium", "pin sạc", "mah", "sạc dự phòng", "锂电", "充电宝", "干电池", "蓄电池"],
+    "heavy_fragile": ["gốm", "sứ", "thủy tinh", "pha lê", "khoan", "tượng", "陶瓷", "玻璃", "电钻", "摆件", "重物", "超重"],
+    "size_return_risk": ["áo khoác", "quần jean", "giày thể thao", "dép đi", "váy đầm", "尺码", "服装", "鞋子"],
+    "forbidden_claims": ["trị mụn", "chữa khỏi", "diệt khuẩn 100%", "vĩnh viễn", "100%", "治病", "根治", "永久"],
 }
+
+# Patterns that must match as whole tokens/quantities (prevents "hairpin" matching "pin" or "không dính dầu" false-positives)
+RISK_REGEX = {
+    "liquid_cosmetic": [r"\b\d+\s*ml\b", r"\b(gel|serum|kem|xịt)\b"],
+    "battery_elec": [r"\bpin\b", r"\b\d+\s*mah\b"],
+}
+
+# Phrases describing cleaning/anti-oil resistance rather than liquid contents
+ANTI_OIL_EXCLUSIONS = [
+    "không dính dầu", "chống dính dầu", "chống dầu", "tẩy dầu", "hút dầu",
+    "thấm dầu", "lọc dầu", "dầu mỡ", "不沾油", "去油", "防油", "吸油", "控油", "重油污",
+]
 
 # High-velocity visual-demo / multi-pack categories proven by Gió Mát
 WINNER_SIGNALS = [
@@ -31,11 +50,22 @@ WINNER_SIGNALS = [
 ]
 
 
-def score_candidate(name: str, aov_vnd: float = 0.0, orders_30d: int = 0, affiliate_ratio: float = 0.0, already_live: bool = False) -> dict:
+def score_candidate(
+    name: str,
+    aov_vnd: float = 0.0,
+    orders_30d: int = 0,
+    affiliate_ratio: float = 0.0,
+    already_live: bool = False,
+    rating: float | None = None,
+    video_gmv_ratio: float | None = None,
+    weight_g: int = 0,
+    channel: str = "vn_local",  # "vn_local" | "crossborder"
+) -> dict:
     low = name.lower()
     score = 0
     reasons = []
     risks = []
+    veto_flags = []
 
     # 1. Price band (12k - 65k VND sweet spot for impulse VN TikTok Shop)
     if 12000 <= aov_vnd <= 65000:
@@ -73,35 +103,92 @@ def score_candidate(name: str, aov_vnd: float = 0.0, orders_30d: int = 0, affili
     elif affiliate_ratio >= 0.65:
         score += 7
 
-    # 4. Risk deductions
+    # 4. Compliance & Risk Hard-Gate (`Flag · 合规检查`)
+    clean_low = low
+    for ex in ANTI_OIL_EXCLUSIONS:
+        clean_low = clean_low.replace(ex, " ")
     for rtype, kws in RISK_KEYWORDS.items():
-        hit = [k for k in kws if k in low]
+        hit = [k for k in kws if k in clean_low]
+        for pat in RISK_REGEX.get(rtype, []):
+            m = re.search(pat, clean_low)
+            if m and m.group(0) not in hit:
+                hit.append(m.group(0))
         if hit:
             if rtype == "heavy_fragile":
                 score -= 22
-                risks.append(f"易碎/重货/带电风险({','.join(hit[:2])})")
+                risks.append(f"易碎/重货风险({','.join(hit[:2])})")
             elif rtype == "liquid_cosmetic":
-                score -= 18
-                risks.append(f"液体/敏货清关与售后风险({','.join(hit[:2])})")
+                if channel == "crossborder":
+                    score -= 40
+                    veto_flags.append("HARD_VETO_LIQUID_CB")
+                    risks.append(f"🚫跨境航空禁运液体/膏体({','.join(hit[:2])})")
+                else:
+                    score -= 18
+                    risks.append(f"液体/敏货清关与售后风险({','.join(hit[:2])})")
+            elif rtype == "battery_elec":
+                if channel == "crossborder":
+                    score -= 35
+                    veto_flags.append("HARD_VETO_BATTERY_CB")
+                    risks.append(f"🚫跨境纯电/锂电禁运风险({','.join(hit[:2])})")
+                else:
+                    score -= 12
+                    risks.append(f"带电清关与质检风险({','.join(hit[:2])})")
             elif rtype == "size_return_risk":
                 score -= 15
                 risks.append("尺码退货率偏高")
+            elif rtype == "forbidden_claims":
+                score -= 10
+                veto_flags.append("FLAG_FORBIDDEN_CLAIMS")
+                risks.append(f"含医疗/绝对化违禁词({','.join(hit[:2])})，上架前必须洗稿")
 
+    # 5. Weight / Shipping Margin Gate (cross-border heavy items kill profit!)
+    if channel == "crossborder" and weight_g >= 250:
+        score -= 25
+        veto_flags.append("HARD_VETO_HEAVY_CB")
+        risks.append(f"🚫跨境单件偏重({weight_g}g≥250g)，运费吃光毛利")
+
+    # 6. Store SPS Protection Gate (Rating < 4.2★ hurts new-store health!)
+    if rating is not None and rating > 0:
+        if rating < 4.2:
+            score -= 28
+            veto_flags.append("HARD_VETO_LOW_RATING")
+            risks.append(f"🚫对标差评风险({rating:.1f}★ < 4.2★)，严禁盲目重仓拖累店铺分")
+        elif rating >= 4.6:
+            score += 5
+            reasons.append(f"高口碑护城河({rating:.1f}★)")
+
+    # 7. Short-Video Viral Potential Gate (Product-Card-only items fail GMV Max short-video scaling!)
+    if video_gmv_ratio is not None and video_gmv_ratio >= 0:
+        if video_gmv_ratio < 0.15:
+            score -= 18
+            veto_flags.append("RISK_LOW_VIDEO_RATIO")
+            risks.append(f"⚠️短视频成交占比仅{video_gmv_ratio*100:.1f}% (<15% · 纯商品卡驱动，不适合短视频打爆)")
+        elif video_gmv_ratio >= 0.50:
+            score += 6
+            reasons.append(f"短视频强驱动({video_gmv_ratio*100:.0f}%视频成交)")
+
+    has_hard_veto = any(v.startswith("HARD_VETO_") for v in veto_flags)
+    if has_hard_veto:
+        score = min(score, 49)
     score = max(0, min(100, score))
+
     if already_live:
         verdict = "LIVE_SCALE (本店已在售 · 立刻提佣放量)"
+    elif has_hard_veto:
+        verdict = f"NO_GO_COMPLIANCE (硬拦截 · {'/'.join(v for v in veto_flags if v.startswith('HARD_VETO_'))})"
     elif score >= 80 and not risks:
         verdict = "GO_SHIP_VN (强推 · 直接备货发越南仓 + 本土店上架)"
     elif score >= 65:
         verdict = "TEST_CROSSBORDER_FIRST (建议先跨境店零备货测5天再发越南)"
     else:
-        verdict = "NO_GO (暂缓/淘汰 · 避开易碎重货或低动销)"
+        verdict = "NO_GO (暂缓/淘汰 · 避开易碎重货、低评分或低动销)"
 
     return {
         "score": score,
         "verdict": verdict,
         "reasons": reasons,
         "risks": risks,
+        "veto_flags": veto_flags,
     }
 
 

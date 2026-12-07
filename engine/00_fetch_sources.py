@@ -416,6 +416,7 @@ def main():
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--max-per-creator", type=int, default=0, help="Cap videos per TikTok @creator in urls.txt (0=unlimited)")
     ap.add_argument("--retry-failed", action="store_true", help="Retry only raw_videos/_failed_urls.txt")
+    ap.add_argument("--query-mode", default="all", choices=["all", "core", "pain"], help="Harvest core queries, pain_point_queries, or both (default: all)")
     ap.add_argument("--auto-ingest", action="store_true")
     args = ap.parse_args()
 
@@ -436,9 +437,33 @@ def main():
         failed_out=failed_path,
     )
 
-    queries = profile.get("search_queries", {})
-    if queries and args.max_total > 0:
-        cands = collect_candidates(queries, args.per_query, already_ids)
+    queries_merged: dict[str, list[str]] = {}
+    if args.query_mode in ("all", "core"):
+        for reg, ql in (profile.get("search_queries") or {}).items():
+            if isinstance(ql, list) and ql:
+                queries_merged.setdefault(reg, []).extend(ql)
+    if args.query_mode in ("all", "pain"):
+        for reg, ql in (profile.get("pain_point_queries") or {}).items():
+            if isinstance(ql, list) and ql:
+                queries_merged.setdefault(f"PAIN_{reg}", []).extend(ql)
+    if queries_merged and args.max_total > 0:
+        cands = collect_candidates(queries_merged, args.per_query, already_ids)
+        # Round-robin interleave core product queries & PAIN_* long-tail scene queries so both tiers get equal share
+        core_cands = [c for c in cands if not str(c.get("region", "")).startswith("PAIN_")]
+        pain_cands = [c for c in cands if str(c.get("region", "")).startswith("PAIN_")]
+        if core_cands and pain_cands:
+            interleaved: list[dict] = []
+            max_len = max(len(core_cands), len(pain_cands))
+            for idx in range(max_len):
+                if idx < len(core_cands):
+                    interleaved.append(core_cands[idx])
+                if idx < len(pain_cands):
+                    interleaved.append(pain_cands[idx])
+            cands = interleaved
+            print(
+                f"[Layered Sourcing] Core={len(core_cands)} + PainPoint={len(pain_cands)} -> interleaved pool={len(cands)}",
+                flush=True,
+            )
         print(f"Starting {args.workers}-thread parallel download (target={args.max_total} from {len(cands)} candidates)...", flush=True)
         with ThreadPoolExecutor(max_workers=args.workers) as pool:
             futures = {}
