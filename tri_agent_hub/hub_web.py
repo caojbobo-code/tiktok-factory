@@ -523,13 +523,15 @@ class HubHandler(BaseHTTPRequestHandler):
                 cmd = [
                     py, "-u", str(WF_DIR / "wf3_auto_affiliate_outreach.py"),
                     "--products", str(body.get("products") or "1738679748299097486,1738703397814371726,1738967422904927630,1738967337902704014").strip(),
-                    "--categories", str(body.get("categories") or "家居用品,美妆个护").strip(),
                     "--commission", str(int(body.get("commission") or 15)),
                     "--target", str(int(body.get("target") or 2000)),
                     "--run-count", str(int(body.get("run_count") or 0)),
                     "--batch-size", str(int(body.get("batch_size") or 50)),
-                    "--wave-prefix", str(body.get("wave_prefix") or "AutoNewPool").strip(),
                 ]
+                if body.get("categories"):
+                    cmd += ["--categories", str(body["categories"]).strip()]
+                if body.get("wave_prefix"):
+                    cmd += ["--wave-prefix", str(body["wave_prefix"]).strip()]
                 if body.get("message"):
                     cmd += ["--message", str(body["message"]).strip()]
                 self._send_json(_wf_start("wf3", cmd))
