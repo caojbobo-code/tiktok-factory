@@ -23,6 +23,7 @@ OUTREACH_LEDGER = ROOT_DIR / "config" / "outreach_ledger.json"
 AUTO_LISTING_LEDGER = ROOT_DIR / "config" / "auto_listing_ledger.json"
 WF4_STATE_FILE = ROOT_DIR / "config" / "wf4_factory_loop_state.json"
 WF5_STATE_FILE = ROOT_DIR / "config" / "wf5_uploader_state.json"
+WF6_STATE_FILE = ROOT_DIR / "config" / "wf6_inbox_state.json"
 QUEUE_FILE = ROOT_DIR / "config" / "gmvmax_publish_queue.json"
 sys.path.insert(0, str(HUB_DIR))
 import hub_core as core
@@ -38,6 +39,7 @@ WF_STATE: dict[str, dict] = {
     "wf3": {"running": False, "pid": None, "cmd": "", "started_at": "", "exit_code": None, "logs": deque(maxlen=160), "proc": None},
     "wf4": {"running": False, "pid": None, "cmd": "", "started_at": "", "exit_code": None, "logs": deque(maxlen=160), "proc": None},
     "wf5": {"running": False, "pid": None, "cmd": "", "started_at": "", "exit_code": None, "logs": deque(maxlen=160), "proc": None},
+    "wf6": {"running": False, "pid": None, "cmd": "", "started_at": "", "exit_code": None, "logs": deque(maxlen=160), "proc": None},
 }
 
 
@@ -166,6 +168,12 @@ def _wf_status() -> dict:
             wf5_state = json.loads(WF5_STATE_FILE.read_text(encoding="utf-8"))
         except Exception:
             pass
+    wf6_state = {}
+    if WF6_STATE_FILE.exists():
+        try:
+            wf6_state = json.loads(WF6_STATE_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            pass
     queue_by_sku: dict[str, int] = {}
     if QUEUE_FILE.exists():
         try:
@@ -195,6 +203,7 @@ def _wf_status() -> dict:
         "outreach": outreach,
         "wf4_state": wf4_state,
         "wf5_state": wf5_state,
+        "wf6_state": wf6_state,
         "queue_by_sku": queue_by_sku,
     }
 
@@ -564,6 +573,16 @@ class HubHandler(BaseHTTPRequestHandler):
                 if body.get("headless"):
                     cmd.append("--headless")
                 self._send_json(_wf_start("wf5", cmd))
+                return
+            if wf_id == "wf6":
+                cmd = [
+                    py, "-u", str(WF_DIR / "wf6_affiliate_inbox_and_followup.py"),
+                    "--max-replies", str(int(body.get("max_replies") or 20)),
+                    "--max-nudges", str(int(body.get("max_nudges") or 10)),
+                ]
+                if body.get("dry_run"):
+                    cmd.append("--dry-run")
+                self._send_json(_wf_start("wf6", cmd))
                 return
             self._send_json({"ok": False, "error": f"不支持的工作流: {wf_id}"}, 400)
             return

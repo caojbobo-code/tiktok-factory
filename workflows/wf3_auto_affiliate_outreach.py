@@ -560,11 +560,14 @@ def run_outreach(
                         handles = _select_fresh_creators(page, need, known_handles, check_quota=is_high_tier)
 
                         if not handles:
-                            if is_high_tier:
-                                high_tier_exhausted = True
-                                tier_queue = [["0 级", "1 级", "2 级"]]
-                                tier_idx = 0
-                                print(f"  [智能直降] 本周高等级周额度=0，切入 {stage_label} 的 0-2 级无限额全新池！", flush=True)
+                            if is_high_tier and tier_idx + 1 < len(tier_queue):
+                                # Each tier band (Lv7-8 / Lv5-6 / Lv3-4) has its OWN independent weekly quota!
+                                # Step down ONE tier at a time so we NEVER skip unused Lv5-6 (100) or Lv3-4 (298) quota!
+                                tier_idx += 1
+                                next_lv = tier_queue[tier_idx]
+                                if any(x in next_lv for x in ("0 级", "1 级", "2 级")):
+                                    high_tier_exhausted = True
+                                print(f"  [逐档降级] 当前高等级档位额度=0，切入下一档位：{next_lv}（不跳过 5-6级/3-4级独立额度！）", flush=True)
                                 try:
                                     page.goto(FIND_CREATORS_URL, wait_until="commit", timeout=45000)
                                 except Exception:
