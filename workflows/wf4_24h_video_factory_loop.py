@@ -38,11 +38,9 @@ QUEUE_PATH = ROOT / "config/gmvmax_publish_queue.json"
 STATE_PATH = ROOT / "config/wf4_factory_loop_state.json"
 
 DEFAULT_ACTIVE_SKUS = [
-    "laptop_stand_mini_vn",
-    "eagle_nail_clipper_vn",
-    "usb_mini_nightlight_vn",
-    "oval_face_sponge_vn",
     "dishcloth_zero_vn",
+    "oval_face_sponge_vn",
+    "laptop_stand_mini_vn",
     "eyebrow_razor_fulltest",
 ]
 
@@ -273,11 +271,14 @@ def run_cycle(
                 summary[slug]["phase"] = "harvesting"
                 _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
                 print(f"  [自动采源+导链] 运行 00_fetch_sources.py ({slug})...", flush=True)
-                subprocess.run(
-                    [py, "-u", str(ROOT / "engine/00_fetch_sources.py"), "--sku-dir", str(sku_dir), "--per-query", "8", "--max-total", "14", "--workers", "4"],
-                    check=False,
-                    timeout=360,
-                )
+                try:
+                    subprocess.run(
+                        [py, "-u", str(ROOT / "engine/00_fetch_sources.py"), "--sku-dir", str(sku_dir), "--per-query", "8", "--max-total", "14", "--workers", "4"],
+                        check=False,
+                        timeout=360,
+                    )
+                except subprocess.TimeoutExpired:
+                    print(f"  [WARN {slug}] 自动采源超时 (360s)，继续进入 AI 拆镜...", flush=True)
                 if has_new_urls:
                     _mark_urls_imported(sku_dir)
 
@@ -347,15 +348,18 @@ def run_cycle(
             }
             did_work = True
             print(f"  [DONE {slug}] 本轮结束 -> 累计过审={len(approved_after)}/{target_per_sku} | 新入待传队列={queued_new} 条", flush=True)
-            if auto_upload and queued_new > 0 and slug != "eyebrow_razor_fulltest":
+            if auto_upload and queued_new > 0:
                 summary[slug]["phase"] = "wf5_uploading"
                 _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
                 print(f"  [WF5 自动零弹窗直传] 触发 wf5_auto_creative_uploader.py ({slug})...", flush=True)
-                subprocess.run(
-                    [py, "-u", str(ROOT / "workflows/wf5_auto_creative_uploader.py"), "--skus", slug, "--login-wait", "15"],
-                    check=False,
-                    timeout=300,
-                )
+                try:
+                    subprocess.run(
+                        [py, "-u", str(ROOT / "workflows/wf5_auto_creative_uploader.py"), "--skus", slug, "--login-wait", "15", "--max-per-sku", "15"],
+                        check=False,
+                        timeout=900,
+                    )
+                except subprocess.TimeoutExpired:
+                    print(f"  [WARN {slug}] WF5 上传单轮达 900s 上限，剩余视频下轮自动续传。", flush=True)
             _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
 
         _save_state({"pid": pid, "cycle": cycle, "active_sku": "idle" if not did_work else "rotating", "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
@@ -369,7 +373,7 @@ def run_cycle(
 def main():
     ap = argparse.ArgumentParser(description="Workflow 4: 24/7 Self-Feeding Video Factory Daemon")
     ap.add_argument("--skus", default=",".join(DEFAULT_ACTIVE_SKUS), help="Comma-separated SKU folder names under products/")
-    ap.add_argument("--target-per-sku", type=int, default=50)
+    ap.add_argument("--target-per-sku", type=int, default=80)
     ap.add_argument("--batch-render", type=int, default=10)
     ap.add_argument("--min-clips", type=int, default=12)
     ap.add_argument("--once", action="store_true", help="Run 1 full cycle and exit")

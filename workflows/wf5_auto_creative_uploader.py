@@ -65,6 +65,13 @@ SKU_PRODUCT_MAP: dict[str, dict[str, str]] = {
     },
 }
 
+DEFAULT_FOCUS_SKUS = [
+    "dishcloth_zero_vn",
+    "oval_face_sponge_vn",
+    "laptop_stand_mini_vn",
+    "eyebrow_razor_fulltest",
+]
+
 LEGACY_UPLOADED_PREFIXES = (
     "oval_face_sponge_vn_v0007_",
     "oval_face_sponge_vn_v0012_",
@@ -340,9 +347,9 @@ def run_uploader(
 
     q = sync_approved_to_queue()
     items = q.get("items") or []
-    allowed_skus = set(skus) if skus else set(SKU_PRODUCT_MAP.keys())
-    if not include_razor and not skus:
-        allowed_skus.discard("eyebrow_razor_fulltest")
+    allowed_skus = set(skus) if skus else set(DEFAULT_FOCUS_SKUS)
+    if include_razor:
+        allowed_skus.add("eyebrow_razor_fulltest")
 
     # Group pending items by SKU
     by_sku: dict[str, list[dict]] = {}
