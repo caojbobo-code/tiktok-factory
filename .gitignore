@@ -21,6 +21,8 @@ config/ai_vision.json
 config/ops_events.json
 config/tiktok_ads.json
 config/seller_browser_profile/
+config/crossborder_browser_profile/
+config/creative_feedback_*.json
 config/tasks/
 config/fastmoss.json
 config/gmvmax_publish_queue.json
