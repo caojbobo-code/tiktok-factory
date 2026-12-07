@@ -294,67 +294,25 @@ def _pick_expiry_min_30d(page) -> str:
         target = datetime.now() + timedelta(days=35)
         months_ahead = (target.year - datetime.now().year) * 12 + (target.month - datetime.now().month)
 
-        # In TikTok Pulse calendar header: [<<] [<]  2026年12月  [>] [>>]
-        # Find the visible calendar popup container that holds the current year/month header
+        # In TikTok Core calendar header: .core-picker-header-icon[0]=<<, [1]=<, [2]=> (next month), [3]=>>
         for _ in range(max(1, months_ahead)):
-            clicked_next = page.evaluate(
-                """() => {
-                    // Find visible calendar header containing '年' and '月' (e.g. '2026年12月')
-                    const all = Array.from(document.querySelectorAll('div, span, header'));
-                    for (const el of all) {
-                        const t = (el.textContent || '').trim();
-                        if (/^20\\d{2}年\\d{1,2}月$/.test(t) && el.offsetParent !== null) {
-                            const hdr = el.parentElement;
-                            if (!hdr) continue;
-                            // Look for direct sibling/child buttons or icons AFTER the title element
-                            const kids = Array.from(hdr.children);
-                            const idx = kids.indexOf(el);
-                            // Typically: [<<, <, title, >, >>] -> idx+1 is single next month '>'
-                            if (idx >= 0 && kids[idx + 1]) {
-                                kids[idx + 1].click();
-                                return true;
-                            }
-                            const btns = Array.from(hdr.querySelectorAll('button, span[role="button"], svg'));
-                            if (btns.length >= 3) {
-                                btns[btns.length - 2].dispatchEvent(new MouseEvent('click', {bubbles: true}));
-                                return true;
-                            }
-                        }
-                    }
-                    return false;
-                }"""
-            )
-            if not clicked_next:
-                # Fallback locator click on single '>' icon
-                nxt = page.locator("[class*='picker-header'] button, [class*='calendar-header'] button").nth(2)
-                if nxt.count() > 0:
-                    nxt.click(force=True, timeout=2000)
+            nxt = page.locator(".core-picker-header .core-picker-header-icon").nth(2)
+            if nxt.count() > 0:
+                nxt.click(force=True, timeout=3000)
+            else:
+                page.locator("[class*='picker-header-icon']").nth(2).click(force=True, timeout=3000)
             time.sleep(0.6)
 
         day_pad = f"{target.day:02d}"
         day_raw = str(target.day)
-        # Click the target day cell inside the visible calendar popup (prefer zero-padded '11' matching Pulse UI)
-        picked = page.evaluate(
-            """([dPad, dRaw]) => {
-                const cells = Array.from(document.querySelectorAll('td, [class*="cell"], [class*="date-value"], span, div'));
-                for (const el of cells) {
-                    if (el.offsetParent === null) continue;
-                    const t = (el.textContent || '').trim();
-                    if (t !== dPad && t !== dRaw) continue;
-                    const cls = (el.className || '') + ' ' + ((el.parentElement && el.parentElement.className) || '');
-                    if (/disabled|out-of-view|prev-month|next-month/i.test(cls)) continue;
-                    // Must be inside a calendar/picker popup
-                    if (el.closest('[class*="picker"], [class*="calendar"], [class*="popup"], [class*="popover"], table')) {
-                        el.click();
-                        return true;
-                    }
-                }
-                return false;
-            }""",
-            [day_pad, day_raw],
-        )
-        if not picked:
-            page.get_by_text(day_pad, exact=True).first.click(force=True, timeout=3000)
+        cell = page.locator(
+            f".core-picker-cell-in-view:not(.core-picker-cell-disabled) .core-picker-date-value:text-is('{day_pad}'), "
+            f".core-picker-cell-in-view:not(.core-picker-cell-disabled) .core-picker-date-value:text-is('{day_raw}')"
+        ).first
+        if cell.count() > 0:
+            cell.click(force=True, timeout=3000)
+        else:
+            page.locator(f".core-picker-cell-in-view:not(.core-picker-cell-disabled):has-text('{day_pad}')").first.click(force=True, timeout=3000)
         time.sleep(0.6)
         val = exp_inp.input_value()
         return val
@@ -368,26 +326,22 @@ def _pick_expiry_min_30d(page) -> str:
 
 
 def _select_short_video_format(page) -> str:
-    """Strictly set `* 内容形式` (Preferred Content Format) to `短视频`."""
+    """Strictly set `* 内容形式` (Preferred Content Format) to `带货视频` (Short Video)."""
     try:
-        # Locate the dropdown box currently showing '暂无偏好' (or next to label '内容形式')
-        box = page.locator("div:has-text('暂无偏好'), [role='combobox']:has-text('暂无偏好')").last
-        if box.count() == 0 or not box.is_visible():
-            # Fallback: find the select near '* 内容形式'
-            box = page.locator("xpath=//*[contains(text(),'内容形式')]/following::*[contains(@class,'select') or @role='combobox'][1]").first
+        box = page.locator("text=暂无偏好").first
         if box.count() > 0:
             box.scroll_into_view_if_needed(timeout=2000)
             box.click(force=True, timeout=3000)
             time.sleep(0.8)
-            opt = page.locator("[role='option']:has-text('短视频'), li:has-text('短视频'), div[class*='option']:has-text('短视频')").first
+            opt = page.locator("[role='option']:has-text('带货视频'), li:has-text('带货视频'), [class*='option']:has-text('带货视频')").first
             if opt.count() == 0:
-                opt = page.get_by_text("短视频", exact=True).last
+                opt = page.get_by_text("带货视频", exact=True).last
             opt.wait_for(state="visible", timeout=5000)
             opt.click(force=True, timeout=3000)
             time.sleep(0.5)
-            return "短视频"
+            return "带货视频"
     except Exception as exc:
-        print(f"  [WARN] 设置内容形式「短视频」异常: {exc}", flush=True)
+        print(f"  [WARN] 设置内容形式「带货视频」异常: {exc}", flush=True)
     return "默认"
 
 
@@ -545,6 +499,10 @@ def run_outreach(
 
                 prod_rec = ledger["by_product"].setdefault(pid, {"total_invited": 0, "invited_handles": [], "batches": []})
                 known_handles = set(h.lower() for h in (prod_rec.get("invited_handles") or []))
+                # Also merge any handles previously invited in legacy multi-product plans containing this pid!
+                for k_prev, rec_prev in (ledger.get("by_product") or {}).items():
+                    if pid in [x.strip() for x in str(k_prev).split(",")]:
+                        known_handles.update(h.lower() for h in (rec_prev.get("invited_handles") or []))
                 already = int(prod_rec.get("total_invited", 0))
                 rem_prod = quota_each if (per_product_count > 0 or run_count > 0) else max(0, target_count - already)
 
