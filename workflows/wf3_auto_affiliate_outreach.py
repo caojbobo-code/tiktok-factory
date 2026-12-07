@@ -240,6 +240,8 @@ def _select_fresh_creators(page, need: int, known_handles: set[str], check_quota
             txt = (raw_txt or "").strip()
             if not txt or "以前邀请过" in txt or "达人姓名" in txt:
                 continue
+            if (not check_quota) and ("占用次数限值" in txt):
+                continue
             m = re.search(r"@?([A-Za-z0-9._]{3,40})", txt.splitlines()[0] if txt.splitlines() else txt)
             handle = m.group(1).lower() if m else f"row_{scroll_round}_{idx}"
             if handle in known_handles or handle in seen_handles:
@@ -532,12 +534,12 @@ def run_outreach(
                     print(f"\n[{prof['name_zh']} | Batch #{batch_no} | {stage_label} {cats} | 档位 {levels}] 目标勾选 {need} 人...", flush=True)
 
                     try:
-                        if "affiliate/creator" not in (page.url or ""):
-                            try:
-                                page.goto(FIND_CREATORS_URL, wait_until="commit", timeout=45000)
-                            except Exception:
-                                pass
-                            time.sleep(4)
+                        # Always reload FIND_CREATORS_URL cleanly before each batch so previous selections NEVER accumulate >50/50!
+                        try:
+                            page.goto(FIND_CREATORS_URL, wait_until="commit", timeout=45000)
+                        except Exception:
+                            pass
+                        time.sleep(4)
 
                         _apply_filters(page, cats, levels, video_only=True)
                         is_high_tier = not any(x in levels for x in ("0 级", "1 级", "2 级"))
