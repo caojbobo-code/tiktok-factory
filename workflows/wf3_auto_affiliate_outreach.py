@@ -36,58 +36,67 @@ SHOP_ID = "7494953502464379278"
 DEFAULT_CORE4_PRODUCTS = "1738679748299097486,1738703397814371726,1738967422904927630,1738967337902704014"
 FIND_CREATORS_URL = f"https://seller-vn.tiktok.com/affiliate/creator?shop_region=VN&shop_id={SHOP_ID}"
 
-# Per-SKU exact Seller Center VN categories (verified live) + dedicated high-converting Vietnamese outreach scripts
+# Per-SKU exact Seller Center VN categories (verified live, expanded via 跨境Leon audience-persona cross-category strategy)
+# + high-CTR hook titles + emotional-value / long-term KOC / explicit GMV Max daily Ads budget Vietnamese outreach scripts (SOP v4.5)
 SINGLE_SKU_PROFILES: dict[str, dict] = {
     "1738679748299097486": {
         "slug": "Dishcloth",
+        "title_hook": "🔥[15%+Ads500K] Khăn Lưới Bạc",
         "name_zh": "不沾油加厚钢丝洗碗巾",
         "primary_categories": ["厨具", "家居用品"],
-        "related_categories": ["家用电器", "家纺布艺", "家居装修"],
+        "related_categories": ["母婴用品", "家用电器", "家纺布艺", "家居装修"],
         "message_vi": (
-            "Chào bạn! Shop Kim Cát Tâm Điện (kho 5.000m² tại Bình Dương, giao nhanh toàn quốc) "
-            "mời bạn hợp tác sản phẩm HOT TOP bếp: Khăn Rửa Bát Lưới Bạc Không Dính Dầu Mỡ (combo 10/20 miếng 19.9k-29.9k siêu dễ chốt đơn).\n"
-            "- Hoa hồng cao 15% + Hỗ trợ gửi MẪU MIỄN PHÍ.\n"
-            "- Ngân sách chạy Ads GMV Max KHỦNG: Video lên xu hướng Shop bơm Ads đẩy mạnh doanh thu cùng bạn!\n"
-            "Nhận mẫu & lên video ngắn 15-25s test lau dầu mỡ là ra đơn ngay nhé!"
+            "Chào bạn! Mình rất ấn tượng với phong cách review cực có tâm và sức hút kênh của bạn nên rất mong mời bạn làm KOC hợp tác dài hạn (nhận mẫu mới MIỄN PHÍ quanh năm) cùng Kim Cát Tâm Điện – kho tổng 5.000m² chuẩn chất lượng tại Bình Dương!\n"
+            "🌟 Mã HOT bếp đang bùng đơn: Khăn Rửa Bát Lưới Bạc Không Dính Dầu Mỡ (10/20 miếng chỉ 19.9k-29.9k, cực dễ chốt).\n"
+            "💎 Quyền lợi dành riêng cho bạn:\n"
+            "• Hoa hồng cao 15% + Tặng MẪU MIỄN PHÍ giao nhanh 24h.\n"
+            "• Shop cam kết bơm ngân sách Ads GMV Max 500.000₫/ngày trực tiếp vào video ngắn của bạn khi lên clip đẹp, giúp kênh tăng view mạnh & nhân đôi hoa hồng!\n"
+            "Bấm nhận mẫu làm 1 video ngắn 15-25s test lau dầu mỡ nhé, Shop hỗ trợ kịch bản tận tình!"
         ),
     },
     "1738703397814371726": {
         "slug": "EyebrowRazor",
+        "title_hook": "🔥[15%+Ads500K] Dao Tỉa Lông Mày",
         "name_zh": "淡紫色双头带梳修眉刀",
         "primary_categories": ["美妆个护"],
-        "related_categories": ["女装和内衣", "时尚配饰", "健康保健"],
+        "related_categories": ["女装和内衣", "时尚配饰", "箱包", "健康保健"],
         "message_vi": (
-            "Chào bạn! Shop Kim Cát Tâm Điện (kho 5.000m² Bình Dương, sẵn hàng giao siêu tốc) "
-            "mời bạn nhận mẫu sản phẩm làm đẹp bán chạy: Dao Tỉa Lông Mày 2 Đầu Kèm Lược Chải an toàn, tiện gọn (giá hạt dẻ 17k-32k cực dễ chuyển đổi).\n"
-            "- Hoa hồng 15% + Tặng MẪU MIỄN PHÍ cho kênh làm video ngắn.\n"
-            "- Shop có ngân sách Ads GMV Max lớn đẩy video có tương tác tốt giúp bạn bùng đơn nhanh!\n"
-            "Quay cận cảnh 15-20s tỉa gọn lông mày siêu dễ làm & tỷ lệ chốt cao, hợp tác cùng Shop nhé!"
+            "Chào bạn! Team mình theo dõi thấy kênh của bạn chia sẻ nội dung làm đẹp rất duyên và được chị em tin tưởng, rất muốn mời bạn trở thành KOC đối tác dài hạn (được ưu tiên nhận MẪU MIỄN PHÍ mọi mã mới) của Kim Cát Tâm Điện – kho 5.000m² Bình Dương!\n"
+            "🌟 Sản phẩm dễ ra đơn nhất tuần: Dao Tỉa Lông Mày 2 Đầu Kèm Lược Chải an toàn, gọn nhẹ (giá dùng thử 17k-32k, khách chốt cực nhanh).\n"
+            "💎 Đặc quyền hợp tác:\n"
+            "• Hoa hồng 15% + Gửi MẪU MIỄN PHÍ tận nhà.\n"
+            "• Shop chi ngân sách Ads GMV Max 500.000₫/ngày đẩy view cho video ngắn quay cận cảnh tốt – bạn vừa tăng follow vừa nhận hoa hồng đều!\n"
+            "Quay 15-20s tỉa gọn lông mày siêu dễ làm, bấm nhận mẫu cùng Shop bùng đơn tháng 12 nhé!"
         ),
     },
     "1738967422904927630": {
         "slug": "FaceSponge",
+        "title_hook": "🔥[15%+Ads300K] Bọt Biển Oval",
         "name_zh": "椭圆带手带洗脸扑",
         "primary_categories": ["美妆个护"],
-        "related_categories": ["家居用品", "母婴用品", "健康保健"],
+        "related_categories": ["女装和内衣", "时尚配饰", "箱包", "家居用品", "母婴用品"],
         "message_vi": (
-            "Chào bạn! Shop Kim Cát Tâm Điện (kho 5.000m² Bình Dương, giao nhanh 24h) "
-            "mời bạn review mã HOT skincare: Bọt Biển Rửa Mặt Dáng Oval Có Quai Cầm 3 màu siêu xinh (1 miếng 14.9k / combo 3 miếng 36.9k).\n"
-            "- Hoa hồng hấp dẫn 15% + Tặng MẪU MIỄN PHÍ.\n"
-            "- Shop bơm ngân sách Ads GMV Max lớn cho các video ngắn tạo bọt rửa mặt rõ nét, kéo đơn cực mạnh!\n"
-            "Sản phẩm nhẹ nhàng dễ quay 15s, rất mong được đồng hành cùng bạn!"
+            "Chào bạn! Mình rất thích gu thẩm mỹ và cách quay clip tự nhiên của kênh bạn, trân trọng mời bạn làm đối tác KOC dài hạn (tặng mẫu mới MIỄN PHÍ liên tục) cùng Shop Kim Cát Tâm Điện – kho 5.000m² Bình Dương, hàng tuyển kiểm định kỹ từng lô!\n"
+            "🌟 Mã skincare siêu xinh: Bọt Biển Rửa Mặt Dáng Oval Có Quai Cầm 3 màu (14.9k / combo 3 miếng 36.9k cực dễ mua kèm).\n"
+            "💎 Quyền lợi đặc biệt:\n"
+            "• Hoa hồng cao 15% + Tặng MẪU MIỄN PHÍ giao hỏa tốc.\n"
+            "• Shop bơm ngân sách Ads GMV Max 300.000₫/ngày vào các video ngắn tạo bọt rửa mặt rõ nét, kéo traffic và đơn hàng khủng cho kênh bạn!\n"
+            "Bấm chấp nhận & nhận mẫu lên clip 15s cùng Shop ngay nhé!"
         ),
     },
     "1738967337902704014": {
         "slug": "LaptopStand",
+        "title_hook": "🔥[15%+Ads300K] Giá Đỡ Laptop",
         "name_zh": "7mm迷你折叠笔记本支架",
         "primary_categories": ["电脑和办公设备", "手机和电子产品"],
-        "related_categories": ["家居用品", "家具", "家用电器"],
+        "related_categories": ["家居用品", "家具", "箱包", "家用电器"],
         "message_vi": (
-            "Chào bạn! Shop Kim Cát Tâm Điện (kho 5.000m² Bình Dương, sẵn kho giao ngay) "
-            "mời bạn review phụ kiện công nghệ đang trend: Giá Đỡ Laptop Mini Gấp Gọn 7mm 2 mức nâng 8°/13° tản nhiệt cực tốt (1 đôi 24.9k / 2 đôi 43.9k).\n"
-            "- Hoa hồng cao 15% + Hỗ trợ MẪU MIỄN PHÍ.\n"
-            "- Shop chạy ngân sách Ads GMV Max lớn cho video ngắn 15-25s quay góc setup bàn làm việc / dán đáy laptop!\n"
-            "Tệp sinh viên & dân văn phòng chốt đơn cực nhanh, nhận mẫu lên clip cùng Shop nhé!"
+            "Chào bạn! Rất ấn tượng với chất lượng video và tệp người xem năng động trên kênh của bạn, Kim Cát Tâm Điện (kho tổng 5.000m² Bình Dương) trân trọng mời bạn làm KOC đối tác dài hạn, nhận MẪU MIỄN PHÍ các mã phụ kiện trend mới nhất!\n"
+            "🌟 Phụ kiện công nghệ bán chạy: Giá Đỡ Laptop Mini Gấp Gọn 7mm 2 mức nâng 8°/13° tản nhiệt cực tốt (24.9k / combo 2 đôi 43.9k).\n"
+            "💎 Quyền lợi dành cho bạn:\n"
+            "• Hoa hồng cao 15% + Gửi MẪU MIỄN PHÍ.\n"
+            "• Shop có quỹ Ads GMV Max 300.000₫/ngày chạy thẳng vào video ngắn setup bàn học/bàn làm việc của bạn giúp nổ đơn & tăng đề xuất cực mạnh!\n"
+            "Nhận mẫu quay nhanh 15-25s góc dán đáy laptop rất dễ viral, đồng hành cùng Shop nhé!"
         ),
     },
 }
@@ -478,6 +487,7 @@ def run_outreach(
 
             # Track whether weekly high-tier quota is already known exhausted in this run
             high_tier_exhausted = (tier_strategy != "high_first")
+            need_reload_before_batch = False
 
             for pid in product_ids:
                 prof = SINGLE_SKU_PROFILES.get(pid, {
@@ -534,14 +544,18 @@ def run_outreach(
                     print(f"\n[{prof['name_zh']} | Batch #{batch_no} | {stage_label} {cats} | 档位 {levels}] 目标勾选 {need} 人...", flush=True)
 
                     try:
-                        # Always reload FIND_CREATORS_URL cleanly before each batch so previous selections NEVER accumulate >50/50!
-                        try:
-                            page.goto(FIND_CREATORS_URL, wait_until="commit", timeout=45000)
-                        except Exception:
-                            pass
-                        time.sleep(4)
+                        # Reload cleanly ONLY from the 2nd batch onward so initial page load is never interrupted by a duplicate goto!
+                        if need_reload_before_batch or ("affiliate/creator" not in (page.url or "")):
+                            try:
+                                page.goto(FIND_CREATORS_URL, wait_until="commit", timeout=45000)
+                            except Exception:
+                                pass
+                            time.sleep(5)
+                        need_reload_before_batch = True
 
-                        _apply_filters(page, cats, levels, video_only=True)
+                        # Wide-funnel creator discovery (跨境Leon SOP: keep both Video+Live creators in search pool,
+                        # then lock "带货视频" inside the invitation form so we never throw away half the active pool!)
+                        _apply_filters(page, cats, levels, video_only=False)
                         is_high_tier = not any(x in levels for x in ("0 级", "1 级", "2 级"))
                         handles = _select_fresh_creators(page, need, known_handles, check_quota=is_high_tier)
 
@@ -588,8 +602,9 @@ def run_outreach(
                         page.wait_for_url("**/target-invitation/create**", timeout=20000)
                         time.sleep(2.5)
 
-                        # 1) Single-product Invitation Name
-                        inv_name = f"{sku_slug}_{stage_label[:2]}_B{batch_no}_{time.strftime('%m%d')}"
+                        # 1) High-CTR Vietnamese Hook Plan Name (visible to creators in their invite inbox!)
+                        hook_base = prof.get("title_hook") or sku_slug
+                        inv_name = f"{hook_base} {stage_label[:2]}B{batch_no}_{time.strftime('%m%d')}"[:48]
                         name_inp = page.locator("input[placeholder*='邀请名称'], input[placeholder*='请输入名称']").first
                         name_inp.wait_for(state="visible", timeout=15000)
                         name_inp.fill(inv_name)
