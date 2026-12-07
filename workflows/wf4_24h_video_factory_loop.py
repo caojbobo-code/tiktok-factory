@@ -194,6 +194,24 @@ def _mark_urls_imported(sku_dir: Path):
     (sku_dir / "raw_videos" / ".urls_imported_cnt").write_text(str(len(lines)), encoding="utf-8")
 
 
+def _diversity_stats(sku_dir: Path) -> tuple[int, int]:
+    """Return (opening_pool_clips, distinct_source_videos) across non-packshot shot_bank slots."""
+    sb = sku_dir / "shot_bank"
+    opening = 0
+    sources: set[str] = set()
+    for s in ("01_hook_pain", "02_action_demo", "03_proof_result", "04_product_closeup"):
+        sd = sb / s
+        if not sd.exists():
+            continue
+        files = list(sd.glob("*.mp4"))
+        if s in ("01_hook_pain", "02_action_demo", "04_product_closeup"):
+            opening += len(files)
+        for f in files:
+            toks = f.stem.split("_")
+            sources.add("_".join(toks[:3]) if len(toks) >= 3 else f.stem)
+    return opening, len(sources)
+
+
 def _ensure_slot_fallback(sku_dir: Path, clips: dict[str, int]) -> dict[str, int]:
     """If a SKU has rich demo/closeup clips (>=12) but 03_proof_result is empty, borrow cleanest action demos so rendering never stalls."""
     if clips["03_proof_result"] == 0 and clips["02_action_demo"] >= 6 and clips["04_product_closeup"] >= 2:
@@ -311,17 +329,31 @@ def run_cycle(
                 _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
                 continue
 
-            # 3) Batch render on RTX 4080 SUPER (NVENC) — skip rendering if >=20 unaudited pending videos already queued!
+            # 3) Hard Diversity Circuit Breaker: NEVER churn out repetitive/same-thumbnail videos from a small shot_bank!
+            opening_cnt, distinct_srcs = _diversity_stats(sku_dir)
+            safe_cap = min(target_per_sku, opening_cnt * 2, max(8, distinct_srcs * 4))
             pending_cnt = _count_pending(sku_dir)
             r_mix_ok = True
-            if pending_cnt >= 20:
+            if len(approved) + pending_cnt >= safe_cap and distinct_srcs < 20:
+                summary[slug]["phase"] = f"need_fresh_sources({distinct_srcs}src/{opening_cnt}op)"
+                summary[slug]["core_clips"] = core_clips
+                print(
+                    f"  [防雷同硬熔断 {slug}] 独立源片仅 {distinct_srcs} 条 / 可开场净镜头 {opening_cnt} 个 -> 安全不撞脸上限={safe_cap} 条"
+                    f"（已有过审 {len(approved)} + 待审 {pending_cnt}），停止继续重复混剪！请导入新 FastMoss 链接扩池。",
+                    flush=True,
+                )
+                _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
+                # Still audit any existing pending clips if pending > 0
+                if pending_cnt == 0:
+                    continue
+            elif pending_cnt >= 20:
                 print(f"  [背压保护 {slug}] 已有 {pending_cnt} 条待审成片积压（可能 Gemini API 达到月限额），跳过混剪直接尝试审片...", flush=True)
             else:
-                need = min(batch_render, target_per_sku - len(approved))
+                need = min(batch_render, max(1, safe_cap - len(approved) - pending_cnt))
                 summary[slug]["phase"] = f"rendering_{need}"
                 summary[slug]["core_clips"] = core_clips
                 _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
-                print(f"  [4080 混剪] 渲染 {need} 条防重越南语成片 ({slug})...", flush=True)
+                print(f"  [4080 混剪] 渲染 {need} 条防重越南语成片 ({slug} | 源片={distinct_srcs} / 开场池={opening_cnt} / 安全上限={safe_cap})...", flush=True)
                 r_mix = subprocess.run(
                     [py, "-u", str(ROOT / "engine/02_mix_and_render.py"), "--sku-dir", str(sku_dir), "--count", str(need)],
                     check=False,

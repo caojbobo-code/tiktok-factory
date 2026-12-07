@@ -600,6 +600,21 @@ def assemble_slot_video(
     if not cands:
         raise FileNotFoundError(f"No clips in {slot_dir}")
 
+    # Anti-Same-Thumbnail Fix: on opening beat (beat_idx == 0), if the requested slot (e.g. 01_hook_pain)
+    # has < 12 clips, pool across 01_hook_pain + 02_action_demo + 04_product_closeup so videos NEVER repeat the same 2-3 thumbnails!
+    if beat_idx == 0 and not require_subtag and slot != "05_ending_packshot" and len(cands) < 12:
+        expanded = list(cands)
+        seen_p = {p.name for p in expanded}
+        for extra_slot in ("01_hook_pain", "02_action_demo", "04_product_closeup"):
+            edir = shot_bank / extra_slot
+            if edir.exists():
+                for ep in sorted(edir.glob("*.mp4")):
+                    if ep.name not in seen_p:
+                        expanded.append(ep)
+                        seen_p.add(ep.name)
+        if len(expanded) > len(cands):
+            cands = expanded
+
     # Enforce data-driven 0-2s hook blacklist (from 08_creative_feedback_optimizer.py) on opening beat
     if beat_idx == 0:
         bl_p = shot_bank.parent / "hook_blacklist.json"
@@ -621,11 +636,17 @@ def assemble_slot_video(
 
     allow_flip = (slot != "05_ending_packshot")
     use_counts: dict[str, int] = ledger["clip_use_counts"]
+    opener_counts: dict[str, int] = ledger.setdefault("opener_use_counts", {})
+    last_opener_src: str = str(ledger.get("last_opener_source", ""))
     seen_openings = set(ledger.get("opening_pairs", []))
     first_clip = chosen_clip_names[0] if chosen_clip_names else None
 
-    def pick_least_used(pool: list[Path], kw: str | None = None, enforce_opening_lock: bool = False) -> Path:
+    def pick_least_used(pool: list[Path], kw: str | None = None, enforce_opening_lock: bool = False, is_opener: bool = False) -> Path:
         fresh = [c for c in pool if source_id_of(c) not in used_sources] or pool
+        if is_opener and last_opener_src:
+            diff_src = [c for c in fresh if source_id_of(c) != last_opener_src]
+            if diff_src:
+                fresh = diff_src
         if enforce_opening_lock and first_clip:
             unlocked = [c for c in fresh if f"{first_clip}|{c.name}" not in seen_openings]
             if not unlocked:
@@ -636,9 +657,16 @@ def assemble_slot_video(
             matched = [c for c in fresh if kw.lower() in c.stem.lower()]
             if matched:
                 fresh = matched
-        min_u = min(use_counts.get(c.name, 0) for c in fresh)
-        low_tier = [c for c in fresh if use_counts.get(c.name, 0) <= min_u + 1]
-        picked = rng.choice(low_tier)
+        if is_opener:
+            min_o = min(opener_counts.get(c.name, 0) for c in fresh)
+            low_tier = [c for c in fresh if opener_counts.get(c.name, 0) <= min_o]
+            picked = rng.choice(low_tier)
+            opener_counts[picked.name] = opener_counts.get(picked.name, 0) + 1
+            ledger["last_opener_source"] = source_id_of(picked)
+        else:
+            min_u = min(use_counts.get(c.name, 0) for c in fresh)
+            low_tier = [c for c in fresh if use_counts.get(c.name, 0) <= min_u + 1]
+            picked = rng.choice(low_tier)
         use_counts[picked.name] = use_counts.get(picked.name, 0) + 1
         return picked
 
@@ -651,7 +679,7 @@ def assemble_slot_video(
         elapsed = 0.0
         for ci in range(n_cuts):
             enforce_op = (beat_idx == 0 and ci == 1) or (beat_idx == 1 and ci == 0 and len(chosen_clip_names) == 1)
-            clip_p = pick_least_used(cands, prefer_keyword, enforce_opening_lock=enforce_op)
+            clip_p = pick_least_used(cands, prefer_keyword, enforce_opening_lock=enforce_op, is_opener=(beat_idx == 0 and ci == 0))
             chosen_clip_names.append(clip_p.name)
             used_sources.add(source_id_of(clip_p))
             seg_d = round(rem / (n_cuts - ci) * rng.uniform(0.92, 1.08), 3) if ci < n_cuts - 1 else round(rem, 3)
@@ -665,7 +693,7 @@ def assemble_slot_video(
             sub_clips.append(out_c)
         return sub_clips, inner_offsets
 
-    primary = pick_least_used(cands, prefer_keyword, enforce_opening_lock=(beat_idx == 1 and len(chosen_clip_names) == 1))
+    primary = pick_least_used(cands, prefer_keyword, enforce_opening_lock=(beat_idx == 1 and len(chosen_clip_names) == 1), is_opener=(beat_idx == 0))
     chosen_clip_names.append(primary.name)
     if allow_flip:
         used_sources.add(source_id_of(primary))
