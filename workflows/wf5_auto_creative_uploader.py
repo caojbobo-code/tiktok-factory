@@ -389,6 +389,19 @@ def run_uploader(
         if channel:
             launch_kwargs["channel"] = channel
         attached = False
+        try:
+            # Close any stale leftover manage-analyze tabs on CDP 9222 via raw HTTP so connect_over_cdp never hangs!
+            import urllib.request as _ur
+            _tabs = json.loads(_ur.urlopen("http://127.0.0.1:9222/json/list", timeout=3).read())
+            _pages = [t for t in _tabs if t.get("type") == "page"]
+            for _t in _pages:
+                if "manage-analyze" in (_t.get("url") or "") and len(_pages) > 1:
+                    try:
+                        _ur.urlopen(f"http://127.0.0.1:9222/json/close/{_t['id']}", timeout=2).read()
+                    except Exception:
+                        pass
+        except Exception:
+            pass
         for _cdp_try in range(2):
             try:
                 # Prefer attaching to the boss's already-logged-in Chrome (session cookies survive, zero relaunch)
