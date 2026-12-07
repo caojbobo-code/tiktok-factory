@@ -189,8 +189,15 @@ def _select_fresh_creators(page, need: int, known_handles: set[str]) -> list[str
             try:
                 cb = rows.nth(idx).locator("input[type='checkbox']").first
                 if not cb.is_checked():
-                    cb.check(force=True, timeout=2000)
-                selected_handles.append(handle)
+                    # TikTok Arco hides <input type="checkbox"> off-viewport; click its visible <label> instead!
+                    lbl = rows.nth(idx).locator("label").first
+                    if lbl.count() > 0:
+                        lbl.scroll_into_view_if_needed(timeout=2000)
+                        lbl.click(force=True, timeout=2000)
+                    else:
+                        cb.dispatch_event("click")
+                if cb.is_checked():
+                    selected_handles.append(handle)
             except Exception:
                 continue
 
@@ -265,7 +272,13 @@ def _add_products_and_commission(page, product_ids: list[str], commission_pct: i
             page.locator(f"tr:has-text('{pid}')").first.wait_for(state="visible", timeout=12000)
             row = page.locator(f"tr:has-text('{pid}')").first
         cb = row.locator("input[type='checkbox']").first
-        cb.check(force=True, timeout=4000)
+        if not cb.is_checked():
+            lbl = row.locator("label").first
+            if lbl.count() > 0:
+                lbl.scroll_into_view_if_needed(timeout=3000)
+                lbl.click(force=True, timeout=3000)
+            else:
+                cb.check(force=True, timeout=4000)
         matched += 1
         print(f"  ✓ 已勾选商品 ID：{pid}", flush=True)
 
