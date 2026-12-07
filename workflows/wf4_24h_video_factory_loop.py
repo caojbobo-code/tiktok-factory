@@ -33,6 +33,8 @@ import time
 import imageio_ffmpeg
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "workflows"))
+import silent_win  # noqa: F401 - prevent flashing CMD windows during ffmpeg/audit subprocesses
 PRODUCTS_DIR = ROOT / "products"
 QUEUE_PATH = ROOT / "config/gmvmax_publish_queue.json"
 STATE_PATH = ROOT / "config/wf4_factory_loop_state.json"

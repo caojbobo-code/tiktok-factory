@@ -26,6 +26,8 @@ WF5_STATE_FILE = ROOT_DIR / "config" / "wf5_uploader_state.json"
 WF6_STATE_FILE = ROOT_DIR / "config" / "wf6_inbox_state.json"
 QUEUE_FILE = ROOT_DIR / "config" / "gmvmax_publish_queue.json"
 sys.path.insert(0, str(HUB_DIR))
+sys.path.insert(0, str(WF_DIR))
+import silent_win  # noqa: F401 - hide child console windows on Windows
 import hub_core as core
 import hub_mcp as mcp_mod
 
@@ -78,9 +80,9 @@ def _wf_start(wf_id: str, cmd: list[str]) -> dict:
         if os.name == "nt":
             si = subprocess.STARTUPINFO()
             si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
-            si.wShowWindow = 1  # SW_SHOWNORMAL so Chrome launched by WF2/WF3 is visible on desktop
+            si.wShowWindow = 0  # SW_HIDE console window (GUI Chrome still displays normally)
             popen_kwargs["startupinfo"] = si
-            popen_kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
+            popen_kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP | getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
         proc = subprocess.Popen(
             cmd,
             cwd=str(ROOT_DIR),

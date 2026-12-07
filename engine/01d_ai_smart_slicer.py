@@ -23,6 +23,13 @@ from __future__ import annotations
 
 import argparse
 import base64
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "workflows"))
+try:
+    import silent_win  # noqa: F401 - prevent flashing CMD windows during ffmpeg slicing
+except Exception:
+    pass
 import importlib.util
 import io
 import json

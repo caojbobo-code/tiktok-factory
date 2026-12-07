@@ -17,6 +17,11 @@ import shutil
 import subprocess
 import sys
 import time
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "workflows"))
+try:
+    import silent_win  # noqa: F401 - prevent flashing CMD windows during yt-dlp/ffmpeg
+except Exception:
+    pass
 import urllib.parse
 import urllib.request
 from urllib.parse import quote_plus

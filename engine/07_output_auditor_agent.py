@@ -25,6 +25,11 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parent.parent
 ENGINE_DIR = ROOT / "engine"
 sys.path.insert(0, str(ENGINE_DIR))
+sys.path.insert(0, str(ROOT / "workflows"))
+try:
+    import silent_win  # noqa: F401 - prevent flashing black CMD windows during ffmpeg subprocesses
+except Exception:
+    pass
 
 import importlib.util
 
@@ -223,7 +228,7 @@ def audit_sku_outputs(
     quarantine_bad_clips: bool = True,
     auto_reedit: bool = False,
     max_workers: int = 2,
-    fast_pass_trusted: bool = True,
+    fast_pass_trusted: bool = False,
 ) -> dict:
     slicer = _load_slicer()
     cfg = slicer.load_vision_config()
@@ -336,7 +341,7 @@ def main():
     ap.add_argument("--no-quarantine", action="store_true")
     ap.add_argument("--auto-reedit", action="store_true")
     ap.add_argument("--workers", type=int, default=2)
-    ap.add_argument("--force-api", action="store_true", help="Disable zero-cost trusted-clip fast-pass and call Gemini API on every video")
+    ap.add_argument("--fast-pass-trusted", action="store_true", help="Optional HK$0 trusted-clip fast-pass (default OFF: full Gemini 3.5-flash-lite API visual audit on every video)")
     args = ap.parse_args()
     audit_sku_outputs(
         Path(args.sku_dir),
@@ -344,7 +349,7 @@ def main():
         quarantine_bad_clips=not args.no_quarantine,
         auto_reedit=args.auto_reedit,
         max_workers=args.workers,
-        fast_pass_trusted=not args.force_api,
+        fast_pass_trusted=args.fast_pass_trusted,
     )
 
 

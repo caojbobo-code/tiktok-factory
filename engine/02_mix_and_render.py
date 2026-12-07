@@ -27,7 +27,13 @@ import random
 import re
 import shutil
 import subprocess
+import sys
 import time
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "workflows"))
+try:
+    import silent_win  # noqa: F401 - prevent flashing black CMD windows during ffmpeg/ffprobe
+except Exception:
+    pass
 import wave
 import edge_tts
 import numpy as np

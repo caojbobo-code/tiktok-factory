@@ -29,6 +29,7 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "workflows"))
+import silent_win  # noqa: F401 - prevent flashing black CMD windows on Windows
 from cdp_lock import ensure_cdp_browser
 
 STATE_FILE = ROOT / "config/wf0_watchdog_state.json"
@@ -87,7 +88,7 @@ def spawn_detached(cmd: list[str], log_name: str):
     lf = open(log_dir / log_name, "a", encoding="utf-8", errors="replace")
     kwargs: dict = {"cwd": str(ROOT), "stdout": lf, "stderr": subprocess.STDOUT}
     if os.name == "nt":
-        kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS
+        kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP | getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
     subprocess.Popen(cmd, **kwargs)
 
 

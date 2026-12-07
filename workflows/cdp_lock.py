@@ -15,10 +15,16 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import time
 import urllib.request
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "workflows"))
+try:
+    import silent_win  # noqa: F401 - keep Playwright node.exe & subprocesses 100% console-free
+except Exception:
+    pass
 PROFILE_9222 = ROOT / "config/seller_browser_profile"
 PROFILE_9223 = ROOT / "config/seller_browser_profile_affiliate"
 
