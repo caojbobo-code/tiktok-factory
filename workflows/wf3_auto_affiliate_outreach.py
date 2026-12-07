@@ -256,7 +256,7 @@ def _select_fresh_creators(page, need: int, known_handles: set[str], check_quota
                         cb.dispatch_event("click")
                 if cb.is_checked():
                     if check_quota:
-                        time.sleep(0.25)
+                        time.sleep(0.6)
                         if inv_btn.count() > 0 and inv_btn.is_disabled():
                             if lbl.count() > 0:
                                 lbl.click(force=True, timeout=1500)
