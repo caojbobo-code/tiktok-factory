@@ -439,10 +439,22 @@ def build_combinatorial_script(
     seen_hashes = set(ledger.get("script_hashes", []))
     total_done = ledger.get("total_rendered", 0)
 
-    # Rotate evenly across ALL available frameworks so consecutive videos always have different archetypes/durations/rhythms!
+    # Data-driven creative evolution: if framework_weights.json exists (from 08_creative_feedback_optimizer.py),
+    # weight Top-performing ROI/CTR/2s-retention frameworks up to 3.0x and throttle weak frameworks to 0.2x!
     if all_fws:
+        fw_weights: dict[str, float] = {}
+        wp = sku_dir / "framework_weights.json"
+        if wp.exists():
+            try:
+                fw_weights = (json.loads(wp.read_text(encoding="utf-8")).get("weights") or {})
+            except Exception:
+                fw_weights = {}
         for offset in range(len(all_fws) * 2):
-            fw = all_fws[(total_done + offset) % len(all_fws)]
+            if fw_weights and not framework_id:
+                w_list = [max(0.1, float(fw_weights.get(f.get("id", ""), 1.0))) for f in all_fws]
+                fw = rng.choices(all_fws, weights=w_list, k=1)[0]
+            else:
+                fw = all_fws[(total_done + offset) % len(all_fws)]
             inst = fw_lib.instantiate_framework(fw, profile, rng, sku_dir=sku_dir, ledger=ledger)
             h = hashlib.sha1((inst["id"] + "|" + "|".join(b["text"] for b in inst["beats"])).encode("utf-8")).hexdigest()[:12]
             if h not in seen_hashes:
@@ -587,6 +599,18 @@ def assemble_slot_video(
     cands = sorted(slot_dir.glob("*.mp4"))
     if not cands:
         raise FileNotFoundError(f"No clips in {slot_dir}")
+
+    # Enforce data-driven 0-2s hook blacklist (from 08_creative_feedback_optimizer.py) on opening beat
+    if beat_idx == 0:
+        bl_p = shot_bank.parent / "hook_blacklist.json"
+        if bl_p.exists():
+            try:
+                bl = set(json.loads(bl_p.read_text(encoding="utf-8")).get("blacklisted_hooks") or [])
+                clean_openers = [c for c in cands if c.name not in bl]
+                if clean_openers:
+                    cands = clean_openers
+            except Exception:
+                pass
 
     # HARD AUDIO-VISUAL SYNC LOCK: if beat requires a specific visual action subtag, strictly enforce match (NEVER substitute wrong clip!)
     if require_subtag:
@@ -1013,6 +1037,7 @@ def build_one_ad(idx: int, sku_dir: Path, profile: dict, out_dir: Path, ledger: 
     ometa[final_mp4.name] = {
         "framework_id": tpl.get("id", ""),
         "archetype": tpl.get("archetype", ""),
+        "hook_clip": chosen_clip_names[0] if chosen_clip_names else "",
         "voice_persona": f"{persona['id']} ({rate})",
         "duration": round(t_cursor, 2),
         "clips": chosen_clip_names,

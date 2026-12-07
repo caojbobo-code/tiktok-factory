@@ -303,6 +303,7 @@ def run_outreach(
     wave_prefix: str = "AutoNewPool",
     categories: list[str] | None = None,
     message: str = "",
+    tier_strategy: str = "high_first",
 ):
     from playwright.sync_api import sync_playwright
 
@@ -318,7 +319,14 @@ def run_outreach(
         remaining = max(0, target_count - already)
 
     cats = categories if categories is not None else ["家居用品", "美妆个护"]
-    levels = ["0 级", "1 级", "2 级"]
+    # High-tier first strategy (Boss directive): exhaust scarce Lv7-8 / Lv5-6 / Lv3-4 quota first, then sweep Lv0-2 unlimited pool!
+    tier_queue = (
+        [["7 级", "8 级"], ["5 级", "6 级"], ["3 级", "4 级"], ["0 级", "1 级", "2 级"]]
+        if tier_strategy == "high_first"
+        else [["0 级", "1 级", "2 级"]]
+    )
+    tier_idx = 0
+    levels = tier_queue[tier_idx]
 
     print(
         f"=== 🤝 工作流 3 达人公海自动建联启动 (SOP v3.0) | 商品={prod_key} | 类目={cats} | 佣金={commission_pct}% | 本轮目标={remaining}人 ===",
@@ -364,7 +372,14 @@ def run_outreach(
                 _apply_filters(page, cats, levels, video_only=True)
                 handles = _select_fresh_creators(page, need, known_handles)
                 if not handles:
-                    print("[提示] 当前筛选条件下未找到更多全新未邀达人，停止本轮。", flush=True)
+                    if tier_idx + 1 < len(tier_queue):
+                        tier_idx += 1
+                        levels = tier_queue[tier_idx]
+                        print(f"[档位降级] 当前高等级池无剩余可邀/额度已满，自动切换至下一梯队：{levels}", flush=True)
+                        page.goto(FIND_CREATORS_URL, wait_until="domcontentloaded", timeout=60000)
+                        time.sleep(2.5)
+                        continue
+                    print("[提示] 全部等级梯队下均未找到更多全新未邀达人，停止本轮。", flush=True)
                     break
                 print(f"  ✓ 已勾选 {len(handles)} 位全新达人（示例：{', '.join(handles[:5])}）", flush=True)
 
@@ -496,6 +511,7 @@ def main():
     ap.add_argument("--batch-size", type=int, default=50)
     ap.add_argument("--wave-prefix", default="AutoNewPool")
     ap.add_argument("--message", default="", help="Custom Vietnamese invitation message (leave empty to use store default)")
+    ap.add_argument("--tier-strategy", default="high_first", choices=["high_first", "low_only"], help="high_first: prioritize Lv7-8 -> Lv5-6 -> Lv3-4 quota before Lv0-2 unlimited pool")
     args = ap.parse_args()
     pids = [x.strip() for x in args.products.split(",") if x.strip()]
     cats = [x.strip() for x in args.categories.split(",") if x.strip()]
@@ -508,6 +524,7 @@ def main():
         wave_prefix=args.wave_prefix,
         categories=cats,
         message=args.message,
+        tier_strategy=args.tier_strategy,
     )
 
 

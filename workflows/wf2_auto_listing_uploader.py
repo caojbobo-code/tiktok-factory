@@ -209,7 +209,8 @@ def main():
     ap.add_argument("--mode", choices=["draft", "publish"], default="draft")
     ap.add_argument("--stock", type=int, default=0)
     ap.add_argument("--product-id", default="")
-    ap.add_argument("--weight-g", type=int, default=80)
+    ap.add_argument("--weight-g", type=int, default=10, help="Boss default 10g (dims 2x1x1cm) for VN warehouse stock SKUs")
+    ap.add_argument("--dims-cm", default="2x1x1", help="Default package LxWxH in cm (2x1x1)")
     args = ap.parse_args()
     upload_listing(Path(args.sku_dir), mode=args.mode, stock=args.stock, product_id=args.product_id, weight_g=args.weight_g)
 
