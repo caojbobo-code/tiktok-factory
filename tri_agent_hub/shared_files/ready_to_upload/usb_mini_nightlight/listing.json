@@ -44,6 +44,22 @@
       "init_stock": 0
     }
   ],
+  "product_dna_lock": {
+    "exact_shape_ratio": "Listing artwork shows a compact round domed diffuser on a short round housing with a laterally projecting rectangular USB plug. Match the shop sample; diffuser diameter, housing proportions, and top-view length-to-width ratio are pending measurement.",
+    "thickness_cm": null,
+    "surface_texture": "The artwork shows a smooth frosted-looking dome and a smooth pale housing with a seam at the diffuser base. Match the actual finish and seam on the shop sample. White and warm yellow are emitted light variants; preserve the verified off-state appearance for both.",
+    "color_hex_palette": {
+      "off_state_housing_artwork_estimate_only": "#F1F2F3",
+      "off_state_diffuser_artwork_estimate_only": "#F5F5F3",
+      "plug_shell_artwork_estimate_only": "#A5ABB2"
+    },
+    "strap_or_hardware_material": "The artwork shows a short, straight, rectangular USB plug with a subdued metallic appearance, projecting from the lower side of the body. Match its position, width, shell finish and keying to the physical sample. Exact plug type, shell material, housing and diffuser materials, and electrical specifications are pending sample verification.",
+    "negative_drift_ban": [
+      "Tall bulb bodies, sharp or flat-square diffusers, elongated stems, cables, and wall-plug adapters",
+      "Invented connector shapes, moved or enlarged plugs, unverified switches or ports, and gloss or surface grain absent from the reference",
+      "Recolored housings to signify white or warm yellow output, multicolor cycling, inflated glow, and substitutions of bundle counts or output colors"
+    ]
+  },
   "image_briefs": [
     {
       "file": "images/main_01_hook.png",

@@ -44,6 +44,22 @@
       "init_stock": 0
     }
   ],
+  "product_dna_lock": {
+    "exact_shape_ratio": "Listing artwork shows two separate matching feet per pair. Each foot has an elongated rounded-rectangular plan view when folded and a low triangular side profile when open. Match the shop sample; the top-view length-to-width ratio and edge radii are pending measurement.",
+    "thickness_cm": null,
+    "surface_texture": "The artwork shows a smooth silver-toned or black outer face and a finer, darker contact area. Keep surface grain subtle. Verify the contact pattern and finish on the shop sample.",
+    "color_hex_palette": {
+      "silver_body_artwork_estimate_only": "#BFC2C7",
+      "black_body_artwork_estimate_only": "#24262B",
+      "dark_contact_area_artwork_estimate_only": "#34353A"
+    },
+    "strap_or_hardware_material": "The artwork shows a transverse folding hinge and lower contact area on each foot. Within each pair, match the two feet in finish and color. Preserve hinge and pad placement and proportions from the shop sample. Hinge metal, body material, pad material and width, and the attachment method are pending sample verification.",
+    "negative_drift_ban": [
+      "Full-width laptop platforms, interconnected feet, tall risers, circular pads, and distorted folded or open profiles",
+      "Oversized hinges, coarse ridges, mirror chrome, glossy colored accents, and invented adhesive or screw fittings",
+      "Mismatched feet within a pair, merged or duplicated pieces, and color or quantity substitutions across SKU bundles"
+    ]
+  },
   "image_briefs": [
     {
       "file": "images/main_01_hook.png",
