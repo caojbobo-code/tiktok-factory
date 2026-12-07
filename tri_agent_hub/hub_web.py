@@ -64,6 +64,13 @@ def _wf_start(wf_id: str, cmd: list[str]) -> dict:
         st["logs"].clear()
         st["logs"].append(f"[START] {' '.join(cmd)}")
         env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1")
+        popen_kwargs: dict = {}
+        if os.name == "nt":
+            si = subprocess.STARTUPINFO()
+            si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+            si.wShowWindow = 1  # SW_SHOWNORMAL so Chrome launched by WF2/WF3 is visible on desktop
+            popen_kwargs["startupinfo"] = si
+            popen_kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
         proc = subprocess.Popen(
             cmd,
             cwd=str(ROOT_DIR),
@@ -73,6 +80,7 @@ def _wf_start(wf_id: str, cmd: list[str]) -> dict:
             encoding="utf-8",
             errors="replace",
             env=env,
+            **popen_kwargs,
         )
         st["running"] = True
         st["pid"] = proc.pid
