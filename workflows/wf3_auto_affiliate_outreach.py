@@ -161,9 +161,10 @@ def _apply_filters(page, categories: list[str], levels: list[str], video_only: b
     time.sleep(1.5)
 
 
-def _select_fresh_creators(page, need: int, known_handles: set[str]) -> list[str]:
+def _select_fresh_creators(page, need: int, known_handles: set[str], check_quota: bool = False) -> list[str]:
     selected_handles: list[str] = []
     seen_handles: set[str] = set()
+    inv_btn = page.locator("button:has-text('批量邀请')").first
 
     for scroll_round in range(14):
         rows = page.locator("table tbody tr").filter(has=page.locator("input[type='checkbox']"))
@@ -188,15 +189,26 @@ def _select_fresh_creators(page, need: int, known_handles: set[str]) -> list[str
             seen_handles.add(handle)
             try:
                 cb = rows.nth(idx).locator("input[type='checkbox']").first
+                lbl = rows.nth(idx).locator("label").first
                 if not cb.is_checked():
                     # TikTok Arco hides <input type="checkbox"> off-viewport; click its visible <label> instead!
-                    lbl = rows.nth(idx).locator("label").first
                     if lbl.count() > 0:
                         lbl.scroll_into_view_if_needed(timeout=2000)
                         lbl.click(force=True, timeout=2000)
                     else:
                         cb.dispatch_event("click")
                 if cb.is_checked():
+                    if check_quota:
+                        time.sleep(0.25)
+                        if inv_btn.count() > 0 and inv_btn.is_disabled():
+                            # Uncheck the creator that pushed over weekly high-tier quota
+                            if lbl.count() > 0:
+                                lbl.click(force=True, timeout=1500)
+                            if len(selected_handles) == 0:
+                                print("  [高档位额度探针] 勾选第 1 人即显示「批量邀请」置灰（本周高等级额度=0），秒切下一档位！", flush=True)
+                                return []
+                            print(f"  [高档位额度探针] 本周剩余高等级精确额度={len(selected_handles)} 人，立刻发车不浪费！", flush=True)
+                            return selected_handles
                     selected_handles.append(handle)
             except Exception:
                 continue
@@ -398,12 +410,24 @@ def run_outreach(
                 print(f"\n[Batch #{batch_no} | 档位 {levels}] 正在配置筛选条件并勾选 {need} 位全新达人...", flush=True)
                 try:
                     _apply_filters(page, cats, levels, video_only=True)
-                    handles = _select_fresh_creators(page, need, known_handles)
+                    is_high_tier = not any(x in levels for x in ("0 级", "1 级", "2 级"))
+                    handles = _select_fresh_creators(page, need, known_handles, check_quota=is_high_tier)
                     if not handles:
+                        if is_high_tier and tier_idx + 1 < len(tier_queue):
+                            # All Lv3-8 share the same weekly quota pool; if Lv7-8 quota=0, jump straight to Lv0-2 unlimited pool!
+                            tier_idx = len(tier_queue) - 1
+                            levels = tier_queue[tier_idx]
+                            print(f"[智能直降] 高等级周额度已用尽，直接切入无限额全新池：{levels}", flush=True)
+                            try:
+                                page.goto(FIND_CREATORS_URL, wait_until="commit", timeout=45000)
+                            except Exception:
+                                pass
+                            time.sleep(4)
+                            continue
                         if tier_idx + 1 < len(tier_queue):
                             tier_idx += 1
                             levels = tier_queue[tier_idx]
-                            print(f"[档位降级] 当前高等级池无剩余可邀/额度已满，自动切换至下一梯队：{levels}", flush=True)
+                            print(f"[档位降级] 当前档位无剩余可邀，切换至下一梯队：{levels}", flush=True)
                             try:
                                 page.goto(FIND_CREATORS_URL, wait_until="commit", timeout=45000)
                             except Exception:
