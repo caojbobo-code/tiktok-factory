@@ -69,6 +69,51 @@ SKU_HOOK_SCENES: dict[str, list[dict]] = {
                 "crisp silver mesh texture, no text, no watermark."
             ),
         },
+        {
+            "id": "sc03_stack20_value_tap",
+            "title_zh": "20片高叠堆头手指轻拍展示厚度",
+            "first_frame_prompt": (
+                "Bright natural daylight vertical 9:16 smartphone UGC kitchen counter photo. "
+                "PRODUCT: Tall neat stack of 20 exact 20x20cm metallic silver square wire-mesh dishcloths with neat dark-gray stitched edges resting on a bright modern quartz counter. "
+                "SCENE: A woman's clean hand gently lifts the top silver dishcloth slightly from the thick 20-piece stack so sunlight sparkles across the diamond wire lattice. "
+                "STRICTLY NO text, NO logos, NO watermarks."
+            ),
+            "motion_prompt": (
+                "Realistic TikTok UGC kitchen video, 9:16 vertical. A woman's hand gently taps the top of a thick 20-piece stack of shimmering metallic silver "
+                "wire-mesh dishcloths and smoothly peels one soft cloth upward to reveal its flexible airy mesh weave in bright kitchen daylight. "
+                "Smooth macro push-in, crisp metallic fibers, no text, no watermark."
+            ),
+        },
+        {
+            "id": "sc04_nonstick_pan_wipe",
+            "title_zh": "擦拭不粘锅零划痕光亮特写",
+            "first_frame_prompt": (
+                "Bright overhead 45-degree vertical 9:16 smartphone UGC kitchen video frame. "
+                "PRODUCT: Exact shimmering metallic silver square wire-mesh dishcloth with dark-gray stitched edges covered in light dish-soap bubbles. "
+                "SCENE: A clean hand holding the silver wire dishcloth resting smoothly on a spotless glossy black non-stick frying pan on a modern kitchen counter in crisp morning sunlight. "
+                "STRICTLY NO text, NO logos, NO watermarks."
+            ),
+            "motion_prompt": (
+                "Realistic handheld TikTok kitchen demo video, 9:16 vertical. A clean hand smoothly glides the soapy silver wire-mesh dishcloth in a gentle "
+                "circular motion across the glossy black non-stick frying pan surface, leaving a sparkling streak-free finish with zero scratches. "
+                "Natural daylight, authentic smartphone look, no text, no watermark."
+            ),
+        },
+        {
+            "id": "sc05_tap_rinse_fastdry",
+            "title_zh": "水龙头一冲油污秒净快干挂起",
+            "first_frame_prompt": (
+                "Crisp bright vertical 9:16 smartphone UGC kitchen sink photo. "
+                "PRODUCT: Exact metallic silver diamond wire-mesh square dishcloth with dark-gray overlocked stitched border. "
+                "SCENE: A hand holds the clean shimmering silver wire dishcloth directly beneath a sleek stream of clear running kitchen faucet water, droplets sparkling brightly in natural window sunlight. "
+                "STRICTLY NO text, NO logos, NO watermarks."
+            ),
+            "motion_prompt": (
+                "Realistic TikTok kitchen UGC video, 9:16 vertical. Clear running faucet water streams effortlessly straight through the airy metallic silver "
+                "wire-mesh dishcloth held in a clean hand, rinsing away foam instantly with glistening water droplets in bright daylight. "
+                "Smooth handheld macro shot, no text, no watermark."
+            ),
+        },
     ],
     "eyebrow_razor_fulltest": [
         {
@@ -98,6 +143,50 @@ SKU_HOOK_SCENES: dict[str, list[dict]] = {
                 "Smooth cinematic 9:16 macro product video on white marble vanity in warm morning sunlight. A woman's manicured hand gently lifts one matte "
                 "pastel lavender double-headed eyebrow razor and slowly rotates it slightly so sunlight glints cleanly along the micro-guarded stainless steel blade. "
                 "Slow steady macro push-in, shallow depth of field, crystal sharp product details, no text, no watermark."
+            ),
+        },
+        {
+            "id": "sc03_makeup_pouch_pullout",
+            "title_zh": "精致化妆包随身取出淡紫双头刀",
+            "first_frame_prompt": (
+                "Chic vertical 9:16 beauty lifestyle UGC photo on a bright pastel vanity table. "
+                "PRODUCT: Exact matte pastel lavender double-headed eyebrow razor with clear translucent caps fitted securely on both ends, matching the reference image 100%. "
+                "SCENE: A manicured hand smoothly pulls one capped pastel lavender eyebrow razor halfway out of an open soft lilac leather makeup pouch while a second lavender razor rests neatly beside a compact mirror. "
+                "STRICTLY NO text, NO logos, NO watermarks."
+            ),
+            "motion_prompt": (
+                "Realistic TikTok beauty UGC video, 9:16 vertical. A manicured hand smoothly slides the matte pastel lavender double-headed eyebrow razor "
+                "out of a chic pastel lilac makeup pouch and gently twists it in soft daylight to show its slim portable double-capped silhouette. "
+                "Smooth handheld push-in, clean bright lighting, no text, no watermark."
+            ),
+        },
+        {
+            "id": "sc04_cap_pop_dual_ends",
+            "title_zh": "近景拔开透明护帽展示大小双头切换",
+            "first_frame_prompt": (
+                "Crisp bright vertical 9:16 beauty macro UGC photo against a clean soft cream-lavender vanity backdrop. "
+                "PRODUCT: Exact matte pastel lavender double-headed eyebrow razor from reference image, held horizontally between both clean hands — left hand gently pulling the clear translucent cap slightly away from the longer wide safety blade while the shorter precision end remains clearly visible on the right. "
+                "STRICTLY NO text, NO logos, NO watermarks."
+            ),
+            "motion_prompt": (
+                "Crisp TikTok beauty macro UGC video, 9:16 vertical. Two clean hands gently slide the translucent clear protective cap off the matte pastel "
+                "lavender double-headed eyebrow razor, smoothly revealing the fine stainless steel micro-guarded blade glinting in bright natural light. "
+                "Steady macro framing, realistic skin and plastic sheen, no text, no watermark."
+            ),
+        },
+        {
+            "id": "sc05_glowing_brow_closeup",
+            "title_zh": "高颜值半侧脸微笑近景修眉演示",
+            "first_frame_prompt": (
+                "Authentic vertical 9:16 beauty portrait UGC photo in bright sunlit room. "
+                "PRODUCT: Exact matte pastel lavender double-headed eyebrow razor (no logos, matte lavender flat handle, micro-guarded steel blade). "
+                "SCENE: Close-up 3/4 portrait of a glowing young Vietnamese woman with flawless glass-skin makeup gently holding the pastel lavender razor angled safely at 45 degrees near the outer tail of her clean groomed eyebrow, subtle confident smile. "
+                "STRICTLY NO text, NO logos, NO watermarks."
+            ),
+            "motion_prompt": (
+                "Authentic TikTok beauty UGC close-up video, 9:16 vertical. A young Vietnamese woman with radiant glass skin gently glides the matte pastel "
+                "lavender double-headed eyebrow razor lightly near her brow tail in bright soft daylight, then lowers it slightly with a subtle satisfied smile. "
+                "Smooth natural skin texture, handheld beauty lighting, no text, no watermark."
             ),
         },
     ],
@@ -131,6 +220,51 @@ SKU_HOOK_SCENES: dict[str, list[dict]] = {
                 "no text, no watermark."
             ),
         },
+        {
+            "id": "sc03_3color_tray_morning",
+            "title_zh": "三色洗脸扑晨光洗漱台精致摆拍",
+            "first_frame_prompt": (
+                "Aesthetic bright vertical 9:16 minimalist bathroom morning UGC photo on white marble vanity. "
+                "PRODUCT: Three exact flat oval fine-pore facial cleansing sponges in bright green, pastel yellow, and pastel lilac — each clearly showing its matching-color glossy satin ribbon strap — arranged neatly on a sleek white ceramic oval tray beside a glass of morning light. "
+                "SCENE: A clean hand gently picks up the pastel yellow sponge slipping fingers neatly under its matching yellow satin strap. "
+                "STRICTLY NO text, NO logos, NO watermarks."
+            ),
+            "motion_prompt": (
+                "Aesthetic TikTok skincare UGC video, 9:16 vertical. In bright sunlit bathroom light, a woman's clean hand slips fingers neatly through the "
+                "matching yellow satin ribbon strap of the flat oval pastel-yellow fine-pore facial sponge and lifts it smoothly off a white ceramic tray "
+                "while the green and lilac sister sponges rest cleanly below. Smooth slow camera push-in, no text, no watermark."
+            ),
+        },
+        {
+            "id": "sc04_faucet_rinse_bounce",
+            "title_zh": "清澈流水冲洗洗脸扑一冲即净",
+            "first_frame_prompt": (
+                "Crisp bright vertical 9:16 skincare UGC bathroom sink photo. "
+                "PRODUCT: Exact flat oval pastel lilac fine-pore facial sponge with matching lilac satin ribbon finger strap. "
+                "SCENE: A clean hand holds the lilac oval sponge under a sparkling clear stream of bathroom faucet water, rinsing light white cleanser bubbles effortlessly away in fresh morning sunlight. "
+                "STRICTLY NO text, NO logos, NO watermarks."
+            ),
+            "motion_prompt": (
+                "Satisfying skincare rinse video, 9:16 vertical. Clear bathroom tap water streams gently over the flat oval pastel-lilac fine-pore facial sponge "
+                "held securely by its matching lilac satin strap, rinsing white foam away smoothly while water droplets sparkle in morning light. "
+                "Crisp macro focus, no text, no watermark."
+            ),
+        },
+        {
+            "id": "sc05_gentle_cheek_foam",
+            "title_zh": "柔光女生微笑轻拭面颊绵密泡沫",
+            "first_frame_prompt": (
+                "Authentic vertical 9:16 Vietnamese skincare UGC close-up portrait in bright sunlit bathroom. "
+                "PRODUCT: Exact flat oval pastel-yellow fine-pore facial sponge with matching yellow satin ribbon strap slipped cleanly over fingers, lightly coated in soft creamy white cleanser foam. "
+                "SCENE: A pretty young Vietnamese woman with tidy spa headband gently touches the foamy yellow oval sponge to her glowing cheek with a warm natural smile. "
+                "STRICTLY NO text, NO logos, NO watermarks."
+            ),
+            "motion_prompt": (
+                "Authentic TikTok skincare UGC video, 9:16 vertical. A smiling young Vietnamese woman in bright bathroom daylight gently glides the foamy flat oval "
+                "pastel-yellow facial sponge (held cleanly via its matching yellow satin strap) smoothly along her cheek in a soft circular motion. "
+                "Natural glowing skin, gentle handheld camera feel, no text, no watermark."
+            ),
+        },
     ],
     "laptop_stand_mini_vn": [
         {
@@ -160,6 +294,51 @@ SKU_HOOK_SCENES: dict[str, list[dict]] = {
                 "Minimalist tech product macro video, 9:16 vertical. A hand gently tilts an ultra-slim 7mm metallic silver mini foldable laptop kickstand "
                 "above a sleek desk mat, smoothly catching soft studio daylight along its brushed alloy edges while the matte black pair rests sharply below. "
                 "Smooth slow macro camera push-in, crisp metallic reflections, no text, no watermark."
+            ),
+        },
+        {
+            "id": "sc03_backpack_slim_slide",
+            "title_zh": "7mm折叠贴平一秒滑入电脑包",
+            "first_frame_prompt": (
+                "Crisp bright vertical 9:16 tech commuter UGC photo on a warm modern desk. "
+                "PRODUCT: Exact 7mm ultra-slim silver mini foldable alloy laptop kickstands folded completely flat against the smooth underside rear of a thin silver MacBook-style laptop. "
+                "SCENE: Two clean hands smoothly tilt the sleek silver laptop showing its completely flat invisible 7mm kickstand feet as it lines up beside an open minimalist gray laptop backpack sleeve. "
+                "STRICTLY NO text, NO logos, NO watermarks."
+            ),
+            "motion_prompt": (
+                "Crisp TikTok tech commuter UGC video, 9:16 vertical. Hands smoothly glide a sleek silver ultrabook with its ultra-thin 7mm silver mini alloy "
+                "kickstands folded completely flat toward a minimalist gray laptop sleeve, showing zero bulk in bright natural window light. "
+                "Smooth steady tracking shot, sharp metallic texture, no text, no watermark."
+            ),
+        },
+        {
+            "id": "sc04_cooling_gap_under_view",
+            "title_zh": "低角度微距展示底部悬空散热风道",
+            "first_frame_prompt": (
+                "Ultra-clean minimalist vertical 9:16 tech desk low-angle macro photo in a bright modern home office. "
+                "PRODUCT: Exact matte space-black 7mm mini foldable alloy laptop kickstand feet flipped open neatly underneath a sleek space-gray laptop on a pale wood desk. "
+                "SCENE: Crisp eye-level desk shot highlighting the clean open cooling ventilation space underneath the lifted laptop with soft sunlit desk plants blurred behind. "
+                "STRICTLY NO text, NO logos, NO watermarks."
+            ),
+            "motion_prompt": (
+                "Sleek minimalist tech macro video, 9:16 vertical. Smooth slow low-angle camera dolly across a bright wood home office desk, showcasing the "
+                "matte black 7mm mini foldable alloy kickstands lifting a sleek laptop cleanly with an airy cooling ventilation gap underneath. "
+                "Crisp metallic reflections, subtle sunlight shift, no text, no watermark."
+            ),
+        },
+        {
+            "id": "sc05_keyboard_ergo_typing",
+            "title_zh": "办公党咖啡桌人体工学舒适打字视角",
+            "first_frame_prompt": (
+                "Warm bright vertical 9:16 WFH lifestyle UGC photo in a modern sunlit Saigon workspace. "
+                "PRODUCT: Exact silver 7mm mini foldable alloy laptop kickstand pair deployed neatly underneath a sleek silver ultrabook elevating the keyboard cleanly. "
+                "SCENE: Over-the-side view of relaxed hands resting comfortably on the angled laptop keyboard next to a wireless mouse and ceramic mug, clean ergonomic wrist posture clearly visible. "
+                "STRICTLY NO text, NO logos, NO watermarks."
+            ),
+            "motion_prompt": (
+                "Authentic TikTok tech WFH UGC video, 9:16 vertical. Relaxed hands type smoothly and effortlessly on a sleek silver ultrabook elevated cleanly "
+                "by its silver 7mm mini foldable alloy kickstand feet on a bright modern desk, subtle camera push-in highlighting the elevated ergonomic angle. "
+                "Natural sunlit workspace, no text, no watermark."
             ),
         },
     ],
@@ -204,34 +383,51 @@ def generate_first_frame_gemini(
         },
     }
     base = cfg.get("base_url", "https://generativelanguage.googleapis.com/v1beta").rstrip("/")
-    url = f"{base}/models/{model}:generateContent?key={cfg['api_key']}"
+    models_try = list(dict.fromkeys([model, "gemini-2.5-flash-image", "gemini-3.1-flash-lite-image", "gemini-3-pro-image"]))
     data = None
     last_err = None
-    for attempt in range(4):
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=120) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
+    for mdl in models_try:
+        url = f"{base}/models/{mdl}:generateContent?key={cfg['api_key']}"
+        for attempt in range(3):
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=120) as resp:
+                    cand_data = json.loads(resp.read().decode("utf-8"))
+                has_img = any(
+                    (pt.get("inlineData") or pt.get("inline_data") or {}).get("data")
+                    for c in (cand_data.get("candidates") or [])
+                    for pt in ((c.get("content") or {}).get("parts") or [])
+                )
+                if has_img:
+                    data = cand_data
+                    break
+                last_err = RuntimeError(f"{mdl} returned no image: {json.dumps(cand_data, ensure_ascii=False)[:200]}")
+                print(f"  [{mdl} returned text-only] switching fallback model...", flush=True)
                 break
-        except urllib.error.HTTPError as e:
-            err_body = e.read().decode("utf-8", errors="ignore")
-            if "imageConfig" in err_body or e.code == 400:
-                payload["generationConfig"].pop("imageConfig", None)
-                continue
-            if e.code in (429, 500, 502, 503, 504) and attempt < 3:
-                wait_s = 6 * (attempt + 1)
-                print(f"  [Gemini transient HTTP {e.code}] retrying in {wait_s}s ({attempt+1}/3)...", flush=True)
-                time.sleep(wait_s)
-                last_err = e
-                continue
-            raise RuntimeError(f"Gemini image HTTP {e.code}: {err_body[:300]}") from e
+            except urllib.error.HTTPError as e:
+                err_body = e.read().decode("utf-8", errors="ignore")
+                if "imageConfig" in err_body or e.code == 400:
+                    payload["generationConfig"].pop("imageConfig", None)
+                    continue
+                if e.code in (404, 429, 500, 502, 503, 504):
+                    if e.code != 404 and attempt < 1:
+                        print(f"  [{mdl} HTTP {e.code}] retrying in 6s...", flush=True)
+                        time.sleep(6)
+                        last_err = e
+                        continue
+                    print(f"  [{mdl} HTTP {e.code}] switching to next fallback image model...", flush=True)
+                    last_err = e
+                    break
+                raise RuntimeError(f"Gemini image HTTP {e.code}: {err_body[:300]}") from e
+        if data is not None:
+            break
     if data is None:
-        raise RuntimeError(f"Gemini image failed after retries: {last_err}")
+        raise RuntimeError(f"Gemini image failed across {models_try}: {last_err}")
 
     img_bytes = None
     for cand in data.get("candidates") or []:
@@ -491,6 +687,41 @@ def make_4frame_storyboard(mp4_path: Path, out_jpg: Path, label: str) -> Path:
     return out_jpg
 
 
+CLEAN_REF_OVERRIDES: dict[str, Path] = {
+    "oval_face_sponge_vn": ROOT / "tri_agent_hub/shared_files/ready_to_upload/oval_face_sponge_v3/_raw_plates/raw_05_combo.png",
+    "laptop_stand_mini_vn": ROOT / "tri_agent_hub/shared_files/ready_to_upload/laptop_stand_mini/_raw_plates/main_01_hook_a1_raw.png",
+}
+
+
+def ensure_comfy_online(auto_start: bool = False, wait_sec: int = 90) -> bool:
+    try:
+        urllib.request.urlopen(f"{COMFY_URL}/system_stats", timeout=4).read()
+        return True
+    except Exception:
+        if not auto_start:
+            return False
+    comfy_py = Path(r"D:\ComfyUI_4080\venv\Scripts\python.exe")
+    if not comfy_py.exists():
+        return False
+    print("[WF7] ComfyUI :8188 offline -> auto-launching D:\\ComfyUI_4080...", flush=True)
+    subprocess.Popen(
+        [str(comfy_py), "-u", "main.py", "--listen", "127.0.0.1", "--port", "8188"],
+        cwd=r"D:\ComfyUI_4080",
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    t0 = time.time()
+    while time.time() - t0 < wait_sec:
+        time.sleep(3)
+        try:
+            urllib.request.urlopen(f"{COMFY_URL}/system_stats", timeout=3).read()
+            print("[WF7] ComfyUI :8188 online!", flush=True)
+            return True
+        except Exception:
+            pass
+    return False
+
+
 def run_for_sku(
     sku_id: str,
     count: int = 1,
@@ -498,17 +729,28 @@ def run_for_sku(
     num_frames: int = 57,
     publish_to_bank: bool = False,
     reuse_frames: bool = True,
+    next_missing: int = 0,
 ) -> list[dict]:
     sku_dir = ROOT / "products" / sku_id
-    identity_png = sku_dir / "product_identity.png"
+    override_ref = CLEAN_REF_OVERRIDES.get(sku_id)
+    identity_png = override_ref if (override_ref and override_ref.exists()) else (sku_dir / "product_identity.png")
     if not identity_png.exists():
         raise FileNotFoundError(f"Missing canonical product plate: {identity_png}")
     scenes = SKU_HOOK_SCENES.get(sku_id)
     if not scenes:
         raise ValueError(f"No hook scenes configured for SKU: {sku_id}")
 
+    bank_dir = sku_dir / "shot_bank" / "01_hook_pain"
+    if next_missing > 0:
+        selected = [sc for sc in scenes if not (bank_dir / f"ai_hook_{sc['id']}.mp4").exists()][:next_missing]
+        if not selected:
+            print(f"[{sku_id}] All {len(scenes)} curated AI hook scenes already published in 01_hook_pain!", flush=True)
+            return []
+    else:
+        selected = scenes[:count]
+
     results = []
-    for scene in scenes[:count]:
+    for scene in selected:
         sid = scene["id"]
         frame_path = sku_dir / "ai_hooks" / "frames" / f"{sid}.png"
         if not (reuse_frames and frame_path.exists()):
@@ -560,18 +802,17 @@ def run_for_sku(
 def main():
     ap = argparse.ArgumentParser(description="WF7 — Local RTX 4080 Wan2.1-VACE AI Original Opening Hook Generator")
     ap.add_argument("--skus", default="dishcloth_zero_vn,eyebrow_razor_fulltest,oval_face_sponge_vn,laptop_stand_mini_vn")
-    ap.add_argument("--count", type=int, default=1, help="Number of hook videos per SKU")
+    ap.add_argument("--count", type=int, default=1, help="Number of hook videos per SKU (ignored if --next-missing > 0)")
+    ap.add_argument("--next-missing", type=int, default=0, help="Idempotently render only the next N missing scenes not yet in shot_bank/01_hook_pain/")
     ap.add_argument("--steps", type=int, default=24)
     ap.add_argument("--frames", type=int, default=57, help="Frames at 16fps (57 = 3.56s)")
     ap.add_argument("--publish-to-bank", action="store_true", help="Copy finished clips into shot_bank/01_hook_pain/")
+    ap.add_argument("--auto-start-comfy", action="store_true", help="Auto-start D:\\ComfyUI_4080 if :8188 is offline")
     ap.add_argument("--no-reuse-frames", action="store_true")
     args = ap.parse_args()
 
-    # Quick health check on ComfyUI :8188
-    try:
-        urllib.request.urlopen(f"{COMFY_URL}/system_stats", timeout=5).read()
-    except Exception as exc:
-        raise RuntimeError(f"Local ComfyUI at {COMFY_URL} is not reachable: {exc}") from exc
+    if not ensure_comfy_online(auto_start=args.auto_start_comfy):
+        raise RuntimeError(f"Local ComfyUI at {COMFY_URL} is not reachable (pass --auto-start-comfy to auto-launch)")
 
     all_res = []
     for sku in [s.strip() for s in args.skus.split(",") if s.strip()]:
@@ -583,6 +824,7 @@ def main():
                 num_frames=args.frames,
                 publish_to_bank=args.publish_to_bank,
                 reuse_frames=not args.no_reuse_frames,
+                next_missing=args.next_missing,
             )
         )
     summary_path = ROOT / "config/wf7_ai_hooks_last_run.json"

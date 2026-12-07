@@ -226,6 +226,22 @@ def _ensure_slot_fallback(sku_dir: Path, clips: dict[str, int]) -> dict[str, int
     return clips
 
 
+def _count_ai_hooks(sku_dir: Path) -> int:
+    hp = sku_dir / "shot_bank" / "01_hook_pain"
+    if not hp.exists():
+        return 0
+    return len(list(hp.glob("ai_hook_*.mp4")))
+
+
+def _comfy_reachable() -> bool:
+    import urllib.request
+    try:
+        urllib.request.urlopen("http://127.0.0.1:8188/system_stats", timeout=2).read()
+        return True
+    except Exception:
+        return False
+
+
 def run_cycle(
     skus: list[str],
     target_per_sku: int = 50,
@@ -234,6 +250,7 @@ def run_cycle(
     loop_forever: bool = True,
     sleep_s: int = 60,
     auto_upload: bool = True,
+    ai_hook_target: int = 5,
 ):
     py = sys.executable
     cycle = 0
@@ -329,6 +346,23 @@ def run_cycle(
                 _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
                 continue
 
+            # 2.5) WF7 Self-Refill AI Original 0-3.5s Opening Hooks (RTX 4080 Local ¥0!)
+            # If SKU has fewer than `ai_hook_target` AI original hooks in shot_bank/01_hook_pain/
+            # and local ComfyUI :8188 is online, synthesize +1 fresh original hook per cycle!
+            ai_hook_cnt = _count_ai_hooks(sku_dir)
+            if ai_hook_target > 0 and ai_hook_cnt < ai_hook_target and _comfy_reachable():
+                summary[slug]["phase"] = f"wf7_ai_hook({ai_hook_cnt}/{ai_hook_target})"
+                _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
+                print(f"  [WF7 AI原创首镜补给] {slug} 当前 AI 首镜={ai_hook_cnt}/{ai_hook_target}，自动调用 4080 免费生产 +1 条入库 01_hook_pain...", flush=True)
+                try:
+                    subprocess.run(
+                        [py, "-u", str(ROOT / "workflows/wf7_ai_hook_generator.py"), "--skus", slug, "--next-missing", "1", "--publish-to-bank"],
+                        check=False,
+                        timeout=480,
+                    )
+                except subprocess.TimeoutExpired:
+                    print(f"  [WARN {slug}] WF7 单条首镜超时 (480s)，跳过继续混剪。", flush=True)
+
             # 3) Hard Diversity Circuit Breaker: NEVER churn out repetitive/same-thumbnail videos from a small shot_bank!
             opening_cnt, distinct_srcs = _diversity_stats(sku_dir)
             safe_cap = min(target_per_sku, opening_cnt * 2, max(8, distinct_srcs * 4))
@@ -410,6 +444,7 @@ def main():
     ap.add_argument("--min-clips", type=int, default=12)
     ap.add_argument("--once", action="store_true", help="Run 1 full cycle and exit")
     ap.add_argument("--sleep", type=int, default=60)
+    ap.add_argument("--ai-hook-target", type=int, default=5, help="Auto-refill WF7 AI original hooks per SKU when ComfyUI :8188 is online (0=off)")
     ap.add_argument("--no-auto-upload", action="store_true", help="Disable automatic WF5 Creative Assets upload after audit")
     args = ap.parse_args()
     skus = [s.strip() for s in args.skus.split(",") if s.strip()]
@@ -421,6 +456,7 @@ def main():
         loop_forever=not args.once,
         sleep_s=args.sleep,
         auto_upload=not args.no_auto_upload,
+        ai_hook_target=args.ai_hook_target,
     )
 
 

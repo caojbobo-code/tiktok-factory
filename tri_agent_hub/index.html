@@ -275,7 +275,7 @@
     <section class="pane" id="view-workflows">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 15px">
         <div>
-          <div style="font-weight:800;font-size:14px">🤖 自动化工作流中心 · 告别空转与弹窗（上架 + 建联 + 24h 视频厂 + 零弹窗传创意作品 5 件套）</div>
+          <div style="font-weight:800;font-size:14px">🤖 自动化工作流中心 · 全链路自驱矩阵（主图上架 + 建联 + 4080视频厂 + AI原创首镜 + 活动报名 8 引擎）</div>
           <div style="font-size:12px;color:var(--muted);margin-top:2px">WF2/WF3/WF5 共享本机持久化 Chrome 目录 <code>config/seller_browser_profile</code>（登一次永久免登，<strong>彻底 0 弹窗上传视频</strong>）；WF4 过审一批会自动触发 WF5 静默直传。</div>
         </div>
         <div style="font-size:12px;color:#34d399;font-weight:700" id="wfSummary">就绪 · 5 个工作流引擎在线</div>
@@ -446,6 +446,52 @@
             <button class="btn-stop" onclick="stopWF('wf6')">■ 停止</button>
           </div>
           <div class="wf-log" id="wf6-log">等待启动 WF6（已接入 4 小时自动巡航）...</div>
+        </div>
+
+        <!-- WF7 -->
+        <div class="wf-card" style="--wfc:#8b5cf6">
+          <div class="wf-head">
+            <div>
+              <div class="wf-title">🎬 WF7 · RTX 4080 本地 AI 原创首镜工厂 (Wan2.1-VACE · ¥0 算力)</div>
+              <div class="wf-desc">锚定真品图生成 0-3.5s 无水印原创动态首镜并自动入库 <code>shot_bank/01_hook_pain/</code>，WF4 混剪自动优先轮播 + 标记 <code>opener_type=ai_hook</code> 做 A/B 测！</div>
+            </div>
+            <span class="sm-pill sm-ok" id="wf7-badge">待命</span>
+          </div>
+          <div class="wf-form">
+            <div class="wf-row">
+              <div><label>指定补镜 SKU (默认 4 大主力爆品)</label><input id="wf7-skus" value="dishcloth_zero_vn,eyebrow_razor_fulltest,oval_face_sponge_vn,laptop_stand_mini_vn" /></div>
+              <div><label>单品本轮补齐条数 (幂等跳过已有)</label><input id="wf7-next" type="number" value="1" min="1" max="5" /></div>
+            </div>
+            <div style="font-size:11px;color:#c4b5fd;line-height:1.45" id="wf7-summary">AI 首镜库存读取中...</div>
+          </div>
+          <div class="wf-actions">
+            <button class="btn-approve" onclick="runWF('wf7')">▶ 启动 4080 补齐 AI 首镜</button>
+            <button class="btn-stop" onclick="stopWF('wf7')">■ 停止</button>
+          </div>
+          <div class="wf-log" id="wf7-log">等待启动 WF7（ComfyUI :8188 在线时 WF4 也会自动补齐至每品 5 条）...</div>
+        </div>
+
+        <!-- WF8 -->
+        <div class="wf-card" style="--wfc:#14b8a6">
+          <div class="wf-head">
+            <div>
+              <div class="wf-title">🏷️ WF8 · 平台零佣金/低门槛营销活动自动报名</div>
+              <div class="wf-desc">只报绿灯活动（12.12 标签门槛 0% 折 / 平台全额补贴 Flash Sale / Standard CFV），自动跳过 34%-35% 抽佣红灯陷阱！</div>
+            </div>
+            <span class="sm-pill sm-ok" id="wf8-badge">待命</span>
+          </div>
+          <div class="wf-form">
+            <div class="wf-row">
+              <div><label>仅报指定活动 key (留空=全部绿灯)</label><input id="wf8-only" placeholder="如 gate_tag,daily_fs,mega_fs,cfv" /></div>
+              <div style="display:flex;align-items:flex-end;padding-bottom:6px"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin:0"><input type="checkbox" id="wf8-dry" style="width:auto" /> 仅巡检不提交 (dry-run)</label></div>
+            </div>
+            <div style="font-size:11px;color:#5eead4;line-height:1.45">当前已在线：4 个绿灯活动（10 条主力 SKU 报名）+ 多买多优惠 2件95折/3件92折 + 新客满45k减2k + 店铺满69k减4k</div>
+          </div>
+          <div class="wf-actions">
+            <button class="btn-approve" onclick="runWF('wf8')">▶ 执行活动巡检/报名</button>
+            <button class="btn-stop" onclick="stopWF('wf8')">■ 停止</button>
+          </div>
+          <div class="wf-log" id="wf8-log">等待启动 WF8...</div>
         </div>
       </div>
     </section>
@@ -835,7 +881,7 @@ async function refreshWorkflows() {
     if (!d.ok) return;
     const wfs = d.workflows || {};
     let runningCnt = 0;
-    ["wf1", "wf2", "wf3", "wf4", "wf5", "wf6"].forEach(id => {
+    ["wf1", "wf2", "wf3", "wf4", "wf5", "wf6", "wf7", "wf8"].forEach(id => {
       const st = wfs[id] || {};
       if (st.running) runningCnt++;
       const b = document.getElementById(id + "-badge");
@@ -875,10 +921,17 @@ async function refreshWorkflows() {
       const q = wf6s.quota ? Object.entries(wf6s.quota).map(([k,v]) => `${k}:${v}`).join(" | ") : "—";
       wf6Sum.textContent = `上轮回复 ${wf6s.replied_count || 0} 人 · 催拍 ${wf6s.nudged_count || 0} 人 · 待审样品 ${wf6s.sample_pending_count || 0} 条 · 额度: ${q}`;
     }
+    const aiMap = d.ai_hooks_by_sku || {};
+    const wf7Sum = document.getElementById("wf7-summary");
+    if (wf7Sum) {
+      const totalAi = Object.values(aiMap).reduce((a, b) => a + (Number(b) || 0), 0);
+      const aiTxt = Object.entries(aiMap).map(([k, v]) => `${k.replace(/_vn|_fulltest/g,"")}:${v}/5`).join(" · ");
+      wf7Sum.textContent = `已入库 AI 原创首镜 ${totalAi}/20 条 | ${aiTxt || "初始化中"}`;
+    }
     const navPill = document.getElementById("nav-wf-cnt");
     if (navPill) {
       navPill.className = runningCnt > 0 ? "sm-pill sm-run" : "sm-pill sm-ok";
-      navPill.textContent = runningCnt > 0 ? `${runningCnt}运行中` : "6引擎";
+      navPill.textContent = runningCnt > 0 ? `${runningCnt}运行中` : "8引擎";
     }
     const sumEl = document.getElementById("wfSummary");
     if (sumEl) sumEl.textContent = runningCnt > 0 ? `⚡ 当前有 ${runningCnt} 个工作流在后台自动运行` : `就绪 · 共 ${(d.ready_skus||[]).length} 个标准 SKU 上架包可用`;
@@ -928,6 +981,12 @@ async function runWF(id) {
   } else if (id === "wf6") {
     payload.max_replies = Number(document.getElementById("wf6-rep").value || 20);
     payload.max_nudges = Number(document.getElementById("wf6-nudge").value || 10);
+  } else if (id === "wf7") {
+    payload.skus = document.getElementById("wf7-skus").value.trim();
+    payload.next_missing = Number(document.getElementById("wf7-next").value || 1);
+  } else if (id === "wf8") {
+    payload.only = document.getElementById("wf8-only").value.trim();
+    payload.dry_run = document.getElementById("wf8-dry").checked;
   }
   const res = await fetch("/api/workflows/run", { method: "POST", body: JSON.stringify(payload) }).then(r => r.json());
   if (!res.ok) alert(res.error || "启动失败");

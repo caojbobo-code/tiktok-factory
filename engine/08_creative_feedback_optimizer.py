@@ -94,6 +94,7 @@ def analyze_and_evolve(sku_dir: Path, min_impr: int = 500) -> dict:
 
     fw_stats: dict[str, list[dict]] = {}
     hook_stats: dict[str, list[float]] = {}
+    opener_type_stats: dict[str, list[dict]] = {"ai_hook": [], "real_ugc": []}
     diagnostics: list[dict] = []
 
     for vname, m in metrics.items():
@@ -101,6 +102,7 @@ def analyze_and_evolve(sku_dir: Path, min_impr: int = 500) -> dict:
         fw_id = info.get("framework_id") or m.get("framework_id") or "unknown"
         clips = info.get("clips") or []
         hook_clip = info.get("hook_clip") or (clips[0] if clips else "")
+        opener_type = info.get("opener_type") or ("ai_hook" if Path(str(hook_clip)).name.startswith("ai_hook_") else "real_ugc")
         impr = int(m.get("impressions", 0))
         h2 = float(m.get("hook_2s_rate", 0))
         h4 = float(m.get("hold_4s_rate", 0))
@@ -136,6 +138,7 @@ def analyze_and_evolve(sku_dir: Path, min_impr: int = 500) -> dict:
             "video": vname,
             "framework_id": fw_id,
             "hook_clip": hook_clip,
+            "opener_type": opener_type,
             "impressions": impr,
             "hook_2s": round(h2 * 100, 1),
             "hold_4s": round(h4 * 100, 1),
@@ -149,6 +152,7 @@ def analyze_and_evolve(sku_dir: Path, min_impr: int = 500) -> dict:
         diagnostics.append(rec)
         if impr >= min_impr:
             fw_stats.setdefault(fw_id, []).append(rec)
+            opener_type_stats.setdefault(opener_type, []).append(rec)
             if hook_clip and h2 > 0:
                 hook_stats.setdefault(hook_clip, []).append(h2)
 
@@ -181,10 +185,23 @@ def analyze_and_evolve(sku_dir: Path, min_impr: int = 500) -> dict:
         clip for clip, vals in hook_stats.items() if (sum(vals) / len(vals)) < 0.35
     )
 
+    opener_ab = {}
+    for ot, items in opener_type_stats.items():
+        if not items:
+            continue
+        opener_ab[ot] = {
+            "samples": len(items),
+            "avg_hook_2s": round(sum(x["hook_2s"] for x in items) / len(items), 1),
+            "avg_ctr": round(sum(x["ctr"] for x in items) / len(items), 2),
+            "avg_roas": round(sum(x["roas"] for x in items) / len(items), 2),
+            "avg_score": round(sum(x["score"] for x in items) / len(items), 1),
+        }
+
     fw_out = {
         "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "weights": weights,
         "ranked_frameworks": ranked_fws,
+        "opener_ab": opener_ab,
     }
     (sku_dir / "framework_weights.json").write_text(json.dumps(fw_out, ensure_ascii=False, indent=2), encoding="utf-8")
     (sku_dir / "hook_blacklist.json").write_text(json.dumps({"updated_at": fw_out["updated_at"], "blacklisted_hooks": blacklist}, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -200,6 +217,16 @@ def analyze_and_evolve(sku_dir: Path, min_impr: int = 500) -> dict:
     ]
     for fw in ranked_fws:
         lines.append(f"| `{fw['framework_id']}` | {fw['samples']} | {fw['avg_score']} | {fw['avg_roas']} | {fw['avg_hook_2s']}% | **{weights.get(fw['framework_id'], 1.0)}x** |")
+    if opener_ab:
+        lines += [
+            "",
+            "## 🎬 AI 原创首镜 vs 实拍 UGC 首镜 A/B 对比",
+            "| 首镜来源 | 样本数 | 均 2s 留存 | 均 CTR | 均 ROI | 综合分 |",
+            "|---|---:|---:|---:|---:|---:|",
+        ]
+        for ot, st in opener_ab.items():
+            lbl = "🤖 AI 原创首镜 (WF7 4080)" if ot == "ai_hook" else "🎥 实拍/混剪 UGC 首镜"
+            lines.append(f"| {lbl} | {st['samples']} | {st['avg_hook_2s']}% | {st['avg_ctr']}% | {st['avg_roas']} | {st['avg_score']} |")
     if blacklist:
         lines += ["", "## 已自动拉黑的低 2s 留存首帧镜头（<35%）", *[f"- `{c}`" for c in blacklist]]
     (sku_dir / "creative_evolution_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

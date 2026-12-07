@@ -40,6 +40,9 @@ WF_STATE: dict[str, dict] = {
     "wf4": {"running": False, "pid": None, "cmd": "", "started_at": "", "exit_code": None, "logs": deque(maxlen=160), "proc": None},
     "wf5": {"running": False, "pid": None, "cmd": "", "started_at": "", "exit_code": None, "logs": deque(maxlen=160), "proc": None},
     "wf6": {"running": False, "pid": None, "cmd": "", "started_at": "", "exit_code": None, "logs": deque(maxlen=160), "proc": None},
+    "wf7": {"running": False, "pid": None, "cmd": "", "started_at": "", "exit_code": None, "logs": deque(maxlen=160), "proc": None},
+    "wf8": {"running": False, "pid": None, "cmd": "", "started_at": "", "exit_code": None, "logs": deque(maxlen=160), "proc": None},
+    "wf9": {"running": False, "pid": None, "cmd": "", "started_at": "", "exit_code": None, "logs": deque(maxlen=160), "proc": None},
 }
 
 
@@ -196,6 +199,10 @@ def _wf_status() -> dict:
                 "exit_code": st["exit_code"],
                 "logs": list(st["logs"])[-80:],
             }
+    ai_hooks_by_sku: dict[str, int] = {}
+    for sku_slug in ("dishcloth_zero_vn", "eyebrow_razor_fulltest", "oval_face_sponge_vn", "laptop_stand_mini_vn"):
+        hdir = ROOT_DIR / "products" / sku_slug / "shot_bank" / "01_hook_pain"
+        ai_hooks_by_sku[sku_slug] = len(list(hdir.glob("ai_hook_*.mp4"))) if hdir.exists() else 0
     return {
         "ok": True,
         "workflows": wfs,
@@ -205,6 +212,7 @@ def _wf_status() -> dict:
         "wf5_state": wf5_state,
         "wf6_state": wf6_state,
         "queue_by_sku": queue_by_sku,
+        "ai_hooks_by_sku": ai_hooks_by_sku,
     }
 
 
@@ -551,6 +559,7 @@ class HubHandler(BaseHTTPRequestHandler):
                     "--target-per-sku", str(int(body.get("target_per_sku") or 50)),
                     "--batch-render", str(int(body.get("batch_render") or 10)),
                     "--min-clips", str(int(body.get("min_clips") or 12)),
+                    "--ai-hook-target", str(int(body.get("ai_hook_target") if body.get("ai_hook_target") is not None else 5)),
                     "--sleep", str(int(body.get("sleep") or 60)),
                 ]
                 if body.get("skus"):
@@ -583,6 +592,33 @@ class HubHandler(BaseHTTPRequestHandler):
                 if body.get("dry_run"):
                     cmd.append("--dry-run")
                 self._send_json(_wf_start("wf6", cmd))
+                return
+            if wf_id == "wf7":
+                cmd = [
+                    py, "-u", str(WF_DIR / "wf7_ai_hook_generator.py"),
+                    "--skus", str(body.get("skus") or "dishcloth_zero_vn,eyebrow_razor_fulltest,oval_face_sponge_vn,laptop_stand_mini_vn").strip(),
+                    "--next-missing", str(int(body.get("next_missing") or 1)),
+                    "--publish-to-bank",
+                    "--auto-start-comfy",
+                ]
+                self._send_json(_wf_start("wf7", cmd))
+                return
+            if wf_id == "wf8":
+                cmd = [py, "-u", str(WF_DIR / "wf8_marketing_campaigns_executor.py")]
+                if body.get("dry_run"):
+                    cmd.append("--dry-run")
+                if body.get("only"):
+                    cmd += ["--only", str(body["only"]).strip()]
+                self._send_json(_wf_start("wf8", cmd))
+                return
+            if wf_id == "wf9":
+                pid_s = str(body.get("product_id") or "").strip()
+                kdir = str(body.get("kit_dir") or "").strip()
+                if not pid_s or not kdir:
+                    self._send_json({"ok": False, "error": "请填写 product_id 与 kit_dir"}, 400)
+                    return
+                cmd = [py, "-u", str(WF_DIR / "wf9_v3_listing_updater.py"), "--product-id", pid_s, "--kit-dir", kdir]
+                self._send_json(_wf_start("wf9", cmd))
                 return
             self._send_json({"ok": False, "error": f"不支持的工作流: {wf_id}"}, 400)
             return

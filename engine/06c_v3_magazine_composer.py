@@ -79,11 +79,14 @@ def gen_editorial_plate(
         },
     }
     base = cfg.get("base_url", "https://generativelanguage.googleapis.com/v1beta").rstrip("/")
-    url = f"{base}/models/{model}:generateContent?key={cfg['api_key']}"
+    fallback_models = [model, "gemini-2.5-flash-image", "gemini-3.1-flash-lite-image", "gemini-3-pro-image"]
+    # deduplicate preserving order
+    models_try = list(dict.fromkeys(fallback_models))
 
-    def _call(pl: dict) -> dict:
+    def _call(pl: dict, mdl: str) -> dict:
+        u = f"{base}/models/{mdl}:generateContent?key={cfg['api_key']}"
         req = urllib.request.Request(
-            url,
+            u,
             data=json.dumps(pl).encode("utf-8"),
             headers={"Content-Type": "application/json"},
             method="POST",
@@ -91,15 +94,43 @@ def gen_editorial_plate(
         with urllib.request.urlopen(req, timeout=120) as resp:
             return json.loads(resp.read().decode("utf-8"))
 
-    try:
-        data = _call(payload)
-    except urllib.error.HTTPError as e:
-        err = e.read().decode("utf-8", errors="ignore")
-        if e.code == 400 and "imageConfig" in err:
-            payload["generationConfig"].pop("imageConfig", None)
-            data = _call(payload)
-        else:
-            raise RuntimeError(f"Gemini plate HTTP {e.code}: {err[:300]}") from e
+    data = None
+    last_err = None
+    for mdl in models_try:
+        for attempt in range(3):
+            try:
+                cand_data = _call(payload, mdl)
+                # Verify an image part actually came back; if model returned refusal text, try next model
+                has_img = any(
+                    (pt.get("inlineData") or pt.get("inline_data") or {}).get("data")
+                    for c in (cand_data.get("candidates") or [])
+                    for pt in ((c.get("content") or {}).get("parts") or [])
+                )
+                if has_img:
+                    data = cand_data
+                    break
+                last_err = RuntimeError(f"{mdl} returned no image: {json.dumps(cand_data, ensure_ascii=False)[:200]}")
+                print(f"  [{mdl} returned text-only] switching fallback model...", flush=True)
+                break
+            except urllib.error.HTTPError as e:
+                err = e.read().decode("utf-8", errors="ignore")
+                if e.code == 400 and "imageConfig" in err:
+                    payload["generationConfig"].pop("imageConfig", None)
+                    continue
+                if e.code in (404, 429, 500, 502, 503, 504):
+                    if e.code != 404 and attempt < 1:
+                        print(f"  [{mdl} HTTP {e.code}] retrying in 5s...", flush=True)
+                        time.sleep(5)
+                        last_err = e
+                        continue
+                    print(f"  [{mdl} HTTP {e.code}] switching to next fallback image model...", flush=True)
+                    last_err = e
+                    break
+                raise RuntimeError(f"Gemini plate HTTP {e.code}: {err[:300]}") from e
+        if data is not None:
+            break
+    if data is None:
+        raise RuntimeError(f"Gemini plate failed across {models_try}: {last_err}")
 
     img_bytes = None
     for cand in data.get("candidates") or []:
@@ -120,6 +151,7 @@ def gen_editorial_plate(
         fitted = ImageOps.fit(im.convert("RGB"), size, method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
         fitted.save(out_path, format="PNG")
     tmp.unlink(missing_ok=True)
+    time.sleep(4)  # polite pacing to stay comfortably under Gemini RPM burst cap
     return out_path
 
 

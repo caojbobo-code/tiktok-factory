@@ -660,7 +660,9 @@ def assemble_slot_video(
         if is_opener:
             min_o = min(opener_counts.get(c.name, 0) for c in fresh)
             low_tier = [c for c in fresh if opener_counts.get(c.name, 0) <= min_o]
-            picked = rng.choice(low_tier)
+            # Prefer unused/least-used WF7 AI original hooks (`ai_hook_*.mp4`) for A/B testing vs real UGC
+            ai_low = [c for c in low_tier if c.name.startswith("ai_hook_")]
+            picked = rng.choice(ai_low if ai_low else low_tier)
             opener_counts[picked.name] = opener_counts.get(picked.name, 0) + 1
             ledger["last_opener_source"] = source_id_of(picked)
         else:
@@ -1062,10 +1064,12 @@ def build_one_ad(idx: int, sku_dir: Path, profile: dict, out_dir: Path, ledger: 
         ometa = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
     except Exception:
         ometa = {}
+    opener_name = chosen_clip_names[0] if chosen_clip_names else ""
     ometa[final_mp4.name] = {
         "framework_id": tpl.get("id", ""),
         "archetype": tpl.get("archetype", ""),
-        "hook_clip": chosen_clip_names[0] if chosen_clip_names else "",
+        "hook_clip": opener_name,
+        "opener_type": "ai_hook" if opener_name.startswith("ai_hook_") else "real_ugc",
         "voice_persona": f"{persona['id']} ({rate})",
         "duration": round(t_cursor, 2),
         "clips": chosen_clip_names,
