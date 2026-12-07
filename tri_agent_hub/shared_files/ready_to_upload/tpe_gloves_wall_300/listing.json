@@ -1,0 +1,66 @@
+{
+  "sku_slug": "tpe_gloves_wall_300",
+  "name_zh": "挂壁抽取式TPE加厚一次性手套 (300只+无痕挂钩)",
+  "benchmark_product_id": "1735564148648150102",
+  "category_hint_vi": "Đồ gia dụng / Đồ dùng nhà bếp / Găng tay dùng một lần",
+  "warehouse_mode": "CN_WAREHOUSE_WENHUA_FORWARDER",
+  "fulfillment_sop": "妙手ERP 1688代采 -> 文华货代国内仓贴单出单号 -> TikTok跨境店 jackcao (7494941859874899251) 国内仓直发测5天",
+  "title_vi": "Bịch 300 Cái Găng Tay TPE Dày Dặn Treo Tường Dạng Rút Kèm Móc Dán, Dùng Làm Bếp & Vệ Sinh",
+  "description_vi": "✨ ĐIỂM NỔI BẬT\n• Thiết kế dạng bịch rút treo tường kèm móc dán tiện lợi, rút từng chiếc nhanh gọn không rối, tiết kiệm diện tích bếp.\n• Chất liệu TPE dẻo dai, co giãn tốt, ôm tay thoải mái khi sơ chế thực phẩm, làm bếp hoặc dọn dẹp.\n• Dùng tiện lợi cho nhiều việc hằng ngày: nấu ăn, bóc hải sản, trộn đồ ăn, lau dọn nhà cửa, nhuộm tóc.\n• Đóng bịch số lượng lớn 100 / 300 / 600 chiếc, phù hợp dùng lâu dài cho cả gia đình.\n\n📦 PHÂN LOẠI SẢN PHẨM\n• 1 bịch 100 cái + 1 móc treo\n• 1 bịch 300 cái + 1 móc treo (Khuyên dùng)\n• Combo 2 bịch 600 cái + 2 móc treo (Siêu tiết kiệm)\n\n📏 THÔNG SỐ SẢN PHẨM\n• Chất liệu: Nhựa TPE dẻo trong suốt, bề mặt có vân nhám nhẹ chống trơn.\n• Kích thước tay: Freesize (phù hợp đa số cỡ tay nam & nữ).\n• Đóng gói vận chuyển (kho test): 10g, 2x1x1cm (cập nhật theo thực tế đơn hàng).\n\n🛡️ CHÍNH SÁCH SHOP\n• Hỗ trợ kiểm tra và đổi trả theo chính sách sàn nếu sản phẩm bị rách bao bì, giao thiếu hoặc sai phân loại.",
+  "weight_g": 10,
+  "dimensions_cm": {
+    "l": 2,
+    "w": 1,
+    "h": 1
+  },
+  "commission_open_pct": 15,
+  "commission_shop_ads_pct": 5,
+  "publish_mode": "crossborder_test_5d_cn_warehouse",
+  "skus": [
+    {
+      "sku_code": "JC-TPE-100",
+      "variant_vi": "1 bịch 100 cái + 1 móc",
+      "promo_price_vnd": 24900,
+      "retail_price_vnd": 39000,
+      "init_stock": 500
+    },
+    {
+      "sku_code": "JC-TPE-300",
+      "variant_vi": "1 bịch 300 cái + 1 móc",
+      "promo_price_vnd": 55900,
+      "retail_price_vnd": 79000,
+      "init_stock": 500
+    },
+    {
+      "sku_code": "JC-TPE-600",
+      "variant_vi": "2 bịch 600 cái + 2 móc",
+      "promo_price_vnd": 99900,
+      "retail_price_vnd": 149000,
+      "init_stock": 500
+    }
+  ],
+  "product_dna_lock": {
+    "exact_shape_ratio": "Vertical rectangular hanging dispenser pouch (~18x28cm) with oval top hanging slot and center pull-out opening; clear translucent TPE gloves inside",
+    "thickness_cm": {
+      "min": 2.0,
+      "max": 4.5,
+      "target": 3.0
+    },
+    "surface_texture": "Soft matte translucent TPE film gloves with subtle anti-slip micro-embossed texture; clean crisp modern dispenser pouch with transparent adhesive wall hook",
+    "color_hex_palette": {
+      "glove_clear_white": "#F4F6F8",
+      "pouch_mint_white": "#E8F5E9",
+      "accent_dark_teal": "#1F3A3D"
+    },
+    "strap_or_hardware_material": "Clear adhesive wall hook included for mounting pouch directly onto kitchen tile or cabinet side",
+    "negative_drift_ban": [
+      "Blue medical nitrile boxes or latex rubber dishwashing gloves",
+      "Chinese characters or unrequested brand logos on the pouch",
+      "Watermarks, blurry text, price stickers or low-res 1688 collage overlays"
+    ]
+  },
+  "sourcing_1688_keywords": [
+    "挂壁抽取式TPE一次性手套 300只 送挂钩",
+    "抽纸式一次性TPE手套 加厚厨房食品级"
+  ]
+}
