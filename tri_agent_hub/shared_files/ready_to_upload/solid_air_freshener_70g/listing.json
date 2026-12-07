@@ -1,0 +1,104 @@
+{
+  "sku_slug": "solid_air_freshener_70g",
+  "name_zh": "70g 固体香薰膏",
+  "benchmark_product_id": null,
+  "category_hint_vi": "Đồ gia dụng / Chăm sóc nhà cửa / Sáp thơm phòng",
+  "title_vi": "Sáp thơm phòng dạng rắn 70 g, đặt ở góc tủ và kệ giày, bộ 1, 2 hoặc 4 hộp",
+  "description_vi": "✨ ĐIỂM NỔI BẬT\n• Sáp thơm dạng rắn, dùng để tạo hương cho góc nhà.\n• Mỗi hộp có khối lượng tịnh 70 g.\n• Mở màng niêm phong trước khi dùng.\n• Đặt trên bề mặt phẳng ở góc tủ, kệ để giày hoặc kệ phòng vệ sinh.\n• Có lựa chọn 1, 2 và 4 hộp để dùng ở nhiều vị trí.\n\n📦 PHÂN LOẠI SẢN PHẨM\n• 1 hộp: gồm 1 hộp 70 g.\n• 2 hộp: gồm 2 hộp, mỗi hộp 70 g.\n• Combo 4 hộp: gồm 4 hộp, mỗi hộp 70 g.\n\n📏 THÔNG SỐ KỸ THUẬT\n• Dạng sản phẩm: sáp thơm rắn. Khối lượng tịnh: 70 g mỗi hộp.\n• Bản nháp vận chuyển: 10 g, 2 × 1 × 1 cm là thông số nhập tạm. Shop cần cân và đo kiện thực tế theo từng phân loại trước khi đăng.\n\n💡 HƯỚNG DẪN SỬ DỤNG\n1. Mở hộp và bóc màng niêm phong theo hướng dẫn trên bao bì.\n2. Đặt hộp đứng trên mặt phẳng ở góc cần tạo hương.\n3. Để xa trẻ em, vật nuôi, thực phẩm và nguồn nhiệt.\n\n🛡️ CAM KẾT CỦA SHOP KIM CÁT TÂM ĐIỆN\nĐơn có hàng sẵn sẽ được gửi từ kho tại Việt Nam theo lịch xử lý của shop. Nếu nhận hàng lỗi, thiếu hoặc sai phân loại, hãy nhắn shop để được hỗ trợ theo chính sách áp dụng. Bạn có thể gửi ảnh hoặc video mở hộp để shop kiểm tra.",
+  "weight_g": 10,
+  "dimensions_cm": {
+    "l": 2,
+    "w": 1,
+    "h": 1
+  },
+  "commission_open_pct": 15,
+  "commission_shop_ads_pct": 5,
+  "publish_mode": "draft_until_stock_confirmed",
+  "skus": [
+    {
+      "sku_code": "KC-SAF-1",
+      "variant_vi": "1 hộp",
+      "promo_price_vnd": 19900,
+      "retail_price_vnd": 19900,
+      "init_stock": 0
+    },
+    {
+      "sku_code": "KC-SAF-2",
+      "variant_vi": "2 hộp",
+      "promo_price_vnd": 35900,
+      "retail_price_vnd": 35900,
+      "init_stock": 0
+    },
+    {
+      "sku_code": "KC-SAF-4",
+      "variant_vi": "Combo 4 hộp",
+      "promo_price_vnd": 59000,
+      "retail_price_vnd": 59000,
+      "init_stock": 0
+    }
+  ],
+  "image_briefs": [
+    {
+      "file": "images/main_01_hook.png",
+      "overlay_vi": "SÁP THƠM DẠNG RẮN · COMBO 4 HỘP",
+      "prompt_en": "CANONICAL PRODUCT LOCK: Show the same retail tub of solid fragrance wax as the approved supplier sample in every view. Match its outline, top-view proportions, side profile, tub and fill thickness, rim, lid and peelable seal directly to that sample. Match the exposed wax finish and the part-by-part colors to the sample under neutral lighting. Reproduce only the visible fittings supplied with the tub. If an approved sample is unavailable, hold image creation.\n\nSquare studio frame with one opened tub at a three-quarter angle and its own closure beside it only if detachable. Pale sage backdrop, soft window light, clear upper-left 22% and lower-right 18%.\n\nNEGATIVE CONSTRAINTS: No alternate tub shape, stretched proportions, altered heights, substituted hues, invented fittings, extra seals, perforated inserts unless present in the sample, liquid pool, drips, splash, spray nozzle, wick, fragrance plume, simulated odor particles, competitor trade dress, generated lettering, numerals, adhesive decals, promotional emblems, or translucent ownership marks."
+    },
+    {
+      "file": "images/main_02_pain.png",
+      "overlay_vi": "GÓC KỆ GIÀY · VỊ TRÍ ĐẶT SÁP",
+      "prompt_en": "CANONICAL PRODUCT LOCK: Show the same retail tub of solid fragrance wax as the approved supplier sample in every view. Match its outline, top-view proportions, side profile, tub and fill thickness, rim, lid and peelable seal directly to that sample. Match the exposed wax finish and the part-by-part colors to the sample under neutral lighting. Reproduce only the visible fittings supplied with the tub. If an approved sample is unavailable, hold image creation.\n\nSquare split frame from a fixed camera at the same entryway shoe shelf. Left panel shows the shelf before placement. Right panel adds one upright tub on the upper shelf. Keep the scene unchanged across the panels with neutral illumination and the top 20% open.\n\nNEGATIVE CONSTRAINTS: No alternate tub shape, stretched proportions, altered heights, substituted hues, invented fittings, extra seals, perforated inserts unless present in the sample, liquid pool, drips, splash, spray nozzle, wick, fragrance plume, simulated odor particles, competitor trade dress, generated lettering, numerals, adhesive decals, promotional emblems, or translucent ownership marks."
+    },
+    {
+      "file": "images/main_03_bundle.png",
+      "overlay_vi": "1 HỘP · 2 HỘP · COMBO 4 HỘP",
+      "prompt_en": "CANONICAL PRODUCT LOCK: Show the same retail tub of solid fragrance wax as the approved supplier sample in every view. Match its outline, top-view proportions, side profile, tub and fill thickness, rim, lid and peelable seal directly to that sample. Match the exposed wax finish and the part-by-part colors to the sample under neutral lighting. Reproduce only the visible fittings supplied with the tub. If an approved sample is unavailable, hold image creation.\n\nSquare overhead view. Arrange three separated groups of closed tubs containing one, two and four units from left to right, seven in total. Use a matte cream surface, even light and a clear upper 20%.\n\nNEGATIVE CONSTRAINTS: No alternate tub shape, stretched proportions, altered heights, substituted hues, invented fittings, extra seals, perforated inserts unless present in the sample, liquid pool, drips, splash, spray nozzle, wick, fragrance plume, simulated odor particles, competitor trade dress, generated lettering, numerals, adhesive decals, promotional emblems, or translucent ownership marks."
+    },
+    {
+      "file": "images/main_04_detail.png",
+      "overlay_vi": "DẠNG RẮN · 70 G/HỘP",
+      "prompt_en": "CANONICAL PRODUCT LOCK: Show the same retail tub of solid fragrance wax as the approved supplier sample in every view. Match its outline, top-view proportions, side profile, tub and fill thickness, rim, lid and peelable seal directly to that sample. Match the exposed wax finish and the part-by-part colors to the sample under neutral lighting. Reproduce only the visible fittings supplied with the tub. If an approved sample is unavailable, hold image creation.\n\nSquare oblique macro of one actual tub during a hand peel. Show the edge of the seal, the rim and the solid exposed surface in one view. Keep the upper-right 24% plain. Soft grazing light.\n\nNEGATIVE CONSTRAINTS: No alternate tub shape, stretched proportions, altered heights, substituted hues, invented fittings, extra seals, perforated inserts unless present in the sample, liquid pool, drips, splash, spray nozzle, wick, fragrance plume, simulated odor particles, competitor trade dress, generated lettering, numerals, adhesive decals, promotional emblems, or translucent ownership marks."
+    },
+    {
+      "file": "images/main_05_trust.png",
+      "overlay_vi": "DÙNG TRONG NHÀ · GỬI TỪ KHO VIỆT NAM",
+      "prompt_en": "CANONICAL PRODUCT LOCK: Show the same retail tub of solid fragrance wax as the approved supplier sample in every view. Match its outline, top-view proportions, side profile, tub and fill thickness, rim, lid and peelable seal directly to that sample. Match the exposed wax finish and the part-by-part colors to the sample under neutral lighting. Reproduce only the visible fittings supplied with the tub. If an approved sample is unavailable, hold image creation.\n\nSquare lifestyle composition with one upright tub on an adult-height dry shelf in a clean home washroom. Side daylight and an uncluttered lower 18%.\n\nNEGATIVE CONSTRAINTS: No alternate tub shape, stretched proportions, altered heights, substituted hues, invented fittings, extra seals, perforated inserts unless present in the sample, liquid pool, drips, splash, spray nozzle, wick, fragrance plume, simulated odor particles, competitor trade dress, generated lettering, numerals, adhesive decals, promotional emblems, or translucent ownership marks."
+    }
+  ],
+  "product_dna_lock": {
+    "exact_shape_ratio": "待核本店实物顶视与侧视图。轮廓、长宽比、边缘和盖沿按批准实物锁定。",
+    "thickness_cm": null,
+    "surface_texture": "固体香薰膏。开封后按本店样品锁定表面光泽、肌理和填充高度。",
+    "color_hex_palette": {
+      "sampled_from_product": false,
+      "hex_by_visible_part": null,
+      "status": "待本店实物取样盒身、盒盖、膜、膏体，各图同部件同色。"
+    },
+    "strap_or_hardware_material": "盒盖和封膜的材质、光泽、尺寸、颜色及相对位置按实物复核。仅保留实物可见部件。",
+    "negative_drift_ban": [
+      "禁止液体、流淌、飞溅、喷嘴、烛芯及虚构香气或除味动画",
+      "禁止改变外轮廓、盖高、侧沿厚度、膏面高度及纹理",
+      "禁止替换颜色、虚构手带或五金、附加膜及未见的开孔件",
+      "禁止借用 Aumira 包装、商标或用标杆造型填补实物资料"
+    ]
+  },
+  "supplier_reference": {
+    "platform": "1688",
+    "offer_id": "1055273052600",
+    "url": "https://detail.1688.com/offer/1055273052600.html",
+    "form": "solid fragrance wax",
+    "net_weight_g_per_unit": 70,
+    "evidence_status": "工单提供货号、剂型和净含量。供货页未能公开读取，实物图和标签待核。"
+  },
+  "benchmark_reference": {
+    "name": "Aumira 70g",
+    "sales_reported": 8367,
+    "window_days": 7,
+    "evidence_status": "销量为工单提供的对标口径，待核原始截图、时间窗口及统计口径。"
+  },
+  "review_notes": {
+    "image_status": "5 条提示词。批准的本店实物图、商品尺寸、配色和包装材质待核，成图验收待后续执行。",
+    "logistics_status": "10 g、2 × 1 × 1 cm 为工单录入参数，低于单盒 70 g 净重。正式上架前按 1/2/4 盒分别称量并量包裹外尺寸，同步替换 JSON 与详情草稿的物流行。",
+    "offer_status": "零初始库存，常规价暂与指定售价一致，避免编造划线原价。提交投放前核同店上架链接、售价、越南仓实货和履约口径。",
+    "claims_status": "除味程度、有效时长、配方和具体香型待核。实测之前仅表达固态、使用方式和实现场景。"
+  }
+}
