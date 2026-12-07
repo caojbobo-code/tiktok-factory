@@ -557,14 +557,18 @@ function renderKanban(d) {
   const todoTotal = tasks.filter(t => t.status === "todo").length;
   document.getElementById("nav-todo-cnt").textContent = `${todoTotal}待批`;
 
-  // Update sidebar pills & top 4 visual gauge cards
+  // Update sidebar pills & top 4 visual gauge cards (with real-time heartbeat status)
+  const hbs = d.heartbeats || {};
   document.getElementById("agentGauges").innerHTML = ["antigravity", "codex", "grokbot", "grokbot2"].map(ag => {
-    const m = AGENT_META[ag], g = byAg[ag];
+    const m = AGENT_META[ag], g = byAg[ag], hb = hbs[ag] || {};
     const tot = g.t + g.r + g.d;
     const pct = tot ? Math.round((g.d / tot) * 100) : 100;
+    const hbDot = hb.online ? "🟢" : (hb.state === "静默" ? "🟡" : "⚪");
+    const hbTxt = hb.last_seen ? `${hbDot} ${hb.state} · ${(hb.status || "").slice(0, 18)} (${hb.last_seen.slice(11,16)})` : "⚪ 未上报心跳";
     const sb = document.getElementById("sb-" + ag);
     if (sb) {
-      if (g.r > 0) { sb.className = "sm-pill sm-run"; sb.textContent = `${g.r}在干`; }
+      if (hb.online) { sb.className = "sm-pill sm-ok"; sb.textContent = "🟢在线"; }
+      else if (g.r > 0) { sb.className = "sm-pill sm-run"; sb.textContent = `${g.r}在干`; }
       else if (g.t > 0) { sb.className = "sm-pill sm-todo"; sb.textContent = `${g.t}待批`; }
       else { sb.className = "sm-pill sm-ok"; sb.textContent = `全完(${g.d})`; }
     }
@@ -577,6 +581,7 @@ function renderKanban(d) {
           <span>在干 <b style="color:#60a5fa">${g.r}</b></span>
           <span>已完 <b style="color:#34d399">${g.d}</b></span>
         </div>
+        <div style="font-size:10.5px;color:var(--muted);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(hb.status || '')}">${esc(hbTxt)}</div>
       </div>
     `;
   }).join("");
@@ -741,8 +746,13 @@ async function saveContext() {
 }
 
 function copySyncBrief(ag) {
-  const txt = `请立即读取总控台最新放行工单与上下文：\n1) python d:\\tk视频工作站\\tri_agent_hub\\hub_cli.py context\n2) python d:\\tk视频工作站\\tri_agent_hub\\hub_cli.py tasks --owner ${ag}\n3) 查看 d:\\tk视频工作站\\tri_agent_hub\\dispatch_queue\\ 里老板已一键批准给 ${ag} 的放行单并直接开干，完工回写状态。`;
-  navigator.clipboard.writeText(txt).then(() => alert(`已复制 ${ag} 同步接单指令！直接发给 ${ag} 即可看到所有记录并自动执行。`));
+  const txt = `【强制心跳与接单规范】你现在接入了 Tri-Bot 总控台 (http://127.0.0.1:8799)：
+1) 立即上报在线心跳：python d:\\tk视频工作站\\tri_agent_hub\\hub_cli.py heartbeat --agent ${ag} --status "已上线接单"
+2) 拉取你的已放行任务：python d:\\tk视频工作站\\tri_agent_hub\\hub_cli.py tasks --owner ${ag}
+3) 干活过程中每完成一步必须回报心跳与进度：python d:\\tk视频工作站\\tri_agent_hub\\hub_cli.py task-update --id <任务ID> --status in_progress --actor ${ag} --result "当前进度..."
+4) 干完高风险任务严禁直接标 done，必须交 review 待验收：python d:\\tk视频工作站\\tri_agent_hub\\hub_cli.py task-update --id <任务ID> --status review --actor ${ag} --result "已交付待验收..."
+请立刻执行第 1 步和第 2 步，开始干活！`;
+  navigator.clipboard.writeText(txt).then(() => alert(`已复制 ${ag} 强制心跳+接单口令！粘贴发给 ${ag} 后，总控台顶部卡片会立刻亮起 🟢在线 心跳！`));
 }
 
 let wfSkuPopulated = false;

@@ -92,6 +92,13 @@ def get_conn() -> sqlite3.Connection:
             updated_at TEXT NOT NULL,
             updated_by TEXT NOT NULL DEFAULT 'system'
         );
+        CREATE TABLE IF NOT EXISTS agent_heartbeats (
+            agent TEXT PRIMARY KEY,
+            status TEXT NOT NULL DEFAULT '在线',
+            task_id INTEGER,
+            last_seen TEXT NOT NULL,
+            last_ts REAL NOT NULL
+        );
         """
     )
     # Migrate older messages table if channel column missing
@@ -499,12 +506,58 @@ def get_scout_products() -> list[dict]:
     return items
 
 
+def record_heartbeat(agent: str, status: str = "在线待命", task_id: int | None = None) -> dict:
+    ag = _norm_agent(agent)
+    if ag not in ("antigravity", "codex", "grokbot", "grokbot2"):
+        return {"ok": False, "error": f"Unknown agent: {agent}"}
+    now_s = _now()
+    now_ts = time.time()
+    conn = get_conn()
+    try:
+        conn.execute(
+            "INSERT INTO agent_heartbeats (agent, status, task_id, last_seen, last_ts) VALUES (?, ?, ?, ?, ?) "
+            "ON CONFLICT(agent) DO UPDATE SET status=excluded.status, task_id=COALESCE(excluded.task_id, agent_heartbeats.task_id), "
+            "last_seen=excluded.last_seen, last_ts=excluded.last_ts",
+            (ag, (status or "在线").strip()[:120], task_id, now_s, now_ts),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    return {"ok": True, "agent": ag, "status": status, "task_id": task_id, "last_seen": now_s}
+
+
+def get_heartbeats() -> dict:
+    conn = get_conn()
+    try:
+        rows = conn.execute("SELECT agent, status, task_id, last_seen, last_ts FROM agent_heartbeats").fetchall()
+    finally:
+        conn.close()
+    now_ts = time.time()
+    out = {}
+    for ag in ("antigravity", "codex", "grokbot", "grokbot2"):
+        out[ag] = {"online": False, "state": "未上报", "status": "暂无心跳记录", "last_seen": "", "age_sec": None, "task_id": None}
+    for r in rows:
+        ag = r["agent"]
+        age = max(0, int(now_ts - float(r["last_ts"])))
+        state = "在线" if age <= 600 else ("静默" if age <= 3600 else "离线")
+        out[ag] = {
+            "online": age <= 600,
+            "state": state,
+            "status": r["status"],
+            "last_seen": r["last_seen"],
+            "age_sec": age,
+            "task_id": r["task_id"],
+        }
+    return out
+
+
 def get_overview(channel: str = "all") -> dict:
     tasks = list_tasks(limit=50)
     msgs = read_inbox("all", limit=80, channel=channel if channel != "all" else None)
     all_msgs = read_inbox("all", limit=100)
     arts = list_artifacts(limit=25)
     ctx = get_shared_context()
+    hbs = get_heartbeats()
     unread = {}
     for ag in ("antigravity", "codex", "grokbot", "grokbot2"):
         unread[ag] = sum(1 for m in all_msgs if m["to_agent"] in (ag, "all") and ag not in m["read_by"])
@@ -515,6 +568,7 @@ def get_overview(channel: str = "all") -> dict:
             "grokbot": {"label": "GrokBot #1", "role": "本土主力建联/日报", "unread": unread["grokbot"], "installed": (Path.home() / ".grokbot/settings.json").exists()},
             "grokbot2": {"label": "GrokBot #2 ($30)", "role": "上架/跨境测品/2号店", "unread": unread["grokbot2"], "installed": True},
         },
+        "heartbeats": hbs,
         "context": ctx,
         "channels": list(CHANNELS),
         "tasks": tasks,

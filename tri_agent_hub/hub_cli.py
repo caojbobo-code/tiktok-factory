@@ -67,18 +67,30 @@ def main():
     p_cs.add_argument("--actor", default="antigravity")
 
     sub.add_parser("overview", help="Show full board overview JSON")
+    p_hb = sub.add_parser("heartbeat", help="Report live agent heartbeat & current activity to 8799 dashboard")
+    p_hb.add_argument("--agent", required=True)
+    p_hb.add_argument("--status", default="在线执行中")
+    p_hb.add_argument("--task-id", type=int, default=None)
 
     args = ap.parse_args()
     if args.cmd == "post":
+        core.record_heartbeat(args.from_agent, f"发消息: {args.topic or args.content[:24]}")
         res = core.post_message(args.from_agent, args.to_agent, args.content, args.topic, args.attach)
     elif args.cmd == "inbox":
+        if args.agent != "all":
+            core.record_heartbeat(args.agent, "检查收件箱")
         res = core.read_inbox(args.agent, args.unread, args.limit, args.mark_read)
     elif args.cmd == "task-new":
         res = core.create_task(args.title, args.owner, args.creator, args.spec, args.priority, args.inputs)
     elif args.cmd == "task-update":
+        core.record_heartbeat(args.actor, f"更新任务 #{args.id} -> {args.status or 'progress'}", args.id)
         res = core.update_task(args.id, args.status, args.actor, args.result, args.outputs)
     elif args.cmd == "tasks":
+        if args.owner:
+            core.record_heartbeat(args.owner, "拉取待办任务")
         res = core.list_tasks(args.owner, args.status)
+    elif args.cmd == "heartbeat":
+        res = core.record_heartbeat(args.agent, args.status, args.task_id)
     elif args.cmd == "share":
         res = core.share_artifact(args.name, args.author, args.path, args.summary, args.tags)
     elif args.cmd == "call-codex":
