@@ -232,40 +232,47 @@ def _pick_expiry_plus_30d(page):
         if exp_inp.count() == 0:
             return ""
         exp_inp.click(timeout=4000)
-        time.sleep(0.6)
-        target = datetime.now() + timedelta(days=28)
-        # Advance next month if target month != current month
-        if target.month != datetime.now().month:
-            next_btn = page.locator(".arco-picker-header-icon:has(svg), button[aria-label*='next'], [class*='picker-next']").last
-            if next_btn.count() > 0:
-                next_btn.click(force=True, timeout=2500)
+        time.sleep(0.8)
+        now = datetime.now()
+        # Pick end of current month if >= 14 days left, else advance next month and pick day 20
+        if now.day <= 16:
+            day_str = "28"
+        else:
+            # Click single '>' next-month arrow in Pulse/Core calendar header
+            nxt = page.locator("button:has-text('›'), span:has-text('›'), [class*='next-month'], [class*='picker-next']").first
+            if nxt.count() > 0:
+                nxt.click(force=True, timeout=2500)
                 time.sleep(0.5)
-        day_str = str(target.day)
-        cell = page.locator(f".arco-picker-cell-in-view:not(.arco-picker-cell-disabled) .arco-picker-date-value:text-is('{day_str}')").last
+            day_str = "20"
+        cell = page.locator(f"td:not([class*='disabled']):has-text('{day_str}'), div[class*='date-cell']:not([class*='disabled']):has-text('{day_str}'), span:text-is('{day_str}')").last
         if cell.count() > 0:
             cell.click(force=True, timeout=3000)
         else:
-            # Fallback: pick last enabled date cell visible
-            page.locator(".arco-picker-cell-in-view:not(.arco-picker-cell-disabled)").last.click(force=True, timeout=3000)
+            page.get_by_text(day_str, exact=True).last.click(force=True, timeout=3000)
         time.sleep(0.5)
         return exp_inp.input_value()
     except Exception as exc:
         print(f"  [WARN] 日期选择异常: {exc}", flush=True)
+        try:
+            page.keyboard.press("Escape")
+        except Exception:
+            pass
         return ""
 
 
 def _add_products_and_commission(page, product_ids: list[str], commission_pct: int):
-    # Expand 选择商品 section if collapsed
-    sec_btn = page.locator("button:has-text('选择商品')").first
-    if sec_btn.count() > 0:
-        sec_btn.scroll_into_view_if_needed()
-        sec_btn.click(timeout=4000)
-        time.sleep(0.8)
-
+    # Expand Section "2 选择商品" accordion (header is a div/span, not always a <button>)
     add_prod_btn = page.locator("button:has-text('添加商品')").first
-    add_prod_btn.wait_for(state="visible", timeout=10000)
+    if not add_prod_btn.is_visible():
+        sec_hdr = page.get_by_text("选择商品", exact=True).first
+        if sec_hdr.count() > 0:
+            sec_hdr.scroll_into_view_if_needed()
+            sec_hdr.click(force=True, timeout=4000)
+            time.sleep(1.0)
+
+    add_prod_btn.wait_for(state="visible", timeout=12000)
     add_prod_btn.scroll_into_view_if_needed()
-    add_prod_btn.click(timeout=5000)
+    add_prod_btn.click(force=True, timeout=5000)
     time.sleep(1.5)
 
     drawer = page.locator("[role='dialog'], .arco-drawer, body > div").last
@@ -479,7 +486,7 @@ def run_outreach(
                     # Add products & set commission
                     _add_products_and_commission(page, product_ids, commission_pct)
 
-                    # Click 发送 and capture API response
+                    # Click 发送 and capture API response (use force=True in case Seller Assistant overlays bottom-right)
                     send_btn = page.get_by_role("button", name="发送", exact=True).last
                     send_btn.scroll_into_view_if_needed()
                     resp_data = None
@@ -488,7 +495,7 @@ def run_outreach(
                             lambda r: ("invitation_group/create" in r.url or "target_collaboration" in r.url) and r.request.method == "POST",
                             timeout=20000,
                         ) as resp_info:
-                            send_btn.click(timeout=6000)
+                            send_btn.click(force=True, timeout=6000)
                         resp_data = resp_info.value.json()
                     except Exception:
                         time.sleep(3)
