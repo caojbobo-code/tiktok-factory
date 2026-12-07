@@ -34,7 +34,7 @@ import time
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "workflows"))
-from cdp_lock import acquire_cdp_lock
+from cdp_lock import acquire_cdp_lock, ensure_cdp_browser
 
 SHOP_ID = "7494953502464379278"
 IM_URL = f"https://seller-vn.tiktok.com/affiliate/im?shop_region=VN&shop_id={SHOP_ID}"
@@ -69,6 +69,14 @@ REPLY_TEMPLATES: dict[str, str] = {
         "Nếu đã nhận hàng, bạn tranh thủ lên sớm 1 clip ngắn 15–20s quay cận cảnh test thực tế sản phẩm nha – "
         "tháng 12 đơn đang rất nóng, clip nào lên sớm & rõ nét Shop sẽ ưu tiên bơm Ads GMV Max kéo view + hoa hồng 15% ngay cho bạn nhé! "
         "Nếu cần gợi ý góc quay hay hỗ trợ đơn mẫu cứ nhắn Shop nha ❤️"
+    ),
+    "VIP_REPEAT": (
+        "Chào anh/chị {handle} ạ ❤️ Shop Kim Cát Tâm Điện cực kỳ ấn tượng với video vừa rồi của kênh – "
+        "quay quá chân thực và đã bắt đầu ra đơn siêu tốt luôn ạ! 🎉 "
+        "Shop rất mong được hợp tác sâu dài hạn cùng kênh: "
+        "1) Anh/chị quay giúp Shop thêm 2–3 video góc quay/kịch bản mới (vd: test cọ chảo cháy khét không xước / xả nước trôi dầu 3 giây / mở combo 20 miếng siêu hời) – Shop sẽ ưu tiên bơm trực tiếp ngân sách Ads GMV Max 500K₫/ngày vào clip mới của kênh để kéo view & nhân đôi hoa hồng!\n"
+        "2) Shop xin mở riêng quyền lợi VIP (ưu tiên tặng MẪU MIỄN PHÍ toàn bộ các mã hot khác tại kho Bình Dương: Bọt biển rửa mặt oval, Dao tỉa lông mày 2 đầu, Giá đỡ laptop 7mm + thêm combo khăn lưới bạc, cùng mức hoa hồng cao ưu đãi riêng cho kênh).\n"
+        "Anh/chị nhắn Shop biết mã muốn nhận thêm mẫu để kho gửi hỏa tốc hôm nay nha! Cảm ơn anh/chị rất nhiều ❤️"
     ),
 }
 
@@ -167,13 +175,14 @@ def run_wf6(
     max_nudges: int = 10,
     nudge_days: int = 4,
     dry_run: bool = False,
+    cdp_port: int = 9223,
 ) -> dict:
     from playwright.sync_api import sync_playwright
 
     ledger = _load_ledger()
     now_ts = time.time()
     now_str = time.strftime("%Y-%m-%d %H:%M:%S")
-    print(f"=== 💬 WF6 达人收件箱分拣 + 分级回复 + 催拍助手启动 | dry_run={dry_run} | max_replies={max_replies} ===", flush=True)
+    print(f"=== 💬 WF6 达人收件箱分拣 + 分级回复 + 催拍助手启动 (独立窗口 CDP {cdp_port}) | dry_run={dry_run} | max_replies={max_replies} ===", flush=True)
 
     replied_list: list[dict] = []
     nudged_list: list[dict] = []
@@ -181,12 +190,13 @@ def run_wf6(
     quota_info: dict[str, str] = {}
     sample_pending_cnt = 0
 
-    with acquire_cdp_lock("WF6", wait_timeout_s=300), sync_playwright() as p:
+    ensure_cdp_browser(port=cdp_port, start_url=IM_URL, sync_from_port=9222)
+    with acquire_cdp_lock("WF6", wait_timeout_s=300, port=cdp_port), sync_playwright() as p:
         try:
-            browser = p.chromium.connect_over_cdp("http://127.0.0.1:9222", timeout=6000)
+            browser = p.chromium.connect_over_cdp(f"http://127.0.0.1:{cdp_port}", timeout=8000)
             ctx = browser.contexts[0]
         except Exception as exc:
-            msg = f"未检测到已登录的专用 Chrome (CDP 9222)：{exc}"
+            msg = f"未检测到独立建联专用 Chrome (CDP {cdp_port})：{exc}"
             print(f"[ERROR] {msg}", flush=True)
             _save_json(STATE_PATH, {"status": "error", "error": msg, "updated_at": now_str})
             return {"ok": False, "error": msg}
@@ -387,12 +397,14 @@ def main():
     ap.add_argument("--max-nudges", type=int, default=10)
     ap.add_argument("--nudge-days", type=int, default=4)
     ap.add_argument("--dry-run", action="store_true", help="Scan & grade creators without sending messages")
+    ap.add_argument("--cdp-port", type=int, default=9223, help="Dedicated Affiliate Chrome CDP port (default 9223)")
     args = ap.parse_args()
     res = run_wf6(
         max_replies=args.max_replies,
         max_nudges=args.max_nudges,
         nudge_days=args.nudge_days,
         dry_run=args.dry_run,
+        cdp_port=args.cdp_port,
     )
     sys.exit(0 if res.get("ok") else 1)
 

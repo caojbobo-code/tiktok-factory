@@ -551,6 +551,12 @@ class HubHandler(BaseHTTPRequestHandler):
                     cmd += ["--wave-prefix", str(body["wave_prefix"]).strip()]
                 if body.get("message"):
                     cmd += ["--message", str(body["message"]).strip()]
+                if body.get("cdp_port"):
+                    cmd += ["--cdp-port", str(int(body["cdp_port"]))]
+                if body.get("loop_forever"):
+                    cmd.append("--loop-forever")
+                if body.get("sleep_between_waves"):
+                    cmd += ["--sleep-between-waves", str(int(body["sleep_between_waves"]))]
                 self._send_json(_wf_start("wf3", cmd))
                 return
             if wf_id == "wf4":
@@ -591,6 +597,8 @@ class HubHandler(BaseHTTPRequestHandler):
                 ]
                 if body.get("dry_run"):
                     cmd.append("--dry-run")
+                if body.get("cdp_port"):
+                    cmd += ["--cdp-port", str(int(body["cdp_port"]))]
                 self._send_json(_wf_start("wf6", cmd))
                 return
             if wf_id == "wf7":

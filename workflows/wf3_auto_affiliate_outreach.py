@@ -28,7 +28,7 @@ import time
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "workflows"))
-from cdp_lock import acquire_cdp_lock
+from cdp_lock import acquire_cdp_lock, ensure_cdp_browser
 
 PROFILE_DIR = ROOT / "config/seller_browser_profile"
 LEDGER_PATH = ROOT / "config/outreach_ledger.json"
@@ -430,6 +430,7 @@ def run_outreach(
     categories_override: list[str] | None = None,
     message_override: str = "",
     tier_strategy: str = "high_first",
+    cdp_port: int = 9223,
 ):
     from playwright.sync_api import sync_playwright
 
@@ -444,7 +445,7 @@ def run_outreach(
         quota_each = batch_size
 
     print(
-        f"=== 🤝 WF3 单品独立建联引擎启动 (SOP v4.0) | 单品数={len(product_ids)} | 每品目标={quota_each}人 | 佣金={commission_pct}% | 内容=短视频 | 有效期>=35天 ===",
+        f"=== 🤝 WF3 单品独立建联引擎启动 (SOP v4.0 | 独立窗口 CDP {cdp_port}) | 单品数={len(product_ids)} | 每品目标={quota_each}人 | 佣金={commission_pct}% | 内容=短视频 | 有效期>=35天 ===",
         flush=True,
     )
 
@@ -452,14 +453,15 @@ def run_outreach(
     channel = _detect_browser_channel()
     total_sent_all = 0
 
-    with acquire_cdp_lock("WF3", wait_timeout_s=600), sync_playwright() as p:
+    ensure_cdp_browser(port=cdp_port, start_url=FIND_CREATORS_URL, sync_from_port=9222)
+    with acquire_cdp_lock("WF3", wait_timeout_s=600, port=cdp_port), sync_playwright() as p:
         attached = False
         ctx = None
         try:
-            browser = p.chromium.connect_over_cdp("http://127.0.0.1:9222", timeout=5000)
+            browser = p.chromium.connect_over_cdp(f"http://127.0.0.1:{cdp_port}", timeout=8000)
             ctx = browser.contexts[0]
             attached = True
-            print("[WF3] 已接管老板已登录的专用 Chrome (CDP 9222)，独立标签页执行单品建联！", flush=True)
+            print(f"[WF3] 已接管独立建联专用 Chrome (CDP {cdp_port})，与传视频/报活动彻底隔离、互不暂停！", flush=True)
         except Exception:
             pass
         if not attached:
@@ -761,21 +763,33 @@ def main():
     ap.add_argument("--wave-prefix", default="")
     ap.add_argument("--message", default="", help="Optional override message (leave empty to auto-use per-SKU Vietnamese script!)")
     ap.add_argument("--tier-strategy", default="high_first", choices=["high_first", "low_only"])
+    ap.add_argument("--cdp-port", type=int, default=9223, help="Dedicated Chrome CDP port (default 9223, isolated from WF5/WF9 on 9222)")
+    ap.add_argument("--loop-forever", action="store_true", help="Run 7x24 continuous outreach waves without stopping")
+    ap.add_argument("--sleep-between-waves", type=int, default=1200, help="Seconds to pause between waves in --loop-forever mode")
     args = ap.parse_args()
     pids = [x.strip() for x in args.products.split(",") if x.strip()]
     cats = [x.strip() for x in args.categories.split(",") if x.strip()] or None
-    run_outreach(
-        pids,
-        commission_pct=args.commission,
-        target_count=args.target,
-        run_count=args.run_count,
-        per_product_count=args.per_product,
-        batch_size=args.batch_size,
-        wave_prefix=args.wave_prefix,
-        categories_override=cats,
-        message_override=args.message,
-        tier_strategy=args.tier_strategy,
-    )
+    wave_idx = 1
+    while True:
+        wp = f"{args.wave_prefix}_W{wave_idx}" if (args.loop_forever and args.wave_prefix) else args.wave_prefix
+        run_outreach(
+            pids,
+            commission_pct=args.commission,
+            target_count=args.target,
+            run_count=args.run_count,
+            per_product_count=args.per_product,
+            batch_size=args.batch_size,
+            wave_prefix=wp,
+            categories_override=cats,
+            message_override=args.message,
+            tier_strategy=args.tier_strategy,
+            cdp_port=args.cdp_port,
+        )
+        if not args.loop_forever:
+            break
+        wave_idx += 1
+        print(f"[WF3 7x24] 本波建联完毕，休眠 {args.sleep_between_waves}s 后自动开启第 {wave_idx} 波全新达人建联...", flush=True)
+        time.sleep(max(60, args.sleep_between_waves))
 
 
 if __name__ == "__main__":

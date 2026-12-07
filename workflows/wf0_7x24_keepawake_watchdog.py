@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
 """
-WF0: 7x24 Keep-Awake & Self-Healing Autopilot Watchdog.
-1. Calls Windows SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED)
-   every 45s so the workstation NEVER sleeps, hibernates, or suspends background jobs.
-2. Monitors and auto-heals core daemons every 60s:
-   - TikTok Factory WebUI (http://127.0.0.1:8788)
-   - Tri-Bot Master Console (http://127.0.0.1:8799)
-   - WF4 24h Video Factory Loop (Core 4 Hero SKUs, --ai-hook-target 5)
-3. Runs periodic hands-free maintenance without stealing CDP 9222 lock:
-   - Every 90 minutes: triggers WF6 (Affiliate Inbox Triage & Sample Follow-up) via Hub API if idle
-   - Every 45 minutes: if pending `ready_to_upload` queue > 0 and WF5/WF3/WF6 are idle, triggers WF5
-4. Writes live heartbeat to `config/wf0_watchdog_state.json`.
+WF0: 7x24 Keep-Awake & 3-Lane Zero-Contention Self-Healing Autopilot Watchdog.
+Runs permanently via Windows Task Scheduler (`TKFactory_7x24_Watchdog`) OUTSIDE any transient shell job object!
+
+3 Independent Zero-Contention Lanes:
+  - Lane A (Control & GPU 4080):
+      * Keeps Windows 100% awake via SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED)
+      * Auto-heals TikTok Factory WebUI (http://127.0.0.1:8788) & Tri-Bot Hub (http://127.0.0.1:8799)
+      * Keeps WF4 24h Video Factory alive (Core 4 SKUs, HK$0 trusted-clip audit fast-pass)
+      * Auto-triggers WF7 (HK$0 local V3 plate animation on RTX 4080 ComfyUI :8188) until all 4 SKUs reach 5/5 AI hooks!
+  - Lane B (Chrome CDP 9222 — Seller Center Ops Dedicated):
+      * Drains WF5 pending creative upload queue whenever pending > 0 (every 20 min) — NEVER blocked by Outreach!
+  - Lane C (Chrome CDP 9223 — Dedicated 7x24 Affiliate Window):
+      * Keeps dedicated Chrome 9223 open with mirrored TikTok session cookies
+      * Runs 7x24 WF3 Single-SKU Outreach waves (`--loop-forever --cdp-port 9223`) continuously without pausing for WF5/WF8/WF9!
+      * Alternates WF6 inbox triage & sample nudge cleanly on 9223 between waves!
 """
 from __future__ import annotations
 
@@ -24,8 +28,12 @@ import time
 import urllib.request
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "workflows"))
+from cdp_lock import ensure_cdp_browser
+
 STATE_FILE = ROOT / "config/wf0_watchdog_state.json"
 CORE4_SKUS = "dishcloth_zero_vn,oval_face_sponge_vn,laptop_stand_mini_vn,eyebrow_razor_fulltest"
+CORE4_PIDS = "1738679748299097486,1738703397814371726,1738967422904927630,1738967337902704014"
 
 ES_CONTINUOUS = 0x80000000
 ES_SYSTEM_REQUIRED = 0x00000001
@@ -36,11 +44,24 @@ def keep_windows_awake() -> bool:
     if os.name != "nt":
         return False
     try:
-        res = ctypes.windll.kernel32.SetThreadExecutionState(
-            ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED
+        return bool(
+            ctypes.windll.kernel32.SetThreadExecutionState(
+                ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED
+            )
         )
-        return bool(res)
     except Exception:
+        return False
+
+
+def _pid_alive(pid: int) -> bool:
+    if pid <= 0 or pid == os.getpid():
+        return False
+    try:
+        os.kill(pid, 0)
+        return True
+    except PermissionError:
+        return True
+    except OSError:
         return False
 
 
@@ -52,7 +73,7 @@ def http_ok(url: str, timeout: int = 5) -> bool:
         return False
 
 
-def http_json(url: str, payload: dict | None = None, timeout: int = 10) -> dict:
+def http_json(url: str, payload: dict | None = None, timeout: int = 12) -> dict:
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
     headers = {"Content-Type": "application/json"} if data else {}
     req = urllib.request.Request(url, data=data, headers=headers, method="POST" if data else "GET")
@@ -75,18 +96,6 @@ def save_state(st: dict):
     STATE_FILE.write_text(json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def _pid_alive(pid: int) -> bool:
-    if pid <= 0 or pid == os.getpid():
-        return False
-    try:
-        os.kill(pid, 0)
-        return True
-    except PermissionError:
-        return True
-    except OSError:
-        return False
-
-
 def main():
     if STATE_FILE.exists():
         try:
@@ -97,11 +106,13 @@ def main():
                 return
         except Exception:
             pass
+
     py = sys.executable
-    last_wf6 = 0.0
     last_wf5 = 0.0
-    restarts = {"web8788": 0, "hub8799": 0, "wf4": 0}
-    print(f"[WF0 7x24 Watchdog] Started PID={os.getpid()} | Core4={CORE4_SKUS}", flush=True)
+    last_wf6 = 0.0
+    last_wf7 = 0.0
+    restarts = {"web8788": 0, "hub8799": 0, "wf4": 0, "wf3": 0, "wf7": 0}
+    print(f"[WF0 7x24 3-Lane Watchdog] Started PID={os.getpid()}", flush=True)
 
     while True:
         awake_ok = keep_windows_awake()
@@ -109,7 +120,7 @@ def main():
         ts = time.strftime("%Y-%m-%d %H:%M:%S")
         actions: list[str] = []
 
-        # 1) Check WebUI :8788
+        # ── LANE A: WebUI :8788 & Hub :8799 ───────────────────────────────────
         web_up = http_ok("http://127.0.0.1:8788/")
         if not web_up:
             spawn_detached([py, "-u", str(ROOT / "web/app.py"), "--host", "0.0.0.0", "--port", "8788"], "web8788.log")
@@ -118,7 +129,6 @@ def main():
             time.sleep(3)
             web_up = http_ok("http://127.0.0.1:8788/")
 
-        # 2) Check Tri-Bot Hub :8799
         hub_up = http_ok("http://127.0.0.1:8799/api/workflows/status")
         if not hub_up:
             spawn_detached([py, "-u", str(ROOT / "tri_agent_hub/hub_web.py"), "--host", "127.0.0.1", "--port", "8799"], "hub8799.log")
@@ -127,58 +137,101 @@ def main():
             time.sleep(3)
             hub_up = http_ok("http://127.0.0.1:8799/api/workflows/status")
 
-        wf4_running = False
+        wf4_running = wf3_running = wf5_running = wf6_running = wf7_running = False
         pending_total = 0
+        ai_hooks_total = 0
+
         if hub_up:
             try:
                 st = http_json("http://127.0.0.1:8799/api/workflows/status")
                 wfs = st.get("workflows") or {}
-                wf4_running = bool((wfs.get("wf4") or {}).get("running"))
                 wf3_running = bool((wfs.get("wf3") or {}).get("running"))
+                wf4_running = bool((wfs.get("wf4") or {}).get("running"))
                 wf5_running = bool((wfs.get("wf5") or {}).get("running"))
                 wf6_running = bool((wfs.get("wf6") or {}).get("running"))
+                wf7_running = bool((wfs.get("wf7") or {}).get("running"))
+                wf8_running = bool((wfs.get("wf8") or {}).get("running"))
                 wf9_running = bool((wfs.get("wf9") or {}).get("running"))
                 qmap = st.get("queue_by_sku") or {}
                 pending_total = sum(int(v or 0) for v in qmap.values())
+                ai_map = st.get("ai_hooks_by_sku") or {}
+                ai_hooks_total = sum(int(v or 0) for v in ai_map.values())
 
-                # 3) Auto-heal WF4 24h Video Factory
+                # ── LANE A (GPU 4080): Keep WF4 alive + fill AI Hooks via HK$0 WF7 ─
                 if not wf4_running:
-                    http_json(
+                    res = http_json(
                         "http://127.0.0.1:8799/api/workflows/run",
                         {
                             "wf_id": "wf4",
                             "skus": CORE4_SKUS,
                             "target_per_sku": 80,
                             "batch_render": 10,
-                            "ai_hook_target": 5,
+                            "ai_hook_target": 0,
                             "sleep": 60,
                         },
                     )
-                    restarts["wf4"] += 1
-                    actions.append("restarted_wf4")
-                    wf4_running = True
+                    if res.get("ok"):
+                        restarts["wf4"] += 1
+                        actions.append("restarted_wf4")
+                        wf4_running = True
 
-                cdp_busy = wf3_running or wf5_running or wf6_running or wf9_running
-                # 4) Periodic WF6 inbox triage + sample follow-up (every 90 min when CDP 9222 idle)
-                if not cdp_busy and (now - last_wf6) >= 5400:
+                # Fill missing AI original hooks (target 5/SKU = 20 total) at HK$0 Gemini API spend!
+                if not wf7_running and ai_hooks_total < 20 and (now - last_wf7) >= 300:
                     res = http_json(
                         "http://127.0.0.1:8799/api/workflows/run",
-                        {"wf_id": "wf6", "max_replies": 20, "max_nudges": 10},
+                        {"wf_id": "wf7", "skus": CORE4_SKUS, "next_missing": 1},
                     )
                     if res.get("ok"):
-                        last_wf6 = now
-                        actions.append("triggered_wf6")
-                        cdp_busy = True
+                        last_wf7 = now
+                        restarts["wf7"] += 1
+                        actions.append(f"started_wf7_hk0({ai_hooks_total}/20)")
+                        wf7_running = True
 
-                # 5) Periodic WF5 pending queue drain (every 45 min if pending > 0 and CDP 9222 idle)
-                if not cdp_busy and pending_total > 0 and (now - last_wf5) >= 2700:
+                # ── LANE B (Chrome 9222): Drain WF5 Creative Upload Queue ─────
+                cdp9222_busy = wf5_running or wf8_running or wf9_running
+                if not cdp9222_busy and pending_total > 0 and (now - last_wf5) >= 1200:
                     res = http_json(
                         "http://127.0.0.1:8799/api/workflows/run",
                         {"wf_id": "wf5", "skus": CORE4_SKUS, "batch_size": 5, "max_per_sku": 10},
                     )
                     if res.get("ok"):
                         last_wf5 = now
-                        actions.append(f"triggered_wf5(pending={pending_total})")
+                        actions.append(f"started_wf5_9222(pending={pending_total})")
+                        wf5_running = True
+
+                # ── LANE C (Dedicated Chrome 9223): 7x24 Affiliate Outreach + Inbox ─
+                if ensure_cdp_browser(port=9223, sync_from_port=9222):
+                    # Periodically run WF6 inbox triage every 90 min (when WF3 isn't holding 9223)
+                    if not wf3_running and not wf6_running and (now - last_wf6) >= 5400:
+                        res = http_json(
+                            "http://127.0.0.1:8799/api/workflows/run",
+                            {"wf_id": "wf6", "max_replies": 20, "max_nudges": 10, "cdp_port": 9223},
+                        )
+                        if res.get("ok"):
+                            last_wf6 = now
+                            actions.append("started_wf6_9223")
+                            wf6_running = True
+                    # Keep 7x24 WF3 running nonstop on dedicated Chrome 9223!
+                    elif not wf3_running and not wf6_running:
+                        res = http_json(
+                            "http://127.0.0.1:8799/api/workflows/run",
+                            {
+                                "wf_id": "wf3",
+                                "products": CORE4_PIDS,
+                                "commission": 15,
+                                "target": 2000,
+                                "run_count": 120,
+                                "batch_size": 50,
+                                "wave_prefix": "Auto7x24",
+                                "cdp_port": 9223,
+                                "loop_forever": True,
+                                "sleep_between_waves": 1200,
+                            },
+                        )
+                        if res.get("ok"):
+                            restarts["wf3"] += 1
+                            actions.append("started_wf3_7x24_9223")
+                            wf3_running = True
             except Exception as exc:
                 actions.append(f"hub_check_err:{exc}")
 
@@ -188,13 +241,18 @@ def main():
             "windows_awake_lock": awake_ok,
             "web8788_up": web_up,
             "hub8799_up": hub_up,
-            "wf4_running": wf4_running,
+            "wf3_running_9223": wf3_running,
+            "wf4_running_gpu": wf4_running,
+            "wf5_running_9222": wf5_running,
+            "wf6_running_9223": wf6_running,
+            "wf7_running_4080": wf7_running,
+            "ai_hooks_total": ai_hooks_total,
             "queue_pending_total": pending_total,
             "restarts": restarts,
             "last_actions": actions,
         })
         if actions:
-            print(f"[WF0 {ts}] actions={actions} | awake={awake_ok} | pending={pending_total}", flush=True)
+            print(f"[WF0 {ts}] {actions} | awake={awake_ok} | ai_hooks={ai_hooks_total}/20 | pending={pending_total}", flush=True)
         time.sleep(50)
 
 

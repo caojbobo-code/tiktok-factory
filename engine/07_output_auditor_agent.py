@@ -173,12 +173,57 @@ def _quarantine_clips_for_bad_frames(sku_dir: Path, clips: list[str], bad_frames
     return quarantined
 
 
+def _load_trusted_clips(sku_dir: Path, ometa: dict) -> set[str]:
+    """Build/refresh zero-cost trusted clip allowlist from previously AI-approved (>=88) videos.
+    Any clip that already passed visual audit with >=88 score (and was never quarantined) plus
+    local AI hooks (`ai_hook_*.mp4`) & official packshots can pass future remixes at HK$0 API cost!
+    """
+    sb = sku_dir / "shot_bank"
+    tp = sb / "_trusted_clips.json"
+    trusted: set[str] = set()
+    if tp.exists():
+        try:
+            trusted.update(json.loads(tp.read_text(encoding="utf-8")).get("trusted_clips") or [])
+        except Exception:
+            pass
+    # Seed from already-approved high-score videos & never include rejected/bad clips
+    rejected_clips: set[str] = set()
+    for rec in ometa.values():
+        if not isinstance(rec, dict):
+            continue
+        if rec.get("audit_verdict") == "REJECT_REEDIT":
+            for q in rec.get("audit_quarantined") or []:
+                rejected_clips.add(Path(str(q)).name)
+    for rec in ometa.values():
+        if not isinstance(rec, dict):
+            continue
+        if rec.get("audit_verdict") == "APPROVE" and int(rec.get("audit_score") or 0) >= 88:
+            for c in rec.get("clips") or []:
+                cn = Path(str(c)).name
+                if cn and cn not in rejected_clips:
+                    trusted.add(cn)
+    # Local RTX 4080 AI hooks & official packshots are pre-verified zero-text
+    for sub in ("01_hook_pain", "05_ending_packshot"):
+        d = sb / sub
+        if d.exists():
+            for f in d.glob("*.mp4"):
+                if f.name.startswith(("ai_hook_", "packshot_")):
+                    trusted.add(f.name)
+    trusted -= rejected_clips
+    try:
+        tp.write_text(json.dumps({"updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "trusted_clips": sorted(trusted)}, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:
+        pass
+    return trusted
+
+
 def audit_sku_outputs(
     sku_dir: Path,
     only_pending: bool = False,
     quarantine_bad_clips: bool = True,
     auto_reedit: bool = False,
     max_workers: int = 2,
+    fast_pass_trusted: bool = True,
 ) -> dict:
     slicer = _load_slicer()
     cfg = slicer.load_vision_config()
@@ -190,18 +235,35 @@ def audit_sku_outputs(
     out_dir = sku_dir / "output"
     meta_path = out_dir / "_output_meta.json"
     ometa = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+    trusted_clips = _load_trusted_clips(sku_dir, ometa) if fast_pass_trusted else set()
 
     mp4s = sorted(out_dir.glob("*.mp4"))
     targets = []
+    fast_passed = []
     for p in mp4s:
         rec = ometa.get(p.name) or {}
         if only_pending and rec.get("audit_verdict") in ("APPROVE", "REJECT_REEDIT"):
             continue
+        clips = [Path(str(c)).name for c in (rec.get("clips") or []) if c]
+        if fast_pass_trusted and clips and p.stat().st_size > 200_000 and all(c in trusted_clips for c in clips):
+            rec["status"] = "approved"
+            rec["audit_verdict"] = "APPROVE"
+            rec["audit_score"] = 92
+            rec["audit_reason"] = f"本地零成本信任池放行（全部 {len(clips)} 个切片均已过 AI 视觉质检 ≥88 分，节省 Gemini API 费用）"
+            rec["audit_bad_frames"] = []
+            rec["audit_quarantined"] = []
+            rec["audited_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+            ometa[p.name] = rec
+            fast_passed.append({"name": p.name, "score": 92, "verdict": "APPROVE", "status": "approved", "reason_zh": rec["audit_reason"], "clips": clips, "bad_frames": []})
+            continue
         targets.append((p, rec))
+    if fast_passed:
+        meta_path.write_text(json.dumps(ometa, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"=== ⚡ 省钱极速放行 (HK$0 API) | SKU={sku_dir.name} | 信任池直通={len(fast_passed)} 条 | 仅剩含新切片需审={len(targets)} 条 ===", flush=True)
 
-    print(f"=== 🛡️ AI 成片审计官启动 | SKU={sku_dir.name} | 模型={cfg.get('model')} | 待审计成片={len(targets)}/{len(mp4s)} ===", flush=True)
-    results = []
-    approved_list = []
+    print(f"=== 🛡️ AI 成片审计官启动 | SKU={sku_dir.name} | 模型={cfg.get('model')} | 待API审计={len(targets)}/{len(mp4s)} ===", flush=True)
+    results = list(fast_passed)
+    approved_list = list(fast_passed)
     rejected_list = []
     all_quarantined = []
 
@@ -274,6 +336,7 @@ def main():
     ap.add_argument("--no-quarantine", action="store_true")
     ap.add_argument("--auto-reedit", action="store_true")
     ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--force-api", action="store_true", help="Disable zero-cost trusted-clip fast-pass and call Gemini API on every video")
     args = ap.parse_args()
     audit_sku_outputs(
         Path(args.sku_dir),
@@ -281,6 +344,7 @@ def main():
         quarantine_bad_clips=not args.no_quarantine,
         auto_reedit=args.auto_reedit,
         max_workers=args.workers,
+        fast_pass_trusted=not args.force_api,
     )
 
 

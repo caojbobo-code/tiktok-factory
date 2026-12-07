@@ -21,6 +21,7 @@ config/ai_vision.json
 config/ops_events.json
 config/tiktok_ads.json
 config/seller_browser_profile/
+config/seller_browser_profile_affiliate/
 config/crossborder_browser_profile/
 config/creative_feedback_*.json
 config/tasks/
@@ -31,11 +32,13 @@ config/auto_listing_ledger.json
 config/wf4_factory_loop_state.json
 config/wf5_uploader_state.json
 config/wf6_*.json
+config/vip_creators.json
 config/wf7_*.json
 config/wf8_*.json
 config/wf0_watchdog_state.json
 config/logs/
 config/.cdp9222.lock
+config/.cdp9223.lock
 config/_wf*.png
 ai_hooks/
 _raw_plates/

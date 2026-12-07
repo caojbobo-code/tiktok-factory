@@ -692,6 +692,54 @@ CLEAN_REF_OVERRIDES: dict[str, Path] = {
     "laptop_stand_mini_vn": ROOT / "tri_agent_hub/shared_files/ready_to_upload/laptop_stand_mini/_raw_plates/main_01_hook_a1_raw.png",
 }
 
+# Zero-cost local V3 raw editorial plates (already spotless, zero-text, product-locked on disk!)
+# Saves HK$0.50/frame Gemini image API spend by animating existing high-res plates directly on local RTX 4080!
+LOCAL_V3_PLATES: dict[str, list[Path]] = {
+    "dishcloth_zero_vn": [
+        ROOT / "tri_agent_hub/shared_files/ready_to_upload/dishcloth_zero_v3/_raw_plates/raw_detail_01_story.png",
+        ROOT / "tri_agent_hub/shared_files/ready_to_upload/dishcloth_zero_v3/_raw_plates/raw_01_cover.png",
+        ROOT / "tri_agent_hub/shared_files/ready_to_upload/dishcloth_zero_v3/_raw_plates/raw_02_macro.png",
+        ROOT / "tri_agent_hub/shared_files/ready_to_upload/dishcloth_zero_v3/_raw_plates/raw_zoom_1.png",
+        ROOT / "tri_agent_hub/shared_files/ready_to_upload/dishcloth_zero_v3/_raw_plates/raw_zoom_2.png",
+    ],
+    "eyebrow_razor_fulltest": [
+        ROOT / "tri_agent_hub/shared_files/ready_to_upload/eyebrow_razor_v3/_raw_plates/raw_detail_01_story.png",
+        ROOT / "tri_agent_hub/shared_files/ready_to_upload/eyebrow_razor_v3/_raw_plates/raw_01_cover.png",
+        ROOT / "tri_agent_hub/shared_files/ready_to_upload/eyebrow_razor_v3/_raw_plates/raw_02_macro.png",
+        ROOT / "tri_agent_hub/shared_files/ready_to_upload/eyebrow_razor_v3/_raw_plates/raw_zoom_1.png",
+        ROOT / "tri_agent_hub/shared_files/ready_to_upload/eyebrow_razor_v3/_raw_plates/raw_05_combo.png",
+    ],
+    "oval_face_sponge_vn": [
+        ROOT / "tri_agent_hub/shared_files/ready_to_upload/oval_face_sponge_v3/_raw_plates/raw_detail_01_story.png",
+        ROOT / "tri_agent_hub/shared_files/ready_to_upload/oval_face_sponge_v3/_raw_plates/raw_01_cover.png",
+        ROOT / "tri_agent_hub/shared_files/ready_to_upload/oval_face_sponge_v3/_raw_plates/raw_02_macro.png",
+        ROOT / "tri_agent_hub/shared_files/ready_to_upload/oval_face_sponge_v3/_raw_plates/raw_zoom_2.png",
+        ROOT / "tri_agent_hub/shared_files/ready_to_upload/oval_face_sponge_v3/_raw_plates/raw_05_combo.png",
+    ],
+    "laptop_stand_mini_vn": [
+        ROOT / "tri_agent_hub/shared_files/ready_to_upload/laptop_stand_mini_v3/_raw_plates/raw_detail_01_story.png",
+        ROOT / "tri_agent_hub/shared_files/ready_to_upload/laptop_stand_mini_v3/_raw_plates/raw_02_macro.png",
+        ROOT / "tri_agent_hub/shared_files/ready_to_upload/laptop_stand_mini_v3/_raw_plates/raw_zoom_1.png",
+        ROOT / "tri_agent_hub/shared_files/ready_to_upload/laptop_stand_mini_v3/_raw_plates/raw_zoom_2.png",
+        ROOT / "tri_agent_hub/shared_files/ready_to_upload/laptop_stand_mini/_raw_plates/main_05_trust_a1_raw.png",
+    ],
+}
+
+
+def build_local_zero_cost_frame(sku_id: str, scene_idx: int, out_path: Path) -> Path | None:
+    """Crop an existing zero-text high-res V3 studio plate into crisp 9:16 720x1280 at HK$0 API cost."""
+    cands = [p for p in LOCAL_V3_PLATES.get(sku_id, []) if p.exists()]
+    if not cands:
+        return None
+    src = cands[scene_idx % len(cands)]
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    # Bias right-side crop for raw_01_cover (where model + product sit) and center for studio/vertical plates
+    centering = (0.72, 0.48) if "raw_01_cover" in src.name else (0.5, 0.5)
+    with Image.open(src) as im:
+        vert = ImageOps.fit(im.convert("RGB"), (720, 1280), method=Image.Resampling.LANCZOS, centering=centering)
+        vert.save(out_path, format="PNG")
+    return out_path
+
 
 def ensure_comfy_online(auto_start: bool = False, wait_sec: int = 90) -> bool:
     try:
@@ -730,6 +778,7 @@ def run_for_sku(
     publish_to_bank: bool = False,
     reuse_frames: bool = True,
     next_missing: int = 0,
+    local_zero_cost: bool = True,
 ) -> list[dict]:
     sku_dir = ROOT / "products" / sku_id
     override_ref = CLEAN_REF_OVERRIDES.get(sku_id)
@@ -742,21 +791,24 @@ def run_for_sku(
 
     bank_dir = sku_dir / "shot_bank" / "01_hook_pain"
     if next_missing > 0:
-        selected = [sc for sc in scenes if not (bank_dir / f"ai_hook_{sc['id']}.mp4").exists()][:next_missing]
+        selected = [(idx, sc) for idx, sc in enumerate(scenes) if not (bank_dir / f"ai_hook_{sc['id']}.mp4").exists()][:next_missing]
         if not selected:
             print(f"[{sku_id}] All {len(scenes)} curated AI hook scenes already published in 01_hook_pain!", flush=True)
             return []
     else:
-        selected = scenes[:count]
+        selected = list(enumerate(scenes[:count]))
 
     results = []
-    for scene in selected:
+    for s_idx, scene in selected:
         sid = scene["id"]
         frame_path = sku_dir / "ai_hooks" / "frames" / f"{sid}.png"
         if not (reuse_frames and frame_path.exists()):
-            print(f"[{sku_id} | {sid}] Step 1: Generating 9:16 zero-text first frame via Gemini...", flush=True)
-            generate_first_frame_gemini(identity_png, scene["first_frame_prompt"], frame_path)
-            print(f"[{sku_id} | {sid}] First frame saved -> {frame_path.name}", flush=True)
+            if local_zero_cost and build_local_zero_cost_frame(sku_id, s_idx, frame_path):
+                print(f"[{sku_id} | {sid}] Step 1 (HK$0 API): Prepared 9:16 vertical first frame from local V3 plate -> {frame_path.name}", flush=True)
+            else:
+                print(f"[{sku_id} | {sid}] Step 1: Generating 9:16 zero-text first frame via Gemini...", flush=True)
+                generate_first_frame_gemini(identity_png, scene["first_frame_prompt"], frame_path)
+                print(f"[{sku_id} | {sid}] First frame saved -> {frame_path.name}", flush=True)
         else:
             print(f"[{sku_id} | {sid}] Reusing existing first frame -> {frame_path.name}", flush=True)
 
@@ -809,6 +861,7 @@ def main():
     ap.add_argument("--publish-to-bank", action="store_true", help="Copy finished clips into shot_bank/01_hook_pain/")
     ap.add_argument("--auto-start-comfy", action="store_true", help="Auto-start D:\\ComfyUI_4080 if :8188 is offline")
     ap.add_argument("--no-reuse-frames", action="store_true")
+    ap.add_argument("--use-gemini-frames", action="store_true", help="Call paid Gemini image API instead of HK$0 local V3 plates")
     args = ap.parse_args()
 
     if not ensure_comfy_online(auto_start=args.auto_start_comfy):
@@ -825,6 +878,7 @@ def main():
                 publish_to_bank=args.publish_to_bank,
                 reuse_frames=not args.no_reuse_frames,
                 next_missing=args.next_missing,
+                local_zero_cost=not args.use_gemini_frames,
             )
         )
     summary_path = ROOT / "config/wf7_ai_hooks_last_run.json"
