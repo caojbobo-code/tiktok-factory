@@ -197,7 +197,7 @@
 
     <div class="nav-tabs">
       <button class="ntab active" id="nav-kanban" onclick="switchView('kanban')"><span>📊 可视化任务看板</span><span class="sm-pill sm-todo" id="nav-todo-cnt">0待批</span></button>
-      <button class="ntab" id="nav-workflows" onclick="switchView('workflows')"><span>🤖 自动化工作流中心</span><span class="sm-pill sm-ok" id="nav-wf-cnt">4引擎</span></button>
+      <button class="ntab" id="nav-workflows" onclick="switchView('workflows')"><span>🤖 自动化工作流中心</span><span class="sm-pill sm-ok" id="nav-wf-cnt">5引擎</span></button>
       <button class="ntab" id="nav-scout" onclick="switchView('scout')"><span>🔍 选品官 SCOUT 雷达</span><span class="sm-pill sm-ok" id="nav-scout-cnt">0品</span></button>
       <button class="ntab" id="nav-chat" onclick="switchView('chat')"><span>💬 四方协作群聊</span><span style="font-size:11px">#总指挥群</span></button>
     </div>
@@ -275,10 +275,10 @@
     <section class="pane" id="view-workflows">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 15px">
         <div>
-          <div style="font-weight:800;font-size:14px">🤖 自动化工作流中心 · 告别空转（选品上架 + 达人建联 + 24h 自驱视频厂 4 件套）</div>
-          <div style="font-size:12px;color:var(--muted);margin-top:2px">WF2/WF3 复用持久化 Chrome 目录 <code>config/seller_browser_profile</code>；WF4 驱动本机 RTX 4080 SUPER 24 小时自动「采源/导链 → AI拆镜 → 混剪 → AI审片 → 入待传队列」。</div>
+          <div style="font-weight:800;font-size:14px">🤖 自动化工作流中心 · 告别空转与弹窗（上架 + 建联 + 24h 视频厂 + 零弹窗传创意作品 5 件套）</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">WF2/WF3/WF5 共享本机持久化 Chrome 目录 <code>config/seller_browser_profile</code>（登一次永久免登，<strong>彻底 0 弹窗上传视频</strong>）；WF4 过审一批会自动触发 WF5 静默直传。</div>
         </div>
-        <div style="font-size:12px;color:#34d399;font-weight:700" id="wfSummary">就绪 · 4 个工作流引擎在线</div>
+        <div style="font-size:12px;color:#34d399;font-weight:700" id="wfSummary">就绪 · 5 个工作流引擎在线</div>
       </div>
 
       <div class="wf-grid">
@@ -397,6 +397,32 @@
             <button class="btn-stop" onclick="stopWF('wf4')">■ 停止循环</button>
           </div>
           <div class="wf-log" id="wf4-log">等待启动 WF4（亦支持后台常驻守护进程自动更新状态）...</div>
+        </div>
+
+        <!-- WF5 -->
+        <div class="wf-card" style="--wfc:#ec4899;grid-column:span 2">
+          <div class="wf-head">
+            <div>
+              <div class="wf-title">📤 WF5 · 本机零弹窗「创意作品」自动上传机器人 (告别验证提交弹窗！)</div>
+              <div class="wf-desc">直接读取待传队列 <code>config/gmvmax_publish_queue.json</code> → 走本机 Chrome 静默按商品 ID 批量暗投上传（不展示主页）→ 自动回写已传账本，0 弹窗打扰！</div>
+            </div>
+            <span class="sm-pill sm-ok" id="wf5-badge">待命</span>
+          </div>
+          <div class="wf-form">
+            <div class="wf-row">
+              <div><label>指定上传 SKU (留空=自动传全部非修眉刀新品队列)</label><input id="wf5-skus" placeholder="留空则自动上传支架/鹰嘴钳/小夜灯/洗脸扑/洗碗布队列" /></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+                <div><label>单批视频数 (≤20)</label><input id="wf5-batch" type="number" value="10" min="1" max="20" /></div>
+                <div><label>每品本轮上限</label><input id="wf5-max" type="number" value="20" min="1" max="50" /></div>
+              </div>
+            </div>
+            <div style="font-size:11px;color:#f9a8d4;line-height:1.45" id="wf5-summary">待传队列读取中...</div>
+          </div>
+          <div class="wf-actions">
+            <button class="btn-approve" onclick="runWF('wf5')">▶ 零弹窗一键上传队列</button>
+            <button class="btn-stop" onclick="stopWF('wf5')">■ 停止上传</button>
+          </div>
+          <div class="wf-log" id="wf5-log">等待启动 WF5（首次需双击 一键登录商家后台_供WF2WF3复用.bat 登一次本土店；之后 WF4 出片自动触发零弹窗直传）...</div>
         </div>
       </div>
     </section>
@@ -786,7 +812,7 @@ async function refreshWorkflows() {
     if (!d.ok) return;
     const wfs = d.workflows || {};
     let runningCnt = 0;
-    ["wf1", "wf2", "wf3", "wf4"].forEach(id => {
+    ["wf1", "wf2", "wf3", "wf4", "wf5"].forEach(id => {
       const st = wfs[id] || {};
       if (st.running) runningCnt++;
       const b = document.getElementById(id + "-badge");
@@ -813,10 +839,17 @@ async function refreshWorkflows() {
         b4.textContent = `守护运行 #${wf4s.cycle||1}`;
       }
     }
+    const wf5s = d.wf5_state || {};
+    const qmap = d.queue_by_sku || {};
+    const wf5Sum = document.getElementById("wf5-summary");
+    if (wf5Sum) {
+      const qtxt = Object.entries(qmap).map(([k, v]) => `${k.replace(/_vn|_fulltest/g,"")}:${v}条`).join(" · ") || "当前全部已传完";
+      wf5Sum.textContent = `待传队列: ${qtxt} | 上轮结果: ${wf5s.status || "待命"} (已传 ${wf5s.uploaded_last_run || 0} 条 · ${wf5s.updated_at || "—"})${wf5s.error ? " | ⚠️ " + wf5s.error : ""}`;
+    }
     const navPill = document.getElementById("nav-wf-cnt");
     if (navPill) {
       navPill.className = runningCnt > 0 ? "sm-pill sm-run" : "sm-pill sm-ok";
-      navPill.textContent = runningCnt > 0 ? `${runningCnt}运行中` : "4引擎";
+      navPill.textContent = runningCnt > 0 ? `${runningCnt}运行中` : "5引擎";
     }
     const sumEl = document.getElementById("wfSummary");
     if (sumEl) sumEl.textContent = runningCnt > 0 ? `⚡ 当前有 ${runningCnt} 个工作流在后台自动运行` : `就绪 · 共 ${(d.ready_skus||[]).length} 个标准 SKU 上架包可用`;
@@ -859,6 +892,10 @@ async function runWF(id) {
     payload.skus = document.getElementById("wf4-skus").value.trim();
     payload.target_per_sku = Number(document.getElementById("wf4-target").value || 50);
     payload.batch_render = Number(document.getElementById("wf4-batch").value || 10);
+  } else if (id === "wf5") {
+    payload.skus = document.getElementById("wf5-skus").value.trim();
+    payload.batch_size = Number(document.getElementById("wf5-batch").value || 10);
+    payload.max_per_sku = Number(document.getElementById("wf5-max").value || 20);
   }
   const res = await fetch("/api/workflows/run", { method: "POST", body: JSON.stringify(payload) }).then(r => r.json());
   if (!res.ok) alert(res.error || "启动失败");

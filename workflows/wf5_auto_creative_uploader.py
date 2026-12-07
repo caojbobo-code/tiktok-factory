@@ -1,0 +1,472 @@
+#!/usr/bin/env python3
+"""
+Workflow 5: Zero-Popup Local Playwright Creative Assets Auto-Uploader (本机零弹窗全自动传「创意作品」).
+
+Uses the boss's persistent local Chrome/Edge profile (`config/seller_browser_profile/`, shared with WF2 & WF3)
+so approved videos from `config/gmvmax_publish_queue.json` are uploaded directly into TikTok Shop VN
+`店铺广告 -> 创意作品` (dark-post mode: public TikTok profile display OFF) with ZERO built-in browser popups!
+
+Strict safety rules:
+- NEVER touches recharge/payment pages.
+- NEVER bypasses login or CAPTCHAs: if login or verification appears, pauses cleanly and notifies the boss.
+- Atomically marks every confirmed uploaded video (`status="uploaded"`) in `config/gmvmax_publish_queue.json`
+  so zero videos are ever double-uploaded.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parent.parent
+PROFILE_DIR = ROOT / "config/seller_browser_profile"
+QUEUE_PATH = ROOT / "config/gmvmax_publish_queue.json"
+STATE_PATH = ROOT / "config/wf5_uploader_state.json"
+
+CREATIVE_URL = (
+    "https://seller-vn.tiktok.com/ads-creation/manage-analyze"
+    "?origin=SC_ads_tab_button_PC&mpa=1&shop_region=VN&reporting_type=video"
+)
+
+# Live Kim Cát Tâm Điện SKU -> (product_id, Vietnamese ad caption <= 95 chars)
+SKU_PRODUCT_MAP: dict[str, dict[str, str]] = {
+    "laptop_stand_mini_vn": {
+        "product_id": "1738967337902704014",
+        "name_zh": "迷你折叠笔记本支架",
+        "caption_vi": "Giá đỡ laptop mini gấp gọn 7mm, nâng 8-13 độ thoáng nhiệt, gọn nhẹ #giadolaptop #phukien",
+    },
+    "eagle_nail_clipper_vn": {
+        "product_id": "1738967389046670734",
+        "name_zh": "25度鹰嘴脚趾甲钳",
+        "caption_vi": "Kềm cắt khóe móng chân mũi đại bàng 25 độ thép không gỉ cắt êm #kemcatmong #chamsocmong",
+    },
+    "usb_mini_nightlight_vn": {
+        "product_id": "1738967460431103374",
+        "name_zh": "USB迷你LED小夜灯",
+        "caption_vi": "Đèn ngủ LED mini cắm cổng USB nhỏ gọn ánh sáng dịu mắt siêu tiện #denngumini #giadung",
+    },
+    "oval_face_sponge_vn": {
+        "product_id": "1738967422904927630",
+        "name_zh": "椭圆带手带洗脸扑",
+        "caption_vi": "Bọt biển rửa mặt oval có quai cầm, lỗ xốp siêu mịn tạo bọt êm da #botbienruamat #lamdep",
+    },
+    "dishcloth_zero_vn": {
+        "product_id": "1738679748299097486",
+        "name_zh": "不沾油加厚钢丝洗碗布",
+        "caption_vi": "Khăn rửa bát lưới bạc không dính dầu mỡ, cọ sạch nồi chảo không trầy #khanruabat #giadung",
+    },
+    "eyebrow_razor_fulltest": {
+        "product_id": "1738703397814371726",
+        "name_zh": "淡紫色双头修眉刀",
+        "caption_vi": "Dao tỉa lông mày 2 đầu kèm lược chải an toàn gọn nhẹ dễ dùng #daotialongmay #lamdep",
+    },
+}
+
+LEGACY_UPLOADED_PREFIXES = (
+    "oval_face_sponge_vn_v0007_",
+    "oval_face_sponge_vn_v0012_",
+    "oval_face_sponge_vn_v0014_",
+    "oval_face_sponge_vn_v0016_",
+    "oval_face_sponge_vn_v0020_",
+    "oval_face_sponge_vn_v0021_",
+    "dishcloth_zero_vn_v0025_",
+    "dishcloth_zero_vn_v0027_",
+    "dishcloth_zero_vn_v0028_",
+    "dishcloth_zero_vn_v0030_",
+)
+
+
+def _detect_browser_channel() -> str | None:
+    if Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe").exists():
+        return "chrome"
+    if Path(r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe").exists():
+        return "chrome"
+    if Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe").exists():
+        return "msedge"
+    return None
+
+
+def _load_queue() -> dict:
+    if not QUEUE_PATH.exists():
+        return {"items": []}
+    try:
+        q = json.loads(QUEUE_PATH.read_text(encoding="utf-8"))
+        return {"items": q} if isinstance(q, list) else q
+    except Exception:
+        return {"items": []}
+
+
+def _save_queue(q: dict):
+    QUEUE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    tmp = QUEUE_PATH.with_suffix(".tmp")
+    tmp.write_text(json.dumps(q, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp, QUEUE_PATH)
+
+
+def _save_state(st: dict):
+    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    tmp = STATE_PATH.with_suffix(".tmp")
+    tmp.write_text(json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp, STATE_PATH)
+
+
+def sync_approved_to_queue() -> dict:
+    """Ensure all approved videos across active SKUs are present in `config/gmvmax_publish_queue.json`."""
+    q = _load_queue()
+    items = q.setdefault("items", [])
+    existing_paths = {it.get("path") for it in items if isinstance(it, dict)}
+
+    for sku in SKU_PRODUCT_MAP:
+        mp = ROOT / "products" / sku / "output" / "_output_meta.json"
+        if not mp.exists():
+            continue
+        try:
+            meta = json.loads(mp.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        for fn, v in sorted(meta.items()):
+            if isinstance(v, dict) and v.get("status") == "approved":
+                fp = str((ROOT / "products" / sku / "output" / fn).resolve())
+                if Path(fp).exists() and fp not in existing_paths:
+                    items.append({
+                        "sku": sku,
+                        "file": fn,
+                        "path": fp,
+                        "status": "ready_to_upload",
+                        "added_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+                    })
+                    existing_paths.add(fp)
+
+    for it in items:
+        fn = it.get("file", "")
+        if any(fn.startswith(p) for p in LEGACY_UPLOADED_PREFIXES):
+            it["status"] = "uploaded"
+
+    _save_queue(q)
+    return q
+
+
+def _wait_for_login(page, max_wait_s: int = 240) -> bool:
+    t0 = time.time()
+    warned = False
+    while time.time() - t0 < max_wait_s:
+        url = (page.url or "").lower()
+        if "login" not in url and "account/login" not in url and "verify" not in url:
+            try:
+                if page.get_by_text("创意作品").first.is_visible(timeout=2500) or page.locator("button:has-text('添加')").first.is_visible(timeout=1500):
+                    return True
+            except Exception:
+                pass
+        if not warned:
+            print(
+                "[WF5 等待登录/验证] 请先双击运行 d:\\tk视频工作站\\一键登录商家后台_供WF2WF3复用.bat "
+                "或在弹出窗口登录一次 Kim Cát Tâm Điện（绝不绕过验证码），登录后将自动继续...",
+                flush=True,
+            )
+            warned = True
+        time.sleep(4)
+    return False
+
+
+def _has_captcha(page) -> bool:
+    try:
+        for sel in (
+            "iframe[src*='captcha']",
+            "div[id*='captcha']",
+            "text=请完成安全验证",
+            "text=Verify to continue",
+        ):
+            if page.locator(sel).first.is_visible(timeout=500):
+                return True
+    except Exception:
+        pass
+    return False
+
+
+def _upload_one_batch(page, sku: str, info: dict[str, str], batch_items: list[dict]) -> bool:
+    pid = info["product_id"]
+    caption = info["caption_vi"][:98]
+    files = [it["path"] for it in batch_items]
+    print(f"  [WF5 上传批次] {info['name_zh']} ({pid}) | {len(files)} 条成片...", flush=True)
+
+    # Ensure we are on Creative Assets page cleanly
+    if "reporting_type=video" not in (page.url or ""):
+        page.goto(CREATIVE_URL, wait_until="domcontentloaded", timeout=45000)
+        page.wait_for_timeout(3000)
+
+    if _has_captcha(page):
+        print("  [安全暂停] 检测到平台验证弹窗，停止自动操作并等待人工处理。", flush=True)
+        return False
+
+    # Close any leftover modal
+    try:
+        done_btn = page.get_by_role("button", name="完成")
+        if done_btn.first.is_visible(timeout=1000):
+            done_btn.first.click()
+            page.wait_for_timeout(800)
+    except Exception:
+        pass
+
+    # 1) Click "+ 添加" -> menuitem "上传视频"
+    add_btn = page.locator("button:has-text('添加')").first
+    add_btn.wait_for(state="visible", timeout=20000)
+    add_btn.click()
+    upload_item = page.get_by_role("menuitem", name="上传视频").first
+    upload_item.wait_for(state="visible", timeout=10000)
+    upload_item.click()
+    page.wait_for_timeout(1200)
+
+    # 2) Select product ID & click 下一步
+    sel_prod = page.get_by_role("button", name="选择商品").first
+    sel_prod.wait_for(state="visible", timeout=15000)
+    sel_prod.click()
+    search_input = page.get_by_placeholder("搜索商品名称或 ID").first
+    search_input.wait_for(state="visible", timeout=10000)
+    search_input.fill(pid)
+    page.wait_for_timeout(1200)
+    opt = page.get_by_role("option").filter(has_text=pid).first
+    opt.wait_for(state="visible", timeout=10000)
+    opt.click()
+    page.wait_for_timeout(600)
+    page.get_by_role("button", name="下一步").first.click()
+    page.wait_for_timeout(1200)
+
+    # 3) Step 1 of 3: Attach MP4 files (ZERO built-in browser popup!)
+    dropzone = page.get_by_text("拖拽文件到此处，或点击上传").first
+    dropzone.wait_for(state="visible", timeout=15000)
+    with page.expect_file_chooser(timeout=15000) as fc_info:
+        dropzone.click()
+    fc_info.value.set_files(files)
+    print(f"    -> 已选定 {len(files)} 个本地 MP4，等待前端校验...", flush=True)
+
+    # Wait for 下一步 button to become enabled
+    next_btn = page.get_by_role("button", name="下一步").last
+    enabled = False
+    for _ in range(45):
+        try:
+            if next_btn.is_visible() and not next_btn.is_disabled():
+                enabled = True
+                break
+        except Exception:
+            pass
+        page.wait_for_timeout(1000)
+    if not enabled:
+        print("  [WARN] 等待视频校验超时，跳过本批次。", flush=True)
+        return False
+    next_btn.click()
+    print("    -> 校验通过，正在上传至 TikTok Shop 服务器...", flush=True)
+
+    # 4) Step 3: Wait for all files to finish uploading -> click 确定
+    confirm_btn = page.get_by_role("button", name="确定").last
+    uploaded_ok = False
+    for sec in range(180):
+        try:
+            if confirm_btn.is_visible() and not confirm_btn.is_disabled():
+                uploaded_ok = True
+                break
+        except Exception:
+            pass
+        if sec % 15 == 14:
+            print(f"    -> 上传中 ({sec + 1}s)...", flush=True)
+        page.wait_for_timeout(1000)
+    if not uploaded_ok:
+        print("  [WARN] 上传至服务器超时 (180s)，跳过本批次。", flush=True)
+        return False
+    confirm_btn.click()
+    page.wait_for_timeout(1500)
+
+    # 5) Final Details: Caption + Dark-Post (Public Profile OFF) + Apply to all ON -> 保存
+    cap_box = page.get_by_placeholder("输入广告创意文案").first
+    cap_box.wait_for(state="visible", timeout=15000)
+
+    # Ensure "应用于所有上传的视频" switch is ON when >1 video
+    if len(files) > 1:
+        try:
+            sw = page.get_by_role("switch").first
+            if sw.is_visible() and sw.get_attribute("aria-checked") == "false":
+                sw.click()
+                page.wait_for_timeout(300)
+        except Exception:
+            pass
+
+    # Ensure "在公开的 TikTok 主页显示" is UNCHECKED (dark-post ads!)
+    try:
+        pub_row = page.locator("label:has-text('在公开的 TikTok 主页显示'), div:has-text('在公开的 TikTok 主页显示')").last
+        pub_cb = pub_row.locator("input[type='checkbox']").first
+        if pub_cb.count() > 0 and pub_cb.is_checked():
+            pub_cb.uncheck(force=True)
+            page.wait_for_timeout(300)
+    except Exception:
+        pass
+
+    cap_box.fill(caption)
+    page.wait_for_timeout(800)
+
+    save_btn = page.get_by_role("button", name="保存").last
+    for _ in range(15):
+        if not save_btn.is_disabled():
+            break
+        page.wait_for_timeout(500)
+    save_btn.click()
+
+    # 6) Verify 视频上传成功
+    page.get_by_text("视频上传成功").first.wait_for(state="visible", timeout=45000)
+    print(f"  [SUCCESS ✅] {info['name_zh']} 批次 {len(files)} 条 -> 视频上传成功！", flush=True)
+
+    # Dismiss completion dialog cleanly
+    try:
+        done_btn = page.get_by_role("button", name="完成").first
+        if done_btn.is_visible(timeout=3000):
+            done_btn.click()
+            page.wait_for_timeout(1000)
+    except Exception:
+        page.goto(CREATIVE_URL, wait_until="domcontentloaded", timeout=30000)
+        page.wait_for_timeout(2000)
+    return True
+
+
+def run_uploader(
+    skus: list[str] | None = None,
+    batch_size: int = 10,
+    max_per_sku: int = 20,
+    include_razor: bool = False,
+    headless: bool = False,
+    login_wait_s: int = 180,
+) -> dict:
+    from playwright.sync_api import sync_playwright
+
+    q = sync_approved_to_queue()
+    items = q.get("items") or []
+    allowed_skus = set(skus) if skus else set(SKU_PRODUCT_MAP.keys())
+    if not include_razor and not skus:
+        allowed_skus.discard("eyebrow_razor_fulltest")
+
+    # Group pending items by SKU
+    by_sku: dict[str, list[dict]] = {}
+    for it in items:
+        s = it.get("sku", "")
+        if s not in allowed_skus or s not in SKU_PRODUCT_MAP:
+            continue
+        if it.get("status") == "ready_to_upload" and Path(it.get("path", "")).exists():
+            by_sku.setdefault(s, []).append(it)
+
+    pending_total = sum(min(len(v), max_per_sku) for v in by_sku.values())
+    print(
+        f"=== 🚀 WF5 本机零弹窗「创意作品」自动上传启动 | 待传={pending_total}条 | 分布={{ {', '.join(f'{k}:{len(v)}' for k,v in by_sku.items())} }} ===",
+        flush=True,
+    )
+    if pending_total == 0:
+        _save_state({"status": "idle", "uploaded_last_run": 0, "pending": 0, "updated_at": time.strftime("%Y-%m-%d %H:%M:%S")})
+        return {"ok": True, "uploaded": 0, "message": "暂无待上传成片"}
+
+    PROFILE_DIR.mkdir(parents=True, exist_ok=True)
+    channel = _detect_browser_channel()
+    uploaded_total = 0
+    errors: list[str] = []
+
+    with sync_playwright() as p:
+        launch_kwargs = dict(
+            user_data_dir=str(PROFILE_DIR),
+            headless=headless,
+            viewport={"width": 1366, "height": 860},
+            args=["--disable-blink-features=AutomationControlled", "--start-maximized"],
+        )
+        if channel:
+            launch_kwargs["channel"] = channel
+        try:
+            ctx = p.chromium.launch_persistent_context(**launch_kwargs)
+        except Exception as exc:
+            msg = f"浏览器 Profile 被占用或启动失败（请先关闭占用 config/seller_browser_profile 的 Chrome 窗口）：{exc}"
+            print(f"[ERROR] {msg}", flush=True)
+            _save_state({"status": "error", "error": msg, "updated_at": time.strftime("%Y-%m-%d %H:%M:%S")})
+            return {"ok": False, "uploaded": 0, "error": msg}
+
+        try:
+            page = ctx.pages[0] if ctx.pages else ctx.new_page()
+            page.goto(CREATIVE_URL, wait_until="domcontentloaded", timeout=45000)
+            page.wait_for_timeout(3000)
+
+            if not _wait_for_login(page, max_wait_s=login_wait_s):
+                msg = "未检测到商家后台登录态：请双击 一键登录商家后台_供WF2WF3复用.bat 登录一次 Kim Cát Tâm Điện 后关闭窗口，WF5 即可永久零弹窗自动传片！"
+                print(f"[NEED_LOGIN] {msg}", flush=True)
+                _save_state({"status": "need_login", "error": msg, "pending": pending_total, "updated_at": time.strftime("%Y-%m-%d %H:%M:%S")})
+                return {"ok": False, "uploaded": 0, "need_login": True, "error": msg}
+
+            for sku, sku_items in by_sku.items():
+                info = SKU_PRODUCT_MAP[sku]
+                todo = sku_items[:max_per_sku]
+                for i in range(0, len(todo), batch_size):
+                    chunk = todo[i : i + batch_size]
+                    try:
+                        ok = _upload_one_batch(page, sku, info, chunk)
+                        if ok:
+                            now_str = time.strftime("%Y-%m-%d %H:%M:%S")
+                            for it in chunk:
+                                it["status"] = "uploaded"
+                                it["uploaded_at"] = now_str
+                            _save_queue(q)
+                            uploaded_total += len(chunk)
+                            _save_state({
+                                "status": "running",
+                                "last_sku": sku,
+                                "uploaded_last_run": uploaded_total,
+                                "updated_at": now_str,
+                            })
+                        else:
+                            errors.append(f"{sku} batch {i // batch_size + 1} paused/skipped")
+                            break
+                    except Exception as exc:
+                        err = f"{sku} batch failed: {exc}"
+                        print(f"  [ERROR] {err}", flush=True)
+                        errors.append(err)
+                        # Reload cleanly before next SKU
+                        try:
+                            page.goto(CREATIVE_URL, wait_until="domcontentloaded", timeout=30000)
+                            page.wait_for_timeout(2000)
+                        except Exception:
+                            pass
+                        break
+        finally:
+            try:
+                ctx.close()
+            except Exception:
+                pass
+
+    rem = sum(1 for it in (q.get("items") or []) if it.get("status") == "ready_to_upload" and it.get("sku") != "eyebrow_razor_fulltest")
+    _save_state({
+        "status": "done" if not errors else "partial",
+        "uploaded_last_run": uploaded_total,
+        "pending": rem,
+        "errors": errors,
+        "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+    })
+    print(f"=== ✅ WF5 本轮结束 | 成功零弹窗上传={uploaded_total} 条 | 队列剩余={rem} 条 ===", flush=True)
+    return {"ok": len(errors) == 0, "uploaded": uploaded_total, "remaining": rem, "errors": errors}
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Workflow 5: Zero-Popup Local Creative Assets Uploader")
+    ap.add_argument("--skus", default="", help="Comma-separated SKU folder names (default: all non-razor active SKUs)")
+    ap.add_argument("--batch-size", type=int, default=10, help="Videos per upload batch (max 20, safe default 10)")
+    ap.add_argument("--max-per-sku", type=int, default=20, help="Max videos to upload per SKU in one run")
+    ap.add_argument("--include-razor", action="store_true", help="Also upload remaining eyebrow_razor_fulltest videos")
+    ap.add_argument("--headless", action="store_true", help="Run Chrome headless (only works after initial login)")
+    ap.add_argument("--login-wait", type=int, default=120, help="Seconds to wait for login if session expired")
+    args = ap.parse_args()
+    skus = [s.strip() for s in args.skus.split(",") if s.strip()] or None
+    res = run_uploader(
+        skus=skus,
+        batch_size=max(1, min(20, args.batch_size)),
+        max_per_sku=args.max_per_sku,
+        include_razor=args.include_razor,
+        headless=args.headless,
+        login_wait_s=args.login_wait,
+    )
+    sys.exit(0 if res.get("ok") else 1)
+
+
+if __name__ == "__main__":
+    main()

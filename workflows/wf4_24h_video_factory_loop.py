@@ -182,6 +182,20 @@ def _mark_urls_imported(sku_dir: Path):
     (sku_dir / "raw_videos" / ".urls_imported_cnt").write_text(str(len(lines)), encoding="utf-8")
 
 
+def _ensure_slot_fallback(sku_dir: Path, clips: dict[str, int]) -> dict[str, int]:
+    """If a SKU has rich demo/closeup clips (>=12) but 03_proof_result is empty, borrow cleanest action demos so rendering never stalls."""
+    if clips["03_proof_result"] == 0 and clips["02_action_demo"] >= 6 and clips["04_product_closeup"] >= 2:
+        src_dir = sku_dir / "shot_bank" / "02_action_demo"
+        dst_dir = sku_dir / "shot_bank" / "03_proof_result"
+        dst_dir.mkdir(parents=True, exist_ok=True)
+        for src in sorted(src_dir.glob("*.mp4"))[:6]:
+            dst = dst_dir / f"borrow_{src.name}"
+            if not dst.exists():
+                shutil.copy2(src, dst)
+        return _count_clean_clips(sku_dir)
+    return clips
+
+
 def run_cycle(
     skus: list[str],
     target_per_sku: int = 50,
@@ -189,6 +203,7 @@ def run_cycle(
     min_clips: int = 12,
     loop_forever: bool = True,
     sleep_s: int = 60,
+    auto_upload: bool = True,
 ):
     py = sys.executable
     cycle = 0
@@ -260,7 +275,9 @@ def run_cycle(
                 core_clips = clips["02_action_demo"] + clips["03_proof_result"] + clips["04_product_closeup"]
 
                 # Self-heal if core slots still missing due to foreign text overlays in top/bottom banners
-                if clips["02_action_demo"] == 0 or clips["03_proof_result"] == 0 or clips["04_product_closeup"] == 0:
+                clips = _ensure_slot_fallback(sku_dir, clips)
+            core_clips = clips["02_action_demo"] + clips["03_proof_result"] + clips["04_product_closeup"]
+            if clips["02_action_demo"] == 0 or clips["03_proof_result"] == 0 or clips["04_product_closeup"] == 0:
                     summary[slug]["phase"] = "self_heal_crop"
                     _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
                     n_crop = _self_heal_clean_crop(sku_dir, max_files=8)
@@ -270,6 +287,8 @@ def run_cycle(
                         clips = _count_clean_clips(sku_dir)
                         core_clips = clips["02_action_demo"] + clips["03_proof_result"] + clips["04_product_closeup"]
 
+            clips = _ensure_slot_fallback(sku_dir, clips)
+            core_clips = clips["02_action_demo"] + clips["03_proof_result"] + clips["04_product_closeup"]
             if clips["02_action_demo"] == 0 or clips["03_proof_result"] == 0 or clips["04_product_closeup"] == 0:
                 summary[slug]["phase"] = "need_clips"
                 summary[slug]["core_clips"] = core_clips
@@ -308,6 +327,15 @@ def run_cycle(
             }
             did_work = True
             print(f"  [DONE {slug}] 本轮结束 -> 累计过审={len(approved_after)}/{target_per_sku} | 新入待传队列={queued_new} 条", flush=True)
+            if auto_upload and queued_new > 0 and slug != "eyebrow_razor_fulltest":
+                summary[slug]["phase"] = "wf5_uploading"
+                _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
+                print(f"  [WF5 自动零弹窗直传] 触发 wf5_auto_creative_uploader.py ({slug})...", flush=True)
+                subprocess.run(
+                    [py, "-u", str(ROOT / "workflows/wf5_auto_creative_uploader.py"), "--skus", slug, "--login-wait", "15"],
+                    check=False,
+                    timeout=300,
+                )
             _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
 
         _save_state({"pid": pid, "cycle": cycle, "active_sku": "idle" if not did_work else "rotating", "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
@@ -326,9 +354,18 @@ def main():
     ap.add_argument("--min-clips", type=int, default=12)
     ap.add_argument("--once", action="store_true", help="Run 1 full cycle and exit")
     ap.add_argument("--sleep", type=int, default=60)
+    ap.add_argument("--no-auto-upload", action="store_true", help="Disable automatic WF5 Creative Assets upload after audit")
     args = ap.parse_args()
     skus = [s.strip() for s in args.skus.split(",") if s.strip()]
-    run_cycle(skus, target_per_sku=args.target_per_sku, batch_render=args.batch_render, min_clips=args.min_clips, loop_forever=not args.once, sleep_s=args.sleep)
+    run_cycle(
+        skus,
+        target_per_sku=args.target_per_sku,
+        batch_render=args.batch_render,
+        min_clips=args.min_clips,
+        loop_forever=not args.once,
+        sleep_s=args.sleep,
+        auto_upload=not args.no_auto_upload,
+    )
 
 
 if __name__ == "__main__":

@@ -22,6 +22,8 @@ READY_DIR = HUB_DIR / "shared_files" / "ready_to_upload"
 OUTREACH_LEDGER = ROOT_DIR / "config" / "outreach_ledger.json"
 AUTO_LISTING_LEDGER = ROOT_DIR / "config" / "auto_listing_ledger.json"
 WF4_STATE_FILE = ROOT_DIR / "config" / "wf4_factory_loop_state.json"
+WF5_STATE_FILE = ROOT_DIR / "config" / "wf5_uploader_state.json"
+QUEUE_FILE = ROOT_DIR / "config" / "gmvmax_publish_queue.json"
 sys.path.insert(0, str(HUB_DIR))
 import hub_core as core
 import hub_mcp as mcp_mod
@@ -35,6 +37,7 @@ WF_STATE: dict[str, dict] = {
     "wf2": {"running": False, "pid": None, "cmd": "", "started_at": "", "exit_code": None, "logs": deque(maxlen=160), "proc": None},
     "wf3": {"running": False, "pid": None, "cmd": "", "started_at": "", "exit_code": None, "logs": deque(maxlen=160), "proc": None},
     "wf4": {"running": False, "pid": None, "cmd": "", "started_at": "", "exit_code": None, "logs": deque(maxlen=160), "proc": None},
+    "wf5": {"running": False, "pid": None, "cmd": "", "started_at": "", "exit_code": None, "logs": deque(maxlen=160), "proc": None},
 }
 
 
@@ -157,6 +160,23 @@ def _wf_status() -> dict:
             wf4_state = json.loads(WF4_STATE_FILE.read_text(encoding="utf-8"))
         except Exception:
             pass
+    wf5_state = {}
+    if WF5_STATE_FILE.exists():
+        try:
+            wf5_state = json.loads(WF5_STATE_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    queue_by_sku: dict[str, int] = {}
+    if QUEUE_FILE.exists():
+        try:
+            qd = json.loads(QUEUE_FILE.read_text(encoding="utf-8"))
+            qitems = qd if isinstance(qd, list) else (qd.get("items") or [])
+            for it in qitems:
+                if isinstance(it, dict) and it.get("status") == "ready_to_upload":
+                    s = it.get("sku") or "unknown"
+                    queue_by_sku[s] = queue_by_sku.get(s, 0) + 1
+        except Exception:
+            pass
     wfs = {}
     with WF_LOCK:
         for k, st in WF_STATE.items():
@@ -174,6 +194,8 @@ def _wf_status() -> dict:
         "ready_skus": _list_ready_skus(),
         "outreach": outreach,
         "wf4_state": wf4_state,
+        "wf5_state": wf5_state,
+        "queue_by_sku": queue_by_sku,
     }
 
 
@@ -525,6 +547,21 @@ class HubHandler(BaseHTTPRequestHandler):
                 if body.get("once"):
                     cmd.append("--once")
                 self._send_json(_wf_start("wf4", cmd))
+                return
+            if wf_id == "wf5":
+                cmd = [
+                    py, "-u", str(WF_DIR / "wf5_auto_creative_uploader.py"),
+                    "--batch-size", str(int(body.get("batch_size") or 10)),
+                    "--max-per-sku", str(int(body.get("max_per_sku") or 20)),
+                    "--login-wait", str(int(body.get("login_wait") or 120)),
+                ]
+                if body.get("skus"):
+                    cmd += ["--skus", str(body["skus"]).strip()]
+                if body.get("include_razor"):
+                    cmd.append("--include-razor")
+                if body.get("headless"):
+                    cmd.append("--headless")
+                self._send_json(_wf_start("wf5", cmd))
                 return
             self._send_json({"ok": False, "error": f"不支持的工作流: {wf_id}"}, 400)
             return
