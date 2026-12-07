@@ -201,10 +201,9 @@ def _upload_one_batch(page, sku: str, info: dict[str, str], batch_items: list[di
     files = [it["path"] for it in batch_items]
     print(f"  [WF5 上传批次] {info['name_zh']} ({pid}) | {len(files)} 条成片...", flush=True)
 
-    # Ensure we are on Creative Assets page cleanly
-    if "reporting_type=video" not in (page.url or ""):
-        page.goto(CREATIVE_URL, wait_until="domcontentloaded", timeout=45000)
-        page.wait_for_timeout(3000)
+    # Always load Creative Assets page cleanly before every batch to avoid stale modal/file-input state from previous batch
+    page.goto(CREATIVE_URL, wait_until="domcontentloaded", timeout=45000)
+    page.wait_for_timeout(3000)
 
     if _has_captcha(page):
         print("  [安全暂停] 检测到平台验证弹窗，停止自动操作并等待人工处理。", flush=True)
@@ -243,12 +242,16 @@ def _upload_one_batch(page, sku: str, info: dict[str, str], batch_items: list[di
     page.get_by_role("button", name="下一步").first.click()
     page.wait_for_timeout(1200)
 
-    # 3) Step 1 of 3: Attach MP4 files (ZERO built-in browser popup!)
+    # 3) Step 1 of 3: Attach MP4 files (ZERO built-in browser popup! Fallback to direct input[type=file] if chooser stalls)
     dropzone = page.get_by_text("拖拽文件到此处，或点击上传").first
     dropzone.wait_for(state="visible", timeout=15000)
-    with page.expect_file_chooser(timeout=15000) as fc_info:
-        dropzone.click()
-    fc_info.value.set_files(files)
+    try:
+        with page.expect_file_chooser(timeout=15000) as fc_info:
+            dropzone.click()
+        fc_info.value.set_files(files, timeout=60000)
+    except Exception:
+        fi = page.locator("input[type='file']").first
+        fi.set_input_files(files, timeout=60000)
     print(f"    -> 已选定 {len(files)} 个本地 MP4，等待前端校验...", flush=True)
 
     # Wait for 下一步 button to become enabled

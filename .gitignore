@@ -33,6 +33,8 @@ config/wf5_uploader_state.json
 config/wf6_*.json
 config/wf7_*.json
 config/wf8_*.json
+config/wf0_watchdog_state.json
+config/logs/
 config/.cdp9222.lock
 config/_wf*.png
 ai_hooks/
