@@ -376,8 +376,18 @@ def run_uploader(
         )
         if channel:
             launch_kwargs["channel"] = channel
+        attached = False
         try:
-            ctx = p.chromium.launch_persistent_context(**launch_kwargs)
+            # Prefer attaching to the boss's already-logged-in Chrome (session cookies survive, zero relaunch)
+            browser = p.chromium.connect_over_cdp("http://127.0.0.1:9222", timeout=4000)
+            ctx = browser.contexts[0]
+            attached = True
+            print("[WF5] 已接管老板已登录的专用 Chrome (CDP 9222)", flush=True)
+        except Exception:
+            pass
+        try:
+            if not attached:
+                ctx = p.chromium.launch_persistent_context(**launch_kwargs)
         except Exception as exc:
             msg = f"浏览器 Profile 被占用或启动失败（请先关闭占用 config/seller_browser_profile 的 Chrome 窗口）：{exc}"
             print(f"[ERROR] {msg}", flush=True)
@@ -385,7 +395,7 @@ def run_uploader(
             return {"ok": False, "uploaded": 0, "error": msg}
 
         try:
-            page = ctx.pages[0] if ctx.pages else ctx.new_page()
+            page = ctx.new_page() if attached else (ctx.pages[0] if ctx.pages else ctx.new_page())
             page.goto(CREATIVE_URL, wait_until="domcontentloaded", timeout=45000)
             page.wait_for_timeout(3000)
 
@@ -431,7 +441,10 @@ def run_uploader(
                         break
         finally:
             try:
-                ctx.close()
+                if attached:
+                    page.close()
+                else:
+                    ctx.close()
             except Exception:
                 pass
 
