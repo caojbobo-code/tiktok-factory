@@ -261,7 +261,7 @@
           <div id="col-todo"></div>
         </div>
         <div class="kcol">
-          <div class="kcol-head"><span style="color:#60a5fa">🔵 正在执行中</span><span class="kcnt" id="kc-run">0</span></div>
+          <div class="kcol-head"><span style="color:#60a5fa">🔵 执行中 / 🔍 待验收</span><span class="kcnt" id="kc-run">0</span></div>
           <div id="col-run"></div>
         </div>
         <div class="kcol">
@@ -506,6 +506,22 @@ async function setStatus(id, status) {
   refresh(false);
 }
 
+async function rejectTask(id, owner) {
+  const reason = prompt(`请输入任务 #${id} 验收不通过的原因（将打回给 ${owner} 重做）：`, "产品一致性/数据核对未通过，请按标准返工");
+  if (!reason || !reason.trim()) return;
+  const res = await fetch("/api/task/reject", {
+    method: "POST",
+    body: JSON.stringify({ task_id: id, reason: reason.trim(), actor: "user" })
+  }).then(r => r.json());
+  if (!res.ok) return alert(res.error || "打回失败");
+  if (res.auto_restarted) {
+    alert(`❌ 已打回任务 #${id}！系统已自动携带打回原因重新唤醒 Codex 返工。`);
+  } else {
+    alert(`❌ 已打回任务 #${id} 给 ${owner} 重做，并已同步到群聊！`);
+  }
+  refresh(true);
+}
+
 async function reassignOwner(id, newOwner) {
   await fetch("/api/task/update", { method: "POST", body: JSON.stringify({ task_id: id, owner: newOwner, actor: "user" }) });
   refresh(false);
@@ -580,7 +596,7 @@ function renderKanban(d) {
     return `
       <div class="kcard" style="--sc:${sc}">
         <div class="kcard-top">
-          <span class="role-chip ${t.owner}">#${t.id} · ${esc(om.name)}</span>
+          <span class="role-chip ${t.owner}">#${t.id} · ${esc(om.name)}${t.status === "review" ? " · 🔍待验收" : ""}</span>
           <span style="font-size:10.5px;color:var(--dim);font-family:Consolas,monospace">${esc((t.updated_at||"").slice(5,16))}</span>
         </div>
         <div class="kcard-title">${esc(t.title)}</div>
@@ -591,7 +607,9 @@ function renderKanban(d) {
           <select class="btn-sm" style="padding:5px 6px;background:#0a0d16;color:#cbd5e1" title="改派执行人" onchange="reassignOwner(${t.id}, this.value)">
             ${["grokbot","codex","grokbot2","antigravity"].map(ag => `<option value="${ag}" ${t.owner===ag?'selected':''}>派:${AGENT_META[ag].name}</option>`).join("")}
           </select>
-          ${t.status !== "done" ? `<button class="btn-sm" onclick="setStatus(${t.id},'done')">✔ 完工</button>` : ""}
+          ${t.status === "in_progress" ? `<button class="btn-sm" style="border-color:#a855f7;color:#d8b4fe" onclick="setStatus(${t.id},'review')">🔍 交验收</button>` : ""}
+          ${t.status !== "todo" ? `<button class="btn-sm" style="border-color:rgba(239,68,68,.55);color:#fca5a5" onclick="rejectTask(${t.id},'${t.owner}')">❌ 打回重做</button>` : ""}
+          ${t.status !== "done" ? `<button class="btn-sm" style="border-color:rgba(16,185,129,.5);color:#6ee7b7" onclick="setStatus(${t.id},'done')">✔ 验收通过</button>` : ""}
           ${t.status === "done" ? `<button class="btn-sm" onclick="setStatus(${t.id},'todo')">↩ 重开</button>` : ""}
         </div>
       </div>

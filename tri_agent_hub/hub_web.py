@@ -349,6 +349,47 @@ class HubHandler(BaseHTTPRequestHandler):
             res = core.update_task(int(body["task_id"]), body.get("status"), body.get("actor", "user"), body.get("result"), body.get("output_files"), body.get("owner"), body.get("channel", "general"))
             self._send_json(res)
             return
+        if path == "/api/task/reject":
+            tid = int(body["task_id"])
+            reason = (body.get("reason") or "验收不通过，请按标准返工").strip()
+            actor = body.get("actor", "user")
+            tasks = [t for t in core.list_tasks() if t["id"] == tid]
+            if not tasks:
+                self._send_json({"ok": False, "error": f"任务 #{tid} 不存在"}, 404)
+                return
+            t = tasks[0]
+            owner = t["owner"]
+            res = core.update_task(
+                tid,
+                status="in_progress",
+                actor=actor,
+                result=f"❌ [验收打回重做] {reason}",
+                channel=body.get("channel", "general"),
+            )
+            core.post_message(
+                actor,
+                owner,
+                f"❌ 任务 #{tid}《{t['title']}》验收不通过，已打回重做！\n打回原因：{reason}",
+                topic=f"验收打回 #{tid}",
+                channel=body.get("channel", "general"),
+            )
+            auto_restarted = False
+            if owner == "codex":
+                rework_prompt = (
+                    f"【验收不通过·打回重做】任务 #{tid}《{t['title']}》被验收官打回！\n"
+                    f"原始要求：{t.get('spec') or ''}\n"
+                    f"本次打回原因：{reason}\n"
+                    f"请严格针对上述问题修复并自审通过后再交付！"
+                )
+                threading.Thread(
+                    target=_run_codex_bg,
+                    args=(rework_prompt, actor, body.get("channel", "general"), f"打回重做 #{tid}: {t['title'][:28]}"),
+                    daemon=True,
+                ).start()
+                auto_restarted = True
+            res["auto_restarted"] = auto_restarted
+            self._send_json(res)
+            return
         if path == "/api/task/approve":
             tid = int(body["task_id"])
             res = core.approve_and_dispatch_task(tid, actor=body.get("actor", "user"), note=body.get("note", ""))
