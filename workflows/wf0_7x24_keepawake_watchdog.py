@@ -220,7 +220,7 @@ def main():
                                 "products": CORE4_PIDS,
                                 "commission": 15,
                                 "target": 2000,
-                                "run_count": 120,
+                                "run_count": 200,
                                 "batch_size": 50,
                                 "wave_prefix": "Auto7x24",
                                 "cdp_port": 9223,

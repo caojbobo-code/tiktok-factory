@@ -228,12 +228,51 @@ def _apply_filters(page, categories: list[str], levels: list[str], video_only: b
     time.sleep(1.4)
 
 
-def _select_fresh_creators(page, need: int, known_handles: set[str], check_quota: bool = False) -> list[str]:
+def _read_exhausted_tier_bands(page) -> set[str]:
+    """Read TikTok Seller Center's live top-right quota banner (`达人触达额度：5 级 - 6 级、7 级 - 8 级 已达到额度上限`).
+    Returns set of truly exhausted band keys among {'7-8', '5-6', '3-4'}.
+    """
+    exhausted: set[str] = set()
+    try:
+        txt = page.evaluate("() => (document.body.innerText || '').slice(0, 1200)")
+        m = re.search(r"达人触达额度[^\n]{0,80}已达到额度上限", txt)
+        if m:
+            seg = m.group(0)
+            if re.search(r"7\s*级\s*-\s*8\s*级", seg):
+                exhausted.add("7-8")
+            if re.search(r"5\s*级\s*-\s*6\s*级", seg):
+                exhausted.add("5-6")
+            if re.search(r"3\s*级\s*-\s*4\s*级", seg):
+                exhausted.add("3-4")
+    except Exception:
+        pass
+    return exhausted
+
+
+def _tier_band_key(levels: list[str]) -> str:
+    s = ",".join(levels)
+    if "7 级" in s or "8 级" in s:
+        return "7-8"
+    if "5 级" in s or "6 级" in s:
+        return "5-6"
+    if "3 级" in s or "4 级" in s:
+        return "3-4"
+    return "0-2"
+
+
+def _select_fresh_creators(page, need: int, known_handles: set[str], check_quota: bool = False) -> tuple[list[str], bool]:
+    """Select up to `need` fresh creators (up to 50/plan).
+    Returns `(selected_handles, quota_exhausted_confirmed)`.
+    Never aborts a 50-person plan on a single un-invitable row or React UI re-validation blink!
+    """
     selected_handles: list[str] = []
     seen_handles: set[str] = set()
     inv_btn = page.locator("button:has-text('批量邀请')").first
+    consec_disabled = 0
+    empty_scrolls = 0
+    quota_hit = False
 
-    for scroll_round in range(14):
+    for scroll_round in range(28):
         rows = page.locator("table tbody tr").filter(has=page.locator("input[type='checkbox']"))
         total = rows.count()
         if total == 0:
@@ -243,6 +282,7 @@ def _select_fresh_creators(page, need: int, known_handles: set[str], check_quota
             texts = rows.all_inner_texts()
         except Exception:
             texts = []
+        new_seen_this_round = 0
         for idx, raw_txt in enumerate(texts):
             if len(selected_handles) >= need:
                 break
@@ -256,9 +296,20 @@ def _select_fresh_creators(page, need: int, known_handles: set[str], check_quota
             if handle in known_handles or handle in seen_handles:
                 continue
             seen_handles.add(handle)
+            new_seen_this_round += 1
             try:
-                cb = rows.nth(idx).locator("input[type='checkbox']").first
-                lbl = rows.nth(idx).locator("label").first
+                row_el = rows.nth(idx)
+                # Fast pre-check: if this row's own '邀请' button is disabled, skip ONLY this row cleanly!
+                row_inv = row_el.locator("button:has-text('邀请')").first
+                if row_inv.count() > 0 and row_inv.is_disabled():
+                    consec_disabled += 1
+                    if check_quota and consec_disabled >= 6 and len(selected_handles) == 0:
+                        print("  [高档位额度探针] 连续 6 位达人「邀请」按钮全灰，确认本档位周额度已用尽！", flush=True)
+                        return [], True
+                    continue
+
+                cb = row_el.locator("input[type='checkbox']").first
+                lbl = row_el.locator("label").first
                 if not cb.is_checked():
                     if lbl.count() > 0:
                         lbl.scroll_into_view_if_needed(timeout=2000)
@@ -267,30 +318,58 @@ def _select_fresh_creators(page, need: int, known_handles: set[str], check_quota
                         cb.dispatch_event("click")
                 if cb.is_checked():
                     if check_quota:
-                        time.sleep(0.6)
+                        # Give TikTok React state a clean beat to validate quota before checking disabled
+                        time.sleep(0.45)
                         if inv_btn.count() > 0 and inv_btn.is_disabled():
+                            time.sleep(0.8)
+                        if inv_btn.count() > 0 and inv_btn.is_disabled():
+                            # Uncheck THIS single row first (might be 1 restricted creator OR real quota cap!)
                             if lbl.count() > 0:
                                 lbl.click(force=True, timeout=1500)
-                            if len(selected_handles) == 0:
-                                print("  [高档位额度探针] 勾选第 1 人即显示「批量邀请」置灰（本周高等级额度=0），秒切下一档位！", flush=True)
-                                return []
-                            print(f"  [高档位额度探针] 本周剩余高等级精确额度={len(selected_handles)} 人，立刻发车不浪费！", flush=True)
-                            return selected_handles
+                            else:
+                                cb.dispatch_event("click")
+                            time.sleep(0.3)
+                            consec_disabled += 1
+                            if consec_disabled >= 3:
+                                quota_hit = True
+                                if len(selected_handles) == 0:
+                                    print("  [高档位额度探针] 连续 3 位达人触发「批量邀请」置灰，确认本档位周额度=0！", flush=True)
+                                    return [], True
+                                print(f"  [高档位额度探针] 本档位剩余精确额度={len(selected_handles)} 人（连续 3 次触顶确认），立刻发车不浪费！", flush=True)
+                                return selected_handles, True
+                            continue
+                    consec_disabled = 0
                     selected_handles.append(handle)
             except Exception:
                 continue
 
         if len(selected_handles) >= need:
             break
+        if new_seen_this_round == 0:
+            empty_scrolls += 1
+            if empty_scrolls >= 4:
+                break
+        else:
+            empty_scrolls = 0
         try:
             if total > 0:
                 rows.last.scroll_into_view_if_needed(timeout=3000)
+            page.evaluate(
+                """() => {
+                    window.scrollBy(0, 1800);
+                    for (const el of document.querySelectorAll('div')) {
+                        if (el.scrollHeight > el.clientHeight + 120 && el.clientHeight > 250) {
+                            el.scrollTop += 1400;
+                        }
+                    }
+                }"""
+            )
             page.mouse.wheel(0, 2000)
             time.sleep(1.5)
         except Exception:
             break
 
-    return selected_handles
+    return selected_handles, quota_hit
 
 
 def _pick_expiry_min_30d(page) -> str:
@@ -488,8 +567,8 @@ def run_outreach(
                 print("❌ 等待登录/验证超时，安全退出。", flush=True)
                 return
 
-            # Track whether weekly high-tier quota is already known exhausted in this run
-            high_tier_exhausted = (tier_strategy != "high_first")
+            # Track ONLY truly confirmed-exhausted tier bands across products (never poison 3-4级 because 1 product ran out of P1!)
+            exhausted_bands: set[str] = set() if tier_strategy == "high_first" else {"7-8", "5-6", "3-4"}
             need_reload_before_batch = False
 
             for pid in product_ids:
@@ -514,40 +593,44 @@ def run_outreach(
 
                 prod_rec = ledger["by_product"].setdefault(pid, {"total_invited": 0, "invited_handles": [], "batches": []})
                 known_handles = set(h.lower() for h in (prod_rec.get("invited_handles") or []))
-                # Also merge any handles previously invited in legacy multi-product plans containing this pid!
                 for k_prev, rec_prev in (ledger.get("by_product") or {}).items():
                     if pid in [x.strip() for x in str(k_prev).split(",")]:
                         known_handles.update(h.lower() for h in (rec_prev.get("invited_handles") or []))
                 already = int(prod_rec.get("total_invited", 0))
                 rem_prod = quota_each if (per_product_count > 0 or run_count > 0) else max(0, target_count - already)
 
-                print(f"\n================ 🎯 单品独立建联：{prof['name_zh']} ({pid}) | 目标={rem_prod}人 ================", flush=True)
+                print(f"\n================ 🎯 单品独立建联：{prof['name_zh']} ({pid}) | 目标={rem_prod}人 (每计划满编{batch_size}人) ================", flush=True)
                 if rem_prod <= 0:
                     print(f"  ✅ {prof['name_zh']} 已达成累计目标 ({already}/{target_count})，跳过。", flush=True)
                     continue
 
                 sent_this_prod = 0
                 batch_no = len(prod_rec.get("batches") or []) + 1
-                cat_stage_idx = 0
-                tier_queue = (
+                # STRICT PRIORITY ORDER: Tier-outer, Category-inner!
+                # Exhaust ALL Lv7-8 -> ALL Lv5-6 -> ALL Lv3-4 across BOTH P1 & P2 BEFORE EVER touching Lv0-2!
+                tier_bands = (
                     [["0 级", "1 级", "2 级"]]
-                    if high_tier_exhausted
+                    if tier_strategy != "high_first"
                     else [["7 级", "8 级"], ["5 级", "6 级"], ["3 级", "4 级"], ["0 级", "1 级", "2 级"]]
                 )
-                tier_idx = 0
+                work_stages = [(lv, sl, cs) for lv in tier_bands for (sl, cs) in cat_stages]
+                ws_idx = 0
 
-                while sent_this_prod < rem_prod and cat_stage_idx < len(cat_stages):
+                while sent_this_prod < rem_prod and ws_idx < len(work_stages):
                     if _check_captcha(page):
                         print("⚠️ 检测到安全验证/滑块，按合规红线自动暂停！", flush=True)
                         return
 
-                    stage_label, cats = cat_stages[cat_stage_idx]
-                    levels = tier_queue[tier_idx]
+                    levels, stage_label, cats = work_stages[ws_idx]
+                    band_key = _tier_band_key(levels)
+                    if band_key in exhausted_bands:
+                        ws_idx += 1
+                        continue
+
                     need = min(batch_size, rem_prod - sent_this_prod)
                     print(f"\n[{prof['name_zh']} | Batch #{batch_no} | {stage_label} {cats} | 档位 {levels}] 目标勾选 {need} 人...", flush=True)
 
                     try:
-                        # Reload cleanly ONLY from the 2nd batch onward so initial page load is never interrupted by a duplicate goto!
                         if need_reload_before_batch or ("affiliate/creator" not in (page.url or "")):
                             try:
                                 page.goto(FIND_CREATORS_URL, wait_until="commit", timeout=45000)
@@ -556,40 +639,32 @@ def run_outreach(
                             time.sleep(5)
                         need_reload_before_batch = True
 
-                        # Wide-funnel creator discovery (跨境Leon SOP: keep both Video+Live creators in search pool,
-                        # then lock "带货视频" inside the invitation form so we never throw away half the active pool!)
+                        # Live top-right TikTok quota banner check (0.1s skip of truly exhausted Lv7-8 / Lv5-6 / Lv3-4!)
+                        live_exhausted = _read_exhausted_tier_bands(page)
+                        if live_exhausted:
+                            exhausted_bands.update(live_exhausted)
+                        if band_key in exhausted_bands:
+                            print(f"  [实时额度横幅] TikTok 明确显示 {band_key} 级已达本周上限，直接跳过切下一档！", flush=True)
+                            ws_idx += 1
+                            continue
+
                         _apply_filters(page, cats, levels, video_only=False)
-                        is_high_tier = not any(x in levels for x in ("0 级", "1 级", "2 级"))
-                        handles = _select_fresh_creators(page, need, known_handles, check_quota=is_high_tier)
+                        is_high_tier = (band_key != "0-2")
+                        handles, quota_hit = _select_fresh_creators(page, need, known_handles, check_quota=is_high_tier)
+
+                        if quota_hit and not handles:
+                            exhausted_bands.add(band_key)
+                            print(f"  [逐档降级] 确认 {band_key} 级本周额度已用尽，切入下一档位（绝不跳过未用完的 3-4级！）", flush=True)
+                            ws_idx += 1
+                            continue
 
                         if not handles:
-                            if is_high_tier and tier_idx + 1 < len(tier_queue):
-                                # Each tier band (Lv7-8 / Lv5-6 / Lv3-4) has its OWN independent weekly quota!
-                                # Step down ONE tier at a time so we NEVER skip unused Lv5-6 (100) or Lv3-4 (298) quota!
-                                tier_idx += 1
-                                next_lv = tier_queue[tier_idx]
-                                if any(x in next_lv for x in ("0 级", "1 级", "2 级")):
-                                    high_tier_exhausted = True
-                                print(f"  [逐档降级] 当前高等级档位额度=0，切入下一档位：{next_lv}（不跳过 5-6级/3-4级独立额度！）", flush=True)
-                                try:
-                                    page.goto(FIND_CREATORS_URL, wait_until="commit", timeout=45000)
-                                except Exception:
-                                    pass
-                                time.sleep(4)
-                                continue
-                            # Current category stage exhausted -> expand to related categories!
-                            if cat_stage_idx + 1 < len(cat_stages):
-                                cat_stage_idx += 1
-                                next_lbl, next_cats = cat_stages[cat_stage_idx]
-                                print(f"  [类目扩池] {stage_label} 全新达人已扫完，自动拓展至 {next_lbl}：{next_cats}！", flush=True)
-                                try:
-                                    page.goto(FIND_CREATORS_URL, wait_until="commit", timeout=45000)
-                                except Exception:
-                                    pass
-                                time.sleep(4)
-                                continue
-                            print(f"  [提示] {prof['name_zh']} 主类目与强相关类目均已无更多新达人，切下一个品。", flush=True)
-                            break
+                            print(f"  [类目扩池] {stage_label} ({band_key}级) 已无更多未邀达人，自动切至下一类目/档位！", flush=True)
+                            ws_idx += 1
+                            continue
+
+                        if quota_hit:
+                            exhausted_bands.add(band_key)
 
                         print(f"  ✓ 已勾选 {len(handles)} 位全新达人（示例：{', '.join(handles[:5])}）", flush=True)
 
