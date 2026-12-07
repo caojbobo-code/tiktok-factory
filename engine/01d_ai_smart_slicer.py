@@ -328,10 +328,11 @@ def query_storyboard_vlm(identity_img: Image.Image, storyboard_img: Image.Image,
             f"- 02_action_demo / demo: hands actively demonstrating or using the hero product ({profile.get('product_name_zh')}) on a real surface/object.\n"
             f"- 03_proof_result / proof: clear visual result, sparkling clean finish, easy rinsing, before/after payoff, or durability proof.\n"
             f"- 04_product_closeup / closeup: clear close-up of the hero product texture, structure, weave/material, or multi-piece stack/bundle.\n\n"
-            f"QUALITY RULES:\n"
+            f"QUALITY RULES (STRICT ZERO FOREIGN TEXT):\n"
             f"1. Skip idle talking-head frames where the product is not shown.\n"
-            f"2. Skip heavy split-screen/PiP reaction overlays or huge center text walls (small corner captions are acceptable if the main product action is clear).\n"
-            f"3. Set same_mold=true whenever the segment clearly shows the same type of product as Image 1, and needs_recolor=false.\n\n"
+            f"2. STRICT ZERO-TEXT GATE: If ANY English, Thai, Tagalog, Spanish, Chinese, or Indonesian baked-in caption, title banner, TikTok comment reply box, price sticker, or watermark appears ANYWHERE in the segment (top, middle, bottom, or corner), you MUST set has_dirty_text=true so it is rejected! Only set has_dirty_text=false when the frame is 100% pure clean video footage with ZERO text overlays.\n"
+            f"3. Set has_pip=true for any split-screen, picture-in-picture, or reaction box.\n"
+            f"4. Set same_mold=true whenever the segment clearly shows the same type of product as Image 1, and needs_recolor=false.\n\n"
             f"Reply ONLY with valid JSON:\n"
             f'{{"segments": [{{"start": 0.5, "end": 3.8, "slot": "02_action_demo", "subtag": "demo", "same_mold": true, "has_dirty_text": false, "has_pip": false, "detected_color": "silver", "needs_recolor": false, "reason": "short zh"}}]}}'
         )
