@@ -244,6 +244,38 @@ def _comfy_reachable() -> bool:
         return False
 
 
+def _run_child(cmd: list[str], timeout: int | None = None) -> int:
+    """Run child engine/workflow with real UTF-8 pipe + DEVNULL stdin (prevents pythonw WinError 6 & surfaces live logs)."""
+    env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1")
+    proc = subprocess.Popen(
+        cmd,
+        cwd=str(ROOT),
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env=env,
+    )
+    assert proc.stdout is not None
+    lines: list[str] = []
+    t0 = time.time()
+    for raw in iter(proc.stdout.readline, ""):
+        ln = raw.rstrip("\r\n")
+        if ln:
+            lines.append(ln)
+            if any(k in ln for k in ("[PROGRESS", "[WARN", "[跳过", "Batch complete", "合格放行", "打回重剪", "AI入库", "审计完成", "智能拆镜完成", "Error", "Traceback", "已上传")):
+                print(f"    {ln[:220]}", flush=True)
+        if timeout and (time.time() - t0) > timeout:
+            proc.kill()
+            raise subprocess.TimeoutExpired(cmd, timeout)
+    rc = proc.wait()
+    if rc != 0 and lines:
+        print(f"    [CHILD_RC={rc}] " + " | ".join(lines[-3:])[:300], flush=True)
+    return rc
+
+
 def run_cycle(
     skus: list[str],
     target_per_sku: int = 50,
@@ -254,7 +286,7 @@ def run_cycle(
     auto_upload: bool = True,
     ai_hook_target: int = 5,
 ):
-    py = sys.executable
+    py = silent_win.console_python()
     cycle = 0
     pid = os.getpid()
     print(f"=== 🏭 WF4 24小时自驱视频工厂启动 (PID {pid}) | SKUs={skus} | 每品目标={target_per_sku}条 | 每批={batch_render}条 ===", flush=True)
@@ -309,9 +341,8 @@ def run_cycle(
                 _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
                 print(f"  [自动采源+导链] 运行 00_fetch_sources.py ({slug})...", flush=True)
                 try:
-                    subprocess.run(
+                    _run_child(
                         [py, "-u", str(ROOT / "engine/00_fetch_sources.py"), "--sku-dir", str(sku_dir), "--per-query", "8", "--max-total", "14", "--workers", "4"],
-                        check=False,
                         timeout=360,
                     )
                 except subprocess.TimeoutExpired:
@@ -322,7 +353,7 @@ def run_cycle(
                 summary[slug]["phase"] = "ai_slicing"
                 _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
                 print(f"  [AI 智能拆镜] 运行 01d_ai_smart_slicer.py ({slug})...", flush=True)
-                subprocess.run([py, "-u", str(ROOT / "engine/01d_ai_smart_slicer.py"), "--sku-dir", str(sku_dir), "--max-videos", "24"], check=False)
+                _run_child([py, "-u", str(ROOT / "engine/01d_ai_smart_slicer.py"), "--sku-dir", str(sku_dir), "--max-videos", "24"], timeout=420)
                 clips = _count_clean_clips(sku_dir)
                 core_clips = clips["02_action_demo"] + clips["03_proof_result"] + clips["04_product_closeup"]
 
@@ -390,20 +421,20 @@ def run_cycle(
                 summary[slug]["core_clips"] = core_clips
                 _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
                 print(f"  [4080 混剪] 渲染 {need} 条防重越南语成片 ({slug} | 源片={distinct_srcs} / 开场池={opening_cnt} / 安全上限={safe_cap})...", flush=True)
-                r_mix = subprocess.run(
+                r_mix_rc = _run_child(
                     [py, "-u", str(ROOT / "engine/02_mix_and_render.py"), "--sku-dir", str(sku_dir), "--count", str(need)],
-                    check=False,
+                    timeout=600,
                 )
-                r_mix_ok = (r_mix.returncode == 0)
+                r_mix_ok = (r_mix_rc == 0)
 
             # 4) Mandatory AI Output Auditor Gate (--only-pending --workers 4 to save API & double speed)
             if r_mix_ok:
                 summary[slug]["phase"] = "ai_auditing"
                 _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
                 print(f"  [AI 审片官] 仅审新片 + 自动隔离坏切片 ({slug})...", flush=True)
-                subprocess.run(
+                _run_child(
                     [py, "-u", str(ROOT / "engine/07_output_auditor_agent.py"), "--sku-dir", str(sku_dir), "--only-pending", "--workers", "4"],
-                    check=False,
+                    timeout=480,
                 )
 
             approved_after = _count_approved(sku_dir)

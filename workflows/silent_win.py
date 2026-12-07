@@ -5,9 +5,23 @@ launched from pythonw.exe / background daemons, while leaving Chrome/Edge GUI un
 from __future__ import annotations
 
 import os
+from pathlib import Path
 import subprocess
+import sys
 
 _PATCHED = False
+
+
+def console_python() -> str:
+    """Return python.exe sibling when running under pythonw.exe.
+    Combined with CREATE_NO_WINDOW + SW_HIDE, python.exe spawns ZERO CMD windows
+    while preserving valid stdin/stdout/stderr pipes (avoiding pythonw WinError 6 & dropped logs)."""
+    exe = Path(sys.executable)
+    if os.name == "nt" and exe.name.lower() == "pythonw.exe":
+        cand = exe.with_name("python.exe")
+        if cand.exists():
+            return str(cand)
+    return str(exe)
 
 
 def enable_silent_subprocesses():
@@ -33,6 +47,8 @@ def enable_silent_subprocesses():
             si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
             si.wShowWindow = 0  # SW_HIDE
             kwargs["startupinfo"] = si
+            if kwargs.get("stdin") is None and sys.stdin is None:
+                kwargs["stdin"] = subprocess.DEVNULL
         return _orig_init(self, args, *pargs, **kwargs)
 
     subprocess.Popen.__init__ = _silent_init

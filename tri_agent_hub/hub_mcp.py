@@ -10,6 +10,13 @@ import json
 import sys
 from pathlib import Path
 
+for _s in (sys.stdin, sys.stdout, sys.stderr):
+    try:
+        if _s and hasattr(_s, "reconfigure"):
+            _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hub_core as core
 

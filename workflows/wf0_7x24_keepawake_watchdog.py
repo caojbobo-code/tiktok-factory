@@ -86,7 +86,7 @@ def spawn_detached(cmd: list[str], log_name: str):
     log_dir = ROOT / "config/logs"
     log_dir.mkdir(parents=True, exist_ok=True)
     lf = open(log_dir / log_name, "a", encoding="utf-8", errors="replace")
-    kwargs: dict = {"cwd": str(ROOT), "stdout": lf, "stderr": subprocess.STDOUT}
+    kwargs: dict = {"cwd": str(ROOT), "stdin": subprocess.DEVNULL, "stdout": lf, "stderr": subprocess.STDOUT}
     if os.name == "nt":
         kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP | getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
     subprocess.Popen(cmd, **kwargs)
@@ -108,7 +108,7 @@ def main():
         except Exception:
             pass
 
-    py = sys.executable
+    py = silent_win.console_python()
     last_wf5 = 0.0
     last_wf6 = 0.0
     last_wf7 = 0.0

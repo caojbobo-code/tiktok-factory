@@ -86,6 +86,7 @@ def _wf_start(wf_id: str, cmd: list[str]) -> dict:
         proc = subprocess.Popen(
             cmd,
             cwd=str(ROOT_DIR),
+            stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
@@ -498,7 +499,7 @@ class HubHandler(BaseHTTPRequestHandler):
 
         if path == "/api/workflows/run":
             wf_id = (body.get("wf_id") or "").strip()
-            py = sys.executable
+            py = silent_win.console_python()
             if wf_id == "wf1":
                 slug = (body.get("sku_slug") or "").strip()
                 if not slug:
