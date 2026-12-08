@@ -322,6 +322,120 @@ _LIVE_CACHE: dict = {}
 _LIVE_LOCK = threading.Lock()
 _NOWIN = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000) if os.name == "nt" else 0
 
+COCKPIT_SYNC_STATE_FILE = ROOT_DIR / "config" / "cockpit_sync_state.json"
+COCKPIT_SYNC_LOCK = threading.Lock()
+COCKPIT_SYNC_STATE: dict = {
+    "running": False,
+    "interval_min": 30,
+    "last_sync_at": "",
+    "last_sync_ts": 0.0,
+    "next_sync_ts": 0.0,
+    "last_duration_sec": 0.0,
+    "last_status": "idle",
+    "last_detail": "等待首次自动同步",
+    "last_reason": "",
+    "run_count": 0,
+}
+
+
+def _load_cockpit_sync_state():
+    saved = _read_json_file(COCKPIT_SYNC_STATE_FILE, {})
+    if isinstance(saved, dict):
+        with COCKPIT_SYNC_LOCK:
+            for k in ("interval_min", "last_sync_at", "last_sync_ts", "last_duration_sec", "last_status", "last_detail", "run_count"):
+                if k in saved and saved[k] is not None:
+                    COCKPIT_SYNC_STATE[k] = saved[k]
+            COCKPIT_SYNC_STATE["interval_min"] = max(5, min(180, int(COCKPIT_SYNC_STATE.get("interval_min") or 30)))
+            base_ts = float(COCKPIT_SYNC_STATE.get("last_sync_ts") or 0.0)
+            if base_ts <= 0 and PNL_FILE.exists():
+                base_ts = PNL_FILE.stat().st_mtime
+                COCKPIT_SYNC_STATE["last_sync_ts"] = base_ts
+                COCKPIT_SYNC_STATE["last_sync_at"] = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(base_ts))
+            COCKPIT_SYNC_STATE["next_sync_ts"] = max(time.time() + 25.0, base_ts + COCKPIT_SYNC_STATE["interval_min"] * 60.0)
+
+
+def _save_cockpit_sync_state():
+    try:
+        with COCKPIT_SYNC_LOCK:
+            snap = dict(COCKPIT_SYNC_STATE)
+        COCKPIT_SYNC_STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+        COCKPIT_SYNC_STATE_FILE.write_text(json.dumps(snap, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def _get_cockpit_sync_state() -> dict:
+    now = time.time()
+    with COCKPIT_SYNC_LOCK:
+        st = dict(COCKPIT_SYNC_STATE)
+    nxt = float(st.get("next_sync_ts") or 0.0)
+    st["next_sync_in_sec"] = max(0, int(nxt - now)) if nxt > 0 else 0
+    st["next_sync_at"] = time.strftime("%H:%M:%S", time.localtime(nxt)) if nxt > 0 else ""
+    return st
+
+
+def _cockpit_sync_worker(reason: str):
+    t0 = time.time()
+    py = sys.executable or "python"
+    steps = [
+        ("wf13_pnl", [py, "-u", str(WF_DIR / "wf13_daily_pnl.py")], 120),
+        ("wf14_health", [py, "-u", str(WF_DIR / "wf14_affiliate_funnel_and_health.py")], 120),
+        ("profit_engine", [py, "-u", str(WF_DIR / "profit_engine.py")], 30),
+    ]
+    results = []
+    ok_cnt = 0
+    for name, cmd, timeout_s in steps:
+        try:
+            r = subprocess.run(cmd, cwd=str(ROOT_DIR), capture_output=True, text=True, timeout=timeout_s, creationflags=_NOWIN)
+            if r.returncode == 0:
+                ok_cnt += 1
+                results.append(f"{name}:OK")
+            else:
+                results.append(f"{name}:ERR({r.returncode})")
+        except subprocess.TimeoutExpired:
+            results.append(f"{name}:TIMEOUT")
+        except Exception as exc:
+            results.append(f"{name}:EXC({str(exc)[:40]})")
+    dur = round(time.time() - t0, 1)
+    now_ts = time.time()
+    with COCKPIT_SYNC_LOCK:
+        COCKPIT_SYNC_STATE["running"] = False
+        COCKPIT_SYNC_STATE["last_sync_ts"] = now_ts
+        COCKPIT_SYNC_STATE["last_sync_at"] = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now_ts))
+        COCKPIT_SYNC_STATE["last_duration_sec"] = dur
+        COCKPIT_SYNC_STATE["last_reason"] = reason
+        COCKPIT_SYNC_STATE["run_count"] = int(COCKPIT_SYNC_STATE.get("run_count") or 0) + 1
+        COCKPIT_SYNC_STATE["last_status"] = "ok" if ok_cnt == len(steps) else ("partial" if ok_cnt > 0 else "error")
+        COCKPIT_SYNC_STATE["last_detail"] = " · ".join(results)
+        COCKPIT_SYNC_STATE["next_sync_ts"] = now_ts + int(COCKPIT_SYNC_STATE.get("interval_min") or 30) * 60
+    _save_cockpit_sync_state()
+
+
+def _trigger_cockpit_live_sync(reason: str = "manual") -> bool:
+    with COCKPIT_SYNC_LOCK:
+        if COCKPIT_SYNC_STATE.get("running"):
+            return False
+        COCKPIT_SYNC_STATE["running"] = True
+        COCKPIT_SYNC_STATE["last_reason"] = reason
+        COCKPIT_SYNC_STATE["last_detail"] = "正在连接店铺后台拉取实时 GMV / 广告 / 健康数据..."
+    t = threading.Thread(target=_cockpit_sync_worker, args=(reason,), daemon=True)
+    t.start()
+    return True
+
+
+def _cockpit_auto_sync_daemon():
+    _load_cockpit_sync_state()
+    while True:
+        time.sleep(15)
+        try:
+            with COCKPIT_SYNC_LOCK:
+                running = bool(COCKPIT_SYNC_STATE.get("running"))
+                nxt = float(COCKPIT_SYNC_STATE.get("next_sync_ts") or 0.0)
+            if not running and nxt > 0 and time.time() >= nxt:
+                _trigger_cockpit_live_sync(reason="auto_schedule")
+        except Exception:
+            pass
+
 
 def _cached(key: str, ttl: float, fn):
     now = time.time()
@@ -805,6 +919,7 @@ def _cockpit_data() -> dict:
         "change_log": changelog,
         "video_strategy": video_strategy,
         "rising": rising,
+        "telemetry_sync": _get_cockpit_sync_state(),
         "videos_summary": {
             "uploaded_count": int(qstat.get("uploaded", 0)),
             "queued_count": int(qstat.get("ready_to_upload", 0)),
@@ -1853,6 +1968,24 @@ class HubHandler(BaseHTTPRequestHandler):
             self._send_json(res)
             return
 
+        if path == "/api/cockpit/refresh-live":
+            started = _trigger_cockpit_live_sync(reason="manual")
+            self._send_json({"ok": True, "started": started, "state": _get_cockpit_sync_state()})
+            return
+
+        if path == "/api/cockpit/sync-interval":
+            try:
+                iv = max(5, min(180, int(body.get("interval_min") or 30)))
+            except Exception:
+                iv = 30
+            with COCKPIT_SYNC_LOCK:
+                COCKPIT_SYNC_STATE["interval_min"] = iv
+                base_ts = float(COCKPIT_SYNC_STATE.get("last_sync_ts") or time.time())
+                COCKPIT_SYNC_STATE["next_sync_ts"] = max(time.time() + 10.0, base_ts + iv * 60.0)
+            _save_cockpit_sync_state()
+            self._send_json({"ok": True, "state": _get_cockpit_sync_state()})
+            return
+
         if path == "/api/browsers/open":
             port = int(body.get("port") or 9224)
             if port not in (9222, 9223, 9224):
@@ -1871,6 +2004,7 @@ def main():
     ap.add_argument("--port", type=int, default=8799)
     args = ap.parse_args()
     core.get_conn().close()
+    threading.Thread(target=_cockpit_auto_sync_daemon, daemon=True).start()
     srv = ThreadingHTTPServer((args.host, args.port), HubHandler)
     print(f"Tri-Bot Group Chat Hub listening on http://{args.host}:{args.port} (MCP HTTP: http://{args.host}:{args.port}/mcp)", flush=True)
     srv.serve_forever()

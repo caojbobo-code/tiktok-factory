@@ -417,6 +417,23 @@
 
     <!-- PANEL 1: MISSION COCKPIT -->
     <section class="pane active" id="panel-cockpit">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:var(--card);border:1px solid rgba(59,130,246,.35);border-radius:12px;padding:9px 14px" id="ckSyncBar">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px">
+          <span class="sm-pill sm-ok" id="ckSyncBadge">🟢 自动实时同步</span>
+          <span style="color:#e2e8f0;font-weight:700" id="ckSyncTime">数据更新时间：读取中...</span>
+          <span style="color:var(--muted)" id="ckSyncNext"></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+          <label style="font-size:11.5px;color:var(--muted)">自动抓取频率:</label>
+          <select id="ckSyncInterval" onchange="setCockpitSyncInterval(this.value)" style="background:var(--card2);color:#e2e8f0;border:1px solid var(--border);border-radius:7px;padding:4px 8px;font-size:12px;cursor:pointer">
+            <option value="10">每 10 分钟</option>
+            <option value="15">每 15 分钟</option>
+            <option value="30" selected>每 30 分钟 (推荐)</option>
+            <option value="60">每 60 分钟</option>
+          </select>
+          <button class="btn-sm" id="ckRefreshLiveBtn" style="border-color:rgba(59,130,246,.6);color:#93c5fd;padding:5px 11px" onclick="triggerCockpitLiveRefresh()">🔄 立即拉取最新店铺数据</button>
+        </div>
+      </div>
       <div class="mc-kpi-grid" id="ckKpiGrid"></div>
       <div class="mc-grid2" id="ckStores"></div>
       <div class="mc-grid2">
@@ -840,21 +857,21 @@
         <div class="mc-head">
           <div>
             <div class="mc-title">💰 保本 ROI 利润核算表 <span class="mc-sub" id="opsProfitMeta"></span></div>
-            <div class="mc-sub">覆盖 Kim Cát 本土主力 + jackcao 测品 + TOP6 备选品（含 15% 达人佣与无佣双口径保本 ROI）</div>
+            <div class="mc-sub">按 <b>7% 店铺广告佣金</b>（官方单独扣、不叠加 15%）+ <b>义乌→胡志明 ¥4.2/kg / 抛货 ¥780/方</b> 核算，附无佣 0% 保本与 ROI 3~4 实盘净利</div>
           </div>
           <div class="mc-filter-bar" id="opsProfitFilters">
             <button class="mc-fbtn active" data-f="all" onclick="setOpsProfitFilter('all')">全部</button>
-            <button class="mc-fbtn" data-f="ok" onclick="setOpsProfitFilter('ok')">已核算</button>
-            <button class="mc-fbtn" data-f="missing_cost" onclick="setOpsProfitFilter('missing_cost')">待补成本</button>
+            <button class="mc-fbtn" data-f="ok" onclick="setOpsProfitFilter('ok')">可盈利</button>
             <button class="mc-fbtn" data-f="Kim Cát" onclick="setOpsProfitFilter('Kim Cát')">Kim Cát</button>
             <button class="mc-fbtn" data-f="jackcao" onclick="setOpsProfitFilter('jackcao')">jackcao</button>
+            <button class="mc-fbtn" data-f="planned" onclick="setOpsProfitFilter('planned')">首批新品</button>
           </div>
         </div>
         <div class="mc-tbl-wrap">
           <table class="mc-tbl">
             <thead>
               <tr>
-                <th>店铺</th><th>SKU 名称</th><th>售价 (₫)</th><th>到岸成本 (₫)</th><th>平台费 (₫)</th><th>佣金 15% (₫)</th><th>单件毛利 (₫ / %)</th><th>保本 ROI</th><th>建议 GMV Max ROI</th>
+                <th>店铺</th><th>SKU 名称</th><th>售价 (₫)</th><th>到岸成本 (₫)</th><th>平台费+3K (₫)</th><th>广告佣 7% (₫)</th><th>7%后毛利 (₫ / %)</th><th>保本 ROI (7% / 无佣)</th><th>建议 GMV Max ROI</th><th>7%投流净赚 (ROI3 / ROI4)</th>
               </tr>
             </thead>
             <tbody id="opsProfitTbody"></tbody>
@@ -1837,15 +1854,49 @@ async function refreshCockpit() {
       affNav.textContent = sp > 0 ? `${sp}待审` : "正常";
     }
 
+    // Telemetry auto-sync status bar
+    const ts = d.telemetry_sync || {};
+    const sb = document.getElementById("ckSyncBadge");
+    const st = document.getElementById("ckSyncTime");
+    const sn = document.getElementById("ckSyncNext");
+    const si = document.getElementById("ckSyncInterval");
+    const sbtn = document.getElementById("ckRefreshLiveBtn");
+    if (sb) {
+      sb.className = ts.running ? "sm-pill sm-run" : (ts.last_status === "error" ? "sm-pill sm-todo" : "sm-pill sm-ok");
+      sb.textContent = ts.running ? "🔄 正在抓取实时数据..." : `🟢 每 ${ts.interval_min || 30} 分钟自动同步`;
+    }
+    if (st) {
+      const upd = ts.last_sync_at || pnl.generated || ha.updated_at || "未同步";
+      st.textContent = `最新数据时间：${upd.replace("T", " ")}`;
+    }
+    if (sn) {
+      const remMin = Math.ceil(Number(ts.next_sync_in_sec || 0) / 60);
+      sn.textContent = ts.running
+        ? (ts.last_detail || "抓取中...")
+        : `· 下次自动刷新约 ${remMin} 分钟后 (${ts.next_sync_at || "—"}) ${ts.last_detail ? "· " + ts.last_detail : ""}`;
+    }
+    if (si && ts.interval_min) {
+      const targetV = String(ts.interval_min);
+      if ([...si.options].some(o => o.value === targetV)) si.value = targetV;
+    }
+    if (sbtn) {
+      sbtn.disabled = !!ts.running;
+      sbtn.textContent = ts.running ? "⏳ 抓取店铺后台中..." : "🔄 立即拉取最新店铺数据";
+    }
+
     // 8 KPI cards
     const orders = Number(pnl.orders || 0);
     const aov = Number(pnl.aov || 0);
-    const hasLiveAd = pnl.ad_cost != null || pnl.ad_roi != null;
+    const adsDash = ((pnl.context || {}).ads_dashboard) || {};
+    const liveAdCost = pnl.ad_cost != null ? pnl.ad_cost : adsDash.cost;
+    const liveAdRev = pnl.ad_revenue != null ? pnl.ad_revenue : adsDash.revenue;
+    const liveAdRoi = pnl.ad_roi != null ? pnl.ad_roi : adsDash.roi;
+    const hasLiveAd = liveAdCost != null || liveAdRoi != null;
     const adVal = hasLiveAd
-      ? `${pnl.ad_cost != null ? fmtVnd(pnl.ad_cost) : "—"} / ROI ${pnl.ad_roi ?? "—"}`
+      ? `${liveAdCost != null ? fmtVnd(liveAdCost) : "—"} / ROI ${liveAdRoi ?? "—"}`
       : (base.roi ? `ROI ${base.roi}` : "待采集");
     const adSub = hasLiveAd
-      ? `广告成交 ${fmtVnd(pnl.ad_revenue)}`
+      ? `广告成交 ${fmtVnd(liveAdRev)}${adsDash.balance != null ? ` · 余额 ${fmtVnd(adsDash.balance)}` : ""}`
       : (base.spend_vnd ? `基线花费 ${fmtVnd(base.spend_vnd)} · 实时广告待刷新` : "广告罗盘待刷新");
     const sps = hm.shop_rating != null ? `${hm.shop_rating} / 5.0` : "—";
 
@@ -1863,7 +1914,7 @@ async function refreshCockpit() {
       <div class="mc-kpi" style="--kc:#06b6d4">
         <div class="mc-kpi-lbl"><span>🏷️ 客单价 AOV</span></div>
         <div class="mc-kpi-val">${fmtVnd(aov)}</div>
-        <div class="mc-kpi-sub">约 ¥${aov ? (aov / 3600).toFixed(2) : "—"} / 单（3,600₫/¥）</div>
+        <div class="mc-kpi-sub">约 ¥${aov ? (aov / 3930).toFixed(2) : "—"} / 单（3,930₫/¥）</div>
       </div>
       <div class="mc-kpi" style="--kc:#f59e0b">
         <div class="mc-kpi-lbl"><span>📣 广告费 / ROI</span><span class="mc-badge ${hasLiveAd ? "mc-b-ok" : "mc-b-warn"}">${hasLiveAd ? "实时" : "基线"}</span></div>
@@ -2037,6 +2088,26 @@ async function refreshCockpit() {
   } catch (e) { console.warn("cockpit refresh failed", e); }
 }
 
+async function triggerCockpitLiveRefresh() {
+  const btn = document.getElementById("ckRefreshLiveBtn");
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ 正在拉取实时店铺数据..."; }
+  try {
+    await fetch("/api/cockpit/refresh-live", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    refreshCockpit();
+  } catch (e) { console.warn("triggerCockpitLiveRefresh failed", e); }
+}
+
+async function setCockpitSyncInterval(val) {
+  try {
+    await fetch("/api/cockpit/sync-interval", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ interval_min: Number(val || 30) })
+    });
+    refreshCockpit();
+  } catch (e) { console.warn("setCockpitSyncInterval failed", e); }
+}
+
 // ===== 🏪 PANEL 3: 店铺运营 =====
 function setOpsProfitFilter(f) {
   opsProfitFilter = f;
@@ -2055,28 +2126,40 @@ function renderOpsProfitTable(pt) {
   if (!tbody) return;
   tbody.innerHTML = filtered.map(s => {
     const ok = s.status === "ok";
+    const isLoss = s.status === "loss_making";
+    const hasCost = ok || isLoss;
     const shopCls = s.shop === "Kim Cát" ? "mc-b-purp" : (s.shop === "jackcao" ? "mc-b-warn" : "mc-b-info");
+    const shopLbl = s.shop === "planned" ? "首批新品" : (s.shop || "—");
     const marginHtml = ok
-      ? `<span class="mc-num" style="color:${(s.margin_pct || 0) >= 38 ? "#34d399" : "#fbbf24"}">${fmtVnd(s.unit_margin_vnd)}</span> <span class="mc-badge ${(s.margin_pct || 0) >= 38 ? "mc-b-ok" : "mc-b-warn"}">${s.margin_pct}%</span>`
-      : `<span class="mc-badge mc-b-warn" title="${esc(s.todo || "")}">⚠️ 待补成本</span>`;
+      ? `<span class="mc-num" style="color:${(s.margin_pct || 0) >= 42 ? "#34d399" : "#fbbf24"}">${fmtVnd(s.unit_margin_vnd)}</span> <span class="mc-badge ${(s.margin_pct || 0) >= 42 ? "mc-b-ok" : "mc-b-warn"}">${s.margin_pct}%</span>`
+      : (isLoss
+          ? `<span class="mc-badge mc-b-bad">🚨 亏损 ${fmtVnd(s.unit_margin_vnd)}</span>`
+          : `<span class="mc-badge mc-b-warn" title="${esc(s.todo || "")}">⚠️ 待补成本</span>`);
     const beHtml = ok
       ? `<span class="mc-num">${s.break_even_roi}</span> <span class="mc-sub">(无佣 ${s.break_even_roi_no_affiliate})</span>`
-      : `<span class="mc-sub">${esc(s.todo || "待补成本")}</span>`;
+      : (isLoss ? `<span class="mc-badge mc-b-bad">LOSS</span> <span class="mc-sub">(无佣 ${s.break_even_roi_no_affiliate ?? "LOSS"})</span>` : `<span class="mc-sub">${esc(s.todo || "待补成本")}</span>`);
     const tgtHtml = ok
       ? `<span class="mc-badge mc-b-ok">≥ ${s.target_roi}</span> <span class="mc-sub">(无佣 ${s.target_roi_no_affiliate})</span>`
       : "—";
+    const r3 = s.ads_net_roi3_rmb;
+    const r4 = s.ads_net_roi4_rmb;
+    const r3Cls = r3 == null ? "mc-b-dim" : (r3 >= 2.0 ? "mc-b-ok" : (r3 >= 0.8 ? "mc-b-warn" : "mc-b-bad"));
+    const netRoiHtml = hasCost && r3 != null
+      ? `<span class="mc-badge ${r3Cls}">R3 ¥${Number(r3).toFixed(2)}</span> <span class="mc-sub">R4 ¥${Number(r4).toFixed(2)}</span>`
+      : "—";
     return `<tr>
-      <td><span class="mc-badge ${shopCls}">${esc(s.shop || "—")}</span></td>
-      <td><div style="font-weight:700;color:#fff">${esc(s.name || s.key)}</div>${s.product_id ? `<div class="mc-sub" style="font-family:Consolas,monospace">${esc(s.product_id)}</div>` : ""}</td>
+      <td><span class="mc-badge ${shopCls}">${esc(shopLbl)}</span></td>
+      <td><div style="font-weight:700;color:#fff">${esc(s.name || s.key)}</div>${s.product_id ? `<div class="mc-sub" style="font-family:Consolas,monospace">${esc(s.product_id)}</div>` : (s.freight_mode ? `<div class="mc-sub">${esc(s.freight_mode)} · 自然15%赚 ¥${s.organic_margin_rmb ?? "—"}</div>` : "")}</td>
       <td class="mc-num">${fmtVnd(s.price_vnd)}</td>
-      <td class="mc-num">${ok ? fmtVnd(s.landed_cost_vnd) : "—"}</td>
-      <td class="mc-num">${ok ? fmtVnd(s.platform_fees_vnd) : "—"}</td>
-      <td class="mc-num">${ok ? fmtVnd(s.commission_vnd) : "—"}</td>
+      <td class="mc-num">${hasCost ? fmtVnd(s.landed_cost_vnd) : "—"}</td>
+      <td class="mc-num">${hasCost ? fmtVnd(s.platform_fees_vnd) : "—"}</td>
+      <td class="mc-num">${hasCost ? fmtVnd(s.commission_vnd) : "—"}</td>
       <td>${marginHtml}</td>
       <td>${beHtml}</td>
       <td>${tgtHtml}</td>
+      <td>${netRoiHtml}</td>
     </tr>`;
-  }).join("") || `<tr><td colspan="9" class="mc-sub" style="text-align:center;padding:18px">当前筛选无记录</td></tr>`;
+  }).join("") || `<tr><td colspan="10" class="mc-sub" style="text-align:center;padding:18px">当前筛选无记录</td></tr>`;
 }
 
 async function refreshOps() {
@@ -2086,7 +2169,7 @@ async function refreshOps() {
     cachedOpsData = d;
     const pt = d.profit_targets || {};
     const pm = document.getElementById("opsProfitMeta");
-    if (pm) pm.textContent = `· 汇率 ${pt.fx_vnd_per_rmb || 3600}₫/¥ · 安全系数 ${pt.safety_factor || 1.15}x · 共 ${(pt.skus || []).length} SKU`;
+    if (pm) pm.textContent = `· 广告佣 ${pt.affiliate_comm_pct ?? 7}% · 汇率 ${pt.fx_vnd_per_rmb || 3930}₫/¥ · ${pt.logistics_note || "¥4.2/kg"} · 共 ${(pt.skus || []).length} SKU`;
     renderOpsProfitTable(pt);
 
     const ha = d.health_alerts || {};
