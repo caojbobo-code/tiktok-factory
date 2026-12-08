@@ -1,0 +1,230 @@
+{
+  "version": "1.0",
+  "shop_info": {
+    "local_shop_name": "Kim Cát Tâm Điện",
+    "warehouse": "Tổng kho 5.000m² tại Bình Dương",
+    "dispatch_sla": "Đóng gói & bàn giao vận chuyển trong 24 giờ",
+    "voucher_headline": "Voucher giảm 5.000₫ cho đơn từ 59.000₫ (59K-5K)",
+    "carriers": ["J&T Express", "GHTK (Giao Hàng Tiết Kiệm)", "SPX Express", "GHN (Giao Hàng Nhanh)"],
+    "cross_border_shop": "jackcao"
+  },
+  "default_fallback": {
+    "intent": "unknown_escalate",
+    "reply_vi": "Dạ chào anh/chị ạ ❤️ Cảm ơn anh/chị đã nhắn tin cho Shop Kim Cát Tâm Điện! Tin nhắn này Shop đã chuyển nhân viên CSKH kiểm tra chi tiết và phản hồi anh/chị ngay trong ít phút nữa ạ. Nếu anh/chị cần kiểm tra đơn hàng, vui lòng gửi kèm mã đơn để bên em hỗ trợ nhanh nhất nha!",
+    "needs_human": true
+  },
+  "faqs": [
+    {
+      "intent": "damaged_wrong_item",
+      "priority": 100,
+      "needs_human": true,
+      "keywords": [
+        "hỏng", "bị hỏng", "bị vỡ", "vỡ", "gãy", "rách", "móp", "lỗi", "bị lỗi",
+        "thiếu", "giao thiếu", "thiếu hàng", "nhầm", "giao nhầm", "sai hàng", "sai màu", "sai mẫu",
+        "không giống", "ko giống", "đổi trả", "hoàn tiền", "trả hàng", "khiếu nại", "bảo hành",
+        "hang loi", "giao thieu", "giao nham", "bi vo", "bi hong", "doi tra", "hoan tien", "sai mau"
+      ],
+      "reply_vi": "Dạ Shop Kim Cát Tâm Điện thành thật xin lỗi anh/chị về trải nghiệm chưa trọn vẹn này ạ 🙏 Shop cam kết bảo vệ 100% quyền lợi khách hàng (hỗ trợ gửi bù / đổi mới miễn phí hoặc hoàn tiền nhanh qua TikTok Shop). Anh/chị vui lòng gửi giúp Shop 1 tấm ảnh hoặc clip ngắn chụp sản phẩm nhận được + tem vận đơn bên ngoài gói hàng để nhân viên bên em xử lý NGAY lập tức cho anh/chị nhé! Mong anh/chị nhắn trực tiếp tại đây để Shop giải quyết ổn thỏa trước khi đánh giá ạ ❤️"
+    },
+    {
+      "intent": "cancel_or_change_order",
+      "priority": 90,
+      "needs_human": true,
+      "keywords": [
+        "hủy đơn", "huỷ đơn", "huy don", "đổi địa chỉ", "doi dia chi", "sửa địa chỉ",
+        "đổi số điện thoại", "doi sdt", "đổi màu", "đổi phân loại", "đổi size", "đặt nhầm", "dat nham"
+      ],
+      "reply_vi": "Dạ anh/chị ơi, nhân viên CSKH bên em sẽ kiểm tra ngay trạng thái đóng gói tại kho Bình Dương để hỗ trợ anh/chị ạ! Vì kho bên em đóng đơn khá nhanh (trong 24h), nếu đơn chưa bàn giao đơn vị vận chuyển, anh/chị có thể chọn Hủy/Sửa trực tiếp trên đơn TikTok Shop rồi đặt lại phân loại/địa chỉ đúng giúp Shop nha. Nhân viên bên em sẽ phản hồi xác nhận ngay trong ít phút ạ ❤️"
+    },
+    {
+      "intent": "shipping_dispatch_time",
+      "priority": 80,
+      "needs_human": false,
+      "keywords": [
+        "ship", "giao hàng", "bao lâu", "mấy ngày", "khi nào giao", "khi nao giao", "khi nào nhận",
+        "kho ở đâu", "kho o dau", "gửi từ đâu", "gui tu dau", "hỏa tốc", "hoa toc",
+        "bình dương", "binh duong", "phí ship", "phi ship", "freeship", "miễn phí vận chuyển",
+        "ship bao lau", "may ngay nhan", "chuyển hàng", "phát hàng", "dong hang", "đóng hàng"
+      ],
+      "reply_vi": "Dạ chào anh/chị ạ 🚚 Hàng của Shop Kim Cát Tâm Điện có sẵn số lượng lớn tại tổng kho 5.000m² ở Bình Dương, Shop cam kết đóng gói & bàn giao đơn vị vận chuyển trong vòng 24 giờ kể từ lúc đặt đơn!\n• Thời gian nhận dự kiến: Bình Dương / TP.HCM khoảng 1–2 ngày; các tỉnh miền Nam 2–3 ngày; miền Trung & miền Bắc khoảng 3–5 ngày ạ.\n• Anh/chị nhớ áp mã Freeship Xtra + Voucher Shop 59K giảm 5K ở bước thanh toán để tối ưu phí ship nha ❤️"
+    },
+    {
+      "intent": "tracking_carrier",
+      "priority": 82,
+      "needs_human": false,
+      "keywords": [
+        "mã vận đơn", "ma van don", "tracking", "tra cứu", "tra cuu", "đơn tới đâu", "don toi dau",
+        "hàng đi tới đâu", "j&t", "jt", "ghtk", "giao hàng tiết kiệm", "ghn", "spx", "shopee express",
+        "bưu cục", "buu cuc", "shipper", "chưa nhận được", "chua nhan duoc", "kẹt đơn", "chậm giao",
+        "đơn vị vận chuyển", "don vi van chuyen"
+      ],
+      "reply_vi": "Dạ anh/chị ơi 📦 Đơn hàng của Shop được bàn giao qua các đơn vị vận chuyển uy tín do TikTok Shop điều phối (J&T Express, GHTK, SPX Express, GHN).\n• Anh/chị vào mục Đơn hàng → chọn đơn → bấm vào dòng trạng thái giao hàng để xem mã vận đơn và lịch trình chi tiết theo thời gian thực ạ.\n• Nếu đơn đã quá 4 ngày chưa cập nhật hành trình mới hoặc shipper chưa liên hệ, anh/chị nhắn lại mã đơn tại đây để Shop gửi yêu cầu hối giao trực tiếp với bưu cục J&T/GHTK ngay nhé ❤️"
+    },
+    {
+      "intent": "voucher_combo_discount",
+      "priority": 84,
+      "needs_human": false,
+      "keywords": [
+        "voucher", "mã giảm giá", "ma giam gia", "giảm giá", "giam gia", "khuyến mãi", "khuyen mai",
+        "combo", "mua 2", "mua 3", "mua nhiều", "mua nhieu", "59k", "5k", "rẻ hơn", "ưu đãi",
+        "uu dai", "flash sale", "deal", "giá sỉ", "mua lẻ", "bớt không", "co giam ko"
+      ],
+      "reply_vi": "Dạ Shop đang có ưu đãi siêu hời dành cho anh/chị ạ 🎁:\n1️⃣ Voucher toàn Shop: Giảm ngay 5.000₫ cho đơn từ 59.000₫ (mã 59K - 5K) — anh/chị bấm 'Lưu' ngay trên trang Shop hoặc tại giỏ hàng trước khi thanh toán!\n2️⃣ Giá Combo 2–3 sản phẩm rẻ hơn mua lẻ rất nhiều:\n• Khăn rửa bát lưới bạc: 10 miếng 19.9K → Combo 20 miếng chỉ 29.9K\n• Dao tỉa lông mày 2 đầu: 1 cây 17K → Combo 2 cây 32K\n• Bọt biển rửa mặt oval: 1 miếng 14.9K → Combo 2 miếng 26.9K / 3 miếng (3 màu) 36.9K\n• Giá đỡ laptop 7mm: 1 đôi 24.9K → Combo 2 đôi chỉ 43.9K\n👉 Mẹo tiết kiệm: Gộp 2–3 món hoặc lấy combo cho đủ 59K để áp thêm Voucher giảm 5K + Freeship luôn anh/chị nhé ❤️"
+    },
+    {
+      "intent": "sku_kc_dishcloth",
+      "priority": 75,
+      "needs_human": false,
+      "sku_key": "kc_dishcloth",
+      "product_id": "1738679748299097486",
+      "keywords": [
+        "khăn rửa bát", "khan rua bat", "khăn lưới bạc", "khan luoi bac", "lưới bạc", "luoi bac",
+        "rửa chén", "rua chen", "chảo chống dính", "chao chong dinh", "xước chảo", "xuoc chao",
+        "dính dầu", "dinh dau", "khăn thép", "bùi nhùi", "rửa nồi", "cọ nồi"
+      ],
+      "reply_vi": "Dạ thông tin Khăn Rửa Bát Lưới Bạc Không Dính Dầu Mỡ (sẵn kho Bình Dương) ạ ✨:\n• Kích thước & chất liệu: 20×20cm, dệt 2 lớp sợi lưới kim loại mềm dẻo viền may chắc chắn, không đâm tay.\n• Công dụng: Chà sạch vết cháy đáy nồi, dầu mỡ, bếp ga, bồn rửa inox và AN TOÀN cho chảo chống dính (không gây trầy xước như bùi nhùi sắt).\n• Ưu điểm: Dùng được cả khô lẫn ướt, tạo bọt nhanh, xả dưới vòi nước sạch trôi dầu mỡ ngay và cực nhanh khô không ám mùi.\n• Giá ưu đãi: Combo 10 miếng 19.900₫ | Combo 20 miếng siêu hời 29.900₫ (gộp thêm món đủ 59K áp voucher giảm 5K ạ) ❤️"
+    },
+    {
+      "intent": "sku_kc_eyebrow_razor",
+      "priority": 75,
+      "needs_human": false,
+      "sku_key": "kc_eyebrow_razor",
+      "product_id": "1738703397814371726",
+      "keywords": [
+        "dao tỉa", "dao tia", "dao cạo", "dao cao", "lông mày", "long may", "cạo mày", "tỉa mày",
+        "lông mặt", "long mat", "lông tơ", "long to", "2 đầu", "hai đầu", "lưới bảo vệ", "xước da",
+        "đứt tay", "cạo râu", "cao rau"
+      ],
+      "reply_vi": "Dạ thông tin Dao Cạo Tỉa Lông Mày 2 Đầu Màu Tím Nhám Có Lưới Bảo Vệ ạ 💜:\n• Thiết kế 2 đầu thông minh: 1 đầu bản to cạo lông tơ mặt/trán/má (giúp đánh nền ăn mịn không mốc) + 1 đầu bản nhỏ tỉa khung chân mày, khóe mũi, lông tai chuẩn nét (nam nữ đều dùng tốt).\n• An toàn cho người mới: Lưỡi thép có răng lưới bảo vệ siêu mịn hạn chế trầy xước da, mỗi đầu đều có nắp đậy trong suốt vệ sinh.\n• Cách dùng: Làm sạch da (có thể thoa nhẹ dưỡng ẩm), nghiêng dao khoảng 45° và đi nhẹ theo chiều lông mọc.\n• Giá ưu đãi: 1 cây 17.000₫ | Combo 2 cây chỉ 32.000₫ (sẵn kho Bình Dương giao nhanh 24h) ❤️"
+    },
+    {
+      "intent": "sku_kc_face_sponge",
+      "priority": 75,
+      "needs_human": false,
+      "sku_key": "kc_face_sponge",
+      "product_id": "1738967422904927630",
+      "keywords": [
+        "bọt biển rửa mặt", "bot bien rua mat", "mút rửa mặt", "mut rua mat", "rửa mặt oval",
+        "rua mat oval", "quai cầm", "quai cam", "tạo bọt", "tao bot", "mặt nạ đất sét", "xanh vàng tím",
+        "xốp rửa mặt", "bông rửa mặt"
+      ],
+      "reply_vi": "Dạ thông tin Bọt Biển Rửa Mặt Dáng Oval Có Quai Cầm ạ 🫧:\n• Thiết kế & chất liệu: Bề mặt lỗ xốp siêu mịn đàn hồi êm dịu cho cả da nhạy cảm; có quai cầm đồng màu đeo gọn ngón tay không bị tuột khi rửa.\n• Màu sắc: 3 màu pastel Xanh Lá – Vàng Chanh – Tím Nhạt cực xinh.\n• Cách dùng: Làm ướt miếng bọt biển, nhỏ 1 hạt đậu sữa rửa mặt bóp tạo bọt bông mịn rồi massage xoay tròn quanh mặt & cánh mũi (rửa mặt nạ đất sét/kem chống nắng rất sạch). Dùng xong xả sạch, vắt nhẹ để nơi thoáng mát.\n• Giá ưu đãi: 1 miếng 14.900₫ | Combo 2 miếng 26.900₫ | Combo 3 miếng (đủ 3 màu) chỉ 36.900₫ ❤️"
+    },
+    {
+      "intent": "sku_kc_laptop_stand",
+      "priority": 75,
+      "needs_human": false,
+      "sku_key": "kc_laptop_stand",
+      "product_id": "1738967337902704014",
+      "keywords": [
+        "giá đỡ laptop", "gia do laptop", "chân đế laptop", "chan de laptop", "đế tản nhiệt",
+        "de tan nhiet", "7mm", "gấp gọn", "gap gon", "macbook", "bàn phím", "keo dán", "keo nano",
+        "8 độ", "13 độ", "chịu lực", "laptop bao nhiêu inch"
+      ],
+      "reply_vi": "Dạ thông tin Giá Đỡ Laptop Mini Gấp Gọn 7mm (2 Mức Nâng) ạ 💻:\n• Chất liệu & kích thước: Hợp kim kẽm đúc nguyên khối siêu mỏng chỉ 7mm, gấp phẳng ôm đáy máy bỏ túi chống sốc/balo cực gọn, có đệm silicone chống trượt.\n• Công năng: Mở 1 giây nâng 2 mức góc công thái học 8° / 13°, tạo khe thoáng tản nhiệt đáy máy và giảm mỏi cổ tay; chịu lực vững cho mọi dòng laptop từ 13–16 inch, MacBook, iPad và cả bàn phím cơ.\n• Cách dán: Lau sạch & khô phần đáy sau laptop, bóc lớp keo nano dán cân đối 2 bên (dán chắc, tháo ra không để lại vết keo).\n• Phân loại: Màu Bạc & Đen Mờ — 1 đôi 24.900₫ | Combo 2 đôi chỉ 43.900₫ ❤️"
+    },
+    {
+      "intent": "sku_jc_glass_sponge",
+      "priority": 74,
+      "needs_human": false,
+      "sku_key": "jc_glass_sponge",
+      "product_id": "1739003878399116595",
+      "keywords": [
+        "cặn canxi", "can canxi", "tẩy kính", "tay kinh", "vách kính", "vach kinh", "ố kính",
+        "o kinh", "vảy cá", "vay ca", "bọt biển kim cương", "kim cương", "chà kính", "vòi sen", "voi sen"
+      ],
+      "reply_vi": "Dạ thông tin Miếng Bọt Biển Kim Cương 3 Lớp Tẩy Cặn Canxi Kính & Vòi Inox ạ ✨:\n• Công dụng: Bề mặt hạt mài vảy cá siêu mịn chuyên đánh bay vết ố nước cứng, cặn canxi và màng xà phòng trên vách kính phòng tắm, gương soi, vòi sen inox & bồn rửa mà không cần hóa chất độc hại.\n• Cách dùng: Làm ướt KỸ cả bề mặt kính/vòi và miếng bọt biển bằng nước sạch, dùng mặt vảy cá chà nhẹ theo vòng tròn rồi xả sạch lại bằng nước.\n• Phân loại: 2 màu Xanh Lá (mặt vảy cá mịn) & Xanh Dương (mặt kim cương chà ố lì), ~45g gọn tay, giá 39.737₫/miếng ạ ❤️"
+    },
+    {
+      "intent": "sku_jc_drain_core",
+      "priority": 74,
+      "needs_human": false,
+      "sku_key": "jc_drain_core",
+      "product_id": "1739004267975509299",
+      "keywords": [
+        "chống hôi", "chong hoi", "thoát sàn", "thoat san", "lõi thoát sàn", "loi thoat san",
+        "mùi cống", "mui cong", "van 1 chiều", "van một chiều", "mỏ vịt", "ống thoát", "côn trùng",
+        "gián", "đường kính ống"
+      ],
+      "reply_vi": "Dạ thông tin Lõi Chống Hôi Thoát Sàn Silicone Van 1 Chiều ạ 🚿:\n• Cơ chế: Van mỏ vịt silicone đàn hồi tự động mở rộng khi xả nước và khép kín ngay khi hết nước, chặn mùi hôi cống bốc ngược và ngăn gián/côn trùng bò lên.\n• Lắp đặt: Cực dễ trong 30 giây không cần đục phá — chỉ cần nhấc nắp phễu cũ, đặt lõi silicone (kèm vòng chuyển cỡ) vào miệng ống rồi đậy nắp lại.\n• Lưu ý chọn phân loại: Anh/chị đo giúp Shop đường kính trong miệng ống (phổ biến 32–50mm) và độ sâu dưới nắp phễu để chọn bản vừa khít nhất cho phòng tắm, ban công, bếp hay ống xả máy giặt ạ (từ 36.727₫/bộ) ❤️"
+    },
+    {
+      "intent": "sku_jc_aroma_balm",
+      "priority": 74,
+      "needs_human": false,
+      "sku_key": "jc_aroma_balm",
+      "product_id": "1739004411026113843",
+      "keywords": [
+        "sáp thơm", "sap thom", "thơm phòng", "thom phong", "khử mùi phòng", "oải hương",
+        "lavender", "hương chanh", "táo xanh", "hoa hồng", "70g", "nhà vệ sinh thơm", "tủ quần áo"
+      ],
+      "reply_vi": "Dạ thông tin Sáp Thơm Phòng Khử Mùi Dạng Rắn 70g ạ 🌸:\n• 4 mùi hương tự nhiên dễ chịu: Oải Hương/Lavender (Tím – thư giãn phòng ngủ, tủ đồ), Chanh Tươi (Vàng – khử mùi nhà tắm, bếp), Hoa Hồng (Đỏ – ngọt ngào), Táo Xanh (Xanh Lá – tươi mát phòng khách, kệ giày) + tùy chọn Ngẫu Nhiên.\n• Ưu điểm: Kết cấu sáp đặc 70g không đổ tràn, không cần điện hay đốt lửa, tỏa hương êm dịu 24/7 qua nắp lỗ họa tiết lá.\n• Cách dùng: Mở nắp nhựa, bóc màng niêm phong bên trong, đậy nắp lại và đặt trên kệ phẳng khô ráo tránh nắng trực tiếp (37.117₫/hộp 70g) ❤️"
+    },
+    {
+      "intent": "sku_jc_sink_net",
+      "priority": 74,
+      "needs_human": false,
+      "sku_key": "jc_sink_net",
+      "product_id": "1739004504648942899",
+      "keywords": [
+        "túi lọc rác", "tui loc rac", "lọc rác", "loc rac", "bồn rửa", "bon rua", "giỏ lọc",
+        "gio loc", "tắc cống", "tac cong", "tắc bồn", "lưới lọc rác"
+      ],
+      "reply_vi": "Dạ thông tin Túi Lọc Rác Bồn Rửa Bát Lưới Mịn Co Giãn ạ 🧺:\n• Chất liệu: Sợi Polyester lưới siêu mịn giữ sạch vụn thức ăn, bã trà, hạt cơm và tóc nhưng vẫn thoát nước cực nhanh, chống tắc đường ống hiệu quả.\n• Tương thích: Viền chun đàn hồi bọc khít hầu hết giỏ lọc inox/nhựa tròn, vuông và kệ góc tam giác.\n• Cách dùng: Trùm túi vào giỏ lọc bồn rửa, khi đầy chỉ cần nhấc gọn bỏ vào thùng rác trong 3 giây — không bẩn tay, không cần cọ giỏ inox mỗi ngày (từ 37.896₫/gói lớn) ❤️"
+    },
+    {
+      "intent": "sku_jc_food_cover",
+      "priority": 74,
+      "needs_human": false,
+      "sku_key": "jc_food_cover",
+      "product_id": "1739004863270061363",
+      "keywords": [
+        "bọc thực phẩm", "boc thuc pham", "tấm phủ", "tam phu", "bọc bát đĩa", "boc bat dia",
+        "màng bọc", "mang boc", "300 cái", "600 cái", "bọc thức ăn", "chống bụi", "dưa hấu", "tủ lạnh"
+      ],
+      "reply_vi": "Dạ thông tin Tấm Phủ Bọc Bát Đĩa Thực Phẩm PE Co Giãn Chống Bụi ạ 🍉:\n• Chất liệu & cỡ bọc: Nhựa PE cấp thực phẩm dày dai, trong suốt, không mùi; viền chun co giãn ôm khít bát, đĩa, tô canh, khay đồ ăn và trái cây cắt sẵn đường kính ~10–26cm chỉ trong 2 giây.\n• Công dụng: Thay thế màng bọc cuộn hay rối dính, giúp tủ lạnh gọn gàng không ám mùi chéo và che bụi/côn trùng khi ăn tiệc ngoài trời.\n• Quy cách siêu tiết kiệm: Gói 300 cái 75.879₫ | Gói Đại 600 cái chỉ 78.801₫ (thêm 3K được gấp đôi số lượng luôn ạ) ❤️"
+    },
+    {
+      "intent": "sku_jc_gap_brush",
+      "priority": 74,
+      "needs_human": false,
+      "sku_key": "jc_gap_brush",
+      "product_id": "1739004406653551923",
+      "keywords": [
+        "cọ khe", "co khe", "bàn chải khe", "ban chai khe", "khe hở", "khe ho", "rãnh cửa",
+        "ranh cua", "ron gạch", "ron gach", "lông cứng", "long cung", "chà khe", "cọ bếp"
+      ],
+      "reply_vi": "Dạ thông tin Bộ Bàn Chải Cọ Khe Hở Lông Cứng Đa Năng ạ 🧹:\n• Thiết kế: Đầu cọ dẹt siêu mảnh (~22cm) lông cứng bền bỉ không dễ xù, dễ dàng len sâu vào rãnh cửa sổ, đường ron gạch, chân vòi nước, viền bồn rửa và kẽ bếp ga; cuối cán có lỗ treo gọn.\n• Phân loại: Có các tùy chọn lẻ & combo gồm cọ khe lông đen/trắng, cọ bếp 3 màu (~16.5cm) và xẻng cạo vết bẩn (~16cm) cho anh/chị chọn đúng nhu cầu.\n• Cách dùng: Xịt nước hoặc chút xà phòng nhẹ vào khe rãnh, chà dọc khe rồi lau lại bằng khăn ẩm là sạch bóng (từ 35.753₫) ❤️"
+    },
+    {
+      "intent": "stock_availability",
+      "priority": 65,
+      "needs_human": false,
+      "keywords": [
+        "còn hàng", "con hang", "hết hàng", "het hang", "sẵn hàng", "san hang", "có sẵn", "co san",
+        "mua được không", "đặt được không"
+      ],
+      "reply_vi": "Dạ các phân loại hiển thị đặt được trong giỏ hàng đều đang CÒN HÀNG SẴN tại tổng kho 5.000m² Bình Dương ạ ✅ Anh/chị cứ yên tâm lên đơn, Shop đóng gói & bàn giao vận chuyển ngay trong 24 giờ nhé! Đừng quên áp Voucher 59K giảm 5K + Freeship ở bước thanh toán ạ ❤️"
+    },
+    {
+      "intent": "creator_affiliate_collab",
+      "priority": 78,
+      "needs_human": true,
+      "keywords": [
+        "koc", "kol", "affiliate", "tiếp thị liên kết", "xin mẫu", "mẫu miễn phí", "sample",
+        "hoa hồng", "hoa hong", "hợp tác", "hop tac", "quay video", "gắn giỏ", "trưng bày"
+      ],
+      "reply_vi": "Dạ chào bạn Creator ạ 🌟 Shop Kim Cát Tâm Điện rất vui khi nhận được lời nhắn hợp tác từ bạn! Các mã chủ lực của Shop đều mở hoa hồng 15% + hỗ trợ Ads GMV Max đẩy view cho video chất lượng. Bộ phận booking Affiliate bên Shop sẽ kiểm tra kênh và phản hồi trực tiếp cho bạn ngay ạ ❤️"
+    },
+    {
+      "intent": "greeting_thanks",
+      "priority": 40,
+      "needs_human": false,
+      "keywords": [
+        "xin chào", "chào shop", "chao shop", "shop ơi", "shop oi", "hi shop", "hello",
+        "cảm ơn", "cam on", "thank", "ok shop", "dạ vâng", "tư vấn", "tu van"
+      ],
+      "reply_vi": "Dạ chào anh/chị ạ ❤️ Shop Kim Cát Tâm Điện (tổng kho 5.000m² Bình Dương – giao nhanh trong 24h) rất vui được hỗ trợ anh/chị! Anh/chị đang quan tâm sản phẩm nào hay cần kiểm tra đơn hàng / săn Voucher giảm 5K cho đơn từ 59K cứ nhắn Shop tư vấn ngay nhé ạ 🥰"
+    }
+  ]
+}
