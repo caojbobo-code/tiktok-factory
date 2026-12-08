@@ -24,13 +24,29 @@
     "US_EU": [
       "facial cleansing sponge exfoliating wash #shorts",
       "compressed facial sponge demo wash face #shorts",
-      "soft konjac face washing sponge review #shorts"
+      "soft konjac face washing sponge review #shorts",
+      "compressed facial cleansing sponge skincare shorts",
+      "cellulose face wash sponge foam shorts",
+      "facial sponge wash makeup remover shorts"
     ],
     "ID_SEA": [
-      "spons cuci muka lembut #shorts"
+      "spons cuci muka lembut #shorts",
+      "spons cuci muka busa lembut shorts",
+      "facial sponge pembersih wajah shorts"
     ],
     "MY_SG": [
-      "span cuci muka lembut #shorts"
+      "span cuci muka lembut #shorts",
+      "face wash sponge soft foam skincare shorts",
+      "konjac cellulose sponge face cleansing shorts"
+    ],
+    "VN": [
+      "bot bien rua mat tao bot shorts",
+      "mut rua mat oval co quai cam shorts",
+      "rua mat bang bot bien shorts"
+    ],
+    "TH_SEA": [
+      "ฟองน้ำล้างหน้า ตีฟอง shorts",
+      "ฟองน้ำเช็ดเครื่องสำอาง shorts"
     ]
   },
   "pain_point_queries": {
@@ -139,5 +155,57 @@
         }
       ]
     }
-  ]
+  ],
+  "beat_pool": {
+    "01_hook_pain": [
+      "Rửa mặt bằng tay không khó làm sạch sâu bã nhờn với kem chống nắng lắm chị em ơi!",
+      "Bỏ ngay mấy cái khăn mặt thô ráp dễ tích vi khuẩn, thử đổi sang bọt biển rửa mặt oval này đi!",
+      "Ai hay bị bí da mụn ẩn cánh mũi thì nhớ kết hợp miếng bọt biển lỗ xốp siêu mịn này nha!",
+      "Mỗi lần đắp mặt nạ đất sét rửa bằng tay vừa lâu vừa dính đầy bồn rửa đúng không?",
+      "Ba lý do các bạn skincare kỹ đều bỏ khăn mặt để dùng bọt biển oval có quai cầm này!"
+    ],
+    "02_action_demo": [
+      "Xỏ ngón tay vào quai cầm satin siêu chắc chắn, tạo bọt bông mịn chỉ sau hai giây xoa nhẹ.",
+      "Dáng oval thon gọn dễ dàng len lỏi làm sạch vùng cánh mũi, khóe mắt và cằm cực chuẩn.",
+      "Chỉ cần làm ướt, nhỏ sữa rửa mặt rồi massage xoay tròn nhẹ nhàng khắp mặt là sạch sâu tức thì.",
+      "Mỗi miếng có quai cầm chắc tay giúp rửa mặt, tẩy trang, rửa mặt nạ đất sét cực nhanh sạch.",
+      "Cầm miếng bọt biển oval có quai đeo này lau nhẹ vài lượt là sạch bóng mặt nạ luôn.",
+      "Tạo bọt dày mịn trong ba giây, xỏ quai cầm rửa mặt êm ru sạch sâu lỗ chân lông!",
+      "Thứ nhất, tạo bọt siêu mịn tiết kiệm sữa rửa mặt và giảm ma sát trực tiếp lên da.",
+      "Nam hay nữ rửa mặt mỗi sáng tối đều dùng cực êm, lấy sạch bụi mịn và dầu nhờn nhanh gọn.",
+      "Chỉ cần xỏ tay vào quai satin, thêm chút sữa rửa mặt là tạo bọt êm mịn rửa sạch cả ngày dài."
+    ],
+    "03_proof_result": [
+      "Lướt êm ru trên da mặt giúp cuốn sạch dầu thừa với lớp trang điểm nhẹ mà da vẫn mềm ẩm.",
+      "Rửa xong vắt nhẹ xả dưới vòi nước là sạch bọt nhanh khô, vệ sinh hơn khăn mặt gấp nhiều lần.",
+      "Nhìn lớp bọt trắng bông mịn đánh ra chỉ từ một hạt đậu sữa rửa mặt nè mấy bà ơi!",
+      "Da sạch thoáng mịn màng mà không hề bị khô căng rát mặt chút nào luôn!",
+      "Chất mút mềm mại an toàn cho cả da nhạy cảm, dùng xong xả sạch treo khô cực gọn.",
+      "Thứ ba, xả nước sạch bọt cực nhanh và mau khô, hạn chế vi khuẩn gây mụn ẩn.",
+      "Xả nước cái là sạch tinh, để khô ráo dùng lại mỗi ngày cực kỳ vệ sinh.",
+      "Da mặt thoáng sạch tức thì, không còn nhờn rít hay cặn kem chống nắng."
+    ],
+    "05_ending_packshot": [
+      "Combo ba màu xanh vàng tím giá cực hời sẵn kho Bình Dương, bấm giỏ hàng màu cam chốt liền!",
+      "Lấy luôn combo ba miếng ba màu xanh vàng tím thay đổi định kỳ, đặt ngay tại giỏ hàng bên dưới nhé!",
+      "Giá lẻ siêu mềm, combo ba miếng ba màu càng rẻ hơn ở giỏ hàng màu cam nha!",
+      "Kho Việt Nam giao hỏa tốc, chốt ngay combo ba miếng giá tiết kiệm ở giỏ hàng góc trái!",
+      "Bấm giỏ hàng màu cam lấy ngay combo hai hoặc ba miếng siêu hời nha chị em!",
+      "Chốt ngay combo ba miếng giá ưu đãi ở giỏ hàng màu cam!",
+      "Sẵn kho Bình Dương giao nhanh, bấm giỏ hàng chọn ngay combo ba màu siêu xinh nhé!",
+      "Combo hai và ba miếng đang giảm sâu ngay giỏ hàng màu cam bên dưới!",
+      "Nhấn giỏ hàng màu cam săn ngay combo ba miếng ba màu giá cực hời hôm nay!"
+    ],
+    "04_product_closeup": [
+      "Điểm ăn tiền nhất của em bọt biển oval này là có quai cầm đồng màu đeo gọn trên ngón tay không bao giờ rơi!",
+      "Cận cảnh bề mặt lỗ xốp siêu mịn đàn hồi êm ái, bóp nhẹ là bung bọt kem dày mịn ngay.",
+      "Nhờ em bọt biển rửa mặt dáng oval lỗ xốp mịn có quai đeo tay cực tiện này đó.",
+      "Một set ba miếng ba màu pastel xanh lá, vàng chanh và tím nhạt nhìn cưng xỉu luôn nè!",
+      "Lỗ xốp siêu mịn không làm rát da, quai cầm vừa khít ngón tay thao tác cực dễ.",
+      "Bọt biển oval ba màu xanh vàng tím siêu xinh không lo rơi trượt.",
+      "Thứ hai, thiết kế quai cầm ôm ngón tay giúp làm sạch gọn cánh mũi, trán và vùng cằm.",
+      "Cận cảnh độ mềm mịn đàn hồi của miếng bọt biển rửa mặt oval có quai cầm siêu tiện.",
+      "Nhỏ gọn mỏng nhẹ mang đi làm, đi du lịch hay tập gym bỏ túi cực tiện nè mọi người!"
+    ]
+  }
 }

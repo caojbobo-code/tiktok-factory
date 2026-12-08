@@ -124,6 +124,12 @@ TOPOLOGIES = [
     ["04_product_closeup", "02_action_demo", "01_hook_pain", "03_proof_result", "05_ending_packshot"],
     ["02_action_demo", "03_proof_result", "02_action_demo", "04_product_closeup", "05_ending_packshot"],
     ["01_hook_pain", "02_action_demo", "03_proof_result", "04_product_closeup", "05_ending_packshot"],
+    ["03_proof_result", "04_product_closeup", "02_action_demo", "05_ending_packshot"],
+    ["04_product_closeup", "03_proof_result", "02_action_demo", "04_product_closeup", "05_ending_packshot"],
+    ["01_hook_pain", "04_product_closeup", "02_action_demo", "03_proof_result", "05_ending_packshot"],
+    ["02_action_demo", "01_hook_pain", "03_proof_result", "04_product_closeup", "05_ending_packshot"],
+    ["03_proof_result", "02_action_demo", "04_product_closeup", "03_proof_result", "05_ending_packshot"],
+    ["04_product_closeup", "02_action_demo", "03_proof_result", "05_ending_packshot"],
 ]
 
 

@@ -169,10 +169,10 @@ def main():
                         {
                             "wf_id": "wf4",
                             "skus": CORE4_SKUS,
-                            "target_per_sku": 120,
+                            "target_per_sku": 500,
                             "batch_render": 10,
                             "ai_hook_target": 0,
-                            "sleep": 60,
+                            "sleep": 45,
                         },
                     )
                     if res.get("ok"):
@@ -229,10 +229,10 @@ def main():
 
                 # ── LANE B (Chrome 9222): Drain WF5 Creative Upload Queue ─────
                 cdp9222_busy = wf5_running or wf8_running or wf9_running
-                if not cdp9222_busy and pending_total > 0 and (now - last_wf5) >= 1200:
+                if not cdp9222_busy and pending_total > 0 and (now - last_wf5) >= 900:
                     res = http_json(
                         "http://127.0.0.1:8799/api/workflows/run",
-                        {"wf_id": "wf5", "skus": CORE4_SKUS, "batch_size": 5, "max_per_sku": 10},
+                        {"wf_id": "wf5", "skus": CORE4_SKUS, "batch_size": 10, "max_per_sku": 20, "include_razor": True},
                     )
                     if res.get("ok"):
                         last_wf5 = now

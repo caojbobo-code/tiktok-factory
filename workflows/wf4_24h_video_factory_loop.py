@@ -336,6 +336,7 @@ def run_cycle(
 ):
     py = silent_win.console_python()
     cycle = 0
+    last_harvest_cycle: dict[str, int] = {}
     pid = os.getpid()
     print(f"=== 🏭 WF4 24小时自驱视频工厂启动 (PID {pid}) | SKUs={skus} | 每品目标={target_per_sku}条 | 每批={batch_render}条 ===", flush=True)
 
@@ -397,15 +398,22 @@ def run_cycle(
                 _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
                 subprocess.run([py, "-u", str(ROOT / "engine/01_ingest_and_cut.py"), "--sku-dir", str(sku_dir)], check=False)
 
-            # 2) Auto-harvest (imports urls.txt + multi-region YouTube Shorts) & AI smart slice
+            # 2) Self-Feeding Multi-Region Harvester (imports urls.txt + periodic multi-region YouTube Shorts) & AI smart slice
             has_new_urls = _has_pending_urls(sku_dir)
-            if core_clips < min_clips or has_new_urls:
+            _, cur_distinct_srcs = _diversity_stats(sku_dir)
+            need_periodic_refill = (
+                cur_distinct_srcs < 50
+                and (cycle - last_harvest_cycle.get(slug, -99)) >= 3
+            )
+            if core_clips < min_clips or has_new_urls or need_periodic_refill:
+                last_harvest_cycle[slug] = cycle
                 summary[slug]["phase"] = "harvesting"
                 _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
-                print(f"  [自动采源+导链] 运行 00_fetch_sources.py ({slug})...", flush=True)
+                reason = "新导入urls.txt" if has_new_urls else ("核心镜头不足" if core_clips < min_clips else f"自驱扩源({cur_distinct_srcs}源<50)")
+                print(f"  [自动采源+导链] 触发原因={reason} -> 运行 00_fetch_sources.py ({slug})...", flush=True)
                 try:
                     _run_child(
-                        [py, "-u", str(ROOT / "engine/00_fetch_sources.py"), "--sku-dir", str(sku_dir), "--per-query", "8", "--max-total", "14", "--workers", "4"],
+                        [py, "-u", str(ROOT / "engine/00_fetch_sources.py"), "--sku-dir", str(sku_dir), "--per-query", "10", "--max-total", "14", "--workers", "4"],
                         timeout=360,
                     )
                 except subprocess.TimeoutExpired:
@@ -459,12 +467,15 @@ def run_cycle(
                 except subprocess.TimeoutExpired:
                     print(f"  [WARN {slug}] WF7 单条首镜超时 (480s)，跳过继续混剪。", flush=True)
 
-            # 3) Hard Diversity Circuit Breaker: NEVER churn out repetitive/same-thumbnail videos from a small shot_bank!
+            # 3) Multi-Framework 500-Scale Capacity Gate (12-16 frameworks x 30 voices x 8 caption themes x self-feeding sources!)
             opening_cnt, distinct_srcs = _diversity_stats(sku_dir)
-            safe_cap = min(target_per_sku, opening_cnt * 2, max(8, distinct_srcs * 4))
+            if distinct_srcs >= 28 or core_clips >= 32:
+                safe_cap = target_per_sku
+            else:
+                safe_cap = min(target_per_sku, max(opening_cnt * 12, distinct_srcs * 16, 40))
             pending_cnt = _count_pending(sku_dir)
             r_mix_ok = True
-            if approved_total + pending_cnt >= safe_cap and distinct_srcs < 20:
+            if approved_total + pending_cnt >= safe_cap and distinct_srcs < 10:
                 summary[slug]["phase"] = f"need_fresh_sources({distinct_srcs}src/{opening_cnt}op)"
                 summary[slug]["core_clips"] = core_clips
                 print(
@@ -517,7 +528,7 @@ def run_cycle(
                 print(f"  [WF5 自动零弹窗直传] 触发 wf5_auto_creative_uploader.py ({slug})...", flush=True)
                 try:
                     subprocess.run(
-                        [py, "-u", str(ROOT / "workflows/wf5_auto_creative_uploader.py"), "--skus", slug, "--login-wait", "15", "--max-per-sku", "15"],
+                        [py, "-u", str(ROOT / "workflows/wf5_auto_creative_uploader.py"), "--skus", slug, "--include-razor", "--login-wait", "15", "--max-per-sku", "20"],
                         check=False,
                         timeout=900,
                     )

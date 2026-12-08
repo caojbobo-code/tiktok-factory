@@ -1,0 +1,332 @@
+[
+  {
+    "id": "ls_cross01_neck_heat_pain_15s",
+    "category_group": "cross",
+    "archetype": "跨类目·低头颈椎痛+电脑发烫15秒流",
+    "voice": "vi-VN-NamMinhNeural",
+    "beats": [
+      {
+        "slot": "01_hook_pain",
+        "options": [
+          "Dùng laptop lâu hay bị nóng máy quạt kêu ầm ầm với mỏi cổ tay đúng không anh em?",
+          "Bỏ ngay mấy cái giá đỡ cồng kềnh khó mang theo đi, dán cặp chân đế mini bảy mi li mét này lên máy nè!",
+          "Sinh viên dân văn phòng hay mang laptop ra quán cà phê nhất định phải biết món phụ kiện tàng hình này!"
+        ]
+      },
+      {
+        "slot": "02_action_demo",
+        "montage_cuts": 2,
+        "options": [
+          "Bật mở một giây nâng máy lên góc nghiêng công thái học cực thoải mái khi gõ phím."
+        ]
+      },
+      {
+        "slot": "03_proof_result",
+        "options": [
+          "Tạo khe thoáng tản nhiệt rộng rãi phía dưới giúp máy mát mẻ chạy mượt hơn hẳn."
+        ]
+      },
+      {
+        "slot": "05_ending_packshot",
+        "options": [
+          "Hợp kim kẽm siêu chắc chỉ mấy chục nghìn, sẵn kho Bình Dương giao nhanh, bấm giỏ hàng chốt liền!"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ls_cross02_invisible_7mm_14s",
+    "category_group": "cross",
+    "archetype": "跨类目·7mm隐形折叠黑科技14秒流",
+    "voice": "vi-VN-NamMinhNeural",
+    "beats": [
+      {
+        "slot": "04_product_closeup",
+        "options": [
+          "Siêu mỏng chỉ bảy mi li mét! Gấp phẳng lại là gần như tàng hình dưới đáy laptop luôn anh em ạ!",
+          "Cận cảnh cặp giá đỡ hợp kim kẽm đúc nguyên khối siêu chắc, có đệm silicone chống trượt cực bám bàn."
+        ]
+      },
+      {
+        "slot": "02_action_demo",
+        "montage_cuts": 2,
+        "options": [
+          "Mang đi học hay ra quán cà phê chỉ cần mở chân đế lên là có ngay góc gõ phím chuẩn đẹp."
+        ]
+      },
+      {
+        "slot": "03_proof_result",
+        "options": [
+          "Gấp gọn đút vừa khít túi chống sốc không cấn không chiếm diện tích balo chút nào."
+        ]
+      },
+      {
+        "slot": "05_ending_packshot",
+        "options": [
+          "Có đủ hai màu bạc và đen sang xịn, bấm giỏ hàng màu cam đặt ngay giá siêu hời!"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ls_cross03_reverse_cooling_14s",
+    "category_group": "cross",
+    "archetype": "跨类目·悬空散热前置反转14秒流",
+    "voice": "vi-VN-HoaiMyNeural",
+    "beats": [
+      {
+        "slot": "03_proof_result",
+        "options": [
+          "Nâng thoáng hẳn phần đáy laptop lên thế này thì máy tản nhiệt cực nhanh, làm việc cả ngày không nóng!"
+        ]
+      },
+      {
+        "slot": "04_product_closeup",
+        "options": [
+          "Nhỏ gọn đúng bằng ngón tay thôi nhưng làm từ hợp kim kẽm chịu lực cực kỳ vững chắc."
+        ]
+      },
+      {
+        "slot": "02_action_demo",
+        "options": [
+          "Dán cố định một lần dưới mặt đáy laptop, cần dùng thì gạt mở một giây, xong việc gấp phẳng gọn bâng."
+        ]
+      },
+      {
+        "slot": "05_ending_packshot",
+        "options": [
+          "Hàng sẵn kho Việt Nam giao cực nhanh, nhấn giỏ hàng màu cam chọn màu đen hoặc bạc nha!"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ls_cross04_stability_typing_15s",
+    "category_group": "cross",
+    "archetype": "跨类目·打字稳固零晃动实测15秒流",
+    "voice": "vi-VN-NamMinhNeural",
+    "beats": [
+      {
+        "slot": "02_action_demo",
+        "montage_cuts": 2,
+        "options": [
+          "Test gõ phím thực tế trên cặp chân đế laptop mini gấp gọn bảy mi li mét: cực kỳ chắc chắn không rung lắc!"
+        ]
+      },
+      {
+        "slot": "04_product_closeup",
+        "options": [
+          "Chân đế hợp kim chịu tải tốt kèm miếng đệm silicone chống trượt giúp máy bám chặt mặt bàn gỗ và kính."
+        ]
+      },
+      {
+        "slot": "03_proof_result",
+        "options": [
+          "Cổ tay đặt đúng tư thế giảm hẳn đau mỏi, khe gió phía dưới thông thoáng giảm nhiệt rõ rệt."
+        ]
+      },
+      {
+        "slot": "05_ending_packshot",
+        "options": [
+          "Giá cực mềm cho sinh viên và dân văn phòng, chốt ngay tại giỏ hàng góc trái màn hình nhé!"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ls_cloned01_3reasons_17s",
+    "category_group": "cloned",
+    "archetype": "复刻爆款·3大抛弃笨重支架理由17秒流",
+    "voice": "vi-VN-HoaiMyNeural",
+    "beats": [
+      {
+        "slot": "01_hook_pain",
+        "options": [
+          "Ba lý do dân văn phòng đều đổi giá đỡ cồng kềnh sang cặp chân đế dán mini tàng hình này!"
+        ]
+      },
+      {
+        "slot": "04_product_closeup",
+        "options": [
+          "Thứ nhất, độ mỏng chỉ bảy mi li mét gấp gọn sát máy, đút túi chống sốc không cộm không nặng balo."
+        ]
+      },
+      {
+        "slot": "02_action_demo",
+        "options": [
+          "Thứ hai, mở ra trong một giây nâng góc nghiêng công thái học gõ phím cực êm tay không mỏi cổ."
+        ]
+      },
+      {
+        "slot": "03_proof_result",
+        "options": [
+          "Thứ ba, tạo không gian thoáng khí bên dưới giúp tản nhiệt tối đa, bền pin bền máy hơn hẳn."
+        ]
+      },
+      {
+        "slot": "05_ending_packshot",
+        "options": [
+          "Sẵn màu bạc và đen mờ tại kho Bình Dương, bấm giỏ hàng màu cam đặt liền tay nha!"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ls_cloned02_flash_10s",
+    "category_group": "cloned",
+    "archetype": "复刻爆款·10秒极速开合短爆流",
+    "voice": "vi-VN-NamMinhNeural",
+    "beats": [
+      {
+        "slot": "02_action_demo",
+        "montage_cuts": 2,
+        "options": [
+          "Gạt mở một giây nâng laptop thoáng nhiệt, gấp phẳng bảy mi li mét tàng hình cực gọn!"
+        ]
+      },
+      {
+        "slot": "04_product_closeup",
+        "options": [
+          "Hợp kim kẽm siêu chắc chống trượt dùng cho mọi dòng laptop và bàn phím."
+        ]
+      },
+      {
+        "slot": "05_ending_packshot",
+        "options": [
+          "Đặt ngay ở giỏ hàng màu cam đang có trợ giá cực tốt!"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ls_cloned03_student_cafe_16s",
+    "category_group": "cloned",
+    "archetype": "复刻爆款·咖啡厅学生党实拍16秒流",
+    "voice": "vi-VN-HoaiMyNeural",
+    "beats": [
+      {
+        "slot": "01_hook_pain",
+        "options": [
+          "Hay ôm laptop chạy deadline ở quán cà phê mà ngại vác giá đỡ nặng thì xem ngay em này nha!"
+        ]
+      },
+      {
+        "slot": "02_action_demo",
+        "montage_cuts": 2,
+        "options": [
+          "Gắn gọn một lần dưới đáy máy, tới quán chỉ việc bật hai chân đế lên là gõ cực sướng tay."
+        ]
+      },
+      {
+        "slot": "04_product_closeup",
+        "options": [
+          "Màu bạc tiệp tông MacBook, màu đen cực ngầu cho laptop gaming, dùng được cả cho bàn phím rời."
+        ]
+      },
+      {
+        "slot": "05_ending_packshot",
+        "options": [
+          "Mua lẻ hay combo hai bộ cho cả laptop lẫn bàn phím đều siêu rẻ ở giỏ hàng màu cam nhé!"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ls_cloned04_keyboard_dual_15s",
+    "category_group": "cloned",
+    "archetype": "复刻爆款·电脑+外接键盘双用途15秒流",
+    "voice": "vi-VN-NamMinhNeural",
+    "beats": [
+      {
+        "slot": "04_product_closeup",
+        "options": [
+          "Nhỏ mà có võ! Một cặp chân đế hợp kim này dán được cho cả laptop, iPad lẫn bàn phím cơ luôn nha!"
+        ]
+      },
+      {
+        "slot": "02_action_demo",
+        "montage_cuts": 2,
+        "options": [
+          "Nâng góc nghiêng chuẩn tám tới mười ba độ, đặt tay gõ cả buổi không mỏi cổ tay."
+        ]
+      },
+      {
+        "slot": "03_proof_result",
+        "options": [
+          "Bám chắc không rung, gấp phẳng gọn gàng mang đi đâu cũng tiện lợi."
+        ]
+      },
+      {
+        "slot": "05_ending_packshot",
+        "options": [
+          "Sẵn kho Bình Dương giao nhanh trong ngày, nhấn giỏ hàng màu cam rinh ngay một cặp nha!"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ls_cloned05_gift_value_14s",
+    "category_group": "cloned",
+    "archetype": "复刻爆款·低价实用神器种草14秒流",
+    "voice": "vi-VN-HoaiMyNeural",
+    "beats": [
+      {
+        "slot": "02_action_demo",
+        "options": [
+          "Món phụ kiện dưới năm mươi nghìn đáng mua nhất cho ai dùng laptop mỗi ngày nè mọi người!"
+        ]
+      },
+      {
+        "slot": "03_proof_result",
+        "options": [
+          "Vừa giúp máy tản nhiệt êm ái, vừa nâng màn hình ngang tầm mắt đỡ gù lưng mỏi vai gáy."
+        ]
+      },
+      {
+        "slot": "04_product_closeup",
+        "options": [
+          "Hợp kim bền bỉ gấp mở mượt mà, keo dán bám chắc không để lại vết khi tháo."
+        ]
+      },
+      {
+        "slot": "05_ending_packshot",
+        "options": [
+          "Bấm giỏ hàng bên dưới đặt ngay kẻo hết mã giảm giá hôm nay nha!"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ls_cloned06_detail_zoom_15s",
+    "category_group": "cloned",
+    "archetype": "复刻爆款·合金做工微距实拍15秒流",
+    "voice": "vi-VN-NamMinhNeural",
+    "beats": [
+      {
+        "slot": "04_product_closeup",
+        "options": [
+          "Soi cận cảnh chất liệu hợp kim kẽm cắt CNC sắc nét với đệm silicone chống xước bàn nè anh em!"
+        ]
+      },
+      {
+        "slot": "02_action_demo",
+        "montage_cuts": 2,
+        "options": [
+          "Đóng mở khớp cực chắc tay, chịu tải thoải mái từ ultrabook mỏng nhẹ đến laptop mười sáu inch."
+        ]
+      },
+      {
+        "slot": "03_proof_result",
+        "options": [
+          "Thoáng khí mặt đáy giảm nóng máy rõ rệt ngay từ lần đầu sử dụng."
+        ]
+      },
+      {
+        "slot": "05_ending_packshot",
+        "options": [
+          "Chốt ngay tại giỏ hàng màu cam bên dưới, giao hỏa tốc từ kho Bình Dương!"
+        ]
+      }
+    ]
+  }
+]

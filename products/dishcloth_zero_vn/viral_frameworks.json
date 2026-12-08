@@ -1,0 +1,246 @@
+[
+  {
+    "id": "dc_cross01_pain_contrast_15s",
+    "category_group": "cross",
+    "archetype": "跨类目·油腻抹布痛点强对比15秒流",
+    "voice": "vi-VN-HoaiMyNeural",
+    "beats": [
+      {
+        "slot": "01_hook_pain",
+        "options": [
+          "Vứt ngay mấy cái giẻ rửa bát cũ bám dầu mỡ hôi rình đi chị em ơi!",
+          "Rửa chảo dầu mỡ xong cái khăn dính nhớp nháp rửa mãi không sạch đúng không?",
+          "Bỏ ngay bùi nhùi sắt làm xước hết lớp chống dính chảo nhà mình nha!"
+        ]
+      },
+      {
+        "slot": "02_action_demo",
+        "montage_cuts": 2,
+        "options": [
+          "Đổi qua khăn lưới bạc sợi kim loại này, chà nhẹ vài đường là sạch bong vết cháy khét.",
+          "Lưới kim loại mềm dẻo chà sạch dầu mỡ bám đáy nồi mà hoàn toàn không làm xước chảo chống dính."
+        ]
+      },
+      {
+        "slot": "03_proof_result",
+        "options": [
+          "Rửa xong xả dưới vòi nước hai giây là trôi sạch dầu mỡ, vắt ráo cực nhanh không bao giờ hôi.",
+          "Nhìn bề mặt chảo sáng bóng như mới mà khăn cũng sạch trơn không bám nhớt chút nào."
+        ]
+      },
+      {
+        "slot": "05_ending_packshot",
+        "options": [
+          "Combo mười miếng chỉ hơn hai mươi nghìn, hai mươi miếng siêu hời, bấm giỏ hàng màu cam chốt liền!",
+          "Kho Bình Dương giao nhanh trong ngày, đặt luôn combo hai mươi miếng dùng cả năm nha chị em!"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dc_cross02_proof_reverse_14s",
+    "category_group": "cross",
+    "archetype": "跨类目·结果前置反转14秒冲量流",
+    "voice": "vi-VN-HoaiMyNeural",
+    "beats": [
+      {
+        "slot": "03_proof_result",
+        "options": [
+          "Sáng bóng như gương chỉ sau một lượt lau, không cần ngâm nước tẩy luôn nè mọi người!",
+          "Xả nhẹ dưới vòi nước là dầu mỡ trôi tuột hết, nhìn thích con mắt thật sự!"
+        ]
+      },
+      {
+        "slot": "04_product_closeup",
+        "options": [
+          "Bí quyết nằm ở tấm khăn lưới bạc dệt đan chéo hai lớp kích thước hai mươi nhân hai mươi xăng ti mét.",
+          "Cận cảnh sợi lưới kim loại mềm mịn viền may chắc chắn, chà cực đã tay mà không đau tay."
+        ]
+      },
+      {
+        "slot": "02_action_demo",
+        "montage_cuts": 2,
+        "options": [
+          "Dùng cọ nồi cháy, chảo chống dính, bếp ga hay bồn rửa inox đều sạch bong kin kít."
+        ]
+      },
+      {
+        "slot": "05_ending_packshot",
+        "options": [
+          "Giá đang trợ giá cực sâu ở giỏ hàng màu cam, lấy ngay combo hai mươi miếng cho tiết kiệm nha!"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dc_cross03_asmr_macro_13s",
+    "category_group": "cross",
+    "archetype": "跨类目·解压微距洗锅13秒短爆流",
+    "voice": "vi-VN-NamMinhNeural",
+    "beats": [
+      {
+        "slot": "04_product_closeup",
+        "options": [
+          "Nhìn kỹ từng mắt lưới bạc dệt dày dặn này đi anh em, vừa tạo bọt cực nhanh vừa không đọng nước.",
+          "Cầm tấm khăn lưới bạc trên tay mềm êm mà độ ma sát đánh bay dầu mỡ cực đỉnh."
+        ]
+      },
+      {
+        "slot": "02_action_demo",
+        "montage_cuts": 2,
+        "options": [
+          "Lướt nhẹ trên chảo dầu, đáy nồi bám cặn hay mặt bếp kính là sạch bóng trong một nốt nhạc."
+        ]
+      },
+      {
+        "slot": "03_proof_result",
+        "options": [
+          "Dùng xong xả nước vắt nhẹ treo lên là khô ráo liền, không mốc không ám mùi."
+        ]
+      },
+      {
+        "slot": "05_ending_packshot",
+        "options": [
+          "Combo mười miếng và hai mươi miếng sẵn kho Bình Dương giao hỏa tốc, bấm giỏ hàng ngay!"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dc_cross04_math_value_16s",
+    "category_group": "cross",
+    "archetype": "跨类目·性价比算账囤货16秒流",
+    "voice": "vi-VN-HoaiMyNeural",
+    "beats": [
+      {
+        "slot": "01_hook_pain",
+        "options": [
+          "Tính ra chưa tới hai nghìn một miếng khăn rửa bát lưới bạc dùng bền cả tháng nè mấy bà ơi!",
+          "Thay vì tốn tiền mua miếng bọt biển nhanh mủn hôi rình, làm một set hai mươi miếng này dùng cả năm!"
+        ]
+      },
+      {
+        "slot": "04_product_closeup",
+        "options": [
+          "Kích thước chuẩn hai mươi xăng ti mét viền may bo tròn cực chắc, giặt đi giặt lại không bung chỉ."
+        ]
+      },
+      {
+        "slot": "02_action_demo",
+        "options": [
+          "Vừa rửa bát đĩa, cọ nồi chảo chống dính, vừa lau mặt bếp với bồn rửa mặt siêu đa năng."
+        ]
+      },
+      {
+        "slot": "03_proof_result",
+        "options": [
+          "Không dính dầu, không xước men, xả nước cái là sạch tinh tươm."
+        ]
+      },
+      {
+        "slot": "05_ending_packshot",
+        "options": [
+          "Bấm giỏ hàng góc trái chọn ngay combo hai mươi miếng giá hời nhất hôm nay nhé!"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dc_cloned01_3reasons_18s",
+    "category_group": "cloned",
+    "archetype": "复刻爆款·3大理由清单18秒种草流",
+    "voice": "vi-VN-HoaiMyNeural",
+    "beats": [
+      {
+        "slot": "02_action_demo",
+        "options": [
+          "Ba lý do nhà nào cũng nên đổi sang khăn rửa bát lưới bạc không dính dầu này ngay hôm nay!"
+        ]
+      },
+      {
+        "slot": "04_product_closeup",
+        "options": [
+          "Thứ nhất, sợi lưới kim loại mềm giúp đánh bay vết bẩn cứng đầu mà vẫn bảo vệ lớp chống dính."
+        ]
+      },
+      {
+        "slot": "03_proof_result",
+        "options": [
+          "Thứ hai, lưới thoáng khí xả nước trôi sạch dầu mỡ và bọt chỉ trong vài giây, cực nhanh khô."
+        ]
+      },
+      {
+        "slot": "02_action_demo",
+        "options": [
+          "Thứ ba, dùng khô lau bụi hay dùng ướt cọ nồi chảo, bồn rửa đều tiện lợi gấp đôi khăn thường."
+        ]
+      },
+      {
+        "slot": "05_ending_packshot",
+        "options": [
+          "Sẵn hàng tại kho Bình Dương giao nhanh toàn quốc, nhấn giỏ hàng màu cam đặt ngay combo tiết kiệm!"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dc_cloned02_flash_10s",
+    "category_group": "cloned",
+    "archetype": "复刻爆款·10秒极速洗油冲击流",
+    "voice": "vi-VN-NamMinhNeural",
+    "beats": [
+      {
+        "slot": "01_hook_pain",
+        "options": [
+          "Chảo cháy đáy dầu mỡ cứng đầu? Thử ngay khăn lưới bạc này trong năm giây!"
+        ]
+      },
+      {
+        "slot": "02_action_demo",
+        "montage_cuts": 2,
+        "options": [
+          "Chà êm ru không xước chống dính, xả nước là sạch dầu không bám mùi."
+        ]
+      },
+      {
+        "slot": "05_ending_packshot",
+        "options": [
+          "Combo hai mươi miếng siêu rẻ ngay giỏ hàng màu cam!"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dc_cloned03_pov_kitchen_16s",
+    "category_group": "cloned",
+    "archetype": "复刻爆款·主妇实测安利16秒流",
+    "voice": "vi-VN-HoaiMyNeural",
+    "beats": [
+      {
+        "slot": "04_product_closeup",
+        "options": [
+          "Từ ngày mua set khăn lưới bạc này về là mình bỏ hẳn bùi nhùi sắt với miếng mút vàng luôn!"
+        ]
+      },
+      {
+        "slot": "02_action_demo",
+        "montage_cuts": 2,
+        "options": [
+          "Mỗi lần nấu nướng xong chỉ cần cho chút nước rửa chén, chà nhẹ là xoong nồi sáng choang."
+        ]
+      },
+      {
+        "slot": "03_proof_result",
+        "options": [
+          "Thích nhất là không dính nhớp tay, xả qua vòi nước là sạch tinh như mới mua."
+        ]
+      },
+      {
+        "slot": "05_ending_packshot",
+        "options": [
+          "Đang có deal hời cho combo mười và hai mươi miếng ở giỏ hàng màu cam, chị em tranh thủ nha!"
+        ]
+      }
+    ]
+  }
+]

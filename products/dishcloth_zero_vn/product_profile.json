@@ -23,21 +23,33 @@
     "US_EU": [
       "steel wire dishcloth kitchen cleaning #shorts",
       "wire miracle cleaning cloth non scratch #shorts",
-      "multipurpose wire dishwashing rags #shorts"
+      "multipurpose wire dishwashing rags #shorts",
+      "wire dishwashing rag non scratch pan shorts",
+      "metallic steel wire dish cloth kitchen cleaning shorts"
     ],
     "MY_SG": [
       "kain lap dapur dawai keluli #shorts",
-      "kain basuh pinggan anti minyak #shorts"
+      "kain basuh pinggan anti minyak #shorts",
+      "wire dishcloth steel mesh kitchen rag shorts",
+      "non stick wire dish rag review shorts"
     ],
     "ID_SEA": [
       "kain lap cuci piring kawat baja #shorts",
-      "lap dapur serbaguna anti lengket #shorts"
+      "lap dapur serbaguna anti lengket #shorts",
+      "kain lap cuci piring kawat baja anti minyak shorts",
+      "lap kawat pembersih panci gosong shorts"
     ],
     "TH_SEA": [
-      "ผ้าล้างจานใยโลหะ #shorts"
+      "ผ้าล้างจานใยโลหะ #shorts",
+      "ผ้าล้างจานใยโลหะ ไม่ติดน้ำมัน shorts",
+      "ผ้าขัดหม้อใยสแตนเลส shorts"
     ],
     "CN": [
       "钢丝洗碗布 不沾油抹布 #shorts"
+    ],
+    "VN": [
+      "khan rua bat luoi bac khong dinh dau shorts",
+      "khan lau bep soi thep khong xuoc chao shorts"
     ]
   },
   "pain_point_queries": {
@@ -206,5 +218,55 @@
         }
       ]
     }
-  ]
+  ],
+  "beat_pool": {
+    "01_hook_pain": [
+      "Vứt ngay mấy cái giẻ rửa bát cũ bám dầu mỡ hôi rình đi chị em ơi!",
+      "Rửa chảo dầu mỡ xong cái khăn dính nhớp nháp rửa mãi không sạch đúng không?",
+      "Bỏ ngay bùi nhùi sắt làm xước hết lớp chống dính chảo nhà mình nha!",
+      "Tính ra chưa tới hai nghìn một miếng khăn rửa bát lưới bạc dùng bền cả tháng nè mấy bà ơi!",
+      "Thay vì tốn tiền mua miếng bọt biển nhanh mủn hôi rình, làm một set hai mươi miếng này dùng cả năm!",
+      "Chảo cháy đáy dầu mỡ cứng đầu? Thử ngay khăn lưới bạc này trong năm giây!"
+    ],
+    "02_action_demo": [
+      "Đổi qua khăn lưới bạc sợi kim loại này, chà nhẹ vài đường là sạch bong vết cháy khét.",
+      "Lưới kim loại mềm dẻo chà sạch dầu mỡ bám đáy nồi mà hoàn toàn không làm xước chảo chống dính.",
+      "Dùng cọ nồi cháy, chảo chống dính, bếp ga hay bồn rửa inox đều sạch bong kin kít.",
+      "Lướt nhẹ trên chảo dầu, đáy nồi bám cặn hay mặt bếp kính là sạch bóng trong một nốt nhạc.",
+      "Vừa rửa bát đĩa, cọ nồi chảo chống dính, vừa lau mặt bếp với bồn rửa mặt siêu đa năng.",
+      "Ba lý do nhà nào cũng nên đổi sang khăn rửa bát lưới bạc không dính dầu này ngay hôm nay!",
+      "Thứ ba, dùng khô lau bụi hay dùng ướt cọ nồi chảo, bồn rửa đều tiện lợi gấp đôi khăn thường.",
+      "Chà êm ru không xước chống dính, xả nước là sạch dầu không bám mùi.",
+      "Mỗi lần nấu nướng xong chỉ cần cho chút nước rửa chén, chà nhẹ là xoong nồi sáng choang."
+    ],
+    "03_proof_result": [
+      "Rửa xong xả dưới vòi nước hai giây là trôi sạch dầu mỡ, vắt ráo cực nhanh không bao giờ hôi.",
+      "Nhìn bề mặt chảo sáng bóng như mới mà khăn cũng sạch trơn không bám nhớt chút nào.",
+      "Sáng bóng như gương chỉ sau một lượt lau, không cần ngâm nước tẩy luôn nè mọi người!",
+      "Xả nhẹ dưới vòi nước là dầu mỡ trôi tuột hết, nhìn thích con mắt thật sự!",
+      "Dùng xong xả nước vắt nhẹ treo lên là khô ráo liền, không mốc không ám mùi.",
+      "Không dính dầu, không xước men, xả nước cái là sạch tinh tươm.",
+      "Thứ hai, lưới thoáng khí xả nước trôi sạch dầu mỡ và bọt chỉ trong vài giây, cực nhanh khô.",
+      "Thích nhất là không dính nhớp tay, xả qua vòi nước là sạch tinh như mới mua."
+    ],
+    "05_ending_packshot": [
+      "Combo mười miếng chỉ hơn hai mươi nghìn, hai mươi miếng siêu hời, bấm giỏ hàng màu cam chốt liền!",
+      "Kho Bình Dương giao nhanh trong ngày, đặt luôn combo hai mươi miếng dùng cả năm nha chị em!",
+      "Giá đang trợ giá cực sâu ở giỏ hàng màu cam, lấy ngay combo hai mươi miếng cho tiết kiệm nha!",
+      "Combo mười miếng và hai mươi miếng sẵn kho Bình Dương giao hỏa tốc, bấm giỏ hàng ngay!",
+      "Bấm giỏ hàng góc trái chọn ngay combo hai mươi miếng giá hời nhất hôm nay nhé!",
+      "Sẵn hàng tại kho Bình Dương giao nhanh toàn quốc, nhấn giỏ hàng màu cam đặt ngay combo tiết kiệm!",
+      "Combo hai mươi miếng siêu rẻ ngay giỏ hàng màu cam!",
+      "Đang có deal hời cho combo mười và hai mươi miếng ở giỏ hàng màu cam, chị em tranh thủ nha!"
+    ],
+    "04_product_closeup": [
+      "Bí quyết nằm ở tấm khăn lưới bạc dệt đan chéo hai lớp kích thước hai mươi nhân hai mươi xăng ti mét.",
+      "Cận cảnh sợi lưới kim loại mềm mịn viền may chắc chắn, chà cực đã tay mà không đau tay.",
+      "Nhìn kỹ từng mắt lưới bạc dệt dày dặn này đi anh em, vừa tạo bọt cực nhanh vừa không đọng nước.",
+      "Cầm tấm khăn lưới bạc trên tay mềm êm mà độ ma sát đánh bay dầu mỡ cực đỉnh.",
+      "Kích thước chuẩn hai mươi xăng ti mét viền may bo tròn cực chắc, giặt đi giặt lại không bung chỉ.",
+      "Thứ nhất, sợi lưới kim loại mềm giúp đánh bay vết bẩn cứng đầu mà vẫn bảo vệ lớp chống dính.",
+      "Từ ngày mua set khăn lưới bạc này về là mình bỏ hẳn bùi nhùi sắt với miếng mút vàng luôn!"
+    ]
+  }
 }
