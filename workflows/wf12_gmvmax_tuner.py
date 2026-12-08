@@ -1,0 +1,210 @@
+"""wf12 GMV Max tuner (Kim Cát Tâm Điện, CDP 9223).
+  --read                         -> JSON of all campaigns, no changes
+  --campaign-key 洗碗布 --roi 2.4  [--dry-run]
+  --campaign-key 洗碗布 --budget 1000000 [--dry-run]
+All writes pass guardrails.check_action and are logged to config/ops_change_log.json.
+"""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import guardrails  # noqa: E402
+
+DASH = "https://seller-vn.tiktok.com/ads-creation/dashboard?shop_region=VN"
+SHOP = "Kim Cát Tâm Điện"
+
+FIND_JS = """(key) => {
+    const rows = Array.from(document.querySelectorAll('tr, [role="row"], div'));
+    for (const r of rows) {
+        const txt = r.innerText || '';
+        if (txt.includes('单品_' + key) && txt.includes('修改') && txt.length < 450) {
+            const els = Array.from(r.querySelectorAll('a, button, span')).filter(e => (e.innerText || '').trim() === '修改');
+            if (els.length) {
+                els[0].scrollIntoView({block: 'center'});
+                const rc = els[0].getBoundingClientRect();
+                return {x: rc.x + rc.width/2, y: rc.y + rc.height/2};
+            }
+        }
+    }
+    return null;
+}"""
+SUM_JS = """() => {
+    const cards = Array.from(document.querySelectorAll('div')).filter(d => (d.innerText || '').includes('ROI 目标') && (d.innerText || '').includes('VND') && d.innerText.length < 300);
+    return cards.length ? cards[cards.length - 1].innerText.replace(/\\n+/g, ' | ') : '';
+}"""
+ROI_JS = """(target) => {
+    let el = null;
+    function scan(root) {
+        for (const e of root.querySelectorAll('*')) {
+            if (e.shadowRoot) scan(e.shadowRoot);
+            if (!el && e.tagName === 'INPUT' && (e.type === 'text' || !e.type)) {
+                const r = e.getBoundingClientRect();
+                const v = (e.value || '').trim();
+                if (r.width > 40 && r.height > 15 && r.x < 900 && r.y > 60 && r.y < 700 && /^\\d+(\\.\\d+)?$/.test(v)) {
+                    const n = parseFloat(v);
+                    if (n >= 0.5 && n <= 20) el = e;
+                }
+            }
+        }
+    }
+    scan(document);
+    if (!el) return null;
+    const old = el.value;
+    if (target) {
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+        el.focus(); setter.call(el, target);
+        el.dispatchEvent(new Event('input', {bubbles: true, composed: true}));
+        el.dispatchEvent(new Event('change', {bubbles: true, composed: true}));
+        el.blur();
+    }
+    return old;
+}"""
+BUDGET_JS = """() => {
+    const out = [];
+    function scan(root) {
+        for (const el of root.querySelectorAll('*')) {
+            if (el.shadowRoot) scan(el.shadowRoot);
+            if (el.tagName === 'INPUT' && (el.type === 'text' || !el.type)) {
+                const r = el.getBoundingClientRect();
+                const v = (el.value || '').trim();
+                if (r.width > 40 && r.height > 15 && r.x < 900 && /^\\d[\\d,\\.]*$/.test(v) && parseInt(v.replace(/[^\\d]/g, ''), 10) >= 50000)
+                    out.push({val: v, x: Math.round(r.x + 40), y: Math.round(r.y + r.height/2)});
+            }
+        }
+    }
+    scan(document);
+    return out;
+}"""
+SCROLL_JS = """(top) => document.querySelectorAll('div').forEach(d => { const st = getComputedStyle(d);
+    if ((st.overflowY === 'auto' || st.overflowY === 'scroll') && d.scrollHeight > d.clientHeight + 200 && d.clientHeight > 250) d.scrollTop = top; })"""
+
+
+def _dismiss(page, text, role=False):
+    loc = page.get_by_role("button", name=text) if role else page.get_by_text(text, exact=True)
+    if loc.count() > 0:
+        try:
+            loc.first.click(force=True, timeout=1200)
+        except Exception:
+            pass
+
+
+def goto_dash(page):
+    page.goto(DASH, wait_until="domcontentloaded", timeout=30000)
+    page.wait_for_timeout(6000)
+    _dismiss(page, "知道了", role=True)
+
+
+def open_edit(page, key, scroll):
+    goto_dash(page)
+    page.evaluate(FIND_JS, key)
+    page.wait_for_timeout(300)
+    box = page.evaluate(FIND_JS, key)
+    if not box:
+        raise RuntimeError(f"campaign 单品_{key} not found")
+    page.mouse.click(box["x"], box["y"])
+    page.wait_for_timeout(5000)
+    _dismiss(page, "跳过")
+    page.evaluate(SCROLL_JS, scroll)
+    page.wait_for_timeout(900)
+
+
+def submit(page):
+    page.get_by_role("button", name="更新").last.click(timeout=5000)
+    page.wait_for_timeout(3000)
+    for lbl in ["确认", "确定", "继续"]:
+        mb = page.locator("button").filter(has_text=lbl).locator("visible=true")
+        if mb.count() > 0:
+            try:
+                mb.last.click(timeout=1500)
+                page.wait_for_timeout(2000)
+                break
+            except Exception:
+                pass
+
+
+def read_campaigns(page):
+    goto_dash(page)
+    lines = [x.strip() for x in page.inner_text("body").splitlines() if x.strip()]
+    out = []
+    for i, ln in enumerate(lines):
+        if lines[i + 1:i + 3] != ["数据分析", "修改"]:
+            continue
+        seg = lines[i + 3:i + 20]
+        nxt = next((k for k in range(1, len(seg) - 2) if seg[k + 1:k + 3] == ["数据分析", "修改"]), len(seg))
+        seg = seg[:nxt]
+        vnd = [int(x.split()[0].replace(",", "")) for x in seg if re.match(r"^[\d,]+ VND$", x)]
+        daily = next((x.split("：", 1)[1] for x in seg if x.startswith("日预算")), None)
+        m = re.search(r"ROI(\d+(?:\.\d+)?)", ln)
+        budget = int(daily.split()[0].replace(",", "")) if daily else None
+        out.append({"name": ln, "status": seg[0] if seg else None,
+                    "budget": budget,
+                    "cost": vnd[-1] if vnd else None,
+                    "roi_target": float(m.group(1)) if m else None,
+                    "roi_target_source": "campaign_name (use edit page for live value)" if m else None,
+                    "raw": seg})
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--campaign-key")
+    ap.add_argument("--roi")
+    ap.add_argument("--budget")
+    ap.add_argument("--read", action="store_true")
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--cdp", default="http://127.0.0.1:9223")
+    ap.add_argument("--actor", default="wf12_gmvmax_tuner")
+    a = ap.parse_args()
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        page = p.chromium.connect_over_cdp(a.cdp).contexts[0].new_page()
+        try:
+            if a.read or not (a.roi or a.budget):
+                print(json.dumps(read_campaigns(page), ensure_ascii=False, indent=1))
+                return 0
+            if not a.campaign_key:
+                ap.error("--campaign-key required")
+            action = "roi" if a.roi else "budget"
+            after = a.roi if a.roi else a.budget
+            open_edit(page, a.campaign_key, 1050 if action == "roi" else 1850)
+            summary = page.evaluate(SUM_JS)
+            if action == "roi":
+                before = page.evaluate(ROI_JS, None)
+            else:
+                c = page.evaluate(BUDGET_JS)
+                before = c[0]["val"].replace(",", "") if c else None
+            if before is None:
+                raise RuntimeError(f"could not read current {action}")
+            verdict, aid = guardrails.check_action(SHOP, action, a.campaign_key, before, after,
+                                                   reason=f"wf12 {action} {before}->{after}",
+                                                   create=not a.dry_run)
+            res = {"campaign": a.campaign_key, "action": action, "before": before, "after": after,
+                   "verdict": verdict, "approval_id": aid, "summary": summary, "dry_run": a.dry_run}
+            if verdict != "allow" or a.dry_run:
+                print(json.dumps(res, ensure_ascii=False, indent=1))
+                return 0 if verdict != "deny" else 2
+            if action == "roi":
+                page.evaluate(ROI_JS, after)
+            else:
+                c = page.evaluate(BUDGET_JS)[0]
+                page.mouse.click(c["x"], c["y"], click_count=3)
+                page.keyboard.press("Control+A")
+                page.keyboard.press("Backspace")
+                page.keyboard.type(after, delay=30)
+                page.keyboard.press("Tab")
+            page.wait_for_timeout(900)
+            submit(page)
+            open_edit(page, a.campaign_key, 0)
+            res["persisted"] = page.evaluate(SUM_JS)
+            guardrails.log_change(a.actor, SHOP, action, a.campaign_key, before, after, aid)
+            print(json.dumps(res, ensure_ascii=False, indent=1))
+            return 0
+        finally:
+            page.close()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

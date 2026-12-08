@@ -57,3 +57,9 @@ tri_agent_hub/_codex_last_msg_*.txt
 tri_agent_hub/BOARD_SUMMARY.md
 tri_agent_hub/dispatch_queue/
 tri_agent_hub/shared_files/grokbot_handoff/
+
+config/seller_browser_profile_*/
+config/crossborder_browser_profile*/
+config/*browser_profile*/
+config/approvals_pending.json
+config/ops_change_log.json

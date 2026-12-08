@@ -1,0 +1,5 @@
+{
+ "money_actions": ["budget", "roi", "price", "commission", "delist", "stock"],
+ "auto_approve": {"roi_abs_delta": 0.3, "budget_pct_delta": 0.20},
+ "hard_rules": {"never_delist": ["1738988477305685390"], "max_budget_multiplier": 2.0}
+}

@@ -127,7 +127,7 @@ def main():
         # ── LANE A: WebUI :8788 & Hub :8799 ───────────────────────────────────
         web_up = http_ok("http://127.0.0.1:8788/")
         if not web_up:
-            spawn_detached([py, "-u", str(ROOT / "web/app.py"), "--host", "0.0.0.0", "--port", "8788"], "web8788.log")
+            spawn_detached([py, "-u", str(ROOT / "web/app.py"), "--host", "127.0.0.1", "--port", "8788"], "web8788.log")
             restarts["web8788"] += 1
             actions.append("restarted_web8788")
             time.sleep(3)
