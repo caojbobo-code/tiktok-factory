@@ -99,6 +99,43 @@ def save_state(st: dict):
     STATE_FILE.write_text(json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+def heal_orphan_profile_chrome() -> list[int]:
+    """Kill orphaned Playwright Chrome processes locking config/seller_browser_profile
+    when no WF5/WF8/WF9 task is active and CDP 9222 is down. Never touches _affiliate (9223) or _jackcao (9224).
+    """
+    if os.name != "nt":
+        return []
+    ps_script = (
+        "$all = Get-CimInstance Win32_Process; "
+        "$alive = @{}; foreach ($x in $all) { $alive[[int]$x.ProcessId] = $true }; "
+        "$orphans = $all | Where-Object { "
+        "  $_.Name -eq 'chrome.exe' -and "
+        "  $_.CommandLine -match 'seller_browser_profile(?![_])' -and "
+        "  $_.CommandLine -notmatch '--type=' -and "
+        "  ($_.CommandLine -match '--remote-debugging-pipe' -or -not $alive.ContainsKey([int]$_.ParentProcessId)) "
+        "} | Select-Object -ExpandProperty ProcessId; "
+        "$orphans | ConvertTo-Json -Compress"
+    )
+    killed: list[int] = []
+    try:
+        kwargs: dict = {"capture_output": True, "text": True, "timeout": 12}
+        kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+        res = subprocess.run(["powershell", "-NoProfile", "-Command", ps_script], **kwargs)
+        raw = (res.stdout or "").strip()
+        if not raw:
+            return []
+        pids = json.loads(raw)
+        if isinstance(pids, int):
+            pids = [pids]
+        for pid in pids:
+            pid_i = int(pid)
+            subprocess.run(["taskkill", "/PID", str(pid_i), "/T", "/F"], **kwargs)
+            killed.append(pid_i)
+    except Exception:
+        pass
+    return killed
+
+
 def main():
     if STATE_FILE.exists():
         try:
@@ -229,6 +266,10 @@ def main():
 
                 # ── LANE B (Chrome 9222): Drain WF5 Creative Upload Queue ─────
                 cdp9222_busy = wf5_running or wf8_running or wf9_running
+                if not cdp9222_busy and not http_ok("http://127.0.0.1:9222/json/version", timeout=2):
+                    healed_pids = heal_orphan_profile_chrome()
+                    if healed_pids:
+                        actions.append(f"healed_orphan_chrome_9222(pids={healed_pids})")
                 if not cdp9222_busy and pending_total > 0 and (now - last_wf5) >= 900:
                     res = http_json(
                         "http://127.0.0.1:8799/api/workflows/run",
