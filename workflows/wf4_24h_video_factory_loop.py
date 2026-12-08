@@ -316,8 +316,13 @@ def _run_child(cmd: list[str], timeout: int | None = None) -> int:
             if any(k in ln for k in ("[PROGRESS", "[WARN", "[跳过", "Batch complete", "合格放行", "打回重剪", "AI入库", "审计完成", "智能拆镜完成", "Error", "Traceback", "已上传")):
                 print(f"    {ln[:220]}", flush=True)
         if timeout and (time.time() - t0) > timeout:
-            proc.kill()
-            raise subprocess.TimeoutExpired(cmd, timeout)
+            try:
+                proc.kill()
+                proc.wait(timeout=5)
+            except Exception:
+                pass
+            print(f"    [WARN] 子进程达到超时上限 ({timeout}s)，已安全回收并继续后续审片/上传流程...", flush=True)
+            return 124
     rc = proc.wait()
     if rc != 0 and lines:
         print(f"    [CHILD_RC={rc}] " + " | ".join(lines[-3:])[:300], flush=True)
@@ -497,9 +502,9 @@ def run_cycle(
                 print(f"  [4080 混剪] 渲染 {need} 条防重越南语成片 ({slug} | 源片={distinct_srcs} / 开场池={opening_cnt} / 安全上限={safe_cap})...", flush=True)
                 r_mix_rc = _run_child(
                     [py, "-u", str(ROOT / "engine/02_mix_and_render.py"), "--sku-dir", str(sku_dir), "--count", str(need)],
-                    timeout=600,
+                    timeout=max(1200, need * 150),
                 )
-                r_mix_ok = (r_mix_rc == 0)
+                r_mix_ok = (r_mix_rc in (0, 124))
 
             # 4) Mandatory AI Output Auditor Gate (--only-pending --workers 4 to save API & double speed)
             if r_mix_ok:
