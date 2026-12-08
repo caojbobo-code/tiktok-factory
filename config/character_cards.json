@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-08",
+  "default_character_id": "vn_homemaker_lan",
+  "characters": [
+    {
+      "id": "vn_homemaker_lan",
+      "name": "Chị Lan · 越南亲和力居家主妇 (30岁)",
+      "display_name_vi": "Chị Lan",
+      "age": 30,
+      "persona_zh": "越南30岁亲和力居家主妇，真实可信的家务实测达人，擅长厨卫清洁、收纳整理与家居神器种草",
+      "image_path": "D:\\tk视频工作站\\tri_agent_hub\\shared_files\\character_cards\\vn_homemaker_lan_card.png",
+      "web_rel_path": "character_cards/vn_homemaker_lan_card.png",
+      "best_for": [
+        "家居清洁",
+        "厨房神器",
+        "卫浴收纳",
+        "衣柜整理"
+      ],
+      "category_slugs": [
+        "home_cleaning_daily",
+        "kitchen_gadgets",
+        "bathroom_storage",
+        "wardrobe_storage",
+        "laundry_fabric_care",
+        "home_sleep_pest",
+        "home_supplies"
+      ],
+      "voice_style_vi": "Giọng nữ miền Nam ấm áp, chân thật như chị gái chia sẻ mẹo dọn nhà đời thường, tốc độ vừa phải rõ chữ",
+      "prompt_anchor": "Chị Lan, a warm approachable 30-year-old Vietnamese homemaker with a friendly oval face, warm natural smile, minimal fresh makeup, shoulder-length dark brown hair half-tied back with soft wispy bangs, wearing a relaxed short-sleeve sage-green linen crew-neck shirt and loose light-beige wide-leg linen pants, natural sunlit Vietnamese home aesthetic"
+    },
+    {
+      "id": "vn_office_minh_anh",
+      "name": "Minh Anh · 越南都市女白领 (25岁)",
+      "display_name_vi": "Minh Anh",
+      "age": 25,
+      "persona_zh": "越南25岁都市精致女白领，清爽通透高颜值，擅长美妆工具、美发个护、3C配件与桌面效率好物演示",
+      "image_path": "D:\\tk视频工作站\\tri_agent_hub\\shared_files\\character_cards\\vn_office_minh_anh_card.png",
+      "web_rel_path": "character_cards/vn_office_minh_anh_card.png",
+      "best_for": [
+        "美妆工具",
+        "美发个护",
+        "3C配件",
+        "桌面办公"
+      ],
+      "category_slugs": [
+        "beauty_tools",
+        "hair_styling_tools",
+        "personal_care",
+        "3c_passive_acc",
+        "desk_office_study"
+      ],
+      "voice_style_vi": "Giọng nữ Sài Gòn trẻ trung hiện đại, tự tin, năng lượng tích cực, review ngắn gọn sắc nét",
+      "prompt_anchor": "Minh Anh, a chic 25-year-old urban Vietnamese office woman with a refined oval face, glowing natural skin, fresh light makeup, bright confident smile, sleek shoulder-length straight dark chestnut hair side-parted and tucked behind one ear, wearing a fitted short-sleeve cream fine-knit crew-neck top, delicate thin silver pendant necklace, and high-waisted tailored taupe trousers, clean bright modern vanity or desk daylight"
+    }
+  ]
+}
