@@ -666,15 +666,30 @@ def _add_single_product_and_commission(page, product_id: str, commission_pct: in
 
 
 def _prune_stale_tabs(ctx, keep_page) -> int:
-    """Close leftover duplicate TikTok Seller/Affiliate tabs on dedicated CDP 9223 so tabs never pile up."""
+    """Close ONLY leftover duplicate affiliate/creator or blank tabs on CDP 9223 so tabs never pile up,
+    without ever interrupting concurrent read-only ads-creation/compass/homepage tabs."""
     closed = 0
     try:
-        for pg in list(ctx.pages):
+        seen_other_paths: set[str] = set()
+        # Walk oldest-to-newest; keep newest of any non-affiliate tab, prune all extra affiliate/creator & blank tabs
+        pages = list(ctx.pages)
+        for pg in reversed(pages):
             if pg == keep_page:
                 continue
             u = (pg.url or "").lower()
-            # Only prune TikTok / blank / error tabs on our dedicated automation browser — never touch unrelated user sites
-            if (not u) or u == "about:blank" or ("tiktok.com" in u) or ("tiktokshop" in u):
+            base_path = u.split("?")[0]
+            should_close = False
+            if (not u) or u == "about:blank":
+                should_close = True
+            elif "affiliate/creator" in u or "target-collaboration" in u:
+                should_close = True
+            elif ("tiktok.com" in u or "tiktokshop" in u):
+                # Keep at most 1 newest tab per non-affiliate TikTok path so active wf12/wf13/wf14 tabs aren't killed
+                if base_path in seen_other_paths:
+                    should_close = True
+                else:
+                    seen_other_paths.add(base_path)
+            if should_close:
                 try:
                     pg.close()
                     closed += 1
