@@ -30,9 +30,13 @@ def update_product_v3(
     kit_dir: Path,
     update_copy: bool = True,
     keep_variant_note: str = "",
+    cdp_port: int = 9222,
+    global_selling: bool = False,
+    upload_sku_images: bool = True,
 ) -> dict:
     main_imgs = sorted((kit_dir / "images").glob("main_*.png"))
     detail_imgs = sorted((kit_dir / "detail_images").glob("detail_*.png"))
+    sku_imgs = sorted((kit_dir / "sku_images").glob("sku_*.png")) if (kit_dir / "sku_images").exists() else []
     if len(main_imgs) < 5:
         raise FileNotFoundError(f"Expected 5 V3 main images in {kit_dir / 'images'}, got {len(main_imgs)}")
     if len(detail_imgs) < 4:
@@ -44,14 +48,17 @@ def update_product_v3(
         detail_text = detail_text + "\n\n" + keep_variant_note
 
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
-    with acquire_cdp_lock(f"wf9_update_{product_id}", wait_timeout_s=180):
+    with acquire_cdp_lock(f"wf9_update_{product_id}", wait_timeout_s=180, port=cdp_port):
         with sync_playwright() as p:
-            browser = p.chromium.connect_over_cdp("http://127.0.0.1:9222")
+            browser = p.chromium.connect_over_cdp(f"http://127.0.0.1:{int(cdp_port)}")
             ctx = browser.contexts[0]
             page = ctx.new_page()
             try:
-                edit_url = f"https://seller-vn.tiktok.com/product/edit/{product_id}"
-                print(f"[WF9] Opening {edit_url} ...", flush=True)
+                if global_selling or int(cdp_port) == 9224:
+                    edit_url = f"https://seller.tiktokshopglobalselling.com/product/edit/{product_id}?shop_region=VN"
+                else:
+                    edit_url = f"https://seller-vn.tiktok.com/product/edit/{product_id}"
+                print(f"[WF9 | CDP {cdp_port}] Opening {edit_url} ...", flush=True)
                 page.goto(edit_url, wait_until="domcontentloaded", timeout=30000)
                 page.wait_for_timeout(6000)
 
@@ -103,7 +110,54 @@ def update_product_v3(
                     desc_input.set_input_files(str(dp))
                     print(f"    + Detail #{idx}: {dp.name}", flush=True)
                     page.wait_for_timeout(3400)
-                page.wait_for_timeout(3500)
+                page.wait_for_timeout(3000)
+
+                # ── STEP 3B: Replace/Upload V3 SKU Variant Images (supports BOTH empty & existing old-1688 SKU slots!) ──
+                sku_uploaded_cnt = 0
+                if upload_sku_images and sku_imgs:
+                    sku_slots = page.locator("[data-id^='product.publish.sale_property.value.image.']")
+                    slot_cnt = sku_slots.count()
+                    if slot_cnt > 0:
+                        print(f"  [SKU Upload] Detected {slot_cnt} SKU image containers; replacing with V3 SKU cards...", flush=True)
+                        for s_idx in range(slot_cnt):
+                            slot = sku_slots.nth(s_idx)
+                            img_pick = sku_imgs[s_idx] if s_idx < len(sku_imgs) else sku_imgs[s_idx % len(sku_imgs)]
+                            try:
+                                slot.scroll_into_view_if_needed()
+                                page.wait_for_timeout(150)
+                                del_svg = slot.locator("svg.arco-icon-delete")
+                                if del_svg.count() > 0:
+                                    slot.hover(force=True)
+                                    page.wait_for_timeout(200)
+                                    del_svg.first.click(force=True)
+                                    page.wait_for_timeout(400)
+                                f_inp = slot.locator("input[type='file']").first
+                                f_inp.set_input_files(str(img_pick))
+                                sku_uploaded_cnt += 1
+                                if s_idx < 8 or s_idx == slot_cnt - 1:
+                                    print(f"    + SKU Slot #{s_idx+1}/{slot_cnt}: {img_pick.name}", flush=True)
+                                page.wait_for_timeout(900)
+                            except Exception as sku_err:
+                                print(f"    [WARN SKU Slot #{s_idx+1}] {sku_err}", flush=True)
+                        page.wait_for_timeout(2000)
+                    else:
+                        # Fallback to direct input[type=file][accept*=.jpg] indices 1..N
+                        all_jpg_inputs = page.locator("input[type='file'][accept*='.jpg']")
+                        extra_cnt = all_jpg_inputs.count() - 1
+                        if extra_cnt > 0:
+                            print(f"  [SKU Upload Fallback] Detected {extra_cnt} open SKU file inputs...", flush=True)
+                            for s_idx in range(extra_cnt):
+                                img_pick = sku_imgs[s_idx] if s_idx < len(sku_imgs) else sku_imgs[s_idx % len(sku_imgs)]
+                                try:
+                                    all_jpg_inputs.nth(s_idx + 1).set_input_files(str(img_pick))
+                                    sku_uploaded_cnt += 1
+                                    print(f"    + SKU Input #{s_idx+1}: {img_pick.name}", flush=True)
+                                    page.wait_for_timeout(1200)
+                                except Exception as sku_err:
+                                    print(f"    [WARN SKU Input #{s_idx+1}] {sku_err}", flush=True)
+                            page.wait_for_timeout(2000)
+                        else:
+                            print("  [SKU Upload] No SKU image containers on this product; skipped safely.", flush=True)
 
                 # Scroll back to top and screenshot before clicking 更新
                 page.evaluate("() => window.scrollTo(0, 0)")
@@ -152,10 +206,12 @@ def update_product_v3(
                     const isLive = body.includes('在售') || body.includes('审核中');
                     return {mainThumbs, descImgs, isLive};
                 }""")
-                print(f"  [VERIFIED LIVE {product_id}] {verify_info}", flush=True)
+                print(f"  [VERIFIED LIVE {product_id}] {verify_info} | sku_uploaded={sku_uploaded_cnt}", flush=True)
                 return {
                     "product_id": product_id,
                     "kit_dir": str(kit_dir),
+                    "cdp_port": cdp_port,
+                    "sku_uploaded": sku_uploaded_cnt,
                     "after_save_url": after_url,
                     "verified": verify_info,
                 }
@@ -168,6 +224,16 @@ if __name__ == "__main__":
     ap.add_argument("--product-id", required=True)
     ap.add_argument("--kit-dir", required=True)
     ap.add_argument("--keep-variant-note", default="")
+    ap.add_argument("--cdp-port", type=int, default=9222)
+    ap.add_argument("--global-selling", action="store_true")
+    ap.add_argument("--no-sku-images", action="store_true")
     args = ap.parse_args()
-    res = update_product_v3(args.product_id, Path(args.kit_dir), keep_variant_note=args.keep_variant_note)
+    res = update_product_v3(
+        args.product_id,
+        Path(args.kit_dir),
+        keep_variant_note=args.keep_variant_note,
+        cdp_port=args.cdp_port,
+        global_selling=args.global_selling,
+        upload_sku_images=(not args.no_sku_images),
+    )
     print(json.dumps(res, ensure_ascii=False, indent=2))

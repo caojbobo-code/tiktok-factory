@@ -127,6 +127,11 @@ def gen_editorial_plate(
                     last_err = e
                     break
                 raise RuntimeError(f"Gemini plate HTTP {e.code}: {err[:300]}") from e
+            except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
+                print(f"  [{mdl} network/SSL error: {str(e)[:120]}] retrying in 4s ({attempt+1}/3)...", flush=True)
+                last_err = e
+                time.sleep(4)
+                continue
         if data is not None:
             break
     if data is None:

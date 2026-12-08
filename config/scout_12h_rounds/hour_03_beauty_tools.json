@@ -1,0 +1,255 @@
+{
+  "hour": 3,
+  "category_slug": "beauty_tools",
+  "category_zh": "美妆工具与护肤辅具(非液体)",
+  "fee_pct": 0.215,
+  "fee_label": "美妆工具 21.5%+3K₫",
+  "products": [
+    {
+      "pid": "1731684510501931444",
+      "name_zh": "双头海绵遮瑕刷（配4枚替换海绵头·白牌去品牌款）",
+      "shop_name": "Amortals Vietnam Official",
+      "is_crossborder": true,
+      "bench_comm_pct": 5,
+      "price_vnd": 89000,
+      "price_sku_text": "对标售 108,999₫ | 我方建议 89,000₫（总销2.26万 · GMV 32.39亿₫）",
+      "sales_7d": 180,
+      "sales_28d": 1900,
+      "video_count": 1706,
+      "roas": 0,
+      "img_url": "https://s.500fd.com/tt_product/e137426a96024b18870d5ffa360d6396~tplv-aphluv4xwc-crop-webp:1500:1500.webp",
+      "shop_url": "https://shop.tiktok.com/view/product/1731684510501931444",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1731684510501931444",
+      "mold_rule": "双头遮瑕刷（一头斜角毛刷铺色 + 一头Q弹指腹海绵头拍开）+ 4枚可替换海绵头；总GMV 32.39亿₫、1,085达人带货，对标跨境+仅5%佣金！我方平阳仓白牌精装卖89K₫+15%高佣直抢达人池！",
+      "keywords_1688": "双头手指海绵遮瑕刷 带替换头 泪沟痘印遮瑕刷 沧州工厂批发",
+      "weight_g": 45,
+      "unit_rmb": 4.8,
+      "price_note": "刷+4替换头估¥4.8",
+      "tiktok_videos": [
+        {
+          "url": "https://www.tiktok.com/@quynhitraan/video/7710601221026893076",
+          "label": "高转化 · 泪沟痘印对比",
+          "hook": "上眼泪沟黑眼圈3秒一刷一拍即隐形，不吃粉不卡纹"
+        },
+        {
+          "url": "https://www.tiktok.com/@hiuyenneee/video/7714954883991915797",
+          "label": "高播 · 替换海绵头实拍",
+          "hook": "演示4枚可拆卸替换海绵头，卫生耐用性价比拉满"
+        }
+      ],
+      "fee_pct": 0.215,
+      "fee_label": "美妆工具 21.5%+3K₫",
+      "_econ": {
+        "margin_pct": 50.2,
+        "be_roi": 1.99,
+        "aff15_rmb": 7.97,
+        "ad_profit_rmb": 2.31,
+        "land_pack_vnd": 3322
+      },
+      "_score": 93.0,
+      "_hour": 3,
+      "_cat_zh": "美妆工具与护肤辅具(非液体)"
+    },
+    {
+      "pid": "1731792844140086274",
+      "name_zh": "广角无边框太阳花睫毛夹（配硅胶替换垫·白牌精装）",
+      "shop_name": "Ukiss Việt Nam",
+      "is_crossborder": true,
+      "bench_comm_pct": 10,
+      "price_vnd": 69000,
+      "price_sku_text": "对标售 79,000₫ | 我方建议 69,000₫（总销1.12万 · GMV 9.80亿₫）",
+      "sales_7d": 95,
+      "sales_28d": 1100,
+      "video_count": 929,
+      "roas": 0,
+      "img_url": "https://s.500fd.com/tt_product/a45f4d58d4f1488a8fa1858af8be1868~tplv-aphluv4xwc-crop-webp:900:900.webp",
+      "shop_url": "https://shop.tiktok.com/view/product/1731792844140086274",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1731792844140086274",
+      "mold_rule": "广角大弧度贴合亚洲单眼皮/内双睫毛夹 + 高弹硅胶替换垫（实重仅45g头程几乎0成本！一夹出太阳花卷翘对比秒转化）",
+      "keywords_1688": "广角睫毛夹 太阳花卷翘持久 不夹眼皮 带替换硅胶垫 义乌工厂",
+      "weight_g": 45,
+      "unit_rmb": 3.5,
+      "price_note": "义乌精装估¥3.5",
+      "tiktok_videos": [
+        {
+          "url": "https://www.tiktok.com/@thuogriviu/video/7683557686373256456",
+          "label": "左右眼卷翘对比",
+          "hook": "单眼皮3秒一夹翘到眼皮，左右眼对比视觉冲击力拉满"
+        },
+        {
+          "url": "https://www.tiktok.com/@pickhuin/video/7709724432671067410",
+          "label": "内双不夹眼皮实测",
+          "hook": "实测广角平弧不夹肉，眼头眼尾一次成型"
+        },
+        {
+          "url": "https://www.tiktok.com/@haniewithlove/video/7714746712480288008",
+          "label": "软硅胶垫特写",
+          "hook": "高回弹硅胶垫不压断睫毛，附赠替换胶条超划算"
+        }
+      ],
+      "fee_pct": 0.215,
+      "fee_label": "美妆工具 21.5%+3K₫",
+      "_econ": {
+        "margin_pct": 49.4,
+        "be_roi": 2.02,
+        "aff15_rmb": 6.04,
+        "ad_profit_rmb": 1.65,
+        "land_pack_vnd": 3322
+      },
+      "_score": 89.0,
+      "_hour": 3,
+      "_cat_zh": "美妆工具与护肤辅具(非液体)"
+    },
+    {
+      "pid": "1735128060358395305",
+      "name_zh": "反夹不锈钢假睫毛辅助镊子（松手自锁·新手防抖）",
+      "shop_name": "WINKISS MIẾNG DÁN KÍCH MÍ",
+      "is_crossborder": true,
+      "bench_comm_pct": 15,
+      "price_vnd": 69000,
+      "price_sku_text": "对标售 76,630₫ | 我方建议 69,000₫（近90天视频出1,032单 · 仅30g）",
+      "sales_7d": 65,
+      "sales_28d": 680,
+      "video_count": 167,
+      "roas": 0,
+      "img_url": "https://s.500fd.com/tt_product/bf6e25e017184215ac89a9d0ef656baa~tplv-aphluv4xwc-crop-webp:1080:1080.webp",
+      "shop_url": "https://shop.tiktok.com/view/product/1735128060358395305",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1735128060358395305",
+      "mold_rule": "不锈钢反向交叉锁紧假睫毛镊子（松手即夹紧不掉毛），完美借势越南免胶分段假睫毛热潮且0胶水纯金属干货，实重仅30g客单高达69K–76K₫！",
+      "keywords_1688": "反夹假睫毛镊子 不锈钢反向十字镊子 新手防手抖嫁接睫毛工具",
+      "weight_g": 30,
+      "unit_rmb": 3.0,
+      "price_note": "不锈钢反夹镊估¥3.0",
+      "tiktok_videos": [
+        {
+          "url": "https://www.tiktok.com/@solai.28/video/7695018839809002760",
+          "label": "松手自锁演示",
+          "hook": "对比普通镊子手酸掉毛 vs 反向镊松手自动锁紧"
+        },
+        {
+          "url": "https://www.tiktok.com/@embeheo2903/video/7707116515501296903",
+          "label": "免胶假睫毛3秒贴合",
+          "hook": "手残党搭配分段假睫毛一次贴准根部"
+        },
+        {
+          "url": "https://www.tiktok.com/@immeiz/video/7715312017816522005",
+          "label": "美甲贴片多用途",
+          "hook": "一镊多用：贴假睫毛/美甲贴/手账贴纸都顺手"
+        }
+      ],
+      "fee_pct": 0.215,
+      "fee_label": "美妆工具 21.5%+3K₫",
+      "_econ": {
+        "margin_pct": 53.3,
+        "be_roi": 1.88,
+        "aff15_rmb": 6.72,
+        "ad_profit_rmb": 2.33,
+        "land_pack_vnd": 2615
+      },
+      "_score": 85.0,
+      "_hour": 3,
+      "_cat_zh": "美妆工具与护肤辅具(非液体)"
+    },
+    {
+      "pid": "1730261261903104952",
+      "name_zh": "8件套不锈钢粉刺针黑头夹套装（纯干货盒装·去酒精棉）",
+      "shop_name": "Linh-Tinh-Store",
+      "is_crossborder": true,
+      "bench_comm_pct": 12,
+      "price_vnd": 89000,
+      "price_sku_text": "对标售 79,000₫–99,000₫ | 建议 89,000₫（总销2.41万 · GMV 17.14亿₫）",
+      "sales_7d": 120,
+      "sales_28d": 1500,
+      "video_count": 1556,
+      "roas": 0,
+      "img_url": "https://s.500fd.com/tt_product/4b6322d002194046a809e78c9921c2bc~tplv-o3syd03w52-resize-jpeg:800:800.jpeg",
+      "shop_url": "https://shop.tiktok.com/view/product/1730261261903104952",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1730261261903104952",
+      "mold_rule": "8件套304不锈钢粉刺针/斜嘴细胞夹/勾嘴针/暗疮环 + 便携收纳盒（严格去掉酒精棉片仅发纯干货金属套装，0液体0破损0保质期！）",
+      "keywords_1688": "粉刺针8件套 不锈钢挤黑头细胞夹 美容院专用去黑头工具盒装",
+      "weight_g": 110,
+      "unit_rmb": 5.5,
+      "price_note": "阳江8件盒装估¥5.5",
+      "tiktok_videos": [
+        {
+          "url": "https://www.tiktok.com/@nhi_phuong_27/video/7683471149774146837",
+          "label": "高完播 · 解压特写",
+          "hook": "超精细尖嘴细胞夹近景夹取鼻翼黑头，强解压完播率极高"
+        },
+        {
+          "url": "https://www.tiktok.com/@tuyet_91_/video/7712728153520688404",
+          "label": "8件功能逐支讲解",
+          "hook": "逐一演示弯钩/斜嘴/压圈针对闭口白头黑头用法"
+        },
+        {
+          "url": "https://www.tiktok.com/@tuyet_91_/video/7714241816182230293",
+          "label": "开箱收纳盒实拍",
+          "hook": "防滑滚花手柄质感+便携卡槽盒装开箱展示"
+        }
+      ],
+      "fee_pct": 0.215,
+      "fee_label": "美妆工具 21.5%+3K₫",
+      "_econ": {
+        "margin_pct": 43.7,
+        "be_roi": 2.29,
+        "aff15_rmb": 6.49,
+        "ad_profit_rmb": 0.83,
+        "land_pack_vnd": 6388
+      },
+      "_score": 82.0,
+      "_hour": 3,
+      "_cat_zh": "美妆工具与护肤辅具(非液体)"
+    },
+    {
+      "pid": "1730855938715060579",
+      "name_zh": "14支专业软毛化妆刷套装（含便携束口收纳袋）",
+      "shop_name": "Love House Homind",
+      "is_crossborder": true,
+      "bench_comm_pct": 8,
+      "price_vnd": 79000,
+      "price_sku_text": "对标售 54,648₫–77,418₫ | 建议 79,000₫（总销4.31万 · GMV 21.74亿₫）",
+      "sales_7d": 220,
+      "sales_28d": 2100,
+      "video_count": 1259,
+      "roas": 0,
+      "img_url": "https://s.500fd.com/tt_product/b01c2911bdba4f21b8b402eb802a72fa~tplv-aphluv4xwc-crop-webp:1254:1254.webp",
+      "shop_url": "https://shop.tiktok.com/view/product/1730855938715060579",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1730855938715060579",
+      "mold_rule": "14支全套纤维软毛化妆刷（散粉/粉底/腮红/修容/高光/眼影/细节刷）+ 便携束口收纳袋；沧州化妆刷产业带仅¥6.5/套，常青大盘4.31万单，对标仅8%佣金！",
+      "keywords_1688": "14支化妆刷套装 沧州化妆刷 便携软毛套刷 带收纳袋",
+      "weight_g": 135,
+      "unit_rmb": 6.5,
+      "price_note": "沧州14支袋装估¥6.5",
+      "tiktok_videos": [
+        {
+          "url": "https://www.tiktok.com/@cl.beautyy/video/7689706873179704584",
+          "label": "14支全套上脸演示",
+          "hook": "新手一套搞定全脸妆容，软毛扫脸不扎皮肤"
+        },
+        {
+          "url": "https://www.tiktok.com/@_cocashop_/video/7706466726287871252",
+          "label": "开箱展示+收纳袋",
+          "hook": "学生党/新手闭眼入高性价比14支套刷"
+        },
+        {
+          "url": "https://www.tiktok.com/@_cocashop_/video/7715393656211082517",
+          "label": "蓬松抓粉力测试",
+          "hook": "近景拨动刷毛展示丰厚蓬松与均匀抓粉力"
+        }
+      ],
+      "fee_pct": 0.215,
+      "fee_label": "美妆工具 21.5%+3K₫",
+      "_econ": {
+        "margin_pct": 32.8,
+        "be_roi": 3.05,
+        "aff15_rmb": 3.58,
+        "ad_profit_rmb": -1.45,
+        "land_pack_vnd": 7567
+      },
+      "_score": 44.0,
+      "_hour": 3,
+      "_cat_zh": "美妆工具与护肤辅具(非液体)"
+    }
+  ],
+  "generated_at": "2026-12-08 02:19:46"
+}
