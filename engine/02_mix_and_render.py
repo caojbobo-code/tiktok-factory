@@ -824,11 +824,12 @@ def render_tiktok_shop_listing_card_png(sku_dir: Path, profile: dict, out_png: P
                 real Vietnamese title, XTRA Freeship / Voucher badges, -50% pink price row, and multi-buy strip.
     """
     canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    jx = rng.randint(-8, 6)
-    jy = rng.randint(-6, 10)
-    card_w = 308
-    card_x = W - card_w - 20 + jx
-    card_y = 36 + jy
+    jx = rng.randint(-6, 8)
+    jy = rng.randint(-6, 8)
+    # Compact sleek floating card placed in TOP-LEFT corner (keeps host face & right-side TikTok UI 100% unobstructed!)
+    card_w = 248
+    card_x = 20 + jx
+    card_y = 44 + jy
 
     # Priority 1: Use authentic shop screenshot if boss/ops placed one in SKU folder
     real_shot = None
@@ -842,15 +843,15 @@ def render_tiktok_shop_listing_card_png(sku_dir: Path, profile: dict, out_png: P
         try:
             shot = Image.open(real_shot).convert("RGBA")
             scale_h = int(round(shot.height * (card_w / max(1, shot.width))))
-            scale_h = min(scale_h, 460)
+            scale_h = min(scale_h, 360)
             shot = shot.resize((card_w, scale_h), Image.Resampling.LANCZOS)
             mask = Image.new("L", (card_w, scale_h), 0)
-            ImageDraw.Draw(mask).rounded_rectangle([0, 0, card_w, scale_h], radius=16, fill=255)
+            ImageDraw.Draw(mask).rounded_rectangle([0, 0, card_w, scale_h], radius=14, fill=255)
             shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
             ImageDraw.Draw(shadow).rounded_rectangle(
-                [card_x + 4, card_y + 7, card_x + card_w + 4, card_y + scale_h + 7],
-                radius=16,
-                fill=(0, 0, 0, 105),
+                [card_x + 3, card_y + 6, card_x + card_w + 3, card_y + scale_h + 6],
+                radius=14,
+                fill=(0, 0, 0, 100),
             )
             canvas = Image.alpha_composite(canvas, shadow)
             canvas.paste(shot, (card_x, card_y), mask)
@@ -859,7 +860,7 @@ def render_tiktok_shop_listing_card_png(sku_dir: Path, profile: dict, out_png: P
         except Exception:
             pass
 
-    # Priority 2: Build ultra-authentic TikTok Shop VN mobile listing card
+    # Priority 2: Build ultra-authentic compact TikTok Shop VN mobile listing card
     sku_id = str(profile.get("sku_id") or sku_dir.name)
     meta = _SHOP_CARD_DEFAULTS.get(sku_id, {})
     title_vi = str(profile.get("shop_card_title_vi") or meta.get("title") or profile.get("product_name_vi") or sku_id)
@@ -868,12 +869,12 @@ def render_tiktok_shop_listing_card_png(sku_dir: Path, profile: dict, out_png: P
     disc_pct = max(10, min(75, int(round((1.0 - sale_vnd / max(1, orig_vnd)) * 100))))
     sold_txt = str(meta.get("sold_txt") or "Đã bán 1,0k+")
 
-    card_h = 418
+    card_h = 336
     card = Image.new("RGBA", (card_w, card_h), (255, 255, 255, 255))
     cd = ImageDraw.Draw(card)
 
-    # 1) Full-bleed square product photo (prefer V3 square cover, fallback to center-cropped product_identity)
-    img_h = 252
+    # 1) Full-bleed square product photo (top 196px)
+    img_h = 196
     cd.rectangle([0, 0, card_w, img_h], fill=(248, 249, 251, 255))
     v3_slug_map = {
         "dishcloth_zero_vn": "dishcloth_zero_v3",
@@ -908,54 +909,54 @@ def render_tiktok_shop_listing_card_png(sku_dir: Path, profile: dict, out_png: P
         except Exception:
             pass
 
-    f_tiny = _load_font(12, bold=True)
-    f_badge = _load_font(14, bold=True)
-    f_price = _load_font(25, bold=True)
-    f_orig = _load_font(13, bold=False)
-    f_vouch = _load_font(12, bold=True)
-    f_title = _load_font(14, bold=True)
+    f_tiny = _load_font(10, bold=True)
+    f_badge = _load_font(12, bold=True)
+    f_price = _load_font(21, bold=True)
+    f_orig = _load_font(11, bold=False)
+    f_vouch = _load_font(10, bold=True)
+    f_title = _load_font(12, bold=True)
 
-    cd.rounded_rectangle([10, 10, 146, 30], radius=10, fill=(15, 23, 42, 155))
-    cd.text((18, 13), f"4.8/5 · {sold_txt}", fill=(255, 255, 255, 248), font=f_tiny)
-    cd.rounded_rectangle([card_w - 44, img_h - 26, card_w - 8, img_h - 7], radius=9, fill=(15, 23, 42, 160))
-    cd.text((card_w - 36, img_h - 24), "1/5", fill=(255, 255, 255, 248), font=f_tiny)
+    cd.rounded_rectangle([8, 8, 122, 25], radius=8, fill=(15, 23, 42, 155))
+    cd.text((14, 10), f"4.8/5 · {sold_txt}", fill=(255, 255, 255, 248), font=f_tiny)
+    cd.rounded_rectangle([card_w - 36, img_h - 22, card_w - 7, img_h - 6], radius=8, fill=(15, 23, 42, 160))
+    cd.text((card_w - 30, img_h - 20), "1/5", fill=(255, 255, 255, 248), font=f_tiny)
 
-    y_cur = img_h + 7
-    cd.rounded_rectangle([10, y_cur, 110, y_cur + 22], radius=5, fill=(0, 184, 169, 255))
-    cd.text((16, y_cur + 4), "XTRA Freeship", fill=(255, 255, 255, 255), font=f_tiny)
-    cd.rounded_rectangle([116, y_cur, 238, y_cur + 22], radius=5, fill=(250, 204, 21, 255))
-    cd.text((122, y_cur + 4), "Voucher Hoàn tiền", fill=(17, 24, 39, 255), font=f_tiny)
+    y_cur = img_h + 6
+    cd.rounded_rectangle([8, y_cur, 92, y_cur + 19], radius=4, fill=(0, 184, 169, 255))
+    cd.text((13, y_cur + 3), "XTRA Freeship", fill=(255, 255, 255, 255), font=f_tiny)
+    cd.rounded_rectangle([97, y_cur, 198, y_cur + 19], radius=4, fill=(250, 204, 21, 255))
+    cd.text((102, y_cur + 3), "Voucher Hoàn tiền", fill=(17, 24, 39, 255), font=f_tiny)
 
-    y_cur += 29
+    y_cur += 25
     disc_txt = f"-{disc_pct}%"
-    cd.rounded_rectangle([10, y_cur + 2, 60, y_cur + 25], radius=5, fill=(254, 44, 85, 255))
-    cd.text((16, y_cur + 5), disc_txt, fill=(255, 255, 255, 255), font=f_badge)
+    cd.rounded_rectangle([8, y_cur + 2, 48, y_cur + 21], radius=4, fill=(254, 44, 85, 255))
+    cd.text((13, y_cur + 4), disc_txt, fill=(255, 255, 255, 255), font=f_badge)
 
     sale_str = _fmt_vnd_dot(sale_vnd)
-    cd.text((67, y_cur - 2), sale_str, fill=(254, 44, 85, 255), font=f_price)
-    sb = cd.textbbox((67, y_cur - 2), sale_str, font=f_price)
+    cd.text((54, y_cur - 2), sale_str, fill=(254, 44, 85, 255), font=f_price)
+    sb = cd.textbbox((54, y_cur - 2), sale_str, font=f_price)
 
     orig_str = f"Giá {_fmt_vnd_dot(orig_vnd)}"
-    ox = sb[2] + 7
-    oy = y_cur + 7
-    if ox + 65 < card_w - 6:
+    ox = sb[2] + 5
+    oy = y_cur + 5
+    if ox + 52 < card_w - 4:
         cd.text((ox, oy), orig_str, fill=(148, 163, 184, 255), font=f_orig)
         ob = cd.textbbox((ox, oy), orig_str, font=f_orig)
         mid_y = (ob[1] + ob[3]) // 2
         cd.line([(ob[0], mid_y), (ob[2], mid_y)], fill=(148, 163, 184, 255), width=1)
 
-    y_cur += 32
-    cd.rounded_rectangle([10, y_cur, card_w - 10, y_cur + 22], radius=5, fill=(255, 240, 243, 255))
-    cd.text((16, y_cur + 4), "Tiết kiệm 5% với voucher · Mua 2 giảm 5% >", fill=(225, 29, 72, 255), font=f_vouch)
+    y_cur += 27
+    cd.rounded_rectangle([8, y_cur, card_w - 8, y_cur + 18], radius=4, fill=(255, 240, 243, 255))
+    cd.text((13, y_cur + 3), "Voucher 5% · Mua 2 giảm 5% >", fill=(225, 29, 72, 255), font=f_vouch)
 
-    y_cur += 28
-    t_lines = _wrap_text(cd, title_vi, f_title, card_w - 40)[:2]
+    y_cur += 23
+    t_lines = _wrap_text(cd, title_vi, f_title, card_w - 30)[:2]
     for i_ln, ln in enumerate(t_lines):
         clean_ln = ln.rstrip(" ,.-") + ("..." if i_ln == 1 and len(t_lines) == 2 and len(title_vi) > sum(len(x) for x in t_lines) + 2 else "")
-        cd.text((10, y_cur), clean_ln, fill=(15, 23, 42, 255), font=f_title)
-        y_cur += 19
-    bm_x, bm_y = card_w - 23, img_h + 100
-    cd.polygon([(bm_x, bm_y), (bm_x + 12, bm_y), (bm_x + 12, bm_y + 16), (bm_x + 6, bm_y + 11), (bm_x, bm_y + 16)], outline=(71, 85, 105, 255), width=2)
+        cd.text((8, y_cur), clean_ln, fill=(15, 23, 42, 255), font=f_title)
+        y_cur += 16
+    bm_x, bm_y = card_w - 19, img_h + 84
+    cd.polygon([(bm_x, bm_y), (bm_x + 10, bm_y), (bm_x + 10, bm_y + 13), (bm_x + 5, bm_y + 9), (bm_x, bm_y + 13)], outline=(71, 85, 105, 255), width=2)
 
     # Subtle card border + rounded mask + drop shadow onto 720x1280 RGBA canvas
     cd.rounded_rectangle([0, 0, card_w - 1, card_h - 1], radius=16, outline=(226, 232, 240, 255), width=2)
@@ -1219,20 +1220,14 @@ def build_one_ad(idx: int, sku_dir: Path, profile: dict, out_dir: Path, ledger: 
     cur_v = "[v0]"
     next_in_idx = 3
 
-    # Identify the price-quote / closing CTA time window (last beat + optional preceding beat mentioning price/cart)
-    price_kw_re = re.compile(r"(\d+\s*k|₫|giá|combo|giỏ hàng|chốt|giảm|ưu đãi|voucher|sale)", re.I)
+    # Show the floating TikTok Shop VN product listing card ONLY during the final closing CTA / last 3.0s
+    # (never covering talking/host-face beats in the opening or middle of the video!)
     shop_card_segs: set[int] = set()
     if timed_segs:
-        last_i = len(timed_segs) - 1
-        shop_card_segs.add(last_i)
-        if last_i >= 1:
-            prev_words = " ".join(str(w.get("word", "")) for w in (timed_segs[last_i - 1].get("words") or []))
-            if price_kw_re.search(prev_words):
-                shop_card_segs.add(last_i - 1)
+        shop_card_segs.add(len(timed_segs) - 1)
 
     for seg_i, seg in enumerate(timed_segs):
         if seg_i in shop_card_segs:
-            # Skip redundant generic top banner on price-quote beats so the floating Shop Listing Card stands cleanly
             continue
         ov = seg.get("overlay")
         if ov and isinstance(ov, dict):
@@ -1246,12 +1241,13 @@ def build_one_ad(idx: int, sku_dir: Path, profile: dict, out_dir: Path, ledger: 
                 cur_v = out_v
                 next_in_idx += 1
 
-    # Composite the floating TikTok Shop VN product listing card over the price-quote / closing CTA window
+    # Composite the compact top-left TikTok Shop card ONLY in the final 3.0s (closing CTA packshot)
     if shop_card_segs:
         card_png = work / "ov_tiktok_shop_card.png"
         if render_tiktok_shop_listing_card_png(sku_dir, profile, card_png, rng):
-            st_card = round(min(timed_segs[i]["start_global"] for i in shop_card_segs), 2)
-            et_card = round(max(timed_segs[i]["start_global"] + timed_segs[i]["duration"] for i in shop_card_segs), 2)
+            last_seg = timed_segs[-1]
+            et_card = round(last_seg["start_global"] + last_seg["duration"], 2)
+            st_card = round(max(last_seg["start_global"], et_card - 3.0), 2)
             overlay_inputs += ["-i", str(card_png)]
             out_v = "[vo_shopcard]"
             overlay_filters.append(f"{cur_v}[{next_in_idx}:v]overlay=0:0:enable='between(t,{st_card:.2f},{et_card:.2f})'{out_v}")
