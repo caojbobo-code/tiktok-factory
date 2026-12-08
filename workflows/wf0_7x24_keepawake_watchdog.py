@@ -220,13 +220,13 @@ def main():
                                 "wf_id": "wf3",
                                 "products": CORE4_PIDS,
                                 "commission": 15,
-                                "target": 2000,
-                                "run_count": 200,
+                                "target": 5000,
+                                "run_count": 400,
                                 "batch_size": 50,
                                 "wave_prefix": "Auto7x24",
                                 "cdp_port": 9223,
                                 "loop_forever": True,
-                                "sleep_between_waves": 1200,
+                                "sleep_between_waves": 180,
                             },
                         )
                         if res.get("ok"):

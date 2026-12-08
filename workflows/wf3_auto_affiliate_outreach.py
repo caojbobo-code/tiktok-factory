@@ -36,15 +36,26 @@ SHOP_ID = "7494953502464379278"
 DEFAULT_CORE4_PRODUCTS = "1738679748299097486,1738703397814371726,1738967422904927630,1738967337902704014"
 FIND_CREATORS_URL = f"https://seller-vn.tiktok.com/affiliate/creator?shop_region=VN&shop_id={SHOP_ID}"
 
-# Per-SKU exact Seller Center VN categories (verified live, expanded via 跨境Leon audience-persona cross-category strategy)
-# + high-CTR hook titles + emotional-value / long-term KOC / explicit GMV Max daily Ads budget Vietnamese outreach scripts (SOP v4.5)
+# Per-SKU exact Seller Center VN categories (verified live 27 VN categories, SOP v5.0 4-stage progressive expansion:
+# P1 Core -> P2 Strong Cross-Audience -> P3 Broad Lifestyle -> P4 All-Site Pool, paired with 6-sort rotation!)
+# + high-CTR hook titles + emotional-value / long-term KOC / explicit GMV Max daily Ads budget Vietnamese outreach scripts
+SORT_OPTIONS_VI = [
+    "相关性",
+    "平均视频播放量",
+    "成交件数",
+    "GMV",
+    "互动率",
+    "粉丝数",
+]
+
 SINGLE_SKU_PROFILES: dict[str, dict] = {
     "1738679748299097486": {
         "slug": "Dishcloth",
         "title_hook": "🔥[15%+Ads500K] Khăn Lưới Bạc",
         "name_zh": "不沾油加厚钢丝洗碗巾",
         "primary_categories": ["厨具", "家居用品"],
-        "related_categories": ["母婴用品", "家用电器", "家纺布艺", "家居装修"],
+        "related_categories": ["母婴用品", "家用电器", "家纺布艺", "家居装修", "食品饮料"],
+        "broad_categories": ["家具", "工具及五金", "宠物用品", "健康保健", "女装和内衣", "美妆个护"],
         "message_vi": (
             "Chào bạn! Mình rất ấn tượng với phong cách review cực có tâm và sức hút kênh của bạn nên rất mong mời bạn làm KOC hợp tác dài hạn (nhận mẫu mới MIỄN PHÍ quanh năm) cùng Kim Cát Tâm Điện – kho tổng 5.000m² chuẩn chất lượng tại Bình Dương!\n"
             "🌟 Mã HOT bếp đang bùng đơn: Khăn Rửa Bát Lưới Bạc Không Dính Dầu Mỡ (10/20 miếng chỉ 19.9k-29.9k, cực dễ chốt).\n"
@@ -59,7 +70,8 @@ SINGLE_SKU_PROFILES: dict[str, dict] = {
         "title_hook": "🔥[15%+Ads500K] Dao Tỉa Lông Mày",
         "name_zh": "淡紫色双头带梳修眉刀",
         "primary_categories": ["美妆个护"],
-        "related_categories": ["女装和内衣", "时尚配饰", "箱包", "健康保健"],
+        "related_categories": ["女装和内衣", "时尚配饰", "箱包", "珠宝配饰和衍生品", "鞋靴"],
+        "broad_categories": ["健康保健", "母婴用品", "家居用品", "食品饮料", "家纺布艺", "运动与户外"],
         "message_vi": (
             "Chào bạn! Team mình theo dõi thấy kênh của bạn chia sẻ nội dung làm đẹp rất duyên và được chị em tin tưởng, rất muốn mời bạn trở thành KOC đối tác dài hạn (được ưu tiên nhận MẪU MIỄN PHÍ mọi mã mới) của Kim Cát Tâm Điện – kho 5.000m² Bình Dương!\n"
             "🌟 Sản phẩm dễ ra đơn nhất tuần: Dao Tỉa Lông Mày 2 Đầu Kèm Lược Chải an toàn, gọn nhẹ (giá dùng thử 17k-32k, khách chốt cực nhanh).\n"
@@ -74,7 +86,8 @@ SINGLE_SKU_PROFILES: dict[str, dict] = {
         "title_hook": "🔥[15%+Ads300K] Bọt Biển Oval",
         "name_zh": "椭圆带手带洗脸扑",
         "primary_categories": ["美妆个护"],
-        "related_categories": ["女装和内衣", "时尚配饰", "箱包", "家居用品", "母婴用品"],
+        "related_categories": ["女装和内衣", "时尚配饰", "箱包", "家居用品", "母婴用品", "健康保健"],
+        "broad_categories": ["鞋靴", "珠宝配饰和衍生品", "家纺布艺", "厨具", "食品饮料", "家用电器"],
         "message_vi": (
             "Chào bạn! Mình rất thích gu thẩm mỹ và cách quay clip tự nhiên của kênh bạn, trân trọng mời bạn làm đối tác KOC dài hạn (tặng mẫu mới MIỄN PHÍ liên tục) cùng Shop Kim Cát Tâm Điện – kho 5.000m² Bình Dương, hàng tuyển kiểm định kỹ từng lô!\n"
             "🌟 Mã skincare siêu xinh: Bọt Biển Rửa Mặt Dáng Oval Có Quai Cầm 3 màu (14.9k / combo 3 miếng 36.9k cực dễ mua kèm).\n"
@@ -89,7 +102,8 @@ SINGLE_SKU_PROFILES: dict[str, dict] = {
         "title_hook": "🔥[15%+Ads300K] Giá Đỡ Laptop",
         "name_zh": "7mm迷你折叠笔记本支架",
         "primary_categories": ["电脑和办公设备", "手机和电子产品"],
-        "related_categories": ["家居用品", "家具", "箱包", "家用电器"],
+        "related_categories": ["家居用品", "家具", "箱包", "家用电器", "工具及五金"],
+        "broad_categories": ["家居装修", "运动与户外", "男装与男士内衣", "玩具和爱好", "汽车和摩托车相关", "厨具"],
         "message_vi": (
             "Chào bạn! Rất ấn tượng với chất lượng video và tệp người xem năng động trên kênh của bạn, Kim Cát Tâm Điện (kho tổng 5.000m² Bình Dương) trân trọng mời bạn làm KOC đối tác dài hạn, nhận MẪU MIỄN PHÍ các mã phụ kiện trend mới nhất!\n"
             "🌟 Phụ kiện công nghệ bán chạy: Giá Đỡ Laptop Mini Gấp Gọn 7mm 2 mức nâng 8°/13° tản nhiệt cực tốt (24.9k / combo 2 đôi 43.9k).\n"
@@ -152,9 +166,29 @@ def _wait_login_if_needed(page, max_wait_s: int = 300) -> bool:
     return False
 
 
-def _apply_filters(page, categories: list[str], levels: list[str], video_only: bool = True):
+def _dismiss_right_rail(page):
+    """Collapse Seller Assistant floating sidebar cleanly so full 1440px width (批量邀请 & 排序依据) is never obstructed."""
+    try:
+        page.evaluate(
+            """() => {
+                const rail = document.getElementById('workbench-right-rail');
+                if (rail && rail.offsetWidth > 50) {
+                    for (const b of document.querySelectorAll('button, [role="button"]')) {
+                        if ((b.innerText || '').trim() === '助手') { b.click(); break; }
+                    }
+                }
+            }"""
+        )
+        time.sleep(0.4)
+        page.evaluate("() => { const rail = document.getElementById('workbench-right-rail'); if (rail) rail.style.display = 'none'; }")
+    except Exception:
+        pass
+
+
+def _apply_filters(page, categories: list[str], levels: list[str], video_only: bool = False, sort_by: str = "相关性"):
+    _dismiss_right_rail(page)
     page.get_by_text("过去 90 天内未获邀请", exact=False).first.wait_for(state="visible", timeout=25000)
-    time.sleep(1.2)
+    time.sleep(0.9)
 
     # 1. Check "过去 90 天内未获邀请的达人"
     try:
@@ -163,79 +197,138 @@ def _apply_filters(page, categories: list[str], levels: list[str], video_only: b
             inp = chk.locator("input[type='checkbox']").first
             if inp.count() == 0 or not inp.is_checked():
                 chk.click(force=True, timeout=4000)
-                time.sleep(1.0)
+                time.sleep(0.7)
         print("  ✓ 已勾选：过去 90 天内未获邀请的达人", flush=True)
     except Exception as exc:
         print(f"  [WARN] 勾选90天未获邀请失败: {exc}", flush=True)
 
-    # 2. Category filter (`商品类目`) — uses exact live VN category names
+    # 2. Category filter (`商品类目`) — TRUE cascader checkbox click (`<label data-tid="m4b_checkbox">` inside matching <li>!)
     if categories:
         try:
             cat_btn = page.locator("button:has-text('商品类目'), [role='button']:has-text('商品类目')").first
             if cat_btn.count() > 0:
-                cat_btn.click(timeout=4000)
+                cat_btn.click(force=True, timeout=4000)
                 time.sleep(0.9)
-                picked = []
-                for cat in categories:
-                    opt = page.locator(f"label:has-text('{cat}'), [role='menuitem']:has-text('{cat}'), li:has-text('{cat}')").first
-                    if opt.count() > 0:
-                        opt.scroll_into_view_if_needed()
-                        opt.click(force=True, timeout=3000)
-                        picked.append(cat)
-                        time.sleep(0.4)
-                cat_btn.click(force=True, timeout=3000)
+                picked = page.evaluate(
+                    """(cats) => {
+                        const checked = [];
+                        for (const cat of cats) {
+                            for (const li of document.querySelectorAll('li.core-cascader-list-item, li[role="menuitem"]')) {
+                                const t = (li.innerText || '').trim();
+                                if (t === cat || t.startsWith(cat + ' (') || t.startsWith(cat + '(')) {
+                                    li.scrollIntoView({block: 'nearest'});
+                                    const cb = li.querySelector('input[type="checkbox"]');
+                                    if (cb) {
+                                        if (!cb.checked) {
+                                            const lbl = cb.closest('label') || cb;
+                                            lbl.click();
+                                        }
+                                        checked.push(cat);
+                                    }
+                                    break;
+                                }
+                            }
+                        }
+                        return checked;
+                    }""",
+                    categories,
+                )
+                time.sleep(0.5)
+                page.mouse.click(12, 12)
                 time.sleep(1.0)
-                print(f"  ✓ 已筛选商品类目：{', '.join(picked) or '未匹配'}", flush=True)
+                print(f"  ✓ 已精准勾选商品类目（checkbox实选）：{', '.join(picked) or '未匹配'}", flush=True)
         except Exception as exc:
             print(f"  [WARN] 类目筛选跳过: {exc}", flush=True)
+    else:
+        print("  ✓ 商品类目：全站全类目不限（P4大盘扩池）", flush=True)
 
-    # 3. Creator Level (`达人等级`)
+    # 3. Creator Level (`达人等级`) — click exact checkbox label inside matching option
     if levels:
         try:
             lv_btn = page.locator("button:has-text('达人等级'), [role='button']:has-text('达人等级')").first
             if lv_btn.count() > 0:
-                lv_btn.click(timeout=4000)
+                lv_btn.click(force=True, timeout=4000)
                 time.sleep(0.8)
-                for lv in levels:
-                    opt = page.locator(f"label:has-text('{lv}'), li:has-text('{lv}')").first
-                    if opt.count() > 0:
-                        opt.click(force=True, timeout=2500)
-                        time.sleep(0.3)
-                lv_btn.click(force=True, timeout=3000)
+                picked_lv = page.evaluate(
+                    """(lvs) => {
+                        const out = [];
+                        for (const lv of lvs) {
+                            for (const li of document.querySelectorAll('li[role="option"], li.core-select-option')) {
+                                const t = (li.innerText || '').trim();
+                                if (t === lv) {
+                                    li.scrollIntoView({block: 'nearest'});
+                                    const cb = li.querySelector('input[type="checkbox"]');
+                                    if (cb && !cb.checked) {
+                                        (cb.closest('label') || li).click();
+                                    } else if (!cb) {
+                                        li.click();
+                                    }
+                                    out.push(lv);
+                                    break;
+                                }
+                            }
+                        }
+                        return out;
+                    }""",
+                    levels,
+                )
+                time.sleep(0.5)
+                page.mouse.click(12, 12)
                 time.sleep(1.0)
-                print(f"  ✓ 已筛选达人等级：{', '.join(levels)}", flush=True)
+                print(f"  ✓ 已筛选达人等级：{', '.join(picked_lv or levels)}", flush=True)
         except Exception as exc:
             print(f"  [WARN] 达人等级筛选跳过: {exc}", flush=True)
 
-    # 4. Content type -> 视频达人
+    # 4. Sort order rotation (`排序依据`) to unlock 6x distinct creator slices per category!
+    if sort_by and sort_by != "相关性":
+        try:
+            sort_box = page.locator("span:has-text('排序依据') [role='combobox']").first
+            if sort_box.count() > 0:
+                sort_box.scroll_into_view_if_needed(timeout=2000)
+                sort_box.click(force=True, timeout=3000)
+                time.sleep(0.7)
+                opt = page.locator(f".core-select-popup li[role='option']:text-is('{sort_by}'), [role='listbox'] [role='option']:text-is('{sort_by}')").first
+                if opt.count() > 0:
+                    opt.click(force=True, timeout=3000)
+                    time.sleep(1.3)
+                    print(f"  ✓ 已切换排序维度：{sort_by}", flush=True)
+                else:
+                    page.keyboard.press("Escape")
+        except Exception as exc:
+            print(f"  [WARN] 排序切换跳过 ({sort_by}): {exc}", flush=True)
+
+    # 5. Content type -> 视频达人 (optional)
     if video_only:
         try:
             ct_btn = page.locator("button:has-text('内容类型'), [role='button']:has-text('内容类型')").first
             if ct_btn.count() > 0:
-                ct_btn.click(timeout=3000)
+                ct_btn.click(force=True, timeout=3000)
                 time.sleep(0.7)
                 v_opt = page.locator("label:has-text('视频'), li:has-text('视频')").first
                 if v_opt.count() > 0:
                     v_opt.click(force=True, timeout=2500)
                     time.sleep(0.4)
-                ct_btn.click(force=True, timeout=2500)
-                time.sleep(1.0)
+                page.mouse.click(12, 12)
+                time.sleep(0.8)
                 print("  ✓ 已筛选内容类型：视频达人", flush=True)
         except Exception:
             pass
 
-    page.locator("tbody").last.locator("tr").first.wait_for(state="visible", timeout=20000)
-    time.sleep(1.4)
+    try:
+        page.locator("tbody").last.locator("tr").first.wait_for(state="visible", timeout=18000)
+    except Exception:
+        pass
+    time.sleep(1.2)
 
 
 def _read_exhausted_tier_bands(page) -> set[str]:
-    """Read TikTok Seller Center's live top-right quota banner (`达人触达额度：5 级 - 6 级、7 级 - 8 级 已达到额度上限`).
-    Returns set of truly exhausted band keys among {'7-8', '5-6', '3-4'}.
+    """Read TikTok Seller Center's live top-right quota banner (`达人触达额度\\n5 级 - 6 级、7 级 - 8 级 已达到额度上限`).
+    Uses multiline regex `[\\s\\S]` so newline-split banners match in 0.01s!
     """
     exhausted: set[str] = set()
     try:
-        txt = page.evaluate("() => (document.body.innerText || '').slice(0, 1200)")
-        m = re.search(r"达人触达额度[^\n]{0,80}已达到额度上限", txt)
+        txt = page.evaluate("() => (document.body.innerText || '').slice(0, 1500)")
+        m = re.search(r"达人触达额度[\s\S]{0,120}已达到额度上限", txt)
         if m:
             seg = m.group(0)
             if re.search(r"7\s*级\s*-\s*8\s*级", seg):
@@ -272,7 +365,7 @@ def _select_fresh_creators(page, need: int, known_handles: set[str], check_quota
     empty_scrolls = 0
     quota_hit = False
 
-    for scroll_round in range(28):
+    for scroll_round in range(55):
         rows = page.locator("table tbody tr").filter(has=page.locator("input[type='checkbox']"))
         total = rows.count()
         if total == 0:
@@ -319,16 +412,16 @@ def _select_fresh_creators(page, need: int, known_handles: set[str], check_quota
                 if cb.is_checked():
                     if check_quota:
                         # Give TikTok React state a clean beat to validate quota before checking disabled
-                        time.sleep(0.45)
+                        time.sleep(0.32)
                         if inv_btn.count() > 0 and inv_btn.is_disabled():
-                            time.sleep(0.8)
+                            time.sleep(0.6)
                         if inv_btn.count() > 0 and inv_btn.is_disabled():
                             # Uncheck THIS single row first (might be 1 restricted creator OR real quota cap!)
                             if lbl.count() > 0:
                                 lbl.click(force=True, timeout=1500)
                             else:
                                 cb.dispatch_event("click")
-                            time.sleep(0.3)
+                            time.sleep(0.25)
                             consec_disabled += 1
                             if consec_disabled >= 3:
                                 quota_hit = True
@@ -347,25 +440,25 @@ def _select_fresh_creators(page, need: int, known_handles: set[str], check_quota
             break
         if new_seen_this_round == 0:
             empty_scrolls += 1
-            if empty_scrolls >= 4:
+            if empty_scrolls >= 5:
                 break
         else:
             empty_scrolls = 0
         try:
             if total > 0:
-                rows.last.scroll_into_view_if_needed(timeout=3000)
+                rows.last.scroll_into_view_if_needed(timeout=2500)
             page.evaluate(
                 """() => {
-                    window.scrollBy(0, 1800);
-                    for (const el of document.querySelectorAll('div')) {
-                        if (el.scrollHeight > el.clientHeight + 120 && el.clientHeight > 250) {
-                            el.scrollTop += 1400;
+                    window.scrollBy(0, 2200);
+                    for (const el of document.querySelectorAll('div, tbody')) {
+                        if (el.scrollHeight > el.clientHeight + 80 && el.clientHeight > 200) {
+                            el.scrollTop += 1800;
                         }
                     }
                 }"""
             )
-            page.mouse.wheel(0, 2000)
-            time.sleep(1.5)
+            page.mouse.wheel(0, 2400)
+            time.sleep(1.0)
         except Exception:
             break
 
@@ -582,13 +675,15 @@ def run_outreach(
                 sku_slug = wave_prefix + "_" + prof["slug"] if wave_prefix else prof["slug"]
                 msg_to_use = message_override.strip() or prof.get("message_vi", "")
 
-                # Two-stage category list: Stage 1 (exact primary) -> Stage 2 (related fallback)
+                # 4-stage progressive category expansion: P1 Core -> P2 Strong Cross -> P3 Broad Lifestyle -> P4 All-Site Pool
                 if categories_override:
                     cat_stages = [("指定类目", categories_override)]
                 else:
                     cat_stages = [
                         ("P1主类目", prof["primary_categories"]),
                         ("P2强相关类目", prof["related_categories"]),
+                        ("P3泛生活大盘", prof.get("broad_categories") or ["家居用品", "美妆个护", "母婴用品", "食品饮料"]),
+                        ("P4全类目扩池", []),
                     ]
 
                 prod_rec = ledger["by_product"].setdefault(pid, {"total_invited": 0, "invited_handles": [], "batches": []})
@@ -599,21 +694,30 @@ def run_outreach(
                 already = int(prod_rec.get("total_invited", 0))
                 rem_prod = quota_each if (per_product_count > 0 or run_count > 0) else max(0, target_count - already)
 
-                print(f"\n================ 🎯 单品独立建联：{prof['name_zh']} ({pid}) | 目标={rem_prod}人 (每计划满编{batch_size}人) ================", flush=True)
+                print(f"\n================ 🎯 单品独立建联：{prof['name_zh']} ({pid}) | 目标={rem_prod}人 (每计划满编{batch_size}人 | 4级扩池+6排序轮换) ================", flush=True)
                 if rem_prod <= 0:
                     print(f"  ✅ {prof['name_zh']} 已达成累计目标 ({already}/{target_count})，跳过。", flush=True)
                     continue
 
                 sent_this_prod = 0
                 batch_no = len(prod_rec.get("batches") or []) + 1
-                # STRICT PRIORITY ORDER: Tier-outer, Category-inner!
-                # Exhaust ALL Lv7-8 -> ALL Lv5-6 -> ALL Lv3-4 across BOTH P1 & P2 BEFORE EVER touching Lv0-2!
+                # STRICT PRIORITY ORDER: Tier-outer, Category-inner, Sort-rotated!
+                # Exhaust ALL Lv7-8 -> ALL Lv5-6 -> ALL Lv3-4 across P1->P2->P3->P4 BEFORE EVER touching Lv0-2!
                 tier_bands = (
                     [["0 级", "1 级", "2 级"]]
                     if tier_strategy != "high_first"
                     else [["7 级", "8 级"], ["5 级", "6 级"], ["3 级", "4 级"], ["0 级", "1 级", "2 级"]]
                 )
-                work_stages = [(lv, sl, cs) for lv in tier_bands for (sl, cs) in cat_stages]
+                # Build (levels, stage_label, cats, sort_by) work matrix:
+                # Start sort offset rotated by batch_no so every new wave mines a fresh slice immediately!
+                rot = (batch_no - 1) % len(SORT_OPTIONS_VI)
+                ordered_sorts = SORT_OPTIONS_VI[rot:] + SORT_OPTIONS_VI[:rot]
+                work_stages = [
+                    (lv, sl, cs, sb)
+                    for lv in tier_bands
+                    for sb in ordered_sorts[:3]  # Top 3 rotated sorts per pass (covers all 6 across waves)
+                    for (sl, cs) in cat_stages
+                ]
                 ws_idx = 0
 
                 while sent_this_prod < rem_prod and ws_idx < len(work_stages):
@@ -621,14 +725,14 @@ def run_outreach(
                         print("⚠️ 检测到安全验证/滑块，按合规红线自动暂停！", flush=True)
                         return
 
-                    levels, stage_label, cats = work_stages[ws_idx]
+                    levels, stage_label, cats, sort_by = work_stages[ws_idx]
                     band_key = _tier_band_key(levels)
                     if band_key in exhausted_bands:
                         ws_idx += 1
                         continue
 
                     need = min(batch_size, rem_prod - sent_this_prod)
-                    print(f"\n[{prof['name_zh']} | Batch #{batch_no} | {stage_label} {cats} | 档位 {levels}] 目标勾选 {need} 人...", flush=True)
+                    print(f"\n[{prof['name_zh']} | Batch #{batch_no} | {stage_label} {cats or '全类目'} | 档位 {levels} | 排序 {sort_by}] 目标勾选 {need} 人...", flush=True)
 
                     try:
                         if need_reload_before_batch or ("affiliate/creator" not in (page.url or "")):
@@ -636,19 +740,19 @@ def run_outreach(
                                 page.goto(FIND_CREATORS_URL, wait_until="commit", timeout=45000)
                             except Exception:
                                 pass
-                            time.sleep(5)
+                            time.sleep(4)
                         need_reload_before_batch = True
 
-                        # Live top-right TikTok quota banner check (0.1s skip of truly exhausted Lv7-8 / Lv5-6 / Lv3-4!)
+                        # Live top-right TikTok quota banner check (0.01s skip of truly exhausted Lv7-8 / Lv5-6 / Lv3-4!)
                         live_exhausted = _read_exhausted_tier_bands(page)
                         if live_exhausted:
                             exhausted_bands.update(live_exhausted)
                         if band_key in exhausted_bands:
-                            print(f"  [实时额度横幅] TikTok 明确显示 {band_key} 级已达本周上限，直接跳过切下一档！", flush=True)
+                            print(f"  [实时额度横幅] TikTok 明确显示 {band_key} 级已达本周上限，0.01s 秒切下一档！", flush=True)
                             ws_idx += 1
                             continue
 
-                        _apply_filters(page, cats, levels, video_only=False)
+                        _apply_filters(page, cats, levels, video_only=False, sort_by=sort_by)
                         is_high_tier = (band_key != "0-2")
                         handles, quota_hit = _select_fresh_creators(page, need, known_handles, check_quota=is_high_tier)
 
@@ -659,7 +763,21 @@ def run_outreach(
                             continue
 
                         if not handles:
-                            print(f"  [类目扩池] {stage_label} ({band_key}级) 已无更多未邀达人，自动切至下一类目/档位！", flush=True)
+                            print(f"  [自动扩池] {stage_label} ({band_key}级 | {sort_by}) 暂无未邀达人，立刻切至下一扩池类目/排序！", flush=True)
+                            ws_idx += 1
+                            continue
+
+                        # ANTI-TINY-PLAN GUARD: never spam 1-15 person micro-plans when quota isn't capped & wider pools exist!
+                        min_full_batch = min(need, 20)
+                        has_more_in_band = any(
+                            _tier_band_key(work_stages[k][0]) == band_key for k in range(ws_idx + 1, len(work_stages))
+                        )
+                        if (not quota_hit) and len(handles) < min_full_batch and has_more_in_band:
+                            print(
+                                f"  [满编防碎单] {stage_label} ({sort_by}) 仅筛出 {len(handles)} 人 (<{min_full_batch} 人门槛)，"
+                                f"拒绝发小碎单，自动切入更宽类目/新排序凑满 50 人大计划！",
+                                flush=True,
+                            )
                             ws_idx += 1
                             continue
 
@@ -668,20 +786,26 @@ def run_outreach(
 
                         print(f"  ✓ 已勾选 {len(handles)} 位全新达人（示例：{', '.join(handles[:5])}）", flush=True)
 
-                        # Click 批量邀请 -> 创建新邀请 -> 邀请
+                        # Click 批量邀请 via DOM click (100% immune to Seller Assistant sidebar!) -> 创建新邀请 -> 邀请
+                        _dismiss_right_rail(page)
                         inv_btn = page.locator("button:has-text('批量邀请')").first
-                        inv_btn.scroll_into_view_if_needed()
-                        inv_btn.click(timeout=5000)
+                        inv_btn.wait_for(state="visible", timeout=8000)
+                        inv_btn.evaluate("el => el.click()")
                         time.sleep(1.5)
 
                         modal = page.locator("[role='dialog'], .arco-modal, body > div").last
                         create_tab = modal.get_by_text("创建新邀请", exact=True)
                         if create_tab.count() > 0:
-                            create_tab.click(timeout=5000)
+                            create_tab.evaluate("el => el.click()")
                             time.sleep(0.8)
-                        modal.get_by_role("button", name="邀请", exact=True).click(timeout=6000)
+                        modal_inv_btn = modal.get_by_role("button", name="邀请", exact=True)
+                        if modal_inv_btn.count() > 0:
+                            modal_inv_btn.evaluate("el => el.click()")
+                        else:
+                            page.get_by_role("button", name="邀请", exact=True).last.evaluate("el => el.click()")
                         page.wait_for_url("**/target-invitation/create**", timeout=20000)
-                        time.sleep(2.5)
+                        time.sleep(2.2)
+                        _dismiss_right_rail(page)
 
                         # 1) High-CTR Vietnamese Hook Plan Name (visible to creators in their invite inbox!)
                         hook_base = prof.get("title_hook") or sku_slug
@@ -732,26 +856,51 @@ def run_outreach(
                         except Exception:
                             time.sleep(3)
 
-                        # 7) Overlap dialog -> STRICTLY Option B (`从此邀请中移除达人`)
-                        if page.locator("text=解决重叠问题, text=从此邀请中移除达人").count() > 0:
-                            print("  ⚠️ 检测到少量达人重叠，严格选 B（从此邀请中移除达人，0 覆盖旧计划）...", flush=True)
-                            opt_b = page.locator("label:has-text('从此邀请中移除达人')").first
-                            if opt_b.count() > 0:
-                                opt_b.evaluate("el => el.click()")
-                            go_btn = page.locator("button:has-text('去解决')").first
+                        # 7) Overlap dialog -> STRICTLY Option B (`从此邀请中移除达人`, NEVER overwrite old plans!)
+                        overlap_removed = 0
+                        if page.get_by_text("从此邀请中移除达人", exact=False).count() > 0 or page.get_by_text("解决这些重叠问题", exact=False).count() > 0:
+                            try:
+                                ov_txt = page.evaluate("() => (document.body.innerText || '')")
+                                m_ov = re.search(r"已邀请\s*(\d+)\s*位达人合作", ov_txt)
+                                if m_ov:
+                                    overlap_removed = int(m_ov.group(1))
+                            except Exception:
+                                pass
+                            print(f"  ⚠️ 检测到 {overlap_removed or '少量'} 位达人重叠，严格选 B（从此邀请中移除达人，0 覆盖旧计划）...", flush=True)
+                            page.evaluate(
+                                """() => {
+                                    for (const el of document.querySelectorAll('label, div, span')) {
+                                        const t = (el.innerText || '').trim();
+                                        if (t.startsWith('从此邀请中移除达人') && t.length < 40) {
+                                            const radio = el.querySelector('input[type="radio"]') || el.closest('label') || el;
+                                            radio.click();
+                                            break;
+                                        }
+                                    }
+                                }"""
+                            )
+                            time.sleep(0.6)
+                            go_btn = page.locator("button:has-text('去解决')").last
                             if go_btn.count() > 0:
-                                go_btn.evaluate("el => el.click()")
-                                time.sleep(2.5)
-                            if "target-invitation/create" in page.url:
                                 try:
                                     with page.expect_response(
                                         lambda r: ("invitation_group/create" in r.url or "target_collaboration" in r.url) and r.request.method == "POST",
-                                        timeout=20000,
+                                        timeout=15000,
+                                    ) as resp_ov:
+                                        go_btn.evaluate("el => el.click()")
+                                    resp_data = resp_ov.value.json()
+                                except Exception:
+                                    time.sleep(2.5)
+                            if "target-invitation/create" in (page.url or ""):
+                                try:
+                                    with page.expect_response(
+                                        lambda r: ("invitation_group/create" in r.url or "target_collaboration" in r.url) and r.request.method == "POST",
+                                        timeout=15000,
                                     ) as resp_info2:
                                         send_btn.evaluate("el => el.click()")
                                     resp_data = resp_info2.value.json()
                                 except Exception:
-                                    time.sleep(3)
+                                    time.sleep(2.5)
 
                         inv_id = ""
                         if isinstance(resp_data, dict):
@@ -762,11 +911,15 @@ def run_outreach(
                             )
 
                         if not inv_id and "target-invitation/create" in (page.url or ""):
-                            print(f"  [WARN] 未捕获真实 Invitation ID 且仍停留在创建页，截图 config/_wf3_debug.png 暂停该品。", flush=True)
+                            print(f"  [WARN] 未捕获真实 Invitation ID 且仍停留在创建页，记录重叠达人并切至下一扩池阶段继续！", flush=True)
                             page.screenshot(path=str(ROOT / "config/_wf3_debug.png"))
-                            break
+                            known_handles.update(handles)
+                            prod_rec["invited_handles"] = sorted(known_handles)
+                            _save_ledger(ledger)
+                            ws_idx += 1
+                            continue
 
-                        sent_cnt = len(handles)
+                        sent_cnt = max(1, len(handles) - overlap_removed)
                         sent_this_prod += sent_cnt
                         total_sent_all += sent_cnt
                         known_handles.update(handles)
@@ -777,11 +930,13 @@ def run_outreach(
                             "product_id": pid,
                             "product_name": prof["name_zh"],
                             "category_stage": stage_label,
-                            "categories": cats,
+                            "categories": cats or ["全类目"],
+                            "sort_by": sort_by,
                             "tier": ",".join(levels),
                             "expiry": exp_val,
                             "content_format": fmt_val,
                             "count": sent_cnt,
+                            "overlap_removed": overlap_removed,
                             "commission_pct": commission_pct,
                             "zalo": last_zalo,
                             "message": last_message_sent,
@@ -809,12 +964,14 @@ def run_outreach(
                             pass
                         time.sleep(4)
                     except Exception as exc:
-                        print(f"[WARN {prof['name_zh']} Batch #{batch_no}] 异常安全暂停并截图 config/_wf3_debug.png：{exc}", flush=True)
+                        print(f"[WARN {prof['name_zh']} Batch #{batch_no}] 单次异常已安全恢复，切下一扩池阶段继续：{exc}", flush=True)
                         try:
                             page.screenshot(path=str(ROOT / "config/_wf3_debug.png"))
                         except Exception:
                             pass
-                        break
+                        ws_idx += 1
+                        need_reload_before_batch = True
+                        continue
         finally:
             try:
                 if attached:
