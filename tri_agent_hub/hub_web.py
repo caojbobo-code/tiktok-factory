@@ -289,6 +289,8 @@ def _run_codex_bg(prompt: str, from_agent: str, channel: str, title: str = ""):
 
 # ======================= 🎬 视频工厂直播间 / 🛡️ 审批中心 / 📈 P&L =======================
 PRODUCTS_DIR = (ROOT_DIR / "products").resolve()
+SHARED_FILES_DIR = (HUB_DIR / "shared_files").resolve()
+ASSET_PACKS_DIR = (SHARED_FILES_DIR / "asset_packs").resolve()
 APPROVALS_FILE = ROOT_DIR / "config" / "approvals_pending.json"
 PNL_FILE = ROOT_DIR / "config" / "pnl_latest.json"
 VIDEO_STRATEGY_FILE = ROOT_DIR / "config" / "video_strategy_state.json"
@@ -301,6 +303,19 @@ PROFIT_TARGETS_FILE = ROOT_DIR / "config" / "profit_targets.json"
 GUARDRAILS_FILE = ROOT_DIR / "config" / "guardrails.json"
 PRODUCT_POOL_FILE = ROOT_DIR / "config" / "product_pool_scored.json"
 SUPPLIERS_DB_FILE = ROOT_DIR / "config" / "suppliers_db.json"
+RISING_BLACKHORSE_FILE = ROOT_DIR / "config" / "rising_blackhorse_state.json"
+CHARACTER_CARDS_FILE = ROOT_DIR / "config" / "character_cards.json"
+ASSET_PACKS_INDEX_FILE = ROOT_DIR / "config" / "asset_packs_index.json"
+SCOUT_12H_ROUNDS_DIR = ROOT_DIR / "config" / "scout_12h_rounds"
+TOP6_XLSX_FILE = SHARED_FILES_DIR / "TOP6_黄金暴利组合_平阳仓首批采购执行表_20261208.xlsx"
+SHARED_ALLOWED_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".txt", ".json"}
+CONSISTENT_DEMO_META = {
+    "mp4_rel": "dishcloth_zero_vn/ai_hooks/samples/ai_hook_dishcloth_zero_vn_demo_chi_lan_consistent.mp4",
+    "qc_rel": "dishcloth_zero_vn/ai_hooks/samples/qc_dishcloth_zero_vn_demo_chi_lan_consistent.jpg",
+    "title": "Chị Lan × 银丝洗碗巾 · 本机 4080 ¥0 首帧锁死真品一致视频 Demo (90分 A级)",
+}
+ASSET_PACK_LOCK = threading.Lock()
+ASSET_PACK_JOBS: dict[str, dict] = {}
 LIVE_SKUS = ("dishcloth_zero_vn", "oval_face_sponge_vn", "laptop_stand_mini_vn", "eyebrow_razor_fulltest")
 FRAME_DIR = Path(os.environ.get("TEMP", str(HUB_DIR))) / "tk_hub_live_frames"
 _LIVE_CACHE: dict = {}
@@ -607,12 +622,34 @@ def _live_frame() -> bytes | None:
 
 
 def _safe_product_path(raw: str) -> Path | None:
+    if not raw or "\x00" in raw:
+        return None
     try:
-        p = Path(raw).resolve()
+        rp = Path(raw)
+        p = rp.resolve() if rp.is_absolute() else (PRODUCTS_DIR / raw).resolve()
         p.relative_to(PRODUCTS_DIR)
     except Exception:
         return None
-    if p.suffix.lower() not in (".mp4", ".jpg", ".jpeg", ".png"):
+    if p.suffix.lower() not in (".mp4", ".jpg", ".jpeg", ".png", ".webp"):
+        return None
+    return p
+
+
+def _safe_shared_path(raw: str) -> Path | None:
+    if not raw or "\x00" in raw:
+        return None
+    cleaned = raw.strip().replace("\\", "/").lstrip("/")
+    if not cleaned:
+        return None
+    first_seg = cleaned.split("/", 1)[0]
+    if ":" in first_seg or Path(cleaned).is_absolute():
+        return None
+    try:
+        p = (SHARED_FILES_DIR / cleaned).resolve()
+        p.relative_to(SHARED_FILES_DIR)
+    except Exception:
+        return None
+    if p.suffix.lower() not in SHARED_ALLOWED_EXTS:
         return None
     return p
 
@@ -750,6 +787,10 @@ def _cockpit_data() -> dict:
     approved_total = sum(int((v or {}).get("approved") or 0) for v in wf4_skus.values() if isinstance(v, dict))
     target_total = sum(int((v or {}).get("target") or 500) for v in wf4_skus.values() if isinstance(v, dict))
 
+    rising = _read_json_file(RISING_BLACKHORSE_FILE, {})
+    if not isinstance(rising, dict):
+        rising = {}
+
     return {
         "ok": True,
         "now": time.strftime("%Y-%m-%d %H:%M:%S"),
@@ -763,6 +804,7 @@ def _cockpit_data() -> dict:
         "approvals": {"pending_count": pending_count, "total_count": len(appr_items)},
         "change_log": changelog,
         "video_strategy": video_strategy,
+        "rising": rising,
         "videos_summary": {
             "uploaded_count": int(qstat.get("uploaded", 0)),
             "queued_count": int(qstat.get("ready_to_upload", 0)),
@@ -800,16 +842,336 @@ def _affiliate_funnel_data() -> dict:
     return res
 
 
+def _load_videos_by_pid() -> dict[str, list[dict]]:
+    def _q():
+        vmap: dict[str, list[dict]] = {}
+        seen_urls: dict[str, set[str]] = {}
+
+        def _add(pid_s: str, url: str, label: str, hook: str):
+            pid_k = str(pid_s or "").strip()
+            u = str(url or "").strip()
+            if not pid_k or not u:
+                return
+            su = seen_urls.setdefault(pid_k, set())
+            if u in su:
+                return
+            su.add(u)
+            vmap.setdefault(pid_k, []).append({
+                "url": u,
+                "label": str(label or "").strip(),
+                "hook": str(hook or "").strip(),
+            })
+
+        if SCOUT_12H_ROUNDS_DIR.exists():
+            for fp in sorted(SCOUT_12H_ROUNDS_DIR.glob("*.json")):
+                rd = _read_json_file(fp, {})
+                if not isinstance(rd, dict):
+                    continue
+                for prod in rd.get("products") or []:
+                    if not isinstance(prod, dict):
+                        continue
+                    pid_s = str(prod.get("pid") or "").strip()
+                    for tv in prod.get("tiktok_videos") or []:
+                        if isinstance(tv, dict):
+                            _add(pid_s, tv.get("url") or "", tv.get("label") or "", tv.get("hook") or "")
+                        elif isinstance(tv, str):
+                            _add(pid_s, tv, "", "")
+
+        if TOP6_XLSX_FILE.exists():
+            try:
+                import openpyxl
+                wb = openpyxl.load_workbook(str(TOP6_XLSX_FILE), data_only=False)
+                if "TikTok爆款参考视频库" in wb.sheetnames:
+                    ws = wb["TikTok爆款参考视频库"]
+                    for r in range(2, ws.max_row + 1):
+                        fm_cell = ws.cell(r, 2)
+                        vid_cell = ws.cell(r, 3)
+                        perf_cell = ws.cell(r, 4)
+                        hook_cell = ws.cell(r, 5)
+                        fm_txt = (fm_cell.hyperlink.target if fm_cell.hyperlink else None) or str(fm_cell.value or "")
+                        m = re.search(r"/(\d{15,25})", fm_txt)
+                        if not m:
+                            continue
+                        pid_s = m.group(1)
+                        vurl = (vid_cell.hyperlink.target if vid_cell.hyperlink else None) or str(vid_cell.value or "")
+                        _add(pid_s, vurl, str(perf_cell.value or ""), str(hook_cell.value or ""))
+                wb.close()
+            except Exception:
+                pass
+        return vmap
+
+    return _cached("scout_videos_by_pid", 60.0, _q)
+
+
+def _asset_pack_jobs_snapshot() -> dict[str, dict]:
+    with ASSET_PACK_LOCK:
+        out = {}
+        for k, v in ASSET_PACK_JOBS.items():
+            out[k] = {
+                "pid": v.get("pid"),
+                "char_id": v.get("char_id"),
+                "status": v.get("status"),
+                "started_at": v.get("started_at"),
+                "finished_at": v.get("finished_at"),
+                "exit_code": v.get("exit_code"),
+                "error": v.get("error"),
+            }
+        return out
+
+
 def _scout_pool_data() -> dict:
     pool = _read_json_file(PRODUCT_POOL_FILE, {})
     jc = _read_json_file(JACKCAO_FUNNEL_FILE, {})
     sup = _read_json_file(SUPPLIERS_DB_FILE, {})
+    rising = _read_json_file(RISING_BLACKHORSE_FILE, {})
+    cards = _read_json_file(CHARACTER_CARDS_FILE, {})
+    packs_idx = _read_json_file(ASSET_PACKS_INDEX_FILE, {})
+    demo = dict(CONSISTENT_DEMO_META)
+    demo["exists"] = (PRODUCTS_DIR / demo["mp4_rel"]).exists()
+    demo["qc_exists"] = (PRODUCTS_DIR / demo["qc_rel"]).exists()
     return {
         "ok": True,
         "pool": pool if isinstance(pool, dict) else {},
         "jackcao_funnel": jc if isinstance(jc, dict) else {},
         "suppliers": sup if isinstance(sup, dict) else {},
+        "rising": rising if isinstance(rising, dict) else {},
+        "character_cards": cards if isinstance(cards, dict) else {},
+        "asset_packs_index": packs_idx if isinstance(packs_idx, dict) else {},
+        "consistent_demo": demo,
+        "videos_by_pid": _load_videos_by_pid(),
+        "asset_pack_jobs": _asset_pack_jobs_snapshot(),
     }
+
+
+def _valid_pid(pid: str) -> bool:
+    return bool(pid and re.fullmatch(r"[A-Za-z0-9_-]{3,40}", pid))
+
+
+def _resolve_asset_pack_pid(pid: str) -> str:
+    pdir = ASSET_PACKS_DIR / pid
+    if (pdir / "manifest.json").exists():
+        return pid
+    idx = _read_json_file(ASSET_PACKS_INDEX_FILE, {})
+    if isinstance(idx, dict):
+        jmap = idx.get("jackcao_pid_map")
+        if isinstance(jmap, dict) and pid in jmap:
+            mapped = str(jmap[pid]).strip()
+            if _valid_pid(mapped):
+                return mapped
+    return pid
+
+
+def _get_asset_pack_status(pid: str) -> dict:
+    if not _valid_pid(pid):
+        return {"ok": False, "error": "Invalid pid"}
+    rpid = _resolve_asset_pack_pid(pid)
+    pdir = ASSET_PACKS_DIR / rpid
+    exists = (pdir / "manifest.json").exists()
+    with ASSET_PACK_LOCK:
+        job = ASSET_PACK_JOBS.get(pid) or ASSET_PACK_JOBS.get(rpid)
+        job_snap = None
+        if job:
+            job_snap = {
+                "pid": job.get("pid"),
+                "char_id": job.get("char_id"),
+                "status": job.get("status"),
+                "started_at": job.get("started_at"),
+                "finished_at": job.get("finished_at"),
+                "exit_code": job.get("exit_code"),
+                "error": job.get("error"),
+                "logs": list(job.get("logs") or [])[-40:],
+            }
+    st = job_snap["status"] if job_snap else ("done" if exists else "idle")
+    return {
+        "ok": True,
+        "pid": pid,
+        "resolved_pid": rpid,
+        "status": st,
+        "exists": exists,
+        "job": job_snap,
+    }
+
+
+def _get_asset_pack_data(pid: str) -> dict:
+    if not _valid_pid(pid):
+        return {"ok": False, "error": "Invalid pid"}
+    rpid = _resolve_asset_pack_pid(pid)
+    pdir = ASSET_PACKS_DIR / rpid
+    mf_path = pdir / "manifest.json"
+    pj_path = pdir / "04_video_prompts.json"
+    pt_path = pdir / "04_video_prompts.txt"
+    exists = mf_path.exists()
+    manifest = _read_json_file(mf_path, None) if exists else None
+    prompts_json = _read_json_file(pj_path, None) if pj_path.exists() else None
+    prompts_txt = ""
+    if pt_path.exists():
+        try:
+            prompts_txt = pt_path.read_text(encoding="utf-8", errors="replace")
+        except Exception:
+            prompts_txt = ""
+
+    from urllib.parse import quote
+    def _shared_url(fname: str) -> str:
+        rel = f"asset_packs/{rpid}/{fname}"
+        return "/api/media/shared?path=" + quote(rel, safe="/") if (pdir / fname).exists() else ""
+
+    frame_names = [
+        "03_frame_01_hook.png",
+        "03_frame_02_demo.png",
+        "03_frame_03_contrast.png",
+        "03_frame_04_cta.png",
+    ]
+    frames_urls = []
+    for fn in frame_names:
+        u = _shared_url(fn)
+        if u:
+            frames_urls.append({"file": fn, "url": u})
+
+    web_urls = {
+        "white_bg_views": _shared_url("01_white_bg_views.png"),
+        "detail_4grid": _shared_url("02_detail_4grid.png"),
+        "storyboard_9x16": _shared_url("03_storyboard_9x16.png"),
+        "frames_9x16": frames_urls,
+        "video_prompts_json": _shared_url("04_video_prompts.json"),
+        "video_prompts_txt": _shared_url("04_video_prompts.txt"),
+    }
+    st_info = _get_asset_pack_status(pid)
+    return {
+        "ok": True,
+        "pid": pid,
+        "resolved_pid": rpid,
+        "exists": exists,
+        "status": st_info.get("status"),
+        "job": st_info.get("job"),
+        "manifest": manifest,
+        "prompts_json": prompts_json,
+        "prompts_txt": prompts_txt,
+        "web_urls": web_urls,
+    }
+
+
+def _run_asset_pack_worker(pid: str, char_id: str, force: bool = False):
+    py = silent_win.console_python()
+    cmd = [py, "-u", str(WF_DIR / "wf16_asset_pack_and_rising.py"), "--generate-pack", pid, "--char", char_id]
+    if force:
+        cmd.append("--force")
+    env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1", PYTHONUNBUFFERED="1")
+    popen_kwargs: dict = {}
+    if os.name == "nt":
+        si = subprocess.STARTUPINFO()
+        si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        si.wShowWindow = 0
+        popen_kwargs["startupinfo"] = si
+        popen_kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP | _NOWIN
+    try:
+        proc = subprocess.Popen(
+            cmd,
+            cwd=str(ROOT_DIR),
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            env=env,
+            **popen_kwargs,
+        )
+        assert proc.stdout is not None
+        for line in iter(proc.stdout.readline, ""):
+            txt = line.rstrip("\r\n")
+            if txt:
+                with ASSET_PACK_LOCK:
+                    if pid in ASSET_PACK_JOBS:
+                        ASSET_PACK_JOBS[pid]["logs"].append(txt)
+        rc = proc.wait()
+        with ASSET_PACK_LOCK:
+            job = ASSET_PACK_JOBS.get(pid)
+            if job:
+                job["exit_code"] = rc
+                job["finished_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+                if rc == 0:
+                    job["status"] = "done"
+                    job["error"] = ""
+                else:
+                    job["status"] = "error"
+                    tail = list(job["logs"])[-3:]
+                    job["error"] = f"Exit code {rc}: " + " | ".join(tail)
+    except Exception as exc:
+        with ASSET_PACK_LOCK:
+            job = ASSET_PACK_JOBS.get(pid)
+            if job:
+                job["status"] = "error"
+                job["finished_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+                job["error"] = str(exc)
+
+
+def _start_asset_pack_generate(pid: str, char_id: str = "auto", force: bool = False) -> dict:
+    pid_s = str(pid or "").strip()
+    if not _valid_pid(pid_s):
+        return {"ok": False, "error": "Invalid pid"}
+    cid = str(char_id or "auto").strip() or "auto"
+    if cid not in ("auto", "vn_homemaker_lan", "vn_office_minh_anh"):
+        return {"ok": False, "error": f"Invalid char_id: {cid}"}
+    with ASSET_PACK_LOCK:
+        cur = ASSET_PACK_JOBS.get(pid_s)
+        if cur and cur.get("status") == "generating":
+            return {"ok": True, "pid": pid_s, "char_id": cur.get("char_id"), "status": "generating", "already_running": True}
+        ASSET_PACK_JOBS[pid_s] = {
+            "pid": pid_s,
+            "char_id": cid,
+            "status": "generating",
+            "started_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "finished_at": "",
+            "exit_code": None,
+            "error": "",
+            "logs": deque([f"[WF16] 启动 4 件套生成: pid={pid_s} char={cid}"], maxlen=80),
+        }
+    threading.Thread(target=_run_asset_pack_worker, args=(pid_s, cid, bool(force)), daemon=True).start()
+    return {"ok": True, "pid": pid_s, "char_id": cid, "status": "generating"}
+
+
+def _run_track_rising(force_snapshot: bool = False) -> dict:
+    py = silent_win.console_python()
+    cmd = [py, "-u", str(WF_DIR / "wf16_asset_pack_and_rising.py"), "--track-rising"]
+    if force_snapshot:
+        cmd.append("--force-snapshot")
+    env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1", PYTHONUNBUFFERED="1")
+    run_kwargs: dict = {}
+    if os.name == "nt":
+        si = subprocess.STARTUPINFO()
+        si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        si.wShowWindow = 0
+        run_kwargs["startupinfo"] = si
+        run_kwargs["creationflags"] = _NOWIN
+    try:
+        res = subprocess.run(
+            cmd,
+            cwd=str(ROOT_DIR),
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=60,
+            env=env,
+            **run_kwargs,
+        )
+        rising = _read_json_file(RISING_BLACKHORSE_FILE, {})
+        if res.returncode != 0:
+            return {
+                "ok": False,
+                "exit_code": res.returncode,
+                "error": (res.stderr or res.stdout or "track_rising failed")[-400:],
+                "rising": rising if isinstance(rising, dict) else {},
+            }
+        return {
+            "ok": True,
+            "exit_code": 0,
+            "stdout": (res.stdout or "").strip(),
+            "rising": rising if isinstance(rising, dict) else {},
+        }
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
 
 
 def _faq_match(msg: str) -> dict:
@@ -879,7 +1241,16 @@ class HubHandler(BaseHTTPRequestHandler):
             self.send_error(404, "Media not found")
             return
         ext = file_path.suffix.lower()
-        ctype = "video/mp4" if ext == ".mp4" else ("image/jpeg" if ext in (".jpg", ".jpeg") else "image/png")
+        ctype_map = {
+            ".mp4": "video/mp4",
+            ".jpg": "image/jpeg",
+            ".jpeg": "image/jpeg",
+            ".png": "image/png",
+            ".webp": "image/webp",
+            ".txt": "text/plain; charset=utf-8",
+            ".json": "application/json; charset=utf-8",
+        }
+        ctype = ctype_map.get(ext, "application/octet-stream")
         size = file_path.stat().st_size
         rng = self.headers.get("Range")
         if rng and rng.startswith("bytes="):
@@ -1007,6 +1378,13 @@ class HubHandler(BaseHTTPRequestHandler):
                 return
             self._send_media_file(fp)
             return
+        if path == "/api/media/shared":
+            fp = _safe_shared_path((qs.get("path") or [""])[0])
+            if not fp:
+                self.send_error(403, "Path not allowed")
+                return
+            self._send_media_file(fp)
+            return
         if path == "/api/approvals":
             self._send_json(_approvals_list())
             return
@@ -1024,6 +1402,16 @@ class HubHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/scout/pool":
             self._send_json(_scout_pool_data())
+            return
+        if path.startswith("/api/asset_pack/status/"):
+            pid_s = path[len("/api/asset_pack/status/"):].strip("/")
+            res = _get_asset_pack_status(pid_s)
+            self._send_json(res, 200 if res.get("ok") else 400)
+            return
+        if path.startswith("/api/asset_pack/"):
+            pid_s = path[len("/api/asset_pack/"):].strip("/")
+            res = _get_asset_pack_data(pid_s)
+            self._send_json(res, 200 if res.get("ok") else 400)
             return
         if path.startswith("/api/media/ai_hook/"):
             parts = path[len("/api/media/ai_hook/"):].split("/")
@@ -1195,6 +1583,17 @@ class HubHandler(BaseHTTPRequestHandler):
                 auto_started = True
             res["auto_started"] = auto_started
             self._send_json(res)
+            return
+        if path == "/api/asset_pack/generate":
+            pid_s = str(body.get("pid") or "").strip()
+            char_id = str(body.get("char_id") or body.get("char") or "auto").strip()
+            force = bool(body.get("force", False))
+            res = _start_asset_pack_generate(pid_s, char_id=char_id, force=force)
+            self._send_json(res, 200 if res.get("ok") else 400)
+            return
+        if path == "/api/scout/track_rising":
+            res = _run_track_rising(force_snapshot=bool(body.get("force_snapshot", False)))
+            self._send_json(res, 200 if res.get("ok") else 500)
             return
         if path == "/api/scout/approve_product":
             pname = body.get("cluster") or body.get("name") or "新选爆品"

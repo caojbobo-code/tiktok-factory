@@ -286,6 +286,55 @@
     .btn-stop { padding: 7px 11px; border: 1px solid rgba(239,68,68,.5); border-radius: 8px; cursor: pointer; background: rgba(239,68,68,.16); color: #fca5a5; font-weight: 700; font-size: 12px; }
     .btn-stop:hover { background: rgba(239,68,68,.28); }
     .wf-log { background: #070a12; border: 1px solid #1e293b; border-radius: 9px; padding: 8px 10px; font-family: Consolas, monospace; font-size: 11px; color: #93c5fd; height: 155px; overflow-y: auto; white-space: pre-wrap; word-break: break-all; margin-top: auto; }
+
+    /* WF16: CHARACTER CARDS, DEMO BAR, BLACKHORSE & 4-PIECE ASSET DRAWER */
+    .wf16-showcase-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 1220px) { .wf16-showcase-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 820px) { .wf16-showcase-grid { grid-template-columns: 1fr; } }
+    .wf16-char-card { background: linear-gradient(135deg, var(--card2), #111626); border: 1px solid var(--border-hi); border-radius: 11px; padding: 10px; display: flex; gap: 10px; align-items: stretch; }
+    .wf16-char-thumb { width: 156px; height: 96px; border-radius: 9px; object-fit: contain; flex-shrink: 0; border: 1px solid rgba(168,85,247,.45); cursor: zoom-in; background: #090d18; }
+    .wf16-char-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .wf16-demo-card { background: linear-gradient(135deg, rgba(168,85,247,.16), rgba(236,72,153,.11), #121728); border: 1px solid rgba(236,72,153,.52); border-radius: 11px; padding: 10px; display: flex; gap: 10px; align-items: stretch; }
+    .wf16-demo-thumb-wrap { position: relative; width: 110px; height: 112px; border-radius: 9px; overflow: hidden; flex-shrink: 0; cursor: pointer; border: 1px solid rgba(236,72,153,.6); background: #05070d; }
+    .wf16-demo-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .wf16-demo-play-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.35); font-size: 24px; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.8); }
+    .wf16-bh-badge { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: linear-gradient(135deg, rgba(249,115,22,.28), rgba(239,68,68,.26)); color: #fdba74; border: 1px solid rgba(251,146,60,.6); white-space: nowrap; }
+    .wf16-pack-badge { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: rgba(16,185,129,.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,.5); white-space: nowrap; }
+    .wf16-fbtn-hot.active { background: linear-gradient(135deg, rgba(249,115,22,.28), rgba(239,68,68,.28)); border-color: #fb923c; color: #fed7aa; }
+    .wf16-row-click { cursor: pointer; }
+    .wf16-row-click:hover { background: rgba(168,85,247,.1) !important; }
+    .wf16-drawer-bg { display: none; position: fixed; inset: 0; background: rgba(2,6,23,.72); backdrop-filter: blur(3px); z-index: 980; justify-content: flex-end; }
+    .wf16-drawer-bg.show { display: flex; }
+    .wf16-drawer { width: min(900px, 95vw); height: 100vh; background: #0d111d; border-left: 1px solid var(--border-hi); box-shadow: -14px 0 42px rgba(0,0,0,.65); display: flex; flex-direction: column; overflow: hidden; }
+    .wf16-drawer-head { padding: 14px 18px; border-bottom: 1px solid var(--border); background: linear-gradient(180deg, #13192b, #0e1322); display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-shrink: 0; }
+    .wf16-drawer-body { flex: 1; overflow-y: auto; padding: 14px 18px 24px; display: flex; flex-direction: column; gap: 14px; }
+    .wf16-sec { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; }
+    .wf16-sec-title { font-size: 13px; font-weight: 800; color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .wf16-vid-list { display: flex; flex-direction: column; gap: 7px; }
+    .wf16-vid-item { background: var(--card2); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .wf16-gen-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: #0a0e1a; border: 1px solid var(--border-hi); border-radius: 10px; padding: 10px 12px; }
+    .wf16-char-sel { background: var(--card2); border: 1px solid var(--border-hi); color: #fff; border-radius: 8px; padding: 7px 10px; font-size: 12px; font-weight: 600; flex: 1; min-width: 220px; }
+    .wf16-gallery-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 780px) { .wf16-gallery-3 { grid-template-columns: 1fr; } }
+    .wf16-asset-card { background: var(--card2); border: 1px solid var(--border-hi); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+    .wf16-asset-card img { width: 100%; height: 210px; object-fit: contain; background: #070a13; cursor: zoom-in; display: block; }
+    .wf16-asset-cap { padding: 7px 9px; font-size: 11.5px; font-weight: 700; color: #e2e8f0; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .wf16-frames-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 720px) { .wf16-frames-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .wf16-frame-tile { background: #070a13; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; cursor: zoom-in; }
+    .wf16-frame-tile:hover { border-color: var(--agy); }
+    .wf16-frame-tile img { width: 100%; aspect-ratio: 9/16; object-fit: cover; display: block; }
+    .wf16-frame-lbl { padding: 4px 6px; font-size: 10.5px; color: var(--muted); text-align: center; background: var(--card2); }
+    .wf16-ptabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .wf16-ptab { padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border-hi); background: var(--card2); color: var(--muted); font-size: 11.5px; font-weight: 700; cursor: pointer; transition: .14s; }
+    .wf16-ptab:hover { color: #fff; border-color: var(--agy); }
+    .wf16-ptab.active { background: linear-gradient(135deg, rgba(168,85,247,.26), rgba(236,72,153,.18)); border-color: var(--agy); color: #f5d0fe; }
+    .wf16-prompt-box { background: #070a12; border: 1px solid #1e293b; border-radius: 8px; padding: 9px 11px; font-family: Consolas, "Segoe UI", monospace; font-size: 11.5px; color: #dbeafe; white-space: pre-wrap; word-break: break-word; max-height: 220px; overflow-y: auto; line-height: 1.5; }
+    .wf16-scene-card { background: var(--card2); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; display: flex; flex-direction: column; gap: 6px; }
+    .wf16-img-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.86); z-index: 1020; align-items: center; justify-content: center; padding: 18px; }
+    .wf16-img-modal.show { display: flex; }
+    .wf16-img-modal-in { background: var(--card); border: 1px solid var(--border-hi); border-radius: 12px; padding: 12px; max-width: 94vw; max-height: 94vh; display: flex; flex-direction: column; gap: 8px; }
+    .wf16-img-modal-in img { max-width: 88vw; max-height: 80vh; object-fit: contain; border-radius: 8px; background: #05070e; }
   </style>
 </head>
 <body>
@@ -895,6 +944,23 @@
 
     <!-- PANEL 5: SCOUT POOL -->
     <section class="pane" id="panel-scout-pool">
+      <!-- WF16: PERMANENT VN HOST CHARACTER CARDS + ¥0 4080 CONSISTENT VIDEO DEMO SHOWCASE BAR -->
+      <div class="mc-card" id="wf16ShowcaseCard" style="border-top:3px solid #ec4899">
+        <div class="mc-head">
+          <div>
+            <div class="mc-title">🎭 固定越南人设人物卡 × 本机 4080 ¥0 真品一致视频 Demo <span class="mc-sub" id="wf16ShowcaseMeta">· 2 位永久主播人设 + 首帧锁死实测成片</span></div>
+            <div class="mc-sub">选品一键生成 4 件套资产（白底多角度 + 卖点四宫格 + 9:16 分镜 + Muse/4080/Seedance 防变形提示词），点击下方任意商品行即可打开右侧资产抽屉</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <button class="btn-sm" id="wf16TrackRisingBtn" style="border-color:rgba(251,146,60,.55);color:#fdba74" onclick="trackRisingNow()">🔥 刷新黑马增速</button>
+            <button class="btn-sm" id="wf16ToggleShowcaseBtn" onclick="toggleWf16Showcase()">▾ 收起展架</button>
+          </div>
+        </div>
+        <div id="wf16ShowcaseBody">
+          <div class="wf16-showcase-grid" id="wf16ShowcaseGrid"></div>
+        </div>
+      </div>
+
       <div class="mc-card">
         <div class="mc-head">
           <div>
@@ -910,10 +976,11 @@
         <div class="mc-head">
           <div>
             <div class="mc-title">🏆 36 品六维量化评分卡榜单 <span class="mc-sub" id="spPoolMeta"></span></div>
-            <div class="mc-sub">权重：需求 25 · 利润/保本ROI 25 · 竞争机会 15 · 物流友好 15 · 3秒钩子 10 · 类目合规 10（≥75分达标）</div>
+            <div class="mc-sub">权重：需求 25 · 利润/保本ROI 25 · 竞争机会 15 · 物流友好 15 · 3秒钩子 10 · 类目合规 10（≥75分达标 · 点击任意行打开同款视频 &amp; 4件套资产抽屉）</div>
           </div>
           <div class="mc-filter-bar">
             <button class="mc-fbtn active" id="spf-all" onclick="setPoolFilter('all')">全部 (36)</button>
+            <button class="mc-fbtn wf16-fbtn-hot" id="spf-blackhorse" onclick="setPoolFilter('blackhorse')">🔥 仅看黑马增速</button>
             <button class="mc-fbtn" id="spf-ge75" onclick="setPoolFilter('ge75')">≥75分达标</button>
             <button class="mc-fbtn" id="spf-jackcao" onclick="setPoolFilter('jackcao')">jackcao合规</button>
             <button class="mc-fbtn" id="spf-jc75" onclick="setPoolFilter('jc75')">jackcao优选≥75</button>
@@ -924,7 +991,7 @@
           <table class="mc-tbl">
             <thead>
               <tr>
-                <th>排名</th><th>品名</th><th>总分/100</th><th>需求/25</th><th>利润/25</th><th>竞争/15</th><th>保本ROI</th><th>15%佣净利¥</th><th>1688 链接</th><th>生命周期标签</th>
+                <th>排名</th><th>品名 &amp; 增速</th><th>总分/100</th><th>需求/25</th><th>利润/25</th><th>竞争/15</th><th>保本ROI</th><th>15%佣净利¥</th><th>1688 链接</th><th>生命周期标签</th><th>同款视频 / 4件套</th>
               </tr>
             </thead>
             <tbody id="spPoolTbody"></tbody>
@@ -965,6 +1032,35 @@
     </section>
 
     <div id="lvModal" class="lv-modal" onclick="if(event.target===this)closeLvModal()"><div class="lv-modal-in"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b id="lvModalTitle"></b><button class="btn-sm" onclick="closeLvModal()">✕ 关闭</button></div><video id="lvVideo" controls autoplay playsinline></video></div></div>
+
+    <!-- WF16: RIGHT SLIDE-OVER DRAWER (SKU VIRAL VIDEOS + 4-PIECE ASSET STUDIO) -->
+    <div id="wf16DrawerBackdrop" class="wf16-drawer-bg" onclick="if(event.target===this)closeSkuDrawer()">
+      <div class="wf16-drawer" id="wf16Drawer" role="dialog" aria-label="SKU 同款视频与 4 件套资产抽屉">
+        <div class="wf16-drawer-head">
+          <div style="min-width:0;flex:1">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap" id="wf16DrawerBadges"></div>
+            <div style="font-size:15.5px;font-weight:800;color:#fff;margin-top:4px;line-height:1.35" id="wf16DrawerTitle">加载中...</div>
+            <div class="mc-sub" id="wf16DrawerSub" style="margin-top:2px"></div>
+          </div>
+          <button class="btn-sm" style="flex-shrink:0;padding:6px 11px" onclick="closeSkuDrawer()">✕ 关闭</button>
+        </div>
+        <div class="wf16-drawer-body" id="wf16DrawerBody"></div>
+      </div>
+    </div>
+
+    <!-- WF16: FULL-SIZE IMAGE ZOOM LIGHTBOX -->
+    <div id="wf16ImgModal" class="wf16-img-modal" onclick="if(event.target===this)closeWf16ImgModal()">
+      <div class="wf16-img-modal-in">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+          <b id="wf16ImgModalTitle" style="font-size:13px;color:#fff"></b>
+          <div style="display:flex;gap:6px">
+            <a id="wf16ImgModalLink" href="#" target="_blank" rel="noopener" class="btn-sm" style="text-decoration:none">↗ 新标签打开原图</a>
+            <button class="btn-sm" onclick="closeWf16ImgModal()">✕ 关闭</button>
+          </div>
+        </div>
+        <img id="wf16ImgModalImg" src="" alt="预览大图" />
+      </div>
+    </div>
 
     <!-- VIEW 3: GROUP CHAT -->
     <section class="chat-pane" id="view-chat">
@@ -1867,14 +1963,35 @@ async function refreshCockpit() {
       </div>
     `;
 
-    // Alerts stream
+    // Alerts stream (+ WF16 Surging Blackhorse Alerts)
     const alerts = hg.alerts || [];
     const advisories = hg.advisories || [];
+    const rising = d.rising || {};
+    const topBh = rising.top_blackhorses || [];
     const badgeEl = document.getElementById("ckAlertBadge");
     if (badgeEl) {
-      badgeEl.className = "mc-badge " + (critCnt > 0 ? "mc-b-bad" : (advisories.length ? "mc-b-warn" : "mc-b-ok"));
-      badgeEl.textContent = critCnt > 0 ? `🚨 ${critCnt} CRITICAL · ${advisories.length} 提醒` : (advisories.length ? `⚠️ ${advisories.length} 条提醒` : "✅ 全部绿灯");
+      badgeEl.className = "mc-badge " + (critCnt > 0 ? "mc-b-bad" : (advisories.length || topBh.length ? "mc-b-warn" : "mc-b-ok"));
+      badgeEl.textContent = critCnt > 0
+        ? `🚨 ${critCnt} CRITICAL · 🔥 ${topBh.length} 黑马`
+        : (topBh.length ? `🔥 ${topBh.length} 增速黑马 · ${advisories.length} 提醒` : (advisories.length ? `⚠️ ${advisories.length} 条提醒` : "✅ 全部绿灯"));
     }
+    const bhAlertHtml = topBh.length ? `<div class="mc-alert high" style="border-left-color:#fb923c;background:linear-gradient(135deg,rgba(249,115,22,.16),rgba(168,85,247,.12))">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div style="font-weight:800;font-size:12.5px;color:#fed7aa">🔥 选品黑马增速预警 · 捕获 ${topBh.length} 款蓝海加速品</div>
+        <button class="btn-sm" style="border-color:rgba(251,146,60,.6);color:#fdba74;padding:3px 9px" onclick="jumpToBlackhorseFilter()">🔥 仅看黑马增速 →</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px;margin-top:4px">
+        ${topBh.slice(0, 3).map(b => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(10,13,22,.55);border:1px solid rgba(251,146,60,.25);border-radius:8px;padding:5px 8px;cursor:pointer" onclick="jumpToBlackhorseSku('${esc(b.pid)}')">
+            <div style="min-width:0;flex:1">
+              <div style="font-size:11.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">#${b.blackhorse_rank ?? ""} ${esc(b.name_zh)}</div>
+              <div class="mc-sub" style="font-size:10.5px">日均 ${Number(b.daily_velocity || 0).toFixed(1)} 单 · 视频 ${fmtNum(b.video_count)} · ${esc((b.blackhorse_reasons || []).join(" · "))}</div>
+            </div>
+            <span class="wf16-bh-badge">🔥 黑马 ${Number(b.accel_ratio || 0).toFixed(2)}x</span>
+          </div>
+        `).join("")}
+      </div>
+    </div>` : "";
     const alertHtml = [
       ...alerts.map(a => {
         const sev = (a.severity || "critical").toLowerCase();
@@ -1885,6 +2002,7 @@ async function refreshCockpit() {
           <div class="mc-sub" style="color:#e2e8f0">${esc(a.message || "")}</div>
         </div>`;
       }),
+      bhAlertHtml,
       ...advisories.map(a => {
         const sev = (a.severity || "low").toLowerCase();
         return `<div class="mc-alert ${sev}">
@@ -1892,7 +2010,7 @@ async function refreshCockpit() {
           <div class="mc-sub">${esc(a.message || "")}</div>
         </div>`;
       }),
-    ].join("") || `<div class="mc-badge mc-b-ok" style="padding:10px">✅ 当前无严重经营告警</div>`;
+    ].filter(Boolean).join("") || `<div class="mc-badge mc-b-ok" style="padding:10px">✅ 当前无严重经营告警</div>`;
     document.getElementById("ckAlertsList").innerHTML = alertHtml;
 
     // Promo calendar pills & active holiday template
@@ -2173,23 +2291,192 @@ function copyFaqReply() {
   }).catch(() => {});
 }
 
-// ===== 🎯 PANEL 5: 选品池 =====
+// ===== 🎯 PANEL 5: 选品池 + WF16 人物卡 / 黑马增速 / 4件套资产抽屉 =====
+let wf16ShowcaseCollapsed = false;
+let wf16ActivePid = null;
+let wf16ActivePackData = null;
+let wf16ActivePromptTab = "muse";
+let wf16PollTimer = null;
+let wf16CopyStore = {};
+
+function toggleWf16Showcase() {
+  wf16ShowcaseCollapsed = !wf16ShowcaseCollapsed;
+  const body = document.getElementById("wf16ShowcaseBody");
+  const btn = document.getElementById("wf16ToggleShowcaseBtn");
+  if (body) body.style.display = wf16ShowcaseCollapsed ? "none" : "block";
+  if (btn) btn.textContent = wf16ShowcaseCollapsed ? "▸ 展开人物卡与 Demo" : "▾ 收起展架";
+}
+
+function jumpToBlackhorseFilter() {
+  switchView("scout-pool");
+  setPoolFilter("blackhorse");
+}
+
+function jumpToBlackhorseSku(pid) {
+  switchView("scout-pool");
+  setPoolFilter("blackhorse");
+  setTimeout(() => openSkuDrawer(pid), 160);
+}
+
+function playConsistentDemo() {
+  const demo = cachedScoutPoolData?.consistent_demo || {
+    mp4_rel: "dishcloth_zero_vn/ai_hooks/samples/ai_hook_dishcloth_zero_vn_demo_chi_lan_consistent.mp4",
+    title: "Chị Lan × 银丝洗碗巾 · 本机 4080 ¥0 首帧锁死真品一致视频 Demo (90分 A级)",
+  };
+  const url = "/api/media/video?path=" + encodeURIComponent(demo.mp4_rel);
+  openLvModal(url, demo.title || "4080 ¥0 真品一致视频 Demo");
+}
+
+function openWf16ImgModal(url, caption) {
+  const m = document.getElementById("wf16ImgModal");
+  const im = document.getElementById("wf16ImgModalImg");
+  const tt = document.getElementById("wf16ImgModalTitle");
+  const lk = document.getElementById("wf16ImgModalLink");
+  if (!m || !im) return;
+  im.src = url;
+  if (tt) tt.textContent = caption || "高清原图预览";
+  if (lk) lk.href = url;
+  m.classList.add("show");
+}
+
+function closeWf16ImgModal() {
+  const m = document.getElementById("wf16ImgModal");
+  if (m) m.classList.remove("show");
+}
+
+async function wf16CopyByKey(key, btnEl) {
+  const txt = wf16CopyStore[key];
+  if (!txt) return;
+  let ok = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(txt);
+      ok = true;
+    }
+  } catch (_) {}
+  if (!ok) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+    } catch (_) {}
+  }
+  if (btnEl) {
+    const prev = btnEl.dataset.origLabel || btnEl.textContent;
+    btnEl.dataset.origLabel = prev;
+    btnEl.textContent = ok ? "✅ 已复制" : "⚠️ 请手动复制";
+    setTimeout(() => { btnEl.textContent = prev; }, 1800);
+  }
+}
+
+function renderWf16Showcase() {
+  const grid = document.getElementById("wf16ShowcaseGrid");
+  if (!grid || !cachedScoutPoolData) return;
+  const chars = (cachedScoutPoolData.character_cards || {}).characters || [];
+  const demo = cachedScoutPoolData.consistent_demo || {};
+  const rising = cachedScoutPoolData.rising || {};
+  const packsIdx = cachedScoutPoolData.asset_packs_index || {};
+  const packCnt = Number(packsIdx.pack_count || Object.keys(packsIdx.packs || {}).length || 0);
+  const bhCnt = Number(rising.blackhorse_count || (rising.blackhorse_pids || []).length || 0);
+  const meta = document.getElementById("wf16ShowcaseMeta");
+  if (meta) meta.textContent = `· ${chars.length} 位永久主播人设 · 已出 ${packCnt} 套 4 件套 · 🔥 黑马 ${bhCnt} 款`;
+
+  const charCardsHtml = chars.map(c => {
+    const imgUrl = "/api/media/shared?path=" + encodeURIComponent(c.web_rel_path || "");
+    const tags = (c.best_for || []).map(t => `<span class="mc-badge mc-b-purp" style="font-size:10px;padding:1px 6px">${esc(t)}</span>`).join(" ");
+    return `<div class="wf16-char-card" data-char-id="${esc(c.id)}">
+      <img class="wf16-char-thumb" src="${esc(imgUrl)}" alt="${esc(c.display_name_vi || c.name)}" data-zoom-url="${esc(imgUrl)}" data-zoom-title="${esc(c.name)}" onclick="openWf16ImgModal(this.dataset.zoomUrl, this.dataset.zoomTitle)" />
+      <div class="wf16-char-info">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
+          <b style="font-size:12.5px;color:#fff">${esc(c.display_name_vi || c.id)}</b>
+          <span class="mc-badge mc-b-ok" style="font-size:10px">永久人物卡 · ${c.age ?? ""}岁</span>
+        </div>
+        <div class="mc-sub" style="font-size:11px;color:#cbd5e1;line-height:1.4">${esc(c.persona_zh || "")}</div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:auto">${tags}</div>
+      </div>
+    </div>`;
+  }).join("");
+
+  const qcUrl = demo.qc_rel ? ("/api/media/video?path=" + encodeURIComponent(demo.qc_rel)) : "";
+  const demoCardHtml = `<div class="wf16-demo-card" id="wf16DemoCard">
+    <div class="wf16-demo-thumb-wrap" onclick="playConsistentDemo()" title="点击播放 4080 ¥0 真品一致视频 Demo">
+      ${qcUrl ? `<img src="${esc(qcUrl)}" alt="4080 Demo 封面" />` : `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:28px">🎬</div>`}
+      <div class="wf16-demo-play-overlay">▶</div>
+    </div>
+    <div class="wf16-char-info">
+      <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+        <span class="mc-badge mc-b-ok" style="font-size:10px">90分 A级</span>
+        <span class="mc-badge mc-b-purp" style="font-size:10px">本机 4080 · ¥0 算力</span>
+      </div>
+      <div style="font-size:12px;font-weight:800;color:#fff;line-height:1.35">${esc(demo.title || "Chị Lan × 银丝洗碗巾 · 本机 4080 ¥0 首帧锁死真品一致视频 Demo (90分 A级)")}</div>
+      <div class="mc-sub" style="font-size:10.5px">首帧锁死人物与商品真品几何 · 零形变直接复用至 WF7 产线</div>
+      <button class="btn-approve" id="wf16PlayDemoBtn" style="padding:6px 10px;font-size:11.5px;margin-top:auto" onclick="playConsistentDemo()">▶ 播放 4080 ¥0 真品一致视频 Demo (90分 A级)</button>
+    </div>
+  </div>`;
+
+  grid.innerHTML = charCardsHtml + demoCardHtml;
+}
+
+async function trackRisingNow() {
+  const btn = document.getElementById("wf16TrackRisingBtn");
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ 正在追踪黑马增速..."; }
+  try {
+    const r = await fetch("/api/scout/track_rising", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({}),
+    }).then(x => x.json());
+    if (r.ok) {
+      await refreshScoutPool();
+      refreshCockpit();
+    } else {
+      console.warn("track_rising error:", r.error);
+    }
+  } catch (e) {
+    console.warn("track_rising failed", e);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "🔥 刷新黑马增速"; }
+  }
+}
+
 function setPoolFilter(f) {
   scoutPoolFilter = f;
-  ["all", "ge75", "jackcao", "jc75"].forEach(k => {
+  ["all", "blackhorse", "ge75", "jackcao", "jc75"].forEach(k => {
     document.getElementById("spf-" + k)?.classList.toggle("active", k === f);
   });
   renderScoutPoolTable();
+}
+
+function _getRisingMap() {
+  const map = {};
+  for (const it of (cachedScoutPoolData?.rising?.items || [])) {
+    if (it && it.pid) map[String(it.pid)] = it;
+  }
+  return map;
+}
+
+function _getPacksMap() {
+  return (cachedScoutPoolData?.asset_packs_index?.packs) || {};
 }
 
 function renderScoutPoolTable() {
   const tbody = document.getElementById("spPoolTbody");
   if (!tbody || !cachedScoutPoolData) return;
   const products = (cachedScoutPoolData.pool || {}).products || [];
+  const risingMap = _getRisingMap();
+  const packsMap = _getPacksMap();
+  const jobsMap = cachedScoutPoolData.asset_pack_jobs || {};
   const q = (document.getElementById("spPoolSearch")?.value || "").trim().toLowerCase();
-  const list = products.filter(p => {
+  let list = products.filter(p => {
     const sc = Number(p.total_score || 0);
     const jcElig = !!(p.dimensions?.category_compliance?.jackcao_eligible);
+    const rInfo = risingMap[String(p.pid)];
+    if (scoutPoolFilter === "blackhorse" && !(rInfo && rInfo.is_blackhorse)) return false;
     if (scoutPoolFilter === "ge75" && sc < 75) return false;
     if (scoutPoolFilter === "jackcao" && !jcElig) return false;
     if (scoutPoolFilter === "jc75" && !p.qualifies_jackcao_test) return false;
@@ -2200,7 +2487,16 @@ function renderScoutPoolTable() {
     return true;
   });
 
+  if (scoutPoolFilter === "blackhorse") {
+    list = list.slice().sort((a, b) => {
+      const ra = risingMap[String(a.pid)]?.blackhorse_rank ?? 999;
+      const rb = risingMap[String(b.pid)]?.blackhorse_rank ?? 999;
+      return ra - rb;
+    });
+  }
+
   tbody.innerHTML = list.map(p => {
+    const pidStr = String(p.pid || "");
     const sc = Number(p.total_score || 0);
     const scCls = sc >= 85 ? "mc-b-ok" : (sc >= 75 ? "mc-b-info" : (sc >= 65 ? "mc-b-warn" : "mc-b-dim"));
     const dims = p.dimensions || {};
@@ -2220,13 +2516,36 @@ function renderScoutPoolTable() {
     const url1688 = p.primary_1688_url || "";
     const ver = p.supplier_verification === "verified_1688_offers";
     const linkHtml = url1688
-      ? `<a href="${esc(url1688)}" target="_blank" rel="noopener" class="mc-badge ${ver ? "mc-b-ok" : "mc-b-dim"}" style="text-decoration:none">${ver ? "🔗 已核厂1688" : "🔍 1688搜款"}</a>`
+      ? `<a href="${esc(url1688)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="mc-badge ${ver ? "mc-b-ok" : "mc-b-dim"}" style="text-decoration:none">${ver ? "🔗 已核厂1688" : "🔍 1688搜款"}</a>`
       : "—";
-    return `<tr>
+
+    const rInfo = risingMap[pidStr];
+    const isBh = !!(rInfo && rInfo.is_blackhorse);
+    const bhTitle = rInfo ? `${rInfo.velocity_tier || ""} · 日均${Number(rInfo.daily_velocity || 0).toFixed(1)}单 · ${(rInfo.blackhorse_reasons || []).join(" / ")}` : "";
+    const bhBadgeHtml = isBh
+      ? `<span class="wf16-bh-badge" title="${esc(bhTitle)}">🔥 黑马 ${Number(rInfo.accel_ratio || 0).toFixed(2)}x</span>`
+      : "";
+    const hasPack = !!packsMap[pidStr];
+    const isGen = jobsMap[pidStr]?.status === "generating";
+    const packBadgeHtml = isGen
+      ? `<span class="mc-badge mc-b-warn" style="font-size:10px">⏳ 生成中</span>`
+      : (hasPack ? `<span class="wf16-pack-badge">📦 已出4件套</span>` : "");
+
+    const vidCnt = ((cachedScoutPoolData.videos_by_pid || {})[pidStr] || []).length;
+    const actionBtnLbl = hasPack ? `📦 4件套 (${vidCnt}视频)` : `🎬 同款视频 / 4件套`;
+    const actionBtnStyle = hasPack
+      ? "border-color:rgba(16,185,129,.6);color:#6ee7b7"
+      : "border-color:rgba(168,85,247,.55);color:#e9d5ff";
+
+    return `<tr class="wf16-row-click" data-pid="${esc(pidStr)}" onclick="openSkuDrawer('${esc(pidStr)}')">
       <td class="mc-num">#${p.rank ?? "—"}</td>
       <td>
-        <div style="font-weight:700;color:#fff;max-width:280px">${esc(p.name_zh)}</div>
-        <div class="mc-sub">${esc(p.category_zh || "")} ${jcElig ? '<span style="color:#fcd34d">· jackcao合规</span>' : ""}</div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <span style="font-weight:700;color:#fff;max-width:270px">${esc(p.name_zh)}</span>
+          ${bhBadgeHtml}
+          ${packBadgeHtml}
+        </div>
+        <div class="mc-sub">${esc(p.category_zh || "")} ${jcElig ? '<span style="color:#fcd34d">· jackcao合规</span>' : ""}${rInfo ? ` · 日均${Number(rInfo.daily_velocity || 0).toFixed(1)}单` : ""}</div>
       </td>
       <td><span class="mc-badge ${scCls}">${sc.toFixed(1)}</span></td>
       <td class="mc-num" title="28d销量: ${fmtNum(dims.demand?.sales_28d)}">${dem}</td>
@@ -2236,8 +2555,9 @@ function renderScoutPoolTable() {
       <td class="mc-num" style="color:${Number(eco.net_profit_aff15_rmb || 0) >= 3 ? "#34d399" : "#fbbf24"}">¥${eco.net_profit_aff15_rmb != null ? Number(eco.net_profit_aff15_rmb).toFixed(2) : "—"}</td>
       <td>${linkHtml}</td>
       <td>${lcBadge}</td>
+      <td><button class="btn-sm" data-open-drawer-pid="${esc(pidStr)}" style="${actionBtnStyle}" onclick="event.stopPropagation(); openSkuDrawer('${esc(pidStr)}')">${actionBtnLbl}</button></td>
     </tr>`;
-  }).join("") || `<tr><td colspan="10" class="mc-sub" style="text-align:center;padding:18px">当前筛选无匹配商品</td></tr>`;
+  }).join("") || `<tr><td colspan="11" class="mc-sub" style="text-align:center;padding:18px">当前筛选无匹配商品</td></tr>`;
 }
 
 async function refreshScoutPool() {
@@ -2245,12 +2565,16 @@ async function refreshScoutPool() {
     const d = await (await fetch("/api/scout/pool")).json();
     if (!d.ok) return;
     cachedScoutPoolData = d;
+    renderWf16Showcase();
+
     const pool = d.pool || {};
     const psum = pool.summary || {};
     const jc = d.jackcao_funnel || {};
     const jcs = jc.summary || {};
     const sup = d.suppliers || {};
     const cal = sup.seasonal_calendar || {};
+    const rising = d.rising || {};
+    const packsMap = d.asset_packs_index?.packs || {};
 
     const navPool = document.getElementById("nav-pool-cnt");
     if (navPool) navPool.textContent = `${psum.total_unique_skus || (pool.products || []).length}品`;
@@ -2260,11 +2584,18 @@ async function refreshScoutPool() {
     const jcRule = document.getElementById("spJcRule");
     if (jcRule && jc.promotion_rule) jcRule.textContent = `晋级规则：${jc.promotion_rule}`;
 
+    const jcToBench = {};
+    for (const pr of (pool.products || [])) {
+      if (pr.jackcao_test_pid) jcToBench[String(pr.jackcao_test_pid)] = String(pr.pid);
+    }
+
     document.getElementById("spJackcaoGrid").innerHTML = (jc.skus || []).map(s => {
       const dayN = Number(s.day_number || 1);
       const pct = Math.min(100, Math.round((dayN / 5) * 100));
       const dec = String(s.decision || "TESTING");
       const decCls = dec.startsWith("PROMOTE") ? "mc-b-ok" : (dec.startsWith("RETIRE") ? "mc-b-bad" : "mc-b-info");
+      const bpid = String(s.benchmark_pid || jcToBench[String(s.pid)] || "");
+      const hasPack = bpid && !!packsMap[bpid];
       return `<div class="mc-jc-card">
         <div class="mc-head">
           <div style="font-weight:800;font-size:12.5px;color:#fff;flex:1;min-width:0">${esc(s.name_zh)}</div>
@@ -2277,27 +2608,28 @@ async function refreshScoutPool() {
           <span class="mc-sub">库存 ${fmtNum(s.stock)}</span>
         </div>
         <div class="lv-bar" style="margin:2px 0"><div style="width:${pct}%;background:linear-gradient(90deg,#3b82f6,#a855f7)"></div></div>
-        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#cbd5e1;font-family:Consolas,monospace">
-          <span>Day ${dayN}/5</span>
-          <span>订单 <b>${s.orders ?? 0}</b></span>
-          <span>加购 <b>${s.atc_rate_pct ?? 0}%</b></span>
-          <span>分享 <b>${s.creator_shares ?? 0}</b></span>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#cbd5e1;font-family:Consolas,monospace;gap:4px">
+          <span>Day ${dayN}/5 · 单<b>${s.orders ?? 0}</b> · 购<b>${s.atc_rate_pct ?? 0}%</b></span>
+          ${bpid ? `<button class="btn-sm" style="padding:2px 7px;font-size:10.5px;${hasPack ? "border-color:rgba(16,185,129,.6);color:#6ee7b7" : "border-color:rgba(168,85,247,.55);color:#e9d5ff"}" onclick="openSkuDrawer('${esc(bpid)}')">${hasPack ? "📦 4件套" : "🎬 资产/视频"}</button>` : ""}
         </div>
       </div>`;
     }).join("") || '<div class="mc-sub">暂无 jackcao 在测 SKU</div>';
 
     // Update filter counts
     const products = pool.products || [];
+    const risingMap = _getRisingMap();
     const cntAll = products.length;
+    const cntBh = products.filter(p => !!(risingMap[String(p.pid)]?.is_blackhorse)).length;
     const cnt75 = products.filter(p => Number(p.total_score || 0) >= 75).length;
     const cntJc = products.filter(p => !!(p.dimensions?.category_compliance?.jackcao_eligible)).length;
     const cntJc75 = products.filter(p => !!p.qualifies_jackcao_test).length;
     const bAll = document.getElementById("spf-all"); if (bAll) bAll.textContent = `全部 (${cntAll})`;
+    const bBh = document.getElementById("spf-blackhorse"); if (bBh) bBh.textContent = `🔥 仅看黑马增速 (${cntBh})`;
     const b75 = document.getElementById("spf-ge75"); if (b75) b75.textContent = `≥75分达标 (${cnt75})`;
     const bJc = document.getElementById("spf-jackcao"); if (bJc) bJc.textContent = `jackcao合规 (${cntJc})`;
     const bJc75 = document.getElementById("spf-jc75"); if (bJc75) bJc75.textContent = `jackcao优选≥75 (${cntJc75})`;
     const pm = document.getElementById("spPoolMeta");
-    if (pm) pm.textContent = `· 总 ${cntAll} 品 · ≥75分达标 ${cnt75} · jackcao可测 ${cntJc75} · 本土专属 ${psum.qualified_kimcat_local_only ?? 0}`;
+    if (pm) pm.textContent = `· 总 ${cntAll} 品 · 🔥 黑马 ${cntBh} · ≥75分 ${cnt75} · jackcao可测 ${cntJc75} · 本土专属 ${psum.qualified_kimcat_local_only ?? 0}`;
     renderScoutPoolTable();
 
     // 6-Week Vietnam Tet Calendar
@@ -2334,6 +2666,435 @@ async function refreshScoutPool() {
     `).join("") || '<div class="mc-sub">暂无春节备货排期</div>';
   } catch (e) { console.warn("scout pool refresh failed", e); }
 }
+
+// ===== WF16 INTERACTIVE RIGHT DRAWER (同款视频 + 4件套资产工作台) =====
+function closeSkuDrawer() {
+  if (wf16PollTimer) { clearInterval(wf16PollTimer); wf16PollTimer = null; }
+  wf16ActivePid = null;
+  document.getElementById("wf16DrawerBackdrop")?.classList.remove("show");
+}
+
+function _findSkuByPid(pid) {
+  const products = cachedScoutPoolData?.pool?.products || [];
+  return products.find(p => String(p.pid) === String(pid) || String(p.jackcao_test_pid) === String(pid)) || null;
+}
+
+function _findSupplierByPid(pid) {
+  const sups = cachedScoutPoolData?.suppliers?.suppliers || [];
+  return sups.find(s => String(s.benchmark_pid) === String(pid) || String(s.jackcao_pid) === String(pid)) || null;
+}
+
+async function openSkuDrawer(pid) {
+  if (!pid) return;
+  if (wf16PollTimer) { clearInterval(wf16PollTimer); wf16PollTimer = null; }
+  if (!cachedScoutPoolData) {
+    await refreshScoutPool();
+  }
+  const prod = _findSkuByPid(pid);
+  const resolvedPid = prod ? String(prod.pid) : String(pid);
+  wf16ActivePid = resolvedPid;
+  wf16ActivePackData = null;
+  wf16ActivePromptTab = "muse";
+  wf16CopyStore = {};
+
+  const sup = _findSupplierByPid(resolvedPid);
+  const risingMap = _getRisingMap();
+  const rInfo = risingMap[resolvedPid];
+  const videos = (cachedScoutPoolData?.videos_by_pid || {})[resolvedPid] || [];
+  const chars = (cachedScoutPoolData?.character_cards || {}).characters || [];
+  const dims = prod?.dimensions || {};
+  const eco = prod?.economics || {};
+  const vis = dims.visual_hookability_3s || {};
+
+  // Drawer Header
+  const badges = [];
+  if (prod?.rank != null) badges.push(`<span class="mc-badge mc-b-info">排名 #${prod.rank}</span>`);
+  if (prod?.total_score != null) badges.push(`<span class="mc-badge ${Number(prod.total_score) >= 75 ? "mc-b-ok" : "mc-b-warn"}">六维 ${Number(prod.total_score).toFixed(1)} 分</span>`);
+  if (rInfo?.is_blackhorse) badges.push(`<span class="wf16-bh-badge">🔥 黑马 ${Number(rInfo.accel_ratio || 0).toFixed(2)}x</span>`);
+  badges.push(`<span class="mc-badge mc-b-dim" id="wf16DrawerPackState">检测资产包...</span>`);
+
+  document.getElementById("wf16DrawerBadges").innerHTML = badges.join(" ");
+  document.getElementById("wf16DrawerTitle").textContent = prod?.name_zh || sup?.product_name_zh || `商品 ${resolvedPid}`;
+  document.getElementById("wf16DrawerSub").textContent = `对标 PID: ${resolvedPid}` + (prod?.jackcao_test_pid ? ` · jackcao测品 PID: ${prod.jackcao_test_pid}` : "") + (prod?.category_zh ? ` · ${prod.category_zh}` : "");
+
+  // Quick links & SKU meta
+  const priceTxt = (prod?.price_sku_text || sup?.price_sku_text || "").replace(/\n/g, " | ");
+  const moldRule = prod?.mold_rule || sup?.mold_specs || "";
+  const cues = (vis.matched_hook_cues || []).map(c => `<span class="mc-badge mc-b-purp" style="font-size:10.5px">#${esc(c)}</span>`).join(" ");
+
+  const videosHtml = videos.length ? videos.map((v, idx) => `
+    <div class="wf16-vid-item">
+      <div style="min-width:0;flex:1">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <span class="mc-badge mc-b-info" style="font-size:10.5px">爆款参考 #${idx + 1}</span>
+          ${v.label ? `<b style="font-size:11.5px;color:#fcd34d">${esc(v.label)}</b>` : ""}
+        </div>
+        ${v.hook ? `<div style="font-size:11.5px;color:#e2e8f0;margin-top:4px;line-height:1.45">🎣 3秒钩子：${esc(v.hook)}</div>` : ""}
+        <div class="mc-sub" style="font-family:Consolas,monospace;font-size:10.5px;margin-top:3px;word-break:break-all">${esc(v.url)}</div>
+      </div>
+      <a href="${esc(v.url)}" target="_blank" rel="noopener" class="btn-sm" style="text-decoration:none;border-color:rgba(236,72,153,.55);color:#f9a8d4;white-space:nowrap">▶ 看同款</a>
+    </div>
+  `).join("") : `<div class="mc-sub">暂未收录独立 TikTok 单条视频链接${prod?.fastmoss_url ? `，可直接点击上方 FastMoss 详情查看全部带货视频` : ""}</div>`;
+
+  const charOpts = [
+    `<option value="auto">✨ 自动按品类匹配最佳越南主播 (推荐)</option>`,
+    ...chars.map(c => `<option value="${esc(c.id)}">🎭 ${esc(c.name)} — ${esc((c.best_for || []).join("/"))}</option>`),
+  ].join("");
+
+  const body = document.getElementById("wf16DrawerBody");
+  body.innerHTML = `
+    <!-- SECTION 1: SKU METADATA -->
+    <div class="wf16-sec">
+      <div class="wf16-sec-title">
+        <span>📊 SKU 量化速览与供应链锚点</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${prod?.shop_url ? `<a href="${esc(prod.shop_url)}" target="_blank" rel="noopener" class="btn-sm" style="text-decoration:none">🛍️ TikTok对标页</a>` : ""}
+          ${prod?.fastmoss_url ? `<a href="${esc(prod.fastmoss_url)}" target="_blank" rel="noopener" class="btn-sm" style="text-decoration:none">📈 FastMoss详情</a>` : ""}
+          ${prod?.primary_1688_url ? `<a href="${esc(prod.primary_1688_url)}" target="_blank" rel="noopener" class="btn-sm" style="text-decoration:none;border-color:rgba(16,185,129,.55);color:#6ee7b7">🔗 1688源头厂</a>` : ""}
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+        <div class="mc-metric"><div class="mc-sub">28日销量 / 7日</div><div class="mc-num" style="font-size:14px;color:#fff">${fmtNum(dims.demand?.sales_28d ?? rInfo?.sales_28d)} / ${fmtNum(rInfo?.sales_7d)}</div></div>
+        <div class="mc-metric"><div class="mc-sub">保本ROI (含15%佣)</div><div class="mc-num" style="font-size:14px;color:#60a5fa">${eco.break_even_roi ?? "—"} (${eco.break_even_roi_with_aff15 ?? "—"})</div></div>
+        <div class="mc-metric"><div class="mc-sub">15%佣单笔净利</div><div class="mc-num" style="font-size:14px;color:#34d399">¥${eco.net_profit_aff15_rmb != null ? Number(eco.net_profit_aff15_rmb).toFixed(2) : "—"}</div></div>
+        <div class="mc-metric"><div class="mc-sub">7日增速 / 视频数</div><div class="mc-num" style="font-size:14px;color:${rInfo?.is_blackhorse ? "#fdba74" : "#cbd5e1"}">${rInfo ? Number(rInfo.accel_ratio || 0).toFixed(2) + "x" : "—"} / ${fmtNum(dims.competition_opportunity?.video_count ?? rInfo?.video_count)}</div></div>
+      </div>
+      ${priceTxt ? `<div class="mc-sub" style="color:#fde68a">💰 阶梯价锚点：${esc(priceTxt)}</div>` : ""}
+      ${moldRule ? `<div style="background:#0a0e1a;border:1px solid rgba(245,158,11,.35);border-radius:8px;padding:7px 10px;font-size:11.5px;color:#fde68a">🔒 选品模具与外观锁死铁律：${esc(moldRule)}</div>` : ""}
+    </div>
+
+    <!-- SECTION 2: VIRAL TIKTOK REFERENCE VIDEOS -->
+    <div class="wf16-sec">
+      <div class="wf16-sec-title">
+        <span>🎬 同款 TikTok 爆款参考视频 (${videos.length} 条)${vis.roas ? ` · 参考 ROAS ${vis.roas}` : ""}</span>
+        <div style="display:flex;gap:4px;flex-wrap:wrap">${cues}</div>
+      </div>
+      <div class="wf16-vid-list">${videosHtml}</div>
+    </div>
+
+    <!-- SECTION 3: HOST PICKER + 1-CLICK GENERATE 4-PIECE ASSET PACK -->
+    <div class="wf16-sec" style="border-color:rgba(168,85,247,.45)">
+      <div class="wf16-sec-title">
+        <span>⚡ WF16 4 件套视觉与防变形视频资产工作台</span>
+        <span class="mc-sub" id="wf16GenStatusText">正在读取资产状态...</span>
+      </div>
+      <div class="wf16-gen-bar">
+        <select class="wf16-char-sel" id="wf16DrawerCharSel">${charOpts}</select>
+        <button class="btn-approve" id="wf16GenBtn" style="flex:0 0 auto;padding:8px 14px" onclick="triggerGenerateAssetPack('${esc(resolvedPid)}', false)">⚡ 一键生成 4 件套资产</button>
+        <button class="btn-sm" id="wf16RegenBtn" style="display:none;padding:8px 11px;border-color:rgba(245,158,11,.55);color:#fcd34d" onclick="triggerGenerateAssetPack('${esc(resolvedPid)}', true)">🔄 强制重绘</button>
+      </div>
+      <div id="wf16GenLogBox" style="display:none" class="wf16-prompt-box"></div>
+      <div id="wf16AssetPackArea"><div class="mc-sub" style="padding:14px;text-align:center">⏳ 正在加载该商品的 4 件套资产包...</div></div>
+    </div>
+  `;
+
+  document.getElementById("wf16DrawerBackdrop").classList.add("show");
+  await loadDrawerAssetPack(resolvedPid);
+}
+
+async function loadDrawerAssetPack(pid) {
+  try {
+    const data = await (await fetch("/api/asset_pack/" + encodeURIComponent(pid))).json();
+    if (wf16ActivePid !== pid) return;
+    wf16ActivePackData = data;
+    renderDrawerAssetPack(data);
+    if (data.status === "generating") {
+      startAssetPackPolling(pid);
+    }
+  } catch (e) {
+    console.warn("loadDrawerAssetPack failed", e);
+    const area = document.getElementById("wf16AssetPackArea");
+    if (area) area.innerHTML = `<div class="mc-badge mc-b-bad">读取资产包失败</div>`;
+  }
+}
+
+async function triggerGenerateAssetPack(pid, force) {
+  const charId = document.getElementById("wf16DrawerCharSel")?.value || "auto";
+  const genBtn = document.getElementById("wf16GenBtn");
+  const stTxt = document.getElementById("wf16GenStatusText");
+  if (genBtn) { genBtn.disabled = true; genBtn.textContent = "⏳ 启动生成中..."; }
+  if (stTxt) stTxt.textContent = "正在后台启动 WF16 4 件套生成进程...";
+  try {
+    const res = await fetch("/api/asset_pack/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pid, char_id: charId, force: !!force }),
+    }).then(r => r.json());
+    if (!res.ok) {
+      if (stTxt) stTxt.textContent = "❌ 启动失败: " + (res.error || "");
+      if (genBtn) { genBtn.disabled = false; genBtn.textContent = "⚡ 一键生成 4 件套资产"; }
+      return;
+    }
+    if (stTxt) stTxt.textContent = "⏳ 后台生成中（白底图 + 四宫格 + 9:16 分镜 + 三模式提示词）...";
+    startAssetPackPolling(pid);
+  } catch (e) {
+    if (stTxt) stTxt.textContent = "❌ 请求失败";
+    if (genBtn) { genBtn.disabled = false; genBtn.textContent = "⚡ 一键生成 4 件套资产"; }
+  }
+}
+
+function startAssetPackPolling(pid) {
+  if (wf16PollTimer) clearInterval(wf16PollTimer);
+  const pollOnce = async () => {
+    if (wf16ActivePid !== pid) { clearInterval(wf16PollTimer); wf16PollTimer = null; return; }
+    try {
+      const st = await (await fetch("/api/asset_pack/status/" + encodeURIComponent(pid))).json();
+      const logBox = document.getElementById("wf16GenLogBox");
+      const stTxt = document.getElementById("wf16GenStatusText");
+      const genBtn = document.getElementById("wf16GenBtn");
+      const logs = st.job?.logs || [];
+      if (logBox && logs.length) {
+        logBox.style.display = "block";
+        logBox.textContent = logs.slice(-12).join("\n");
+        logBox.scrollTop = logBox.scrollHeight;
+      }
+      if (st.status === "generating") {
+        if (stTxt) stTxt.textContent = `⏳ 后台生成中 (人物: ${st.job?.char_id || "auto"} · 开始于 ${st.job?.started_at || ""})...`;
+        if (genBtn) { genBtn.disabled = true; genBtn.textContent = "⏳ 生成中..."; }
+      } else {
+        clearInterval(wf16PollTimer);
+        wf16PollTimer = null;
+        if (genBtn) { genBtn.disabled = false; genBtn.textContent = "⚡ 一键生成 4 件套资产"; }
+        if (st.status === "error") {
+          if (stTxt) stTxt.textContent = "❌ 生成异常: " + (st.job?.error || "请查看日志");
+        } else {
+          if (stTxt) stTxt.textContent = "✅ 4 件套已生成完毕！";
+          await loadDrawerAssetPack(pid);
+          refreshScoutPool();
+        }
+      }
+    } catch (e) {
+      console.warn("asset pack status poll failed", e);
+    }
+  };
+  pollOnce();
+  wf16PollTimer = setInterval(pollOnce, 2500);
+}
+
+function renderDrawerAssetPack(data) {
+  const area = document.getElementById("wf16AssetPackArea");
+  const stBadge = document.getElementById("wf16DrawerPackState");
+  const stTxt = document.getElementById("wf16GenStatusText");
+  const regenBtn = document.getElementById("wf16RegenBtn");
+  const genBtn = document.getElementById("wf16GenBtn");
+  const charSel = document.getElementById("wf16DrawerCharSel");
+  if (!area) return;
+
+  const isGen = data.status === "generating";
+  if (genBtn) {
+    genBtn.disabled = isGen;
+    genBtn.textContent = isGen ? "⏳ 后台生成中..." : (data.exists ? "⚡ 切换人物重生成" : "⚡ 一键生成 4 件套资产");
+  }
+  if (regenBtn) regenBtn.style.display = data.exists && !isGen ? "inline-block" : "none";
+
+  if (!data.exists) {
+    if (stBadge) { stBadge.className = "mc-badge " + (isGen ? "mc-b-warn" : "mc-b-dim"); stBadge.textContent = isGen ? "⏳ 生成中" : "未生成 4 件套"; }
+    if (stTxt) stTxt.textContent = isGen ? "⏳ 正在后台生成 4 件套..." : "尚未生成 · 选择越南主播人设点击左侧一键生成";
+    area.innerHTML = `<div style="background:#0a0e1a;border:1px dashed var(--border-hi);border-radius:10px;padding:18px;text-align:center;color:var(--muted);font-size:12px;line-height:1.6">
+      <div style="font-size:22px;margin-bottom:6px">🎨</div>
+      该商品尚未生成 4 件套资产包。<br>选择固定越南主播人设（<b>Chị Lan</b> 居家主妇 / <b>Minh Anh</b> 都市白领 / 自动匹配）并点击上方 <b>⚡ 一键生成 4 件套资产</b>，<br>系统将后台自动生成：<b>① 白底多角度图</b> + <b>② 卖点细节四宫格</b> + <b>③ 9:16 分镜套图</b> + <b>④ Muse / 4080 / Seedance 防变形视频提示词</b>。
+    </div>`;
+    return;
+  }
+
+  const mf = data.manifest || {};
+  const urls = data.web_urls || {};
+  const pj = data.prompts_json || {};
+  if (charSel && mf.character_id) charSel.value = mf.character_id;
+  if (stBadge) { stBadge.className = "wf16-pack-badge"; stBadge.textContent = `📦 ${mf.badge || "已出4件套"}`; }
+  if (stTxt) stTxt.textContent = `✅ 主播：${mf.character_name || mf.character_id || "—"} · 模式：${mf.generation_mode || "—"} · 更新于 ${mf.generated_at || ""}`;
+
+  // Prepare 3 primary gallery images
+  const primaryCards = [
+    { key: "white_bg_views", title: "① 白底多角度图", file: "01_white_bg_views.png", url: urls.white_bg_views },
+    { key: "detail_4grid", title: "② 卖点细节四宫格", file: "02_detail_4grid.png", url: urls.detail_4grid },
+    { key: "storyboard_9x16", title: "③ 9:16 分镜套图", file: "03_storyboard_9x16.png", url: urls.storyboard_9x16 },
+  ];
+
+  const galleryHtml = `<div class="wf16-gallery-3" id="wf16AssetGallery">
+    ${primaryCards.map(c => `
+      <div class="wf16-asset-card">
+        ${c.url
+          ? `<img data-asset-key="${esc(c.key)}" src="${esc(c.url)}" alt="${esc(c.title)}" data-zoom-url="${esc(c.url)}" data-zoom-title="${esc(c.title + " · " + c.file)}" onclick="openWf16ImgModal(this.dataset.zoomUrl, this.dataset.zoomTitle)" />`
+          : `<div style="height:210px;display:flex;align-items:center;justify-content:center;color:var(--dim)">未生成</div>`}
+        <div class="wf16-asset-cap">
+          <span>${esc(c.title)}</span>
+          ${c.url ? `<button class="btn-sm" style="padding:2px 6px;font-size:10px" data-zoom-url="${esc(c.url)}" data-zoom-title="${esc(c.title + " · " + c.file)}" onclick="openWf16ImgModal(this.dataset.zoomUrl, this.dataset.zoomTitle)">🔍 大图</button>` : ""}
+        </div>
+      </div>
+    `).join("")}
+  </div>`;
+
+  const frames = urls.frames_9x16 || [];
+  const frameLabels = ["0-3s 痛点钩子", "3-8s 实测特写", "8-13s 前后对比", "13-16s 主播CTA"];
+  const framesHtml = frames.length ? `
+    <div style="margin-top:10px">
+      <div class="mc-sub" style="font-weight:700;margin-bottom:6px">🎞️ 4 张独立 9:16 首帧关键图（无文字 · 直接拖入 Muse / 4080 Wan2.1-VACE 首帧锁死）</div>
+      <div class="wf16-frames-4">
+        ${frames.map((f, i) => `
+          <div class="wf16-frame-tile" data-zoom-url="${esc(f.url)}" data-zoom-title="${esc((frameLabels[i] || f.file) + " · " + f.file)}" onclick="openWf16ImgModal(this.dataset.zoomUrl, this.dataset.zoomTitle)">
+            <img src="${esc(f.url)}" alt="${esc(f.file)}" />
+            <div class="wf16-frame-lbl">${esc(frameLabels[i] || f.file)}</div>
+          </div>
+        `).join("")}
+      </div>
+    </div>` : "";
+
+  const spHtml = (mf.selling_points || []).length ? `
+    <div style="background:#0a0e1a;border:1px solid var(--border);border-radius:9px;padding:8px 10px;margin-top:10px">
+      <div class="mc-sub" style="font-weight:700;color:#cbd5e1;margin-bottom:4px">💎 四宫格核心视觉卖点</div>
+      <ul style="margin:0;padding-left:16px;font-size:11.5px;color:#94a3b8;line-height:1.55">
+        ${(mf.selling_points || []).map(sp => `<li>${esc(sp)}</li>`).join("")}
+      </ul>
+    </div>` : "";
+
+  const promptsPanelHtml = `
+    <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px">
+      <div class="wf16-sec-title" style="margin-bottom:8px">
+        <span>④ 三模式一键复制防变形视频提示词面板 (04_video_prompts)</span>
+        ${urls.video_prompts_txt ? `<a href="${esc(urls.video_prompts_txt)}" target="_blank" rel="noopener" class="btn-sm" style="text-decoration:none;font-size:10.5px">📄 下载完整 TXT</a>` : ""}
+      </div>
+      <div class="wf16-ptabs">
+        <button class="wf16-ptab ${wf16ActivePromptTab === "muse" ? "active" : ""}" id="wf16Tab-muse" data-ptab="muse" onclick="switchWf16PromptTab('muse')">🎨 Muse 无限画布 · 首帧防变形 I2V</button>
+        <button class="wf16-ptab ${wf16ActivePromptTab === "vace" ? "active" : ""}" id="wf16Tab-vace" data-ptab="vace" onclick="switchWf16PromptTab('vace')">🖥️ 本机 4080 Wan2.1-VACE (¥0算力)</button>
+        <button class="wf16-ptab ${wf16ActivePromptTab === "seedance" ? "active" : ""}" id="wf16Tab-seedance" data-ptab="seedance" onclick="switchWf16PromptTab('seedance')">🎬 Seedance / 即梦 + 15秒越南语口播</button>
+      </div>
+      <div id="wf16PromptTabBody" style="margin-top:10px"></div>
+    </div>
+  `;
+
+  area.innerHTML = galleryHtml + framesHtml + spHtml + promptsPanelHtml;
+  renderWf16PromptTabContent(pj, data.prompts_txt || "");
+}
+
+function switchWf16PromptTab(tab) {
+  wf16ActivePromptTab = tab;
+  ["muse", "vace", "seedance"].forEach(k => {
+    document.getElementById("wf16Tab-" + k)?.classList.toggle("active", k === tab);
+  });
+  if (wf16ActivePackData) {
+    renderWf16PromptTabContent(wf16ActivePackData.prompts_json || {}, wf16ActivePackData.prompts_txt || "");
+  }
+}
+
+function renderWf16PromptTabContent(pj, rawTxt) {
+  const box = document.getElementById("wf16PromptTabBody");
+  if (!box) return;
+  wf16CopyStore = {};
+
+  if (wf16ActivePromptTab === "muse") {
+    const muse = pj.muse_i2v_anti_morph_prompts || {};
+    const scenes = muse.scenes || [];
+    const allMuseTxt = scenes.map(s =>
+      `=== Scene ${s.scene_index} (${s.time_range}) · ${s.title_zh} ===\nFIRST FRAME: ${s.first_frame_file}\nPROMPT:\n${s.prompt}\n\nNEGATIVE:\n${s.negative_prompt}`
+    ).join("\n\n");
+    wf16CopyStore["muse_all"] = allMuseTxt || rawTxt;
+    scenes.forEach((s, i) => { wf16CopyStore[`muse_s_${i}`] = s.prompt || ""; });
+
+    const rs = muse.recommended_settings || {};
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <span class="mc-badge mc-b-purp">${esc(muse.platform || "Muse Infinite Canvas")}</span>
+          <span class="mc-badge mc-b-info">画幅 ${esc(rs.aspect_ratio || "9:16")}</span>
+          <span class="mc-badge mc-b-warn">运动强度 ${esc(rs.motion_strength || "0.40")}</span>
+        </div>
+        <button class="btn-approve" style="flex:0 0 auto;padding:6px 12px;font-size:11.5px" onclick="wf16CopyByKey('muse_all', this)">📋 一键复制全部 Muse I2V 提示词</button>
+      </div>
+      ${(muse.workflow_guide || []).length ? `<div class="mc-sub" style="background:#0a0e1a;border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:8px;line-height:1.55">${(muse.workflow_guide || []).map(g => `<div>${esc(g)}</div>`).join("")}</div>` : ""}
+      <div style="display:flex;flex-direction:column;gap:8px">
+        ${scenes.map((s, i) => `
+          <div class="wf16-scene-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <div><span class="mc-badge mc-b-ok">${esc(s.time_range)}</span> <b style="font-size:12px;color:#fff;margin-left:4px">${esc(s.title_zh)}</b> <span class="mc-sub">· 首帧 ${esc(s.first_frame_file)}</span></div>
+              <button class="btn-sm" style="border-color:rgba(16,185,129,.55);color:#6ee7b7" onclick="wf16CopyByKey('muse_s_${i}', this)">📋 一键复制</button>
+            </div>
+            <div class="wf16-prompt-box">${esc(s.prompt || "")}</div>
+          </div>
+        `).join("") || `<div class="wf16-prompt-box">${esc(rawTxt || "暂无 Muse 提示词")}</div>`}
+      </div>`;
+    return;
+  }
+
+  if (wf16ActivePromptTab === "vace") {
+    const vace = pj.local_4080_wan21_vace_jobs || {};
+    const jobs = vace.jobs || [];
+    const fullJson = JSON.stringify(vace, null, 2);
+    wf16CopyStore["vace_all"] = fullJson;
+    jobs.forEach((j, i) => { wf16CopyStore[`vace_j_${i}`] = JSON.stringify(j, null, 2); });
+
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <span class="mc-badge mc-b-ok">${esc(vace.engine || "Local RTX 4080 Wan2.1-VACE (¥0)")}</span>
+          <span class="mc-badge mc-b-dim">ComfyUI ${esc(vace.comfy_url || "http://127.0.0.1:8188")}</span>
+        </div>
+        <button class="btn-approve" style="flex:0 0 auto;padding:6px 12px;font-size:11.5px" onclick="wf16CopyByKey('vace_all', this)">📋 一键复制 4080 VACE 全套参数 JSON</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        ${jobs.map((j, i) => {
+          const wp = j.workflow_params || {};
+          return `<div class="wf16-scene-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <div><span class="mc-badge mc-b-purp">${esc(j.time_range)}</span> <b style="font-size:12px;color:#fff;margin-left:4px">${esc(j.title_zh)}</b> <span class="mc-sub">· ${wp.width || 480}×${wp.height || 832} · ${wp.num_frames || 57}帧 · steps ${wp.steps || 24} · cfg ${wp.cfg || 5.5}</span></div>
+              <button class="btn-sm" style="border-color:rgba(16,185,129,.55);color:#6ee7b7" onclick="wf16CopyByKey('vace_j_${i}', this)">📋 复制单镜参数</button>
+            </div>
+            <div class="mc-sub" style="font-family:Consolas,monospace;font-size:10.5px">首帧锁死图：${esc(j.start_image_path || "")}</div>
+            <div class="wf16-prompt-box">${esc(j.positive_prompt || "")}</div>
+          </div>`;
+        }).join("") || `<div class="wf16-prompt-box">${esc(fullJson)}</div>`}
+      </div>`;
+    return;
+  }
+
+  // Tab 3: Seedance / 即梦 + 15s Vietnamese VO
+  const sd = pj.seedance_jimeng_backup_prompts || {};
+  const vo = sd.vi_voiceover_15s || {};
+  const segs = vo.segments || [];
+  const fullSeedance = [
+    `[Seedance / 即梦分镜 + 15秒越南语口播]`,
+    `主播人设：${sd.host_character || ""}`,
+    `配音风格：${sd.voice_style_vi || ""}`,
+    `价格锚点：${sd.cta_price_anchor || ""}`,
+    `\n【15秒越南语口播完整版】\n${vo.full_script_vi || ""}`,
+    `\n【中文分镜 15s】\n${(sd.zh_storyboard_15s || []).join("\n")}`,
+    `\n【英文分镜 15s】\n${(sd.en_storyboard_15s || []).join("\n")}`,
+    `\n【防变形提醒】${sd.anti_morph_reminder || ""}`,
+  ].join("\n");
+  wf16CopyStore["seedance_all"] = fullSeedance;
+  wf16CopyStore["seedance_vo"] = vo.full_script_vi || "";
+
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <div style="display:flex;gap:5px;flex-wrap:wrap">
+        <span class="mc-badge mc-b-warn">Seedance / 即梦分镜</span>
+        ${sd.cta_price_anchor ? `<span class="mc-badge mc-b-ok">${esc(sd.cta_price_anchor)}</span>` : ""}
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn-sm" style="border-color:rgba(16,185,129,.6);color:#6ee7b7;padding:6px 10px" onclick="wf16CopyByKey('seedance_vo', this)">🎙️ 一键复制越语口播</button>
+        <button class="btn-approve" style="flex:0 0 auto;padding:6px 12px;font-size:11.5px" onclick="wf16CopyByKey('seedance_all', this)">📋 一键复制完整分镜+口播</button>
+      </div>
+    </div>
+    ${vo.full_script_vi ? `<div class="mc-reply-vi" style="margin-bottom:8px"><b style="color:#6ee7b7">🎙️ 15秒越南语口播完整脚本 (${esc(sd.host_character || "")})：</b>\n${esc(vo.full_script_vi)}</div>` : ""}
+    ${segs.length ? `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px">
+      ${segs.map(sg => `
+        <div class="wf16-scene-card">
+          <div><span class="mc-badge mc-b-info">${esc(sg.time_range)}</span> <span class="mc-sub" style="margin-left:4px">${esc(sg.on_screen_caption_vi || "")}</span></div>
+          <div style="font-size:12px;color:#d1fae5;line-height:1.5">${esc(sg.voiceover_vi || "")}</div>
+        </div>
+      `).join("")}
+    </div>` : ""}
+    <div class="wf16-prompt-box">${esc((sd.zh_storyboard_15s || []).join("\n") + "\n\n" + (sd.en_storyboard_15s || []).join("\n"))}</div>
+  `;
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    if (document.getElementById("wf16ImgModal")?.classList.contains("show")) { closeWf16ImgModal(); return; }
+    if (document.getElementById("wf16DrawerBackdrop")?.classList.contains("show")) { closeSkuDrawer(); return; }
+    if (document.getElementById("lvModal")?.classList.contains("show")) { closeLvModal(); return; }
+  }
+});
 
 // (boot calls moved to bottom after all declarations)
 
