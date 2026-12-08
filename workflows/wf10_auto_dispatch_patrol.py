@@ -256,9 +256,19 @@ def _load_state() -> dict:
 
 def _save_state(st: dict):
     STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps(st, ensure_ascii=False, indent=2)
     tmp = STATE_PATH.with_suffix(".tmp")
-    tmp.write_text(json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
-    os.replace(tmp, STATE_PATH)
+    for _ in range(6):
+        try:
+            tmp.write_text(payload, encoding="utf-8")
+            os.replace(tmp, STATE_PATH)
+            return
+        except PermissionError:
+            time.sleep(0.05)
+    try:
+        STATE_PATH.write_text(payload, encoding="utf-8")
+    except Exception:
+        pass
 
 
 def _is_codex_busy() -> tuple[bool, dict]:

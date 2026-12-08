@@ -209,9 +209,19 @@ def _self_heal_clean_crop(sku_dir: Path, max_files: int = 8) -> int:
 
 def _save_state(state: dict):
     STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps(state, ensure_ascii=False, indent=2)
     tmp = STATE_PATH.with_suffix(".tmp")
-    tmp.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
-    os.replace(tmp, STATE_PATH)
+    for _ in range(6):
+        try:
+            tmp.write_text(payload, encoding="utf-8")
+            os.replace(tmp, STATE_PATH)
+            return
+        except PermissionError:
+            time.sleep(0.05)
+    try:
+        STATE_PATH.write_text(payload, encoding="utf-8")
+    except Exception:
+        pass
 
 
 def _has_pending_urls(sku_dir: Path) -> bool:
