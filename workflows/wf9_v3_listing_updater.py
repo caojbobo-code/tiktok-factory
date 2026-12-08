@@ -123,20 +123,20 @@ def update_product_v3(
                             slot = sku_slots.nth(s_idx)
                             img_pick = sku_imgs[s_idx] if s_idx < len(sku_imgs) else sku_imgs[s_idx % len(sku_imgs)]
                             try:
-                                slot.scroll_into_view_if_needed()
-                                page.wait_for_timeout(150)
+                                slot.scroll_into_view_if_needed(timeout=3000)
+                                page.wait_for_timeout(120)
                                 del_svg = slot.locator("svg.arco-icon-delete")
                                 if del_svg.count() > 0:
-                                    slot.hover(force=True)
-                                    page.wait_for_timeout(200)
-                                    del_svg.first.click(force=True)
-                                    page.wait_for_timeout(400)
+                                    slot.hover(force=True, timeout=2500)
+                                    page.wait_for_timeout(150)
+                                    del_svg.first.click(force=True, timeout=3000)
+                                    page.wait_for_timeout(300)
                                 f_inp = slot.locator("input[type='file']").first
-                                f_inp.set_input_files(str(img_pick))
+                                f_inp.set_input_files(str(img_pick), timeout=4000)
                                 sku_uploaded_cnt += 1
                                 if s_idx < 8 or s_idx == slot_cnt - 1:
                                     print(f"    + SKU Slot #{s_idx+1}/{slot_cnt}: {img_pick.name}", flush=True)
-                                page.wait_for_timeout(900)
+                                page.wait_for_timeout(600)
                             except Exception as sku_err:
                                 print(f"    [WARN SKU Slot #{s_idx+1}] {sku_err}", flush=True)
                         page.wait_for_timeout(2000)
@@ -159,34 +159,46 @@ def update_product_v3(
                         else:
                             print("  [SKU Upload] No SKU image containers on this product; skipped safely.", flush=True)
 
-                # Scroll back to top and screenshot before clicking 更新
+                # Scroll back to top and settle async uploads (especially for 20-50 SKU items) before clicking 更新
                 page.evaluate("() => window.scrollTo(0, 0)")
-                page.wait_for_timeout(1200)
+                page.wait_for_timeout(5000 if sku_uploaded_cnt >= 10 else 1500)
                 page.screenshot(path=str(EVIDENCE_DIR / f"pre_save_{product_id}.png"))
 
-                # ── STEP 4: Click 更新 (Update) ──
-                upd_btn = page.locator("button:has-text('更新')").first
-                upd_btn.click(force=True)
-                page.wait_for_timeout(3500)
-                # Confirm modal if popped ("确认" / "提交" / "继续更新")
-                c2 = page.evaluate("""() => {
-                    const modals = Array.from(document.querySelectorAll('[role="dialog"], .arco-modal, .core-modal'));
-                    if (!modals.length) return '';
-                    const m = modals[modals.length - 1];
-                    for (const b of m.querySelectorAll('button')) {
-                        const t = (b.innerText || '').trim();
-                        if ((t === '确认' || t === '确定' || t === '更新' || t === '提交') && !b.disabled) {
-                            b.click();
-                            return t;
+                # ── STEP 4: Click 更新 (Update) + retry once if large SKU upload was still settling ──
+                for save_try in range(2):
+                    upd_btn = page.locator("button:has-text('更新')").first
+                    if upd_btn.count() > 0:
+                        upd_btn.click(force=True)
+                    page.wait_for_timeout(4000)
+                    # Confirm modal if popped ("确认" / "提交" / "继续更新")
+                    c2 = page.evaluate("""() => {
+                        const modals = Array.from(document.querySelectorAll('[role="dialog"], .arco-modal, .core-modal'));
+                        if (!modals.length) return '';
+                        const m = modals[modals.length - 1];
+                        for (const b of m.querySelectorAll('button')) {
+                            const t = (b.innerText || '').trim();
+                            if ((t === '确认' || t === '确定' || t === '更新' || t === '提交') && !b.disabled) {
+                                b.click();
+                                return t;
+                            }
                         }
-                    }
-                    return '';
-                }""")
-                if c2:
-                    print(f"  [Confirm Modal] clicked={c2!r}", flush=True)
-                    page.wait_for_timeout(4500)
-                else:
-                    page.wait_for_timeout(3000)
+                        return '';
+                    }""")
+                    if c2:
+                        print(f"  [Confirm Modal] clicked={c2!r}", flush=True)
+                        page.wait_for_timeout(5000)
+                    else:
+                        page.wait_for_timeout(3500)
+                    body_now = page.inner_text("body")
+                    if "提交成功" in body_now or "审核通过后生效" in body_now:
+                        print(f"  [Save Confirmed] 商品提交成功 on attempt #{save_try+1}!", flush=True)
+                        break
+                    errs = page.evaluate("""() => {
+                        return Array.from(document.querySelectorAll('[class*="error"], [class*="Error"], .arco-form-message, .core-form-message, [role="alert"]'))
+                            .map(e => (e.innerText || '').trim()).filter(t => t && t.length < 180).slice(0, 12);
+                    }""")
+                    print(f"  [Save Retry] Still on edit page after attempt #{save_try+1} | errs={errs}", flush=True)
+                    page.wait_for_timeout(5000)
 
                 page.screenshot(path=str(EVIDENCE_DIR / f"after_save_{product_id}.png"))
                 after_url = page.url

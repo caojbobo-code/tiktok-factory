@@ -118,9 +118,10 @@ def gen_editorial_plate(
                     payload["generationConfig"].pop("imageConfig", None)
                     continue
                 if e.code in (404, 429, 500, 502, 503, 504):
-                    if e.code != 404 and attempt < 1:
-                        print(f"  [{mdl} HTTP {e.code}] retrying in 5s...", flush=True)
-                        time.sleep(5)
+                    if e.code != 404 and attempt < 2:
+                        wait_s = 22 if e.code == 429 else 6
+                        print(f"  [{mdl} HTTP {e.code}] retrying in {wait_s}s ({attempt+1}/2)...", flush=True)
+                        time.sleep(wait_s)
                         last_err = e
                         continue
                     print(f"  [{mdl} HTTP {e.code}] switching to next fallback image model...", flush=True)
