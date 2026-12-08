@@ -242,5 +242,121 @@
         ]
       }
     ]
+  },
+  {
+    "id": "dc_affclone01_health_bacteria_roi372",
+    "category_group": "cloned",
+    "archetype": "达人爆片1:10复刻#1 · Kim Toàn(ROI 3.72/CVR 40%)脏抹布滋生细菌霉菌痛点流",
+    "voice": "vi-VN-HoaiMyNeural",
+    "beats": [
+      {
+        "slot": "01_hook_pain",
+        "options": [
+          "Một người rửa bát cả nhà bị bệnh là có thật đó nha mấy bà ơi, bỏ ngay miếng rửa bát cũ bẩn này đi!",
+          "Mấy miếng giẻ rửa bát cũ giặt mãi không sạch, cặn thức ăn bám đầy sinh vi khuẩn nấm mốc nguy hiểm lắm!",
+          "Đừng tiếc mấy miếng bọt biển mốc meo bám dầu nữa, ăn vào là rước họa vào thân cho cả nhà luôn đó mấy bà!"
+        ]
+      },
+      {
+        "slot": "04_product_closeup",
+        "options": [
+          "Mấy bà chuyển qua miếng khăn lưới bạc sợi kim loại này xài hết đi, combo hai mươi miếng siêu rẻ dùng cả năm!",
+          "Nhìn mắt lưới kim loại hai lớp thoáng khí này đi, cặn thức ăn không bao giờ bám được nên nấm mốc không phát triển!"
+        ]
+      },
+      {
+        "slot": "02_action_demo",
+        "montage_cuts": 2,
+        "options": [
+          "Sợi lưới có độ nhám cực cao, tạo bọt siêu nhiều, kỳ tới đâu sạch bong tới đó kể cả vết cháy cứng đầu không cần bùi nhùi kẽm!",
+          "Cho chút nước rửa chén vò nhẹ là bọt tràn đầy, chà xoong nồi chảo chống dính sáng bóng mà không trầy xước tay hay chảo!"
+        ]
+      },
+      {
+        "slot": "03_proof_result",
+        "options": [
+          "Rửa xong vò xả dưới vòi nước hai giây là sạch trơn khô ráo liền, không bám nhớt không tanh hôi, cực kỳ an toàn cho gia đình!"
+        ]
+      },
+      {
+        "slot": "05_ending_packshot",
+        "options": [
+          "Bà nào cần tranh thủ bấm giỏ hàng chốt luôn combo hai mươi hoặc năm mươi miếng cho hời, để nó về giá gốc thì tiếc lắm nha!",
+          "Đang sale sâu kèm freeship XTRA ở giỏ hàng góc trái, lấy hẳn hai mươi miếng thay dần cả năm nha mấy bà!"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dc_affclone02_price_combo_75orders",
+    "category_group": "cloned",
+    "archetype": "达人爆片1:10复刻#2 · Quyền Gia Dụng 68(75单/75%2s留存)炸裂报价格+不沾鱼腥囤货流",
+    "voice": "vi-VN-HoaiMyNeural",
+    "beats": [
+      {
+        "slot": "01_hook_pain",
+        "options": [
+          "Combo khăn lưới bạc rửa chén dây kim loại bữa nay sale sốc chỉ từ mười mấy cành thôi mấy chị ơi, còn được freeship nữa đó!",
+          "Trời ơi rẻ xỉu luôn mấy chị, tính ra hơn một nghìn một miếng khăn lưới kim loại, em chốt luôn combo hai mươi miếng về xài cho hời!",
+          "Bữa nay shop trợ giá combo khăn rửa chén lưới bạc siêu mềm luôn nha, tranh thủ săn liền kẻo vài bữa lên giá gốc!"
+        ]
+      },
+      {
+        "slot": "04_product_closeup",
+        "options": [
+          "Hàng dệt hai lớp dây kim loại viền khóa cạnh siêu chắc, xài lâu cũng không bị bong xù như mấy loại rẻ tiền thông thường!",
+          "Kích thước chuẩn hai mươi nhân hai mươi xăng ti mét cầm cực đã tay, mua một set hai mươi miếng là xài cả năm chưa hết luôn á!"
+        ]
+      },
+      {
+        "slot": "02_action_demo",
+        "montage_cuts": 2,
+        "options": [
+          "Rửa chén chà nồi chà chảo cực kỳ sạch, tạo bọt siêu nhiều mà đặc biệt không bị dính cơm canh cá lên miếng rửa gây tanh hôi!",
+          "Chà đáy nồi bám dầu hay bồn rửa inox đều sạch bong kin kít, không rỉ sét không làm xước chảo chống dính nhà mình!"
+        ]
+      },
+      {
+        "slot": "05_ending_packshot",
+        "options": [
+          "Deal khuyến mãi có giới hạn, mấy chị bấm ngay giỏ hàng góc trái chốt combo hai mươi miếng về xài thử trước khi hết ưu đãi nha!",
+          "Mua hai combo còn được giảm thêm năm phần trăm, bấm giỏ hàng màu cam săn liền kẻo vài bữa lên giá mấy chị ơi!"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dc_affclone03_stack_value_roi233",
+    "category_group": "cloned",
+    "archetype": "达人爆片1:10复刻#3 · Thu Mini(ROI 2.33)买越多越划算+挂起秒干防发霉流",
+    "voice": "vi-VN-NamMinhNeural",
+    "beats": [
+      {
+        "slot": "04_product_closeup",
+        "options": [
+          "Chén bát ngày nào cũng rửa thì anh chị cứ mua nhiều khăn lưới kim loại này về dùng dần, mua càng nhiều giá càng hời luôn nha!",
+          "Cầm cả xấp hai mươi miếng khăn lưới bạc dày dặn trên tay mà giá chỉ bằng một ly trà sữa, dùng cả năm khỏi phải đi mua lại!"
+        ]
+      },
+      {
+        "slot": "02_action_demo",
+        "montage_cuts": 2,
+        "options": [
+          "Điểm đặc biệt của lưới kim loại là rửa xong cặn thức ăn không đóng lại trên khăn, đánh bay dầu mỡ cực nhanh mà vẫn mềm tay."
+        ]
+      },
+      {
+        "slot": "03_proof_result",
+        "options": [
+          "Rửa xong chỉ cần vắt nhẹ máng lên là khô ráo ngay lập tức, không bao giờ bị hôi mốc, chén bát sạch mà khăn cũng sạch tinh!"
+        ]
+      },
+      {
+        "slot": "05_ending_packshot",
+        "options": [
+          "Giỏ hàng em ghim sẵn góc trái, anh chị nhấp vào chọn combo hai mươi hoặc năm mươi miếng cho siêu tiết kiệm nhen!"
+        ]
+      }
+    ]
   }
 ]

@@ -376,17 +376,24 @@ def _get_cockpit_sync_state() -> dict:
 
 def _cockpit_sync_worker(reason: str):
     t0 = time.time()
-    py = sys.executable or "python"
+    py_exe = Path(sys.executable or "python")
+    if py_exe.name.lower() == "pythonw.exe" and py_exe.with_name("python.exe").exists():
+        py = str(py_exe.with_name("python.exe"))
+    else:
+        py = str(py_exe)
+    sub_env = dict(os.environ)
+    sub_env["PYTHONUTF8"] = "1"
+    sub_env["PYTHONIOENCODING"] = "utf-8"
     steps = [
-        ("wf13_pnl", [py, "-u", str(WF_DIR / "wf13_daily_pnl.py")], 120),
-        ("wf14_health", [py, "-u", str(WF_DIR / "wf14_affiliate_funnel_and_health.py")], 120),
-        ("profit_engine", [py, "-u", str(WF_DIR / "profit_engine.py")], 30),
+        ("wf13_pnl", [py, "-u", str(WF_DIR / "wf13_daily_pnl.py")], 180),
+        ("wf14_health", [py, "-u", str(WF_DIR / "wf14_affiliate_funnel_and_health.py")], 180),
+        ("profit_engine", [py, "-u", str(WF_DIR / "profit_engine.py")], 45),
     ]
     results = []
     ok_cnt = 0
     for name, cmd, timeout_s in steps:
         try:
-            r = subprocess.run(cmd, cwd=str(ROOT_DIR), capture_output=True, text=True, timeout=timeout_s, creationflags=_NOWIN)
+            r = subprocess.run(cmd, cwd=str(ROOT_DIR), env=sub_env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout_s, creationflags=_NOWIN)
             if r.returncode == 0:
                 ok_cnt += 1
                 results.append(f"{name}:OK")
