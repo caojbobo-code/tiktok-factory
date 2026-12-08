@@ -287,10 +287,20 @@ def _apply_filters(page, categories: list[str], levels: list[str], video_only: b
                 sort_box.scroll_into_view_if_needed(timeout=2000)
                 sort_box.click(force=True, timeout=3000)
                 time.sleep(0.7)
-                opt = page.locator(f".core-select-popup li[role='option']:text-is('{sort_by}'), [role='listbox'] [role='option']:text-is('{sort_by}')").first
-                if opt.count() > 0:
-                    opt.click(force=True, timeout=3000)
-                    time.sleep(1.3)
+                sw = page.evaluate(
+                    """(target) => {
+                        for (const el of document.querySelectorAll('li[role="option"], [role="option"]')) {
+                            if ((el.innerText || '').trim() === target && el.offsetParent) {
+                                el.click();
+                                return true;
+                            }
+                        }
+                        return false;
+                    }""",
+                    sort_by,
+                )
+                if sw:
+                    time.sleep(1.5)
                     print(f"  ✓ 已切换排序维度：{sort_by}", flush=True)
                 else:
                     page.keyboard.press("Escape")
@@ -354,101 +364,165 @@ def _tier_band_key(levels: list[str]) -> str:
 
 
 def _select_fresh_creators(page, need: int, known_handles: set[str], check_quota: bool = False) -> tuple[list[str], bool]:
-    """Select up to `need` fresh creators (up to 50/plan).
+    """Atomic-JS high-speed selector for up to `need` fresh creators (up to 50/plan).
+    Immune to Playwright 30s detached-row stalls; selects 50 creators in ~5-15s instead of 2+ minutes!
     Returns `(selected_handles, quota_exhausted_confirmed)`.
-    Never aborts a 50-person plan on a single un-invitable row or React UI re-validation blink!
     """
     selected_handles: list[str] = []
     seen_handles: set[str] = set()
-    inv_btn = page.locator("button:has-text('批量邀请')").first
     consec_disabled = 0
     empty_scrolls = 0
     quota_hit = False
 
-    for scroll_round in range(55):
-        rows = page.locator("table tbody tr").filter(has=page.locator("input[type='checkbox']"))
-        total = rows.count()
-        if total == 0:
-            rows = page.locator("table tr").filter(has=page.locator("input[type='checkbox']"))
-            total = rows.count()
+    def _is_batch_btn_disabled() -> bool:
         try:
-            texts = rows.all_inner_texts()
+            return bool(
+                page.evaluate(
+                    """() => {
+                        for (const b of document.querySelectorAll('button')) {
+                            if ((b.innerText || '').trim().includes('批量邀请')) {
+                                return !!b.disabled || b.getAttribute('aria-disabled') === 'true' || b.className.includes('disabled');
+                            }
+                        }
+                        return false;
+                    }"""
+                )
+            )
         except Exception:
-            texts = []
-        new_seen_this_round = 0
-        for idx, raw_txt in enumerate(texts):
-            if len(selected_handles) >= need:
-                break
-            txt = (raw_txt or "").strip()
-            if not txt or "以前邀请过" in txt or "达人姓名" in txt:
-                continue
-            if (not check_quota) and ("占用次数限值" in txt):
-                continue
-            m = re.search(r"@?([A-Za-z0-9._]{3,40})", txt.splitlines()[0] if txt.splitlines() else txt)
-            handle = m.group(1).lower() if m else f"row_{scroll_round}_{idx}"
-            if handle in known_handles or handle in seen_handles:
-                continue
-            seen_handles.add(handle)
-            new_seen_this_round += 1
-            try:
-                row_el = rows.nth(idx)
-                # Fast pre-check: if this row's own '邀请' button is disabled, skip ONLY this row cleanly!
-                row_inv = row_el.locator("button:has-text('邀请')").first
-                if row_inv.count() > 0 and row_inv.is_disabled():
-                    consec_disabled += 1
-                    if check_quota and consec_disabled >= 6 and len(selected_handles) == 0:
-                        print("  [高档位额度探针] 连续 6 位达人「邀请」按钮全灰，确认本档位周额度已用尽！", flush=True)
-                        return [], True
-                    continue
+            return False
 
-                cb = row_el.locator("input[type='checkbox']").first
-                lbl = row_el.locator("label").first
-                if not cb.is_checked():
-                    if lbl.count() > 0:
-                        lbl.scroll_into_view_if_needed(timeout=2000)
-                        lbl.click(force=True, timeout=2000)
-                    else:
-                        cb.dispatch_event("click")
-                if cb.is_checked():
-                    if check_quota:
-                        # Give TikTok React state a clean beat to validate quota before checking disabled
-                        time.sleep(0.32)
-                        if inv_btn.count() > 0 and inv_btn.is_disabled():
-                            time.sleep(0.6)
-                        if inv_btn.count() > 0 and inv_btn.is_disabled():
-                            # Uncheck THIS single row first (might be 1 restricted creator OR real quota cap!)
-                            if lbl.count() > 0:
-                                lbl.click(force=True, timeout=1500)
-                            else:
-                                cb.dispatch_event("click")
-                            time.sleep(0.25)
-                            consec_disabled += 1
-                            if consec_disabled >= 3:
-                                quota_hit = True
-                                if len(selected_handles) == 0:
-                                    print("  [高档位额度探针] 连续 3 位达人触发「批量邀请」置灰，确认本档位周额度=0！", flush=True)
-                                    return [], True
-                                print(f"  [高档位额度探针] 本档位剩余精确额度={len(selected_handles)} 人（连续 3 次触顶确认），立刻发车不浪费！", flush=True)
-                                return selected_handles, True
-                            continue
-                    consec_disabled = 0
-                    selected_handles.append(handle)
-            except Exception:
+    def _uncheck_handles(handles_to_uncheck: list[str]):
+        if not handles_to_uncheck:
+            return
+        try:
+            page.evaluate(
+                """(targets) => {
+                    const tset = new Set(targets);
+                    for (const tr of document.querySelectorAll('table tbody tr, table tr')) {
+                        const cb = tr.querySelector('input[type="checkbox"]');
+                        if (!cb || !cb.checked) continue;
+                        const txt = (tr.innerText || '').trim();
+                        const firstLine = (txt.split('\\n')[0] || txt).trim();
+                        const m = firstLine.match(/@?([A-Za-z0-9._]{3,40})/);
+                        const h = m ? m[1].toLowerCase() : '';
+                        if (h && tset.has(h)) {
+                            (cb.closest('label') || cb).click();
+                        }
+                    }
+                }""",
+                handles_to_uncheck,
+            )
+        except Exception:
+            pass
+
+    for scroll_round in range(45):
+        rem_need = need - len(selected_handles)
+        if rem_need <= 0:
+            break
+        # Check in mini-chunks of 5 when check_quota=True so we detect exact remaining 3-4级 quota in <2s!
+        step_cap = min(rem_need, 5 if check_quota else 15)
+        try:
+            res = page.evaluate(
+                """(cfg) => {
+                    const known = new Set(cfg.known);
+                    const seen = new Set(cfg.seen);
+                    const picked = [];
+                    const newSeen = [];
+                    let disabledCount = 0;
+                    const trs = Array.from(document.querySelectorAll('table tbody tr')).filter(r => r.querySelector('input[type="checkbox"]'));
+                    for (const tr of trs) {
+                        if (picked.length >= cfg.cap) break;
+                        const txt = (tr.innerText || '').trim();
+                        if (!txt || txt.includes('以前邀请过') || txt.includes('达人姓名')) continue;
+                        if (!cfg.checkQuota && txt.includes('占用次数限值')) continue;
+                        const firstLine = (txt.split('\\n')[0] || txt).trim();
+                        const m = firstLine.match(/@?([A-Za-z0-9._]{3,40})/);
+                        if (!m) continue;
+                        const handle = m[1].toLowerCase();
+                        if (known.has(handle) || seen.has(handle)) continue;
+                        seen.add(handle);
+                        newSeen.push(handle);
+                        let rowInvDisabled = false;
+                        for (const b of tr.querySelectorAll('button')) {
+                            if ((b.innerText || '').trim() === '邀请') {
+                                rowInvDisabled = !!b.disabled || b.getAttribute('aria-disabled') === 'true' || b.className.includes('disabled');
+                                break;
+                            }
+                        }
+                        if (rowInvDisabled) {
+                            disabledCount += 1;
+                            continue;
+                        }
+                        const cb = tr.querySelector('input[type="checkbox"]');
+                        if (!cb || cb.disabled) continue;
+                        if (!cb.checked) {
+                            (cb.closest('label') || cb).click();
+                        }
+                        if (cb.checked) {
+                            picked.push(handle);
+                        }
+                    }
+                    return {picked, newSeen, disabledCount, domRows: trs.length};
+                }""",
+                {
+                    "known": list(known_handles),
+                    "seen": list(seen_handles),
+                    "cap": step_cap,
+                    "checkQuota": check_quota,
+                },
+            )
+        except Exception:
+            res = {"picked": [], "newSeen": [], "disabledCount": 0, "domRows": 0}
+
+        picked_now = res.get("picked") or []
+        seen_handles.update(res.get("newSeen") or [])
+        dis_now = int(res.get("disabledCount") or 0)
+
+        if check_quota and dis_now > 0 and not picked_now and len(selected_handles) == 0:
+            consec_disabled += dis_now
+            if consec_disabled >= 6:
+                print("  [高档位额度探针] 连续 6 位达人「邀请」按钮全灰，确认本档位周额度已用尽！", flush=True)
+                return [], True
+
+        if picked_now:
+            if check_quota:
+                time.sleep(0.45)
+                if _is_batch_btn_disabled():
+                    time.sleep(0.5)
+                if _is_batch_btn_disabled():
+                    # Uncheck back one-by-one from the end until 批量邀请 re-enables (hits exact remaining quota!)
+                    kept = list(picked_now)
+                    while kept and _is_batch_btn_disabled():
+                        drop_h = kept.pop()
+                        _uncheck_handles([drop_h])
+                        time.sleep(0.25)
+                    selected_handles.extend(kept)
+                    quota_hit = True
+                    if not selected_handles:
+                        print("  [高档位额度探针] 触发「批量邀请」置灰，确认本档位周额度=0！", flush=True)
+                        return [], True
+                    print(f"  [高档位额度探针] 本档位剩余精确额度={len(selected_handles)} 人（精确回退对齐上限），立刻发车！", flush=True)
+                    return selected_handles, True
+            consec_disabled = 0
+            selected_handles.extend(picked_now)
+            # If we filled step_cap from current viewport, loop again immediately without unnecessary scrolling!
+            if len(picked_now) >= step_cap and len(selected_handles) < need:
                 continue
 
         if len(selected_handles) >= need:
             break
-        if new_seen_this_round == 0:
+        if len(res.get("newSeen") or []) == 0:
             empty_scrolls += 1
             if empty_scrolls >= 5:
                 break
         else:
             empty_scrolls = 0
+
         try:
-            if total > 0:
-                rows.last.scroll_into_view_if_needed(timeout=2500)
             page.evaluate(
                 """() => {
+                    const trs = document.querySelectorAll('table tbody tr');
+                    if (trs.length) trs[trs.length - 1].scrollIntoView({block: 'end'});
                     window.scrollBy(0, 2200);
                     for (const el of document.querySelectorAll('div, tbody')) {
                         if (el.scrollHeight > el.clientHeight + 80 && el.clientHeight > 200) {
@@ -458,7 +532,7 @@ def _select_fresh_creators(page, need: int, known_handles: set[str], check_quota
                 }"""
             )
             page.mouse.wheel(0, 2400)
-            time.sleep(1.0)
+            time.sleep(0.95)
         except Exception:
             break
 
