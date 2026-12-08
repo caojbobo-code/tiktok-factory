@@ -1,0 +1,75 @@
+{
+  "version": "1.0",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "updated_at": "2026-12-08",
+  "templates": [
+    {
+      "id": "12.12_mega_sale",
+      "name": "12.12 Siêu Sale Cuối Năm",
+      "name_zh": "12.12 年终大促",
+      "active_window": {
+        "start_date": "2026-12-03",
+        "end_date": "2026-12-15"
+      },
+      "priority": 100,
+      "badge_text": "SIÊU SALE 12.12 • GIẢM SỐC",
+      "badge_short": "SALE 12.12",
+      "cta_suffix": "Săn deal 12.12 ngay tại giỏ hàng màu cam kẻo hết suất!",
+      "color_accents": {
+        "primary": "#FF2442",
+        "secondary": "#FFD700",
+        "background": "#1A0510",
+        "text": "#FFFFFF",
+        "ass_highlight_bgr": "&H0020D7FF&",
+        "ass_badge_bgr": "&H004224FF&"
+      },
+      "promo_hooks_vi": [
+        "Siêu sale 12.12 chốt đơn hôm nay mới có giá hời cỡ này nha cả nhà!",
+        "Đừng bỏ lỡ deal 12.12 cuối năm, mua combo tiết kiệm hơn hẳn ngày thường!",
+        "Săn sale 12.12 sớm kẻo cháy kho, em này đang lên xu hướng quá trời luôn!",
+        "Chị em nào canh deal 12.12 thì bấm giỏ hàng ngay kẻo hết mã giảm sâu!",
+        "Deal 12.12 xả kho cuối năm, giá siêu mềm mà dùng cực kỳ đã tay!"
+      ],
+      "bgm_mood": "upbeat_promo_128bpm",
+      "urgency_tags": [
+        "12.12",
+        "FLASH SALE",
+        "FREESHIP XTRA"
+      ]
+    },
+    {
+      "id": "vn_tet_2027",
+      "name": "Tết Nguyên Đán Đinh Mùi 2027",
+      "name_zh": "2027 越南春节大促",
+      "active_window": {
+        "start_date": "2027-01-01",
+        "end_date": "2027-02-28"
+      },
+      "priority": 90,
+      "badge_text": "SẮM TẾT 2027 • ĐÓN LỘC ĐẦU NĂM",
+      "badge_short": "TẾT 2027",
+      "cta_suffix": "Sắm Tết sớm nhận hàng kịp trước Tết, bấm giỏ hàng màu cam ngay!",
+      "color_accents": {
+        "primary": "#D90429",
+        "secondary": "#F4C430",
+        "background": "#2B0606",
+        "text": "#FFF8E7",
+        "ass_highlight_bgr": "&H0030C4F4&",
+        "ass_badge_bgr": "&H002904D9&"
+      },
+      "promo_hooks_vi": [
+        "Sắm Tết 2027 gọn nhà sạch bếp, chốt sớm kẻo gần Tết giao hàng chậm nha!",
+        "Dọn nhà đón Tết Đinh Mùi nhẹ tênh nhờ món đồ nhỏ mà có võ này nè!",
+        "Gần Tết rồi ai cũng cần sẵn món này trong nhà, mua combo càng lợi!",
+        "Chuẩn bị đón Tết 2027 xinh xắn gọn gàng, đặt ngay hôm nay để kịp đơn!",
+        "Ưu đãi sắm Tết 2027 cực hời, mua dùng hay tặng người thân đều hợp lý!"
+      ],
+      "bgm_mood": "festive_tet_upbeat",
+      "urgency_tags": [
+        "SẮM TẾT 2027",
+        "GIAO KỊP TẾT",
+        "COMBO TIẾT KIỆM"
+      ]
+    }
+  ]
+}
