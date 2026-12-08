@@ -189,6 +189,7 @@ def run_wf6(
     vip_alerts: list[dict] = []
     quota_info: dict[str, str] = {}
     sample_pending_cnt = 0
+    official_reminded_cnt = 0
 
     ensure_cdp_browser(port=cdp_port, start_url=IM_URL, sync_from_port=9222)
     with acquire_cdp_lock("WF6", wait_timeout_s=300, port=cdp_port), sync_playwright() as p:
@@ -365,6 +366,35 @@ def run_wf6(
                 print(f"  [样品申请提醒] 当前待审核样品申请={sample_pending_cnt} 条", flush=True)
             except Exception:
                 pass
+
+            # 4b) Official one-click 全部提醒 on 样品申请 -> 处理中 for creators >= 5 days overdue
+            try:
+                sample_req_url = f"https://affiliate.tiktok.com/affiliate/sample/sample-request?shop_region=VN&shop_id={SHOP_ID}"
+                page.goto(sample_req_url, wait_until="domcontentloaded", timeout=25000)
+                time.sleep(4)
+                inprog = page.get_by_text("处理中", exact=False)
+                if inprog.count() > 0:
+                    inprog.first.click(force=True, timeout=3000)
+                    time.sleep(3)
+                body_inprog = page.inner_text("body")
+                om = re.search(r"(\d+)\s*位达人收到样品满\s*\d+\s*天", body_inprog)
+                overdue_n = int(om.group(1)) if om else 0
+                remind_btn = page.get_by_role("button", name="全部提醒")
+                if overdue_n > 0 and remind_btn.count() > 0 and not dry_run:
+                    remind_btn.first.click(timeout=3000)
+                    time.sleep(1.8)
+                    for lbl in ("发送提醒", "发送", "确认", "确定"):
+                        mb = page.locator(".core-modal button, .pulse-modal button, [role='dialog'] button").filter(has_text=lbl)
+                        if mb.count() > 0:
+                            mb.last.click(timeout=3000)
+                            time.sleep(2.0)
+                            official_reminded_cnt = overdue_n
+                            print(f"  [📣官方全部提醒] 已向 {overdue_n} 位收样超期未发片达人触发官方提醒！", flush=True)
+                            break
+                elif overdue_n > 0:
+                    print(f"  [DRY官方提醒] 检测到 {overdue_n} 位收样超期未发片达人", flush=True)
+            except Exception as exc:
+                print(f"  [WARN] 官方全部提醒检查异常: {exc}", flush=True)
         finally:
             try:
                 page.close()
@@ -379,6 +409,7 @@ def run_wf6(
         "nudged_count": len(nudged_list),
         "vip_alerts": vip_alerts,
         "sample_pending_count": sample_pending_cnt,
+        "official_reminded_count": official_reminded_cnt,
         "quota": quota_info,
         "replied": replied_list,
         "nudged": nudged_list,
@@ -386,7 +417,7 @@ def run_wf6(
     }
     _save_json(STATE_PATH, summary)
     print(
-        f"=== ✅ WF6 本轮完成 | 分级回复={len(replied_list)}人 (S级VIP={len(vip_alerts)}人) | 催拍={len(nudged_list)}人 | 待审样品={sample_pending_cnt}条 ===",
+        f"=== ✅ WF6 本轮完成 | 分级回复={len(replied_list)}人 (S级VIP={len(vip_alerts)}人) | 催拍={len(nudged_list)}人 | 官方提醒={official_reminded_cnt}人 | 待审样品={sample_pending_cnt}条 ===",
         flush=True,
     )
     return summary
