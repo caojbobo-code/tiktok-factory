@@ -665,6 +665,26 @@ def _add_single_product_and_commission(page, product_id: str, commission_pct: in
     print(f"  ✓ 已设置单品佣金率：{commission_pct}%（填入 {filled} 处）", flush=True)
 
 
+def _prune_stale_tabs(ctx, keep_page) -> int:
+    """Close leftover duplicate TikTok Seller/Affiliate tabs on dedicated CDP 9223 so tabs never pile up."""
+    closed = 0
+    try:
+        for pg in list(ctx.pages):
+            if pg == keep_page:
+                continue
+            u = (pg.url or "").lower()
+            # Only prune TikTok / blank / error tabs on our dedicated automation browser — never touch unrelated user sites
+            if (not u) or u == "about:blank" or ("tiktok.com" in u) or ("tiktokshop" in u):
+                try:
+                    pg.close()
+                    closed += 1
+                except Exception:
+                    pass
+    except Exception:
+        pass
+    return closed
+
+
 def run_outreach(
     product_ids: list[str],
     commission_pct: int = 15,
@@ -720,7 +740,23 @@ def run_outreach(
             if channel:
                 launch_kwargs["channel"] = channel
             ctx = p.chromium.launch_persistent_context(**launch_kwargs)
-        page = ctx.new_page() if attached else (ctx.pages[0] if ctx.pages else ctx.new_page())
+        if attached:
+            # Reuse an existing affiliate/creator tab instead of spawning endless new tabs on every wave!
+            existing_creator = [
+                pg for pg in list(ctx.pages)
+                if "affiliate/creator" in (pg.url or "").lower() or "target-collaboration" in (pg.url or "").lower()
+            ]
+            if existing_creator:
+                page = existing_creator[-1]
+            elif ctx.pages and any(k in (ctx.pages[-1].url or "").lower() for k in ("tiktok.com", "about:blank")):
+                page = ctx.pages[-1]
+            else:
+                page = ctx.new_page()
+            pruned = _prune_stale_tabs(ctx, page)
+            if pruned:
+                print(f"  [TAB-GC] 清理了 {pruned} 个历史残留 TikTok 标签页（当前仅保留 1 个建联工作页）", flush=True)
+        else:
+            page = ctx.pages[0] if ctx.pages else ctx.new_page()
         install_bytedance_blocker(page)
 
         try:
@@ -1031,7 +1067,9 @@ def run_outreach(
                         )
                         batch_no += 1
 
-                        # Navigate back to Find Creators for next batch or next SKU
+                        # Prune any target="_blank" tabs spawned by TikTok during this batch, then return to Find Creators
+                        if attached:
+                            _prune_stale_tabs(ctx, page)
                         try:
                             page.goto(FIND_CREATORS_URL, wait_until="commit", timeout=45000)
                         except Exception:
@@ -1049,7 +1087,10 @@ def run_outreach(
         finally:
             try:
                 if attached:
-                    page.close()
+                    # Keep 1 clean tab open in dedicated CDP 9223 (closing the last tab closes the entire Chrome window!)
+                    if len(ctx.pages) > 1:
+                        page.close()
+                    _prune_stale_tabs(ctx, ctx.pages[0] if ctx.pages else None)
                 elif ctx is not None:
                     ctx.close()
             except Exception:
