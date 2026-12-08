@@ -35,6 +35,7 @@ import imageio_ffmpeg
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "workflows"))
 import silent_win  # noqa: F401 - prevent flashing CMD windows during ffmpeg/audit subprocesses
+import disk_janitor
 PRODUCTS_DIR = ROOT / "products"
 QUEUE_PATH = ROOT / "config/gmvmax_publish_queue.json"
 STATE_PATH = ROOT / "config/wf4_factory_loop_state.json"
@@ -52,6 +53,7 @@ def _ffmpeg() -> str:
 
 
 def _count_approved(sku_dir: Path) -> list[str]:
+    """Return local existing approved MP4 filenames (for upload queue sync)."""
     mp = sku_dir / "output" / "_output_meta.json"
     if not mp.exists():
         return []
@@ -63,6 +65,42 @@ def _count_approved(sku_dir: Path) -> list[str]:
         ]
     except Exception:
         return []
+
+
+def _count_approved_total(sku_dir: Path) -> int:
+    """Count total approved videos INCLUDING archived-after-upload records so disk cleanup never triggers duplicate re-renders."""
+    mp = sku_dir / "output" / "_output_meta.json"
+    if not mp.exists():
+        return 0
+    try:
+        d = json.loads(mp.read_text(encoding="utf-8"))
+        return sum(
+            1 for k, v in d.items()
+            if isinstance(v, dict)
+            and v.get("status") == "approved"
+            and (v.get("archived_uploaded") is True or (sku_dir / "output" / k).exists())
+        )
+    except Exception:
+        return 0
+
+
+def _workspace_fingerprint(skus: list[str], target_per_sku: int) -> dict:
+    """Lightweight (<5ms) mtime/count snapshot across watched SKUs for zero-idle event wakeup."""
+    fp: dict[str, object] = {"target": target_per_sku, "queue_pending": _count_queue_pending()}
+    for slug in skus:
+        sd = PRODUCTS_DIR / slug
+        urls_p = sd / "raw_videos" / "urls.txt"
+        meta_p = sd / "output" / "_output_meta.json"
+        sb = sd / "shot_bank"
+        fp[slug] = {
+            "profile": (sd / "product_profile.json").exists(),
+            "urls_mtime": round(urls_p.stat().st_mtime, 2) if urls_p.exists() else 0,
+            "urls_size": urls_p.stat().st_size if urls_p.exists() else 0,
+            "meta_mtime": round(meta_p.stat().st_mtime, 2) if meta_p.exists() else 0,
+            "clips": sum(len(list((sb / s).glob("*.mp4"))) if (sb / s).exists() else 0 for s in ("01_hook_pain", "02_action_demo", "03_proof_result", "04_product_closeup")),
+            "ai_hooks": _count_ai_hooks(sd),
+        }
+    return fp
 
 
 def _count_pending(sku_dir: Path) -> int:
@@ -301,32 +339,47 @@ def run_cycle(
             sd = PRODUCTS_DIR / s
             if (sd / "product_profile.json").exists():
                 cl = _count_clean_clips(sd)
-                ap = _count_approved(sd)
+                ap_tot = _count_approved_total(sd)
                 summary[s] = {
-                    "approved": len(ap),
+                    "approved": ap_tot,
                     "core_clips": cl["02_action_demo"] + cl["03_proof_result"] + cl["04_product_closeup"],
                     "target": target_per_sku,
                     "phase": "queued",
                 }
+
+        # Disk redline protection before any render cycle
+        d_info = disk_janitor._drive_stats(ROOT)
+        if d_info["free_gb"] < disk_janitor.CRITICAL_FREE_GB:
+            print(f"[DISK GUARD] ⚠️ D: 盘仅剩 {d_info['free_gb']} GB (<{disk_janitor.CRITICAL_FREE_GB} GB)，触发紧急自动瘦身...", flush=True)
+            res_clean = disk_janitor.run_cleanup(dry_run=False, keep_samples=3, upload_grace_hours=0, reject_days=0, include_delisted=True, include_sliced_raw=True, raw_days=1)
+            print(f"[DISK GUARD] 自动释放 {res_clean['freed_gb']} GB -> 剩余 {res_clean['drive_after']['free_gb']} GB", flush=True)
+            if res_clean["drive_after"]["free_gb"] < disk_janitor.CRITICAL_FREE_GB:
+                print(f"[DISK GUARD] ❌ 磁盘仍低于红线 ({res_clean['drive_after']['free_gb']} GB)，暂停本轮混剪防爆盘！", flush=True)
+                _save_state({"pid": pid, "cycle": cycle, "active_sku": "disk_paused", "mode": "disk_paused", "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
+                if not loop_forever:
+                    break
+                time.sleep(300)
+                continue
 
         for slug in skus:
             sku_dir = PRODUCTS_DIR / slug
             if not (sku_dir / "product_profile.json").exists():
                 continue
 
-            approved = _count_approved(sku_dir)
+            approved_local = _count_approved(sku_dir)
+            approved_total = _count_approved_total(sku_dir)
             clips = _count_clean_clips(sku_dir)
             core_clips = clips["02_action_demo"] + clips["03_proof_result"] + clips["04_product_closeup"]
-            summary[slug] = {"approved": len(approved), "core_clips": core_clips, "target": target_per_sku, "phase": "checking"}
+            summary[slug] = {"approved": approved_total, "core_clips": core_clips, "target": target_per_sku, "phase": "checking"}
 
-            if len(approved) >= target_per_sku:
-                _sync_publish_queue(slug, sku_dir, approved)
+            if approved_total >= target_per_sku:
+                _sync_publish_queue(slug, sku_dir, approved_local)
                 summary[slug]["phase"] = "done"
-                print(f"[Cycle #{cycle} | {slug}] ✅ 已达标 ({len(approved)}/{target_per_sku} 条过审)，切至下一品。", flush=True)
+                print(f"[Cycle #{cycle} | {slug}] ✅ 已达标 ({approved_total}/{target_per_sku} 条过审含已传归档)，切至下一品。", flush=True)
                 _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
                 continue
 
-            print(f"\n[Cycle #{cycle} | {slug}] 过审={len(approved)}/{target_per_sku} | 核心净镜头={core_clips} | 启动采剪审闭环...", flush=True)
+            print(f"\n[Cycle #{cycle} | {slug}] 过审={approved_total}/{target_per_sku} | 核心净镜头={core_clips} | 启动采剪审闭环...", flush=True)
 
             # 1) Ensure 8 Vietnamese packshots exist
             if clips["05_ending_packshot"] == 0 and (sku_dir / "product_identity.png").exists():
@@ -401,12 +454,12 @@ def run_cycle(
             safe_cap = min(target_per_sku, opening_cnt * 2, max(8, distinct_srcs * 4))
             pending_cnt = _count_pending(sku_dir)
             r_mix_ok = True
-            if len(approved) + pending_cnt >= safe_cap and distinct_srcs < 20:
+            if approved_total + pending_cnt >= safe_cap and distinct_srcs < 20:
                 summary[slug]["phase"] = f"need_fresh_sources({distinct_srcs}src/{opening_cnt}op)"
                 summary[slug]["core_clips"] = core_clips
                 print(
                     f"  [防雷同硬熔断 {slug}] 独立源片仅 {distinct_srcs} 条 / 可开场净镜头 {opening_cnt} 个 -> 安全不撞脸上限={safe_cap} 条"
-                    f"（已有过审 {len(approved)} + 待审 {pending_cnt}），停止继续重复混剪！请导入新 FastMoss 链接扩池。",
+                    f"（已有过审 {approved_total} + 待审 {pending_cnt}），停止继续重复混剪！请导入新 FastMoss 链接扩池。",
                     flush=True,
                 )
                 _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
@@ -416,7 +469,7 @@ def run_cycle(
             elif pending_cnt >= 20:
                 print(f"  [背压保护 {slug}] 已有 {pending_cnt} 条待审成片积压（可能 Gemini API 达到月限额），跳过混剪直接尝试审片...", flush=True)
             else:
-                need = min(batch_render, max(1, safe_cap - len(approved) - pending_cnt))
+                need = min(batch_render, max(1, safe_cap - approved_total - pending_cnt))
                 summary[slug]["phase"] = f"rendering_{need}"
                 summary[slug]["core_clips"] = core_clips
                 _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
@@ -437,16 +490,17 @@ def run_cycle(
                     timeout=480,
                 )
 
-            approved_after = _count_approved(sku_dir)
-            queued_new = _sync_publish_queue(slug, sku_dir, approved_after)
+            approved_after_local = _count_approved(sku_dir)
+            approved_after_total = _count_approved_total(sku_dir)
+            queued_new = _sync_publish_queue(slug, sku_dir, approved_after_local)
             summary[slug] = {
-                "approved": len(approved_after),
+                "approved": approved_after_total,
                 "core_clips": core_clips,
                 "target": target_per_sku,
-                "phase": "done" if len(approved_after) >= target_per_sku else "cycling",
+                "phase": "done" if approved_after_total >= target_per_sku else "cycling",
             }
             did_work = True
-            print(f"  [DONE {slug}] 本轮结束 -> 累计过审={len(approved_after)}/{target_per_sku} | 新入待传队列={queued_new} 条", flush=True)
+            print(f"  [DONE {slug}] 本轮结束 -> 累计过审={approved_after_total}/{target_per_sku} | 新入待传队列={queued_new} 条", flush=True)
             if auto_upload and queued_new > 0:
                 summary[slug]["phase"] = "wf5_uploading"
                 _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
@@ -461,12 +515,34 @@ def run_cycle(
                     print(f"  [WARN {slug}] WF5 上传单轮达 900s 上限，剩余视频下轮自动续传。", flush=True)
             _save_state({"pid": pid, "cycle": cycle, "active_sku": slug, "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
 
-        _save_state({"pid": pid, "cycle": cycle, "active_sku": "idle" if not did_work else "rotating", "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
         if not loop_forever:
+            _save_state({"pid": pid, "cycle": cycle, "active_sku": "idle" if not did_work else "rotating", "mode": "once", "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
             break
-        wait_sec = sleep_s if did_work else max(sleep_s, 300)
-        print(f"\n[Cycle #{cycle} 结束] 休眠 {wait_sec}s 后进入下一轮 24h 自动循环...", flush=True)
-        time.sleep(wait_sec)
+
+        if did_work:
+            _save_state({"pid": pid, "cycle": cycle, "active_sku": "rotating", "mode": "active", "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
+            print(f"\n[Cycle #{cycle} 结束] 本轮有新产出，休眠 {sleep_s}s 后进入下一轮...", flush=True)
+            time.sleep(sleep_s)
+        else:
+            # Event-Driven Smart Idle: ZERO log spam! Watch urls.txt / shot_bank / ai_hooks every 30s and wake instantly on change!
+            base_fp = _workspace_fingerprint(skus, target_per_sku)
+            _save_state({"pid": pid, "cycle": cycle, "active_sku": "smart_idle", "mode": "event_watch", "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
+            print(
+                f"\n[Cycle #{cycle} -> 💤 智能待命] 所有品均已达标或触发防雷同熔断，进入「事件监听零空转」模式"
+                f"（每 30s 静默检测 urls.txt / shot_bank / AI首镜变动，无变动不再刷屏，有新素材秒级唤醒）...",
+                flush=True,
+            )
+            last_hb = time.time()
+            while True:
+                time.sleep(30)
+                cur_fp = _workspace_fingerprint(skus, target_per_sku)
+                if cur_fp != base_fp:
+                    print(f"\n[⚡ 事件唤醒 {time.strftime('%H:%M:%S')}] 检测到素材库 / urls.txt / 队列发生变动，立即唤醒进入下一轮生产！", flush=True)
+                    break
+                if time.time() - last_hb >= 900:
+                    # Silent state heartbeat every 15 min (no noisy console log spam)
+                    last_hb = time.time()
+                    _save_state({"pid": pid, "cycle": cycle, "active_sku": "smart_idle", "mode": "event_watch", "queue_pending": _count_queue_pending(), "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skus": summary})
 
 
 def main():

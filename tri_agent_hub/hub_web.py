@@ -28,6 +28,8 @@ QUEUE_FILE = ROOT_DIR / "config" / "gmvmax_publish_queue.json"
 sys.path.insert(0, str(HUB_DIR))
 sys.path.insert(0, str(WF_DIR))
 import silent_win  # noqa: F401 - hide child console windows on Windows
+import disk_janitor
+import wf7_ai_hook_generator as wf7_mod
 import hub_core as core
 import hub_mcp as mcp_mod
 
@@ -203,9 +205,12 @@ def _wf_status() -> dict:
                 "logs": list(st["logs"])[-80:],
             }
     ai_hooks_by_sku: dict[str, int] = {}
+    ai_hooks_quarantined: dict[str, int] = {}
     for sku_slug in ("dishcloth_zero_vn", "eyebrow_razor_fulltest", "oval_face_sponge_vn", "laptop_stand_mini_vn"):
         hdir = ROOT_DIR / "products" / sku_slug / "shot_bank" / "01_hook_pain"
         ai_hooks_by_sku[sku_slug] = len(list(hdir.glob("ai_hook_*.mp4"))) if hdir.exists() else 0
+        mf = wf7_mod.load_qc_manifest(sku_slug)
+        ai_hooks_quarantined[sku_slug] = sum(1 for v in mf.values() if isinstance(v, dict) and v.get("status") in ("quarantined", "rejected_first_frame"))
     return {
         "ok": True,
         "workflows": wfs,
@@ -216,7 +221,50 @@ def _wf_status() -> dict:
         "wf6_state": wf6_state,
         "queue_by_sku": queue_by_sku,
         "ai_hooks_by_sku": ai_hooks_by_sku,
+        "ai_hooks_quarantined": ai_hooks_quarantined,
     }
+
+
+def _list_ai_hooks_gallery() -> dict:
+    sku_labels = {
+        "dishcloth_zero_vn": "银丝洗碗布",
+        "laptop_stand_mini_vn": "7mm 笔记本支架",
+        "oval_face_sponge_vn": "椭圆带手带洗脸扑",
+        "eyebrow_razor_fulltest": "淡紫双头修眉刀",
+    }
+    items = []
+    for sku_slug, scenes in wf7_mod.SKU_HOOK_SCENES.items():
+        sku_dir = ROOT_DIR / "products" / sku_slug
+        bank_dir = sku_dir / "shot_bank" / "01_hook_pain"
+        samp_dir = sku_dir / "ai_hooks" / "samples"
+        mf = wf7_mod.load_qc_manifest(sku_slug)
+        for sc in scenes:
+            sid = sc["id"]
+            samp_name = f"ai_hook_{sku_slug}_{sid}.mp4"
+            qc_name = f"qc_{sku_slug}_{sid}.jpg"
+            samp_p = samp_dir / samp_name
+            qc_p = samp_dir / qc_name
+            in_bank = (bank_dir / f"ai_hook_{sid}.mp4").exists()
+            rec = mf.get(sid) if isinstance(mf.get(sid), dict) else {}
+            st = rec.get("status") or ("approved" if in_bank else ("quarantined" if samp_p.exists() else "missing"))
+            items.append({
+                "sku": sku_slug,
+                "sku_zh": sku_labels.get(sku_slug, sku_slug),
+                "scene_id": sid,
+                "title_zh": sc.get("title_zh", sid),
+                "in_bank": in_bank,
+                "status": st,
+                "grade": rec.get("grade") or ("A" if in_bank else "—"),
+                "score": rec.get("score") if rec.get("score") is not None else (85 if in_bank else 0),
+                "reason": rec.get("reason") or ("在库可用" if in_bank else "尚未生成"),
+                "has_video": samp_p.exists(),
+                "size_kb": round(samp_p.stat().st_size / 1024.0, 1) if samp_p.exists() else 0,
+                "video_url": f"/api/media/ai_hook/{sku_slug}/{samp_name}" if samp_p.exists() else "",
+                "qc_url": f"/api/media/ai_hook/{sku_slug}/{qc_name}" if qc_p.exists() else "",
+            })
+    active_cnt = sum(1 for x in items if x["in_bank"])
+    quarantined_cnt = sum(1 for x in items if not x["in_bank"] and x["has_video"])
+    return {"ok": True, "active_count": active_cnt, "quarantined_count": quarantined_cnt, "total": len(items), "items": items}
 
 
 def _set_typing(agent: str, text: str | None):
@@ -261,6 +309,57 @@ class HubHandler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers()
 
+    def _send_media_file(self, file_path: Path):
+        if not file_path.exists() or not file_path.is_file():
+            self.send_error(404, "Media not found")
+            return
+        ext = file_path.suffix.lower()
+        ctype = "video/mp4" if ext == ".mp4" else ("image/jpeg" if ext in (".jpg", ".jpeg") else "image/png")
+        size = file_path.stat().st_size
+        rng = self.headers.get("Range")
+        if rng and rng.startswith("bytes="):
+            try:
+                spec = rng.replace("bytes=", "").split(",")[0].strip()
+                s_str, e_str = spec.split("-", 1)
+                start = int(s_str) if s_str else 0
+                end = int(e_str) if e_str else size - 1
+                end = min(end, size - 1)
+                if start > end or start >= size:
+                    self.send_error(416, "Range Not Satisfiable")
+                    return
+                length = end - start + 1
+                self.send_response(206)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Accept-Ranges", "bytes")
+                self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+                self.send_header("Content-Length", str(length))
+                self.send_header("Cache-Control", "no-cache")
+                self.end_headers()
+                with open(file_path, "rb") as f:
+                    f.seek(start)
+                    rem = length
+                    while rem > 0:
+                        chunk = f.read(min(65536, rem))
+                        if not chunk:
+                            break
+                        self.wfile.write(chunk)
+                        rem -= len(chunk)
+                return
+            except Exception:
+                pass
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(size))
+        self.send_header("Cache-Control", "no-cache")
+        self.end_headers()
+        with open(file_path, "rb") as f:
+            while True:
+                chunk = f.read(65536)
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+
     def do_GET(self):
         parsed = urlparse(self.path)
         path = parsed.path
@@ -297,6 +396,20 @@ class HubHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/workflows/status":
             self._send_json(_wf_status())
+            return
+        if path == "/api/disk/status":
+            self._send_json(disk_janitor.get_disk_report(keep_samples=5))
+            return
+        if path == "/api/ai_hooks":
+            self._send_json(_list_ai_hooks_gallery())
+            return
+        if path.startswith("/api/media/ai_hook/"):
+            parts = path[len("/api/media/ai_hook/"):].split("/")
+            if len(parts) == 2 and re.fullmatch(r"[A-Za-z0-9_-]+", parts[0]) and re.fullmatch(r"[A-Za-z0-9_.-]+\.(mp4|jpg|png)", parts[1]):
+                fp = ROOT_DIR / "products" / parts[0] / "ai_hooks" / "samples" / parts[1]
+                self._send_media_file(fp)
+                return
+            self.send_error(400, "Invalid media path")
             return
         self.send_error(404, "Not found")
 
@@ -637,6 +750,40 @@ class HubHandler(BaseHTTPRequestHandler):
         if path == "/api/workflows/stop":
             wf_id = (body.get("wf_id") or "").strip()
             self._send_json(_wf_stop(wf_id))
+            return
+
+        if path == "/api/disk/clean":
+            mode = (body.get("mode") or "safe").strip()
+            keep = max(0, min(30, int(body.get("keep_samples") if body.get("keep_samples") is not None else 5)))
+            res = disk_janitor.run_cleanup(
+                dry_run=False,
+                keep_samples=keep,
+                upload_grace_hours=0,
+                reject_days=0,
+                include_delisted=True,
+                include_sliced_raw=(mode == "deep"),
+                raw_days=0,
+            )
+            res["report"] = disk_janitor.get_disk_report(keep_samples=keep)
+            self._send_json(res)
+            return
+
+        if path == "/api/ai_hooks/toggle":
+            sku = (body.get("sku") or "").strip()
+            sid = (body.get("scene_id") or "").strip()
+            action = (body.get("action") or "").strip()
+            reason = (body.get("reason") or "").strip()
+            if not sku or not sid:
+                self._send_json({"ok": False, "error": "缺少 sku 或 scene_id"}, 400)
+                return
+            if action == "quarantine":
+                res = wf7_mod.quarantine_hook(sku, sid, reason=reason or "老板在看板手动隔离", score=50, grade="C")
+            elif action == "restore":
+                res = wf7_mod.restore_hook(sku, sid, reason=reason or "老板在看板人工复核放行")
+            else:
+                self._send_json({"ok": False, "error": f"不支持的 action: {action}"}, 400)
+                return
+            self._send_json(res)
             return
 
         self.send_error(404, "Not found")

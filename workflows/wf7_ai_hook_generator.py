@@ -28,7 +28,7 @@ import urllib.parse
 import urllib.request
 import uuid
 import imageio_ffmpeg
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageOps, ImageStat
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "workflows"))
@@ -694,51 +694,245 @@ CLEAN_REF_OVERRIDES: dict[str, Path] = {
     "laptop_stand_mini_vn": ROOT / "tri_agent_hub/shared_files/ready_to_upload/laptop_stand_mini/_raw_plates/main_01_hook_a1_raw.png",
 }
 
-# Zero-cost local V3 raw editorial plates (already spotless, zero-text, product-locked on disk!)
-# Saves HK$0.50/frame Gemini image API spend by animating existing high-res plates directly on local RTX 4080!
+# Zero-cost local V3 raw editorial plates — STRICTLY single-scene photographic plates ONLY!
+# Multi-panel collages, white-bg cutout posters & split-face covers are BANNED here because
+# animating graphic-design posters in Wan2.1-VACE produces floating hands / teleporting subjects.
 LOCAL_V3_PLATES: dict[str, list[Path]] = {
     "dishcloth_zero_vn": [
         ROOT / "tri_agent_hub/shared_files/ready_to_upload/dishcloth_zero_v3/_raw_plates/raw_detail_01_story.png",
-        ROOT / "tri_agent_hub/shared_files/ready_to_upload/dishcloth_zero_v3/_raw_plates/raw_01_cover.png",
         ROOT / "tri_agent_hub/shared_files/ready_to_upload/dishcloth_zero_v3/_raw_plates/raw_02_macro.png",
         ROOT / "tri_agent_hub/shared_files/ready_to_upload/dishcloth_zero_v3/_raw_plates/raw_zoom_1.png",
         ROOT / "tri_agent_hub/shared_files/ready_to_upload/dishcloth_zero_v3/_raw_plates/raw_zoom_2.png",
     ],
     "eyebrow_razor_fulltest": [
+        # Only authentic live-action vanity shot allowed; sc02-05 MUST use Gemini single-scene first frames!
         ROOT / "tri_agent_hub/shared_files/ready_to_upload/eyebrow_razor_v3/_raw_plates/raw_detail_01_story.png",
-        ROOT / "tri_agent_hub/shared_files/ready_to_upload/eyebrow_razor_v3/_raw_plates/raw_01_cover.png",
-        ROOT / "tri_agent_hub/shared_files/ready_to_upload/eyebrow_razor_v3/_raw_plates/raw_02_macro.png",
-        ROOT / "tri_agent_hub/shared_files/ready_to_upload/eyebrow_razor_v3/_raw_plates/raw_zoom_1.png",
-        ROOT / "tri_agent_hub/shared_files/ready_to_upload/eyebrow_razor_v3/_raw_plates/raw_05_combo.png",
     ],
     "oval_face_sponge_vn": [
         ROOT / "tri_agent_hub/shared_files/ready_to_upload/oval_face_sponge_v3/_raw_plates/raw_detail_01_story.png",
-        ROOT / "tri_agent_hub/shared_files/ready_to_upload/oval_face_sponge_v3/_raw_plates/raw_01_cover.png",
         ROOT / "tri_agent_hub/shared_files/ready_to_upload/oval_face_sponge_v3/_raw_plates/raw_02_macro.png",
         ROOT / "tri_agent_hub/shared_files/ready_to_upload/oval_face_sponge_v3/_raw_plates/raw_zoom_2.png",
-        ROOT / "tri_agent_hub/shared_files/ready_to_upload/oval_face_sponge_v3/_raw_plates/raw_05_combo.png",
     ],
     "laptop_stand_mini_vn": [
         ROOT / "tri_agent_hub/shared_files/ready_to_upload/laptop_stand_mini_v3/_raw_plates/raw_detail_01_story.png",
         ROOT / "tri_agent_hub/shared_files/ready_to_upload/laptop_stand_mini_v3/_raw_plates/raw_02_macro.png",
         ROOT / "tri_agent_hub/shared_files/ready_to_upload/laptop_stand_mini_v3/_raw_plates/raw_zoom_1.png",
         ROOT / "tri_agent_hub/shared_files/ready_to_upload/laptop_stand_mini_v3/_raw_plates/raw_zoom_2.png",
-        ROOT / "tri_agent_hub/shared_files/ready_to_upload/laptop_stand_mini/_raw_plates/main_05_trust_a1_raw.png",
     ],
 }
 
 
-def build_local_zero_cost_frame(sku_id: str, scene_idx: int, out_path: Path) -> Path | None:
-    """Crop an existing zero-text high-res V3 studio plate into crisp 9:16 720x1280 at HK$0 API cost."""
-    cands = [p for p in LOCAL_V3_PLATES.get(sku_id, []) if p.exists()]
-    if not cands:
+def qc_manifest_path(sku_id: str) -> Path:
+    return ROOT / "products" / sku_id / "ai_hooks" / "ai_hooks_qc.json"
+
+
+def load_qc_manifest(sku_id: str) -> dict:
+    p = qc_manifest_path(sku_id)
+    if p.exists():
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+            if isinstance(d, dict):
+                return d
+        except Exception:
+            pass
+    return {}
+
+
+def save_qc_manifest(sku_id: str, manifest: dict):
+    p = qc_manifest_path(sku_id)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_suffix(".tmp")
+    tmp.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(p)
+
+
+def quarantine_hook(sku_id: str, scene_id: str, reason: str, score: int = 0, grade: str = "D") -> dict:
+    """Remove a defective AI hook from shot_bank/01_hook_pain/ while keeping sample MP4 for UI review."""
+    sku_dir = ROOT / "products" / sku_id
+    bank_mp4 = sku_dir / "shot_bank" / "01_hook_pain" / f"ai_hook_{scene_id}.mp4"
+    removed = False
+    if bank_mp4.exists():
+        bank_mp4.unlink(missing_ok=True)
+        removed = True
+    mf = load_qc_manifest(sku_id)
+    mf[scene_id] = {
+        "status": "quarantined",
+        "grade": grade,
+        "score": score,
+        "reason": reason,
+        "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+    }
+    save_qc_manifest(sku_id, mf)
+    return {"ok": True, "sku": sku_id, "scene_id": scene_id, "removed_from_bank": removed, "status": "quarantined"}
+
+
+def restore_hook(sku_id: str, scene_id: str, reason: str = "人工复核放行") -> dict:
+    """Restore a sample AI hook back into shot_bank/01_hook_pain/."""
+    sku_dir = ROOT / "products" / sku_id
+    sample_mp4 = sku_dir / "ai_hooks" / "samples" / f"ai_hook_{sku_id}_{scene_id}.mp4"
+    if not sample_mp4.exists():
+        return {"ok": False, "error": f"找不到样本视频: {sample_mp4.name}"}
+    bank_dir = sku_dir / "shot_bank" / "01_hook_pain"
+    bank_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(sample_mp4, bank_dir / f"ai_hook_{scene_id}.mp4")
+    mf = load_qc_manifest(sku_id)
+    prev = mf.get(scene_id) or {}
+    mf[scene_id] = {
+        "status": "approved",
+        "grade": prev.get("grade") if prev.get("grade") in ("S", "A+", "A", "B+") else "A",
+        "score": max(85, int(prev.get("score") or 85)),
+        "reason": reason,
+        "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+    }
+    save_qc_manifest(sku_id, mf)
+    return {"ok": True, "sku": sku_id, "scene_id": scene_id, "status": "approved"}
+
+
+def _call_gemini_vision_json(image_path: Path, prompt: str, timeout: int = 35) -> dict | None:
+    """Call Gemini VLM (from config/ai_vision.json) expecting a compact JSON response; returns None if unavailable."""
+    try:
+        cfg = load_gemini_cfg()
+    except Exception:
         return None
-    src = cands[scene_idx % len(cands)]
+    if cfg.get("provider", "gemini") != "gemini":
+        return None
+    base = cfg.get("base_url", "https://generativelanguage.googleapis.com/v1beta").rstrip("/")
+    b64 = base64.b64encode(image_path.read_bytes()).decode("ascii")
+    mime = "image/png" if image_path.suffix.lower() == ".png" else "image/jpeg"
+    payload = {
+        "contents": [{"parts": [{"inlineData": {"mimeType": mime, "data": b64}}, {"text": prompt}]}],
+        "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json"},
+    }
+    models = list(dict.fromkeys([cfg.get("model") or "gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"]))
+    for mdl in models:
+        url = f"{base}/models/{mdl}:generateContent?key={cfg['api_key']}"
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            txt = "".join(
+                pt.get("text", "")
+                for c in (data.get("candidates") or [])
+                for pt in ((c.get("content") or {}).get("parts") or [])
+            ).strip()
+            if txt.startswith("```"):
+                txt = txt.strip("`").lstrip("json").strip()
+            return json.loads(txt)
+        except Exception:
+            continue
+    return None
+
+
+def audit_first_frame_plate(frame_path: Path) -> tuple[bool, str]:
+    """Gate 1 (Pre-Generation): Block graphic-design posters, solid promo borders & split-face collages."""
+    try:
+        with Image.open(frame_path) as im:
+            rgb = im.convert("RGB")
+            w, h = rgb.size
+            # Check top/bottom 9% strips for flat solid promo banner borders (std dev < 7.0)
+            top_std = sum(ImageStat.Stat(rgb.crop((0, 0, w, max(8, int(h * 0.09)))).convert("RGB")).stddev) / 3.0
+            bot_std = sum(ImageStat.Stat(rgb.crop((0, int(h * 0.91), w, h)).convert("RGB")).stddev) / 3.0
+            if top_std < 6.5 and bot_std < 6.5:
+                return False, f"检测到上下纯色海报边框 (top_std={top_std:.1f}, bot_std={bot_std:.1f})，禁止喂给视频模型"
+    except Exception as exc:
+        return False, f"首帧读取失败: {exc}"
+
+    prompt = (
+        "You are a strict TikTok UGC video director screening a 9:16 first frame BEFORE image-to-video animation. "
+        "REJECT any image that is: (1) an e-commerce collage / graphic poster with floating cutout faces next to giant products, "
+        "(2) split-screen or multi-panel, (3) has colored/white promotional banner borders, or (4) has baked-in text/logos. "
+        "APPROVE ONLY a single continuous realistic real-world photographic scene with coherent perspective. "
+        'Return strict JSON: {"ok": true/false, "is_collage_or_poster": true/false, "reason": "short Chinese reason"}.'
+    )
+    res = _call_gemini_vision_json(frame_path, prompt)
+    if isinstance(res, dict):
+        ok = bool(res.get("ok")) and not bool(res.get("is_collage_or_poster"))
+        return ok, str(res.get("reason") or ("通过单场景实拍门禁" if ok else "AI检测为电商拼图/海报底图"))
+    return True, "本地边框检测通过 (VLM离线放行)"
+
+
+def _measure_storyboard_motion(qc_jpg: Path) -> float:
+    """Measure average pixel motion across the 4 frames inside a WF7 QC storyboard."""
+    try:
+        with Image.open(qc_jpg) as im:
+            rgb = im.convert("RGB")
+            # Layout matches make_4frame_storyboard: pad=10, header_h=44, cell=270x480
+            frames = []
+            for i in range(4):
+                x0 = 10 + i * 280
+                if x0 + 270 <= rgb.width and 44 + 480 <= rgb.height:
+                    frames.append(rgb.crop((x0, 44, x0 + 270, 524)).resize((135, 240)))
+            if len(frames) < 2:
+                return 10.0
+            diffs = []
+            for a, b in zip(frames[:-1], frames[1:]):
+                stat = ImageStat.Stat(ImageChops.difference(a, b))
+                diffs.append(sum(stat.mean) / 3.0)
+            return sum(diffs) / len(diffs)
+    except Exception:
+        return 10.0
+
+
+def audit_generated_hook_video(sku_id: str, scene_id: str, qc_jpg: Path, min_score: int = 80) -> tuple[bool, int, str, str]:
+    """Gate 2 (Post-Generation): Auto visual audit on 4-frame storyboard before publishing to shot_bank."""
+    motion = _measure_storyboard_motion(qc_jpg)
+    if motion < 1.8:
+        return False, 45, "D", f"画面几乎静止无动态变化 (motion={motion:.2f} < 1.8)"
+
+    prompt = (
+        f"You are a ruthless TikTok video quality auditor inspecting a 4-frame storyboard (0.1s -> 1.1s -> 2.2s -> 3.2s) "
+        f"of an AI-generated 3.5s product hook for SKU '{sku_id}' ({scene_id}). "
+        "STRICTLY REJECT (score < 75, pass=false) if ANY of the following occur: "
+        "(1) detached/extra/giant floating hands appearing out of nowhere, "
+        "(2) a person or body part abruptly teleporting into the frame mid-clip, "
+        "(3) the product severely morphing into a different object or melting, "
+        "(4) obvious e-commerce collage/poster borders or baked-in text/watermarks, "
+        "(5) product cut off awkwardly at extreme edges with frozen framing. "
+        'Return strict JSON: {"pass": true/false, "score": 0-100, "grade": "S/A/B+/C/D", "reason": "简短中文评价"}.'
+    )
+    res = _call_gemini_vision_json(qc_jpg, prompt)
+    if isinstance(res, dict):
+        score = int(res.get("score") or 0)
+        passed = bool(res.get("pass")) and score >= min_score
+        grade = str(res.get("grade") or ("A" if passed else "D"))
+        reason = str(res.get("reason") or ("视觉终审通过" if passed else "视觉终审未通过"))
+        return passed, score, grade, f"{reason} (motion={motion:.1f})"
+    # Fail-safe if Gemini API quota exhausted: require healthy motion energy >= 3.0
+    if motion >= 3.0:
+        return True, 82, "B+", f"本地动态检测通过 (motion={motion:.1f}, VLM暂不可用)"
+    return False, 65, "C", f"动态偏弱且 VLM 不可用 (motion={motion:.1f})"
+
+
+def count_eligible_missing(sku_id: str) -> int:
+    """Count curated scenes neither published in shot_bank nor quarantined (prevents WF0 infinite retries)."""
+    scenes = SKU_HOOK_SCENES.get(sku_id) or []
+    bank_dir = ROOT / "products" / sku_id / "shot_bank" / "01_hook_pain"
+    mf = load_qc_manifest(sku_id)
+    missing = 0
+    for sc in scenes:
+        sid = sc["id"]
+        if (bank_dir / f"ai_hook_{sid}.mp4").exists():
+            continue
+        if (mf.get(sid) or {}).get("status") in ("quarantined", "rejected_first_frame"):
+            continue
+        missing += 1
+    return missing
+
+
+def build_local_zero_cost_frame(sku_id: str, scene_idx: int, out_path: Path) -> Path | None:
+    """Crop an existing zero-text high-res single-scene V3 plate into 9:16 720x1280 at HK$0 API cost."""
+    cands = [p for p in LOCAL_V3_PLATES.get(sku_id, []) if p.exists()]
+    if not cands or scene_idx >= len(cands):
+        return None
+    src = cands[scene_idx]
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    # Bias right-side crop for raw_01_cover (where model + product sit) and center for studio/vertical plates
-    centering = (0.72, 0.48) if "raw_01_cover" in src.name else (0.5, 0.5)
     with Image.open(src) as im:
-        vert = ImageOps.fit(im.convert("RGB"), (720, 1280), method=Image.Resampling.LANCZOS, centering=centering)
+        vert = ImageOps.fit(im.convert("RGB"), (720, 1280), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
         vert.save(out_path, format="PNG")
     return out_path
 
@@ -781,6 +975,8 @@ def run_for_sku(
     reuse_frames: bool = True,
     next_missing: int = 0,
     local_zero_cost: bool = True,
+    retry_quarantined: bool = False,
+    skip_qa: bool = False,
 ) -> list[dict]:
     sku_dir = ROOT / "products" / sku_id
     override_ref = CLEAN_REF_OVERRIDES.get(sku_id)
@@ -792,10 +988,20 @@ def run_for_sku(
         raise ValueError(f"No hook scenes configured for SKU: {sku_id}")
 
     bank_dir = sku_dir / "shot_bank" / "01_hook_pain"
+    mf = load_qc_manifest(sku_id)
     if next_missing > 0:
-        selected = [(idx, sc) for idx, sc in enumerate(scenes) if not (bank_dir / f"ai_hook_{sc['id']}.mp4").exists()][:next_missing]
+        selected = []
+        for idx, sc in enumerate(scenes):
+            sid = sc["id"]
+            if (bank_dir / f"ai_hook_{sid}.mp4").exists():
+                continue
+            if not retry_quarantined and (mf.get(sid) or {}).get("status") in ("quarantined", "rejected_first_frame"):
+                continue
+            selected.append((idx, sc))
+            if len(selected) >= next_missing:
+                break
         if not selected:
-            print(f"[{sku_id}] All {len(scenes)} curated AI hook scenes already published in 01_hook_pain!", flush=True)
+            print(f"[{sku_id}] No eligible missing AI hook scenes (published or quarantined; pass --retry-quarantined --use-gemini-frames to regenerate).", flush=True)
             return []
     else:
         selected = list(enumerate(scenes[:count]))
@@ -806,13 +1012,28 @@ def run_for_sku(
         frame_path = sku_dir / "ai_hooks" / "frames" / f"{sid}.png"
         if not (reuse_frames and frame_path.exists()):
             if local_zero_cost and build_local_zero_cost_frame(sku_id, s_idx, frame_path):
-                print(f"[{sku_id} | {sid}] Step 1 (HK$0 API): Prepared 9:16 vertical first frame from local V3 plate -> {frame_path.name}", flush=True)
+                print(f"[{sku_id} | {sid}] Step 1 (HK$0 API): Prepared 9:16 vertical first frame from verified single-scene plate -> {frame_path.name}", flush=True)
             else:
-                print(f"[{sku_id} | {sid}] Step 1: Generating 9:16 zero-text first frame via Gemini...", flush=True)
+                print(f"[{sku_id} | {sid}] Step 1: Generating 9:16 single-scene zero-text first frame via Gemini...", flush=True)
                 generate_first_frame_gemini(identity_png, scene["first_frame_prompt"], frame_path)
                 print(f"[{sku_id} | {sid}] First frame saved -> {frame_path.name}", flush=True)
         else:
             print(f"[{sku_id} | {sid}] Reusing existing first frame -> {frame_path.name}", flush=True)
+
+        # Gate 1: Block collage / e-commerce promo poster first frames BEFORE burning 5 min on RTX 4080!
+        if not skip_qa:
+            plate_ok, plate_reason = audit_first_frame_plate(frame_path)
+            print(f"[{sku_id} | {sid}] Gate 1 首帧门禁: {'✅ PASS' if plate_ok else '❌ BLOCKED'} — {plate_reason}", flush=True)
+            if not plate_ok:
+                mf[sid] = {
+                    "status": "rejected_first_frame",
+                    "grade": "D",
+                    "score": 30,
+                    "reason": f"首帧拦截: {plate_reason}",
+                    "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+                }
+                save_qc_manifest(sku_id, mf)
+                continue
 
         print(f"[{sku_id} | {sid}] Step 2: Uploading to local ComfyUI :8188 & running Wan2.1-VACE-1.3B...", flush=True)
         t0 = time.time()
@@ -832,19 +1053,38 @@ def run_for_sku(
         qc_jpg = sku_dir / "ai_hooks" / "samples" / f"qc_{sku_id}_{sid}.jpg"
         make_4frame_storyboard(sample_mp4, qc_jpg, f"{sku_id} | {sid} ({elapsed}s)")
 
-        bank_path = None
-        if publish_to_bank:
-            bank_dir = sku_dir / "shot_bank" / "01_hook_pain"
-            bank_dir.mkdir(parents=True, exist_ok=True)
-            bank_path = bank_dir / f"ai_hook_{sid}.mp4"
-            shutil.copy2(sample_mp4, bank_path)
+        # Gate 2: Post-generation 4-frame visual QA gate BEFORE entering shot_bank/01_hook_pain/!
+        qa_pass, qa_score, qa_grade, qa_reason = (True, 90, "A", "skip_qa") if skip_qa else audit_generated_hook_video(sku_id, sid, qc_jpg)
+        print(f"[{sku_id} | {sid}] Gate 2 视觉终审: {'✅ PASS' if qa_pass else '❌ QUARANTINED'} [{qa_grade}/{qa_score}分] — {qa_reason}", flush=True)
 
-        print(f"[{sku_id} | {sid}] DONE in {elapsed}s -> {sample_mp4} (QC: {qc_jpg.name})", flush=True)
+        bank_path = None
+        if qa_pass:
+            mf[sid] = {
+                "status": "approved",
+                "grade": qa_grade,
+                "score": qa_score,
+                "reason": qa_reason,
+                "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+            }
+            save_qc_manifest(sku_id, mf)
+            if publish_to_bank:
+                bank_dir = sku_dir / "shot_bank" / "01_hook_pain"
+                bank_dir.mkdir(parents=True, exist_ok=True)
+                bank_path = bank_dir / f"ai_hook_{sid}.mp4"
+                shutil.copy2(sample_mp4, bank_path)
+        else:
+            quarantine_hook(sku_id, sid, reason=qa_reason, score=qa_score, grade=qa_grade)
+
+        print(f"[{sku_id} | {sid}] DONE in {elapsed}s -> {sample_mp4} (QC: {qc_jpg.name}, published={bool(bank_path)})", flush=True)
         results.append({
             "sku_id": sku_id,
             "scene_id": sid,
             "title_zh": scene["title_zh"],
             "elapsed_sec": elapsed,
+            "qa_pass": qa_pass,
+            "qa_score": qa_score,
+            "qa_grade": qa_grade,
+            "qa_reason": qa_reason,
             "first_frame": str(frame_path),
             "sample_mp4": str(sample_mp4),
             "qc_storyboard": str(qc_jpg),
@@ -860,10 +1100,12 @@ def main():
     ap.add_argument("--next-missing", type=int, default=0, help="Idempotently render only the next N missing scenes not yet in shot_bank/01_hook_pain/")
     ap.add_argument("--steps", type=int, default=24)
     ap.add_argument("--frames", type=int, default=57, help="Frames at 16fps (57 = 3.56s)")
-    ap.add_argument("--publish-to-bank", action="store_true", help="Copy finished clips into shot_bank/01_hook_pain/")
+    ap.add_argument("--publish-to-bank", action="store_true", help="Copy QA-approved clips into shot_bank/01_hook_pain/")
     ap.add_argument("--auto-start-comfy", action="store_true", help="Auto-start D:\\ComfyUI_4080 if :8188 is offline")
     ap.add_argument("--no-reuse-frames", action="store_true")
-    ap.add_argument("--use-gemini-frames", action="store_true", help="Call paid Gemini image API instead of HK$0 local V3 plates")
+    ap.add_argument("--use-gemini-frames", action="store_true", help="Call Gemini image API for clean single-scene first frames")
+    ap.add_argument("--retry-quarantined", action="store_true", help="Allow regenerating previously quarantined scenes")
+    ap.add_argument("--skip-qa", action="store_true", help="Skip visual QA gates (debug only)")
     args = ap.parse_args()
 
     if not ensure_comfy_online(auto_start=args.auto_start_comfy):
@@ -881,11 +1123,13 @@ def main():
                 reuse_frames=not args.no_reuse_frames,
                 next_missing=args.next_missing,
                 local_zero_cost=not args.use_gemini_frames,
+                retry_quarantined=args.retry_quarantined,
+                skip_qa=args.skip_qa,
             )
         )
     summary_path = ROOT / "config/wf7_ai_hooks_last_run.json"
     summary_path.write_text(json.dumps(all_res, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"\n=== WF7 COMPLETE: {len(all_res)} AI original hooks generated -> {summary_path} ===", flush=True)
+    print(f"\n=== WF7 COMPLETE: {len(all_res)} AI original hooks processed -> {summary_path} ===", flush=True)
 
 
 if __name__ == "__main__":

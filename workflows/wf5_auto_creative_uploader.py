@@ -505,6 +505,21 @@ def run_uploader(
         "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
     })
     print(f"=== ✅ WF5 本轮结束 | 成功零弹窗上传={uploaded_total} 条 | 队列剩余={rem} 条 ===", flush=True)
+    if uploaded_total > 0:
+        try:
+            import disk_janitor
+            c_res = disk_janitor.run_cleanup(
+                dry_run=False,
+                keep_samples=5,
+                upload_grace_hours=24,
+                reject_days=3,
+                include_delisted=False,
+                include_sliced_raw=False,
+            )
+            if c_res.get("freed_mb", 0) > 0:
+                print(f"  [Disk Janitor] 上传后自动归档瘦身释放 {c_res['freed_mb']} MB (D: 剩 {c_res['drive_after']['free_gb']} GB)", flush=True)
+        except Exception as exc:
+            print(f"  [Disk Janitor WARN] {exc}", flush=True)
     return {"ok": len(errors) == 0, "uploaded": uploaded_total, "remaining": rem, "errors": errors}
 
 

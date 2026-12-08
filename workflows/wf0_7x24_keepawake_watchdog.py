@@ -31,6 +31,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "workflows"))
 import silent_win  # noqa: F401 - prevent flashing black CMD windows on Windows
 from cdp_lock import ensure_cdp_browser
+import disk_janitor
+import wf7_ai_hook_generator as wf7_mod
 
 STATE_FILE = ROOT / "config/wf0_watchdog_state.json"
 CORE4_SKUS = "dishcloth_zero_vn,oval_face_sponge_vn,laptop_stand_mini_vn,eyebrow_razor_fulltest"
@@ -112,6 +114,7 @@ def main():
     last_wf5 = 0.0
     last_wf6 = 0.0
     last_wf7 = 0.0
+    last_disk_clean = 0.0
     restarts = {"web8788": 0, "hub8799": 0, "wf4": 0, "wf3": 0, "wf7": 0}
     print(f"[WF0 7x24 3-Lane Watchdog] Started PID={os.getpid()}", flush=True)
 
@@ -176,8 +179,9 @@ def main():
                         actions.append("restarted_wf4")
                         wf4_running = True
 
-                # Fill missing AI original hooks (target 5/SKU = 20 total) at HK$0 Gemini API spend!
-                if not wf7_running and ai_hooks_total < 20 and (now - last_wf7) >= 300:
+                # Fill only truly eligible unrendered AI original hooks (never retry quarantined collage scenes!)
+                wf7_eligible = sum(wf7_mod.count_eligible_missing(s) for s in CORE4_SKUS.split(","))
+                if not wf7_running and wf7_eligible > 0 and (now - last_wf7) >= 300:
                     res = http_json(
                         "http://127.0.0.1:8799/api/workflows/run",
                         {"wf_id": "wf7", "skus": CORE4_SKUS, "next_missing": 1},
@@ -185,8 +189,26 @@ def main():
                     if res.get("ok"):
                         last_wf7 = now
                         restarts["wf7"] += 1
-                        actions.append(f"started_wf7_hk0({ai_hooks_total}/20)")
+                        actions.append(f"started_wf7_hk0(eligible={wf7_eligible})")
                         wf7_running = True
+
+                # ── DISK JANITOR: Daily scheduled cleanup + <50GB auto deep clean ─
+                d_stat = disk_janitor._drive_stats(ROOT)
+                need_urgent_clean = d_stat["free_gb"] < disk_janitor.WARN_FREE_GB and (now - last_disk_clean) >= 3600
+                need_daily_clean = (now - last_disk_clean) >= 86400
+                if need_urgent_clean or need_daily_clean:
+                    c_res = disk_janitor.run_cleanup(
+                        dry_run=False,
+                        keep_samples=5,
+                        upload_grace_hours=0 if need_urgent_clean else 24,
+                        reject_days=0 if need_urgent_clean else 3,
+                        include_delisted=True,
+                        include_sliced_raw=True,
+                        raw_days=1 if need_urgent_clean else 7,
+                    )
+                    last_disk_clean = now
+                    if c_res.get("freed_mb", 0) > 1.0 or need_urgent_clean:
+                        actions.append(f"disk_clean({c_res['freed_gb']}GB_freed,free={c_res['drive_after']['free_gb']}GB)")
 
                 # ── LANE B (Chrome 9222): Drain WF5 Creative Upload Queue ─────
                 cdp9222_busy = wf5_running or wf8_running or wf9_running
@@ -236,6 +258,7 @@ def main():
             except Exception as exc:
                 actions.append(f"hub_check_err:{exc}")
 
+        d_cur = disk_janitor._drive_stats(ROOT)
         save_state({
             "pid": os.getpid(),
             "updated_at": ts,
@@ -249,6 +272,8 @@ def main():
             "wf7_running_4080": wf7_running,
             "ai_hooks_total": ai_hooks_total,
             "queue_pending_total": pending_total,
+            "disk_free_gb": d_cur["free_gb"],
+            "disk_level": d_cur["level"],
             "restarts": restarts,
             "last_actions": actions,
         })
