@@ -172,19 +172,30 @@ def download_thumb(pid: str, img_url: str) -> Path | None:
         return out_png
     if not img_url or not img_url.startswith("http"):
         return None
-    try:
-        req = urllib.request.Request(
-            img_url,
-            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36"},
-        )
-        raw = urllib.request.urlopen(req, timeout=20).read()
-        with Image.open(io.BytesIO(raw)) as im:
-            sq = ImageOps.fit(im.convert("RGB"), (156, 156), method=Image.Resampling.LANCZOS)
-            sq.save(out_png, format="PNG")
-        return out_png
-    except Exception as exc:
-        print(f"  [WARN] thumb download failed for {pid}: {exc}")
-        return None
+    candidates = [img_url]
+    if "~tplv-" in img_url:
+        base_u = img_url.split("~tplv-")[0]
+        candidates.append(base_u + "~tplv-aphluv4xwc-resize-webp:800:800.webp")
+        candidates.append(base_u)
+    last_exc = None
+    for cand in dict.fromkeys(candidates):
+        try:
+            req = urllib.request.Request(
+                cand,
+                headers={
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36",
+                    "Referer": "https://www.fastmoss.com/",
+                },
+            )
+            raw = urllib.request.urlopen(req, timeout=20).read()
+            with Image.open(io.BytesIO(raw)) as im:
+                sq = ImageOps.fit(im.convert("RGB"), (156, 156), method=Image.Resampling.LANCZOS)
+                sq.save(out_png, format="PNG")
+            return out_png
+        except Exception as exc:
+            last_exc = exc
+    print(f"  [WARN] thumb download failed for {pid}: {last_exc}")
+    return None
 
 
 def _styles():
