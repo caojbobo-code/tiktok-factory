@@ -1,0 +1,245 @@
+{
+  "hour": 4,
+  "category_slug": "hair_styling_tools",
+  "category_zh": "美发造型工具与头皮按摩梳饰",
+  "fee_pct": 0.215,
+  "fee_label": "美发个护 21.5%+3K₫",
+  "products": [
+    {
+      "pid": "1735230854483314367",
+      "name_zh": "高弹气囊防静电顺发按摩梳（白牌大号礼盒款）",
+      "shop_name": "MINISO Beauty VN (跨境)",
+      "is_crossborder": true,
+      "bench_comm_pct": 12,
+      "price_vnd": 79000,
+      "price_sku_text": "对标售 76,630₫–79,000₫ | 我方建议 79,000₫（总销1.95万 · GMV 13.41亿₫）",
+      "sales_7d": 55,
+      "sales_28d": 1450,
+      "video_count": 1631,
+      "roas": 0,
+      "img_url": "https://s.500fd.com/tt_product/4351f3f6b4e441bb87790108c199fd68~tplv-aphluv4xwc-crop-webp:1254:1254.webp",
+      "shop_url": "https://shop.tiktok.com/view/product/1735230854483314367",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1735230854483314367",
+      "mold_rule": "ABS+高弹TPU气囊气垫防静电顺发按摩梳（圆头梳齿按摩头皮、减少扯断打结长发与静电炸毛，约110g；平阳仓白牌精装/大小双梳装避开MINISO品牌词！）",
+      "keywords_1688": "气囊顺发梳 防静电按摩气垫梳 长发不打结护发梳 义乌工厂批发",
+      "weight_g": 110,
+      "unit_rmb": 5.2,
+      "price_note": "精装气垫梳估¥5.2",
+      "tiktok_videos": [
+        {
+          "url": "https://www.tiktok.com/@luv2cozzy_/video/7685298133240155412",
+          "label": "高播 · 一梳到底对比",
+          "hook": "打结长发一梳顺滑不扯断+按压气囊回弹呼吸孔特写"
+        },
+        {
+          "url": "https://www.tiktok.com/@thuongtantinh.2/video/7707658679620750612",
+          "label": "头皮按摩解压实拍",
+          "hook": "圆润梳齿轻按头皮舒缓减压，掉发女生直呼真香"
+        },
+        {
+          "url": "https://www.tiktok.com/@aheng.tth/video/7714977960385678612",
+          "label": "新品动销实拍",
+          "hook": "防静电柔顺长发前后对比+外观开箱种草"
+        }
+      ],
+      "fee_pct": 0.215,
+      "fee_label": "美发个护 21.5%+3K₫",
+      "_econ": {
+        "margin_pct": 40.7,
+        "be_roi": 2.45,
+        "aff15_rmb": 5.18,
+        "ad_profit_rmb": 0.15,
+        "land_pack_vnd": 6388
+      },
+      "_score": 77.0,
+      "_hour": 4,
+      "_cat_zh": "美发造型工具与头皮按摩梳饰"
+    },
+    {
+      "pid": "1731890289183982825",
+      "name_zh": "丝绒记忆棉无热睡眠卷发棒套装（发箍+大肠圈+抓夹）",
+      "shop_name": "BAYLASKIN - HAIR (跨境)",
+      "is_crossborder": true,
+      "bench_comm_pct": 7,
+      "price_vnd": 89000,
+      "price_sku_text": "对标售 69,404₫–157,618₫ | 建议完整套装 89,000₫（蓝海仅23达人出3,812单 · 仅7%佣金!）",
+      "sales_7d": 48,
+      "sales_28d": 420,
+      "video_count": 56,
+      "roas": 0,
+      "img_url": "https://s.500fd.com/tt_product/430f879bc80d48a9af24468b79eb4df7~tplv-aphluv4xwc-resize-jpeg:800:800.jpeg",
+      "shop_url": "https://shop.tiktok.com/view/product/1731890289183982825",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1731890289183982825",
+      "mold_rule": "丝绒面料+高弹海绵芯无热卷发棒 + 2枚大肠发圈 + 1枚固定抓夹（0插电不伤发！睡前缠绕早起拆卷3秒变大波浪，蓝海仅23达人、对标仅7%低佣，我方15%高佣必爆！）",
+      "keywords_1688": "丝绒无热卷发棒套装 懒人睡觉海绵卷发带大波浪不伤发 义乌批发",
+      "weight_g": 100,
+      "unit_rmb": 6.0,
+      "price_note": "丝绒4件套装估¥6.0",
+      "tiktok_videos": [
+        {
+          "url": "https://www.tiktok.com/@xan.xanne/video/7697456702031023380",
+          "label": "高转化 · 早起拆卷变身",
+          "hook": "一觉醒来拆开无热卷发带，瞬间呈现自然法式大波浪不伤发"
+        },
+        {
+          "url": "https://www.tiktok.com/@xan.xanne/video/7706573564014595349",
+          "label": "30秒缠绕教程",
+          "hook": "手把手教睡前30秒缠好头发，翻身不硌头超舒适"
+        },
+        {
+          "url": "https://www.tiktok.com/@ea.syy/video/7710518991692778773",
+          "label": "同赛道平价卷发实测",
+          "hook": "无热卷发前后对比，直发3小时变身蓬松韩系卷发"
+        }
+      ],
+      "fee_pct": 0.215,
+      "fee_label": "美发个护 21.5%+3K₫",
+      "_econ": {
+        "margin_pct": 42.0,
+        "be_roi": 2.38,
+        "aff15_rmb": 6.11,
+        "ad_profit_rmb": 0.45,
+        "land_pack_vnd": 5916
+      },
+      "_score": 75.0,
+      "_hour": 4,
+      "_cat_zh": "美发造型工具与头皮按摩梳饰"
+    },
+    {
+      "pid": "1729582197585316561",
+      "name_zh": "食品级软硅胶护甲防断发洗头按摩梳（双支装组合）",
+      "shop_name": "Mịn Màng Việt Nam (跨境)",
+      "is_crossborder": true,
+      "bench_comm_pct": 10,
+      "price_vnd": 74000,
+      "price_sku_text": "对标售 73,965₫–214,390₫ | 主推双支装 74,000₫（总销3,025 · 1,213视频 · 10%佣金）",
+      "sales_7d": 38,
+      "sales_28d": 360,
+      "video_count": 1213,
+      "roas": 0,
+      "img_url": "https://s.500fd.com/tt_product/dc8bc4fd7a82434bbd8751c345e2a7c2~tplv-aphluv4xwc-crop-webp:2000:2000.webp",
+      "shop_url": "https://shop.tiktok.com/view/product/1729582197585316561",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1729582197585316561",
+      "mold_rule": "食品级一体软硅胶圆锥齿洗头按摩梳（长美甲女生洗头防勾断美甲+深层起泡清洁头皮止痒，单支75g，双支家庭装150g售74K₫高毛利！）",
+      "keywords_1688": "硅胶洗头刷 软硅胶头皮按摩洗头梳 护美甲防掉发干湿两用 义乌批发",
+      "weight_g": 150,
+      "unit_rmb": 5.6,
+      "price_note": "双支装约¥2.8×2=¥5.6",
+      "tiktok_videos": [
+        {
+          "url": "https://www.tiktok.com/@maitrithuc2019/video/7689523986434379029",
+          "label": "单条52单 · 痛点实测",
+          "hook": "按压软硅胶齿展示Q弹不伤头皮，深层搓洗头皮油脂超爽"
+        },
+        {
+          "url": "https://www.tiktok.com/@huong.review9494/video/7706719091737840914",
+          "label": "护美甲洗头演示",
+          "hook": "长美甲女生洗头救星：丰富泡沫不扯断发、不伤美甲"
+        }
+      ],
+      "fee_pct": 0.215,
+      "fee_label": "美发个护 21.5%+3K₫",
+      "_econ": {
+        "margin_pct": 33.5,
+        "be_roi": 2.98,
+        "aff15_rmb": 3.49,
+        "ad_profit_rmb": -1.22,
+        "land_pack_vnd": 8274
+      },
+      "_score": 60.0,
+      "_hour": 4,
+      "_cat_zh": "美发造型工具与头皮按摩梳饰"
+    },
+    {
+      "pid": "1737000109099484343",
+      "name_zh": "懒人韩系丸子头/花苞头盘发棒多件套（4–6件礼盒装）",
+      "shop_name": "Lam misa Việt Nam (跨境)",
+      "is_crossborder": true,
+      "bench_comm_pct": 10,
+      "price_vnd": 59000,
+      "price_sku_text": "对标16K–120K₫ | 必做4–6件组合卖 59,000₫（总销3.54万 · 近7天77单 · 10%佣金）",
+      "sales_7d": 77,
+      "sales_28d": 650,
+      "video_count": 770,
+      "roas": 0,
+      "img_url": "https://s.500fd.com/tt_product/1f2387172dc94d20b61a61cc5a5b173b~tplv-aphluv4xwc-crop-webp:1254:1254.webp",
+      "shop_url": "https://shop.tiktok.com/view/product/1737000109099484343",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1737000109099484343",
+      "mold_rule": "加厚海绵/丝绒包布记忆金属盘发棒 + U型发针 + 法式抓夹组合（4–6件套仅70g！严禁卖17K低价单支，主推59K₫组合装拉高毛利！）",
+      "keywords_1688": "韩系丸子头盘发神器 懒人海绵花苞头盘发棒套装 义乌发饰工厂批发",
+      "weight_g": 70,
+      "unit_rmb": 4.2,
+      "price_note": "4-6件组合装估¥4.2",
+      "tiktok_videos": [
+        {
+          "url": "https://www.tiktok.com/@cogiaotocdai9/video/7701548997198073106",
+          "label": "单视频1,733单 / 59万播🔥",
+          "hook": "10秒一卷一扣瞬间出饱满韩系高丸子头，发量少秒变发量王者"
+        },
+        {
+          "url": "https://www.tiktok.com/@be_sunny_va_me/video/7714935373654232340",
+          "label": "近7天爆量 · 上手教程",
+          "hook": "手残党零基础一卷即成，上班上学出门省5分钟"
+        }
+      ],
+      "fee_pct": 0.215,
+      "fee_label": "美发个护 21.5%+3K₫",
+      "_econ": {
+        "margin_pct": 37.8,
+        "be_roi": 2.64,
+        "aff15_rmb": 3.42,
+        "ad_profit_rmb": -0.33,
+        "land_pack_vnd": 4501
+      },
+      "_score": 60.0,
+      "_hour": 4,
+      "_cat_zh": "美发造型工具与头皮按摩梳饰"
+    },
+    {
+      "pid": "1731897087998658196",
+      "name_zh": "加厚大毛圈菠萝格超吸水速干发帽（2条装组合·jackcao合规可测！）",
+      "shop_name": "LUCI.brand (跨境)",
+      "is_crossborder": true,
+      "bench_comm_pct": 10,
+      "fee_pct": 0.19,
+      "fee_label": "家居卫浴(毛巾) 19.0%+3K₫",
+      "price_vnd": 69000,
+      "price_sku_text": "对标单条 28K / 2-3条装 59K–89K₫ | 主推2条装 69,000₫（总销14.72万 · GMV 38.93亿₫）",
+      "sales_7d": 120,
+      "sales_28d": 177,
+      "video_count": 2040,
+      "roas": 0,
+      "img_url": "https://s.500fd.com/tt_product/767a492abca14ddcb6edf4b498d3f2af~tplv-aphluv4xwc-resize-webp:800:800.webp",
+      "shop_url": "https://shop.tiktok.com/view/product/1731897087998658196",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1731897087998658196",
+      "mold_rule": "加厚大毛圈/大菠萝格超细纤维干发帽（2条装组合约150g，纯织物耐摔0破损！归属「家居用品>卫浴用品>毛巾」19%低扣点且 jackcao 100% 合规可上！）",
+      "keywords_1688": "加厚大菠萝格干发帽 超强吸水珊瑚绒包头巾 义乌源头工厂批发",
+      "weight_g": 150,
+      "unit_rmb": 6.4,
+      "price_note": "2条装约¥3.2×2=¥6.4",
+      "tiktok_videos": [
+        {
+          "url": "https://www.tiktok.com/@tocdep_moingay/video/7699384423451479317",
+          "label": "高转化 · 倒水秒吸实测",
+          "hook": "倒一杯水秒速吸干不滴水 + 湿长发包住3分钟立干对比"
+        },
+        {
+          "url": "https://www.tiktok.com/@tocdep_moingay/video/7715431571574000917",
+          "label": "近期爆量 · 大毛圈质感",
+          "hook": "近景拉丝展示大毛圈柔软不掉毛，护发免吹风高温伤害"
+        }
+      ],
+      "_econ": {
+        "margin_pct": 28.2,
+        "be_roi": 3.55,
+        "aff15_rmb": 2.32,
+        "ad_profit_rmb": -2.07,
+        "land_pack_vnd": 8274
+      },
+      "_score": 35.0,
+      "_hour": 4,
+      "_cat_zh": "美发造型工具与头皮按摩梳饰"
+    }
+  ],
+  "generated_at": "2026-12-08 03:11:01"
+}
