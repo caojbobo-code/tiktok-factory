@@ -24,6 +24,46 @@
       --red: #ef4444;
     }
     * { box-sizing: border-box; }
+    #view-live, #view-approvals { overflow-y: auto; }
+    .lv-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .lv-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; flex: 1; min-width: 170px; margin-bottom: 12px; }
+    .lv-row .lv-card { margin-bottom: 0; }
+    .lv-status { display: flex; align-items: center; gap: 12px; flex: 2; min-width: 300px; }
+    .lv-light { width: 22px; height: 22px; border-radius: 50%; background: var(--dim); flex: 0 0 22px; }
+    .lv-rendering { background: #22c55e; box-shadow: 0 0 14px #22c55e; animation: lvpulse 1.2s infinite; }
+    .lv-sleeping { background: var(--blue); box-shadow: 0 0 10px var(--blue); }
+    .lv-idle { background: var(--grok); box-shadow: 0 0 10px var(--grok); }
+    .lv-error { background: var(--red); box-shadow: 0 0 14px var(--red); }
+    @keyframes lvpulse { 50% { opacity: .45; } }
+    .lv-h { font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
+    .lv-big { font-size: 18px; font-weight: 800; }
+    .lv-sub { font-size: 12px; color: var(--muted); line-height: 1.6; }
+    .lv-num { font-size: 15px; font-weight: 800; margin-top: 6px; }
+    .lv-gauge, .lv-bar { height: 10px; background: var(--card2); border-radius: 6px; overflow: hidden; border: 1px solid var(--border); }
+    .lv-gauge > div { height: 100%; width: 0; transition: width .6s, background .6s; }
+    .lv-bar { margin: 6px 0; }
+    .lv-bar > div { height: 100%; background: linear-gradient(90deg, var(--agy), var(--pink)); transition: width .6s; }
+    .lv-frame { width: 100%; max-height: 560px; object-fit: contain; border-radius: 8px; background: #000; min-height: 200px; }
+    .lv-lane { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .lv-stage { background: var(--card2); border: 1px solid var(--border-hi); border-radius: 10px; padding: 8px 12px; text-align: center; min-width: 92px; }
+    .lv-arrow { color: var(--dim); font-size: 18px; }
+    .lv-skurow { display: flex; align-items: center; gap: 10px; margin: 4px 0; }
+    .lv-skuname { width: 260px; font-weight: 700; font-size: 12px; }
+    .lv-skunum { width: 150px; text-align: right; font-size: 12px; }
+    .lv-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+    .lv-tile { position: relative; cursor: pointer; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); background: #000; aspect-ratio: 9/16; }
+    .lv-tile:hover { border-color: var(--agy); }
+    .lv-tile img { width: 100%; height: 100%; object-fit: cover; }
+    .lv-nothumb { display: flex; align-items: center; justify-content: center; height: 100%; font-size: 30px; }
+    .lv-cap { position: absolute; bottom: 0; left: 0; right: 0; font-size: 10px; padding: 4px; background: linear-gradient(transparent, rgba(0,0,0,.85)); }
+    .lv-score { position: absolute; top: 4px; right: 4px; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 6px; background: var(--card2); }
+    .lv-score.ok { background: #065f46; color: #6ee7b7; } .lv-score.mid { background: #78350f; color: #fcd34d; } .lv-score.bad { background: #7f1d1d; color: #fca5a5; }
+    .lv-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.75); z-index: 999; align-items: center; justify-content: center; }
+    .lv-modal.show { display: flex; }
+    .lv-modal-in { background: var(--card); border: 1px solid var(--border-hi); border-radius: 12px; padding: 12px; }
+    .lv-modal-in video { max-height: 80vh; max-width: 90vw; border-radius: 8px; background: #000; }
+    .lv-kv { display: flex; justify-content: space-between; gap: 8px; }
+    .lv-appr { display: flex; gap: 12px; padding: 10px; border-bottom: 1px solid var(--border); }
     html, body { height: 100%; margin: 0; background: radial-gradient(circle at 20% 0%, #13192e 0%, var(--bg) 55%); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13px; overflow: hidden; }
 
     .app { display: grid; grid-template-columns: 248px minmax(0, 1fr) 316px; height: 100vh; }
@@ -199,6 +239,8 @@
       <button class="ntab active" id="nav-kanban" onclick="switchView('kanban')"><span>📊 可视化任务看板</span><span class="sm-pill sm-todo" id="nav-todo-cnt">0待批</span></button>
       <button class="ntab" id="nav-workflows" onclick="switchView('workflows')"><span>🤖 自动化工作流中心</span><span class="sm-pill sm-ok" id="nav-wf-cnt">6引擎</span></button>
       <button class="ntab" id="nav-scout" onclick="switchView('scout')"><span>🔍 选品官 SCOUT 雷达</span><span class="sm-pill sm-ok" id="nav-scout-cnt">0品</span></button>
+      <button class="ntab" id="nav-live" onclick="switchView('live')"><span>🎬 视频工厂直播间</span><span class="sm-pill sm-ok" id="nav-live-cnt">—</span></button>
+      <button class="ntab" id="nav-approvals" onclick="switchView('approvals')"><span>🛡️ 审批中心</span><span class="sm-pill sm-todo" id="nav-appr-cnt">0待审</span></button>
       <button class="ntab" id="nav-chat" onclick="switchView('chat')"><span>💬 四方协作群聊</span><span style="font-size:11px">#总指挥群</span></button>
     </div>
 
@@ -612,6 +654,31 @@
       <div class="scout-grid" id="scoutGrid"></div>
     </section>
 
+    <!-- VIEW: VIDEO FACTORY LIVE ROOM -->
+    <section class="pane" id="view-live">
+      <div class="lv-row">
+        <div class="lv-card lv-status"><div class="lv-light" id="lvLight"></div><div><div class="lv-big" id="lvLabel">加载中...</div><div class="lv-sub" id="lvWf4"></div></div></div>
+        <div class="lv-card"><div class="lv-h">GPU 利用率</div><div class="lv-gauge"><div id="gGpu"></div></div><div class="lv-num" id="tGpu">—</div></div>
+        <div class="lv-card"><div class="lv-h">NVENC 编码器</div><div class="lv-gauge"><div id="gEnc"></div></div><div class="lv-num" id="tEnc">—</div></div>
+        <div class="lv-card"><div class="lv-h">显存</div><div class="lv-gauge"><div id="gMem"></div></div><div class="lv-num" id="tMem">—</div></div>
+        <div class="lv-card" id="pnlCard"><div class="lv-h">📈 今日P&amp;L</div><div id="pnlBody" class="lv-sub">暂无数据</div></div>
+      </div>
+      <div class="lv-row">
+        <div class="lv-card" style="flex:0 0 380px"><div class="lv-h">📺 实时画面 (每5s)</div><img id="lvFrame" class="lv-frame" alt="暂无画面"></div>
+        <div class="lv-card" style="flex:1"><div class="lv-h">⚙️ 当前任务</div><div id="lvJob" class="lv-sub">—</div>
+          <div class="lv-h" style="margin-top:14px">🏊 流水线泳道</div><div class="lv-lane" id="lvLane"></div>
+          <div class="lv-h" style="margin-top:14px">🎯 各 SKU 进度 (审计通过 / 目标)</div><div id="lvSkus"></div></div>
+      </div>
+      <div class="lv-card"><div class="lv-h">🧱 今日成片墙 (最新 24 条 · 点击播放)</div><div class="lv-wall" id="lvWall"></div></div>
+    </section>
+
+    <!-- VIEW: APPROVAL CENTER -->
+    <section class="pane" id="view-approvals">
+      <div class="lv-card"><div class="lv-h">🛡️ 待审批的高风险操作 (改价 / 佣金 / 库存 / 上下架)</div><div id="apprList"></div></div>
+    </section>
+
+    <div id="lvModal" class="lv-modal" onclick="if(event.target===this)closeLvModal()"><div class="lv-modal-in"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b id="lvModalTitle"></b><button class="btn-sm" onclick="closeLvModal()">✕ 关闭</button></div><video id="lvVideo" controls autoplay playsinline></video></div></div>
+
     <!-- VIEW 3: GROUP CHAT -->
     <section class="chat-pane" id="view-chat">
       <div class="messages" id="msgStream"></div>
@@ -678,7 +745,7 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&l
 
 function switchView(v) {
   currentView = v;
-  ["kanban", "workflows", "scout", "chat"].forEach(k => {
+  ["kanban", "workflows", "scout", "live", "approvals", "chat"].forEach(k => {
     document.getElementById("nav-" + k).classList.toggle("active", k === v);
     document.getElementById("view-" + k).classList.toggle("active", k === v);
   });
@@ -686,11 +753,15 @@ function switchView(v) {
     kanban:    ["📊 可视化总调度任务看板", "点卡片上的「✅ 老板一键批准并派发」即刻放行执行，无需切回聊天框"],
     workflows: ["🤖 自动化工作流中心", "1. 对标主图详情 · 2. 自动上架 · 3. 达人全新池建联 · 4. 24h 自驱视频厂（一键启停）"],
     scout:     ["🔍 选品官 SCOUT 爆款雷达", "FastMoss 越南专业版 + Gió Mát DNA 实时评分 · 一键拍板发越南仓或跨境测品"],
+    live:      ["🎬 视频工厂直播间", "RTX 4080 NVENC 实时渲染 · GPU 仪表 · 流水线泳道 · 今日成片墙"],
+    approvals: ["🛡️ 审批中心", "改价/改佣金/设库存等高风险动作，老板一键批准或驳回"],
     chat:      ["💬 四方协作群聊 (#总指挥群)", "所有批准记录、交接报告与 @Codex 自动回复实时同步于此"],
   };
   document.getElementById("headTitle").textContent = titles[v][0];
   document.getElementById("headSub").textContent = titles[v][1];
   if (v === "workflows") { refreshWorkflows(); refreshDisk(); refreshAiHooks(); }
+  if (v === "live") { refreshLive(); refreshLiveFrame(); refreshPnl(); }
+  if (v === "approvals") { refreshApprovals(); }
 }
 
 function toggleAgentFilter(ag) {
@@ -1300,6 +1371,102 @@ refreshPatrol();
 refreshBrowsers();
 setInterval(() => { refresh(false); refreshWorkflows(); refreshPatrol(); }, 2500);
 setInterval(() => { if (currentView === "workflows") { refreshDisk(); refreshBrowsers(); } }, 30000);
+
+// ===== 🎬 视频工厂直播间 =====
+function lvEsc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function lvGauge(id, tid, pct, txt) {
+  const el = document.getElementById(id); if (!el) return;
+  pct = Math.max(0, Math.min(100, pct || 0));
+  el.style.width = pct + "%";
+  el.style.background = pct > 85 ? "var(--red)" : (pct > 50 ? "var(--grok)" : "var(--codex)");
+  document.getElementById(tid).textContent = txt;
+}
+function lvFmtS(s) { s = s || 0; const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60; return (h ? h + "h" : "") + m + "m" + x + "s"; }
+let lvWallSig = "";
+async function refreshLive() {
+  try {
+    const d = await (await fetch("/api/video/live")).json();
+    const light = document.getElementById("lvLight");
+    light.className = "lv-light lv-" + d.light;
+    document.getElementById("lvLabel").textContent = d.label + (d.countdown_s != null ? " · 下次心跳 " + lvFmtS(d.countdown_s) : "");
+    const w = d.wf4 || {};
+    document.getElementById("lvWf4").textContent = `WF4 PID ${w.pid || "—"} ${w.alive ? "存活" : "未存活"} · 第 ${w.cycle ?? "—"} 轮 · 当前 ${w.active_sku || "—"} · 状态更新 ${w.updated_at || "—"}`;
+    document.getElementById("nav-live-cnt").textContent = d.light === "rendering" ? "渲染中" : (d.light === "error" ? "异常" : "待机");
+    const g = d.gpu || {};
+    lvGauge("gGpu", "tGpu", g.util, g.ok ? g.util + "% · " + (g.temp ?? "—") + "°C" : "nvidia-smi 不可用");
+    lvGauge("gEnc", "tEnc", g.enc, g.ok ? g.enc + "%" : "—");
+    const mp = g.mem_total ? Math.round(100 * g.mem_used / g.mem_total) : 0;
+    lvGauge("gMem", "tMem", mp, g.ok ? `${(g.mem_used/1024).toFixed(1)} / ${(g.mem_total/1024).toFixed(1)} GB` : "—");
+    const j = d.job;
+    document.getElementById("lvJob").innerHTML = j
+      ? `<div style="font-size:14px;font-weight:800">${lvEsc(j.sku)} · 本批 ${j.count ?? "?"} 条</div>
+         <div class="lv-bar"><div style="width:${j.progress || 0}%"></div></div>
+         <div>已出 ${j.done}${j.count ? " / " + j.count : ""} 条 (${j.progress ?? "—"}%) · 已用时 ${lvFmtS(j.elapsed_s)} · PID ${j.pid} · ffmpeg 进程 ${j.ffmpeg_procs}</div>`
+      : "当前无渲染任务";
+    document.getElementById("lvLane").innerHTML = (d.pipeline || []).map((p, i) =>
+      `${i ? '<div class="lv-arrow">→</div>' : ""}<div class="lv-stage"><div class="lv-h">${lvEsc(p.label)}</div><div class="lv-big">${p.count}</div></div>`).join("");
+    document.getElementById("lvSkus").innerHTML = (d.skus || []).map(s => {
+      const pct = Math.min(100, Math.round(100 * s.approved / (s.target || 500)));
+      return `<div class="lv-skurow"><div class="lv-skuname">${lvEsc(s.sku)}<span class="lv-sub"> · ${lvEsc(s.phase)}</span></div>
+        <div class="lv-bar" style="flex:1"><div style="width:${pct}%"></div></div>
+        <div class="lv-skunum">${s.approved}/${s.target} · 今日 +${s.today}</div></div>`;
+    }).join("");
+    const sig = (d.latest || []).map(v => v.file + v.status).join("|");
+    if (sig !== lvWallSig) {
+      lvWallSig = sig;
+      document.getElementById("lvWall").innerHTML = (d.latest || []).map(v => {
+        const sc = v.score != null ? v.score : "待审";
+        const cls = v.score == null ? "" : (v.score >= 85 ? "ok" : (v.score >= 78 ? "mid" : "bad"));
+        return `<div class="lv-tile" data-url="${lvEsc(v.url)}" data-title="${lvEsc(v.file)}" onclick="openLvModal(this.dataset.url, this.dataset.title)" title="${lvEsc(v.reason)}">
+          ${v.thumb ? `<img src="${lvEsc(v.thumb)}" loading="lazy">` : `<div class="lv-nothumb">🎞️</div>`}
+          <span class="lv-score ${cls}">${sc}</span>
+          <div class="lv-cap">${lvEsc(v.sku)}<br>${lvEsc(v.mtime)}</div></div>`;
+      }).join("") || '<div class="lv-sub">暂无成片</div>';
+    }
+  } catch (e) { console.warn("live refresh failed", e); }
+}
+function refreshLiveFrame() { const im = document.getElementById("lvFrame"); if (im) im.src = "/api/video/frame?t=" + Date.now(); }
+function openLvModal(url, title) { document.getElementById("lvModalTitle").textContent = title; const v = document.getElementById("lvVideo"); v.src = url; document.getElementById("lvModal").classList.add("show"); v.play().catch(() => {}); }
+function closeLvModal() { const v = document.getElementById("lvVideo"); v.pause(); v.removeAttribute("src"); v.load(); document.getElementById("lvModal").classList.remove("show"); }
+async function refreshPnl() {
+  try {
+    const d = await (await fetch("/api/pnl")).json();
+    const el = document.getElementById("pnlBody");
+    if (!d.data || typeof d.data !== "object") { el.textContent = "暂无数据 (config/pnl_latest.json 未生成)"; return; }
+    el.innerHTML = Object.entries(d.data).map(([k, v]) => `<div class="lv-kv"><span>${lvEsc(k)}</span><b>${lvEsc(typeof v === "object" ? JSON.stringify(v).slice(0, 60) : v)}</b></div>`).join("");
+  } catch (e) { console.warn("pnl failed", e); }
+}
+// ===== 🛡️ 审批中心 =====
+async function refreshApprovals() {
+  try {
+    const d = await (await fetch("/api/approvals")).json();
+    const items = (d.items || []).slice().reverse();
+    const pending = items.filter(x => (x.status || "pending") === "pending").length;
+    document.getElementById("nav-appr-cnt").textContent = pending + "待审";
+    const el = document.getElementById("apprList");
+    if (!items.length) { el.innerHTML = '<div class="lv-sub" style="padding:24px;text-align:center">✅ 暂无待审批操作</div>'; return; }
+    el.innerHTML = items.map(a => {
+      const st = a.status || "pending";
+      const btns = st === "pending"
+        ? `<button class="btn-sm" style="border-color:var(--codex);color:#6ee7b7" onclick="decideApproval('${lvEsc(a.id)}','approve')">✅ 批准</button>
+           <button class="btn-sm" style="border-color:var(--red);color:#fca5a5" onclick="decideApproval('${lvEsc(a.id)}','reject')">❌ 驳回</button>`
+        : `<span class="lv-score ${st === "approved" || st === "executed" ? "ok" : "bad"}" style="position:static">${lvEsc(st)}</span>`;
+      const fmt = v => lvEsc(typeof v === "object" ? JSON.stringify(v) : v);
+      return `<div class="lv-appr"><div style="flex:1"><div><b>${lvEsc(a.action)}</b> · ${lvEsc(a.shop)} · <span class="lv-sub">${lvEsc(a.target)}</span></div>
+        <div class="lv-sub">${fmt(a.before)} → <b style="color:var(--grok)">${fmt(a.after)}</b> · ${lvEsc(a.reason)}</div>
+        <div class="lv-sub">#${lvEsc(a.id)} · ${lvEsc(a.created_at)}</div></div><div style="display:flex;gap:6px;align-items:center">${btns}</div></div>`;
+    }).join("");
+  } catch (e) { console.warn("approvals failed", e); }
+}
+async function decideApproval(id, decision) {
+  const r = await (await fetch("/api/approvals/decide", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({id, decision})})).json();
+  if (!r.ok) alert("操作失败: " + (r.error || ""));
+  refreshApprovals();
+}
+setInterval(() => { if (currentView === "live") refreshLive(); }, 2000);
+setInterval(() => { if (currentView === "live") refreshLiveFrame(); }, 5000);
+setInterval(() => { if (currentView === "live") refreshPnl(); if (currentView === "approvals") refreshApprovals(); }, 15000);
+refreshApprovals();
 </script>
 </body>
 </html>

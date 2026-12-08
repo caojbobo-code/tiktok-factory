@@ -287,6 +287,274 @@ def _run_codex_bg(prompt: str, from_agent: str, channel: str, title: str = ""):
         _set_typing("codex", None)
 
 
+# ======================= 🎬 视频工厂直播间 / 🛡️ 审批中心 / 📈 P&L =======================
+PRODUCTS_DIR = (ROOT_DIR / "products").resolve()
+APPROVALS_FILE = ROOT_DIR / "config" / "approvals_pending.json"
+PNL_FILE = ROOT_DIR / "config" / "pnl_latest.json"
+LIVE_SKUS = ("dishcloth_zero_vn", "oval_face_sponge_vn", "laptop_stand_mini_vn", "eyebrow_razor_fulltest")
+FRAME_DIR = Path(os.environ.get("TEMP", str(HUB_DIR))) / "tk_hub_live_frames"
+_LIVE_CACHE: dict = {}
+_LIVE_LOCK = threading.Lock()
+_NOWIN = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000) if os.name == "nt" else 0
+
+
+def _cached(key: str, ttl: float, fn):
+    now = time.time()
+    with _LIVE_LOCK:
+        ent = _LIVE_CACHE.get(key)
+        if ent and now - ent[0] < ttl:
+            return ent[1]
+    val = fn()
+    with _LIVE_LOCK:
+        _LIVE_CACHE[key] = (time.time(), val)
+    return val
+
+
+def _read_json_file(p: Path, default=None):
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return default
+
+
+def _list_procs() -> list[dict]:
+    """Return [{pid, name, cmd, created}] of python/ffmpeg processes (cached 3s)."""
+    def _q():
+        try:
+            ps = ("Get-CimInstance Win32_Process -Filter \"Name like 'python%' or Name like 'ffmpeg%'\" | "
+                  "Select-Object ProcessId,Name,CommandLine,@{n='C';e={$_.CreationDate.ToString('yyyy-MM-dd HH:mm:ss')}} | ConvertTo-Json -Compress")
+            out = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, timeout=8,
+                                 creationflags=_NOWIN).stdout.decode("utf-8", "replace").strip()
+            data = json.loads(out) if out else []
+            if isinstance(data, dict):
+                data = [data]
+            return [{"pid": d.get("ProcessId"), "name": d.get("Name") or "", "cmd": d.get("CommandLine") or "", "created": d.get("C") or ""} for d in data]
+        except Exception:
+            return []
+    return _cached("procs", 3.0, _q)
+
+
+def _gpu_stats() -> dict:
+    def _q():
+        try:
+            out = subprocess.run(["nvidia-smi", "--query-gpu=name,utilization.gpu,utilization.encoder,memory.used,memory.total,temperature.gpu",
+                                  "--format=csv,noheader,nounits"], capture_output=True, timeout=5, creationflags=_NOWIN).stdout.decode("utf-8", "replace")
+            p = [x.strip() for x in out.strip().splitlines()[0].split(",")]
+            return {"ok": True, "name": p[0], "util": int(float(p[1])), "enc": int(float(p[2])),
+                    "mem_used": int(float(p[3])), "mem_total": int(float(p[4])), "temp": int(float(p[5]))}
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)[:120], "util": 0, "enc": 0, "mem_used": 0, "mem_total": 0}
+    return _cached("gpu", 1.5, _q)
+
+
+def _sku_videos(sku: str) -> list[Path]:
+    od = PRODUCTS_DIR / sku / "output"
+    return [p for p in od.glob("*.mp4")] if od.exists() else []
+
+
+def _video_url(p: Path) -> str:
+    from urllib.parse import quote
+    return "/api/media/video?path=" + quote(str(p))
+
+
+def _live_status() -> dict:
+    today = time.strftime("%Y-%m-%d")
+    wf4 = _read_json_file(WF4_STATE_FILE, {}) or {}
+    procs = _list_procs()
+    pids = {p["pid"] for p in procs}
+    renders = [p for p in procs if "02_mix_and_render" in p["cmd"]]
+    ffmpegs = [p for p in procs if p["name"].lower().startswith("ffmpeg")]
+    auditors = [p for p in procs if "07_output_auditor" in p["cmd"]]
+    wf4_pid = wf4.get("pid")
+    wf4_alive = bool(wf4_pid in pids) or any("wf4_24h_video_factory_loop" in p["cmd"] for p in procs)
+    upd = wf4.get("updated_at") or ""
+    try:
+        stale_s = time.time() - time.mktime(time.strptime(upd, "%Y-%m-%d %H:%M:%S"))
+    except Exception:
+        stale_s = None
+
+    # per-SKU stats + output videos
+    skus, all_vids = [], []
+    for sku in LIVE_SKUS:
+        st = (wf4.get("skus") or {}).get(sku, {})
+        meta = _read_json_file(PRODUCTS_DIR / sku / "output" / "_output_meta.json", {}) or {}
+        vids = _sku_videos(sku)
+        today_cnt = 0
+        for v in vids:
+            try:
+                mt = v.stat().st_mtime
+            except OSError:
+                continue
+            if time.strftime("%Y-%m-%d", time.localtime(mt)) == today:
+                today_cnt += 1
+            rec = meta.get(v.name) if isinstance(meta.get(v.name), dict) else {}
+            all_vids.append((mt, sku, v, rec))
+        skus.append({"sku": sku, "approved": int(st.get("approved") or 0), "target": int(st.get("target") or 500),
+                     "core_clips": st.get("core_clips"), "phase": st.get("phase") or "—", "today": today_cnt,
+                     "total_videos": len(vids),
+                     "audited": sum(1 for r in meta.values() if isinstance(r, dict) and r.get("audit_verdict")),
+                     "rejected": sum(1 for r in meta.values() if isinstance(r, dict) and r.get("status") == "rejected")})
+    all_vids.sort(key=lambda x: x[0], reverse=True)
+    latest = []
+    for mt, sku, v, rec in all_vids[:24]:
+        mv = re.match(r"(.+?_v\d+)", v.stem)
+        qc = v.parent / ("qc_" + (mv.group(1) if mv else v.stem) + ".jpg")
+        latest.append({"sku": sku, "file": v.name, "mtime": time.strftime("%m-%d %H:%M:%S", time.localtime(mt)),
+                       "url": _video_url(v), "thumb": _video_url(qc) if qc.exists() else "",
+                       "score": rec.get("audit_score"), "verdict": rec.get("audit_verdict") or "", "status": rec.get("status") or "pending",
+                       "reason": (rec.get("audit_reason") or "")[:80], "duration": rec.get("duration")})
+
+    # pipeline swimlane
+    q = _read_json_file(QUEUE_FILE, {}) or {}
+    qitems = q if isinstance(q, list) else (q.get("items") or [])
+    qstat: dict[str, int] = {}
+    for it in qitems:
+        if isinstance(it, dict):
+            qstat[it.get("status") or "?"] = qstat.get(it.get("status") or "?", 0) + 1
+    def _cnt_sources():
+        n_src = n_clip = 0
+        for sku in LIVE_SKUS:
+            sd = PRODUCTS_DIR / sku
+            for sub in ("raw", "sources", "downloads"):
+                if (sd / sub).exists():
+                    n_src += sum(1 for _ in (sd / sub).glob("*.mp4"))
+            if (sd / "shot_bank").exists():
+                n_clip += sum(1 for _ in (sd / "shot_bank").glob("*/*.mp4"))
+        return n_src, n_clip
+    n_src, n_clip = _cached("srccnt", 60.0, _cnt_sources)
+    pipeline = [
+        {"key": "sources", "label": "📥 素材源", "count": n_src},
+        {"key": "clips", "label": "✂️ 切片库", "count": n_clip},
+        {"key": "rendered", "label": "🎞️ 已渲染", "count": sum(s["total_videos"] for s in skus)},
+        {"key": "audited", "label": "🧠 已审计", "count": sum(s["audited"] for s in skus)},
+        {"key": "queued", "label": "📦 待上传", "count": qstat.get("ready_to_upload", 0)},
+        {"key": "uploaded", "label": "🚀 已上传", "count": qstat.get("uploaded", 0)},
+    ]
+
+    # current job
+    job = None
+    if renders:
+        r = renders[0]
+        m_sku = re.search(r"products[\\/]+([A-Za-z0-9_-]+)", r["cmd"])
+        m_cnt = re.search(r"--count\s+(\d+)", r["cmd"])
+        sku = m_sku.group(1) if m_sku else (wf4.get("active_sku") or "?")
+        total = int(m_cnt.group(1)) if m_cnt else None
+        try:
+            t0 = time.mktime(time.strptime(r["created"], "%Y-%m-%d %H:%M:%S"))
+        except Exception:
+            t0 = time.time()
+        done = sum(1 for (mt, s, v, rec) in all_vids if s == sku and mt >= t0)
+        job = {"sku": sku, "count": total, "done": done, "progress": round(100.0 * done / total, 1) if total else None,
+               "elapsed_s": int(time.time() - t0), "pid": r["pid"], "started": r["created"], "ffmpeg_procs": len(ffmpegs)}
+
+    # status light
+    if renders or ffmpegs:
+        light, label = "rendering", "🟢 渲染中"
+    elif auditors:
+        light, label = "rendering", "🧠 AI 审计中"
+    elif not wf4_alive:
+        light, label = "error", "🔴 WF4 未运行"
+    elif stale_s is not None and stale_s > 1800 and not str((wf4.get("skus") or {}).get(wf4.get("active_sku") or "", {}).get("phase", "")).startswith("render"):
+        light, label = "idle", "🟡 空闲 (状态>30分钟未变)"
+    else:
+        light, label = "sleeping", "🔵 休眠/监听中"
+    countdown = None
+    if light == "sleeping" and stale_s is not None:
+        countdown = max(0, 900 - int(stale_s) % 900)  # WF4 heartbeat every 15min
+    return {"ok": True, "now": time.strftime("%Y-%m-%d %H:%M:%S"), "light": light, "label": label,
+            "countdown_s": countdown, "wf4": {"pid": wf4_pid, "alive": wf4_alive, "cycle": wf4.get("cycle"),
+            "active_sku": wf4.get("active_sku"), "updated_at": upd, "stale_s": int(stale_s) if stale_s is not None else None,
+            "queue_pending": wf4.get("queue_pending")},
+            "gpu": _gpu_stats(), "job": job, "skus": skus, "pipeline": pipeline, "queue_status": qstat, "latest": latest}
+
+
+def _newest_mp4s(n: int = 4) -> list[Path]:
+    best = []
+    for sku in LIVE_SKUS:
+        od = PRODUCTS_DIR / sku / "output"
+        if not od.exists():
+            continue
+        for p in list(od.glob("*.mp4")) + list(od.glob("_work_*/*.mp4")):
+            try:
+                mt = p.stat().st_mtime
+            except OSError:
+                continue
+            best.append((mt, p))
+    best.sort(key=lambda x: x[0], reverse=True)
+    return [p for _, p in best[:n]]
+
+
+def _ffmpeg_exe() -> str:
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        return "ffmpeg"
+
+
+def _live_frame() -> bytes | None:
+    def _make():
+        FRAME_DIR.mkdir(parents=True, exist_ok=True)
+        out = FRAME_DIR / "live_frame.jpg"
+        for src, args in ((s, a) for s in _newest_mp4s(4) for a in (["-sseof", "-0.6"], ["-ss", "0"])):
+            try:
+                if out.exists():
+                    out.unlink()
+                subprocess.run([_ffmpeg_exe(), "-y", "-hide_banner", "-loglevel", "error", *args, "-i", str(src),
+                                "-frames:v", "1", "-vf", "scale=360:-2", "-q:v", "4", str(out)],
+                               capture_output=True, timeout=8, creationflags=_NOWIN)
+                if out.exists() and out.stat().st_size > 0:
+                    data = out.read_bytes()
+                    _LIVE_CACHE["frame_last_good"] = (time.time(), data)
+                    return data
+            except Exception:
+                pass
+        return (_LIVE_CACHE.get("frame_last_good") or (0, None))[1]
+    return _cached("frame", 5.0, _make)
+
+
+def _safe_product_path(raw: str) -> Path | None:
+    try:
+        p = Path(raw).resolve()
+        p.relative_to(PRODUCTS_DIR)
+    except Exception:
+        return None
+    if p.suffix.lower() not in (".mp4", ".jpg", ".jpeg", ".png"):
+        return None
+    return p
+
+
+def _approvals_list() -> dict:
+    data = _read_json_file(APPROVALS_FILE, [])
+    items = data if isinstance(data, list) else (data.get("items") or data.get("approvals") or []) if isinstance(data, dict) else []
+    return {"ok": True, "exists": APPROVALS_FILE.exists(), "items": items}
+
+
+def _approvals_decide(aid, decision: str) -> dict:
+    if decision not in ("approve", "reject"):
+        return {"ok": False, "error": "decision must be approve|reject"}
+    try:
+        import guardrails  # workflows/guardrails.py (sys.path includes WF_DIR)
+        res = guardrails.approve(aid) if decision == "approve" else guardrails.reject(aid)
+        return {"ok": True, "via": "guardrails", "result": res}
+    except ImportError:
+        pass
+    except Exception as exc:
+        return {"ok": False, "error": f"guardrails error: {exc}"}
+    data = _read_json_file(APPROVALS_FILE, [])
+    items = data if isinstance(data, list) else (data.get("items") or [])
+    hit = False
+    for it in items:
+        if isinstance(it, dict) and str(it.get("id")) == str(aid):
+            it["status"] = "approved" if decision == "approve" else "rejected"
+            it["decided_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+            hit = True
+    if not hit:
+        return {"ok": False, "error": f"approval {aid} not found"}
+    APPROVALS_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"ok": True, "via": "json"}
+
+
 class HubHandler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
@@ -420,6 +688,38 @@ class HubHandler(BaseHTTPRequestHandler):
                 },
             })
             return
+        if path == "/favicon.ico":
+            self.send_response(204)
+            self.end_headers()
+            return
+        if path == "/api/video/live":
+            self._send_json(_live_status())
+            return
+        if path == "/api/video/frame":
+            data = _live_frame()
+            if not data:
+                self.send_error(404, "No frame available")
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "image/jpeg")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+        if path == "/api/media/video":
+            fp = _safe_product_path((qs.get("path") or [""])[0])
+            if not fp:
+                self.send_error(403, "Path not allowed")
+                return
+            self._send_media_file(fp)
+            return
+        if path == "/api/approvals":
+            self._send_json(_approvals_list())
+            return
+        if path == "/api/pnl":
+            self._send_json({"ok": True, "exists": PNL_FILE.exists(), "data": _read_json_file(PNL_FILE, None)})
+            return
         if path.startswith("/api/media/ai_hook/"):
             parts = path[len("/api/media/ai_hook/"):].split("/")
             if len(parts) == 2 and re.fullmatch(r"[A-Za-z0-9_-]+", parts[0]) and re.fullmatch(r"[A-Za-z0-9_.-]+\.(mp4|jpg|png)", parts[1]):
@@ -472,6 +772,9 @@ class HubHandler(BaseHTTPRequestHandler):
             self._send_json({"jsonrpc": "2.0", "id": rid, "error": {"code": -32601, "message": f"Method not found: {method}"}}, 400)
             return
 
+        if path == "/api/approvals/decide":
+            self._send_json(_approvals_decide(body.get("id"), str(body.get("decision") or "")))
+            return
         if path == "/api/context/save":
             res = core.update_shared_context(
                 {
