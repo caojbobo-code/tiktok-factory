@@ -115,7 +115,7 @@ def main():
     last_wf6 = 0.0
     last_wf7 = 0.0
     last_disk_clean = 0.0
-    restarts = {"web8788": 0, "hub8799": 0, "wf4": 0, "wf3": 0, "wf7": 0}
+    restarts = {"web8788": 0, "hub8799": 0, "wf4": 0, "wf3": 0, "wf7": 0, "wf10": 0}
     print(f"[WF0 7x24 3-Lane Watchdog] Started PID={os.getpid()}", flush=True)
 
     while True:
@@ -141,7 +141,7 @@ def main():
             time.sleep(3)
             hub_up = http_ok("http://127.0.0.1:8799/api/workflows/status")
 
-        wf4_running = wf3_running = wf5_running = wf6_running = wf7_running = False
+        wf4_running = wf3_running = wf5_running = wf6_running = wf7_running = wf10_running = False
         pending_total = 0
         ai_hooks_total = 0
 
@@ -156,6 +156,7 @@ def main():
                 wf7_running = bool((wfs.get("wf7") or {}).get("running"))
                 wf8_running = bool((wfs.get("wf8") or {}).get("running"))
                 wf9_running = bool((wfs.get("wf9") or {}).get("running"))
+                wf10_running = bool((wfs.get("wf10") or {}).get("running"))
                 qmap = st.get("queue_by_sku") or {}
                 pending_total = sum(int(v or 0) for v in qmap.values())
                 ai_map = st.get("ai_hooks_by_sku") or {}
@@ -178,6 +179,22 @@ def main():
                         restarts["wf4"] += 1
                         actions.append("restarted_wf4")
                         wf4_running = True
+
+                # ── LANE A (Agent Patrol): Keep WF10 Auto-Dispatch Patrol alive 7x24 ─
+                if not wf10_running:
+                    res = http_json(
+                        "http://127.0.0.1:8799/api/workflows/run",
+                        {
+                            "wf_id": "wf10",
+                            "interval": 180,
+                            "max_codex_per_day": 6,
+                            "stale_hours": 8.0,
+                        },
+                    )
+                    if res.get("ok"):
+                        restarts["wf10"] += 1
+                        actions.append("started_wf10_patrol")
+                        wf10_running = True
 
                 # Fill only truly eligible unrendered AI original hooks (never retry quarantined collage scenes!)
                 wf7_eligible = sum(wf7_mod.count_eligible_missing(s) for s in CORE4_SKUS.split(","))
@@ -270,6 +287,7 @@ def main():
             "wf5_running_9222": wf5_running,
             "wf6_running_9223": wf6_running,
             "wf7_running_4080": wf7_running,
+            "wf10_running_patrol": wf10_running,
             "ai_hooks_total": ai_hooks_total,
             "queue_pending_total": pending_total,
             "disk_free_gb": d_cur["free_gb"],

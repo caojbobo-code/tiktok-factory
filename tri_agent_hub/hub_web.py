@@ -30,6 +30,7 @@ sys.path.insert(0, str(WF_DIR))
 import silent_win  # noqa: F401 - hide child console windows on Windows
 import disk_janitor
 import wf7_ai_hook_generator as wf7_mod
+import wf10_auto_dispatch_patrol as wf10_mod
 import hub_core as core
 import hub_mcp as mcp_mod
 
@@ -47,6 +48,7 @@ WF_STATE: dict[str, dict] = {
     "wf7": {"running": False, "pid": None, "cmd": "", "started_at": "", "exit_code": None, "logs": deque(maxlen=160), "proc": None},
     "wf8": {"running": False, "pid": None, "cmd": "", "started_at": "", "exit_code": None, "logs": deque(maxlen=160), "proc": None},
     "wf9": {"running": False, "pid": None, "cmd": "", "started_at": "", "exit_code": None, "logs": deque(maxlen=160), "proc": None},
+    "wf10": {"running": False, "pid": None, "cmd": "", "started_at": "", "exit_code": None, "logs": deque(maxlen=160), "proc": None},
 }
 
 
@@ -222,6 +224,7 @@ def _wf_status() -> dict:
         "queue_by_sku": queue_by_sku,
         "ai_hooks_by_sku": ai_hooks_by_sku,
         "ai_hooks_quarantined": ai_hooks_quarantined,
+        "wf10_state": wf10_mod._load_state(),
     }
 
 
@@ -402,6 +405,9 @@ class HubHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/ai_hooks":
             self._send_json(_list_ai_hooks_gallery())
+            return
+        if path == "/api/patrol/status":
+            self._send_json(wf10_mod.get_patrol_status())
             return
         if path.startswith("/api/media/ai_hook/"):
             parts = path[len("/api/media/ai_hook/"):].split("/")
@@ -744,6 +750,21 @@ class HubHandler(BaseHTTPRequestHandler):
                 cmd = [py, "-u", str(WF_DIR / "wf9_v3_listing_updater.py"), "--product-id", pid_s, "--kit-dir", kdir]
                 self._send_json(_wf_start("wf9", cmd))
                 return
+            if wf_id == "wf10":
+                cmd = [
+                    py, "-u", str(WF_DIR / "wf10_auto_dispatch_patrol.py"),
+                    "--interval", str(max(30, int(body.get("interval") or 180))),
+                    "--max-codex-per-day", str(max(1, int(body.get("max_codex_per_day") or 6))),
+                    "--stale-hours", str(float(body.get("stale_hours") or 8.0)),
+                ]
+                if body.get("no_codex_auto"):
+                    cmd.append("--no-codex-auto")
+                if body.get("no_pool_refill"):
+                    cmd.append("--no-pool-refill")
+                if body.get("once"):
+                    cmd.append("--once")
+                self._send_json(_wf_start("wf10", cmd))
+                return
             self._send_json({"ok": False, "error": f"不支持的工作流: {wf_id}"}, 400)
             return
 
@@ -783,6 +804,31 @@ class HubHandler(BaseHTTPRequestHandler):
             else:
                 self._send_json({"ok": False, "error": f"不支持的 action: {action}"}, 400)
                 return
+            self._send_json(res)
+            return
+
+        if path == "/api/patrol/tick":
+            res = wf10_mod.run_patrol_tick(
+                auto_dispatch_codex=bool(body.get("auto_dispatch_codex", True)),
+                auto_refill_pool=bool(body.get("auto_refill_pool", True)),
+                max_codex_per_day=max(1, int(body.get("max_codex_per_day") or 6)),
+                dry_run=bool(body.get("dry_run", False)),
+            )
+            self._send_json(res)
+            return
+
+        if path == "/api/patrol/pool/add":
+            title = (body.get("title") or "").strip()
+            if not title:
+                self._send_json({"ok": False, "error": "请填写后备任务标题"}, 400)
+                return
+            res = wf10_mod.add_standby_item(
+                owner=body.get("owner") or "codex",
+                title=title,
+                spec=(body.get("spec") or title).strip(),
+                priority=body.get("priority") or "high",
+                channel=body.get("channel") or "general",
+            )
             self._send_json(res)
             return
 

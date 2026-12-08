@@ -248,6 +248,21 @@
     <!-- VIEW 1: VISUAL KANBAN BOARD -->
     <section class="pane active" id="view-kanban">
       <div class="agent-grid4" id="agentGauges"></div>
+      <!-- WF10 LIVE PATROL & IDLE AUTO-DISPATCH BAR -->
+      <div style="background:var(--card);border:1px solid rgba(168,85,247,.38);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px" id="patrolBanner">
+        <div style="min-width:0;flex:1">
+          <div style="font-weight:800;font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            🧭 WF10 · 智能派单巡逻官（谁空着就给谁派活）
+            <span class="sm-pill sm-ok" id="patrol-pill">加载中...</span>
+            <span style="font-size:11px;color:#c4b5fd;font-weight:600" id="patrol-pool-pill"></span>
+          </div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:3px" id="patrol-detail">正在检测 4 位 Agent 实时忙闲与后备任务弹药池...</div>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <button class="btn-approve" style="padding:6px 12px;font-size:12px" onclick="runPatrolNow()">🧭 立即巡逻派一轮</button>
+          <button class="btn-sm" style="border-color:rgba(168,85,247,.55);color:#e9d5ff;padding:6px 10px" onclick="switchView('workflows'); setTimeout(()=>document.getElementById('wf10-card')?.scrollIntoView({behavior:'smooth'}),120)">⚙️ 配置巡逻与后备池</button>
+        </div>
+      </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center" id="phaseBar">
         <button class="btn-sm" id="ph-all" style="border-color:#a855f7;color:#e9d5ff" onclick="setPhaseFilter('all')">🔥 全部阶段</button>
         <button class="btn-sm" id="ph-Day 1-3" onclick="setPhaseFilter('Day 1-3')">🩸 Day 1-3 止血提分</button>
@@ -514,6 +529,43 @@
             <button class="btn-stop" onclick="stopWF('wf8')">■ 停止</button>
           </div>
           <div class="wf-log" id="wf8-log">等待启动 WF8...</div>
+        </div>
+
+        <!-- WF10: AUTO-DISPATCH PATROL -->
+        <div class="wf-card" style="--wfc:#f97316" id="wf10-card">
+          <div class="wf-head">
+            <div>
+              <div class="wf-title">🧭 WF10 · 智能派单巡逻官（7×24 盯人防空转 · 谁空着就给谁派活）</div>
+              <div class="wf-desc">实时巡逻 Antigravity / Codex / GrokBot #1 / GrokBot #2 忙闲状态：Codex 空闲自动从后备池拉取新品上架包/越语脚本并<strong>真调用本机 codex.exe 执行交验收</strong>；GrokBot 超时自动写派单件+防刷屏催办；实时同步 Antigravity 在线心跳！</div>
+            </div>
+            <span class="sm-pill sm-ok" id="wf10-badge">待命</span>
+          </div>
+          <div class="wf-form">
+            <div class="wf-row">
+              <div><label>巡逻周期 (秒)</label><input id="wf10-interval" type="number" value="180" min="30" max="1800" /></div>
+              <div><label>Codex 每日自动派单上限 (防超额)</label><input id="wf10-cap" type="number" value="6" min="1" max="30" /></div>
+            </div>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:2px">
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin:0"><input type="checkbox" id="wf10-auto-codex" checked style="width:auto" /> Codex 空闲自动唤醒执行</label>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin:0"><input type="checkbox" id="wf10-auto-pool" checked style="width:auto" /> 待办清空自动从后备弹药池补单</label>
+            </div>
+            <div style="font-size:11px;color:#fdba74;line-height:1.45" id="wf10-summary">巡逻状态读取中...</div>
+            <div style="display:flex;gap:6px;margin-top:4px">
+              <select id="wf10-pool-owner" style="width:110px">
+                <option value="codex">Codex</option>
+                <option value="grokbot">GrokBot #1</option>
+                <option value="grokbot2">GrokBot #2</option>
+              </select>
+              <input id="wf10-pool-title" placeholder="往后备池加新活（谁空着自动领走）..." style="flex:1" />
+              <button class="btn-sm" style="border-color:rgba(249,115,22,.6);color:#fdba74" onclick="addStandbyTask()">+ 入后备池</button>
+            </div>
+          </div>
+          <div class="wf-actions">
+            <button class="btn-approve" onclick="runWF('wf10')">▶ 启动 7×24 自动巡逻派单</button>
+            <button class="btn-sm" style="border-color:rgba(249,115,22,.6);color:#fed7aa;padding:6px 12px;font-weight:700" onclick="runPatrolNow()">⚡ 立即巡逻派一轮</button>
+            <button class="btn-stop" onclick="stopWF('wf10')">■ 停止巡逻</button>
+          </div>
+          <div class="wf-log" id="wf10-log">等待启动 WF10 智能派单巡逻官...</div>
         </div>
       </div>
 
@@ -929,7 +981,7 @@ async function refreshWorkflows() {
     if (!d.ok) return;
     const wfs = d.workflows || {};
     let runningCnt = 0;
-    ["wf1", "wf2", "wf3", "wf4", "wf5", "wf6", "wf7", "wf8"].forEach(id => {
+    ["wf1", "wf2", "wf3", "wf4", "wf5", "wf6", "wf7", "wf8", "wf10"].forEach(id => {
       const st = wfs[id] || {};
       if (st.running) runningCnt++;
       const b = document.getElementById(id + "-badge");
@@ -987,7 +1039,7 @@ async function refreshWorkflows() {
     const navPill = document.getElementById("nav-wf-cnt");
     if (navPill) {
       navPill.className = runningCnt > 0 ? "sm-pill sm-run" : "sm-pill sm-ok";
-      navPill.textContent = runningCnt > 0 ? `${runningCnt}运行中` : "8引擎";
+      navPill.textContent = runningCnt > 0 ? `${runningCnt}运行中` : "9引擎";
     }
     const sumEl = document.getElementById("wfSummary");
     if (sumEl) sumEl.textContent = runningCnt > 0 ? `⚡ 当前有 ${runningCnt} 个工作流在后台自动运行` : `就绪 · 共 ${(d.ready_skus||[]).length} 个标准 SKU 上架包可用`;
@@ -1043,6 +1095,11 @@ async function runWF(id) {
   } else if (id === "wf8") {
     payload.only = document.getElementById("wf8-only").value.trim();
     payload.dry_run = document.getElementById("wf8-dry").checked;
+  } else if (id === "wf10") {
+    payload.interval = Number(document.getElementById("wf10-interval").value || 180);
+    payload.max_codex_per_day = Number(document.getElementById("wf10-cap").value || 6);
+    payload.no_codex_auto = !document.getElementById("wf10-auto-codex").checked;
+    payload.no_pool_refill = !document.getElementById("wf10-auto-pool").checked;
   }
   const res = await fetch("/api/workflows/run", { method: "POST", body: JSON.stringify(payload) }).then(r => r.json());
   if (!res.ok) alert(res.error || "启动失败");
@@ -1154,12 +1211,67 @@ function openAiHooksGallery() {
   document.getElementById("aiHooksPanel")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+async function refreshPatrol() {
+  try {
+    const d = await fetch("/api/patrol/status").then(r => r.json());
+    if (!d.ok) return;
+    const ag = d.agents || {};
+    const stateIcon = s => s === "busy" ? "🔥忙碌" : (s === "idle" ? "💤空闲可派" : (s === "stale" ? "⚠️超时" : "⏳离线积压"));
+    const line = ["antigravity", "codex", "grokbot", "grokbot2"]
+      .map(k => `${(AGENT_META[k]?.name || k)}:${stateIcon(ag[k]?.state)}`)
+      .join(" · ");
+    const idleCnt = Object.values(ag).filter(v => v.state === "idle").length;
+    const pill = document.getElementById("patrol-pill");
+    if (pill) {
+      pill.className = idleCnt > 0 ? "sm-pill sm-todo" : "sm-pill sm-ok";
+      pill.textContent = idleCnt > 0 ? `${idleCnt} 位空闲待派` : "全员满载运转";
+    }
+    const pp = document.getElementById("patrol-pool-pill");
+    if (pp) pp.textContent = `后备池剩 ${d.pool_remaining}/${d.pool_total} 单 · Codex今日已派 ${d.codex_dispatched_today}/${d.max_codex_per_day} · 待验收 ${d.pending_review_count} 单`;
+    const det = document.getElementById("patrol-detail");
+    if (det) det.textContent = `${line} | 最近巡逻 ${d.updated_at} · 动作: ${(d.last_actions || []).slice(-2).join(" / ") || "待命"}`;
+    const wf10Sum = document.getElementById("wf10-summary");
+    if (wf10Sum) wf10Sum.textContent = `${line} | 后备弹药池 ${d.pool_remaining}/${d.pool_total} 单 · Codex今日 ${d.codex_dispatched_today}/${d.max_codex_per_day} · 上次 ${d.updated_at}`;
+  } catch (e) {}
+}
+
+async function runPatrolNow() {
+  const autoCodex = document.getElementById("wf10-auto-codex") ? document.getElementById("wf10-auto-codex").checked : true;
+  const autoPool = document.getElementById("wf10-auto-pool") ? document.getElementById("wf10-auto-pool").checked : true;
+  const cap = Number(document.getElementById("wf10-cap")?.value || 6);
+  const res = await fetch("/api/patrol/tick", {
+    method: "POST",
+    body: JSON.stringify({ auto_dispatch_codex: autoCodex, auto_refill_pool: autoPool, max_codex_per_day: cap })
+  }).then(r => r.json());
+  if (!res.ok) return alert(res.error || "巡逻执行失败");
+  alert(`🧭 巡逻完成！本次动作：\n${(res.last_actions || []).join("\n")}\n\nCodex 今日自动派单：${res.codex_dispatched_today}/${res.max_codex_per_day} · 后备池剩 ${res.pool_remaining} 单`);
+  refresh(false);
+  refreshPatrol();
+  refreshWorkflows();
+}
+
+async function addStandbyTask() {
+  const owner = document.getElementById("wf10-pool-owner").value;
+  const titleEl = document.getElementById("wf10-pool-title");
+  const title = titleEl.value.trim();
+  if (!title) return alert("请输入后备任务标题");
+  const res = await fetch("/api/patrol/pool/add", {
+    method: "POST",
+    body: JSON.stringify({ owner, title, spec: title, priority: "high" })
+  }).then(r => r.json());
+  if (!res.ok) return alert(res.error || "入池失败");
+  titleEl.value = "";
+  alert(`✅ 已加入后备弹药池（归属 ${owner}），巡逻官检测到空闲将自动派发！`);
+  refreshPatrol();
+}
+
 document.getElementById("chatInput").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat(); } });
 refresh(true);
 refreshWorkflows();
 refreshDisk();
 refreshAiHooks();
-setInterval(() => { refresh(false); refreshWorkflows(); }, 2500);
+refreshPatrol();
+setInterval(() => { refresh(false); refreshWorkflows(); refreshPatrol(); }, 2500);
 setInterval(() => { if (currentView === "workflows") refreshDisk(); }, 30000);
 </script>
 </body>
