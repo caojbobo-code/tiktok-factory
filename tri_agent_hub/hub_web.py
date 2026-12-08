@@ -28,6 +28,7 @@ QUEUE_FILE = ROOT_DIR / "config" / "gmvmax_publish_queue.json"
 sys.path.insert(0, str(HUB_DIR))
 sys.path.insert(0, str(WF_DIR))
 import silent_win  # noqa: F401 - hide child console windows on Windows
+import cdp_lock
 import disk_janitor
 import wf7_ai_hook_generator as wf7_mod
 import wf10_auto_dispatch_patrol as wf10_mod
@@ -408,6 +409,16 @@ class HubHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/patrol/status":
             self._send_json(wf10_mod.get_patrol_status())
+            return
+        if path == "/api/browsers/status":
+            self._send_json({
+                "ok": True,
+                "ports": {
+                    "9222": {"label": "本土店传片/活动 (Kim Cát)", "up": cdp_lock.cdp_is_up(9222, timeout=1.2)},
+                    "9223": {"label": "本土店7×24达人建联 (WF3)", "up": cdp_lock.cdp_is_up(9223, timeout=1.2)},
+                    "9224": {"label": "跨境店零库存测品专窗 (jackcao+妙手ERP)", "up": cdp_lock.cdp_is_up(9224, timeout=1.2)},
+                },
+            })
             return
         if path.startswith("/api/media/ai_hook/"):
             parts = path[len("/api/media/ai_hook/"):].split("/")
@@ -830,6 +841,15 @@ class HubHandler(BaseHTTPRequestHandler):
                 channel=body.get("channel") or "general",
             )
             self._send_json(res)
+            return
+
+        if path == "/api/browsers/open":
+            port = int(body.get("port") or 9224)
+            if port not in (9222, 9223, 9224):
+                self._send_json({"ok": False, "error": f"不支持的 CDP 端口: {port}"}, 400)
+                return
+            ok = cdp_lock.ensure_cdp_browser(port=port, sync_from_port=(9223 if port == 9222 else (9222 if port == 9223 else None)))
+            self._send_json({"ok": ok, "port": port, "message": f"Chrome 专窗 CDP {port} 已拉起" if ok else f"拉起 CDP {port} 失败"})
             return
 
         self.send_error(404, "Not found")

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """
-Cross-process file lock & dual-Chrome launcher for shared CDP sessions:
+Cross-process file lock & 3-Lane Chrome launcher for isolated CDP sessions:
   - Port 9222 (`config/seller_browser_profile`, `config/.cdp9222.lock`):
-      Dedicated to Seller Center ops (WF5 Creative Uploader, WF8 Campaigns, WF9 V3 Listings, WF2 Listings).
+      Dedicated to Local Store `Kim Cát Tâm Điện` ops (WF5 Creative Uploader, WF8 Campaigns, WF9 V3 Listings, WF2 Listings).
   - Port 9223 (`config/seller_browser_profile_affiliate`, `config/.cdp9223.lock`):
-      Dedicated 7x24 Affiliate Chrome window (WF3 Single-SKU Outreach + WF6 Inbox/VIP Follow-up)
-      so Affiliate Outreach NEVER pauses while WF5 uploads videos or WF8/WF9 edits listings!
+      Dedicated 7x24 Affiliate Chrome window (WF3 Single-SKU Outreach + WF6 Inbox/VIP Follow-up).
+  - Port 9224 (`config/seller_browser_profile_jackcao`, `config/.cdp9224.lock`):
+      Dedicated Cross-Border Racing Test Store `jackcao` (7494941859874899251) + Miaoshou ERP + 1688 window!
+      Strictly isolated profile so cross-border `jackcao` cookies NEVER mix with local store `Kim Cát Tâm Điện`!
 Auto-recovers stale locks if the owning PID no longer exists.
 """
 from __future__ import annotations
@@ -27,6 +29,23 @@ except Exception:
     pass
 PROFILE_9222 = ROOT / "config/seller_browser_profile"
 PROFILE_9223 = ROOT / "config/seller_browser_profile_affiliate"
+PROFILE_9224 = ROOT / "config/seller_browser_profile_jackcao"
+
+PORT_PROFILES = {
+    9222: PROFILE_9222,
+    9223: PROFILE_9223,
+    9224: PROFILE_9224,
+}
+
+PORT_DEFAULT_URLS = {
+    9222: ["https://seller-vn.tiktok.com/ads-creation/manage-analyze?origin=SC_ads_tab_button_PC&mpa=1&shop_region=VN&reporting_type=video"],
+    9223: ["https://seller-vn.tiktok.com/affiliate/creator?shop_region=VN&shop_id=7494953502464379278"],
+    9224: [
+        "https://seller.tiktokglobalshop.com/product/manage",
+        "https://erp.91miaoshou.com/",
+        "https://www.1688.com/",
+    ],
+}
 
 
 def lock_path_for_port(port: int) -> Path:
@@ -95,17 +114,28 @@ def install_bytedance_blocker(page):
 def ensure_cdp_browser(
     port: int = 9223,
     profile_dir: Path | None = None,
-    start_url: str = "https://seller-vn.tiktok.com/affiliate/creator?shop_region=VN&shop_id=7494953502464379278",
+    start_url: str | list[str] | None = None,
     sync_from_port: int | None = 9222,
 ) -> bool:
     """Ensure a dedicated Chrome CDP window is listening on `port`.
-    If newly launched on 9223 and 9222 is logged in, automatically mirrors TikTok session cookies via CDP!
+    - Port 9222: Local store ops (WF5/WF8/WF9)
+    - Port 9223: Local store 7x24 Affiliate (mirrors cookies from 9222 when available)
+    - Port 9224: Cross-border `jackcao` + Miaoshou ERP + 1688 (NEVER syncs local store cookies!)
     """
     port = int(port)
     if cdp_is_up(port):
         return True
-    pdir = profile_dir or (PROFILE_9223 if port == 9223 else PROFILE_9222)
+    pdir = profile_dir or PORT_PROFILES.get(port, PROFILE_9222)
     pdir.mkdir(parents=True, exist_ok=True)
+    if start_url is None:
+        urls = PORT_DEFAULT_URLS.get(port, PORT_DEFAULT_URLS[9222])
+    elif isinstance(start_url, str):
+        urls = [start_url]
+    else:
+        urls = list(start_url)
+    # Never mix local store cookies into jackcao cross-border profile 9224!
+    if port == 9224:
+        sync_from_port = None
     exe = _find_chrome_exe()
     cmd = [
         exe,
@@ -115,7 +145,7 @@ def ensure_cdp_browser(
         "--no-default-browser-check",
         "--disable-blink-features=AutomationControlled",
         "--window-size=1440,920",
-        start_url,
+        *urls,
     ]
     kwargs: dict = {}
     if os.name == "nt":
@@ -140,10 +170,10 @@ def ensure_cdp_browser(
                     b_dst.contexts[0].add_cookies(tk_cookies)
                     if b_dst.contexts[0].pages:
                         try:
-                            b_dst.contexts[0].pages[0].goto(start_url, wait_until="domcontentloaded", timeout=20000)
+                            b_dst.contexts[0].pages[0].goto(urls[0], wait_until="domcontentloaded", timeout=20000)
                         except Exception:
                             pass
-                    print(f"[CDP {port}] 已自动同步 {len(tk_cookies)} 条 TikTok 登录 Cookie（免重复扫码，7x24 独立建联窗口就绪）！", flush=True)
+                    print(f"[CDP {port}] 已自动同步 {len(tk_cookies)} 条 TikTok 登录 Cookie（免重复扫码，7x24 独立窗口就绪）！", flush=True)
         except Exception as exc:
             print(f"[CDP {port}] Cookie 同步提示: {exc}", flush=True)
     return True
