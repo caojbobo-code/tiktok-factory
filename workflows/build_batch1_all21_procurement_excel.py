@@ -1,20 +1,23 @@
 # -*- coding: utf-8 -*-
 """
 生成《平阳仓首批全21品采购执行总表_义乌至胡志明实价版_20261208.xlsx》
-- 完全沿用 TOP6_黄金暴利组合_平阳仓首批采购执行表 的视觉规范与 3 表结构
-- 新增第 4 张表《发给货代老王核价清单（图片+体积+重量）》便于直接发百货-胡志明物流群核价
-- 物流口径按货代老王实盘报价：义乌→胡志明 重货 ¥4.2/kg | 抛货 ¥780/方 | 4方以内派送 +¥100
-- 利润与保本 ROI 按保守汇率 1 RMB = 3,930₫、Kim Cát 真实扣点（家居/3C 19%+3K₫ | 美妆 21.5%+3K₫）动态重算
+- 完全沿用 TOP6_黄金暴利组合_平阳仓首批采购执行表 的视觉规范与表结构
+- 新增 Sheet 2《CFO全模式利润表(ROI3~4压力测试)》：逐分拆解 货本+头程+越仓包材+平台扣点+3K订单处理费+佣金+投流费，
+  用 100% Excel 活公式对比 4 大实盘模式：
+    ① 达人自然出单 (15%商品佣金 · 0广告费)
+    ② 达人视频投流·设7%广告佣金 (TikTok官方单独扣7%，绝不与15%叠加！) @ ROI 3.0 / 4.0
+    ③ 达人视频投流·未设7%被扣全额15%佣金 @ ROI 3.0 / 4.0
+    ④ 自产4080视频投流 (0%达人佣金!) @ ROI 3.0 / 4.0
+    + 极端假设(若叠加22%佣金)防坑对照列
+- 保留《全部1688源头链接明细》《TikTok爆款参考视频库》《发给货代老王核价清单（图+体积+重量）》
 """
 import io
 import os
-import re
 from urllib.parse import quote
 
 import openpyxl
 from openpyxl.drawing.image import Image as XLImage
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
-from openpyxl.utils import get_column_letter
 from PIL import Image as PILImage
 
 BASE_DIR = r"d:\tk视频工作站"
@@ -29,10 +32,13 @@ RATE_CBM = 780.0
 DELIVERY_FEE = 100.0
 PACK_VND = 1200.0
 FIXED_VND = 3000.0
+COMM_STD = 0.15
+COMM_ADS = 0.07
+ROI_LOW = 3.0
+ROI_HIGH = 4.0
 
 
 def extract_sheet_images(ws):
-    """返回 {1-based row_idx: raw_bytes}"""
     res = {}
     for im in getattr(ws, "_images", []):
         try:
@@ -46,7 +52,6 @@ def extract_sheet_images(ws):
 
 
 def normalize_square_png(raw_bytes_or_path, size=154):
-    """缩放并居中填充白底正方形 PNG，确保 Excel 内清晰不变形"""
     if isinstance(raw_bytes_or_path, (bytes, bytearray)):
         img = PILImage.open(io.BytesIO(raw_bytes_or_path))
     else:
@@ -63,17 +68,34 @@ def normalize_square_png(raw_bytes_or_path, size=154):
     return buf
 
 
-def calc_unit_metrics(price_vnd, cost_rmb, weight_g, vol_cm3, cat_fee, units_per_order=1):
-    """按义乌→胡志明真实物流价计算自投保本 ROI 与达人 15% 净赚"""
+def calc_all_modes(price_vnd, cost_rmb, weight_g, vol_cm3, cat_fee, units_per_order=1):
+    """返回完整 4 模式财务指标字典"""
     kg_u = (weight_g / 1000.0) * units_per_order
     cbm_u = (vol_cm3 / 1e6) * units_per_order
     fr_rmb = max(kg_u * RATE_KG, cbm_u * RATE_CBM)
     landed_vnd = (cost_rmb * units_per_order + fr_rmb) * FX + PACK_VND
     fee_vnd = price_vnd * cat_fee + FIXED_VND
-    pre_ad_vnd = price_vnd - fee_vnd - landed_vnd
-    be_roi = price_vnd / pre_ad_vnd if pre_ad_vnd > 0 else 99.9
-    net15_rmb = (pre_ad_vnd - price_vnd * 0.15) / FX
-    return be_roi, net15_rmb, fr_rmb
+    pre_ad = price_vnd - fee_vnd - landed_vnd
+
+    be0 = price_vnd / pre_ad if pre_ad > 0 else 99.9
+    be7 = price_vnd / (pre_ad - price_vnd * COMM_ADS) if (pre_ad - price_vnd * COMM_ADS) > 0 else 99.9
+    be15 = price_vnd / (pre_ad - price_vnd * COMM_STD) if (pre_ad - price_vnd * COMM_STD) > 0 else 99.9
+
+    nat15 = (pre_ad - price_vnd * COMM_STD) / FX
+    ads7_r3 = (pre_ad - price_vnd * COMM_ADS - price_vnd / ROI_LOW) / FX
+    ads7_r4 = (pre_ad - price_vnd * COMM_ADS - price_vnd / ROI_HIGH) / FX
+    ads15_r3 = (pre_ad - price_vnd * COMM_STD - price_vnd / ROI_LOW) / FX
+    ads15_r4 = (pre_ad - price_vnd * COMM_STD - price_vnd / ROI_HIGH) / FX
+    self0_r3 = (pre_ad - price_vnd / ROI_LOW) / FX
+    self0_r4 = (pre_ad - price_vnd / ROI_HIGH) / FX
+    return {
+        "be0": be0, "be7": be7, "be15": be15,
+        "nat15": nat15,
+        "ads7_r3": ads7_r3, "ads7_r4": ads7_r4,
+        "ads15_r3": ads15_r3, "ads15_r4": ads15_r4,
+        "self0_r3": self0_r3, "self0_r4": self0_r4,
+        "fr_rmb": fr_rmb,
+    }
 
 
 def get_cell_link(ws, row, col):
@@ -96,11 +118,8 @@ def build_excel():
     ws_m_vid = wb_m["TikTok爆款参考视频库"]
     m_imgs = extract_sheet_images(ws_m)
 
-    # 统一 21 品配置：(source, src_row, priority_label, tier_key, custom_name, custom_rule_add,
-    #                  cat_label, cat_fee, p1, p2, units_p1, units_p2, unit_rmb, weight_g, vol_cm3, qty,
-    #                  custom_customs_name, material_note, forwarder_flag)
     items_spec = [
-        # --- T1 核心 TOP6 (来自 TOP6 表 R4..R9) ---
+        # --- T1 核心 TOP6 ---
         ("t6", 4, "🏆 #1\n[T1核心]", "T1",
          None, "✅ 纯义乌百货普货(无液无电)",
          "家居", 0.19, 39000, 69000, 1, 2, 0.96, 30, 140, 800,
@@ -119,15 +138,15 @@ def build_excel():
          "PU皮涂抹海绵扑", "PU皮+海绵+弹力带，无液无标", "✅ 普货直发"),
         ("t6", 8, "🥉 #5\n[T1核心]", "T1",
          "70g 固体香薰膏\n(50%香茅驱蚊+50%花香 · 买2送2)",
-         "【最新选品官#58结论】50%配香茅/柠檬草(天然驱蚊)+50%玫瑰/百合！上架必选「家居香薰」严禁「防虫害」；⚠️【重要】下单前先发图给货代老王核实固体香膏是否算化工品需要资质！",
+         "【选品官#58实测】50%香茅/柠檬草(天然驱蚊)+50%玫瑰/百合！上架必选「家居香薰」严禁「防虫害」；⚠️【重要】下单前先发图问货代老王固体香膏是否算化工品！",
          "家居", 0.19, 99000, 108500, 4, 4, 0.32, 100, 280, 720,
          "固体香薰盒(70g/盒)", "植物凝胶固体香膏+塑料盒，非液体", "⚠️ 重点问老王：固体香膏能否按百货发/是否需MSDS"),
         ("t6", 9, "🥉 #6\n[T1核心]", "T1",
-         None, "✅ 纯ABS塑料发梳普货（略抛，混装压重划算）",
+         None, "✅ 纯ABS塑料发梳普货（略抛，混装压重划算）；建议主推2把装89K拉高投流净利！",
          "美妆", 0.215, 49000, 89000, 1, 2, 2.47, 82, 650, 400,
          "塑料镂空按摩梳", "ABS+尼龙梳齿，无电无标", "✅ 普货(偏抛·混装抵消)"),
 
-        # --- T2 第一梯队 S级暴利 5款 (来自 MASTER R4,R5,R8,R6,R7) ---
+        # --- T2 S级暴利 5款 ---
         ("m", 4, "🔥 #7\n[T2 S级]", "T2",
          "加厚304不锈钢双刃削皮刨丝刀\n(NK02同款 · 厨房暴利)",
          "✅ 纯不锈钢五金普货(重货，帮整票压抛重!)",
@@ -150,11 +169,11 @@ def build_excel():
          "不锈钢广角睫毛夹", "碳钢/不锈钢+硅胶垫，中性白牌", "✅ 白牌普货(核对无LOGO)"),
         ("m", 7, "🔥 #11\n[T2 S级]", "T2",
          "无尘定位框28°防窥钢化膜\n(1框+2片 · 必须0酒精湿巾!)",
-         "⚠️【铁律】必须嘱咐厂家拿掉酒精湿巾包！只留纯干除尘贴+无尘框，做到100% 0液体！型号：60% iPhone 13/14/15/16 Pro Max + 40% 11/12/13/14标准版",
+         "⚠️【铁律】必须嘱咐厂家拿掉酒精湿巾包！只留纯干除尘贴+无尘框，做到100% 0液体！型号：60% iPhone 13-16 Pro Max + 40% 11-14标准版",
          "3C", 0.19, 89000, 159000, 1, 2, 5.20, 85, 340, 250,
          "手机钢化玻璃保护膜(无液)", "钢化玻璃+ABS塑料框，已去除酒精湿巾", "⚠️ 确认0酒精包即普货"),
 
-        # --- T3 第二梯队 jackcao 已建V3 3款 (来自 MASTER R23, R14, R22) ---
+        # --- T3 jackcao V3现货 3款 ---
         ("m", 23, "🚀 #12\n[T3 V3现货]", "T3",
          "300只装加厚弹力保鲜膜套\n(黑马增速3.67x · V3已建)",
          "✅ 纯PE塑料日用普货（抽真空/压紧装箱减少体积方数！）",
@@ -162,7 +181,7 @@ def build_excel():
          "食品级PE松紧保鲜套", "PE塑料薄膜+松紧口，普通塑料袋", "✅ 普货(压实装箱省方数)"),
         ("m", 14, "🚀 #13\n[T3 V3现货]", "T3",
          "5包250只厨房水槽过滤网袋\n(防堵细密网 · V3已建)",
-         "✅ 纯涤纶网布普货，压紧打包极省空间！",
+         "✅ 纯涤纶网布普货，压紧打包极省空间！建议主推10包装75K提利！",
          "厨房", 0.19, 43000, 75000, 1, 2, 2.00, 90, 420, 250,
          "厨房水槽涤纶过滤网袋", "涤纶/氨纶编织网袋，纯日用百货", "✅ 普货直发"),
         ("m", 22, "🚀 #14\n[T3 V3现货]", "T3",
@@ -171,10 +190,10 @@ def build_excel():
          "厨房", 0.19, 51000, 89000, 1, 2, 2.50, 150, 780, 200,
          "塑料缝隙清洁硬毛刷", "PP塑料柄+铁片+尼龙刷毛", "✅ 普货直发"),
 
-        # --- T4 第三梯队 蓝海/高客单补充 5款 (来自 MASTER R12, R9, R13, R19, R10) ---
+        # --- T4 蓝海补充 5款 ---
         ("m", 12, "💎 #15\n[T4蓝海]", "T4",
          "丝绒无热睡眠卷发棒4件套\n(纯蓝海仅23达人出3812单)",
-         "✅ 纯布艺/海绵普货（要求工厂抽扁/OPP紧缩袋装，防止成大抛货！）",
+         "✅ 纯布艺/海绵普货（抽扁OPP装防大抛！投流需ROI≥3.5或走自然/自产0%佣）",
          "美发", 0.215, 89000, 159000, 1, 2, 6.00, 100, 1100, 150,
          "布艺海绵无热卷发棒套装", "丝绒布+海绵芯+塑料抓夹，无电", "✅ 普货(偏抛·压缩打包)"),
         ("m", 9, "💎 #16\n[T4蓝海]", "T4",
@@ -184,62 +203,73 @@ def build_excel():
          "不锈钢美容去黑头工具盒", "304不锈钢+收纳盒，已去除酒精棉", "⚠️ 确认0酒精棉即普货"),
         ("m", 13, "💎 #17\n[T4蓝海]", "T4",
          "24针银纤维电竞游戏指套\n(2铁盒4对装 · 仅40g极轻)",
-         "✅ 纯织物+马口铁盒普货，0电0液，越南手游蓝海！",
+         "✅ 纯织物+马口铁盒普货，0电0液！注意：单组投流ROI需≥3.5，建议主打自然流或4盒高客单！",
          "3C", 0.19, 59000, 105000, 1, 2, 4.40, 40, 160, 150,
          "针织防汗游戏手指套", "银纤维尼龙针织布+小铁盒", "✅ 普货直发"),
         ("m", 19, "💎 #18\n[T4蓝海]", "T4",
          "30个装免打孔透明承重粘墙挂钩\n(总销40万+ · 重货压抛)",
-         "✅ 纯PVC背胶+不锈钢挂钩普货（高密度重货，帮整票压方数！）",
+         "✅ 纯PVC背胶+不锈钢挂钩普货（高密度重货压抛！建议主推50个装79K或60个装99K！）",
          "家居", 0.19, 59000, 99000, 1, 2, 3.60, 135, 380, 150,
          "PVC不锈钢粘胶墙壁挂钩", "PVC透明贴+304不锈钢钩，无液", "✅ 普货直发(优质重货)"),
         ("m", 10, "💎 #19\n[T4蓝海]", "T4",
          "3个装防水EVA防霉带提手马桶垫\n(累计1.86万单)",
-         "✅ 纯EVA发泡普货（要求平铺叠压装大箱，控制体积方数）",
+         "✅ 纯EVA发泡普货（平铺叠压装大箱控方数！偏抛，投流需ROI≥3.5或走自然单）",
          "卫浴", 0.19, 65903, 119000, 1, 2, 4.20, 120, 1250, 150,
          "EVA防水马桶坐便垫", "EVA发泡材质+静电底膜，纯日用", "✅ 普货(偏抛·叠压打包)"),
 
-        # --- T5 顺车赠品钩子 + 老品补仓 2款 ---
+        # --- T5 顺车赠品/补仓 ---
         ("custom_puff", 0, "🎁 #20\n[T5赠品钩子]", "T5",
          "迷你拇指遮瑕粉扑\n(全店美妆满赠/组合加价神器)",
-         "选亲水性非乳胶/Rubycell超软气垫款（约3.8×3cm，带弹力丝带），散装/OPP大包发最省钱！不单独烧广告，专门做「买2送2赠品」或绑进#4 PU涂抹器加价+16K₫！✅ 极轻纯百货普货",
+         "选亲水性非乳胶/Rubycell超软气垫款（约3.8×3cm），散装OPP发最省钱！不单独烧广告，专做「买2送2赠品」或绑进#4 PU涂抹器加价+16K₫！✅ 极轻纯百货普货",
          "美妆", 0.215, 85000, 85000, 3, 3, 0.30, 4, 22, 1000,
          "迷你海绵粉扑(美妆配件)", "聚氨酯软海绵+丝带，无液无标", "✅ 普货直发(极轻)"),
         ("custom_cloth", 0, "♻️ #21\n[T5老品补仓]", "T5",
          "【老品顺车补仓】银丝洗碗巾\n(20×20cm双层包边 · 主卖20/50片)",
-         "老店已跑通日冲80-100单！按您实盘价 ¥0.04/片顺车补 10,000片（仅¥400货款），全部用来卖20片(35K)/50片(69K)高客单装+满减凑单！✅ 高密度重货压抛神器",
+         "老店已跑通单日87单！按实盘价 ¥0.04/片顺车补 10,000片（仅¥400货款），主推20片(35K)/50片(69K)高客单装+满减凑单！✅ 高密度重货压抛神器",
          "家居", 0.19, 35000, 69000, 20, 50, 0.04, 8, 28, 10000,
          "金属丝网格厨房洗碗布", "涤纶+镀铝丝编织抹布，压缩打捆", "✅ 普货直发(优质重货)"),
     ]
 
     wb = openpyxl.Workbook()
 
-    # 统一样式（严格对齐 TOP6 表格配色与字号）
+    # 样式
     font_title = Font(name="Microsoft YaHei", size=14, bold=True, color="FFFFFF")
-    font_sub = Font(name="Microsoft YaHei", size=9.5, italic=False, color="E2E8F0")
-    font_hdr = Font(name="Microsoft YaHei", size=10, bold=True, color="FFFFFF")
+    font_sub = Font(name="Microsoft YaHei", size=9.5, color="E2E8F0")
+    font_hdr = Font(name="Microsoft YaHei", size=9.5, bold=True, color="FFFFFF")
     font_body = Font(name="Microsoft YaHei", size=9.5, color="0F172A")
-    font_bold = Font(name="Microsoft YaHei", size=10, bold=True, color="0F172A")
+    font_bold = Font(name="Microsoft YaHei", size=9.5, bold=True, color="0F172A")
     font_link = Font(name="Microsoft YaHei", size=9.5, color="1D4ED8", underline="single")
-    font_num = Font(name="Microsoft YaHei", size=10, bold=True, color="0F172A")
+    font_num = Font(name="Microsoft YaHei", size=9.5, bold=True, color="0F172A")
     font_warn = Font(name="Microsoft YaHei", size=9.5, bold=True, color="B91C1C")
     font_good = Font(name="Microsoft YaHei", size=9.5, bold=True, color="047857")
-    font_sum = Font(name="Microsoft YaHei", size=10.5, bold=True, color="FFFFFF")
-    font_sum_dark = Font(name="Microsoft YaHei", size=10, bold=True, color="0F172A")
+    font_mid = Font(name="Microsoft YaHei", size=9.5, bold=True, color="B45309")
+    font_sum = Font(name="Microsoft YaHei", size=10, bold=True, color="FFFFFF")
+    font_sum_dark = Font(name="Microsoft YaHei", size=9.5, bold=True, color="0F172A")
 
     fill_title = PatternFill("solid", fgColor="1E293B")
     fill_sub = PatternFill("solid", fgColor="334155")
     fill_hdr = PatternFill("solid", fgColor="0F172A")
+    fill_hdr_blue = PatternFill("solid", fgColor="1E3A8A")
+    fill_hdr_green = PatternFill("solid", fgColor="065F46")
+    fill_hdr_amber = PatternFill("solid", fgColor="92400E")
+    fill_hdr_purple = PatternFill("solid", fgColor="5B21B6")
+    fill_hdr_red = PatternFill("solid", fgColor="991B1B")
+
     fill_sum_teal = PatternFill("solid", fgColor="0F766E")
     fill_sum_blue = PatternFill("solid", fgColor="1D4ED8")
     fill_sum_amber = PatternFill("solid", fgColor="FEF3C7")
     fill_sum_green = PatternFill("solid", fgColor="DCFCE7")
+    fill_red_soft = PatternFill("solid", fgColor="FEE2E2")
+    fill_amber_soft = PatternFill("solid", fgColor="FEF3C7")
+    fill_green_soft = PatternFill("solid", fgColor="DCFCE7")
+    fill_param = PatternFill("solid", fgColor="DBEAFE")
 
     tier_fills = {
-        "T1": PatternFill("solid", fgColor="FFFBEB"),  # 淡金
-        "T2": PatternFill("solid", fgColor="FEF2F2"),  # 淡红
-        "T3": PatternFill("solid", fgColor="ECFDF5"),  # 淡绿
-        "T4": PatternFill("solid", fgColor="EFF6FF"),  # 淡蓝
-        "T5": PatternFill("solid", fgColor="F5F3FF"),  # 淡紫
+        "T1": PatternFill("solid", fgColor="FFFBEB"),
+        "T2": PatternFill("solid", fgColor="FEF2F2"),
+        "T3": PatternFill("solid", fgColor="ECFDF5"),
+        "T4": PatternFill("solid", fgColor="EFF6FF"),
+        "T5": PatternFill("solid", fgColor="F5F3FF"),
     }
     row_even_fill = PatternFill("solid", fgColor="FFFFFF")
     row_odd_fill = PatternFill("solid", fgColor="F8FAFC")
@@ -254,24 +284,24 @@ def build_excel():
     align_r = Alignment(horizontal="right", vertical="center", wrap_text=True)
 
     # =====================================================================
-    # Sheet 1: 首批21品采购总表（含图+链接）
+    # Sheet 1: 首批21品采购总表（含图+链接+达人投流实盘净利）
     # =====================================================================
     ws1 = wb.active
     ws1.title = "首批21品采购总表（含图+链接）"
     ws1.views.sheetView[0].showGridLines = True
 
-    ws1.merge_cells("A1:V1")
-    ws1["A1"] = "🏆 越南平阳仓首批全 21 品采购执行总表（义乌→胡志明实盘物流 × TikTok在售主图 × 1688源头厂链 × 爆款视频）"
+    ws1.merge_cells("A1:X1")
+    ws1["A1"] = "🏆 越南平阳仓首批全 21 品采购执行总表（义乌→胡志明实盘物流 × 达人7%广告佣投流ROI 3~4 真实净利 × 1688厂链）"
     ws1["A1"].font = font_title
     ws1["A1"].fill = fill_title
     ws1["A1"].alignment = align_l
     ws1.row_dimensions[1].height = 34
 
-    ws1.merge_cells("A2:V2")
+    ws1.merge_cells("A2:X2")
     ws1["A2"] = (
-        "核算口径：Kim Cát 真实扣点（家居/3C 19.0%+3,000₫ | 美妆 21.5%+3,000₫）· "
-        "义乌→胡志明实盘物流（重货 ¥4.2/kg | 抛货 ¥780/方 | 4方内派送 +¥100）· 越仓包材 1,200₫/单 · 保守汇率 1 RMB = 3,930₫ · "
-        "【提示】改 N 列数量，O~S 列货款/重量/方数/运费/合计全部自动重算！"
+        "核算口径：Kim Cát 真实扣点（家居/3C 19%+3K₫处理费 | 美妆 21.5%+3K₫）· 越仓包材 1,200₫ · "
+        "义乌→胡志明实盘（重货 ¥4.2/kg | 抛货 ¥780/方 | 4方内派送 +¥100）· 汇率 3,930₫ · "
+        "【佣金铁律】自然单扣15%，投流达人视频若设7%广告佣则单独扣7%(绝不叠加成22%!)；完整逐分成本拆解见 Sheet 2《CFO全模式利润表》！"
     )
     ws1["A2"].font = font_sub
     ws1["A2"].fill = fill_sub
@@ -290,31 +320,36 @@ def build_excel():
         ("I", 25, "TikTok 爆款视频 #1\n(高播放/高ROAS)"),
         ("J", 25, "TikTok 爆款视频 #2\n(拆镜灌入urls.txt)"),
         ("K", 23, "越南主力售价 & SKU"),
-        ("L", 10.5, "1688实测\n单价(¥)"),
+        ("L", 10, "1688实测\n单价(¥)"),
         ("M", 9.5, "实测单重\n(g)"),
         ("N", 11, "建议首批\n备货量"),
         ("O", 12, "首批货款\n估算(¥)"),
-        ("P", 10.5, "首批总重\n(kg)"),
-        ("Q", 11, "预估体积\n(m³)"),
-        ("R", 13.5, "义乌→胡志明\n实付运费(¥)"),
-        ("S", 13, "到仓小计\n(货+运 ¥)"),
-        ("T", 19, "平台硬扣 &\n新自投保本ROI"),
-        ("U", 17.5, "达人15%自然单\n净赚(¥/单)"),
-        ("V", 23, "对标实盘ROAS &\n销量/素材库"),
+        ("P", 10, "首批总重\n(kg)"),
+        ("Q", 10.5, "预估体积\n(m³)"),
+        ("R", 13, "义乌→胡志明\n实付运费(¥)"),
+        ("S", 12.5, "到仓小计\n(货+运 ¥)"),
+        ("T", 21, "平台硬扣 &\n保本ROI(0%/7%/15%)"),
+        ("U", 17, "① 达人自然出单\n(15%佣·0广告)\n净赚(¥/单)"),
+        ("V", 22, "② 达人视频投流\n(单独扣7%广告佣)\nROI 3.0 / 4.0 净赚"),
+        ("W", 20, "③ 自产4080投流\n(0%达人佣金!)\nROI 3.0 / 4.0 净赚"),
+        ("X", 23, "对标实盘ROAS &\n销量/素材库"),
     ]
-    ws1.row_dimensions[3].height = 36
+    ws1.row_dimensions[3].height = 44
     for col_ltr, width, text in headers_s1:
         ws1.column_dimensions[col_ltr].width = width
         c = ws1[f"{col_ltr}3"]
         c.value = text
         c.font = font_hdr
-        c.fill = fill_hdr
+        if col_ltr == "V":
+            c.fill = fill_hdr_blue
+        elif col_ltr == "W":
+            c.fill = fill_hdr_green
+        else:
+            c.fill = fill_hdr
         c.alignment = align_c
         c.border = border_cell
 
-    # 收集供 Sheet 4 使用的行引用与图片
     s4_records = []
-    # 收集要纳入 Sheet 2 和 Sheet 3 的商品名关键词集合（用于筛选 MASTER 中的 13 品）
     selected_master_names = set()
 
     for idx, spec in enumerate(items_spec):
@@ -367,8 +402,7 @@ def build_excel():
             lv2 = ("【用法B】全店满59K送2只拉转化20%+", "")
             sku_txt = "不单卖引流！\n绑#4加价 +16,000₫\n或美妆区买2送2赠品"
             perf_txt = "单只仅4g极轻！\n1,000只货+运仅 ¥317\n拉高全店转化与客单"
-            img_data = None
-        else:  # custom_cloth
+        else:
             name = custom_name
             rule = rule_add
             kw1 = quote("银丝洗碗抹布 20x20双层包边钢丝抹布 0.04元源头厂")
@@ -379,32 +413,48 @@ def build_excel():
             lv1 = ("本地4080已产180+条过审成片!", "")
             lv2 = ("已配Chị Lan锁脸真品AI首镜!", "")
             sku_txt = "主推 20片 35,000₫\n50片家庭装 69,000₫\n(10片19.9K仅作引流)"
-            perf_txt = "Kim Cát 实盘单日冲83+单！\n压抛重+全店满减引流钩子"
+            perf_txt = "Kim Cát 实盘单日冲87+单！\n压抛重+全店满减引流钩子"
             img_data = DISHCLOTH_IMG if os.path.exists(DISHCLOTH_IMG) else None
 
-        # 重算真实义乌→胡志明物流下的保本 ROI & 达人15%净赚
         if src == "custom_puff":
-            roi_txt = f"{cat_lbl} {cat_fee*100:.1f}%+3K₫\n【赠品/加价配件】\n单只到仓仅 ¥0.32!"
-            net_txt = "满赠2只成本仅 ¥0.64\n绑#4加价+16K多赚¥3+"
+            roi_txt = f"{cat_lbl} {cat_fee*100:.1f}%+3K₫\n【赠品/加价配件】\n单只到仓仅 ¥0.32"
+            nat_txt = "满赠2只成本 ¥0.64\n绑#4加价+16K赚¥3+"
+            ads7_txt = "【不做单品投流】\n作为满赠钩子拉高\n主品 ROI +0.4~0.8!"
+            self0_txt = "同左\n（极低成本提升\n整单转化率）"
+            ads7_font = font_good
+            ads7_fill = fill_green_soft
         else:
-            be1, net1, _ = calc_unit_metrics(p1, cost_rmb, wg, vcm3, cat_fee, u1)
-            be2, net2, _ = calc_unit_metrics(p2, cost_rmb, wg, vcm3, cat_fee, u2)
+            m1 = calc_all_modes(p1, cost_rmb, wg, vcm3, cat_fee, u1)
+            m2 = calc_all_modes(p2, cost_rmb, wg, vcm3, cat_fee, u2)
             fee_pct_s = f"{cat_fee*100:.1f}%"
-            if u1 == u2 and p1 == p2:
-                roi_txt = f"{cat_lbl} {fee_pct_s}+3K₫\n新保本 ROI: {be1:.2f}"
-                net_txt = f"主SKU: +¥{net1:.2f}"
+            roi_txt = (
+                f"{cat_lbl} {fee_pct_s}+3K₫\n"
+                f"0%自产保本: {m1['be0']:.2f}\n"
+                f"7%投达人保本: {m1['be7']:.2f}\n"
+                f"15%无广告佣: {m1['be15']:.2f}"
+            )
+            lbl1 = "4盒99K" if idx == 4 else ("20片35K" if idx == 20 else ("1m" if idx == 1 else f"{u1}件"))
+            lbl2 = "4盒108K" if idx == 4 else ("50片69K" if idx == 20 else ("1.5m" if idx == 1 else f"{u2}件Combo"))
+            nat_txt = f"{lbl1}: +¥{m1['nat15']:.2f}\n{lbl2}: +¥{m2['nat15']:.2f}"
+            ads7_txt = (
+                f"[{lbl1}]\n"
+                f"ROI 3: ¥{m1['ads7_r3']:.2f} | ROI 4: ¥{m1['ads7_r4']:.2f}\n"
+                f"[{lbl2}]\n"
+                f"ROI 3: ¥{m2['ads7_r3']:.2f} | ROI 4: ¥{m2['ads7_r4']:.2f}"
+            )
+            self0_txt = (
+                f"[{lbl1}]\n"
+                f"ROI 3: ¥{m1['self0_r3']:.2f} | ROI 4: ¥{m1['self0_r4']:.2f}\n"
+                f"[{lbl2}]\n"
+                f"ROI 3: ¥{m2['self0_r3']:.2f} | ROI 4: ¥{m2['self0_r4']:.2f}"
+            )
+            if m1["ads7_r3"] >= 2.0:
+                ads7_font, ads7_fill = font_good, fill_green_soft
+            elif m1["ads7_r3"] >= 1.0:
+                ads7_font, ads7_fill = font_mid, fill_amber_soft
             else:
-                roi_txt = f"{cat_lbl} {fee_pct_s}+3K₫\n新保本 ROI: {be1:.2f} / {be2:.2f}"
-                lbl1 = f"{u1}盒" if idx == 4 else (f"{u1}片" if idx == 20 else f"{u1}件")
-                lbl2 = f"{u2}盒" if idx == 4 else (f"{u2}片" if idx == 20 else f"{u2}件")
-                if idx == 4:
-                    net_txt = f"4盒(99K): +¥{net1:.2f}\n4盒(108.5K): +¥{net2:.2f}"
-                elif idx == 1:
-                    net_txt = f"1m: +¥{net1:.2f}\n1.5m: +¥{net2:.2f}"
-                else:
-                    net_txt = f"{lbl1}: +¥{net1:.2f}\n{lbl2}: +¥{net2:.2f}"
+                ads7_font, ads7_fill = font_warn, fill_red_soft
 
-        # 写入单元格
         base_fill = row_even_fill if idx % 2 == 0 else row_odd_fill
 
         ws1.cell(row, 1, prio).font = font_bold
@@ -452,38 +502,33 @@ def build_excel():
         c_qty = ws1.cell(row, 14, qty)
         c_qty.number_format = "#,##0"
         c_qty.font = Font(name="Microsoft YaHei", size=10.5, bold=True, color="1D4ED8")
-        c_qty.fill = PatternFill("solid", fgColor="DBEAFE")  # 高亮可编辑下单量
+        c_qty.fill = fill_param
         c_qty.alignment = align_r
 
-        # O: 首批货款 =L*N
         c_goods = ws1.cell(row, 15, f"=L{row}*N{row}")
         c_goods.number_format = "¥#,##0"
         c_goods.font = font_num
         c_goods.fill = base_fill
         c_goods.alignment = align_r
 
-        # P: 首批总重(kg) =M*N/1000
         c_tkg = ws1.cell(row, 16, f"=M{row}*N{row}/1000")
         c_tkg.number_format = "0.0"
         c_tkg.font = font_body
         c_tkg.fill = base_fill
         c_tkg.alignment = align_r
 
-        # Q: 预估体积(m³) =单件箱容(cm³)*N/1000000
         c_cbm = ws1.cell(row, 17, f"={vcm3}*N{row}/1000000")
         c_cbm.number_format = "0.000"
         c_cbm.font = font_body
         c_cbm.fill = base_fill
         c_cbm.alignment = align_r
 
-        # R: 义乌→胡志明运费 =MAX(P*4.2, Q*780)
         c_fr = ws1.cell(row, 18, f"=MAX(P{row}*{RATE_KG},Q{row}*{RATE_CBM})")
         c_fr.number_format = "¥#,##0"
         c_fr.font = font_num
         c_fr.fill = base_fill
         c_fr.alignment = align_r
 
-        # S: 到仓小计 =O+R
         c_sub = ws1.cell(row, 19, f"=O{row}+R{row}")
         c_sub.number_format = "¥#,##0"
         c_sub.font = Font(name="Microsoft YaHei", size=10, bold=True, color="0F766E")
@@ -494,18 +539,25 @@ def build_excel():
         ws1.cell(row, 20).fill = base_fill
         ws1.cell(row, 20).alignment = align_c
 
-        ws1.cell(row, 21, net_txt).font = font_good
+        ws1.cell(row, 21, nat_txt).font = font_good
         ws1.cell(row, 21).fill = base_fill
         ws1.cell(row, 21).alignment = align_c
 
-        ws1.cell(row, 22, perf_txt).font = font_body
-        ws1.cell(row, 22).fill = base_fill
-        ws1.cell(row, 22).alignment = align_l
+        ws1.cell(row, 22, ads7_txt).font = ads7_font
+        ws1.cell(row, 22).fill = ads7_fill
+        ws1.cell(row, 22).alignment = align_c
 
-        for ci in range(1, 23):
+        ws1.cell(row, 23, self0_txt).font = font_good
+        ws1.cell(row, 23).fill = base_fill
+        ws1.cell(row, 23).alignment = align_c
+
+        ws1.cell(row, 24, perf_txt).font = font_body
+        ws1.cell(row, 24).fill = base_fill
+        ws1.cell(row, 24).alignment = align_l
+
+        for ci in range(1, 25):
             ws1.cell(row, ci).border = border_cell
 
-        # 嵌入主图到 Column B
         if img_data:
             buf1 = normalize_square_png(img_data, size=154)
             xl_im = XLImage(buf1)
@@ -524,128 +576,332 @@ def build_excel():
             "img_data": img_data,
         })
 
-    # === 底部动态汇总区（Rows 25..28，全 Excel 活公式！） ===
-    # Row 25: 全 21 品逐品单独计抛汇总
-    r_tot = 25
-    ws1.row_dimensions[r_tot].height = 30
-    ws1.merge_cells(f"A{r_tot}:M{r_tot}")
-    ws1[f"A{r_tot}"] = "📦 全 21 品合计（保守口径：每个品单独按 MAX(重货4.2/kg, 抛货780/方) 计费，不含派送费）"
-    ws1[f"A{r_tot}"].font = font_sum
-    ws1[f"A{r_tot}"].alignment = align_l
-    ws1[f"N{r_tot}"] = "=SUM(N4:N24)"
-    ws1[f"O{r_tot}"] = "=SUM(O4:O24)"
-    ws1[f"P{r_tot}"] = "=SUM(P4:P24)"
-    ws1[f"Q{r_tot}"] = "=SUM(Q4:Q24)"
-    ws1[f"R{r_tot}"] = "=SUM(R4:R24)"
-    ws1[f"S{r_tot}"] = "=SUM(S4:S24)"
-    ws1.merge_cells(f"T{r_tot}:V{r_tot}")
-    ws1[f"T{r_tot}"] = '="💰 保守逐品计抛总投入(含派送¥100) ≈ ¥"&TEXT(S25+100,"#,##0")'
-    for ci in range(1, 23):
-        c = ws1.cell(r_tot, ci)
-        c.fill = fill_sum_teal
-        c.font = font_sum
-        c.border = border_sum
-        if ci in (14, 15, 16, 17, 18, 19):
-            c.alignment = align_r
-    ws1[f"N{r_tot}"].number_format = "#,##0"
-    ws1[f"O{r_tot}"].number_format = "¥#,##0"
-    ws1[f"P{r_tot}"].number_format = "0.0"
-    ws1[f"Q{r_tot}"].number_format = "0.000"
-    ws1[f"R{r_tot}"].number_format = "¥#,##0"
-    ws1[f"S{r_tot}"].number_format = "¥#,##0"
-    ws1[f"T{r_tot}"].alignment = align_c
-
-    # Row 26: 义乌→胡志明整票轻重混装实付价（最贴近老王真实结算！）
-    r_blend = 26
-    ws1.row_dimensions[r_blend].height = 32
-    ws1.merge_cells(f"A{r_blend}:M{r_blend}")
-    ws1[f"A{r_blend}"] = "🚚【老王实盘结算】全 21 品整票轻重混装实付价（整票取 MAX(总重×4.2, 总方×780) + 4方内胡志明派送 ¥100）"
-    ws1[f"N{r_blend}"] = "=N25"
-    ws1[f"O{r_blend}"] = "=O25"
-    ws1[f"P{r_blend}"] = "=P25"
-    ws1[f"Q{r_blend}"] = "=Q25"
-    ws1[f"R{r_blend}"] = f"=MAX(P25*{RATE_KG},Q25*{RATE_CBM})+IF(Q25<=4,{DELIVERY_FEE},0)"
-    ws1[f"S{r_blend}"] = "=O26+R26"
-    ws1.merge_cells(f"T{r_blend}:V{r_blend}")
-    ws1[f"T{r_blend}"] = '="✅ 整票实付总投入 ¥"&TEXT(S26,"#,##0")&" | 密度 "&TEXT(P26/Q26,"0")&"kg/方("&IF(P26/Q26>=185.7,"按重货4.2元/kg!","按抛货780元/方")&")"'
-    for ci in range(1, 23):
-        c = ws1.cell(r_blend, ci)
-        c.fill = fill_sum_blue
-        c.font = font_sum
-        c.border = border_sum
-        if ci in (14, 15, 16, 17, 18, 19):
-            c.alignment = align_r
-    ws1[f"A{r_blend}"].alignment = align_l
-    ws1[f"N{r_blend}"].number_format = "#,##0"
-    ws1[f"O{r_blend}"].number_format = "¥#,##0"
-    ws1[f"P{r_blend}"].number_format = "0.0"
-    ws1[f"Q{r_blend}"].number_format = "0.000"
-    ws1[f"R{r_blend}"].number_format = "¥#,##0"
-    ws1[f"S{r_blend}"].number_format = "¥#,##0"
-    ws1[f"T{r_blend}"].alignment = align_c
-
-    # Row 27: 【若老王拒收 #5 香薰膏(化工)】20款100%纯百货普货实付价
-    r_nochem = 27
-    ws1.row_dimensions[r_nochem].height = 28
-    ws1.merge_cells(f"A{r_nochem}:M{r_nochem}")
-    ws1[f"A{r_nochem}"] = "⚠️【备用方案】若货代老王判定 #5 固体香薰膏属化工需资质 → 扣掉#5后的 20 品 100%纯百货普货整票预算"
-    ws1[f"N{r_nochem}"] = "=N25-N8"
-    ws1[f"O{r_nochem}"] = "=O25-O8"
-    ws1[f"P{r_nochem}"] = "=P25-P8"
-    ws1[f"Q{r_nochem}"] = "=Q25-Q8"
-    ws1[f"R{r_nochem}"] = f"=MAX(P27*{RATE_KG},Q27*{RATE_CBM})+IF(Q27<=4,{DELIVERY_FEE},0)"
-    ws1[f"S{r_nochem}"] = "=O27+R27"
-    ws1.merge_cells(f"T{r_nochem}:V{r_nochem}")
-    ws1[f"T{r_nochem}"] = '="纯20品普货到仓总计 ¥"&TEXT(S27,"#,##0")&"（0化工0液0电秒通关）"'
-    for ci in range(1, 23):
-        c = ws1.cell(r_nochem, ci)
-        c.fill = fill_sum_amber
-        c.font = font_sum_dark
-        c.border = border_cell
-        if ci in (14, 15, 16, 17, 18, 19):
-            c.alignment = align_r
-    ws1[f"A{r_nochem}"].alignment = align_l
-    ws1[f"N{r_nochem}"].number_format = "#,##0"
-    ws1[f"O{r_nochem}"].number_format = "¥#,##0"
-    ws1[f"P{r_nochem}"].number_format = "0.0"
-    ws1[f"Q{r_nochem}"].number_format = "0.000"
-    ws1[f"R{r_nochem}"].number_format = "¥#,##0"
-    ws1[f"S{r_nochem}"].number_format = "¥#,##0"
-    ws1[f"T{r_nochem}"].alignment = align_c
-
-    # Row 28: 【精兵聚焦版】仅发 T1核心6品 + T2 S级5品 + T3 jackcao 3品 + 顺车赠品/洗碗巾 (16品，砍掉T4 5款)
-    r_lean = 28
-    ws1.row_dimensions[r_lean].height = 28
-    ws1.merge_cells(f"A{r_lean}:M{r_lean}")
-    ws1[f"A{r_lean}"] = "🎯【精兵聚焦版】仅发 T1(6品) + T2(S级5品) + T3(jackcao 3品) + T5(粉扑+洗碗巾) = 16 品（先省下 T4 蓝海5品 ¥4,000）"
-    ws1[f"N{r_lean}"] = "=SUM(N4:N17)+SUM(N23:N24)"
-    ws1[f"O{r_lean}"] = "=SUM(O4:O17)+SUM(O23:O24)"
-    ws1[f"P{r_lean}"] = "=SUM(P4:P17)+SUM(P23:P24)"
-    ws1[f"Q{r_lean}"] = "=SUM(Q4:Q17)+SUM(Q23:Q24)"
-    ws1[f"R{r_lean}"] = f"=MAX(P28*{RATE_KG},Q28*{RATE_CBM})+IF(Q28<=4,{DELIVERY_FEE},0)"
-    ws1[f"S{r_lean}"] = "=O28+R28"
-    ws1.merge_cells(f"T{r_lean}:V{r_lean}")
-    ws1[f"T{r_lean}"] = '="精兵16品到仓总计 ¥"&TEXT(S28,"#,##0")&"（轻重混装实付）"'
-    for ci in range(1, 23):
-        c = ws1.cell(r_lean, ci)
-        c.fill = fill_sum_green
-        c.font = font_sum_dark
-        c.border = border_cell
-        if ci in (14, 15, 16, 17, 18, 19):
-            c.alignment = align_r
-    ws1[f"A{r_lean}"].alignment = align_l
-    ws1[f"N{r_lean}"].number_format = "#,##0"
-    ws1[f"O{r_lean}"].number_format = "¥#,##0"
-    ws1[f"P{r_lean}"].number_format = "0.0"
-    ws1[f"Q{r_lean}"].number_format = "0.000"
-    ws1[f"R{r_lean}"].number_format = "¥#,##0"
-    ws1[f"S{r_lean}"].number_format = "¥#,##0"
-    ws1[f"T{r_lean}"].alignment = align_c
+    # === 底部动态汇总区（Rows 25..28） ===
+    summary_rows = [
+        (25, fill_sum_teal, font_sum, border_sum,
+         "📦 全 21 品合计（保守口径：每个品单独按 MAX(重货4.2/kg, 抛货780/方) 计费，不含派送费）",
+         "=SUM(N4:N24)", "=SUM(O4:O24)", "=SUM(P4:P24)", "=SUM(Q4:Q24)", "=SUM(R4:R24)", "=SUM(S4:S24)",
+         '="💰 保守逐品计抛总投入(含派送¥100) ≈ ¥"&TEXT(S25+100,"#,##0")'),
+        (26, fill_sum_blue, font_sum, border_sum,
+         "🚚【老王实盘结算】全 21 品整票轻重混装实付价（整票取 MAX(总重×4.2, 总方×780) + 4方内胡志明派送 ¥100）",
+         "=N25", "=O25", "=P25", "=Q25", f"=MAX(P25*{RATE_KG},Q25*{RATE_CBM})+IF(Q25<=4,{DELIVERY_FEE},0)", "=O26+R26",
+         '="✅ 整票实付总投入 ¥"&TEXT(S26,"#,##0")&" | 密度 "&TEXT(P26/Q26,"0")&"kg/方("&IF(P26/Q26>=185.7,"按重货4.2元/kg!","按抛货780元/方")&")"'),
+        (27, fill_sum_amber, font_sum_dark, border_cell,
+         "⚠️【备用方案】若货代老王判定 #5 固体香薰膏属化工需资质 → 扣掉#5后的 20 品 100%纯百货普货整票预算",
+         "=N25-N8", "=O25-O8", "=P25-P8", "=Q25-Q8", f"=MAX(P27*{RATE_KG},Q27*{RATE_CBM})+IF(Q27<=4,{DELIVERY_FEE},0)", "=O27+R27",
+         '="纯20品普货到仓总计 ¥"&TEXT(S27,"#,##0")&"（0化工0液0电秒通关）"'),
+        (28, fill_sum_green, font_sum_dark, border_cell,
+         "🎯【精兵聚焦版】仅发 T1(6品) + T2(S级5品) + T3(jackcao 3品) + T5(粉扑+洗碗巾) = 16 品（先省下 T4 蓝海5品 ¥4,000）",
+         "=SUM(N4:N17)+SUM(N23:N24)", "=SUM(O4:O17)+SUM(O23:O24)", "=SUM(P4:P17)+SUM(P23:P24)", "=SUM(Q4:Q17)+SUM(Q23:Q24)",
+         f"=MAX(P28*{RATE_KG},Q28*{RATE_CBM})+IF(Q28<=4,{DELIVERY_FEE},0)", "=O28+R28",
+         '="精兵16品到仓总计 ¥"&TEXT(S28,"#,##0")&"（轻重混装实付）"'),
+    ]
+    for r_i, fl, fn, bd, lbl, fn_n, fn_o, fn_p, fn_q, fn_r, fn_s, fn_t in summary_rows:
+        ws1.row_dimensions[r_i].height = 30
+        ws1.merge_cells(f"A{r_i}:M{r_i}")
+        ws1[f"A{r_i}"] = lbl
+        ws1[f"N{r_i}"] = fn_n
+        ws1[f"O{r_i}"] = fn_o
+        ws1[f"P{r_i}"] = fn_p
+        ws1[f"Q{r_i}"] = fn_q
+        ws1[f"R{r_i}"] = fn_r
+        ws1[f"S{r_i}"] = fn_s
+        ws1.merge_cells(f"T{r_i}:X{r_i}")
+        ws1[f"T{r_i}"] = fn_t
+        for ci in range(1, 25):
+            c = ws1.cell(r_i, ci)
+            c.fill = fl
+            c.font = fn
+            c.border = bd
+            if ci in (14, 15, 16, 17, 18, 19):
+                c.alignment = align_r
+        ws1[f"A{r_i}"].alignment = align_l
+        ws1[f"T{r_i}"].alignment = align_c
+        ws1[f"N{r_i}"].number_format = "#,##0"
+        ws1[f"O{r_i}"].number_format = "¥#,##0"
+        ws1[f"P{r_i}"].number_format = "0.0"
+        ws1[f"Q{r_i}"].number_format = "0.000"
+        ws1[f"R{r_i}"].number_format = "¥#,##0"
+        ws1[f"S{r_i}"].number_format = "¥#,##0"
 
     ws1.freeze_panes = "D4"
 
     # =====================================================================
-    # Sheet 2: 全部1688源头链接明细
+    # Sheet 2: 【NEW】CFO 全模式利润与 ROI 3~4 压力测试表（100% Excel 活公式！）
+    # =====================================================================
+    ws_pnl = wb.create_sheet("CFO全模式利润表(ROI3~4压力测试)")
+    ws_pnl.views.sheetView[0].showGridLines = True
+
+    ws_pnl.merge_cells("A1:Z1")
+    ws_pnl["A1"] = "💰 CFO 全模式实盘净利压力测试表（逐分扣除：货本 + 义乌→胡志明头程 + 越仓包材 + 平台扣点 + 3K订单处理费 + 达人佣金 + GMV Max 投流费）"
+    ws_pnl["A1"].font = font_title
+    ws_pnl["A1"].fill = fill_title
+    ws_pnl["A1"].alignment = align_l
+    ws_pnl.row_dimensions[1].height = 32
+
+    ws_pnl.merge_cells("A2:Z2")
+    ws_pnl["A2"] = (
+        "【官方扣佣铁律】① 达人自然出单：扣标准佣金 15%（0 广告费）；② 达人视频投 GMV Max：若后台已设「7% 店铺广告佣金」，系统单独扣 7%（绝不与 15% 叠加成 22%！）+ 广告费；"
+        "③ 若未设广告佣金则被扣全额 15% + 广告费；④ 自产 4080 视频投流：0% 达人佣金！蓝底参数可随时改，整表 25 个 SKU 实时重算！"
+    )
+    ws_pnl["A2"].font = font_sub
+    ws_pnl["A2"].fill = fill_sub
+    ws_pnl["A2"].alignment = align_l
+    ws_pnl.row_dimensions[2].height = 24
+
+    # Row 3: 顶部可编辑参数控制台（所有下面公式都动态引用第 3 行！）
+    ws_pnl.row_dimensions[3].height = 26
+    params = [
+        ("A3", "汇率(₫/¥)", "B3", FX, "#,##0"),
+        ("C3", "重货(¥/kg)", "D3", RATE_KG, "0.0"),
+        ("E3", "抛货(¥/方)", "F3", RATE_CBM, "#,##0"),
+        ("G3", "越仓包材(₫)", "H3", PACK_VND, "#,##0"),
+        ("I3", "订单处理费(₫)", "J3", FIXED_VND, "#,##0"),
+        ("K3", "标准佣金", "L3", COMM_STD, "0.0%"),
+        ("M3", "广告佣金", "N3", COMM_ADS, "0.0%"),
+        ("O3", "测试ROI低档", "P3", ROI_LOW, "0.0"),
+        ("Q3", "测试ROI高档", "R3", ROI_HIGH, "0.0"),
+    ]
+    for lbl_c, lbl_t, val_c, val_v, num_fmt in params:
+        ws_pnl[lbl_c] = lbl_t
+        ws_pnl[lbl_c].font = font_bold
+        ws_pnl[lbl_c].fill = PatternFill("solid", fgColor="E2E8F0")
+        ws_pnl[lbl_c].alignment = align_c
+        ws_pnl[lbl_c].border = border_cell
+
+        ws_pnl[val_c] = val_v
+        ws_pnl[val_c].font = Font(name="Microsoft YaHei", size=10.5, bold=True, color="1D4ED8")
+        ws_pnl[val_c].fill = fill_param
+        ws_pnl[val_c].alignment = align_c
+        ws_pnl[val_c].number_format = num_fmt
+        ws_pnl[val_c].border = border_cell
+
+    ws_pnl.merge_cells("S3:Z3")
+    ws_pnl["S3"] = "🟢 绿=ROI3稳赚≥¥2 | 🟡 黄=ROI3赚¥1~2 | 🔴 红=ROI3偏薄/亏(<¥1，必推多件Combo或拉ROI≥3.5/走4080自产)"
+    ws_pnl["S3"].font = font_bold
+    ws_pnl["S3"].fill = PatternFill("solid", fgColor="F1F5F9")
+    ws_pnl["S3"].alignment = align_c
+    for ci in range(19, 27):
+        ws_pnl.cell(3, ci).border = border_cell
+
+    # Row 4: 分组超级表头
+    ws_pnl.row_dimensions[4].height = 24
+    groups = [
+        ("A4:L4", "📦 单笔订单硬成本全拆解（货本 + 头程 + 越仓包材 + 平台佣金/交易费 + 3,000₫ 订单处理费）", fill_hdr),
+        ("M4:N4", "① 达人自然流\n(15%佣·0广告)", fill_hdr_green),
+        ("O4:S4", "②【实盘核心】达人视频投流 · 单独扣7%广告佣(不叠加!)", fill_hdr_blue),
+        ("T4:V4", "③【没设7%踩坑】达人投流扣15%", fill_hdr_amber),
+        ("W4:Y4", "④ 自产4080视频投流(0%佣!)", fill_hdr_purple),
+        ("Z4:Z4", "⚠️防坑对照", fill_hdr_red),
+    ]
+    for rng, title_g, fl_g in groups:
+        if ":" in rng and rng.split(":")[0] != rng.split(":")[1]:
+            ws_pnl.merge_cells(rng)
+        c0 = rng.split(":")[0]
+        ws_pnl[c0] = title_g
+        ws_pnl[c0].font = font_hdr
+        ws_pnl[c0].alignment = align_c
+        # fill every cell in merged range
+        c_start = openpyxl.utils.column_index_from_string(rng.split(":")[0].rstrip("0123456789"))
+        c_end = openpyxl.utils.column_index_from_string(rng.split(":")[1].rstrip("0123456789"))
+        for ci in range(c_start, c_end + 1):
+            ws_pnl.cell(4, ci).fill = fl_g
+            ws_pnl.cell(4, ci).border = border_cell
+
+    # Row 5: 具体列头 (A..Z, 26列)
+    pnl_headers = [
+        ("A", 22, "商品名称"),
+        ("B", 13, "主销 SKU"),
+        ("C", 11, "售价\n(₫)"),
+        ("D", 7, "含件数"),
+        ("E", 8.5, "单件进价\n(¥)"),
+        ("F", 8, "类目扣点"),
+        ("G", 11, "货本\n(₫)"),
+        ("H", 10.5, "义乌→胡志明\n头程(₫)"),
+        ("I", 9.5, "越仓包材\n(₫)"),
+        ("J", 12, "平台扣点+\n3K处理费(₫)"),
+        ("K", 12, "广告&佣金前\n毛利(₫)"),
+        ("L", 9, "广告前\n毛利率"),
+        ("M", 10.5, "自然15%佣\n净赚(¥/单)"),
+        ("N", 8.5, "自然\n净利率"),
+        ("O", 9, "7%投流\n保本ROI"),
+        ("P", 11, "@ROI 3.0\n净赚(¥/单)"),
+        ("Q", 8.5, "@ROI 3.0\n净利率"),
+        ("R", 11, "@ROI 4.0\n净赚(¥/单)"),
+        ("S", 8.5, "@ROI 4.0\n净利率"),
+        ("T", 9, "15%投流\n保本ROI"),
+        ("U", 10.5, "15%@ROI3\n净赚(¥)"),
+        ("V", 10.5, "15%@ROI4\n净赚(¥)"),
+        ("W", 9, "0%自产\n保本ROI"),
+        ("X", 10.5, "0%@ROI3\n净赚(¥)"),
+        ("Y", 10.5, "0%@ROI4\n净赚(¥)"),
+        ("Z", 12, "若叠加22%\n@ROI3(¥)"),
+    ]
+    ws_pnl.row_dimensions[5].height = 34
+    for ltr, w, txt in pnl_headers:
+        ws_pnl.column_dimensions[ltr].width = w
+        c = ws_pnl[f"{ltr}5"]
+        c.value = txt
+        c.font = font_hdr
+        c.fill = fill_sub
+        c.alignment = align_c
+        c.border = border_cell
+
+    # 全部 25 个核心在售 SKU（覆盖单件 & 高客单多件 Combo！）
+    pnl_rows = [
+        ("#1 浴室玻璃水垢魔力擦", "1块装 (引流)", 39000, 1, 0.96, 0.19, 30, 140),
+        ("#1 浴室玻璃水垢魔力擦", "2块装 (主推Combo)", 69000, 2, 0.96, 0.19, 30, 140),
+        ("#2 100W液态硅胶快充线", "USB-C 1m", 58900, 1, 2.07, 0.19, 40, 110),
+        ("#2 100W液态硅胶快充线", "C-C 1.5m (高客单)", 69000, 1, 2.25, 0.19, 45, 120),
+        ("#3 硅胶防臭地漏芯三件套", "1套装", 43500, 1, 0.85, 0.19, 60, 190),
+        ("#3 硅胶防臭地漏芯三件套", "2套装 (主推Combo)", 77000, 2, 0.85, 0.19, 60, 190),
+        ("#4 PU皮防晒/身体乳涂抹器", "1个装 (主卖)", 69000, 1, 3.20, 0.215, 40, 220),
+        ("#4 PU皮防晒/身体乳涂抹器", "3色套装 (暴利)", 155000, 3, 3.20, 0.215, 40, 220),
+        ("#5 70g固体香薰膏(⚠️问货代)", "买2送2 (4盒装)", 99000, 4, 0.32, 0.19, 100, 280),
+        ("#6 镂空排骨高颅顶按摩梳", "单把装 (慎投)", 49000, 1, 2.47, 0.215, 82, 650),
+        ("#6 镂空排骨高颅顶按摩梳", "2把装 (主推Combo)", 89000, 2, 2.47, 0.215, 82, 650),
+        ("#7 加厚304双刃削皮刨丝刀", "1支装 (暴利)", 90000, 1, 3.80, 0.19, 95, 320),
+        ("#8 双头海绵遮瑕刷+4替换头", "1套 (去标白牌)", 89000, 1, 4.80, 0.215, 45, 220),
+        ("#9 反夹不锈钢假睫毛镊子", "1支 (30g极轻)", 69000, 1, 3.00, 0.215, 30, 110),
+        ("#10 广角太阳花睫毛夹", "1个 (去标白牌)", 69000, 1, 3.50, 0.215, 45, 260),
+        ("#11 无尘定位框28°防窥膜", "1框+2片 (0液体)", 89000, 1, 5.20, 0.19, 85, 340),
+        ("#12 300只装加厚弹力保鲜套", "1袋300只 (黑马#1)", 49000, 1, 1.72, 0.19, 125, 950),
+        ("#13 250只厨房水槽过滤网袋", "5包250只", 43000, 1, 2.00, 0.19, 90, 420),
+        ("#14 金属硬毛缝隙清洁刷", "10支装", 51000, 1, 2.50, 0.19, 150, 780),
+        ("#15 丝绒无热睡眠卷发棒4件套", "1套 (偏抛·走自然)", 89000, 1, 6.00, 0.215, 100, 1100),
+        ("#16 8件套不锈钢粉刺针盒装", "1盒 (去酒精棉)", 89000, 1, 5.50, 0.215, 110, 280),
+        ("#17 24针银纤维电竞游戏指套", "2铁盒4对", 59000, 1, 4.40, 0.19, 40, 160),
+        ("#18 30个装透明承重粘墙挂钩", "30个装", 59000, 1, 3.60, 0.19, 135, 380),
+        ("#19 3个装防水EVA马桶垫", "3个装 (偏抛·走自然)", 65903, 1, 4.20, 0.19, 120, 1250),
+        ("#21 【老品补仓】银丝洗碗巾", "20片装 (主推)", 35000, 20, 0.04, 0.19, 8, 28),
+        ("#21 【老品补仓】银丝洗碗巾", "50片家庭装 (高利)", 69000, 50, 0.04, 0.19, 8, 28),
+    ]
+
+    for idx_p, (p_nm, sku_lbl, price_v, units_n, u_cost, c_fee, wg_u, vcm3_u) in enumerate(pnl_rows):
+        rp = 6 + idx_p
+        ws_pnl.row_dimensions[rp].height = 24
+        bf = row_even_fill if idx_p % 2 == 0 else row_odd_fill
+
+        # 先算数值用于底色分级
+        m_chk = calc_all_modes(price_v, u_cost, wg_u, vcm3_u, c_fee, units_n)
+
+        ws_pnl.cell(rp, 1, p_nm).font = font_bold
+        ws_pnl.cell(rp, 1).alignment = align_l
+        ws_pnl.cell(rp, 2, sku_lbl).font = font_body
+        ws_pnl.cell(rp, 2).alignment = align_l
+
+        c_p = ws_pnl.cell(rp, 3, price_v)
+        c_p.number_format = "#,##0"
+        c_p.font = font_num
+        c_p.alignment = align_r
+
+        c_u = ws_pnl.cell(rp, 4, units_n)
+        c_u.number_format = "#,##0"
+        c_u.alignment = align_c
+
+        c_c = ws_pnl.cell(rp, 5, u_cost)
+        c_c.number_format = "0.00"
+        c_c.alignment = align_r
+
+        c_f = ws_pnl.cell(rp, 6, c_fee)
+        c_f.number_format = "0.0%"
+        c_f.alignment = align_c
+
+        # G: 货本(₫) = D*E*$B$3
+        ws_pnl.cell(rp, 7, f"=D{rp}*E{rp}*$B$3").number_format = "#,##0"
+        # H: 头程运费(₫) = MAX(单件重kg*件数*$D$3, 单件方*件数*$F$3)*$B$3
+        ws_pnl.cell(rp, 8, f"=MAX({wg_u}/1000*D{rp}*$D$3,{vcm3_u}/1000000*D{rp}*$F$3)*$B$3").number_format = "#,##0"
+        # I: 越仓包材(₫) =$H$3
+        ws_pnl.cell(rp, 9, "=$H$3").number_format = "#,##0"
+        # J: 平台扣点 + 3K处理费 = C*F + $J$3
+        ws_pnl.cell(rp, 10, f"=C{rp}*F{rp}+$J$3").number_format = "#,##0"
+        # K: 广告&佣金前毛利(₫) = C - G - H - I - J
+        ws_pnl.cell(rp, 11, f"=C{rp}-G{rp}-H{rp}-I{rp}-J{rp}").number_format = "#,##0"
+        # L: 广告前毛利率 = K/C
+        ws_pnl.cell(rp, 12, f"=K{rp}/C{rp}").number_format = "0.0%"
+
+        # ① 达人自然流 (15%佣 · 0广告)
+        ws_pnl.cell(rp, 13, f"=(K{rp}-C{rp}*$L$3)/$B$3").number_format = "¥#,##0.00"
+        ws_pnl.cell(rp, 14, f"=(K{rp}-C{rp}*$L$3)/C{rp}").number_format = "0.0%"
+
+        # ② 达人视频投流 · 单独扣7%广告佣
+        ws_pnl.cell(rp, 15, f"=IF(K{rp}-C{rp}*$N$3>0, C{rp}/(K{rp}-C{rp}*$N$3), 99)").number_format = "0.00"
+        ws_pnl.cell(rp, 16, f"=(K{rp}-C{rp}*$N$3-C{rp}/$P$3)/$B$3").number_format = "¥#,##0.00"
+        ws_pnl.cell(rp, 17, f"=(K{rp}-C{rp}*$N$3-C{rp}/$P$3)/C{rp}").number_format = "0.0%"
+        ws_pnl.cell(rp, 18, f"=(K{rp}-C{rp}*$N$3-C{rp}/$R$3)/$B$3").number_format = "¥#,##0.00"
+        ws_pnl.cell(rp, 19, f"=(K{rp}-C{rp}*$N$3-C{rp}/$R$3)/C{rp}").number_format = "0.0%"
+
+        # ③ 若没设7%广告佣，被扣全额15%佣金投流
+        ws_pnl.cell(rp, 20, f"=IF(K{rp}-C{rp}*$L$3>0, C{rp}/(K{rp}-C{rp}*$L$3), 99)").number_format = "0.00"
+        ws_pnl.cell(rp, 21, f"=(K{rp}-C{rp}*$L$3-C{rp}/$P$3)/$B$3").number_format = "¥#,##0.00"
+        ws_pnl.cell(rp, 22, f"=(K{rp}-C{rp}*$L$3-C{rp}/$R$3)/$B$3").number_format = "¥#,##0.00"
+
+        # ④ 自产4080视频投流 (0%达人佣金!)
+        ws_pnl.cell(rp, 23, f"=IF(K{rp}>0, C{rp}/K{rp}, 99)").number_format = "0.00"
+        ws_pnl.cell(rp, 24, f"=(K{rp}-C{rp}/$P$3)/$B$3").number_format = "¥#,##0.00"
+        ws_pnl.cell(rp, 25, f"=(K{rp}-C{rp}/$R$3)/$B$3").number_format = "¥#,##0.00"
+
+        # Z: 极端反面教材：假如真叠加22% (15%+7%) @ROI 3.0
+        ws_pnl.cell(rp, 26, f"=(K{rp}-C{rp}*($L$3+$N$3)-C{rp}/$P$3)/$B$3").number_format = "¥#,##0.00"
+
+        for ci in range(1, 27):
+            cell = ws_pnl.cell(rp, ci)
+            cell.border = border_cell
+            if ci >= 7:
+                cell.alignment = align_r
+                cell.font = font_body
+            cell.fill = bf
+
+        # 给关键净利列上红黄绿条件色（一目了然！）
+        ws_pnl.cell(rp, 13).font = font_good
+        if m_chk["ads7_r3"] >= 2.0:
+            ws_pnl.cell(rp, 16).fill = fill_green_soft
+            ws_pnl.cell(rp, 16).font = font_good
+        elif m_chk["ads7_r3"] >= 1.0:
+            ws_pnl.cell(rp, 16).fill = fill_amber_soft
+            ws_pnl.cell(rp, 16).font = font_mid
+        else:
+            ws_pnl.cell(rp, 16).fill = fill_red_soft
+            ws_pnl.cell(rp, 16).font = font_warn
+
+        ws_pnl.cell(rp, 18).fill = fill_green_soft if m_chk["ads7_r4"] >= 2.5 else fill_amber_soft
+        ws_pnl.cell(rp, 18).font = font_good if m_chk["ads7_r4"] >= 2.5 else font_mid
+
+        ws_pnl.cell(rp, 21).font = font_warn if m_chk["ads15_r3"] < 0 else (font_mid if m_chk["ads15_r3"] < 1.0 else font_good)
+        if m_chk["ads15_r3"] < 0:
+            ws_pnl.cell(rp, 21).fill = fill_red_soft
+
+        ws_pnl.cell(rp, 24).font = font_good
+        ws_pnl.cell(rp, 25).font = font_good
+        ws_pnl.cell(rp, 26).font = font_warn
+        ws_pnl.cell(rp, 26).fill = fill_red_soft
+
+    # 底部均值汇总行
+    r_avg = 6 + len(pnl_rows)
+    ws_pnl.row_dimensions[r_avg].height = 28
+    ws_pnl.merge_cells(f"A{r_avg}:K{r_avg}")
+    ws_pnl[f"A{r_avg}"] = "📊 全场 26 个主销 SKU 平均值对比（直观看出：开 7% 广告佣 & 用 4080 自产 0% 佣，比被扣 15% 投流每单多赚多少！）"
+    ws_pnl[f"A{r_avg}"].alignment = align_l
+    avg_cols = [
+        (12, "0.0%"), (13, "¥#,##0.00"), (14, "0.0%"), (15, "0.00"),
+        (16, "¥#,##0.00"), (17, "0.0%"), (18, "¥#,##0.00"), (19, "0.0%"),
+        (20, "0.00"), (21, "¥#,##0.00"), (22, "¥#,##0.00"), (23, "0.00"),
+        (24, "¥#,##0.00"), (25, "¥#,##0.00"), (26, "¥#,##0.00"),
+    ]
+    for ci, nf in avg_cols:
+        ltr = openpyxl.utils.get_column_letter(ci)
+        ws_pnl.cell(r_avg, ci, f"=AVERAGE({ltr}6:{ltr}{r_avg-1})").number_format = nf
+    for ci in range(1, 27):
+        c = ws_pnl.cell(r_avg, ci)
+        c.fill = fill_sum_blue
+        c.font = font_sum
+        c.border = border_sum
+        if ci >= 12:
+            c.alignment = align_r
+    ws_pnl.freeze_panes = "C6"
+
+    # =====================================================================
+    # Sheet 3: 全部1688源头链接明细
     # =====================================================================
     ws2 = wb.create_sheet("全部1688源头链接明细")
     s2_headers = [
@@ -669,7 +925,6 @@ def build_excel():
         c.border = border_cell
 
     r2 = 2
-    # 1) 从 TOP6 完整拷贝 18 条实测 1688 厂链
     for sr in range(2, ws_t6_1688.max_row + 1):
         vals = [ws_t6_1688.cell(sr, ci).value for ci in range(1, 9)]
         if not any(vals):
@@ -688,7 +943,6 @@ def build_excel():
         ws2.row_dimensions[r2].height = 24
         r2 += 1
 
-    # 2) 从 MASTER 拷贝选中的 13 品全部 1688 链接
     for sr in range(2, ws_m_1688.max_row + 1):
         prod_nm = str(ws_m_1688.cell(sr, 1).value or "").strip()
         if not prod_nm:
@@ -710,7 +964,6 @@ def build_excel():
         ws2.row_dimensions[r2].height = 24
         r2 += 1
 
-    # 3) 补上 #20 迷你拇指粉扑 & #21 洗碗巾
     extra_1688 = [
         ("#20 迷你拇指遮瑕粉扑 (满赠钩子)", "🔍 1688直搜", "义乌/惠州粉扑源头厂", "¥0.25 – ¥0.35/只", "4g/只 · 100只起", "顺车捎1,000只仅¥300",
          f"https://s.1688.com/selloffer/offer_search.htm?keywords={quote('迷你拇指粉扑 亲水性非乳胶气垫遮瑕 义乌工厂批发')}",
@@ -735,7 +988,7 @@ def build_excel():
     ws2.freeze_panes = "A2"
 
     # =====================================================================
-    # Sheet 3: TikTok爆款参考视频库
+    # Sheet 4: TikTok爆款参考视频库
     # =====================================================================
     ws3 = wb.create_sheet("TikTok爆款参考视频库")
     s3_headers = [
@@ -779,7 +1032,6 @@ def build_excel():
         ws3.row_dimensions[r3].height = 26
         r3 += 1
 
-    # 1) TOP6 视频库
     for sr in range(2, ws_t6_vid.max_row + 1):
         vals = [ws_t6_vid.cell(sr, ci).value for ci in range(1, 6)]
         if not any(vals):
@@ -790,7 +1042,6 @@ def build_excel():
         ]
         append_vid_row(vals, urls)
 
-    # 补充刚从选品官 #58 抓到的 Aumira 140 万播放最新爆款视频
     fresh_aumira = [
         ("#5 70g 固体香薰膏 (香茅驱蚊新爆款)",
          "https://www.fastmoss.com/zh/e-commerce/detail/1734692768729564890",
@@ -806,7 +1057,6 @@ def build_excel():
     for rv in fresh_aumira:
         append_vid_row(list(rv), ["", rv[1], rv[2], "", ""])
 
-    # 2) MASTER 中选中的 13 品视频库
     for sr in range(2, ws_m_vid.max_row + 1):
         prod_nm = str(ws_m_vid.cell(sr, 1).value or "").strip()
         if not prod_nm:
@@ -822,7 +1072,7 @@ def build_excel():
     ws3.freeze_panes = "A2"
 
     # =====================================================================
-    # Sheet 4: 发给货代老王核价清单（图片+体积+重量）
+    # Sheet 5: 发给货代老王核价清单（图+体积+重量）
     # =====================================================================
     ws4 = wb.create_sheet("发给货代老王核价清单（图+体积+重量）")
     ws4.merge_cells("A1:K1")
@@ -948,10 +1198,9 @@ def build_excel():
     wb.save(OUT_XLSX)
     print(f"SAVED: {OUT_XLSX}")
     print(f"Sheets: {wb.sheetnames}")
-    print(f"Sheet1 rows: {ws1.max_row}, images: {len(ws1._images)}")
-    print(f"Sheet2 rows: {ws2.max_row}")
-    print(f"Sheet3 rows: {ws3.max_row}")
-    print(f"Sheet4 rows: {ws4.max_row}, images: {len(ws4._images)}")
+    print(f"Sheet1 rows={ws1.max_row} cols={ws1.max_column} imgs={len(ws1._images)}")
+    print(f"Sheet2(CFO PnL) rows={ws_pnl.max_row} cols={ws_pnl.max_column}")
+    print(f"Sheet3(1688) rows={ws2.max_row} | Sheet4(TikTok) rows={ws3.max_row} | Sheet5(Forwarder) rows={ws4.max_row}")
 
 
 if __name__ == "__main__":
