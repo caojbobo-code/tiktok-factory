@@ -37,30 +37,74 @@ URLS = {
 }
 
 
+_UNIT_MULT = [
+    ("百万", 1_000_000.0),
+    ("triệu", 1_000_000.0),
+    ("tr", 1_000_000.0),
+    ("m", 1_000_000.0),
+    ("tỷ", 1_000_000_000.0),
+    ("ty", 1_000_000_000.0),
+    ("b", 1_000_000_000.0),
+    ("亿", 100_000_000.0),
+    ("万", 10_000.0),
+    ("千", 1_000.0),
+    ("k", 1_000.0),
+]
+
+
+def _unit_multiplier(token: str) -> float | None:
+    t = token.strip().replace("₫", "").replace("VND", "").replace("+", "").replace(" ", "").lower()
+    for suf, mult in _UNIT_MULT:
+        if t == suf:
+            return mult
+    return None
+
+
 def num(s: str | None) -> float | None:
-    """Parse VN/EN formatted numbers: '1.176.598' / '2,014,862' / '2.17' / '12,51'."""
+    """Parse VN/EN/ZH formatted numbers: '1.176.598' / '2,014,862' / '2.17' / '12,51' / '2.9M' / '2.9百万' / '706Tr₫'."""
     if s is None:
         return None
-    s = s.strip().replace("₫", "").replace("VND", "").replace(" ", "")
-    if re.fullmatch(r"\d{1,3}(\.\d{3})+", s):
-        return float(s.replace(".", ""))
-    if re.fullmatch(r"\d{1,3}(,\d{3})+(\.\d+)?", s):
-        return float(s.replace(",", ""))
-    if re.fullmatch(r"\d+,\d{1,2}", s):
-        return float(s.replace(",", "."))
-    try:
-        return float(s)
-    except ValueError:
+    raw = s.strip().replace("\u00a0", " ").replace("₫", "").replace("VND", "").replace("+", "").strip()
+    if not raw:
         return None
+    mult = 1.0
+    low = raw.lower()
+    for suf, m in _UNIT_MULT:
+        if low.endswith(suf) and len(raw) > len(suf):
+            cand = raw[:-len(suf)].strip()
+            if re.fullmatch(r"[\d.,]+", cand):
+                raw = cand
+                mult = m
+                break
+    s_clean = raw.replace(" ", "")
+    val: float | None = None
+    if re.fullmatch(r"\d{1,3}(\.\d{3})+", s_clean):
+        val = float(s_clean.replace(".", ""))
+    elif re.fullmatch(r"\d{1,3}(,\d{3})+(\.\d+)?", s_clean):
+        val = float(s_clean.replace(",", ""))
+    elif re.fullmatch(r"\d+,\d{1,2}", s_clean):
+        val = float(s_clean.replace(",", "."))
+    else:
+        try:
+            val = float(s_clean)
+        except ValueError:
+            return None
+    return val * mult
 
 
 def after(lines: list[str], label: str, skip: int = 0) -> float | None:
-    """Return first numeric line after the line equal to label."""
+    """Return first numeric line after the line equal to label, honoring split-line unit suffixes (e.g. '2.9' + '百万')."""
     for i, ln in enumerate(lines):
         if ln.strip() == label:
-            for nxt in lines[i + 1 + skip:i + 6 + skip]:
-                v = num(nxt)
+            start = i + 1 + skip
+            end = min(len(lines), i + 6 + skip)
+            for j in range(start, end):
+                v = num(lines[j])
                 if v is not None:
+                    if j + 1 < len(lines):
+                        m_next = _unit_multiplier(lines[j + 1])
+                        if m_next is not None and v < 10_000:
+                            v *= m_next
                     return v
     return None
 
@@ -188,6 +232,11 @@ def build_pnl(raw: dict) -> dict:
     ads = raw.get("ads", {})
     aff = raw.get("aff", {})
     yday = (date.today() - timedelta(days=1)).isoformat()
+    report_date = yday
+    if c.get("range"):
+        m_dt = re.match(r"(\d{4})/(\d{2})/(\d{2})\s*-\s*(\d{4})/(\d{2})/(\d{2})", str(c["range"]))
+        if m_dt and m_dt.group(1, 2, 3) == m_dt.group(4, 5, 6):
+            report_date = f"{m_dt.group(1)}-{m_dt.group(2)}-{m_dt.group(3)}"
     gmv = c.get("gmv")
     orders = c.get("orders")
     notes = []
@@ -220,7 +269,7 @@ def build_pnl(raw: dict) -> dict:
     net = None
     if gmv is not None:
         net = round(gmv - (platform_fee or 0) - (ad_cost or 0) - affiliate_comm - (cogs or 0))
-    return {"date": yday, "generated": datetime.now().isoformat(timespec="seconds"), "shop": SHOP,
+    return {"date": report_date, "generated": datetime.now().isoformat(timespec="seconds"), "shop": SHOP,
             "compass_range": c.get("range"), "gmv": gmv, "orders": orders,
             "aov": round(gmv / orders) if gmv and orders else None, "ad_cost": ad_cost, "ad_revenue": ad_rev,
             "ad_roi": ad_roi, "affiliate_comm": affiliate_comm, "affiliate_rate_used": round(aff_rate, 4),

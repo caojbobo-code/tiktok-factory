@@ -115,7 +115,7 @@ def run_fission(sku: str, count: int = 10, upload: bool = True, max_upload: int 
                 mp4.rename(rej / mp4.name)
             else:
                 dedup_kept.append(mp4)
-        dmod.index_sku_outputs(sku_dir, threshold=0.85)
+        dmod.scan_sku_dedup_hashes(sku_dir)
     except Exception as exc:
         print(f"[WF17] Dedup warning (continuing): {exc}", flush=True)
         dedup_kept = list(after_mp4s)
