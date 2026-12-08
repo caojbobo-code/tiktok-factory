@@ -1,0 +1,34 @@
+{
+  "_meta": {
+    "fx_vnd_per_rmb": 3600,
+    "defaults": {
+      "platform_fee_pct": 19.0,
+      "fixed_fee_vnd": 3000,
+      "packaging_vnd": 1200,
+      "affiliate_comm_pct": 15.0,
+      "first_leg_vnd_per_kg": 43200
+    },
+    "notes": "Fees per Kim Cát real settlement (home/3C 19.0% + 3,000₫; beauty/personal care 21.5% + 3,000₫). First leg ¥12/kg × FX. unit_cost_rmb=null means TODO: ask boss for purchase cost. Sources: TOP6 xlsx (tri_agent_hub/shared_files), products/*/product_profile.json, engine/06e_v3_jackcao_wave1_generator.py.",
+    "updated": "2026-12-08"
+  },
+  "skus": [
+    {"key": "kc_dishcloth", "product_id": "1738679748299097486", "name": "洗碗巾 (combo 10 miếng)", "shop": "Kim Cát", "price_vnd_main": 19900, "unit_cost_rmb": null, "weight_g": 60, "platform_fee_pct": 19.0, "fixed_fee_vnd": 3000, "packaging_vnd": 1200, "affiliate_comm_pct": 15.0, "first_leg_vnd_per_kg": 43200, "todo": "unit_cost_rmb + weight unknown – ask boss"},
+    {"key": "kc_eyebrow_razor", "product_id": "1738703397814371726", "name": "修眉刀 (1 cây)", "shop": "Kim Cát", "price_vnd_main": 17000, "unit_cost_rmb": null, "weight_g": 10, "platform_fee_pct": 21.5, "fixed_fee_vnd": 3000, "packaging_vnd": 1200, "affiliate_comm_pct": 15.0, "first_leg_vnd_per_kg": 43200, "todo": "unit_cost_rmb + weight unknown – ask boss"},
+    {"key": "kc_face_sponge", "product_id": "1738967422904927630", "name": "洗脸扑 (1 miếng)", "shop": "Kim Cát", "price_vnd_main": 14900, "unit_cost_rmb": null, "weight_g": 15, "platform_fee_pct": 21.5, "fixed_fee_vnd": 3000, "packaging_vnd": 1200, "affiliate_comm_pct": 15.0, "first_leg_vnd_per_kg": 43200, "todo": "unit_cost_rmb + weight unknown – ask boss"},
+    {"key": "kc_laptop_stand", "product_id": "1738967337902704014", "name": "笔记本支架 mini (1 đôi)", "shop": "Kim Cát", "price_vnd_main": 24900, "unit_cost_rmb": null, "weight_g": 20, "platform_fee_pct": 19.0, "fixed_fee_vnd": 3000, "packaging_vnd": 1200, "affiliate_comm_pct": 15.0, "first_leg_vnd_per_kg": 43200, "todo": "unit_cost_rmb + weight unknown – ask boss"},
+
+    {"key": "jc_glass_sponge", "product_id": "1739003878399116595", "name": "金刚砂玻璃水垢擦 (jackcao wave1)", "shop": "jackcao", "price_vnd_main": 39737, "unit_cost_rmb": 0.96, "weight_g": 30, "platform_fee_pct": 19.0, "fixed_fee_vnd": 3000, "packaging_vnd": 1200, "affiliate_comm_pct": 15.0, "first_leg_vnd_per_kg": 43200, "todo": "cost borrowed from TOP6 #1 quote (义乌梦响 ¥0.96) – confirm actual"},
+    {"key": "jc_drain_core", "product_id": "1739004267975509299", "name": "硅胶防臭地漏芯 (jackcao wave1)", "shop": "jackcao", "price_vnd_main": 36727, "unit_cost_rmb": 0.85, "weight_g": 60, "platform_fee_pct": 19.0, "fixed_fee_vnd": 3000, "packaging_vnd": 1200, "affiliate_comm_pct": 15.0, "first_leg_vnd_per_kg": 43200, "todo": "cost borrowed from TOP6 #3 quote (¥0.85/套) – confirm actual"},
+    {"key": "jc_aroma_balm", "product_id": "1739004411026113843", "name": "70g 固体香薰膏 (jackcao wave1)", "shop": "jackcao", "price_vnd_main": 37117, "unit_cost_rmb": 0.32, "weight_g": 100, "platform_fee_pct": 19.0, "fixed_fee_vnd": 3000, "packaging_vnd": 1200, "affiliate_comm_pct": 15.0, "first_leg_vnd_per_kg": 43200, "todo": "cost borrowed from TOP6 #5 quote (¥0.32/盒) – confirm actual"},
+    {"key": "jc_sink_net", "product_id": "1739004504648942899", "name": "水槽过滤网袋 (jackcao wave1)", "shop": "jackcao", "price_vnd_main": 37896, "unit_cost_rmb": null, "weight_g": null, "platform_fee_pct": 19.0, "fixed_fee_vnd": 3000, "packaging_vnd": 1200, "affiliate_comm_pct": 15.0, "first_leg_vnd_per_kg": 43200, "todo": "cost/weight unknown – ask boss"},
+    {"key": "jc_food_cover", "product_id": "1739004863270061363", "name": "PE 保鲜罩 (jackcao wave1)", "shop": "jackcao", "price_vnd_main": 75879, "unit_cost_rmb": null, "weight_g": null, "platform_fee_pct": 19.0, "fixed_fee_vnd": 3000, "packaging_vnd": 1200, "affiliate_comm_pct": 15.0, "first_leg_vnd_per_kg": 43200, "todo": "cost/weight unknown – ask boss"},
+    {"key": "jc_gap_brush", "product_id": "1739004406653551923", "name": "缝隙清洁刷 (jackcao wave1)", "shop": "jackcao", "price_vnd_main": 35753, "unit_cost_rmb": null, "weight_g": null, "platform_fee_pct": 19.0, "fixed_fee_vnd": 3000, "packaging_vnd": 1200, "affiliate_comm_pct": 15.0, "first_leg_vnd_per_kg": 43200, "todo": "cost/weight unknown – ask boss"},
+
+    {"key": "top6_1_glass_sponge", "product_id": null, "name": "TOP6#1 浴室玻璃水垢魔力擦 1块", "shop": "planned", "price_vnd_main": 39000, "unit_cost_rmb": 0.96, "weight_g": 30, "platform_fee_pct": 19.0, "fixed_fee_vnd": 3000, "packaging_vnd": 1200, "affiliate_comm_pct": 15.0, "first_leg_vnd_per_kg": 43200},
+    {"key": "top6_2_cable", "product_id": null, "name": "TOP6#2 100W 液态硅胶快充线 1m", "shop": "planned", "price_vnd_main": 58900, "unit_cost_rmb": 2.07, "weight_g": 40, "platform_fee_pct": 19.0, "fixed_fee_vnd": 3000, "packaging_vnd": 1200, "affiliate_comm_pct": 15.0, "first_leg_vnd_per_kg": 43200},
+    {"key": "top6_3_drain", "product_id": null, "name": "TOP6#3 硅胶防臭地漏芯 1套", "shop": "planned", "price_vnd_main": 43500, "unit_cost_rmb": 0.85, "weight_g": 60, "platform_fee_pct": 19.0, "fixed_fee_vnd": 3000, "packaging_vnd": 1200, "affiliate_comm_pct": 15.0, "first_leg_vnd_per_kg": 43200},
+    {"key": "top6_4_lotion_pad", "product_id": null, "name": "TOP6#4 PU 皮身体乳涂抹器 1个", "shop": "planned", "price_vnd_main": 69000, "unit_cost_rmb": 3.2, "weight_g": 40, "platform_fee_pct": 21.5, "fixed_fee_vnd": 3000, "packaging_vnd": 1200, "affiliate_comm_pct": 15.0, "first_leg_vnd_per_kg": 43200},
+    {"key": "top6_5_aroma", "product_id": null, "name": "TOP6#5 70g 固体香薰膏 2盒", "shop": "planned", "price_vnd_main": 59000, "unit_cost_rmb": 0.64, "weight_g": 200, "platform_fee_pct": 19.0, "fixed_fee_vnd": 3000, "packaging_vnd": 1200, "affiliate_comm_pct": 15.0, "first_leg_vnd_per_kg": 43200},
+    {"key": "top6_6_comb", "product_id": null, "name": "TOP6#6 镂空高颅顶按摩梳 单把", "shop": "planned", "price_vnd_main": 49000, "unit_cost_rmb": 2.47, "weight_g": 82, "platform_fee_pct": 21.5, "fixed_fee_vnd": 3000, "packaging_vnd": 1200, "affiliate_comm_pct": 15.0, "first_leg_vnd_per_kg": 43200}
+  ]
+}

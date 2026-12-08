@@ -1,0 +1,274 @@
+﻿"""WF13 Daily P&L (read-only) for Kim Cát Tâm Điện via CDP 9223.
+
+Opens a NEW tab on the existing 9223 Chrome, reads:
+  - Data Compass overview (default = yesterday, T-1): GMV / orders / customers
+  - Homepage 7-day KPIs
+  - GMV Max dashboard (seller-vn.tiktok.com/ads-creation/dashboard): cost / revenue / ROI (+ daily series from XHR if available)
+  - Affiliate homepage: 7-day affiliate GMV + estimated commission
+Combines with config/sku_costs.json (profit_engine) to estimate fees, COGS, net profit.
+Writes config/pnl_latest.json + config/pnl_latest.md, then shares to tri-agent hub.
+NEVER clicks any mutating control. Tab is closed at the end.
+"""
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+import time
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "workflows"))
+from cdp_lock import acquire_cdp_lock  # noqa: E402
+import profit_engine as PE  # noqa: E402
+
+SHOP = "Kim Cát Tâm Điện"
+SHOP_ID = "7494953502464379278"
+OUT_JSON = ROOT / "config" / "pnl_latest.json"
+OUT_MD = ROOT / "config" / "pnl_latest.md"
+DEBUG_DIR = ROOT / "config" / "logs" / "wf13"
+URLS = {
+    "compass": "https://seller-vn.tiktok.com/compass/data-overview?shop_region=VN",
+    "home": "https://seller-vn.tiktok.com/homepage?shop_region=VN",
+    "ads": "https://seller-vn.tiktok.com/ads-creation/dashboard?mpa=1",
+    "aff": f"https://seller-vn.tiktok.com/affiliate/platform/homepage?shop_region=VN&shop_id={SHOP_ID}",
+}
+
+
+def num(s: str | None) -> float | None:
+    """Parse VN/EN formatted numbers: '1.176.598' / '2,014,862' / '2.17' / '12,51'."""
+    if s is None:
+        return None
+    s = s.strip().replace("₫", "").replace("VND", "").replace(" ", "")
+    if re.fullmatch(r"\d{1,3}(\.\d{3})+", s):
+        return float(s.replace(".", ""))
+    if re.fullmatch(r"\d{1,3}(,\d{3})+(\.\d+)?", s):
+        return float(s.replace(",", ""))
+    if re.fullmatch(r"\d+,\d{1,2}", s):
+        return float(s.replace(",", "."))
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
+def after(lines: list[str], label: str, skip: int = 0) -> float | None:
+    """Return first numeric line after the line equal to label."""
+    for i, ln in enumerate(lines):
+        if ln.strip() == label:
+            for nxt in lines[i + 1 + skip:i + 6 + skip]:
+                v = num(nxt)
+                if v is not None:
+                    return v
+    return None
+
+
+def parse_compass(t: str) -> dict:
+    L = [x.strip() for x in t.splitlines() if x.strip()]
+    m = re.search(r"(\d{4}/\d{2}/\d{2}) - (\d{4}/\d{2}/\d{2})", t)
+    return {"range": m.group(0) if m else None, "gmv": after(L, "GMV"), "orders": after(L, "订单数"),
+            "sku_orders": after(L, "SKU 订单数"), "customers": after(L, "客户数"),
+            "visitors": after(L, "商品访客数"), "affiliate_video_gmv": _gmv_after(t, "联盟 | （贡献度")}
+
+
+def _gmv_after(t: str, key: str):
+    flat = " | ".join(x.strip() for x in t.splitlines() if x.strip())
+    m = re.search(r"视频 \| 查看数据分析 \| ([\d\.]+)₫", flat)
+    return num(m.group(1)) if m else None
+
+
+def parse_home(t: str) -> dict:
+    L = [x.strip() for x in t.splitlines() if x.strip()]
+    return {"gmv_7d": after(L, "GMV"), "customers_7d": after(L, "客户数"), "sku_orders_7d": after(L, "SKU 订单数"),
+            "visitors_7d": after(L, "访客数")}
+
+
+def parse_ads(t: str) -> dict:
+    L = [x.strip() for x in t.splitlines() if x.strip()]
+    m = re.search(r"(\d{4}-\d{2}-\d{2})\s*-\s*(\d{4}-\d{2}-\d{2})", t)
+    return {"range": m.group(0) if m else None, "cost": after(L, "成本"), "sku_orders": after(L, "SKU 订单数"),
+            "revenue": after(L, "总收入"), "roi": after(L, "ROI"), "balance": after(L, "可用余额:")}
+
+
+def parse_aff(t: str) -> dict:
+    L = [x.strip() for x in t.splitlines() if x.strip()]
+    return {"aff_gmv_7d": after(L, "达人归因 GMV"), "aff_comm_7d": after(L, "预计佣金"),
+            "aff_units_7d": after(L, "达人归因成交件数"), "aff_refund_7d": after(L, "退款金额")}
+
+
+def _walk_series(obj, found: list):
+    """Find lists of dicts that look like daily stat rows (have a date + cost-like key)."""
+    if isinstance(obj, list) and obj and all(isinstance(x, dict) for x in obj[:3]):
+        keys = set(obj[0].keys())
+        flat = json.dumps(obj[0])[:400]
+        if re.search(r"20\d\d-\d\d-\d\d", flat) and re.search(r"cost|spend", flat, re.I):
+            found.append(obj)
+    if isinstance(obj, dict):
+        for v in obj.values():
+            _walk_series(v, found)
+    elif isinstance(obj, list):
+        for v in obj:
+            _walk_series(v, found)
+
+
+def scrape() -> dict:
+    from playwright.sync_api import sync_playwright
+    """Each page fetched in its own short-lived subprocess (the 9223 Chrome host occasionally
+    terminates long-lived CDP clients); retried up to 3x, then parsed from the saved text."""
+    DEBUG_DIR.mkdir(parents=True, exist_ok=True)
+    parsers = {"compass": parse_compass, "home": parse_home, "ads": parse_ads, "aff": parse_aff}
+    res: dict = {}
+    for key in URLS:
+        f = DEBUG_DIR / f"{key}.txt"
+        t0 = time.time()
+        for attempt in range(3):
+            subprocess.run([sys.executable, str(Path(__file__)), "--one", key], check=False, timeout=900)
+            if f.exists() and f.stat().st_mtime >= t0:
+                break
+            print(f"[wf13] {key} attempt {attempt + 1} produced no data, retrying", flush=True)
+        if f.exists() and f.stat().st_mtime >= t0:
+            res[key] = parsers[key](f.read_text(encoding="utf-8"))
+        else:
+            res[key] = {"error": "fetch failed after 3 attempts"}
+    res["ads_daily"] = {}
+    return res
+
+
+def fetch_one(key: str) -> None:
+    from playwright.sync_api import sync_playwright
+    url = URLS[key]
+    with acquire_cdp_lock(f"wf13_{key}", wait_timeout_s=600, port=9223):
+        with sync_playwright() as p:
+            browser = p.chromium.connect_over_cdp("http://127.0.0.1:9223")
+            ctx = browser.contexts[0]
+            page = ctx.new_page()
+
+            print(f"[wf13] -> {key}", flush=True)
+            try:
+                page.goto(url, wait_until="domcontentloaded", timeout=45000)
+                time.sleep(10)
+                txt = page.inner_text("body")
+                (DEBUG_DIR / f"{key}.txt").write_text(page.url + "\n" + txt, encoding="utf-8")
+            finally:
+                page.close()
+
+
+def _extract_daily(series: list) -> dict:
+    out = {}
+    for rows in series:
+        for r in rows:
+            s = json.dumps(r)
+            d = re.search(r"(20\d\d-\d\d-\d\d)", s)
+            if not d:
+                continue
+            flat = {k.lower(): v for k, v in _flatten(r).items()}
+            cost = next((num(str(v)) for k, v in flat.items() if k.endswith("cost") or k.endswith("spend")), None)
+            rev = next((num(str(v)) for k, v in flat.items() if "revenue" in k or "gross" in k), None)
+            if cost is not None:
+                out.setdefault(d.group(1), {"cost": cost, "revenue": rev})
+    return out
+
+
+def _flatten(d, pre=""):
+    o = {}
+    for k, v in d.items():
+        if isinstance(v, dict):
+            o.update(_flatten(v, f"{pre}{k}."))
+        else:
+            o[f"{pre}{k}"] = v
+    return o
+
+
+def build_pnl(raw: dict) -> dict:
+    rows = [r for r in PE.run(write=False, shop="Kim Cát")]
+    ok = [r for r in rows if r["status"] == "ok"]
+    c = raw.get("compass", {})
+    ads = raw.get("ads", {})
+    aff = raw.get("aff", {})
+    yday = (date.today() - timedelta(days=1)).isoformat()
+    gmv = c.get("gmv")
+    orders = c.get("orders")
+    notes = []
+    # daily ad cost: prefer XHR series for compass date, else pro-rate the dashboard range
+    daily = raw.get("ads_daily", {})
+    ad_cost = ad_rev = None
+    if yday in daily:
+        ad_cost, ad_rev = daily[yday]["cost"], daily[yday]["revenue"]
+        notes.append("ad cost from dashboard daily series")
+    elif ads.get("cost") and ads.get("range"):
+        a, b = ads["range"].replace(" ", "").split("-20")[0], "20" + ads["range"].replace(" ", "").split("-20")[1]
+        ndays = (date.fromisoformat(b) - date.fromisoformat(a)).days + 1
+        ad_cost = round(ads["cost"] / ndays)
+        ad_rev = round(ads["revenue"] / ndays) if ads.get("revenue") else None
+        notes.append(f"ad cost = dashboard {ads['range']} total {ads['cost']:,.0f} / {ndays} days (pro-rated average, not exact day)")
+    ad_roi = round(ad_rev / ad_cost, 2) if ad_cost and ad_rev else ads.get("roi")
+    # affiliate commission: compass affiliate-attributed video GMV × avg comm rate from 7d ratio
+    aff_rate = (aff.get("aff_comm_7d") / aff["aff_gmv_7d"]) if aff.get("aff_comm_7d") and aff.get("aff_gmv_7d") else 0.10
+    aff_gmv_day = c.get("affiliate_video_gmv") or 0
+    affiliate_comm = round(aff_gmv_day * aff_rate)
+    platform_fee = round((gmv or 0) * 0.20 + (orders or 0) * 3000) if gmv else None
+    notes.append("platform_fee = GMV×20% (blend of 19%/21.5%) + 3,000₫/order")
+    cogs = None
+    if ok and gmv:
+        ratio = sum(r["landed_cost_vnd"] for r in ok) / sum(r["price_vnd"] for r in ok)
+        cogs = round(gmv * ratio)
+        notes.append(f"COGS from landed-cost/price ratio {ratio:.2%} of {len(ok)} costed SKUs")
+    else:
+        notes.append("COGS UNKNOWN: Kim Cát unit_cost_rmb missing in config/sku_costs.json -> net_profit_est excludes COGS")
+    net = None
+    if gmv is not None:
+        net = round(gmv - (platform_fee or 0) - (ad_cost or 0) - affiliate_comm - (cogs or 0))
+    return {"date": yday, "generated": datetime.now().isoformat(timespec="seconds"), "shop": SHOP,
+            "compass_range": c.get("range"), "gmv": gmv, "orders": orders,
+            "aov": round(gmv / orders) if gmv and orders else None, "ad_cost": ad_cost, "ad_revenue": ad_rev,
+            "ad_roi": ad_roi, "affiliate_comm": affiliate_comm, "affiliate_rate_used": round(aff_rate, 4),
+            "platform_fee": platform_fee, "cogs_est": cogs, "net_profit_est": net,
+            "net_profit_is_pre_cogs": cogs is None, "notes": notes,
+            "context": {"home_7d": raw.get("home"), "ads_dashboard": ads, "affiliate_7d": aff,
+                        "ads_daily": daily}}
+
+
+def write_md(p: dict) -> str:
+    f = lambda v: "n/a" if v is None else (f"{v:,.0f}₫" if isinstance(v, (int, float)) and abs(v) >= 100 else str(v))
+    a = p["context"]["ads_dashboard"]; h = p["context"]["home_7d"] or {}; af = p["context"]["affiliate_7d"] or {}
+    md = f"""# Daily P&L — {p['shop']} — {p['date']}
+
+| Metric | Value |
+|---|---|
+| GMV | {f(p['gmv'])} |
+| Orders | {p['orders']} |
+| AOV | {f(p['aov'])} |
+| GMV Max ad cost | {f(p['ad_cost'])} |
+| GMV Max ad revenue | {f(p['ad_revenue'])} |
+| Ad ROI | {p['ad_roi']} |
+| Affiliate commission (est) | {f(p['affiliate_comm'])} |
+| Platform fee (est) | {f(p['platform_fee'])} |
+| COGS (est) | {f(p['cogs_est'])} |
+| **Net profit (est{', PRE-COGS' if p['net_profit_is_pre_cogs'] else ''})** | **{f(p['net_profit_est'])}** |
+
+Context: home 7d GMV {f(h.get('gmv_7d'))}, SKU orders {h.get('sku_orders_7d')}; GMV Max {a.get('range')}: cost {f(a.get('cost'))}, revenue {f(a.get('revenue'))}, ROI {a.get('roi')}, balance {f(a.get('balance'))}; affiliate 7d GMV {f(af.get('aff_gmv_7d'))}, est. commission {f(af.get('aff_comm_7d'))}.
+
+Notes:
+""" + "\n".join(f"- {n}" for n in p["notes"]) + "\n"
+    OUT_MD.write_text(md, encoding="utf-8")
+    return md
+
+
+def main():
+    raw = scrape()
+    pnl = build_pnl(raw)
+    OUT_JSON.write_text(json.dumps(pnl, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(write_md(pnl))
+    if "--no-share" not in sys.argv:
+        subprocess.run([sys.executable, str(ROOT / "tri_agent_hub" / "hub_cli.py"), "share", "--name", f"Daily P&L {pnl['date']}",
+                        "--author", "antigravity", "--path", str(OUT_MD), "--summary",
+                        f"GMV {pnl['gmv']} / orders {pnl['orders']} / ad {pnl['ad_cost']} / net est {pnl['net_profit_est']}"], check=False)
+
+
+if __name__ == "__main__":
+    if "--one" in sys.argv:
+        fetch_one(sys.argv[sys.argv.index("--one") + 1])
+    else:
+        main()
