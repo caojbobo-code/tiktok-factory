@@ -868,10 +868,10 @@
           </div>
         </div>
         <div class="mc-tbl-wrap">
-          <table class="mc-tbl">
+          <table class="mc-tbl" style="font-size:12px">
             <thead>
               <tr>
-                <th>店铺</th><th>SKU 名称</th><th>售价 (₫)</th><th>到岸成本 (₫)</th><th>平台费+3K (₫)</th><th>广告佣 7% (₫)</th><th>7%后毛利 (₫ / %)</th><th>保本 ROI (7% / 无佣)</th><th>建议 GMV Max ROI</th><th>7%投流净赚 (ROI3 / ROI4)</th>
+                <th>店铺</th><th>SKU 名称</th><th>售价 (₫)</th><th>到岸成本</th><th>平台+7%佣</th><th>7%后毛利</th><th>保本 / 建议 ROI</th><th>7%投流净赚 (R3 / R4)</th>
               </tr>
             </thead>
             <tbody id="opsProfitTbody"></tbody>
@@ -2136,30 +2136,25 @@ function renderOpsProfitTable(pt) {
           ? `<span class="mc-badge mc-b-bad">🚨 亏损 ${fmtVnd(s.unit_margin_vnd)}</span>`
           : `<span class="mc-badge mc-b-warn" title="${esc(s.todo || "")}">⚠️ 待补成本</span>`);
     const beHtml = ok
-      ? `<span class="mc-num">${s.break_even_roi}</span> <span class="mc-sub">(无佣 ${s.break_even_roi_no_affiliate})</span>`
+      ? `<div><span class="mc-num">${s.break_even_roi}</span> <span class="mc-badge mc-b-ok">建议≥${s.target_roi}</span></div><div class="mc-sub">无佣保本 ${s.break_even_roi_no_affiliate}</div>`
       : (isLoss ? `<span class="mc-badge mc-b-bad">LOSS</span> <span class="mc-sub">(无佣 ${s.break_even_roi_no_affiliate ?? "LOSS"})</span>` : `<span class="mc-sub">${esc(s.todo || "待补成本")}</span>`);
-    const tgtHtml = ok
-      ? `<span class="mc-badge mc-b-ok">≥ ${s.target_roi}</span> <span class="mc-sub">(无佣 ${s.target_roi_no_affiliate})</span>`
-      : "—";
     const r3 = s.ads_net_roi3_rmb;
     const r4 = s.ads_net_roi4_rmb;
     const r3Cls = r3 == null ? "mc-b-dim" : (r3 >= 2.0 ? "mc-b-ok" : (r3 >= 0.8 ? "mc-b-warn" : "mc-b-bad"));
     const netRoiHtml = hasCost && r3 != null
-      ? `<span class="mc-badge ${r3Cls}">R3 ¥${Number(r3).toFixed(2)}</span> <span class="mc-sub">R4 ¥${Number(r4).toFixed(2)}</span>`
+      ? `<div><span class="mc-badge ${r3Cls}">R3 ¥${Number(r3).toFixed(2)}</span></div><div class="mc-sub" style="margin-top:2px">R4 ¥${Number(r4).toFixed(2)}</div>`
       : "—";
     return `<tr>
       <td><span class="mc-badge ${shopCls}">${esc(shopLbl)}</span></td>
       <td><div style="font-weight:700;color:#fff">${esc(s.name || s.key)}</div>${s.product_id ? `<div class="mc-sub" style="font-family:Consolas,monospace">${esc(s.product_id)}</div>` : (s.freight_mode ? `<div class="mc-sub">${esc(s.freight_mode)} · 自然15%赚 ¥${s.organic_margin_rmb ?? "—"}</div>` : "")}</td>
       <td class="mc-num">${fmtVnd(s.price_vnd)}</td>
       <td class="mc-num">${hasCost ? fmtVnd(s.landed_cost_vnd) : "—"}</td>
-      <td class="mc-num">${hasCost ? fmtVnd(s.platform_fees_vnd) : "—"}</td>
-      <td class="mc-num">${hasCost ? fmtVnd(s.commission_vnd) : "—"}</td>
+      <td class="mc-num">${hasCost ? `<div>${fmtVnd((s.platform_fees_vnd || 0) + (s.commission_vnd || 0))}</div><div class="mc-sub">平${fmtVnd(s.platform_fees_vnd)} + 佣${fmtVnd(s.commission_vnd)}</div>` : "—"}</td>
       <td>${marginHtml}</td>
       <td>${beHtml}</td>
-      <td>${tgtHtml}</td>
       <td>${netRoiHtml}</td>
     </tr>`;
-  }).join("") || `<tr><td colspan="10" class="mc-sub" style="text-align:center;padding:18px">当前筛选无记录</td></tr>`;
+  }).join("") || `<tr><td colspan="8" class="mc-sub" style="text-align:center;padding:18px">当前筛选无记录</td></tr>`;
 }
 
 async function refreshOps() {
