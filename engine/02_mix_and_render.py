@@ -770,6 +770,210 @@ def _wrap_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFon
     return lines
 
 
+_SHOP_CARD_DEFAULTS = {
+    "dishcloth_zero_vn": {
+        "title": "Khăn Lưới Kim Loại Ánh Bạc Rửa Chén 20x20cm 2 Lớp Viền Khóa Cạnh, Combo 5 10 20 50 Miếng",
+        "sale_vnd": 13000,
+        "orig_vnd": 26000,
+        "sold_txt": "Đã bán 1,2k+",
+    },
+    "eyebrow_razor_fulltest": {
+        "title": "Dao Tỉa Lông Mày 2 Đầu Có Nắp Bảo Vệ, Tỉa Mày Và Cạo Lông Tơ, 1 Hoặc 2 Cây",
+        "sale_vnd": 17000,
+        "orig_vnd": 34000,
+        "sold_txt": "Đã bán 980+",
+    },
+    "oval_face_sponge_vn": {
+        "title": "Bọt Biển Lỗ Xốp Rửa Mặt Dáng Oval Có Quai Cầm Đồng Màu, Bộ 1/2/3 Miếng",
+        "sale_vnd": 14900,
+        "orig_vnd": 29900,
+        "sold_txt": "Đã bán 650+",
+    },
+    "laptop_stand_mini_vn": {
+        "title": "Giá Đỡ Laptop Mini Gập Gọn Nâng Phía Sau Máy Khi Gõ, Bộ 1, 2 Hoặc 3 Đôi Bạc Đen",
+        "sale_vnd": 24900,
+        "orig_vnd": 49900,
+        "sold_txt": "Đã bán 520+",
+    },
+}
+
+
+def _fmt_vnd_dot(amount: int) -> str:
+    return f"{int(amount):,}".replace(",", ".") + "₫"
+
+
+def _parse_min_price_vnd(profile: dict, fallback: int) -> int:
+    pv = profile.get("prices_vnd")
+    vals: list[int] = []
+    if isinstance(pv, dict):
+        for v in pv.values():
+            digits = re.sub(r"[^\d]", "", str(v or ""))
+            if digits:
+                n = int(digits)
+                if 5000 <= n <= 5000000:
+                    vals.append(n)
+    return min(vals) if vals else fallback
+
+
+def render_tiktok_shop_listing_card_png(sku_dir: Path, profile: dict, out_png: Path, rng: random.Random) -> bool:
+    """Render a hyper-authentic TikTok Shop VN floating mobile product listing screenshot card
+    in the upper-right safe zone (matching real Vietnamese creator price-quote style).
+
+    Priority 1: Real mobile screenshot placed at `products/<sku>/shop_card_screenshot.png` (or .jpg).
+    Priority 2: Programmatic pixel-accurate TikTok Shop VN product card using `product_identity.png`,
+                real Vietnamese title, XTRA Freeship / Voucher badges, -50% pink price row, and multi-buy strip.
+    """
+    canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    jx = rng.randint(-8, 6)
+    jy = rng.randint(-6, 10)
+    card_w = 308
+    card_x = W - card_w - 20 + jx
+    card_y = 36 + jy
+
+    # Priority 1: Use authentic shop screenshot if boss/ops placed one in SKU folder
+    real_shot = None
+    for cand in ("shop_card_screenshot.png", "shop_card_screenshot.jpg", "shop_card_screenshot.webp"):
+        p = sku_dir / cand
+        if p.exists():
+            real_shot = p
+            break
+
+    if real_shot is not None:
+        try:
+            shot = Image.open(real_shot).convert("RGBA")
+            scale_h = int(round(shot.height * (card_w / max(1, shot.width))))
+            scale_h = min(scale_h, 460)
+            shot = shot.resize((card_w, scale_h), Image.Resampling.LANCZOS)
+            mask = Image.new("L", (card_w, scale_h), 0)
+            ImageDraw.Draw(mask).rounded_rectangle([0, 0, card_w, scale_h], radius=16, fill=255)
+            shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            ImageDraw.Draw(shadow).rounded_rectangle(
+                [card_x + 4, card_y + 7, card_x + card_w + 4, card_y + scale_h + 7],
+                radius=16,
+                fill=(0, 0, 0, 105),
+            )
+            canvas = Image.alpha_composite(canvas, shadow)
+            canvas.paste(shot, (card_x, card_y), mask)
+            canvas.save(out_png)
+            return True
+        except Exception:
+            pass
+
+    # Priority 2: Build ultra-authentic TikTok Shop VN mobile listing card
+    sku_id = str(profile.get("sku_id") or sku_dir.name)
+    meta = _SHOP_CARD_DEFAULTS.get(sku_id, {})
+    title_vi = str(profile.get("shop_card_title_vi") or meta.get("title") or profile.get("product_name_vi") or sku_id)
+    sale_vnd = int(meta.get("sale_vnd") or _parse_min_price_vnd(profile, 19900))
+    orig_vnd = int(meta.get("orig_vnd") or round(sale_vnd * 2 / 1000) * 1000)
+    disc_pct = max(10, min(75, int(round((1.0 - sale_vnd / max(1, orig_vnd)) * 100))))
+    sold_txt = str(meta.get("sold_txt") or "Đã bán 1,0k+")
+
+    card_h = 418
+    card = Image.new("RGBA", (card_w, card_h), (255, 255, 255, 255))
+    cd = ImageDraw.Draw(card)
+
+    # 1) Full-bleed square product photo (prefer V3 square cover, fallback to center-cropped product_identity)
+    img_h = 252
+    cd.rectangle([0, 0, card_w, img_h], fill=(248, 249, 251, 255))
+    v3_slug_map = {
+        "dishcloth_zero_vn": "dishcloth_zero_v3",
+        "eyebrow_razor_fulltest": "eyebrow_razor_v3",
+        "oval_face_sponge_vn": "oval_face_sponge_v3",
+        "laptop_stand_mini_vn": "laptop_stand_mini_v3",
+    }
+    prod_img_path = None
+    v3_slug = v3_slug_map.get(sku_id)
+    if v3_slug:
+        for fn in ("main_01_cover.jpg", "main_01_cover.png", "01_main.jpg"):
+            cand_v3 = sku_dir.parent.parent / "tri_agent_hub" / "shared_files" / "ready_to_upload" / v3_slug / "images" / fn
+            if cand_v3.exists():
+                prod_img_path = cand_v3
+                break
+    if prod_img_path is None:
+        for alt in (sku_dir / "product_identity.png", sku_dir / "product_identity.jpg"):
+            if alt.exists():
+                prod_img_path = alt
+                break
+    if prod_img_path is not None:
+        try:
+            pim = Image.open(prod_img_path).convert("RGB")
+            tw, th = card_w, img_h
+            ratio = max(tw / max(1, pim.width), th / max(1, pim.height))
+            nw, nh = max(tw, int(round(pim.width * ratio))), max(th, int(round(pim.height * ratio)))
+            pim = pim.resize((nw, nh), Image.Resampling.LANCZOS)
+            left = (nw - tw) // 2
+            top = (nh - th) // 2
+            pim = pim.crop((left, top, left + tw, top + th)).convert("RGBA")
+            card.paste(pim, (0, 0))
+        except Exception:
+            pass
+
+    f_tiny = _load_font(12, bold=True)
+    f_badge = _load_font(14, bold=True)
+    f_price = _load_font(25, bold=True)
+    f_orig = _load_font(13, bold=False)
+    f_vouch = _load_font(12, bold=True)
+    f_title = _load_font(14, bold=True)
+
+    cd.rounded_rectangle([10, 10, 146, 30], radius=10, fill=(15, 23, 42, 155))
+    cd.text((18, 13), f"4.8/5 · {sold_txt}", fill=(255, 255, 255, 248), font=f_tiny)
+    cd.rounded_rectangle([card_w - 44, img_h - 26, card_w - 8, img_h - 7], radius=9, fill=(15, 23, 42, 160))
+    cd.text((card_w - 36, img_h - 24), "1/5", fill=(255, 255, 255, 248), font=f_tiny)
+
+    y_cur = img_h + 7
+    cd.rounded_rectangle([10, y_cur, 110, y_cur + 22], radius=5, fill=(0, 184, 169, 255))
+    cd.text((16, y_cur + 4), "XTRA Freeship", fill=(255, 255, 255, 255), font=f_tiny)
+    cd.rounded_rectangle([116, y_cur, 238, y_cur + 22], radius=5, fill=(250, 204, 21, 255))
+    cd.text((122, y_cur + 4), "Voucher Hoàn tiền", fill=(17, 24, 39, 255), font=f_tiny)
+
+    y_cur += 29
+    disc_txt = f"-{disc_pct}%"
+    cd.rounded_rectangle([10, y_cur + 2, 60, y_cur + 25], radius=5, fill=(254, 44, 85, 255))
+    cd.text((16, y_cur + 5), disc_txt, fill=(255, 255, 255, 255), font=f_badge)
+
+    sale_str = _fmt_vnd_dot(sale_vnd)
+    cd.text((67, y_cur - 2), sale_str, fill=(254, 44, 85, 255), font=f_price)
+    sb = cd.textbbox((67, y_cur - 2), sale_str, font=f_price)
+
+    orig_str = f"Giá {_fmt_vnd_dot(orig_vnd)}"
+    ox = sb[2] + 7
+    oy = y_cur + 7
+    if ox + 65 < card_w - 6:
+        cd.text((ox, oy), orig_str, fill=(148, 163, 184, 255), font=f_orig)
+        ob = cd.textbbox((ox, oy), orig_str, font=f_orig)
+        mid_y = (ob[1] + ob[3]) // 2
+        cd.line([(ob[0], mid_y), (ob[2], mid_y)], fill=(148, 163, 184, 255), width=1)
+
+    y_cur += 32
+    cd.rounded_rectangle([10, y_cur, card_w - 10, y_cur + 22], radius=5, fill=(255, 240, 243, 255))
+    cd.text((16, y_cur + 4), "Tiết kiệm 5% với voucher · Mua 2 giảm 5% >", fill=(225, 29, 72, 255), font=f_vouch)
+
+    y_cur += 28
+    t_lines = _wrap_text(cd, title_vi, f_title, card_w - 40)[:2]
+    for i_ln, ln in enumerate(t_lines):
+        clean_ln = ln.rstrip(" ,.-") + ("..." if i_ln == 1 and len(t_lines) == 2 and len(title_vi) > sum(len(x) for x in t_lines) + 2 else "")
+        cd.text((10, y_cur), clean_ln, fill=(15, 23, 42, 255), font=f_title)
+        y_cur += 19
+    bm_x, bm_y = card_w - 23, img_h + 100
+    cd.polygon([(bm_x, bm_y), (bm_x + 12, bm_y), (bm_x + 12, bm_y + 16), (bm_x + 6, bm_y + 11), (bm_x, bm_y + 16)], outline=(71, 85, 105, 255), width=2)
+
+    # Subtle card border + rounded mask + drop shadow onto 720x1280 RGBA canvas
+    cd.rounded_rectangle([0, 0, card_w - 1, card_h - 1], radius=16, outline=(226, 232, 240, 255), width=2)
+    mask = Image.new("L", (card_w, card_h), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, card_w, card_h], radius=16, fill=255)
+
+    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rounded_rectangle(
+        [card_x + 4, card_y + 8, card_x + card_w + 4, card_y + card_h + 8],
+        radius=16,
+        fill=(0, 0, 0, 110),
+    )
+    canvas = Image.alpha_composite(canvas, shadow)
+    canvas.paste(card, (card_x, card_y), mask)
+    canvas.save(out_png)
+    return True
+
+
 def render_overlay_card_png(overlay: dict, out_png: Path, rng: random.Random) -> bool:
     """Render crisp native-TikTok RGBA visual sticker overlay matching the framework's promise."""
     ov_type = overlay.get("type", "")
@@ -1009,11 +1213,27 @@ def build_one_ad(idx: int, sku_dir: Path, profile: dict, out_dir: Path, ledger: 
         prog_bar = f",drawbox=x=0:y=0:w='iw*(t/{max(1.0, t_cursor):.2f})':h=6:color={bar_color}:t=fill"
 
     # Render native visual overlay PNGs (comment reply bubble / VS badges / tech HUD / POV banner) per beat
+    # + Authentic Vietnamese creator-style floating TikTok Shop mobile listing card during price-quote / closing CTA!
     overlay_inputs: list[str] = []
     overlay_filters: list[str] = []
     cur_v = "[v0]"
     next_in_idx = 3
+
+    # Identify the price-quote / closing CTA time window (last beat + optional preceding beat mentioning price/cart)
+    price_kw_re = re.compile(r"(\d+\s*k|₫|giá|combo|giỏ hàng|chốt|giảm|ưu đãi|voucher|sale)", re.I)
+    shop_card_segs: set[int] = set()
+    if timed_segs:
+        last_i = len(timed_segs) - 1
+        shop_card_segs.add(last_i)
+        if last_i >= 1:
+            prev_words = " ".join(str(w.get("word", "")) for w in (timed_segs[last_i - 1].get("words") or []))
+            if price_kw_re.search(prev_words):
+                shop_card_segs.add(last_i - 1)
+
     for seg_i, seg in enumerate(timed_segs):
+        if seg_i in shop_card_segs:
+            # Skip redundant generic top banner on price-quote beats so the floating Shop Listing Card stands cleanly
+            continue
         ov = seg.get("overlay")
         if ov and isinstance(ov, dict):
             ov_png = work / f"ov_{seg_i:02d}.png"
@@ -1025,6 +1245,18 @@ def build_one_ad(idx: int, sku_dir: Path, profile: dict, out_dir: Path, ledger: 
                 overlay_filters.append(f"{cur_v}[{next_in_idx}:v]overlay=0:0:enable='between(t,{st_t:.2f},{et_t:.2f})'{out_v}")
                 cur_v = out_v
                 next_in_idx += 1
+
+    # Composite the floating TikTok Shop VN product listing card over the price-quote / closing CTA window
+    if shop_card_segs:
+        card_png = work / "ov_tiktok_shop_card.png"
+        if render_tiktok_shop_listing_card_png(sku_dir, profile, card_png, rng):
+            st_card = round(min(timed_segs[i]["start_global"] for i in shop_card_segs), 2)
+            et_card = round(max(timed_segs[i]["start_global"] + timed_segs[i]["duration"] for i in shop_card_segs), 2)
+            overlay_inputs += ["-i", str(card_png)]
+            out_v = "[vo_shopcard]"
+            overlay_filters.append(f"{cur_v}[{next_in_idx}:v]overlay=0:0:enable='between(t,{st_card:.2f},{et_card:.2f})'{out_v}")
+            cur_v = out_v
+            next_in_idx += 1
 
     vo_vol = round(rng.uniform(1.18, 1.26), 2)
     bgm_vol = round(rng.uniform(0.22, 0.29), 2)
