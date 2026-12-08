@@ -24,7 +24,73 @@
       --red: #ef4444;
     }
     * { box-sizing: border-box; }
-    #view-live, #view-approvals { overflow-y: auto; }
+    #panel-cockpit, #panel-video-live, #panel-ops, #panel-affiliate, #panel-scout-pool, #panel-approvals { overflow-y: auto; }
+    /* UNIFIED 6-PANEL MISSION CONTROL STYLES */
+    .mc-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 1200px) { .mc-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .mc-kpi { background: linear-gradient(180deg, var(--card2), var(--card)); border: 1px solid var(--border); border-top: 3px solid var(--kc, var(--agy)); border-radius: 12px; padding: 11px 13px; display: flex; flex-direction: column; gap: 4px; }
+    .mc-kpi-lbl { font-size: 11px; color: var(--muted); font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .mc-kpi-val { font-size: 20px; font-weight: 900; color: #fff; font-family: Consolas, "Segoe UI", monospace; letter-spacing: -0.3px; }
+    .mc-kpi-sub { font-size: 11px; color: var(--muted); line-height: 1.4; }
+    .mc-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 1120px) { .mc-grid2 { grid-template-columns: 1fr; } }
+    .mc-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 1220px) { .mc-grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 820px) { .mc-grid3 { grid-template-columns: 1fr; } }
+    .mc-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; display: flex; flex-direction: column; gap: 10px; }
+    .mc-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .mc-title { font-size: 13.5px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 7px; }
+    .mc-sub { font-size: 11.5px; color: var(--muted); }
+    .mc-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .mc-b-ok { background: rgba(16,185,129,.18); color: #34d399; border: 1px solid rgba(16,185,129,.42); }
+    .mc-b-warn { background: rgba(245,158,11,.18); color: #fbbf24; border: 1px solid rgba(245,158,11,.42); }
+    .mc-b-bad { background: rgba(239,68,68,.2); color: #f87171; border: 1px solid rgba(239,68,68,.5); }
+    .mc-b-info { background: rgba(59,130,246,.18); color: #60a5fa; border: 1px solid rgba(59,130,246,.42); }
+    .mc-b-purp { background: rgba(168,85,247,.18); color: #d8b4fe; border: 1px solid rgba(168,85,247,.42); }
+    .mc-b-dim { background: rgba(100,116,139,.18); color: #cbd5e1; border: 1px solid rgba(100,116,139,.35); }
+    .mc-alert { border-radius: 10px; padding: 10px 12px; border: 1px solid var(--border); border-left: 4px solid var(--blue); background: var(--card2); display: flex; flex-direction: column; gap: 4px; }
+    .mc-alert.critical { border-color: rgba(239,68,68,.45); border-left-color: #ef4444; background: rgba(127,29,29,.28); }
+    .mc-alert.high, .mc-alert.medium { border-color: rgba(245,158,11,.4); border-left-color: #f59e0b; background: rgba(120,53,15,.22); }
+    .mc-alert.low { border-color: rgba(59,130,246,.35); border-left-color: #3b82f6; background: rgba(30,58,138,.18); }
+    .mc-promo-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .mc-promo-pill { background: var(--card2); border: 1px solid var(--border-hi); border-radius: 10px; padding: 8px 11px; flex: 1; min-width: 175px; display: flex; flex-direction: column; gap: 3px; }
+    .mc-promo-pill.hot { border-color: rgba(236,72,153,.6); background: linear-gradient(135deg, rgba(168,85,247,.14), rgba(236,72,153,.12)); }
+    .mc-tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    .mc-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .mc-tbl th { background: #0d1220; color: var(--muted); font-weight: 700; text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .mc-tbl td { padding: 8px 10px; border-bottom: 1px solid rgba(34,41,62,.7); vertical-align: middle; }
+    .mc-tbl tr:last-child td { border-bottom: none; }
+    .mc-tbl tbody tr:hover { background: rgba(59,130,246,.07); }
+    .mc-num { font-family: Consolas, monospace; font-weight: 700; white-space: nowrap; }
+    .mc-funnel { display: flex; align-items: stretch; gap: 6px; flex-wrap: wrap; }
+    .mc-fstage { flex: 1; min-width: 118px; background: var(--card2); border: 1px solid var(--border-hi); border-radius: 10px; padding: 9px 10px; display: flex; flex-direction: column; gap: 4px; }
+    .mc-farrow { display: flex; flex-direction: column; justify-content: center; align-items: center; color: var(--muted); font-size: 10.5px; font-family: Consolas, monospace; min-width: 38px; text-align: center; }
+    .mc-strat-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 1180px) { .mc-strat-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .mc-ab-chip { background: var(--card2); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
+    .mc-mini-bar { height: 6px; border-radius: 999px; background: #1e293b; overflow: hidden; display: flex; }
+    .mc-filter-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .mc-fbtn { padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border-hi); background: var(--card2); color: var(--muted); font-size: 11.5px; font-weight: 700; cursor: pointer; transition: .14s; }
+    .mc-fbtn:hover { color: #fff; border-color: var(--agy); }
+    .mc-fbtn.active { background: rgba(168,85,247,.22); border-color: var(--agy); color: #e9d5ff; }
+    .mc-search { background: #0a0d16; border: 1px solid var(--border-hi); color: var(--text); border-radius: 8px; padding: 5px 10px; font-size: 12px; min-width: 180px; }
+    .mc-jc-card { background: var(--card2); border: 1px solid var(--border-hi); border-radius: 11px; padding: 11px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .mc-tet-card { background: var(--card2); border: 1px solid var(--border); border-top: 3px solid var(--tc, #f59e0b); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .mc-faq-box { display: flex; flex-direction: column; gap: 8px; }
+    .mc-faq-row { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+    .mc-faq-row input { flex: 1; min-width: 240px; background: #0a0d16; border: 1px solid var(--border-hi); color: #fff; border-radius: 9px; padding: 9px 12px; font-size: 12.5px; }
+    .mc-faq-out { background: #0a0f1c; border: 1px solid var(--border-hi); border-radius: 10px; padding: 11px 13px; display: flex; flex-direction: column; gap: 8px; }
+    .mc-reply-vi { background: #10182b; border: 1px solid rgba(16,185,129,.35); border-radius: 8px; padding: 10px 12px; color: #d1fae5; font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; }
+    .mc-timeline-item { display: flex; gap: 10px; padding: 8px 10px; border-bottom: 1px solid var(--border); align-items: flex-start; font-size: 12px; }
+    .mc-timeline-item:last-child { border-bottom: none; }
+    .mc-metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 1100px) { .mc-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .mc-metric { background: var(--card2); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; }
+    .mc-metric.bad { border-color: rgba(239,68,68,.55); background: rgba(127,29,29,.25); }
+    .mc-metric.warn { border-color: rgba(245,158,11,.45); background: rgba(120,53,15,.2); }
+    .mc-rule-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 1080px) { .mc-rule-grid { grid-template-columns: 1fr; } }
+    .mc-rule-box { background: var(--card2); border: 1px solid var(--border-hi); border-radius: 10px; padding: 10px 12px; }
     .lv-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
     .lv-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; flex: 1; min-width: 170px; margin-bottom: 12px; }
     .lv-row .lv-card { margin-bottom: 0; }
@@ -230,18 +296,31 @@
     <div class="brand">
       <div class="brand-logo">⚡</div>
       <div>
-        <div class="brand-title">Tri-Bot 总控台</div>
-        <div class="brand-sub">一键批准 · 可视化看板 · 选品官</div>
+        <div class="brand-title">Tri-Bot 指挥中枢</div>
+        <div class="brand-sub">六大战略面板 · 全自动增长引擎</div>
       </div>
     </div>
 
-    <div class="nav-tabs">
-      <button class="ntab active" id="nav-kanban" onclick="switchView('kanban')"><span>📊 可视化任务看板</span><span class="sm-pill sm-todo" id="nav-todo-cnt">0待批</span></button>
-      <button class="ntab" id="nav-workflows" onclick="switchView('workflows')"><span>🤖 自动化工作流中心</span><span class="sm-pill sm-ok" id="nav-wf-cnt">6引擎</span></button>
-      <button class="ntab" id="nav-scout" onclick="switchView('scout')"><span>🔍 选品官 SCOUT 雷达</span><span class="sm-pill sm-ok" id="nav-scout-cnt">0品</span></button>
-      <button class="ntab" id="nav-live" onclick="switchView('live')"><span>🎬 视频工厂直播间</span><span class="sm-pill sm-ok" id="nav-live-cnt">—</span></button>
-      <button class="ntab" id="nav-approvals" onclick="switchView('approvals')"><span>🛡️ 审批中心</span><span class="sm-pill sm-todo" id="nav-appr-cnt">0待审</span></button>
-      <button class="ntab" id="nav-chat" onclick="switchView('chat')"><span>💬 四方协作群聊</span><span style="font-size:11px">#总指挥群</span></button>
+    <div>
+      <div class="nav-label">🎯 六大战略指挥台</div>
+      <div class="nav-tabs">
+        <button class="ntab active" id="nav-cockpit" onclick="switchView('cockpit')"><span>🧭 作战驾驶舱</span><span class="sm-pill sm-todo" id="nav-cockpit-cnt">加载中</span></button>
+        <button class="ntab" id="nav-live" onclick="switchView('live')"><span>🎬 视频工厂直播间</span><span class="sm-pill sm-ok" id="nav-live-cnt">—</span></button>
+        <button class="ntab" id="nav-ops" onclick="switchView('ops')"><span>🏪 店铺运营</span><span class="sm-pill sm-todo" id="nav-ops-cnt">健康检查</span></button>
+        <button class="ntab" id="nav-affiliate" onclick="switchView('affiliate')"><span>🤝 达人中心</span><span class="sm-pill sm-run" id="nav-aff-cnt">漏斗</span></button>
+        <button class="ntab" id="nav-scout-pool" onclick="switchView('scout-pool')"><span>🎯 选品池</span><span class="sm-pill sm-ok" id="nav-pool-cnt">36品</span></button>
+        <button class="ntab" id="nav-approvals" onclick="switchView('approvals')"><span>🛡️ 审批中心</span><span class="sm-pill sm-todo" id="nav-appr-cnt">0待审</span></button>
+      </div>
+    </div>
+
+    <div>
+      <div class="nav-label">🤖 团队协作与引擎</div>
+      <div class="nav-tabs">
+        <button class="ntab" id="nav-kanban" onclick="switchView('kanban')"><span>📊 可视化任务看板</span><span class="sm-pill sm-todo" id="nav-todo-cnt">0待批</span></button>
+        <button class="ntab" id="nav-workflows" onclick="switchView('workflows')"><span>⚙️ 自动化工作流中心</span><span class="sm-pill sm-ok" id="nav-wf-cnt">9引擎</span></button>
+        <button class="ntab" id="nav-scout" onclick="switchView('scout')"><span>🔍 SCOUT 雷达</span><span class="sm-pill sm-ok" id="nav-scout-cnt">0品</span></button>
+        <button class="ntab" id="nav-chat" onclick="switchView('chat')"><span>💬 四方协作群聊</span><span style="font-size:11px">#总指挥群</span></button>
+      </div>
     </div>
 
     <div>
@@ -281,14 +360,40 @@
   <main class="main-col">
     <div class="topbar">
       <div class="tb-left">
-        <span class="tb-title" id="headTitle">📊 可视化总调度任务看板</span>
-        <span class="tb-sub" id="headSub">点卡片上的「✅ 老板一键批准并派发」即刻放行执行，无需切回聊天框</span>
+        <span class="tb-title" id="headTitle">🧭 作战驾驶舱 · 双店全局指挥台</span>
+        <span class="tb-sub" id="headSub">实时汇总 Kim Cát 本土主力店 + jackcao 跨境测品店 · 经营 KPI · 履约告警 · 大促倒计时</span>
       </div>
       <div class="typing-pill" id="typingPill">● <span id="typingText">Codex 执行中...</span></div>
     </div>
 
+    <!-- PANEL 1: MISSION COCKPIT -->
+    <section class="pane active" id="panel-cockpit">
+      <div class="mc-kpi-grid" id="ckKpiGrid"></div>
+      <div class="mc-grid2" id="ckStores"></div>
+      <div class="mc-grid2">
+        <div class="mc-card">
+          <div class="mc-head">
+            <div class="mc-title">🚨 实时履约与经营告警流</div>
+            <span class="mc-badge mc-b-dim" id="ckAlertBadge">检测中</span>
+          </div>
+          <div id="ckAlertsList" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+        <div class="mc-card">
+          <div class="mc-head">
+            <div class="mc-title">🗓️ 越南大促倒计时 &amp; 模板状态</div>
+            <span class="mc-badge mc-b-purp" id="ckHolidayBadge">—</span>
+          </div>
+          <div class="mc-promo-row" id="ckPromoPills"></div>
+          <div style="border-top:1px solid var(--border);padding-top:8px">
+            <div class="mc-sub" style="font-weight:700;margin-bottom:4px">🧾 最近资金/参数改动留痕 (Top 10)</div>
+            <div id="ckChangeLog"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- VIEW 1: VISUAL KANBAN BOARD -->
-    <section class="pane active" id="view-kanban">
+    <section class="pane" id="view-kanban">
       <div class="agent-grid4" id="agentGauges"></div>
       <!-- WF10 LIVE PATROL & IDLE AUTO-DISPATCH BAR -->
       <div style="background:var(--card);border:1px solid rgba(168,85,247,.38);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px" id="patrolBanner">
@@ -654,14 +759,22 @@
       <div class="scout-grid" id="scoutGrid"></div>
     </section>
 
-    <!-- VIEW: VIDEO FACTORY LIVE ROOM -->
-    <section class="pane" id="view-live">
+    <!-- PANEL 2: VIDEO FACTORY LIVE ROOM -->
+    <section class="pane" id="panel-video-live">
       <div class="lv-row">
         <div class="lv-card lv-status"><div class="lv-light" id="lvLight"></div><div><div class="lv-big" id="lvLabel">加载中...</div><div class="lv-sub" id="lvWf4"></div></div></div>
         <div class="lv-card"><div class="lv-h">GPU 利用率</div><div class="lv-gauge"><div id="gGpu"></div></div><div class="lv-num" id="tGpu">—</div></div>
         <div class="lv-card"><div class="lv-h">NVENC 编码器</div><div class="lv-gauge"><div id="gEnc"></div></div><div class="lv-num" id="tEnc">—</div></div>
         <div class="lv-card"><div class="lv-h">显存</div><div class="lv-gauge"><div id="gMem"></div></div><div class="lv-num" id="tMem">—</div></div>
         <div class="lv-card" id="pnlCard"><div class="lv-h">📈 今日P&amp;L</div><div id="pnlBody" class="lv-sub">暂无数据</div></div>
+      </div>
+      <!-- STRATEGY & FEEDBACK MONITOR BAR -->
+      <div class="mc-card" id="lvStrategyCard" style="gap:8px;padding:11px 14px">
+        <div class="mc-head">
+          <div class="mc-title">🎯 策略与回流监控条 <span class="mc-sub" id="lvStratTime"></span></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center" id="lvStratPills"></div>
+        </div>
+        <div class="mc-strat-chips" id="lvAbChips"></div>
       </div>
       <div class="lv-row">
         <div class="lv-card" style="flex:0 0 380px"><div class="lv-h">📺 实时画面 (每5s)</div><img id="lvFrame" class="lv-frame" alt="暂无画面"></div>
@@ -672,9 +785,183 @@
       <div class="lv-card"><div class="lv-h">🧱 今日成片墙 (最新 24 条 · 点击播放)</div><div class="lv-wall" id="lvWall"></div></div>
     </section>
 
-    <!-- VIEW: APPROVAL CENTER -->
-    <section class="pane" id="view-approvals">
+    <!-- PANEL 3: SHOP OPS -->
+    <section class="pane" id="panel-ops">
+      <div class="mc-card">
+        <div class="mc-head">
+          <div>
+            <div class="mc-title">💰 保本 ROI 利润核算表 <span class="mc-sub" id="opsProfitMeta"></span></div>
+            <div class="mc-sub">覆盖 Kim Cát 本土主力 + jackcao 测品 + TOP6 备选品（含 15% 达人佣与无佣双口径保本 ROI）</div>
+          </div>
+          <div class="mc-filter-bar" id="opsProfitFilters">
+            <button class="mc-fbtn active" data-f="all" onclick="setOpsProfitFilter('all')">全部</button>
+            <button class="mc-fbtn" data-f="ok" onclick="setOpsProfitFilter('ok')">已核算</button>
+            <button class="mc-fbtn" data-f="missing_cost" onclick="setOpsProfitFilter('missing_cost')">待补成本</button>
+            <button class="mc-fbtn" data-f="Kim Cát" onclick="setOpsProfitFilter('Kim Cát')">Kim Cát</button>
+            <button class="mc-fbtn" data-f="jackcao" onclick="setOpsProfitFilter('jackcao')">jackcao</button>
+          </div>
+        </div>
+        <div class="mc-tbl-wrap">
+          <table class="mc-tbl">
+            <thead>
+              <tr>
+                <th>店铺</th><th>SKU 名称</th><th>售价 (₫)</th><th>到岸成本 (₫)</th><th>平台费 (₫)</th><th>佣金 15% (₫)</th><th>单件毛利 (₫ / %)</th><th>保本 ROI</th><th>建议 GMV Max ROI</th>
+              </tr>
+            </thead>
+            <tbody id="opsProfitTbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="mc-grid2">
+        <div class="mc-card">
+          <div class="mc-head">
+            <div class="mc-title">🩺 店铺履约健康监控 (Kim Cát Tâm Điện)</div>
+            <span class="mc-badge mc-b-dim" id="opsHealthStatus">—</span>
+          </div>
+          <div class="mc-metric-grid" id="opsHealthMetrics"></div>
+          <div id="opsHealthAlerts" style="display:flex;flex-direction:column;gap:7px"></div>
+        </div>
+        <div class="mc-card">
+          <div class="mc-head">
+            <div class="mc-title">🗓️ 越南大促作战日历 &amp; 备战清单</div>
+            <span class="mc-sub" id="opsHealthUpdated"></span>
+          </div>
+          <div id="opsPromoCards" style="display:flex;flex-direction:column;gap:9px"></div>
+        </div>
+      </div>
+      <div class="mc-card">
+        <div class="mc-head">
+          <div class="mc-title">🧾 资金与参数改动留痕时间线</div>
+          <span class="mc-sub" id="opsGuardrailNote"></span>
+        </div>
+        <div id="opsChangeTimeline"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 4: AFFILIATE CENTER -->
+    <section class="pane" id="panel-affiliate">
+      <div class="mc-kpi-grid" id="affTopKpis"></div>
+      <div class="mc-card">
+        <div class="mc-head">
+          <div>
+            <div class="mc-title">📊 达人 6 层全链路转化漏斗</div>
+            <div class="mc-sub" id="affFunnelSub">建联 → 回复 → 过审 → 已发/处理中 → 完播履约 → 7日出单</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap" id="affTierPills"></div>
+        </div>
+        <div class="mc-funnel" id="affFunnelBar"></div>
+      </div>
+      <div class="mc-card">
+        <div class="mc-head">
+          <div>
+            <div class="mc-title">🧪 待审申样智能推荐表 <span class="mc-sub" id="affSampleMeta"></span></div>
+            <div class="mc-sub">按带货评分 ≥70、历史 GMV ≥500万₫、带货销量 ≥50 件自动分层给出批准/驳回建议</div>
+          </div>
+          <button class="btn-sm" onclick="refreshAffiliate()">🔄 刷新达人数据</button>
+        </div>
+        <div class="mc-tbl-wrap">
+          <table class="mc-tbl">
+            <thead>
+              <tr>
+                <th>达人 (Handle / 昵称)</th><th>粉丝 / 星选</th><th>带货评分</th><th>履约率</th><th>历史 GMV</th><th>销量 (件)</th><th>均播</th><th>智能建议</th><th>判定依据</th>
+              </tr>
+            </thead>
+            <tbody id="affSampleTbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="mc-card">
+        <div class="mc-head">
+          <div>
+            <div class="mc-title">🇻🇳 越南语买家智能客服草稿箱 (FAQ 意图匹配)</div>
+            <div class="mc-sub">输入越南语买家提问，实时匹配平阳仓 24h 发货 / 物流 / 满减优惠 / 商品规格 / 破损赔付话术（永不自动发送）</div>
+          </div>
+        </div>
+        <div class="mc-faq-box">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="mc-fbtn" onclick="quickFaq('Shop ơi kho ở đâu ship mấy ngày nhận được?')">🚚 问发货时效</button>
+            <button class="mc-fbtn" onclick="quickFaq('Mua 2 cái có giảm giá hay voucher 59k không shop?')">🎟️ 问多买优惠/券</button>
+            <button class="mc-fbtn" onclick="quickFaq('Shop ơi hàng bị vỡ hỏng giao nhầm rồi!')">🚨 破损/错发(转人工)</button>
+            <button class="mc-fbtn" onclick="quickFaq('Dao cạo lông mày có bị xước da không shop?')">💄 问修眉刀规格</button>
+          </div>
+          <div class="mc-faq-row">
+            <input id="faqInput" placeholder="粘贴或输入越南语买家消息，例如：Shop ơi ở đâu ship mấy ngày? ..." />
+            <button class="btn-approve" style="flex:0 0 auto;padding:8px 16px" id="faqMatchBtn" onclick="matchFaqNow()">🔍 匹配越语回复</button>
+          </div>
+          <div class="mc-faq-out" id="faqResult" style="display:none"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 5: SCOUT POOL -->
+    <section class="pane" id="panel-scout-pool">
+      <div class="mc-card">
+        <div class="mc-head">
+          <div>
+            <div class="mc-title">🏁 jackcao 跨境零库存 · 5 天测品赛马榜 <span class="mc-sub" id="spJcMeta"></span></div>
+            <div class="mc-sub" id="spJcRule">晋级平阳仓规则：orders ≥ 3 或 加购率 ≥ 3.0% 或 达人分享 ≥ 2 → PROMOTE；Day ≥ 5 未达标 → RETIRE</div>
+          </div>
+          <button class="btn-sm" onclick="refreshScoutPool()">🔄 刷新选品池</button>
+        </div>
+        <div class="mc-grid3" id="spJackcaoGrid"></div>
+      </div>
+
+      <div class="mc-card">
+        <div class="mc-head">
+          <div>
+            <div class="mc-title">🏆 36 品六维量化评分卡榜单 <span class="mc-sub" id="spPoolMeta"></span></div>
+            <div class="mc-sub">权重：需求 25 · 利润/保本ROI 25 · 竞争机会 15 · 物流友好 15 · 3秒钩子 10 · 类目合规 10（≥75分达标）</div>
+          </div>
+          <div class="mc-filter-bar">
+            <button class="mc-fbtn active" id="spf-all" onclick="setPoolFilter('all')">全部 (36)</button>
+            <button class="mc-fbtn" id="spf-ge75" onclick="setPoolFilter('ge75')">≥75分达标</button>
+            <button class="mc-fbtn" id="spf-jackcao" onclick="setPoolFilter('jackcao')">jackcao合规</button>
+            <button class="mc-fbtn" id="spf-jc75" onclick="setPoolFilter('jc75')">jackcao优选≥75</button>
+            <input class="mc-search" id="spPoolSearch" placeholder="搜索品名 / 类目..." oninput="renderScoutPoolTable()" />
+          </div>
+        </div>
+        <div class="mc-tbl-wrap">
+          <table class="mc-tbl">
+            <thead>
+              <tr>
+                <th>排名</th><th>品名</th><th>总分/100</th><th>需求/25</th><th>利润/25</th><th>竞争/15</th><th>保本ROI</th><th>15%佣净利¥</th><th>1688 链接</th><th>生命周期标签</th>
+              </tr>
+            </thead>
+            <tbody id="spPoolTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="mc-card">
+        <div class="mc-head">
+          <div>
+            <div class="mc-title">🏮 6 周越南春节 (Tết 2027) 备货作战日历</div>
+            <div class="mc-sub" id="spTetMeta"></div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap" id="spTetCutoffs"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap" id="spTetThemes"></div>
+        <div class="mc-grid3" id="spTetGrid"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 6: APPROVAL CENTER -->
+    <section class="pane" id="panel-approvals">
+      <div class="mc-card">
+        <div class="mc-head">
+          <div class="mc-title">⚙️ 风控护栏与自动放行规则 (guardrails.json)</div>
+          <span class="mc-badge mc-b-ok">🛡️ 资金护栏生效中</span>
+        </div>
+        <div class="mc-rule-grid" id="apprGuardrails"></div>
+      </div>
       <div class="lv-card"><div class="lv-h">🛡️ 待审批的高风险操作 (改价 / 佣金 / 库存 / 上下架)</div><div id="apprList"></div></div>
+      <div class="mc-card">
+        <div class="mc-head">
+          <div class="mc-title">🧾 最近已执行资金/参数改动留痕 (ops_change_log.json)</div>
+          <span class="mc-sub" id="apprLogCount"></span>
+        </div>
+        <div id="apprChangeLog"></div>
+      </div>
     </section>
 
     <div id="lvModal" class="lv-modal" onclick="if(event.target===this)closeLvModal()"><div class="lv-modal-in"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b id="lvModalTitle"></b><button class="btn-sm" onclick="closeLvModal()">✕ 关闭</button></div><video id="lvVideo" controls autoplay playsinline></video></div></div>
@@ -727,12 +1014,36 @@
 </div>
 
 <script>
-let currentView = "kanban";
+let currentView = "cockpit";
 let agentFilter = "all";
 let phaseFilter = "all";
 let lastMsgCount = -1;
 let ctxLoaded = false;
 let latestData = null;
+let cachedOpsData = null;
+let opsProfitFilter = "all";
+let cachedScoutPoolData = null;
+let scoutPoolFilter = "all";
+
+const VIEW_DOM = {
+  cockpit:      { nav: "nav-cockpit",    pane: "panel-cockpit" },
+  live:         { nav: "nav-live",       pane: "panel-video-live" },
+  ops:          { nav: "nav-ops",        pane: "panel-ops" },
+  affiliate:    { nav: "nav-affiliate",  pane: "panel-affiliate" },
+  "scout-pool": { nav: "nav-scout-pool", pane: "panel-scout-pool" },
+  approvals:    { nav: "nav-approvals",  pane: "panel-approvals" },
+  kanban:       { nav: "nav-kanban",     pane: "view-kanban" },
+  workflows:    { nav: "nav-workflows",  pane: "view-workflows" },
+  scout:        { nav: "nav-scout",      pane: "view-scout" },
+  chat:         { nav: "nav-chat",       pane: "view-chat" },
+};
+
+const SKU_ZH_MAP = {
+  dishcloth_zero_vn: "银丝洗碗布",
+  oval_face_sponge_vn: "椭圆洗脸扑",
+  laptop_stand_mini_vn: "7mm笔记本支架",
+  eyebrow_razor_fulltest: "淡紫双头修眉刀",
+};
 
 const AGENT_META = {
   user:        { name: "老板",             role: "决策者",    av: "你", c: "#3b82f6" },
@@ -742,26 +1053,37 @@ const AGENT_META = {
   grokbot2:    { name: "GrokBot #2 ($30)", role: "跨境/2号店", av: "G2", c: "#fb923c" },
 };
 const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+const fmtVnd = v => (v === null || v === undefined || isNaN(Number(v))) ? "—" : Math.round(Number(v)).toLocaleString("en-US") + "₫";
+const fmtNum = v => (v === null || v === undefined || isNaN(Number(v))) ? "—" : Number(v).toLocaleString("en-US");
 
 function switchView(v) {
+  if (!VIEW_DOM[v]) return;
   currentView = v;
-  ["kanban", "workflows", "scout", "live", "approvals", "chat"].forEach(k => {
-    document.getElementById("nav-" + k).classList.toggle("active", k === v);
-    document.getElementById("view-" + k).classList.toggle("active", k === v);
+  Object.entries(VIEW_DOM).forEach(([k, ids]) => {
+    document.getElementById(ids.nav)?.classList.toggle("active", k === v);
+    document.getElementById(ids.pane)?.classList.toggle("active", k === v);
   });
   const titles = {
-    kanban:    ["📊 可视化总调度任务看板", "点卡片上的「✅ 老板一键批准并派发」即刻放行执行，无需切回聊天框"],
-    workflows: ["🤖 自动化工作流中心", "1. 对标主图详情 · 2. 自动上架 · 3. 达人全新池建联 · 4. 24h 自驱视频厂（一键启停）"],
-    scout:     ["🔍 选品官 SCOUT 爆款雷达", "FastMoss 越南专业版 + Gió Mát DNA 实时评分 · 一键拍板发越南仓或跨境测品"],
-    live:      ["🎬 视频工厂直播间", "RTX 4080 NVENC 实时渲染 · GPU 仪表 · 流水线泳道 · 今日成片墙"],
-    approvals: ["🛡️ 审批中心", "改价/改佣金/设库存等高风险动作，老板一键批准或驳回"],
-    chat:      ["💬 四方协作群聊 (#总指挥群)", "所有批准记录、交接报告与 @Codex 自动回复实时同步于此"],
+    cockpit:      ["🧭 作战驾驶舱 · 双店全局指挥台", "实时汇总 Kim Cát 本土主力店 + jackcao 跨境测品店 · 经营 KPI · 履约告警 · 大促倒计时"],
+    live:         ["🎬 视频工厂直播间", "RTX 4080 NVENC 实时渲染 · 策略/去重/A/B回流监控 · GPU 仪表 · 流水线泳道 · 成片墙"],
+    ops:          ["🏪 店铺运营中心", "保本 ROI 利润核算 · 履约健康监控 · 大促作战日历 · 资金改动留痕"],
+    affiliate:    ["🤝 达人中心", "6 层全链路转化漏斗 · 待审申样智能推荐 · 越南语买家智能客服草稿箱"],
+    "scout-pool": ["🎯 选品池与测品赛马榜", "jackcao 5 天零库存赛马 · 36 品六维评分卡 · 6 周越南春节备货日历"],
+    approvals:    ["🛡️ 审批中心 & 风控护栏", "自动放行规则 · 高风险改价/佣金/库存审批队列 · 最近执行留痕"],
+    kanban:       ["📊 可视化总调度任务看板", "点卡片上的「✅ 老板一键批准并派发」即刻放行执行，无需切回聊天框"],
+    workflows:    ["⚙️ 自动化工作流中心", "1. 对标主图详情 · 2. 自动上架 · 3. 达人全新池建联 · 4. 24h 自驱视频厂（一键启停）"],
+    scout:        ["🔍 选品官 SCOUT 爆款雷达", "FastMoss 越南专业版 + Gió Mát DNA 实时评分 · 一键拍板发越南仓或跨境测品"],
+    chat:         ["💬 四方协作群聊 (#总指挥群)", "所有批准记录、交接报告与 @Codex 自动回复实时同步于此"],
   };
   document.getElementById("headTitle").textContent = titles[v][0];
   document.getElementById("headSub").textContent = titles[v][1];
-  if (v === "workflows") { refreshWorkflows(); refreshDisk(); refreshAiHooks(); }
+  if (v === "cockpit") { refreshCockpit(); }
   if (v === "live") { refreshLive(); refreshLiveFrame(); refreshPnl(); }
+  if (v === "ops") { refreshOps(); }
+  if (v === "affiliate") { refreshAffiliate(); }
+  if (v === "scout-pool") { refreshScoutPool(); }
   if (v === "approvals") { refreshApprovals(); }
+  if (v === "workflows") { refreshWorkflows(); refreshDisk(); refreshAiHooks(); refreshBrowsers(); }
 }
 
 function toggleAgentFilter(ag) {
@@ -1363,14 +1685,657 @@ async function addStandbyTask() {
 }
 
 document.getElementById("chatInput").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendChat(); } });
-refresh(true);
-refreshWorkflows();
-refreshDisk();
-refreshAiHooks();
-refreshPatrol();
-refreshBrowsers();
-setInterval(() => { refresh(false); refreshWorkflows(); refreshPatrol(); }, 2500);
-setInterval(() => { if (currentView === "workflows") { refreshDisk(); refreshBrowsers(); } }, 30000);
+document.getElementById("faqInput")?.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); matchFaqNow(); } });
+
+// ===== 🧭 PANEL 1: 作战驾驶舱 =====
+function renderChangeLogList(items, emptyText) {
+  if (!items || !items.length) {
+    return `<div class="mc-sub" style="padding:10px 4px">${esc(emptyText || "暂无资金/参数改动记录（护栏运行中，所有改价/预算/佣金变更将自动留痕）")}</div>`;
+  }
+  return items.map(it => {
+    const before = typeof it.before === "object" ? JSON.stringify(it.before) : (it.before ?? "—");
+    const after = typeof it.after === "object" ? JSON.stringify(it.after) : (it.after ?? "—");
+    return `<div class="mc-timeline-item">
+      <span class="mc-badge mc-b-info" style="flex-shrink:0">${esc(it.action || "change")}</span>
+      <div style="flex:1;min-width:0">
+        <div><b>${esc(it.shop || "")}</b> · <span class="mc-num">${esc(it.target || "")}</span> · <span style="color:var(--muted)">${esc(before)}</span> → <b style="color:#fbbf24">${esc(after)}</b></div>
+        <div class="mc-sub">${esc(it.ts || "")} · 操作人 ${esc(it.actor || "system")}${it.approval_id ? " · 审批 #" + esc(it.approval_id) : ""}</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+async function refreshCockpit() {
+  try {
+    const d = await (await fetch("/api/cockpit")).json();
+    if (!d.ok) return;
+    const pnl = d.pnl || {};
+    const base = d.framework_baseline || {};
+    const ha = d.health_alerts || {};
+    const hm = ha.metrics || {};
+    const hg = ha.health_guard || {};
+    const aff = d.affiliate_summary || {};
+    const aff7 = aff.affiliate_7d || {};
+    const jc = d.jackcao_summary || {};
+    const jcs = jc.summary || {};
+    const out = d.outreach || {};
+    const vids = d.videos_summary || {};
+    const vs = d.video_strategy || {};
+
+    // Sidebar badges
+    const critCnt = Number(hg.critical_count || 0);
+    const alertCnt = Number(hg.alert_count || 0);
+    const ckNav = document.getElementById("nav-cockpit-cnt");
+    if (ckNav) {
+      ckNav.className = critCnt > 0 ? "sm-pill sm-todo" : "sm-pill sm-ok";
+      ckNav.textContent = critCnt > 0 ? `${critCnt}红警` : (alertCnt > 0 ? `${alertCnt}告警` : "健康");
+    }
+    const opsNav = document.getElementById("nav-ops-cnt");
+    if (opsNav) {
+      opsNav.className = critCnt > 0 ? "sm-pill sm-todo" : "sm-pill sm-ok";
+      opsNav.textContent = critCnt > 0 ? "🚨红警" : "健康";
+    }
+    const affNav = document.getElementById("nav-aff-cnt");
+    if (affNav) {
+      const sp = Number((aff.pending_samples || {}).total || 0);
+      affNav.textContent = sp > 0 ? `${sp}待审` : "正常";
+    }
+
+    // 8 KPI cards
+    const orders = Number(pnl.orders || 0);
+    const aov = Number(pnl.aov || 0);
+    const hasLiveAd = pnl.ad_cost != null || pnl.ad_roi != null;
+    const adVal = hasLiveAd
+      ? `${pnl.ad_cost != null ? fmtVnd(pnl.ad_cost) : "—"} / ROI ${pnl.ad_roi ?? "—"}`
+      : (base.roi ? `ROI ${base.roi}` : "待采集");
+    const adSub = hasLiveAd
+      ? `广告成交 ${fmtVnd(pnl.ad_revenue)}`
+      : (base.spend_vnd ? `基线花费 ${fmtVnd(base.spend_vnd)} · 实时广告待刷新` : "广告罗盘待刷新");
+    const sps = hm.shop_rating != null ? `${hm.shop_rating} / 5.0` : "—";
+
+    document.getElementById("ckKpiGrid").innerHTML = `
+      <div class="mc-kpi" style="--kc:#a855f7">
+        <div class="mc-kpi-lbl"><span>💰 今日 GMV</span><span class="mc-badge mc-b-purp">${esc(pnl.date || "最新")}</span></div>
+        <div class="mc-kpi-val">${fmtVnd(pnl.gmv)}</div>
+        <div class="mc-kpi-sub">近7日总 GMV <b>${fmtVnd(hm.shop_7d_gmv_vnd)}</b></div>
+      </div>
+      <div class="mc-kpi" style="--kc:#3b82f6">
+        <div class="mc-kpi-lbl"><span>📦 今日订单数</span><span class="mc-badge mc-b-info">百单 ${Math.min(100, Math.round(orders))}%</span></div>
+        <div class="mc-kpi-val">${fmtNum(orders)} 单</div>
+        <div class="mc-kpi-sub">近7日 ${fmtNum(hm.shop_7d_sku_orders)} 单 · ${fmtNum(hm.shop_7d_customers)} 客户</div>
+      </div>
+      <div class="mc-kpi" style="--kc:#06b6d4">
+        <div class="mc-kpi-lbl"><span>🏷️ 客单价 AOV</span></div>
+        <div class="mc-kpi-val">${fmtVnd(aov)}</div>
+        <div class="mc-kpi-sub">约 ¥${aov ? (aov / 3600).toFixed(2) : "—"} / 单（3,600₫/¥）</div>
+      </div>
+      <div class="mc-kpi" style="--kc:#f59e0b">
+        <div class="mc-kpi-lbl"><span>📣 广告费 / ROI</span><span class="mc-badge ${hasLiveAd ? "mc-b-ok" : "mc-b-warn"}">${hasLiveAd ? "实时" : "基线"}</span></div>
+        <div class="mc-kpi-val">${esc(adVal)}</div>
+        <div class="mc-kpi-sub">${esc(adSub)}</div>
+      </div>
+      <div class="mc-kpi" style="--kc:#10b981">
+        <div class="mc-kpi-lbl"><span>📈 估测毛利 / 净利</span>${pnl.net_profit_is_pre_cogs ? '<span class="mc-badge mc-b-warn">未含COGS</span>' : '<span class="mc-badge mc-b-ok">净利</span>'}</div>
+        <div class="mc-kpi-val">${fmtVnd(pnl.net_profit_est)}</div>
+        <div class="mc-kpi-sub">平台费 ${fmtVnd(pnl.platform_fee)} · 达人佣 ${fmtVnd(pnl.affiliate_comm)}</div>
+      </div>
+      <div class="mc-kpi" style="--kc:${(hm.shop_rating || 0) >= 4.3 ? "#10b981" : "#ef4444"}">
+        <div class="mc-kpi-lbl"><span>⭐ 店铺评分 SPS</span><span class="mc-badge ${critCnt > 0 ? "mc-b-bad" : "mc-b-ok"}">${esc(hm.shop_health_status || "监控中")}</span></div>
+        <div class="mc-kpi-val">${esc(sps)}</div>
+        <div class="mc-kpi-sub">商品 ${hm.product_satisfaction_score ?? "—"} · 履约 ${hm.fulfillment_score ?? "—"} · 客服 ${hm.customer_service_score ?? "—"}</div>
+      </div>
+      <div class="mc-kpi" style="--kc:#ec4899">
+        <div class="mc-kpi-lbl"><span>🤝 累计建联达人</span><span class="mc-badge mc-b-purp">${fmtNum(out.batches)} 波</span></div>
+        <div class="mc-kpi-val">${fmtNum(out.total_invited)}</div>
+        <div class="mc-kpi-sub">7日达人单 <b>${fmtNum(aff7.units_7d)}</b> · GMV ${esc(aff7.gmv_7d_formatted || "—")}</div>
+      </div>
+      <div class="mc-kpi" style="--kc:#8b5cf6">
+        <div class="mc-kpi-lbl"><span>🎬 已上传视频数</span><span class="mc-badge mc-b-info">待传 ${fmtNum(vids.queued_count)}</span></div>
+        <div class="mc-kpi-val">${fmtNum(vids.uploaded_count)}+</div>
+        <div class="mc-kpi-sub">4大主力过审 ${fmtNum(vids.approved_total)}/${fmtNum(vids.target_total)} · 素材源 ${fmtNum(vs.total_raw_sources)}</div>
+      </div>
+    `;
+
+    // Two Store Status Cards
+    const sprintPct = Math.min(100, Math.round((orders / 100) * 100));
+    const cancelRate = Number(hm.seller_fault_cancel_rate_pct || 0);
+    const jcSkus = jc.skus || [];
+    const jcDaysAvg = jcSkus.length ? Math.max(...jcSkus.map(s => Number(s.day_number || 1))) : 1;
+    const jcPct = Math.min(100, Math.round((jcDaysAvg / 5) * 100));
+
+    document.getElementById("ckStores").innerHTML = `
+      <div class="mc-card" style="border-top:3px solid #a855f7">
+        <div class="mc-head">
+          <div>
+            <div class="mc-title">🇻🇳 Kim Cát Tâm Điện · 本土主力店</div>
+            <div class="mc-sub">平阳 5,000㎡ 本地仓 · 核心 4 大爆品 · 100-Order Sprint</div>
+          </div>
+          <span class="mc-badge ${cancelRate > 2 ? "mc-b-bad" : "mc-b-ok"}">取消率 ${cancelRate.toFixed(2)}%</span>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+            <span>🔥 日百单冲刺进度 (100-Order Sprint)</span>
+            <b class="mc-num" style="color:#d8b4fe">${fmtNum(orders)} / 100 单 (${sprintPct}%)</b>
+          </div>
+          <div class="lv-bar"><div style="width:${sprintPct}%"></div></div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <span class="mc-badge mc-b-info">待发货 ${hm.to_ship_count ?? 0}</span>
+          <span class="mc-badge mc-b-ok">超20h未发 ${hm.unshipped_next_day_or_20h_count ?? 0}</span>
+          <span class="mc-badge mc-b-ok">差评 ${hm.bad_reviews_count ?? 0}</span>
+          <span class="mc-badge ${(hm.response_rate_12h_pct || 0) < 85 ? "mc-b-warn" : "mc-b-ok"}">12h客服响应 ${hm.response_rate_12h_pct ?? "—"}%</span>
+          <span class="mc-badge mc-b-purp">待审申样 ${(aff.pending_samples || {}).total ?? 0} (建议批${(aff.pending_samples || {}).recommend_approve_count ?? 0})</span>
+          <span class="mc-badge mc-b-dim">待审高风险 ${(d.approvals || {}).pending_count ?? 0}</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto">
+          <button class="btn-sm" onclick="switchView('ops')">🏪 店铺运营 &amp; ROI表</button>
+          <button class="btn-sm" onclick="switchView('affiliate')">🤝 达人漏斗 &amp; 越语客服</button>
+          <button class="btn-sm" onclick="switchView('live')">🎬 视频工厂直播间</button>
+        </div>
+      </div>
+
+      <div class="mc-card" style="border-top:3px solid #f59e0b">
+        <div class="mc-head">
+          <div>
+            <div class="mc-title">🌏 jackcao · 跨境零库存测品店</div>
+            <div class="mc-sub">Shop ID ${esc(jc.shop_id || "—")} · 5 天赛马筛爆款晋级平阳仓</div>
+          </div>
+          <span class="mc-badge mc-b-warn">${jcs.live_count ?? jcSkus.length} 款在售 · Day ${jcDaysAvg}/5</span>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+            <span>🏁 Wave-1 6 款 5 天测品周期进度</span>
+            <b class="mc-num" style="color:#fbbf24">Day ${jcDaysAvg} / 5 · 晋级 ${jcs.promote_count ?? 0} · 淘汰 ${jcs.retire_count ?? 0}</b>
+          </div>
+          <div class="lv-bar"><div style="width:${jcPct}%;background:linear-gradient(90deg,#f59e0b,#ec4899)"></div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">
+          ${jcSkus.map(s => `
+            <div style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-size:11px">
+              <div style="font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(s.name_zh)}">${esc((s.name_zh || "").replace(" (Wave-1)", ""))}</div>
+              <div style="display:flex;justify-content:space-between;color:var(--muted);margin-top:2px">
+                <span>${esc(s.price_text || "—")}</span>
+                <span style="color:#34d399">${s.open_commission_pct ?? 15}%佣 · ${s.orders ?? 0}单</span>
+              </div>
+            </div>
+          `).join("") || '<div class="mc-sub">暂无在测 SKU</div>'}
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto">
+          <span class="mc-sub">晋级线：5天内 ≥3单 / 加购≥3% / 分享≥2</span>
+          <button class="btn-sm" onclick="switchView('scout-pool')">🎯 进入 36 品选品池 →</button>
+        </div>
+      </div>
+    `;
+
+    // Alerts stream
+    const alerts = hg.alerts || [];
+    const advisories = hg.advisories || [];
+    const badgeEl = document.getElementById("ckAlertBadge");
+    if (badgeEl) {
+      badgeEl.className = "mc-badge " + (critCnt > 0 ? "mc-b-bad" : (advisories.length ? "mc-b-warn" : "mc-b-ok"));
+      badgeEl.textContent = critCnt > 0 ? `🚨 ${critCnt} CRITICAL · ${advisories.length} 提醒` : (advisories.length ? `⚠️ ${advisories.length} 条提醒` : "✅ 全部绿灯");
+    }
+    const alertHtml = [
+      ...alerts.map(a => {
+        const sev = (a.severity || "critical").toLowerCase();
+        const isCancel = a.code === "seller_fault_cancellation_rate";
+        const headline = isCancel ? `🚨 CRITICAL · 商家过错取消率 ${Number(a.value || 0).toFixed(2)}% (红线 ${a.threshold || "≤2.0%"})` : `🚨 ${String(a.severity || "ALERT").toUpperCase()} · ${a.code}`;
+        return `<div class="mc-alert ${sev}">
+          <div style="font-weight:800;font-size:12.5px;color:${sev === "critical" ? "#fca5a5" : "#fde68a"}">${esc(headline)}</div>
+          <div class="mc-sub" style="color:#e2e8f0">${esc(a.message || "")}</div>
+        </div>`;
+      }),
+      ...advisories.map(a => {
+        const sev = (a.severity || "low").toLowerCase();
+        return `<div class="mc-alert ${sev}">
+          <div style="font-weight:700;font-size:12px;color:${sev === "medium" ? "#fcd34d" : "#93c5fd"}">${sev === "medium" ? "⚠️ 建议关注" : "ℹ️ 运行提示"} · ${esc(a.code || "")}</div>
+          <div class="mc-sub">${esc(a.message || "")}</div>
+        </div>`;
+      }),
+    ].join("") || `<div class="mc-badge mc-b-ok" style="padding:10px">✅ 当前无严重经营告警</div>`;
+    document.getElementById("ckAlertsList").innerHTML = alertHtml;
+
+    // Promo calendar pills & active holiday template
+    const hol = vs.active_holiday || {};
+    const hb = document.getElementById("ckHolidayBadge");
+    if (hb) hb.textContent = hol.badge_text ? `🎬 ${hol.badge_text}` : (hol.name || "默认模板");
+
+    const promos = ha.promo_calendar || [];
+    document.getElementById("ckPromoPills").innerHTML = promos.map(p => {
+      const isHot = p.status === "active_or_imminent" || p.in_prep_window;
+      const shortName = p.id === "12.12_sale" ? "🔥 12.12 年终大促" : (p.id === "christmas_2026" ? "🎄 圣诞礼盒季" : (p.id === "vn_tet_2027" ? "🏮 越南春节 Tết" : p.name));
+      const dLeft = p.days_until_event != null ? `D-${p.days_until_event} 天` : "";
+      const stTxt = p.status === "active_or_imminent" ? "进行中/临近" : (p.in_prep_window ? "备战窗口开启" : "即将启动");
+      return `<div class="mc-promo-pill ${p.status === "active_or_imminent" ? "hot" : ""}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
+          <b style="font-size:12px">${esc(shortName)}</b>
+          <span class="mc-badge ${p.status === "active_or_imminent" ? "mc-b-bad" : (isHot ? "mc-b-warn" : "mc-b-info")}">${esc(dLeft)}</span>
+        </div>
+        <div class="mc-sub">${esc(p.event_date || "")} · ${esc(stTxt)}</div>
+      </div>`;
+    }).join("") || '<div class="mc-sub">暂无大促日历数据</div>';
+
+    document.getElementById("ckChangeLog").innerHTML = renderChangeLogList(d.change_log || []);
+  } catch (e) { console.warn("cockpit refresh failed", e); }
+}
+
+// ===== 🏪 PANEL 3: 店铺运营 =====
+function setOpsProfitFilter(f) {
+  opsProfitFilter = f;
+  document.querySelectorAll("#opsProfitFilters .mc-fbtn").forEach(b => b.classList.toggle("active", b.dataset.f === f));
+  if (cachedOpsData) renderOpsProfitTable(cachedOpsData.profit_targets || {});
+}
+
+function renderOpsProfitTable(pt) {
+  const skus = pt.skus || [];
+  const filtered = skus.filter(s => {
+    if (opsProfitFilter === "all") return true;
+    if (opsProfitFilter === "ok" || opsProfitFilter === "missing_cost") return s.status === opsProfitFilter;
+    return s.shop === opsProfitFilter;
+  });
+  const tbody = document.getElementById("opsProfitTbody");
+  if (!tbody) return;
+  tbody.innerHTML = filtered.map(s => {
+    const ok = s.status === "ok";
+    const shopCls = s.shop === "Kim Cát" ? "mc-b-purp" : (s.shop === "jackcao" ? "mc-b-warn" : "mc-b-info");
+    const marginHtml = ok
+      ? `<span class="mc-num" style="color:${(s.margin_pct || 0) >= 38 ? "#34d399" : "#fbbf24"}">${fmtVnd(s.unit_margin_vnd)}</span> <span class="mc-badge ${(s.margin_pct || 0) >= 38 ? "mc-b-ok" : "mc-b-warn"}">${s.margin_pct}%</span>`
+      : `<span class="mc-badge mc-b-warn" title="${esc(s.todo || "")}">⚠️ 待补成本</span>`;
+    const beHtml = ok
+      ? `<span class="mc-num">${s.break_even_roi}</span> <span class="mc-sub">(无佣 ${s.break_even_roi_no_affiliate})</span>`
+      : `<span class="mc-sub">${esc(s.todo || "待补成本")}</span>`;
+    const tgtHtml = ok
+      ? `<span class="mc-badge mc-b-ok">≥ ${s.target_roi}</span> <span class="mc-sub">(无佣 ${s.target_roi_no_affiliate})</span>`
+      : "—";
+    return `<tr>
+      <td><span class="mc-badge ${shopCls}">${esc(s.shop || "—")}</span></td>
+      <td><div style="font-weight:700;color:#fff">${esc(s.name || s.key)}</div>${s.product_id ? `<div class="mc-sub" style="font-family:Consolas,monospace">${esc(s.product_id)}</div>` : ""}</td>
+      <td class="mc-num">${fmtVnd(s.price_vnd)}</td>
+      <td class="mc-num">${ok ? fmtVnd(s.landed_cost_vnd) : "—"}</td>
+      <td class="mc-num">${ok ? fmtVnd(s.platform_fees_vnd) : "—"}</td>
+      <td class="mc-num">${ok ? fmtVnd(s.commission_vnd) : "—"}</td>
+      <td>${marginHtml}</td>
+      <td>${beHtml}</td>
+      <td>${tgtHtml}</td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="9" class="mc-sub" style="text-align:center;padding:18px">当前筛选无记录</td></tr>`;
+}
+
+async function refreshOps() {
+  try {
+    const d = await (await fetch("/api/ops")).json();
+    if (!d.ok) return;
+    cachedOpsData = d;
+    const pt = d.profit_targets || {};
+    const pm = document.getElementById("opsProfitMeta");
+    if (pm) pm.textContent = `· 汇率 ${pt.fx_vnd_per_rmb || 3600}₫/¥ · 安全系数 ${pt.safety_factor || 1.15}x · 共 ${(pt.skus || []).length} SKU`;
+    renderOpsProfitTable(pt);
+
+    const ha = d.health_alerts || {};
+    const m = ha.metrics || {};
+    const hg = ha.health_guard || {};
+    const stEl = document.getElementById("opsHealthStatus");
+    if (stEl) {
+      const ov = (hg.overall_status || "ok").toLowerCase();
+      stEl.className = "mc-badge " + (ov === "critical" ? "mc-b-bad" : (ov === "warning" ? "mc-b-warn" : "mc-b-ok"));
+      stEl.textContent = ov === "critical" ? "🚨 CRITICAL 红线告警" : "✅ 履约健康";
+    }
+    const hu = document.getElementById("opsHealthUpdated");
+    if (hu) hu.textContent = ha.updated_at ? `更新于 ${ha.updated_at}` : "";
+
+    const tiles = [
+      { l: "商家过错取消率", v: m.seller_fault_cancel_rate_pct != null ? m.seller_fault_cancel_rate_pct.toFixed(2) + "%" : "—", sub: "红线 ≤2.0%", cls: (m.seller_fault_cancel_rate_pct || 0) > 2 ? "bad" : "" },
+      { l: "30日取消率", v: m.seller_fault_cancel_30d_pct != null ? m.seller_fault_cancel_30d_pct.toFixed(2) + "%" : "—", sub: "历史均值", cls: (m.seller_fault_cancel_30d_pct || 0) > 2 ? "warn" : "" },
+      { l: "店铺评分 SPS", v: m.shop_rating != null ? m.shop_rating + "/5" : "—", sub: `商品${m.product_satisfaction_score ?? "—"} 履约${m.fulfillment_score ?? "—"}`, cls: "" },
+      { l: "12h 客服响应", v: m.response_rate_12h_pct != null ? m.response_rate_12h_pct + "%" : "—", sub: `客服分 ${m.customer_service_score ?? "—"}/5`, cls: (m.response_rate_12h_pct || 100) < 85 ? "warn" : "" },
+      { l: "待发货订单", v: m.to_ship_count ?? 0, sub: `超20h未发 ${m.unshipped_next_day_or_20h_count ?? 0}`, cls: "" },
+      { l: "物流异常", v: m.logistics_issues_count ?? 0, sub: "核验 J&T/GHTK", cls: (m.logistics_issues_count || 0) > 0 ? "warn" : "" },
+      { l: "差评数", v: m.bad_reviews_count ?? 0, sub: "红线 0 差评", cls: (m.bad_reviews_count || 0) > 0 ? "bad" : "" },
+      { l: "未读买家消息", v: m.unread_buyer_messages ?? 0, sub: `退货退款 ${m.pending_returns_count ?? 0}`, cls: "" },
+    ];
+    document.getElementById("opsHealthMetrics").innerHTML = tiles.map(t => `
+      <div class="mc-metric ${t.cls}">
+        <div class="mc-sub">${esc(t.l)}</div>
+        <div style="font-size:17px;font-weight:900;font-family:Consolas,monospace;margin:2px 0">${esc(t.v)}</div>
+        <div class="mc-sub" style="font-size:10.5px">${esc(t.sub)}</div>
+      </div>
+    `).join("");
+
+    document.getElementById("opsHealthAlerts").innerHTML = [
+      ...(hg.alerts || []).map(a => `<div class="mc-alert ${(a.severity || "critical").toLowerCase()}"><b style="color:#fca5a5">🚨 ${esc(a.code)} (${esc(a.value)} / ${esc(a.threshold)})</b><div class="mc-sub" style="color:#e2e8f0">${esc(a.message)}</div></div>`),
+      ...(hg.advisories || []).map(a => `<div class="mc-alert ${(a.severity || "low").toLowerCase()}"><b>⚠️ ${esc(a.code)}</b><div class="mc-sub">${esc(a.message)}</div></div>`),
+    ].join("") || '<div class="mc-badge mc-b-ok">✅ 无告警</div>';
+
+    document.getElementById("opsPromoCards").innerHTML = (ha.promo_calendar || []).map(p => `
+      <div style="background:var(--card2);border:1px solid ${p.status === "active_or_imminent" ? "rgba(236,72,153,.55)" : "var(--border)"};border-radius:10px;padding:10px 12px">
+        <div class="mc-head" style="margin-bottom:5px">
+          <b style="font-size:12.5px;color:#fff">${esc(p.name)}</b>
+          <span class="mc-badge ${p.status === "active_or_imminent" ? "mc-b-bad" : (p.in_prep_window ? "mc-b-warn" : "mc-b-info")}">D-${p.days_until_event} 天 · ${esc(p.event_date)}</span>
+        </div>
+        <div class="mc-sub" style="margin-bottom:6px">窗口：${esc(p.campaign_window || "")}</div>
+        <ul style="margin:0;padding-left:16px;color:#cbd5e1;font-size:11.5px;line-height:1.55">
+          ${(p.prep_checklist || []).map(c => `<li>${esc(c)}</li>`).join("")}
+        </ul>
+      </div>
+    `).join("") || '<div class="mc-sub">暂无大促日历</div>';
+
+    const gr = d.guardrails || {};
+    const aa = gr.auto_approve || {};
+    const gn = document.getElementById("opsGuardrailNote");
+    if (gn) gn.textContent = `自动放行带：ROI ±${aa.roi_abs_delta ?? 0.3} · 预算 ±${Math.round((aa.budget_pct_delta ?? 0.2) * 100)}% · 保护禁下架 ${(gr.hard_rules?.never_delist || []).length} 品`;
+    document.getElementById("opsChangeTimeline").innerHTML = renderChangeLogList(d.change_log || []);
+  } catch (e) { console.warn("ops refresh failed", e); }
+}
+
+// ===== 🤝 PANEL 4: 达人中心 =====
+async function refreshAffiliate() {
+  try {
+    const d = await (await fetch("/api/affiliate/funnel")).json();
+    if (!d.ok) return;
+    const f = d.funnel || d;
+    const wf6 = d.wf6 || {};
+    const st = f.stages || {};
+    const cr = f.conversion_rates || {};
+    const a7 = f.affiliate_7d || {};
+    const psr = f.pending_sample_requests || {};
+    const segs = f.creator_segments || {};
+    const lls = f.local_ledger_summary || {};
+
+    const prevGmv = Number(a7.prev_7d_gmv_vnd || 0);
+    const curGmv = Number(a7.gmv_7d_vnd || 0);
+    const wowPct = prevGmv > 0 ? (((curGmv - prevGmv) / prevGmv) * 100).toFixed(1) : null;
+    const quotaObj = wf6.quota || lls.wf6_quota || {};
+    const quotaTxt = Object.entries(quotaObj).map(([k, v]) => `${k}:${v}`).join(" · ") || "—";
+
+    document.getElementById("affTopKpis").innerHTML = `
+      <div class="mc-kpi" style="--kc:#10b981">
+        <div class="mc-kpi-lbl"><span>💰 7日达人 GMV</span>${wowPct !== null ? `<span class="mc-badge ${Number(wowPct) >= 0 ? "mc-b-ok" : "mc-b-bad"}">${Number(wowPct) >= 0 ? "+" : ""}${wowPct}%</span>` : ""}</div>
+        <div class="mc-kpi-val">${esc(a7.gmv_7d_formatted || fmtVnd(a7.gmv_7d_vnd))}</div>
+        <div class="mc-kpi-sub">上7日 ${fmtVnd(a7.prev_7d_gmv_vnd)} · 动销 ${a7.products_with_sales_7d ?? 0} 品</div>
+      </div>
+      <div class="mc-kpi" style="--kc:#3b82f6">
+        <div class="mc-kpi-lbl"><span>📦 7日达人出单</span><span class="mc-badge mc-b-info">总转化 ${cr.overall_outreach_to_orders_pct ?? 0}%</span></div>
+        <div class="mc-kpi-val">${fmtNum(a7.units_7d)} 单</div>
+        <div class="mc-kpi-sub">预估佣金 ${esc(a7.est_commission_7d_formatted || "—")} · 退款 ${esc(a7.refund_7d_formatted || "—")}</div>
+      </div>
+      <div class="mc-kpi" style="--kc:#f59e0b">
+        <div class="mc-kpi-lbl"><span>🎁 待审申样 / 在途样品</span></div>
+        <div class="mc-kpi-val">${fmtNum(psr.total)} 待审</div>
+        <div class="mc-kpi-sub">建议批 <b style="color:#34d399">${psr.recommend_approve_count ?? 0}</b> · 驳回 <b style="color:#f87171">${psr.recommend_reject_count ?? 0}</b> · 在途 ${(f.sample_tabs || {}).active_shipped_plus_in_progress ?? 0}</div>
+      </div>
+      <div class="mc-kpi" style="--kc:#a855f7">
+        <div class="mc-kpi-lbl"><span>💬 收件箱 &amp; WF6 额度</span><span class="mc-badge mc-b-purp">未读 ${a7.unread_creator_chats ?? 0}</span></div>
+        <div class="mc-kpi-val" style="font-size:15px">${fmtNum(lls.outreach_batches)} 波建联</div>
+        <div class="mc-kpi-sub" title="${esc(quotaTxt)}">额度 ${esc(quotaTxt)}</div>
+      </div>
+    `;
+
+    // Tier pills
+    document.getElementById("affTierPills").innerHTML = `
+      <span class="mc-badge mc-b-purp" title="${esc(segs.S_tier?.policy || "")}">👑 S级 ${segs.S_tier?.count ?? 0}</span>
+      <span class="mc-badge mc-b-ok" title="${esc(segs.A_tier?.policy || "")}">⭐ A级 ${segs.A_tier?.count ?? 0}</span>
+      <span class="mc-badge mc-b-dim" title="${esc(segs.B_tier?.policy || "")}">📌 B级(仅挂橱窗) ${segs.B_tier?.count ?? 0}</span>
+    `;
+
+    // 6-stage conversion funnel
+    const steps = [
+      { k: "outreach", lbl: "1. 累计建联 Outreach", val: st.outreach ?? 0, sub: `${lls.outreach_batches ?? 0} 波次`, pctNext: cr.outreach_to_reply_pct != null ? `${cr.outreach_to_reply_pct}%` : "→", c: "#a855f7" },
+      { k: "reply", lbl: "2. 达人回复 Reply", val: st.reply ?? 0, sub: "私信互动", pctNext: cr.outreach_to_sample_approved_pct != null ? `占建联 ${cr.outreach_to_sample_approved_pct}%` : "→", c: "#3b82f6" },
+      { k: "sample_approved", lbl: "3. 申样过审 Approved", val: st.sample_approved ?? 0, sub: "累计通过", pctNext: cr.sample_approved_to_shipped_in_progress_pct != null ? `${cr.sample_approved_to_shipped_in_progress_pct}%` : "→", c: "#06b6d4" },
+      { k: "shipped_in_progress", lbl: "4. 已发/处理中 Shipped", val: st.shipped_in_progress ?? 0, sub: `在途 ${(f.sample_tabs || {}).active_shipped_plus_in_progress ?? 0}`, pctNext: cr.shipped_in_progress_to_completed_pct != null ? `${cr.shipped_in_progress_to_completed_pct}%` : "→", c: "#f59e0b" },
+      { k: "completed", lbl: "5. 完播履约 Completed", val: st.completed ?? 0, sub: "已发带货视频", pctNext: cr.orders_per_completed_sample != null ? `${cr.orders_per_completed_sample}单/人` : "→", c: "#ec4899" },
+      { k: "orders", lbl: "6. 7日出单 Orders", val: st.orders ?? 0, sub: `总转化 ${cr.overall_outreach_to_orders_pct ?? 0}%`, pctNext: null, c: "#10b981" },
+    ];
+    const maxV = Math.max(1, ...steps.map(x => Number(x.val || 0)));
+    document.getElementById("affFunnelBar").innerHTML = steps.map((s, i) => {
+      const barW = Math.max(8, Math.round(Math.log10(Number(s.val || 0) + 1) / Math.log10(maxV + 1) * 100));
+      return `<div class="mc-fstage" style="border-top:3px solid ${s.c}">
+        <div class="mc-sub" style="font-weight:700;font-size:11px">${esc(s.lbl)}</div>
+        <div style="font-size:20px;font-weight:900;font-family:Consolas,monospace;color:#fff">${fmtNum(s.val)}</div>
+        <div class="mc-mini-bar"><div style="width:${barW}%;background:${s.c}"></div></div>
+        <div class="mc-sub" style="font-size:10.5px">${esc(s.sub)}</div>
+      </div>` + (s.pctNext ? `<div class="mc-farrow"><div style="font-size:15px">→</div><div>${esc(s.pctNext)}</div></div>` : "");
+    }).join("");
+
+    // Pending sample recommendations table
+    const sm = document.getElementById("affSampleMeta");
+    if (sm) sm.textContent = `· 共 ${psr.total ?? 0} 条 · 建议批准 ${psr.recommend_approve_count ?? 0} · 建议驳回 ${psr.recommend_reject_count ?? 0} · 更新 ${f.updated_at || ""}`;
+    const sitems = psr.items || [];
+    document.getElementById("affSampleTbody").innerHTML = sitems.map(it => {
+      const isApp = it.recommendation === "approve";
+      const badge = isApp ? `<span class="mc-badge mc-b-ok">✅ 建议批准</span>` : `<span class="mc-badge mc-b-bad">❌ 建议驳回</span>`;
+      return `<tr>
+        <td><div style="font-weight:700;color:#fff">@${esc(it.handle)}</div><div class="mc-sub">${esc(it.display_name || "")}</div></td>
+        <td><span class="mc-num">${fmtNum(it.followers)}</span> ${it.is_star_creator ? '<span class="mc-badge mc-b-purp">🌟星选</span>' : ""}</td>
+        <td class="mc-num" style="color:${(it.sample_score || 0) >= 70 ? "#34d399" : "#94a3b8"}">${it.sample_score ?? "—"}</td>
+        <td class="mc-num">${it.fulfillment_pct != null ? it.fulfillment_pct.toFixed(0) + "%" : "—"}</td>
+        <td class="mc-num">${esc(it.gmv_raw || (it.gmv_vnd != null ? fmtVnd(it.gmv_vnd) : "未授权"))}</td>
+        <td class="mc-num" style="color:${(it.units || 0) >= 50 ? "#34d399" : "#cbd5e1"}">${fmtNum(it.units)}</td>
+        <td class="mc-num">${fmtNum(it.avg_video_views)}</td>
+        <td>${badge}</td>
+        <td class="mc-sub" style="max-width:260px">${esc(it.reason || "")}</td>
+      </tr>`;
+    }).join("") || `<tr><td colspan="9" class="mc-sub" style="text-align:center;padding:18px">✅ 暂无待审核申样</td></tr>`;
+  } catch (e) { console.warn("affiliate refresh failed", e); }
+}
+
+function quickFaq(txt) {
+  const inp = document.getElementById("faqInput");
+  if (inp) { inp.value = txt; matchFaqNow(); }
+}
+
+let lastFaqReply = "";
+async function matchFaqNow() {
+  const inp = document.getElementById("faqInput");
+  const out = document.getElementById("faqResult");
+  if (!inp || !out) return;
+  const msg = inp.value.trim();
+  if (!msg) return;
+  try {
+    const resp = await fetch("/api/faq/match", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ msg }),
+    }).then(r => r.json());
+    if (!resp.ok) {
+      out.style.display = "flex";
+      out.innerHTML = `<div class="mc-badge mc-b-bad">匹配失败：${esc(resp.error || "未知错误")}</div>`;
+      return;
+    }
+    const r = resp.result || {};
+    lastFaqReply = r.reply_vi || "";
+    const confPct = Math.round(Number(r.confidence || 0) * 100);
+    const humanBadge = r.needs_human
+      ? `<span class="mc-badge mc-b-bad">⚠️ 需转人工处理</span>`
+      : `<span class="mc-badge mc-b-ok">✅ 可直接复制回复</span>`;
+    const kws = (r.matched_keywords || []).map(k => `<span class="mc-badge mc-b-info">${esc(k)}</span>`).join(" ");
+    out.style.display = "flex";
+    out.innerHTML = `
+      <div class="mc-head">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="mc-badge mc-b-purp">意图: ${esc(r.intent || "unknown")}</span>
+          <span class="mc-badge mc-b-dim">置信度 ${confPct}%</span>
+          ${humanBadge}
+        </div>
+        <button class="btn-sm" id="copyFaqBtn" style="border-color:rgba(16,185,129,.55);color:#6ee7b7" onclick="copyFaqReply()">📋 一键复制越语回复</button>
+      </div>
+      ${kws ? `<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center"><span class="mc-sub">命中关键词：</span>${kws}</div>` : ""}
+      <div class="mc-reply-vi">${esc(r.reply_vi || "")}</div>
+    `;
+  } catch (e) { console.warn("faq match failed", e); }
+}
+
+function copyFaqReply() {
+  if (!lastFaqReply) return;
+  navigator.clipboard?.writeText(lastFaqReply).then(() => {
+    const b = document.getElementById("copyFaqBtn");
+    if (b) { b.textContent = "✅ 已复制到剪贴板"; setTimeout(() => { b.textContent = "📋 一键复制越语回复"; }, 1800); }
+  }).catch(() => {});
+}
+
+// ===== 🎯 PANEL 5: 选品池 =====
+function setPoolFilter(f) {
+  scoutPoolFilter = f;
+  ["all", "ge75", "jackcao", "jc75"].forEach(k => {
+    document.getElementById("spf-" + k)?.classList.toggle("active", k === f);
+  });
+  renderScoutPoolTable();
+}
+
+function renderScoutPoolTable() {
+  const tbody = document.getElementById("spPoolTbody");
+  if (!tbody || !cachedScoutPoolData) return;
+  const products = (cachedScoutPoolData.pool || {}).products || [];
+  const q = (document.getElementById("spPoolSearch")?.value || "").trim().toLowerCase();
+  const list = products.filter(p => {
+    const sc = Number(p.total_score || 0);
+    const jcElig = !!(p.dimensions?.category_compliance?.jackcao_eligible);
+    if (scoutPoolFilter === "ge75" && sc < 75) return false;
+    if (scoutPoolFilter === "jackcao" && !jcElig) return false;
+    if (scoutPoolFilter === "jc75" && !p.qualifies_jackcao_test) return false;
+    if (q) {
+      const hay = `${p.name_zh || ""} ${p.category_zh || ""} ${p.pid || ""} ${p.lifecycle_status || ""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  tbody.innerHTML = list.map(p => {
+    const sc = Number(p.total_score || 0);
+    const scCls = sc >= 85 ? "mc-b-ok" : (sc >= 75 ? "mc-b-info" : (sc >= 65 ? "mc-b-warn" : "mc-b-dim"));
+    const dims = p.dimensions || {};
+    const eco = p.economics || {};
+    const dem = dims.demand?.score ?? "—";
+    const pro = dims.profit_breakeven_roi?.score ?? "—";
+    const cmp = dims.competition_opportunity?.score ?? "—";
+    const jcElig = !!(dims.category_compliance?.jackcao_eligible);
+    const lc = p.lifecycle_status || "candidate";
+    const lcBadge = lc === "testing_jackcao"
+      ? `<span class="mc-badge mc-b-purp">🧪 测品中 jackcao</span>`
+      : (p.qualifies_jackcao_test
+        ? `<span class="mc-badge mc-b-ok">✅ jackcao待测</span>`
+        : (p.qualifies_threshold
+          ? `<span class="mc-badge mc-b-info">🏭 本土仓达标</span>`
+          : `<span class="mc-badge mc-b-dim">候选观察</span>`));
+    const url1688 = p.primary_1688_url || "";
+    const ver = p.supplier_verification === "verified_1688_offers";
+    const linkHtml = url1688
+      ? `<a href="${esc(url1688)}" target="_blank" rel="noopener" class="mc-badge ${ver ? "mc-b-ok" : "mc-b-dim"}" style="text-decoration:none">${ver ? "🔗 已核厂1688" : "🔍 1688搜款"}</a>`
+      : "—";
+    return `<tr>
+      <td class="mc-num">#${p.rank ?? "—"}</td>
+      <td>
+        <div style="font-weight:700;color:#fff;max-width:280px">${esc(p.name_zh)}</div>
+        <div class="mc-sub">${esc(p.category_zh || "")} ${jcElig ? '<span style="color:#fcd34d">· jackcao合规</span>' : ""}</div>
+      </td>
+      <td><span class="mc-badge ${scCls}">${sc.toFixed(1)}</span></td>
+      <td class="mc-num" title="28d销量: ${fmtNum(dims.demand?.sales_28d)}">${dem}</td>
+      <td class="mc-num">${pro}</td>
+      <td class="mc-num">${cmp}</td>
+      <td class="mc-num">${eco.break_even_roi ?? "—"} <span class="mc-sub" title="含15%佣保本ROI">(${eco.break_even_roi_with_aff15 ?? "—"})</span></td>
+      <td class="mc-num" style="color:${Number(eco.net_profit_aff15_rmb || 0) >= 3 ? "#34d399" : "#fbbf24"}">¥${eco.net_profit_aff15_rmb != null ? Number(eco.net_profit_aff15_rmb).toFixed(2) : "—"}</td>
+      <td>${linkHtml}</td>
+      <td>${lcBadge}</td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="10" class="mc-sub" style="text-align:center;padding:18px">当前筛选无匹配商品</td></tr>`;
+}
+
+async function refreshScoutPool() {
+  try {
+    const d = await (await fetch("/api/scout/pool")).json();
+    if (!d.ok) return;
+    cachedScoutPoolData = d;
+    const pool = d.pool || {};
+    const psum = pool.summary || {};
+    const jc = d.jackcao_funnel || {};
+    const jcs = jc.summary || {};
+    const sup = d.suppliers || {};
+    const cal = sup.seasonal_calendar || {};
+
+    const navPool = document.getElementById("nav-pool-cnt");
+    if (navPool) navPool.textContent = `${psum.total_unique_skus || (pool.products || []).length}品`;
+
+    const jcMeta = document.getElementById("spJcMeta");
+    if (jcMeta) jcMeta.textContent = `· 在售 ${jcs.live_count ?? 0}/${jcs.total_wave1_skus ?? 0} · 晋级 ${jcs.promote_count ?? 0} · 测品中 ${jcs.testing_count ?? 0}`;
+    const jcRule = document.getElementById("spJcRule");
+    if (jcRule && jc.promotion_rule) jcRule.textContent = `晋级规则：${jc.promotion_rule}`;
+
+    document.getElementById("spJackcaoGrid").innerHTML = (jc.skus || []).map(s => {
+      const dayN = Number(s.day_number || 1);
+      const pct = Math.min(100, Math.round((dayN / 5) * 100));
+      const dec = String(s.decision || "TESTING");
+      const decCls = dec.startsWith("PROMOTE") ? "mc-b-ok" : (dec.startsWith("RETIRE") ? "mc-b-bad" : "mc-b-info");
+      return `<div class="mc-jc-card">
+        <div class="mc-head">
+          <div style="font-weight:800;font-size:12.5px;color:#fff;flex:1;min-width:0">${esc(s.name_zh)}</div>
+          <span class="mc-badge ${decCls}">${esc(dec)}</span>
+        </div>
+        <div class="mc-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(s.title_vi)}">${esc(s.title_vi || "")}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px">
+          <b class="mc-num" style="color:#fbbf24">${esc(s.price_text || "—")}</b>
+          <span class="mc-badge mc-b-ok">${s.open_commission_pct ?? 15}% 公开佣</span>
+          <span class="mc-sub">库存 ${fmtNum(s.stock)}</span>
+        </div>
+        <div class="lv-bar" style="margin:2px 0"><div style="width:${pct}%;background:linear-gradient(90deg,#3b82f6,#a855f7)"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#cbd5e1;font-family:Consolas,monospace">
+          <span>Day ${dayN}/5</span>
+          <span>订单 <b>${s.orders ?? 0}</b></span>
+          <span>加购 <b>${s.atc_rate_pct ?? 0}%</b></span>
+          <span>分享 <b>${s.creator_shares ?? 0}</b></span>
+        </div>
+      </div>`;
+    }).join("") || '<div class="mc-sub">暂无 jackcao 在测 SKU</div>';
+
+    // Update filter counts
+    const products = pool.products || [];
+    const cntAll = products.length;
+    const cnt75 = products.filter(p => Number(p.total_score || 0) >= 75).length;
+    const cntJc = products.filter(p => !!(p.dimensions?.category_compliance?.jackcao_eligible)).length;
+    const cntJc75 = products.filter(p => !!p.qualifies_jackcao_test).length;
+    const bAll = document.getElementById("spf-all"); if (bAll) bAll.textContent = `全部 (${cntAll})`;
+    const b75 = document.getElementById("spf-ge75"); if (b75) b75.textContent = `≥75分达标 (${cnt75})`;
+    const bJc = document.getElementById("spf-jackcao"); if (bJc) bJc.textContent = `jackcao合规 (${cntJc})`;
+    const bJc75 = document.getElementById("spf-jc75"); if (bJc75) bJc75.textContent = `jackcao优选≥75 (${cntJc75})`;
+    const pm = document.getElementById("spPoolMeta");
+    if (pm) pm.textContent = `· 总 ${cntAll} 品 · ≥75分达标 ${cnt75} · jackcao可测 ${cntJc75} · 本土专属 ${psum.qualified_kimcat_local_only ?? 0}`;
+    renderScoutPoolTable();
+
+    // 6-Week Vietnam Tet Calendar
+    const tm = document.getElementById("spTetMeta");
+    if (tm) tm.textContent = `${cal.event || "Tết Nguyên Đán 2027"} · 备货窗口 ${cal.prep_window_start || ""} ~ ${cal.prep_window_end || ""}`;
+    document.getElementById("spTetCutoffs").innerHTML = [
+      ["🧨 初一", cal.tet_day_1, "mc-b-bad"],
+      ["🏭 工厂截单", cal.chinese_factory_order_cutoff, "mc-b-warn"],
+      ["🚛 陆运截单", cal.china_vn_land_freight_cutoff, "mc-b-warn"],
+      ["📦 外省快递截单", cal.vn_outer_province_courier_cutoff, "mc-b-info"],
+      ["🛵 胡志明/平阳截单", cal.vn_hcmc_binh_duong_local_cutoff, "mc-b-purp"],
+    ].filter(x => x[1]).map(x => `<span class="mc-badge ${x[2]}">${x[0]} ${esc(x[1])}</span>`).join("");
+
+    document.getElementById("spTetThemes").innerHTML = (cal.priority_themes || []).map(th => `
+      <div style="background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:7px 11px;flex:1;min-width:210px">
+        <div style="font-weight:700;font-size:12px;color:#fde68a">🏮 ${esc(th.name_zh)}</div>
+        <div class="mc-sub">${esc(th.name_vi || "")} · 峰值 ${(th.peak_weeks || []).join("/")} · ${(th.recommended_skus || []).length} 款主推</div>
+      </div>
+    `).join("");
+
+    const wkColors = ["#a855f7", "#3b82f6", "#06b6d4", "#10b981", "#f59e0b", "#ef4444"];
+    document.getElementById("spTetGrid").innerHTML = (cal.weekly_schedule_6w || []).map((w, i) => `
+      <div class="mc-tet-card" style="--tc:${wkColors[i % wkColors.length]}">
+        <div class="mc-head">
+          <span class="mc-badge mc-b-purp">${esc(w.week_code)}</span>
+          <span class="mc-sub" style="font-family:Consolas,monospace">${esc(w.date_range)}</span>
+        </div>
+        <div style="font-weight:800;font-size:12.5px;color:#fff">${esc(w.phase_zh)}</div>
+        <ul style="margin:0;padding-left:15px;color:#cbd5e1;font-size:11.5px;line-height:1.5;flex:1">
+          ${(w.key_actions || []).map(a => `<li>${esc(a)}</li>`).join("")}
+        </ul>
+        <div style="background:#0a0d16;border:1px solid var(--border);border-radius:7px;padding:5px 8px;font-size:11px;color:#6ee7b7">🎯 KPI 门禁：${esc(w.kpi_gate || "")}</div>
+      </div>
+    `).join("") || '<div class="mc-sub">暂无春节备货排期</div>';
+  } catch (e) { console.warn("scout pool refresh failed", e); }
+}
+
+// (boot calls moved to bottom after all declarations)
 
 // ===== 🎬 视频工厂直播间 =====
 function lvEsc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
@@ -1387,41 +2352,97 @@ async function refreshLive() {
   try {
     const d = await (await fetch("/api/video/live")).json();
     const light = document.getElementById("lvLight");
-    light.className = "lv-light lv-" + d.light;
-    document.getElementById("lvLabel").textContent = d.label + (d.countdown_s != null ? " · 下次心跳 " + lvFmtS(d.countdown_s) : "");
+    if (light) light.className = "lv-light lv-" + d.light;
+    const lbl = document.getElementById("lvLabel");
+    if (lbl) lbl.textContent = d.label + (d.countdown_s != null ? " · 下次心跳 " + lvFmtS(d.countdown_s) : "");
     const w = d.wf4 || {};
-    document.getElementById("lvWf4").textContent = `WF4 PID ${w.pid || "—"} ${w.alive ? "存活" : "未存活"} · 第 ${w.cycle ?? "—"} 轮 · 当前 ${w.active_sku || "—"} · 状态更新 ${w.updated_at || "—"}`;
-    document.getElementById("nav-live-cnt").textContent = d.light === "rendering" ? "渲染中" : (d.light === "error" ? "异常" : "待机");
+    const wf4el = document.getElementById("lvWf4");
+    if (wf4el) wf4el.textContent = `WF4 PID ${w.pid || "—"} ${w.alive ? "存活" : "未存活"} · 第 ${w.cycle ?? "—"} 轮 · 当前 ${w.active_sku || "—"} · 状态更新 ${w.updated_at || "—"}`;
+    const navLv = document.getElementById("nav-live-cnt");
+    if (navLv) navLv.textContent = d.light === "rendering" ? "渲染中" : (d.light === "error" ? "异常" : "待机");
     const g = d.gpu || {};
     lvGauge("gGpu", "tGpu", g.util, g.ok ? g.util + "% · " + (g.temp ?? "—") + "°C" : "nvidia-smi 不可用");
     lvGauge("gEnc", "tEnc", g.enc, g.ok ? g.enc + "%" : "—");
     const mp = g.mem_total ? Math.round(100 * g.mem_used / g.mem_total) : 0;
     lvGauge("gMem", "tMem", mp, g.ok ? `${(g.mem_used/1024).toFixed(1)} / ${(g.mem_total/1024).toFixed(1)} GB` : "—");
     const j = d.job;
-    document.getElementById("lvJob").innerHTML = j
-      ? `<div style="font-size:14px;font-weight:800">${lvEsc(j.sku)} · 本批 ${j.count ?? "?"} 条</div>
-         <div class="lv-bar"><div style="width:${j.progress || 0}%"></div></div>
-         <div>已出 ${j.done}${j.count ? " / " + j.count : ""} 条 (${j.progress ?? "—"}%) · 已用时 ${lvFmtS(j.elapsed_s)} · PID ${j.pid} · ffmpeg 进程 ${j.ffmpeg_procs}</div>`
-      : "当前无渲染任务";
-    document.getElementById("lvLane").innerHTML = (d.pipeline || []).map((p, i) =>
-      `${i ? '<div class="lv-arrow">→</div>' : ""}<div class="lv-stage"><div class="lv-h">${lvEsc(p.label)}</div><div class="lv-big">${p.count}</div></div>`).join("");
-    document.getElementById("lvSkus").innerHTML = (d.skus || []).map(s => {
-      const pct = Math.min(100, Math.round(100 * s.approved / (s.target || 500)));
-      return `<div class="lv-skurow"><div class="lv-skuname">${lvEsc(s.sku)}<span class="lv-sub"> · ${lvEsc(s.phase)}</span></div>
-        <div class="lv-bar" style="flex:1"><div style="width:${pct}%"></div></div>
-        <div class="lv-skunum">${s.approved}/${s.target} · 今日 +${s.today}</div></div>`;
-    }).join("");
+    const jobEl = document.getElementById("lvJob");
+    if (jobEl) {
+      jobEl.innerHTML = j
+        ? `<div style="font-size:14px;font-weight:800">${lvEsc(j.sku)} · 本批 ${j.count ?? "?"} 条</div>
+           <div class="lv-bar"><div style="width:${j.progress || 0}%"></div></div>
+           <div>已出 ${j.done}${j.count ? " / " + j.count : ""} 条 (${j.progress ?? "—"}%) · 已用时 ${lvFmtS(j.elapsed_s)} · PID ${j.pid} · ffmpeg 进程 ${j.ffmpeg_procs}</div>`
+        : "当前无渲染任务";
+    }
+    const laneEl = document.getElementById("lvLane");
+    if (laneEl) {
+      laneEl.innerHTML = (d.pipeline || []).map((p, i) =>
+        `${i ? '<div class="lv-arrow">→</div>' : ""}<div class="lv-stage"><div class="lv-h">${lvEsc(p.label)}</div><div class="lv-big">${fmtNum(p.count)}</div></div>`).join("");
+    }
+    const skusEl = document.getElementById("lvSkus");
+    if (skusEl) {
+      skusEl.innerHTML = (d.skus || []).map(s => {
+        const pct = Math.min(100, Math.round(100 * s.approved / (s.target || 500)));
+        return `<div class="lv-skurow"><div class="lv-skuname">${lvEsc(s.sku)}<span class="lv-sub"> · ${lvEsc(s.phase)}</span></div>
+          <div class="lv-bar" style="flex:1"><div style="width:${pct}%"></div></div>
+          <div class="lv-skunum">${s.approved}/${s.target} · 今日 +${s.today}</div></div>`;
+      }).join("");
+    }
+
+    // Strategy & Feedback Monitor Bar
+    const strat = d.strategy || {};
+    const stTime = document.getElementById("lvStratTime");
+    if (stTime) stTime.textContent = strat.updated_at ? `· 同步 ${strat.updated_at}` : "";
+    const hol = strat.active_holiday || {};
+    const dedupDetail = Object.entries(strat.dedup_by_sku || {})
+      .filter(([, v]) => Number((v || {}).duplicate_pair_count || 0) > 0)
+      .map(([k, v]) => `${SKU_ZH_MAP[k] || k}:${v.duplicate_pair_count}对`).join(" / ");
+    const pillsEl = document.getElementById("lvStratPills");
+    if (pillsEl) {
+      pillsEl.innerHTML = `
+        <span class="mc-badge mc-b-purp" title="${lvEsc(hol.badge_text || "")}">🎉 大促模板：${lvEsc(hol.name || hol.id || "默认")}</span>
+        <span class="mc-badge ${(strat.dedup_dups || 0) > 0 ? "mc-b-warn" : "mc-b-ok"}" title="${lvEsc(dedupDetail || "0 重复对")}">🔍 pHash去重检出：${strat.dedup_dups ?? 0} 对${dedupDetail ? " (" + lvEsc(dedupDetail) + ")" : ""}</span>
+        <span class="mc-badge ${(strat.deficit_count || 0) > 0 ? "mc-b-bad" : "mc-b-ok"}">📥 素材缺口：${strat.deficit_count ?? 0} SKU</span>
+      `;
+    }
+    const abEl = document.getElementById("lvAbChips");
+    if (abEl) {
+      abEl.innerHTML = Object.entries(strat.ab_ratios || {}).map(([sku, ab]) => {
+        const aiWr = ab.ai_win_rate != null ? (ab.ai_win_rate * 100).toFixed(1) + "%" : "—";
+        const realWr = ab.real_win_rate != null ? (ab.real_win_rate * 100).toFixed(1) + "%" : "—";
+        const aiPct = ab.ai_pct != null ? Number(ab.ai_pct) : 50;
+        const winBadge = ab.winner === "ai_hook"
+          ? `<span class="mc-badge mc-b-purp">🤖 AI首镜胜</span>`
+          : (ab.winner === "real_hook" ? `<span class="mc-badge mc-b-info">🎥 真拍胜</span>` : `<span class="mc-badge mc-b-dim">⚖️ 持平</span>`);
+        return `<div class="mc-ab-chip">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
+            <b style="font-size:11.5px;color:#fff">${lvEsc(SKU_ZH_MAP[sku] || sku)}</b>
+            ${winBadge}
+          </div>
+          <div style="font-size:11px;color:#cbd5e1;font-family:Consolas,monospace">AI <b>${aiWr}</b> (${ab.ai_samples ?? 0}) vs 真拍 <b>${realWr}</b> (${ab.real_samples ?? 0})</div>
+          <div class="mc-mini-bar" title="AI配比 ${aiPct}% / 真拍 ${(100 - aiPct).toFixed(1)}%">
+            <div style="width:${aiPct}%;background:#a855f7"></div>
+            <div style="width:${Math.max(0, 100 - aiPct)}%;background:#3b82f6"></div>
+          </div>
+          <div class="mc-sub" style="font-size:10.5px">配比 ${aiPct.toFixed(0)}%:${(100 - aiPct).toFixed(0)}% · 提权 ${(ab.top_boosted || []).length} · 淘汰 ${(ab.pruned || []).length}</div>
+        </div>`;
+      }).join("") || '<div class="mc-sub">暂无 A/B 回流数据</div>';
+    }
+
     const sig = (d.latest || []).map(v => v.file + v.status).join("|");
     if (sig !== lvWallSig) {
       lvWallSig = sig;
-      document.getElementById("lvWall").innerHTML = (d.latest || []).map(v => {
-        const sc = v.score != null ? v.score : "待审";
-        const cls = v.score == null ? "" : (v.score >= 85 ? "ok" : (v.score >= 78 ? "mid" : "bad"));
-        return `<div class="lv-tile" data-url="${lvEsc(v.url)}" data-title="${lvEsc(v.file)}" onclick="openLvModal(this.dataset.url, this.dataset.title)" title="${lvEsc(v.reason)}">
-          ${v.thumb ? `<img src="${lvEsc(v.thumb)}" loading="lazy">` : `<div class="lv-nothumb">🎞️</div>`}
-          <span class="lv-score ${cls}">${sc}</span>
-          <div class="lv-cap">${lvEsc(v.sku)}<br>${lvEsc(v.mtime)}</div></div>`;
-      }).join("") || '<div class="lv-sub">暂无成片</div>';
+      const wallEl = document.getElementById("lvWall");
+      if (wallEl) {
+        wallEl.innerHTML = (d.latest || []).map(v => {
+          const sc = v.score != null ? v.score : "待审";
+          const cls = v.score == null ? "" : (v.score >= 85 ? "ok" : (v.score >= 78 ? "mid" : "bad"));
+          return `<div class="lv-tile" data-url="${lvEsc(v.url)}" data-title="${lvEsc(v.file)}" onclick="openLvModal(this.dataset.url, this.dataset.title)" title="${lvEsc(v.reason)}">
+            ${v.thumb ? `<img src="${lvEsc(v.thumb)}" loading="lazy">` : `<div class="lv-nothumb">🎞️</div>`}
+            <span class="lv-score ${cls}">${sc}</span>
+            <div class="lv-cap">${lvEsc(v.sku)}<br>${lvEsc(v.mtime)}</div></div>`;
+        }).join("") || '<div class="lv-sub">暂无成片</div>';
+      }
     }
   } catch (e) { console.warn("live refresh failed", e); }
 }
@@ -1432,8 +2453,18 @@ async function refreshPnl() {
   try {
     const d = await (await fetch("/api/pnl")).json();
     const el = document.getElementById("pnlBody");
+    if (!el) return;
     if (!d.data || typeof d.data !== "object") { el.textContent = "暂无数据 (config/pnl_latest.json 未生成)"; return; }
-    el.innerHTML = Object.entries(d.data).map(([k, v]) => `<div class="lv-kv"><span>${lvEsc(k)}</span><b>${lvEsc(typeof v === "object" ? JSON.stringify(v).slice(0, 60) : v)}</b></div>`).join("");
+    const p = d.data;
+    const rows = [
+      ["日期", p.date || "—"],
+      ["GMV", fmtVnd(p.gmv)],
+      ["订单 / AOV", `${fmtNum(p.orders)} 单 · ${fmtVnd(p.aov)}`],
+      ["达人佣金", fmtVnd(p.affiliate_comm)],
+      ["平台费", fmtVnd(p.platform_fee)],
+      [p.net_profit_is_pre_cogs ? "毛利(未含COGS)" : "估测净利", fmtVnd(p.net_profit_est)],
+    ];
+    el.innerHTML = rows.map(([k, v]) => `<div class="lv-kv"><span>${lvEsc(k)}</span><b>${lvEsc(v)}</b></div>`).join("");
   } catch (e) { console.warn("pnl failed", e); }
 }
 // ===== 🛡️ 审批中心 =====
@@ -1442,20 +2473,67 @@ async function refreshApprovals() {
     const d = await (await fetch("/api/approvals")).json();
     const items = (d.items || []).slice().reverse();
     const pending = items.filter(x => (x.status || "pending") === "pending").length;
-    document.getElementById("nav-appr-cnt").textContent = pending + "待审";
+    const navAppr = document.getElementById("nav-appr-cnt");
+    if (navAppr) {
+      navAppr.className = pending > 0 ? "sm-pill sm-todo" : "sm-pill sm-ok";
+      navAppr.textContent = pending + "待审";
+    }
+
+    // Render guardrails.json rules
+    const gr = d.guardrails || {};
+    const aa = gr.auto_approve || {};
+    const hr = gr.hard_rules || {};
+    const grEl = document.getElementById("apprGuardrails");
+    if (grEl) {
+      const mActs = (gr.money_actions || []).map(a => `<span class="mc-badge mc-b-warn">${lvEsc(a)}</span>`).join(" ");
+      const neverIds = (hr.never_delist || []).map(id => `<span class="mc-badge mc-b-bad" style="font-family:Consolas,monospace">${lvEsc(id)}</span>`).join(" ") || "无";
+      grEl.innerHTML = `
+        <div class="mc-rule-box">
+          <div class="lv-h">💰 受控资金/商品动作 (${(gr.money_actions || []).length}类)</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">${mActs || '<span class="mc-sub">未配置</span>'}</div>
+        </div>
+        <div class="mc-rule-box">
+          <div class="lv-h">⚡ 自动放行安全带 (Auto-Approve Band)</div>
+          <div class="mc-sub" style="color:#e2e8f0;line-height:1.65">
+            • ROI 单次变动 ≤ <b style="color:#34d399">±${aa.roi_abs_delta ?? 0.3}</b> 自动放行<br>
+            • 预算单次变动 ≤ <b style="color:#34d399">±${Math.round((aa.budget_pct_delta ?? 0.2) * 100)}%</b> 自动放行<br>
+            • 改价 / 改佣 / 库存 / 下架：<b>100% 需人工审批</b>
+          </div>
+        </div>
+        <div class="mc-rule-box">
+          <div class="lv-h">🚫 硬性红线 (Hard Rules · 自动拒单)</div>
+          <div class="mc-sub" style="color:#e2e8f0;line-height:1.65">
+            • 单次预算涨幅上限：<b style="color:#fca5a5">${hr.max_budget_multiplier ?? 2.0}x</b><br>
+            • 永久禁止下架 ID：${neverIds}
+          </div>
+        </div>
+      `;
+    }
+
     const el = document.getElementById("apprList");
-    if (!items.length) { el.innerHTML = '<div class="lv-sub" style="padding:24px;text-align:center">✅ 暂无待审批操作</div>'; return; }
-    el.innerHTML = items.map(a => {
-      const st = a.status || "pending";
-      const btns = st === "pending"
-        ? `<button class="btn-sm" style="border-color:var(--codex);color:#6ee7b7" onclick="decideApproval('${lvEsc(a.id)}','approve')">✅ 批准</button>
-           <button class="btn-sm" style="border-color:var(--red);color:#fca5a5" onclick="decideApproval('${lvEsc(a.id)}','reject')">❌ 驳回</button>`
-        : `<span class="lv-score ${st === "approved" || st === "executed" ? "ok" : "bad"}" style="position:static">${lvEsc(st)}</span>`;
-      const fmt = v => lvEsc(typeof v === "object" ? JSON.stringify(v) : v);
-      return `<div class="lv-appr"><div style="flex:1"><div><b>${lvEsc(a.action)}</b> · ${lvEsc(a.shop)} · <span class="lv-sub">${lvEsc(a.target)}</span></div>
-        <div class="lv-sub">${fmt(a.before)} → <b style="color:var(--grok)">${fmt(a.after)}</b> · ${lvEsc(a.reason)}</div>
-        <div class="lv-sub">#${lvEsc(a.id)} · ${lvEsc(a.created_at)}</div></div><div style="display:flex;gap:6px;align-items:center">${btns}</div></div>`;
-    }).join("");
+    if (el) {
+      if (!items.length) {
+        el.innerHTML = '<div class="lv-sub" style="padding:20px;text-align:center">✅ 暂无待审批高风险操作</div>';
+      } else {
+        el.innerHTML = items.map(a => {
+          const st = a.status || "pending";
+          const btns = st === "pending"
+            ? `<button class="btn-sm" style="border-color:var(--codex);color:#6ee7b7" onclick="decideApproval('${lvEsc(a.id)}','approve')">✅ 批准</button>
+               <button class="btn-sm" style="border-color:var(--red);color:#fca5a5" onclick="decideApproval('${lvEsc(a.id)}','reject')">❌ 驳回</button>`
+            : `<span class="lv-score ${st === "approved" || st === "executed" ? "ok" : "bad"}" style="position:static">${lvEsc(st)}</span>`;
+          const fmt = v => lvEsc(typeof v === "object" ? JSON.stringify(v) : v);
+          return `<div class="lv-appr"><div style="flex:1"><div><b>${lvEsc(a.action)}</b> · ${lvEsc(a.shop)} · <span class="lv-sub">${lvEsc(a.target)}</span></div>
+            <div class="lv-sub">${fmt(a.before)} → <b style="color:var(--grok)">${fmt(a.after)}</b> · ${lvEsc(a.reason)}</div>
+            <div class="lv-sub">#${lvEsc(a.id)} · ${lvEsc(a.created_at)}</div></div><div style="display:flex;gap:6px;align-items:center">${btns}</div></div>`;
+        }).join("");
+      }
+    }
+
+    const cl = d.change_log || [];
+    const lc = document.getElementById("apprLogCount");
+    if (lc) lc.textContent = `共 ${cl.length} 条记录`;
+    const clEl = document.getElementById("apprChangeLog");
+    if (clEl) clEl.innerHTML = renderChangeLogList(cl, "暂无最近已执行的资金/参数改动记录");
   } catch (e) { console.warn("approvals failed", e); }
 }
 async function decideApproval(id, decision) {
@@ -1465,8 +2543,31 @@ async function decideApproval(id, decision) {
 }
 setInterval(() => { if (currentView === "live") refreshLive(); }, 2000);
 setInterval(() => { if (currentView === "live") refreshLiveFrame(); }, 5000);
-setInterval(() => { if (currentView === "live") refreshPnl(); if (currentView === "approvals") refreshApprovals(); }, 15000);
+setInterval(() => {
+  if (["kanban", "chat", "workflows", "scout"].includes(currentView)) refresh(false);
+  if (currentView === "workflows") refreshWorkflows();
+  if (["kanban", "workflows"].includes(currentView)) refreshPatrol();
+}, 3000);
+setInterval(() => {
+  if (currentView === "cockpit") refreshCockpit();
+  if (currentView === "live") refreshPnl();
+  if (currentView === "ops") refreshOps();
+  if (currentView === "affiliate") refreshAffiliate();
+  if (currentView === "scout-pool") refreshScoutPool();
+  if (currentView === "approvals") refreshApprovals();
+}, 15000);
+setInterval(() => { if (currentView === "workflows") { refreshDisk(); refreshBrowsers(); } }, 30000);
+
+// Initial boot
+refresh(true);
+refreshCockpit();
+refreshLive();
+refreshPnl();
+refreshWorkflows();
+refreshPatrol();
 refreshApprovals();
+refreshScoutPool();
+setTimeout(() => { refreshOps(); refreshAffiliate(); refreshDisk(); refreshAiHooks(); refreshBrowsers(); }, 500);
 </script>
 </body>
 </html>

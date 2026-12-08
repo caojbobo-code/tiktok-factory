@@ -291,6 +291,16 @@ def _run_codex_bg(prompt: str, from_agent: str, channel: str, title: str = ""):
 PRODUCTS_DIR = (ROOT_DIR / "products").resolve()
 APPROVALS_FILE = ROOT_DIR / "config" / "approvals_pending.json"
 PNL_FILE = ROOT_DIR / "config" / "pnl_latest.json"
+VIDEO_STRATEGY_FILE = ROOT_DIR / "config" / "video_strategy_state.json"
+FRAMEWORK_WEIGHTS_FILE = ROOT_DIR / "config" / "framework_weights.json"
+SHOP_HEALTH_FILE = ROOT_DIR / "config" / "shop_health_alerts.json"
+AFFILIATE_FUNNEL_FILE = ROOT_DIR / "config" / "affiliate_funnel_state.json"
+JACKCAO_FUNNEL_FILE = ROOT_DIR / "config" / "jackcao_test_funnel.json"
+OPS_CHANGELOG_FILE = ROOT_DIR / "config" / "ops_change_log.json"
+PROFIT_TARGETS_FILE = ROOT_DIR / "config" / "profit_targets.json"
+GUARDRAILS_FILE = ROOT_DIR / "config" / "guardrails.json"
+PRODUCT_POOL_FILE = ROOT_DIR / "config" / "product_pool_scored.json"
+SUPPLIERS_DB_FILE = ROOT_DIR / "config" / "suppliers_db.json"
 LIVE_SKUS = ("dishcloth_zero_vn", "oval_face_sponge_vn", "laptop_stand_mini_vn", "eyebrow_razor_fulltest")
 FRAME_DIR = Path(os.environ.get("TEMP", str(HUB_DIR))) / "tk_hub_live_frames"
 _LIVE_CACHE: dict = {}
@@ -404,24 +414,50 @@ def _live_status() -> dict:
                        "score": rec.get("audit_score"), "verdict": rec.get("audit_verdict") or "", "status": rec.get("status") or "pending",
                        "reason": (rec.get("audit_reason") or "")[:80], "duration": rec.get("duration")})
 
-    # pipeline swimlane
-    q = _read_json_file(QUEUE_FILE, {}) or {}
-    qitems = q if isinstance(q, list) else (q.get("items") or [])
-    qstat: dict[str, int] = {}
-    for it in qitems:
-        if isinstance(it, dict):
-            qstat[it.get("status") or "?"] = qstat.get(it.get("status") or "?", 0) + 1
+    # pipeline swimlane + strategy state
+    vstrat = _read_json_file(VIDEO_STRATEGY_FILE, {}) or {}
+    fw_data = _read_json_file(FRAMEWORK_WEIGHTS_FILE, {}) or {}
+    sources_by_sku = vstrat.get("sources_by_sku") if isinstance(vstrat.get("sources_by_sku"), dict) else {}
+    dedup_by_sku = vstrat.get("dedup_by_sku") if isinstance(vstrat.get("dedup_by_sku"), dict) else {}
+    fw_skus = fw_data.get("skus") if isinstance(fw_data.get("skus"), dict) else {}
+
+    qstat = _queue_status_counts()
+
     def _cnt_sources():
-        n_src = n_clip = 0
+        n_src = 0
+        n_clip = 0
+        vs = _read_json_file(VIDEO_STRATEGY_FILE, {}) or {}
+        s_map = vs.get("sources_by_sku") if isinstance(vs.get("sources_by_sku"), dict) else {}
+        if s_map:
+            for sku in LIVE_SKUS:
+                n_src += int((s_map.get(sku) or {}).get("raw_source_count") or 0)
+            if n_src == 0:
+                for v in s_map.values():
+                    if isinstance(v, dict):
+                        n_src += int(v.get("raw_source_count") or 0)
         for sku in LIVE_SKUS:
             sd = PRODUCTS_DIR / sku
-            for sub in ("raw", "sources", "downloads"):
-                if (sd / sub).exists():
-                    n_src += sum(1 for _ in (sd / sub).glob("*.mp4"))
+            if n_src == 0:
+                local_cnt = 0
+                for sub in ("raw_videos", "raw", "sources", "downloads"):
+                    if (sd / sub).exists():
+                        local_cnt += sum(1 for _ in (sd / sub).glob("*.mp4"))
+                url_cnt = 0
+                uf = sd / "urls.txt"
+                if uf.exists():
+                    try:
+                        url_cnt = sum(1 for ln in uf.read_text(encoding="utf-8", errors="ignore").splitlines()
+                                      if ln.strip() and not ln.strip().startswith("#"))
+                    except Exception:
+                        pass
+                n_src += local_cnt + url_cnt
             if (sd / "shot_bank").exists():
                 n_clip += sum(1 for _ in (sd / "shot_bank").glob("*/*.mp4"))
+        if n_clip == 0 and s_map:
+            n_clip = sum(int((v or {}).get("shot_bank_clips") or 0) for v in s_map.values() if isinstance(v, dict))
         return n_src, n_clip
-    n_src, n_clip = _cached("srccnt", 60.0, _cnt_sources)
+
+    n_src, n_clip = _cached("srccnt", 30.0, _cnt_sources)
     pipeline = [
         {"key": "sources", "label": "📥 素材源", "count": n_src},
         {"key": "clips", "label": "✂️ 切片库", "count": n_clip},
@@ -430,6 +466,62 @@ def _live_status() -> dict:
         {"key": "queued", "label": "📦 待上传", "count": qstat.get("ready_to_upload", 0)},
         {"key": "uploaded", "label": "🚀 已上传", "count": qstat.get("uploaded", 0)},
     ]
+
+    dedup_dups_total = sum(
+        int((d or {}).get("duplicate_pair_count") or 0)
+        for d in dedup_by_sku.values()
+        if isinstance(d, dict)
+    )
+    dedup_summary = {
+        sku: {
+            "duplicate_pair_count": int((dedup_by_sku.get(sku) or {}).get("duplicate_pair_count") or 0),
+            "indexed_count": int((dedup_by_sku.get(sku) or {}).get("indexed_count") or 0),
+            "max_pairwise_sim": (dedup_by_sku.get(sku) or {}).get("max_pairwise_sim"),
+        }
+        for sku in LIVE_SKUS
+    }
+    ab_ratios = {}
+    for sku in LIVE_SKUS:
+        finfo = fw_skus.get(sku) if isinstance(fw_skus.get(sku), dict) else {}
+        abr = finfo.get("ab_hook_ratio") if isinstance(finfo.get("ab_hook_ratio"), dict) else {}
+        weights = finfo.get("weights") if isinstance(finfo.get("weights"), dict) else {}
+        boosted = [
+            k for k, w in sorted(weights.items(), key=lambda kv: -float(kv[1] or 0))
+            if float(w or 0) >= 1.5
+        ][:3]
+        ab_ratios[sku] = {
+            "ai_pct": abr.get("ai_pct"),
+            "real_pct": abr.get("real_pct"),
+            "ai_win_rate": abr.get("ai_win_rate"),
+            "real_win_rate": abr.get("real_win_rate"),
+            "ai_samples": abr.get("ai_samples"),
+            "real_samples": abr.get("real_samples"),
+            "ai_avg_score": abr.get("ai_avg_score"),
+            "real_avg_score": abr.get("real_avg_score"),
+            "winner": abr.get("winner") or "tie",
+            "top_boosted": boosted,
+            "pruned": list(finfo.get("pruned") or []),
+            "uploaded_count": finfo.get("uploaded_count"),
+        }
+    advisories = []
+    for sku in LIVE_SKUS:
+        sinfo = sources_by_sku.get(sku) if isinstance(sources_by_sku.get(sku), dict) else {}
+        for adv in (sinfo.get("advisories") or []):
+            advisories.append({"sku": sku, "advisory": adv})
+    strategy = {
+        "updated_at": vstrat.get("updated_at") or fw_data.get("updated_at") or "",
+        "active_holiday": vstrat.get("active_holiday_template") or {},
+        "deficits": vstrat.get("deficit_alerts") if isinstance(vstrat.get("deficit_alerts"), list) else [],
+        "deficit_count": int(vstrat.get("deficit_count") or 0),
+        "advisories": advisories,
+        "dedup_dups": dedup_dups_total,
+        "dedup_by_sku": dedup_summary,
+        "ab_ratios": ab_ratios,
+        "sources_by_sku": {
+            sku: int((sources_by_sku.get(sku) or {}).get("raw_source_count") or 0)
+            for sku in LIVE_SKUS
+        },
+    }
 
     # current job
     job = None
@@ -465,7 +557,8 @@ def _live_status() -> dict:
             "countdown_s": countdown, "wf4": {"pid": wf4_pid, "alive": wf4_alive, "cycle": wf4.get("cycle"),
             "active_sku": wf4.get("active_sku"), "updated_at": upd, "stale_s": int(stale_s) if stale_s is not None else None,
             "queue_pending": wf4.get("queue_pending")},
-            "gpu": _gpu_stats(), "job": job, "skus": skus, "pipeline": pipeline, "queue_status": qstat, "latest": latest}
+            "gpu": _gpu_stats(), "job": job, "skus": skus, "pipeline": pipeline, "queue_status": qstat,
+            "strategy": strategy, "latest": latest}
 
 
 def _newest_mp4s(n: int = 4) -> list[Path]:
@@ -527,7 +620,205 @@ def _safe_product_path(raw: str) -> Path | None:
 def _approvals_list() -> dict:
     data = _read_json_file(APPROVALS_FILE, [])
     items = data if isinstance(data, list) else (data.get("items") or data.get("approvals") or []) if isinstance(data, dict) else []
-    return {"ok": True, "exists": APPROVALS_FILE.exists(), "items": items}
+    guardrails_cfg = _read_json_file(GUARDRAILS_FILE, {})
+    if not isinstance(guardrails_cfg, dict):
+        guardrails_cfg = {}
+    changelog = _read_json_file(OPS_CHANGELOG_FILE, [])
+    if not isinstance(changelog, list):
+        changelog = []
+    return {
+        "ok": True,
+        "exists": APPROVALS_FILE.exists(),
+        "items": items,
+        "guardrails": guardrails_cfg,
+        "change_log": list(reversed(changelog[-30:])),
+    }
+
+
+def _queue_status_counts() -> dict[str, int]:
+    def _q():
+        q = _read_json_file(QUEUE_FILE, {}) or {}
+        qitems = q if isinstance(q, list) else (q.get("items") or [])
+        qstat: dict[str, int] = {}
+        for it in qitems:
+            if isinstance(it, dict):
+                k = it.get("status") or "?"
+                qstat[k] = qstat.get(k, 0) + 1
+        return qstat
+    return _cached("qstat", 10.0, _q)
+
+
+def _outreach_ledger_summary() -> dict:
+    def _q():
+        ld = _read_json_file(OUTREACH_LEDGER, {})
+        if not isinstance(ld, dict):
+            return {"total_invited": 0, "batches": 0}
+        total = int(ld.get("total_invited") or len(ld.get("invited_handles") or []))
+        batches = len(ld.get("batches") or ld.get("waves") or [])
+        return {"total_invited": total, "batches": batches}
+    return _cached("outreach_sum", 15.0, _q)
+
+
+def _cockpit_data() -> dict:
+    pnl = _read_json_file(PNL_FILE, {})
+    if not isinstance(pnl, dict):
+        pnl = {}
+    health = _read_json_file(SHOP_HEALTH_FILE, {})
+    if not isinstance(health, dict):
+        health = {}
+    aff_raw = _read_json_file(AFFILIATE_FUNNEL_FILE, {})
+    if not isinstance(aff_raw, dict):
+        aff_raw = {}
+    psr = aff_raw.get("pending_sample_requests") if isinstance(aff_raw.get("pending_sample_requests"), dict) else {}
+    segs = aff_raw.get("creator_segments") if isinstance(aff_raw.get("creator_segments"), dict) else {}
+    affiliate_summary = {
+        "updated_at": aff_raw.get("updated_at") or "",
+        "stages": aff_raw.get("stages") or {},
+        "conversion_rates": aff_raw.get("conversion_rates") or {},
+        "sample_tabs": aff_raw.get("sample_tabs") or {},
+        "affiliate_7d": aff_raw.get("affiliate_7d") or {},
+        "pending_samples": {
+            "total": int(psr.get("total") or 0),
+            "recommend_approve_count": int(psr.get("recommend_approve_count") or 0),
+            "recommend_reject_count": int(psr.get("recommend_reject_count") or 0),
+        },
+        "segments": {
+            "S_tier": int((segs.get("S_tier") or {}).get("count") or 0),
+            "A_tier": int((segs.get("A_tier") or {}).get("count") or 0),
+            "B_tier": int((segs.get("B_tier") or {}).get("count") or 0),
+        },
+    }
+
+    jc_raw = _read_json_file(JACKCAO_FUNNEL_FILE, {})
+    if not isinstance(jc_raw, dict):
+        jc_raw = {}
+    jackcao_summary = {
+        "generated_at": jc_raw.get("generated_at") or "",
+        "shop": jc_raw.get("shop") or "jackcao",
+        "shop_id": jc_raw.get("shop_id") or "",
+        "promotion_rule": jc_raw.get("promotion_rule") or "",
+        "summary": jc_raw.get("summary") or {},
+        "skus": [
+            {
+                "pid": s.get("pid"),
+                "name_zh": s.get("name_zh"),
+                "price_text": s.get("price_text"),
+                "open_commission_pct": s.get("open_commission_pct"),
+                "listing_status": s.get("listing_status"),
+                "day_number": s.get("day_number"),
+                "orders": s.get("orders"),
+                "creator_shares": s.get("creator_shares"),
+                "atc_rate_pct": s.get("atc_rate_pct"),
+                "decision": s.get("decision"),
+            }
+            for s in (jc_raw.get("skus") or [])
+            if isinstance(s, dict)
+        ],
+    }
+
+    wf4 = _read_json_file(WF4_STATE_FILE, {})
+    if not isinstance(wf4, dict):
+        wf4 = {}
+
+    outreach = _outreach_ledger_summary()
+
+    appr_raw = _read_json_file(APPROVALS_FILE, [])
+    appr_items = appr_raw if isinstance(appr_raw, list) else (appr_raw.get("items") or appr_raw.get("approvals") or []) if isinstance(appr_raw, dict) else []
+    pending_count = sum(1 for x in appr_items if isinstance(x, dict) and (x.get("status") or "pending") == "pending")
+
+    changelog_raw = _read_json_file(OPS_CHANGELOG_FILE, [])
+    changelog = list(reversed(changelog_raw[-10:])) if isinstance(changelog_raw, list) else []
+
+    vstrat = _read_json_file(VIDEO_STRATEGY_FILE, {})
+    if not isinstance(vstrat, dict):
+        vstrat = {}
+    s_map = vstrat.get("sources_by_sku") if isinstance(vstrat.get("sources_by_sku"), dict) else {}
+    d_map = vstrat.get("dedup_by_sku") if isinstance(vstrat.get("dedup_by_sku"), dict) else {}
+    video_strategy = {
+        "updated_at": vstrat.get("updated_at") or "",
+        "active_holiday": vstrat.get("active_holiday_template") or {},
+        "deficit_count": int(vstrat.get("deficit_count") or 0),
+        "total_raw_sources": sum(int((v or {}).get("raw_source_count") or 0) for v in s_map.values() if isinstance(v, dict)),
+        "total_dedup_dups": sum(int((v or {}).get("duplicate_pair_count") or 0) for v in d_map.values() if isinstance(v, dict)),
+    }
+
+    fw_raw = _read_json_file(FRAMEWORK_WEIGHTS_FILE, {})
+    fw_baseline = fw_raw.get("shop_baseline_totals") if isinstance(fw_raw, dict) and isinstance(fw_raw.get("shop_baseline_totals"), dict) else {}
+
+    qstat = _queue_status_counts()
+    wf4_skus = wf4.get("skus") if isinstance(wf4.get("skus"), dict) else {}
+    approved_total = sum(int((v or {}).get("approved") or 0) for v in wf4_skus.values() if isinstance(v, dict))
+    target_total = sum(int((v or {}).get("target") or 500) for v in wf4_skus.values() if isinstance(v, dict))
+
+    return {
+        "ok": True,
+        "now": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "pnl": pnl,
+        "framework_baseline": fw_baseline,
+        "health_alerts": health,
+        "affiliate_summary": affiliate_summary,
+        "jackcao_summary": jackcao_summary,
+        "wf4": wf4,
+        "outreach": outreach,
+        "approvals": {"pending_count": pending_count, "total_count": len(appr_items)},
+        "change_log": changelog,
+        "video_strategy": video_strategy,
+        "videos_summary": {
+            "uploaded_count": int(qstat.get("uploaded", 0)),
+            "queued_count": int(qstat.get("ready_to_upload", 0)),
+            "approved_total": approved_total,
+            "target_total": target_total,
+        },
+    }
+
+
+def _ops_data() -> dict:
+    pt = _read_json_file(PROFIT_TARGETS_FILE, {})
+    ha = _read_json_file(SHOP_HEALTH_FILE, {})
+    gr = _read_json_file(GUARDRAILS_FILE, {})
+    cl = _read_json_file(OPS_CHANGELOG_FILE, [])
+    return {
+        "ok": True,
+        "profit_targets": pt if isinstance(pt, dict) else {},
+        "health_alerts": ha if isinstance(ha, dict) else {},
+        "guardrails": gr if isinstance(gr, dict) else {},
+        "change_log": list(reversed(cl)) if isinstance(cl, list) else [],
+    }
+
+
+def _affiliate_funnel_data() -> dict:
+    funnel = _read_json_file(AFFILIATE_FUNNEL_FILE, {})
+    wf6 = _read_json_file(WF6_STATE_FILE, {})
+    if not isinstance(funnel, dict):
+        funnel = {}
+    if not isinstance(wf6, dict):
+        wf6 = {}
+    res = dict(funnel)
+    res["ok"] = True
+    res["funnel"] = funnel
+    res["wf6"] = wf6
+    return res
+
+
+def _scout_pool_data() -> dict:
+    pool = _read_json_file(PRODUCT_POOL_FILE, {})
+    jc = _read_json_file(JACKCAO_FUNNEL_FILE, {})
+    sup = _read_json_file(SUPPLIERS_DB_FILE, {})
+    return {
+        "ok": True,
+        "pool": pool if isinstance(pool, dict) else {},
+        "jackcao_funnel": jc if isinstance(jc, dict) else {},
+        "suppliers": sup if isinstance(sup, dict) else {},
+    }
+
+
+def _faq_match(msg: str) -> dict:
+    try:
+        import wf14b_vn_customer_faq_helper as faq_mod
+        res = faq_mod.match_faq(msg or "")
+        return {"ok": True, "result": res}
+    except Exception as exc:
+        return {"ok": False, "error": f"faq helper error: {exc}"}
 
 
 def _approvals_decide(aid, decision: str) -> dict:
@@ -572,6 +863,8 @@ class HubHandler(BaseHTTPRequestHandler):
     def _read_json(self) -> dict:
         n = int(self.headers.get("Content-Length", "0"))
         raw = self.rfile.read(n) if n > 0 else b"{}"
+        if not raw.strip():
+            return {}
         return json.loads(raw.decode("utf-8"))
 
     def do_OPTIONS(self):
@@ -720,6 +1013,18 @@ class HubHandler(BaseHTTPRequestHandler):
         if path == "/api/pnl":
             self._send_json({"ok": True, "exists": PNL_FILE.exists(), "data": _read_json_file(PNL_FILE, None)})
             return
+        if path == "/api/cockpit":
+            self._send_json(_cockpit_data())
+            return
+        if path == "/api/ops":
+            self._send_json(_ops_data())
+            return
+        if path == "/api/affiliate/funnel":
+            self._send_json(_affiliate_funnel_data())
+            return
+        if path == "/api/scout/pool":
+            self._send_json(_scout_pool_data())
+            return
         if path.startswith("/api/media/ai_hook/"):
             parts = path[len("/api/media/ai_hook/"):].split("/")
             if len(parts) == 2 and re.fullmatch(r"[A-Za-z0-9_-]+", parts[0]) and re.fullmatch(r"[A-Za-z0-9_.-]+\.(mp4|jpg|png)", parts[1]):
@@ -774,6 +1079,9 @@ class HubHandler(BaseHTTPRequestHandler):
 
         if path == "/api/approvals/decide":
             self._send_json(_approvals_decide(body.get("id"), str(body.get("decision") or "")))
+            return
+        if path == "/api/faq/match":
+            self._send_json(_faq_match(str(body.get("msg") or "")))
             return
         if path == "/api/context/save":
             res = core.update_shared_context(
