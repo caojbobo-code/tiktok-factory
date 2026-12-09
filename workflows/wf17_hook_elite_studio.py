@@ -433,6 +433,151 @@ HOOK_ARCHETYPES: list[dict] = [
             "特惠有限，赶紧点左下角购物车拍20片装别等活动没了！",
         ],
     },
+    # =========================================================================
+    # V2.3 STRONG-CONTRAST EYE-CATCHER SPLIT-SCREEN PACK (C01..C04)
+    # Engineered from Link-1 live converting data: H01 (16.7% CVR / 2 orders) x H03 (50% 2s / 40% 6s)!
+    # 4 distinct Gemini 3.8 expressive VN personas (zero voice overlap!) + true top/bottom VS split-screen 0-3s hook!
+    # =========================================================================
+    {
+        "id": "C01_VS_SPLIT_GREASE_A",
+        "archetype": "H04_VS_CONTRAST",
+        "psychology_engine": "P5_CONTRAST",
+        "split_vs": True,
+        "split_top_clip": "tt_thanhtuyen32_7686362338248838418_ai_01_pain.mp4",
+        "split_bottom_clip": "ai_hook_sc04_nonstick_pan_wipe.mp4",
+        "split_top_label": "KHĂN CŨ: BÁM DẦU · HÔI MỐC",
+        "split_bottom_label": "LƯỚI BẠC: 1 ĐƯỜNG SẠCH BONG",
+        "hook_zh": "上下真分屏强对比：发臭脏抹布越擦越油 vs 银丝布一擦光亮",
+        "tag_text": "SO SÁNH TRỰC TIẾP",
+        "tag_color": (220, 38, 38),
+        "hook_line1": "KHĂN CŨ vs LƯỚI BẠC MỚI!",
+        "hook_line2": "1 BÊN HÔI NHỚT · 1 BÊN SẠCH BONG",
+        "hook_style": "alert_red",
+        "prefer_hook_keywords": ["nonstick", "sc04", "burnt_pan"],
+        "voice": "vi-VN-HoaiMyNeural",
+        "persona_id": "vn_saigon_mom",
+        "rate": "+16%",
+        "pitch": "+2Hz",
+        "beats": [
+            ("01_hook_pain", "Nhìn hai nửa màn hình nè mấy bà! Khăn cũ bết dầu hôi rình, còn khăn lưới bạc quẹt phát sạch bong!"),
+            ("02_action_demo", "Bỏ ngay miếng mút vi khuẩn với búi sắt rỉ sét bám cơm canh cá trong bếp đi nha."),
+            ("03_proof_result", "Chà mạnh chảo chống dính sạch trơn dầu mỡ mà không xước một vết nào luôn."),
+            ("04_product_closeup", "Dệt hai lớp viền chắc, xả vòi nước trôi sạch dầu, treo năm phút khô ráo."),
+            ("05_cta_final", "Kho Bình Dương sẵn hàng, mười miếng mười chín cành, hai mươi miếng ba mươi tư cành freeship. Bấm giỏ hàng ngay kẻo tăng giá nha!"),
+        ],
+        "beats_zh": [
+            "姐妹们看上下半屏对比！旧抹布越擦越油发臭，银丝布一抹直接光亮！",
+            "快扔掉厨房里满是细菌的旧海绵和粘饭粒发腥的生锈铁丝球！",
+            "直接刷不粘锅，油污全光而且真的一条划痕都没有。",
+            "双层锁边结实耐用，洗完水龙头一冲油污滑走，挂5分钟全干。",
+            "平阳仓现货，10片仅19K、20片34K包邮。赶紧点购物车不然涨价太可惜！",
+        ],
+    },
+    {
+        "id": "C02_VS_SPLIT_RINSE_A",
+        "archetype": "H05_WATER_FLUSH",
+        "psychology_engine": "P4_PAYOFF",
+        "split_vs": True,
+        "split_top_clip": "tt_meeriviu2026_7697248451775515924_ai_01_pain.mp4",
+        "split_bottom_clip": "ai_hook_sc05_tap_rinse_fastdry.mp4",
+        "split_top_label": "CHẢO DẦU MỠ · KHÓ RỬA",
+        "split_bottom_label": "XẢ NƯỚC 3 GIÂY TRÔI SẠCH",
+        "hook_zh": "上下真分屏强对比：重油腻锅底 vs 水冲3秒银丝布油污全溜走",
+        "tag_text": "TEST DẦU MỠ THỰC TẾ",
+        "tag_color": (217, 119, 6),
+        "hook_line1": "NỒI DẦU MỠ vs XẢ NƯỚC 3 GIÂY!",
+        "hook_line2": "KHÔNG DÍNH NHỚT · KHÔNG HÔI MỐC",
+        "hook_style": "gold_fire",
+        "prefer_hook_keywords": ["tap_rinse", "sc05", "meeriviu"],
+        "voice": "vi-VN-HoaiMyNeural",
+        "persona_id": "vn_saigon_bestie",
+        "rate": "+17%",
+        "pitch": "+4Hz",
+        "beats": [
+            ("01_hook_pain", "Nhìn so sánh nè mấy chị! Chảo dầu mỡ nặng cỡ này mà khăn lưới bạc xả nước ba giây sạch tinh!"),
+            ("02_action_demo", "Khác hẳn búi sắt đâm tay rỉ sét, sợi lưới bạc mềm đánh bay cháy khét đáy nồi cực nhanh."),
+            ("03_proof_result", "Cọ xoong inox, bếp ga hay chảo chống dính đều sáng loáng, không bám cặn tanh hôi."),
+            ("04_product_closeup", "Tạo bọt nhiều tiết kiệm nước rửa chén, vắt nhẹ khô thoáng không mốc đen."),
+            ("05_cta_final", "Em chốt combo hai mươi miếng ba mươi tư cành dùng cả năm. Bấm giỏ hàng kẻo hết deal nha mấy chị!"),
+        ],
+        "beats_zh": [
+            "天哪姐妹们看对比！这么重的油锅，银丝布水冲3秒直接干干净净！",
+            "和扎手生锈的铁丝球完全不同，柔软金属网几秒刷净焦黑锅底。",
+            "刷不锈钢锅、灶台和不粘锅全光亮，不卡食物残渣不发臭。",
+            "起泡超多省洗洁精，轻轻一拧瞬间干爽绝不发黑发霉。",
+            "我自己直接拍20片装34K用一整年。点左下角购物车别等特价结束！",
+        ],
+    },
+    {
+        "id": "C03_VS_SPLIT_BURNT_A",
+        "archetype": "H03_NONSTICK_TEST",
+        "psychology_engine": "P7_PROOF_FOMO",
+        "split_vs": True,
+        "split_top_clip": "clean_tt_geeannfinds_7713868706874445077_ai_04_demo.mp4",
+        "split_bottom_clip": "ai_hook_sc01_burnt_pan_contrast.mp4",
+        "split_top_label": "BÚI SẮT: XƯỚC HỎNG CHẢO",
+        "split_bottom_label": "LƯỚI BẠC: SẠCH BONG 0 XƯỚC",
+        "hook_zh": "上下真分屏强对比：几百K不粘锅别用铁丝球刮烂 vs 银丝布0划痕净油",
+        "tag_text": "TEST CHỐNG XƯỚC",
+        "tag_color": (16, 185, 129),
+        "hook_line1": "BÚI SẮT XƯỚC NỒI vs LƯỚI BẠC!",
+        "hook_line2": "CHẢO CHỐNG DÍNH SẠCH 0 VẾT XƯỚC",
+        "hook_style": "emerald_proof",
+        "prefer_hook_keywords": ["nonstick", "burnt_pan", "sc01"],
+        "voice": "vi-VN-HoaiMyNeural",
+        "persona_id": "vn_hanoi_reviewer",
+        "rate": "+15%",
+        "pitch": "+1Hz",
+        "beats": [
+            ("01_hook_pain", "Chảo chống dính mấy trăm nghìn đừng dùng búi sắt chà tróc hết lớp phủ nha mấy chị!"),
+            ("02_action_demo", "Xem bài test đối chứng: khăn lưới bạc dệt hai lớp đánh bay cháy khét cực nhanh."),
+            ("03_proof_result", "Mặt chảo vẫn láng mịn không một vết xước, an toàn không rơi mảnh thép vào đồ ăn."),
+            ("04_product_closeup", "Dùng cả khô lẫn ướt, từ cọ nồi chảo tới chà vỏ khoai rửa rau đều siêu tiện."),
+            ("05_cta_final", "Giá tận kho mười miếng mười chín cành, hai mươi miếng ba mươi tư cành freeship. Đặt ngay kẻo về giá gốc nha!"),
+        ],
+        "beats_zh": [
+            "几百K的不粘锅千万别拿铁丝球把涂层全刮报废了姐妹们！",
+            "看这个对照实测：双层银丝布既有足够摩擦力轻松刷掉焦垢。",
+            "锅面依然顺滑零划痕，也不掉碎铁丝进食物，全家吃着更安心。",
+            "干湿两用，从刷焦锅到擦土豆皮洗果蔬每天都超顺手。",
+            "仓库直发价10片19K、20片34K包邮。马上下单别等过几天恢复原价！",
+        ],
+    },
+    {
+        "id": "C04_CONTRAST_VALUE_BOMB_A",
+        "archetype": "H06_VALUE_BOMB",
+        "psychology_engine": "P6_VALUE_BOMB",
+        "split_vs": True,
+        "split_top_clip": "tt_buithinhuhue1_7692326469707533576_ai_02_demo.mp4",
+        "split_bottom_clip": "tt_khtocqx_7611092469006093576_ai_05_closeup.mp4",
+        "split_top_label": "NỒI BẨN · BÚI SẮT RỈ SÉT",
+        "split_bottom_label": "20 MIẾNG 34K (CHỈ 1.7K/CÁI)",
+        "hook_zh": "上下真分屏强对比：冠军黑锅暴力擦亮镜头 vs 20片厚叠仅1.7K/片炸价",
+        "tag_text": "GIÁ TẬN KHO 1.7K",
+        "tag_color": (225, 29, 72),
+        "hook_line1": "BỎ BÚI SẮT — CHỈ 1.7K/MIẾNG!",
+        "hook_line2": "20 MIẾNG 34K · DÙNG SẠCH CẢ NĂM",
+        "hook_style": "price_bomb",
+        "prefer_hook_keywords": ["pjgege", "closeup", "stack"],
+        "voice": "vi-VN-NamMinhNeural",
+        "persona_id": "vn_husband_tester",
+        "rate": "+16%",
+        "pitch": "+0Hz",
+        "beats": [
+            ("01_hook_pain", "Một người rửa bát cả nhà chịu mùi mút cũ! Đổi sang khăn lưới bạc chỉ hơn một cành một miếng đi anh chị!"),
+            ("02_action_demo", "Cọ đáy nồi cháy đen với bếp ga dính dầu, quẹt mấy đường sáng bóng như mới."),
+            ("03_proof_result", "Không xước chảo chống dính, không đâm tay, xả nước nhẹ trôi tuột dầu mỡ."),
+            ("04_product_closeup", "Lấy hẳn xấp hai mươi miếng dày dặn viền kín, thay cả năm rẻ hơn ngoài chợ một nửa."),
+            ("05_cta_final", "Kho Bình Dương sẵn hàng: mười miếng mười chín cành, hai mươi miếng ba mươi tư cành, năm mươi miếng sáu mươi lăm cành. Bấm giỏ hàng chốt ngay!"),
+        ],
+        "beats_zh": [
+            "一人洗碗全家闻旧海绵馊味！快换成一片才1块多的银丝洗碗布吧！",
+            "看刷烧焦黑锅底和油腻燃气灶，抹几下就亮得像新买的一样。",
+            "不刮不粘锅、不扎破手，水龙头一冲油污立刻全溜走。",
+            "每次直接囤一厚叠20片密实锁边款，轮着用一整年比菜场便宜一半。",
+            "平阳仓现货速发，10片19K、20片34K、50片65K。点购物车马上抢不然涨价！",
+        ],
+    },
 ]
 
 
@@ -506,8 +651,12 @@ def scan_clean_shot_bank(shot_bank: Path) -> dict[str, list[dict]]:
                 continue
             if (left_edge.mean() < 18 and left_edge.std() < 10 and right_edge.mean() < 18 and right_edge.std() < 10):
                 continue
-            # Known watermark/PiP source clips spotted in visual audit
-            if "tt_embethangtu15_7674232598733917460_ai_01_pain" in mp4.name:
+            # Known watermark/PiP or non-SE-Asian Western-kitchen clips spotted in visual audit
+            if any(bad in mp4.name for bad in (
+                "tt_embethangtu15_7674232598733917460_ai_01_pain",
+                "tt_leydigalvezz_",
+                "tt_khtocqx_7611092469006093576_ai_03_proof",
+            )):
                 continue
             cands.append({
                 "path": mp4,
@@ -556,6 +705,101 @@ def fit_font_to_width(draw: ImageDraw.ImageDraw, text: str, max_w: int, start_si
             return f
         sz -= 2
     return load_vn_font(min_size, bold=bold)
+
+
+def render_split_vs_overlay_png(spec: dict, out_png: Path) -> None:
+    """Render pure-vector TikTok native Top-vs-Bottom Split-Screen VS divider & red/green contrast badges (ZERO emoji tofu boxes!)."""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    mid_y = H // 2  # 640
+
+    # Crisp glowing horizontal split line
+    draw.rectangle([0, mid_y - 4, W, mid_y + 4], fill=(255, 255, 255, 245))
+    draw.rectangle([0, mid_y - 6, W, mid_y - 4], fill=(0, 0, 0, 120))
+    draw.rectangle([0, mid_y + 4, W, mid_y + 6], fill=(0, 0, 0, 120))
+
+    # Center VS badge (bold red-gold circle)
+    r = 38
+    cx, cy = W // 2, mid_y
+    draw.ellipse([cx - r - 3, cy - r - 3, cx + r + 3, cy + r + 3], fill=(0, 0, 0, 160))
+    draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(220, 38, 38, 255), outline=(254, 240, 138, 255), width=4)
+    f_vs = load_vn_font(30, bold=True)
+    vb = draw.textbbox((0, 0), "VS", font=f_vs)
+    draw.text((cx - (vb[2] - vb[0]) // 2, cy - (vb[3] - vb[1]) // 2 - 4), "VS", font=f_vs, fill=(255, 255, 255, 255))
+
+    # Top-half red pill (bottom-left of top frame, y=578..620 — zero overlap with top hook banner!)
+    top_lbl = str(spec.get("split_top_label") or "KHĂN CŨ: BÁM DẦU · XƯỚC NỒI")
+    f_lbl = load_vn_font(20, bold=True)
+    tb = draw.textbbox((0, 0), top_lbl, font=f_lbl)
+    tw = (tb[2] - tb[0]) + 48
+    tx0, ty0 = 22, mid_y - 56
+    draw_rounded_box(draw, [tx0, ty0, tx0 + tw, ty0 + 38], radius=12, fill=(185, 28, 28, 232), outline=(255, 255, 255, 190), width=2)
+    # Pure vector white X icon inside left badge
+    ix, iy = tx0 + 18, ty0 + 19
+    draw.line([ix - 6, iy - 6, ix + 6, iy + 6], fill=(255, 255, 255, 255), width=3)
+    draw.line([ix + 6, iy - 6, ix - 6, iy + 6], fill=(255, 255, 255, 255), width=3)
+    draw.text((tx0 + 34, ty0 + 7), top_lbl, font=f_lbl, fill=(255, 255, 255, 255))
+
+    # Bottom-half emerald pill (top-left of bottom frame, y=658..696)
+    bot_lbl = str(spec.get("split_bottom_label") or "LƯỚI BẠC: SẠCH BONG 0 XƯỚC")
+    bb = draw.textbbox((0, 0), bot_lbl, font=f_lbl)
+    bw = (bb[2] - bb[0]) + 48
+    bx0, by0 = 22, mid_y + 18
+    draw_rounded_box(draw, [bx0, by0, bx0 + bw, by0 + 38], radius=12, fill=(5, 150, 105, 235), outline=(255, 255, 255, 190), width=2)
+    # Pure vector white checkmark icon
+    kx, ky = bx0 + 18, by0 + 19
+    draw.line([kx - 6, ky, kx - 1, ky + 5, kx + 7, ky - 5], fill=(255, 255, 255, 255), width=3)
+    draw.text((bx0 + 34, by0 + 7), bot_lbl, font=f_lbl, fill=(255, 255, 255, 255))
+
+    img.save(out_png)
+
+
+def encode_split_vs_hook_segment(
+    top_mp4: Path,
+    bot_mp4: Path,
+    target_dur: float,
+    out_mp4: Path,
+    seed: int = 0,
+    fallback_clips: list[dict] | None = None,
+    used_names: set[str] | None = None,
+) -> None:
+    """Compose a dynamic 720x1280@30fps top-vs-bottom split-screen contrast hook (ZERO repeat loops!)."""
+    work = out_mp4.parent
+    top_full = work / f"{out_mp4.stem}_top_full.mp4"
+    bot_full = work / f"{out_mp4.stem}_bot_full.mp4"
+    encode_video_clip_segment(
+        top_mp4, target_dur, top_full, is_hook=False, zoom_strength=1.0, seed=seed + 3,
+        fallback_clips=fallback_clips, used_names=used_names,
+    )
+    encode_video_clip_segment(
+        bot_mp4, target_dur, bot_full, is_hook=True, zoom_strength=1.08, seed=seed + 17,
+        fallback_clips=fallback_clips, used_names=used_names,
+    )
+    half_h = H // 2  # 640
+    fc = (
+        f"[0:v]scale={W}:{half_h}:force_original_aspect_ratio=increase,crop={W}:{half_h},"
+        f"eq=contrast=1.06:saturation=1.10,setsar=1,fps={FPS},setpts=PTS-STARTPTS[vtop];"
+        f"[1:v]scale={W}:{half_h}:force_original_aspect_ratio=increase,crop={W}:{half_h},"
+        f"eq=contrast=1.08:saturation=1.14:brightness=0.02,setsar=1,fps={FPS},setpts=PTS-STARTPTS[vbot];"
+        f"[vtop][vbot]vstack=inputs=2,fps={FPS},format=yuv420p[vout]"
+    )
+    cmd_nv = [
+        FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+        "-i", str(top_full), "-i", str(bot_full),
+        "-filter_complex", fc, "-map", "[vout]",
+        "-c:v", "h264_nvenc", "-preset", "p4", "-cq", "20", "-r", str(FPS),
+        "-video_track_timescale", "30000", "-t", f"{target_dur:.3f}", "-an", str(out_mp4),
+    ]
+    r = subprocess.run(cmd_nv, capture_output=True)
+    if r.returncode != 0 or not out_mp4.exists() or out_mp4.stat().st_size < 10000:
+        subprocess.run(
+            [FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+             "-i", str(top_full), "-i", str(bot_full),
+             "-filter_complex", fc, "-map", "[vout]",
+             "-c:v", "libx264", "-preset", "fast", "-crf", "19", "-r", str(FPS),
+             "-video_track_timescale", "30000", "-t", f"{target_dur:.3f}", "-an", str(out_mp4)],
+            check=True,
+        )
 
 
 def render_hook_banner_png(spec: dict, out_png: Path, y_top: int = 104, slim: bool = False, ugc_native: bool = True) -> None:
@@ -1217,16 +1461,29 @@ def render_elite_video(
             broll_rng.shuffle(broll_pool)
         for idx, (clip, seg_dur) in enumerate(zip(clips, beat_durs)):
             sp = work / f"seg_{idx}.mp4"
-            encode_video_clip_segment(
-                clip["path"],
-                seg_dur,
-                sp,
-                is_hook=(idx == 0),
-                zoom_strength=zoom_strength,
-                seed=seed + idx,
-                fallback_clips=broll_pool,
-                used_names=used_seg_names,
-            )
+            if idx == 0 and spec.get("split_vs") and bank:
+                all_by_nm = {c["name"]: c["path"] for cl in bank.values() for c in cl}
+                top_p = all_by_nm.get(str(spec.get("split_top_clip") or "")) or clip["path"]
+                bot_p = all_by_nm.get(str(spec.get("split_bottom_clip") or "")) or clip["path"]
+                if top_p == bot_p:
+                    # Never allow identical clip on both halves of a VS split-screen!
+                    alt = next((c["path"] for c in broll_pool if c["path"] != bot_p), clip["path"])
+                    top_p = alt
+                encode_split_vs_hook_segment(
+                    top_p, bot_p, seg_dur, sp, seed=seed + idx,
+                    fallback_clips=broll_pool, used_names=used_seg_names,
+                )
+            else:
+                encode_video_clip_segment(
+                    clip["path"],
+                    seg_dur,
+                    sp,
+                    is_hook=(idx == 0),
+                    zoom_strength=zoom_strength,
+                    seed=seed + idx,
+                    fallback_clips=broll_pool,
+                    used_names=used_seg_names,
+                )
             seg_mp4s.append(sp)
 
         # Measure exact duration of each encoded segment (100% immune to concat -c copy PTS bugs!)
@@ -1297,10 +1554,16 @@ def render_elite_video(
         hook_png = work / "ov_hook.png"
         render_hook_banner_png(spec, hook_png, y_top=y_hook_top, slim=slim_hook, ugc_native=ugc_native)
 
+        split_ov_png = None
+        if spec.get("split_vs"):
+            split_ov_png = work / "ov_split_vs.png"
+            render_split_vs_overlay_png(spec, split_ov_png)
+
         promo_png = work / "ov_promo.png"
         render_final_promo_card_png(identity_png, promo_png, promo_spec=promo_spec)
 
-        hook_end = round(min(2.65, seg_actual_durs[0]), 2)
+        hook_end = round(min(2.85 if spec.get("split_vs") else 2.65, seg_actual_durs[0]), 2)
+        split_end = round(seg_actual_durs[0], 2)
         # Anchor promo card strictly to Beat #5 start / last 3.6s so Frame #8 ALWAYS shows live price card!
         promo_start = round(max(hook_end + 1.0, min(exact_starts[4], total_dur - 3.60)), 2)
 
@@ -1322,6 +1585,13 @@ def render_elite_video(
         hook_idx = n_segs + 1
         promo_idx = n_segs + 2
         ov_inputs += ["-i", str(full_audio), "-i", str(hook_png), "-i", str(promo_png)]
+        next_ov = n_segs + 3
+        split_idx = None
+        if split_ov_png is not None:
+            ov_inputs += ["-i", str(split_ov_png)]
+            split_idx = next_ov
+            next_ov += 1
+        cap_start_idx = next_ov
         for cp, _, _ in cap_pngs:
             ov_inputs += ["-i", str(cp)]
 
@@ -1331,10 +1601,13 @@ def render_elite_video(
         seg_cat = "".join(f"[s{si}]" for si in range(n_segs))
         fgraph.append(f"{seg_cat}concat=n={n_segs}:v=1:a=0,fps={FPS},setpts=N/{FPS}/TB[vbase]")
         last_v = "[vbase]"
+        if split_idx is not None:
+            fgraph.append(f"{last_v}[{split_idx}:v]overlay=0:0:enable='between(t,0,{split_end:.2f})'[vsp]")
+            last_v = "[vsp]"
         fgraph.append(f"{last_v}[{hook_idx}:v]overlay=0:0:enable='between(t,0,{hook_end:.2f})'[vh]")
         last_v = "[vh]"
         for k, (_cp, st, en) in enumerate(cap_pngs):
-            in_i = n_segs + 3 + k
+            in_i = cap_start_idx + k
             nxt = f"[vc{k}]"
             fgraph.append(f"{last_v}[{in_i}:v]overlay=0:0:enable='between(t,{st:.2f},{en:.2f})'{nxt}")
             last_v = nxt
