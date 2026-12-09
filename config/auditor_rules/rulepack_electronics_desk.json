@@ -3,7 +3,7 @@
   "name_zh": "3C 办公桌面配件类（7mm 折叠笔记本支架 / 100W 液态硅胶快充线）",
   "mapped_skus": ["laptop_stand_mini_vn", "liquid_silicone_100w_cable_v3"],
   "live_sku_prices": {
-    "laptop_stand_mini_vn": {"active_combos": "1 ĐÔI 29K · COMBO 2 ĐÔI 49K", "disabled_combos": [], "hero_combo": "COMBO 2 ĐÔI 49K"}
+    "laptop_stand_mini_vn": {"active_combos": "1 ĐÔI 24.9K · 2 ĐÔI 42.9K · 3 ĐÔI 59.9K", "disabled_combos": [], "hero_combo": "2 ĐÔI 42.9K"}
   },
   "priority_psychology_engines": ["P1_PAIN", "P4_PAYOFF", "P3_ITCH", "P6_VALUE_BOMB", "P7_PROOF_FOMO"],
   "ideal_duration_s": [12, 20],

@@ -3,8 +3,8 @@
   "name_zh": "美妆个护类（双头修眉刀 / 椭圆手带洗脸扑 / 拇指粉扑）",
   "mapped_skus": ["eyebrow_razor_fulltest", "oval_face_sponge_vn", "thumb_powder_puff_vn", "pu_body_lotion_applicator_v3"],
   "live_sku_prices": {
-    "eyebrow_razor_fulltest": {"active_combos": "SET 3 CÂY 19K · SET 6 CÂY 35K", "disabled_combos": [], "hero_combo": "SET 3 CÂY 19K"},
-    "oval_face_sponge_vn": {"active_combos": "COMBO 2 MIẾNG 18K · COMBO 4 MIẾNG 32K", "disabled_combos": [], "hero_combo": "COMBO 4 MIẾNG 32K"}
+    "eyebrow_razor_fulltest": {"active_combos": "1 CÂY 17K · COMBO 2 CÂY 32K (16K/CÂY)", "disabled_combos": [], "hero_combo": "COMBO 2 CÂY 32K"},
+    "oval_face_sponge_vn": {"active_combos": "1 MIẾNG 14.9K · 2 MIẾNG 26.9K · 3 MIẾNG 36.9K", "disabled_combos": [], "hero_combo": "3 MIẾNG 36.9K"}
   },
   "priority_psychology_engines": ["P3_ITCH", "P1_PAIN", "P7_PROOF_FOMO", "P4_PAYOFF", "P6_VALUE_BOMB"],
   "ideal_duration_s": [15, 28],

@@ -168,25 +168,44 @@ def generate_unique_bilingual_caption(
 ) -> dict:
     """Generate a guaranteed-unique Vietnamese caption (<=98 chars) + exact Chinese translation."""
     rng = random.Random(seed if seed is not None else int(time.time() * 1000))
-    openers = _OPENERS_BY_ARCH.get(archetype) or _OPENERS_BY_ARCH["H02_INSTANT_WIPE"]
+
+    # Resolve SKU-specific bilingual caption pools (so beauty / 3C never mix with kitchen!)
+    openers_map = _OPENERS_BY_ARCH
+    closers_pool = _CLOSERS_FOMO
+    tags_pool = _TAG_SETS_KITCHEN
+    try:
+        import sys as _sys
+        _wf_dir = str(ROOT / "workflows")
+        if _wf_dir not in _sys.path:
+            _sys.path.insert(0, _wf_dir)
+        from wf17_sku_packs import SKU_CAPTION_POOLS, resolve_sku_pack
+        canon_k, _, _ = resolve_sku_pack(sku)
+        if canon_k in SKU_CAPTION_POOLS:
+            pack = SKU_CAPTION_POOLS[canon_k]
+            openers_map = pack["openers"]
+            closers_pool = pack["closers"]
+            tags_pool = pack["tags"]
+    except Exception:
+        pass
+
+    default_key = next(iter(openers_map.keys()))
+    openers = openers_map.get(archetype) or openers_map[default_key]
     all_openers = list(openers)
-    # Add cross-archetype fallback pool if same archetype exhausted
-    for k, vals in _OPENERS_BY_ARCH.items():
+    for k, vals in openers_map.items():
         if k != archetype:
             all_openers.extend(vals)
 
     for attempt in range(40):
         pool = openers if attempt < 15 else all_openers
         op_vi, op_zh = rng.choice(pool)
-        cl_vi, cl_zh = rng.choice(_CLOSERS_FOMO)
-        tags = rng.choice(_TAG_SETS_KITCHEN)
+        cl_vi, cl_zh = rng.choice(closers_pool)
+        tags = rng.choice(tags_pool)
 
         # Keep TikTok caption crisp <= 98 chars (fits cleanly in TikTok ad box!)
         if len(op_vi) + 1 + len(tags) <= 98 and attempt % 2 == 0:
             cap_vi = f"{op_vi} {tags}"
             cap_zh = f"{op_zh}（标签：{tags}）"
         else:
-            # Combine concise opener + FOMO closer within 98 chars
             short_op = op_vi.split("!")[0].strip()
             cand = f"{short_op}! {cl_vi}"
             if len(cand) > 98:
@@ -205,9 +224,8 @@ def generate_unique_bilingual_caption(
                 "unique_verified": True,
             }
 
-    # Ultra-rare fallback with unique numeric combo tag
     op_vi, op_zh = rng.choice(openers)
-    tag = rng.choice(_TAG_SETS_KITCHEN).split()[0]
+    tag = rng.choice(tags_pool).split()[0]
     cap_vi = f"{op_vi[:82].strip()} {tag}"[:98]
     cap_zh = f"{op_zh}（标签：{tag}）"
     if reserve:

@@ -607,8 +607,15 @@ def render_hook_banner_png(spec: dict, out_png: Path, y_top: int = 104, slim: bo
     img.save(out_png)
 
 
-def render_final_promo_card_png(identity_png: Path, out_png: Path) -> None:
+def render_final_promo_card_png(identity_png: Path, out_png: Path, promo_spec: dict | None = None) -> None:
     """Render native TikTok Shop VN bottom-left promo card for FINAL 3.2 SECONDS ONLY (zero mid-video occlusion!)."""
+    ps = promo_spec or {
+        "badge": "DEAL HOT · FREESHIP",
+        "title": "Khăn Lưới Bạc Không Dính Dầu",
+        "price_line1": "10 MIẾNG: 19.000đ",
+        "price_line2": "20 MIẾNG: 34K  |  50 MIẾNG: 65K",
+        "cta": "BẤM GIỎ HÀNG MUA NGAY >>",
+    }
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
 
@@ -636,30 +643,26 @@ def render_final_promo_card_png(identity_png: Path, out_png: Path) -> None:
     rx = tx + thumb_sz + 16
     rw = x1 - rx - 14
 
-    # Small red badge "DEAL 12.12 - FREESHIP"
     f_b = load_vn_font(16, bold=True)
-    badge = "DEAL HOT · FREESHIP"
+    badge = ps.get("badge", "DEAL HOT · FREESHIP")
     bb = draw.textbbox((0, 0), badge, font=f_b)
     draw_rounded_box(draw, [rx, y0 + 18, rx + (bb[2] - bb[0]) + 18, y0 + 44], radius=10, fill=(254, 44, 85, 255))
     draw.text((rx + 9, y0 + 22), badge, font=f_b, fill=(255, 255, 255, 255))
 
-    # Product title
-    title = "Khăn Lưới Bạc Không Dính Dầu"
+    title = ps.get("title", "Khăn Lưới Bạc Không Dính Dầu")
     f_t = fit_font_to_width(draw, title, rw, 22, 16, bold=True)
     draw.text((rx, y0 + 54), title, font=f_t, fill=(15, 23, 42, 255))
 
-    # Exact live combo prices (H5=0 omitted!)
-    p1 = "10 MIẾNG: 19.000đ"
-    p2 = "20 MIẾNG: 34K  |  50 MIẾNG: 65K"
+    p1 = ps.get("price_line1", "10 MIẾNG: 19.000đ")
+    p2 = ps.get("price_line2", "20 MIẾNG: 34K  |  50 MIẾNG: 65K")
     f_p1 = fit_font_to_width(draw, p1, rw, 27, 20, bold=True)
-    f_p2 = fit_font_to_width(draw, p2, rw, 19, 15, bold=True)
+    f_p2 = fit_font_to_width(draw, p2, rw, 19, 14, bold=True)
     draw.text((rx, y0 + 88), p1, font=f_p1, fill=(225, 29, 72, 255))
     draw.text((rx, y0 + 124), p2, font=f_p2, fill=(51, 65, 85, 255))
 
-    # Vivid TikTok Shop orange CTA button
     btn_y0, btn_y1 = y0 + 158, y0 + 202
     draw_rounded_box(draw, [rx, btn_y0, x1 - 16, btn_y1], radius=14, fill=(249, 115, 22, 255))
-    cta = "BẤM GIỎ HÀNG MUA NGAY >>"
+    cta = ps.get("cta", "BẤM GIỎ HÀNG MUA NGAY >>")
     f_c = fit_font_to_width(draw, cta, (x1 - 16 - rx) - 18, 20, 15, bold=True)
     cb = draw.textbbox((0, 0), cta, font=f_c)
     draw.text((rx + ((x1 - 16 - rx) - (cb[2] - cb[0])) // 2, btn_y0 + (44 - (cb[3] - cb[1])) // 2 - 2), cta, font=f_c, fill=(255, 255, 255, 255))
@@ -943,6 +946,7 @@ def render_elite_video(
     slim_hook: bool = False,
     zoom_strength: float = 1.09,
     seed: int = 0,
+    promo_spec: dict | None = None,
 ) -> dict:
     """Render one complete 13.5-16.5s elite TikTok ad with 0-2.4s hook + mid captions + final-3.2s promo card."""
     work = out_mp4.parent / f"_work_{spec['id']}_r{round_idx}_{uuid.uuid4().hex[:6]}"
@@ -1033,7 +1037,7 @@ def render_elite_video(
         render_hook_banner_png(spec, hook_png, y_top=y_hook_top, slim=slim_hook)
 
         promo_png = work / "ov_promo.png"
-        render_final_promo_card_png(identity_png, promo_png)
+        render_final_promo_card_png(identity_png, promo_png, promo_spec=promo_spec)
 
         hook_end = round(min(2.65, beat_durs[0]), 2)
         # Anchor promo card strictly to Beat #5 start (final 3.5-4.5s CTA beat, guaranteed <= total_dur - 3.2s!)
@@ -1302,12 +1306,16 @@ def main():
     sku_dir = Path(args.sku_dir)
     shot_bank = sku_dir / "shot_bank"
     identity_png = sku_dir / "product_identity.png"
-    out_dir = sku_dir / "elite_race2"
+
+    from wf17_sku_packs import resolve_sku_pack
+    canon_sku, extra_hooks, promo_spec = resolve_sku_pack(sku_dir.name)
+    active_hooks = extra_hooks if extra_hooks else HOOK_ARCHETYPES
+    out_dir = sku_dir / ("elite_race2" if canon_sku == "dishcloth_zero_vn" else "elite_v2")
     sb_dir = out_dir / "storyboards"
     out_dir.mkdir(parents=True, exist_ok=True)
     sb_dir.mkdir(parents=True, exist_ok=True)
 
-    print(f"[ELITE_STUDIO] Scanning shot bank: {shot_bank}", flush=True)
+    print(f"[ELITE_STUDIO] SKU={canon_sku} | hooks={len(active_hooks)} | Scanning shot bank: {shot_bank}", flush=True)
     bank = scan_clean_shot_bank(shot_bank)
     identity_img = Image.open(identity_png).convert("RGB")
     slicer = load_vlm_slicer()
@@ -1315,9 +1323,9 @@ def main():
 
     if args.only_slots.strip():
         want = {s.strip() for s in args.only_slots.split(",") if s.strip()}
-        slots = [s for s in HOOK_ARCHETYPES if s["id"] in want]
+        slots = [s for s in active_hooks if s["id"] in want]
     else:
-        slots = HOOK_ARCHETYPES[: max(1, min(args.count, len(HOOK_ARCHETYPES)))]
+        slots = active_hooks[: max(1, min(args.count, len(active_hooks)))]
     approved: list[dict] = []
     rejected_final: list[dict] = []
     global_blacklist: set[str] = set()
@@ -1360,6 +1368,7 @@ def main():
                 slim_hook=slim_hook,
                 zoom_strength=zoom_strength,
                 seed=idx * 31 + r_idx * 7,
+                promo_spec=promo_spec,
             )
             render_sec = round(time.time() - t0, 1)
 
@@ -1491,8 +1500,7 @@ def main():
     print(f"\n============================================================", flush=True)
     print(f"[ELITE_STUDIO COMPLETE] Approved {len(approved)}/{len(slots)} (>=90pt) in {total_sec}s!", flush=True)
     for rec in approved:
-        v = rec["vlm"]
-        print(f"  PASS [R{rec['rounds_used']}] {rec['id']:22s} | overall={v['overall']} hook={v['hook_0_2s']} ctr={v['ctr_cvr']} noOcc={v['zero_occlusion']} vn={v['vn_text_clean']} prod={v['product_match']} | {rec['file']}", flush=True)
+        print(f"  PASS [R{rec['rounds_used']}] {rec['id']:22s} | grade={rec.get('grade','S')} score={rec.get('total_score', rec['vlm'].get('overall', 0))} | {rec['file']}", flush=True)
 
     if args.enqueue_sku and approved:
         n_enq = enqueue_approved_videos(approved, args.enqueue_sku)
