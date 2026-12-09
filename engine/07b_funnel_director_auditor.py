@@ -1,0 +1,587 @@
+#!/usr/bin/env python3
+"""
+V2 Funnel Director AI Auditor (`engine/07b_funnel_director_auditor.py`).
+
+Upgrades the legacy "defect-only inspector" (`07_output_auditor_agent.py`) into a
+full-funnel TikTok Shop VN Content Director QA Engine backed by:
+  - FastMoss 4-category winning templates + live Kim Cat Tam Dien affiliate winners
+  - Pluggable category Rule-Packs (`config/auditor_rules/rulepack_*.json`)
+  - Phase 3 self-learned penalty rules (`config/auditor_rules/learned_rules_*.json`)
+  - Boss 1-click Hub feedback rules (`config/auditor_rules/boss_feedback_rules.json`)
+
+4-Layer Audit Architecture:
+  L0: Zero-tolerance hard vetoes (wrong product, foreign text, forbidden claims, SKU price mismatch,
+      duplicate caption, phone borders/PiP, face/action occlusion).
+  L1: Zero-cost local engineering gate (0.10s brightness/contrast, 0.10->1.00s motion delta,
+      audio RMS, duration bounds, 64-bit opening dHash uniqueness < 0.78).
+  L2: 8-Keyframe Funnel Contact Sheet (0.10 / 0.80 / 1.80 / 3.20 / 4.20 / 7.50 / 11.50 / end-1.10s)
+      + Bilingual VN/ZH Script & Caption Joint VLM Audit across 6 Funnel Axes (100 pts):
+        D1_hook_2s (25)         -> 2s play rate / thumb-stop
+        D2_bridge_4s (15)       -> 4s hold & audio-visual sync
+        D3_retention_psych (15) -> 6s retention & psychology progression
+        D4_ctr_desire (15)      -> CTR itch & price-value anchor
+        D5_cvr_close (20)       -> objection killer + final-3s exact price card + FOMO
+        D6_vn_native (10)       -> native VN colloquialism & bilingual transparency
+  L3: S / A / B / C Tiering + Machine-Executable JSON Surgical Fix Directives (`diagnoses`)
+      and persistence into `config/auditor_lab_records.json` for the Hub Bilingual Audit Lab.
+"""
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import re
+import shutil
+import subprocess
+import sys
+import time
+import uuid
+from pathlib import Path
+from typing import Any
+
+import imageio_ffmpeg
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parent.parent
+ENGINE_DIR = ROOT / "engine"
+RULES_DIR = ROOT / "config" / "auditor_rules"
+AI_VISION_CFG = ROOT / "config" / "ai_vision.json"
+LAB_RECORDS_PATH = ROOT / "config" / "auditor_lab_records.json"
+BOSS_RULES_PATH = RULES_DIR / "boss_feedback_rules.json"
+
+sys.path.insert(0, str(ENGINE_DIR))
+sys.path.insert(0, str(ROOT / "workflows"))
+try:
+    import silent_win  # noqa: F401
+except Exception:
+    pass
+
+FFMPEG = shutil.which("ffmpeg") or imageio_ffmpeg.get_ffmpeg_exe()
+
+_SLICER_CACHE = None
+
+
+def _get_slicer():
+    global _SLICER_CACHE
+    if _SLICER_CACHE is None:
+        spec = importlib.util.spec_from_file_location("ai_slicer_v2", ENGINE_DIR / "01d_ai_smart_slicer.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _SLICER_CACHE = mod
+    return _SLICER_CACHE
+
+
+def _load_json(path: Path, default: Any) -> Any:
+    if not path.exists():
+        return default
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return default
+
+
+def resolve_category_rulepack(sku: str) -> tuple[str, dict]:
+    """Resolve category name & Rule-Pack JSON for any SKU."""
+    for rp_path in sorted(RULES_DIR.glob("rulepack_*.json")):
+        rp = _load_json(rp_path, {})
+        if sku in (rp.get("mapped_skus") or []):
+            return str(rp.get("category") or rp_path.stem.replace("rulepack_", "")), rp
+    s = sku.lower()
+    if any(k in s for k in ("dishcloth", "brush", "eraser", "drain", "strainer", "clean")):
+        p = RULES_DIR / "rulepack_kitchen_cleaning.json"
+        return "kitchen_cleaning", _load_json(p, {})
+    if any(k in s for k in ("razor", "sponge", "puff", "beauty", "lotion")):
+        p = RULES_DIR / "rulepack_beauty_personal_care.json"
+        return "beauty_personal_care", _load_json(p, {})
+    if any(k in s for k in ("laptop", "cable", "stand", "3c", "desk")):
+        p = RULES_DIR / "rulepack_electronics_desk.json"
+        return "electronics_desk", _load_json(p, {})
+    p = RULES_DIR / "rulepack_home_freshener_storage.json"
+    return "home_freshener_storage", _load_json(p, {})
+
+
+def load_learned_and_boss_rules(category: str, sku: str) -> dict:
+    learned = _load_json(RULES_DIR / f"learned_rules_{category}.json", {"penalty_rules": [], "winner_patterns": []})
+    boss = _load_json(BOSS_RULES_PATH, {"rules": [], "benchmarks": []})
+    active_boss_rules = [
+        r for r in (boss.get("rules") or [])
+        if r.get("category") in (category, "all", "") or r.get("sku") in (sku, "all", "")
+    ]
+    return {
+        "learned_penalties": (learned.get("penalty_rules") or [])[-8:],
+        "learned_winners": (learned.get("winner_patterns") or [])[-5:],
+        "boss_rules": active_boss_rules[-10:],
+    }
+
+
+def probe_duration(mp4: Path) -> float:
+    r = subprocess.run([FFMPEG, "-hide_banner", "-i", str(mp4)], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    m = re.search(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", r.stderr or "")
+    if not m:
+        return 0.0
+    return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))
+
+
+def extract_frame_rgb(mp4: Path, ts: float, w: int = 144, h: int = 256) -> np.ndarray | None:
+    p = subprocess.run(
+        [FFMPEG, "-hide_banner", "-loglevel", "error", "-ss", f"{max(0.0, ts):.2f}", "-i", str(mp4),
+         "-frames:v", "1", "-vf", f"scale={w}:{h}", "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"],
+        capture_output=True,
+    )
+    if len(p.stdout) != w * h * 3:
+        return None
+    return np.frombuffer(p.stdout, dtype=np.uint8).reshape(h, w, 3)
+
+
+def compute_dhash64(arr_rgb: np.ndarray) -> int:
+    im = Image.fromarray(arr_rgb).convert("L").resize((9, 8), Image.Resampling.BILINEAR)
+    px = np.asarray(im, dtype=np.int16)
+    bits = (px[:, 1:] > px[:, :-1]).flatten()
+    v = 0
+    for b in bits:
+        v = (v << 1) | int(b)
+    return v
+
+
+def dhash_similarity(h1: int, h2: int) -> float:
+    return 1.0 - bin(h1 ^ h2).count("1") / 64.0
+
+
+def build_8frame_funnel_sheet(mp4: Path, out_jpg: Path) -> tuple[Image.Image, list[float], float]:
+    """Build 4x2 labeled 8-keyframe funnel storyboard (0.10 / 0.80 / 1.80 / 3.20 / 4.20 / 7.50 / 11.50 / dur-1.10s)."""
+    dur = max(4.0, probe_duration(mp4))
+    ts_list = [
+        0.10,
+        min(0.80, dur * 0.06),
+        min(1.80, dur * 0.13),
+        min(3.20, dur * 0.22),
+        min(4.20, dur * 0.30),
+        min(7.50, dur * 0.50),
+        min(11.50, dur * 0.72),
+        max(dur - 1.10, dur * 0.88),
+    ]
+    cw, ch = 300, 460
+    grid = Image.new("RGB", (cw * 4, ch * 2), (12, 16, 28))
+    draw = ImageDraw.Draw(grid)
+    try:
+        font = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", 18)
+    except Exception:
+        font = ImageFont.load_default()
+    tags = ["0-2s", "0-2s", "2s", "4s", "4s+", "6s+", "Mid", "CTA"]
+    tmp = out_jpg.parent / f"_sb8_{uuid.uuid4().hex[:8]}"
+    tmp.mkdir(parents=True, exist_ok=True)
+    try:
+        for i, ts in enumerate(ts_list):
+            fj = tmp / f"f{i}.jpg"
+            subprocess.run(
+                [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{ts:.2f}",
+                 "-i", str(mp4), "-frames:v", "1", "-q:v", "2", str(fj)],
+                check=False,
+            )
+            r, c = divmod(i, 4)
+            x0, y0 = c * cw, r * ch
+            if fj.exists() and fj.stat().st_size > 1000:
+                im = Image.open(fj).convert("RGB").resize((cw, ch), Image.Resampling.LANCZOS)
+                grid.paste(im, (x0, y0))
+            draw.rectangle([x0 + 5, y0 + 5, x0 + 178, y0 + 33], fill=(15, 23, 42))
+            draw.text((x0 + 10, y0 + 8), f"#{i+1} {ts:.2f}s [{tags[i]}]", font=font, fill=(250, 204, 21))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    out_jpg.parent.mkdir(parents=True, exist_ok=True)
+    grid.save(out_jpg, quality=88)
+    return grid, [round(t, 2) for t in ts_list], round(dur, 2)
+
+
+def run_l0_text_checks(
+    sku: str,
+    rulepack: dict,
+    caption_vi: str,
+    script_vi: str,
+    check_dedup: bool = False,
+) -> list[dict]:
+    """L0 deterministic text & policy veto checks (forbidden words, disabled SKU prices, caption dup)."""
+    vetoes: list[dict] = []
+    combined = f"{caption_vi}\n{script_vi}".lower()
+    for bad in ("100%", "vĩnh viễn", "tuyệt đối", "chống gỉ tuyệt đối"):
+        if bad in combined:
+            vetoes.append({"code": "FORBIDDEN_CLAIM", "detail": f"检测到违禁绝对词: {bad}"})
+    price_info = (rulepack.get("live_sku_prices") or {}).get(sku) or {}
+    for dis in (price_info.get("disabled_combos") or []):
+        if dis.lower() in combined:
+            vetoes.append({"code": "PRICE_MISMATCH", "detail": f"提及已下架/清零低价规格: {dis}"})
+    if check_dedup and caption_vi.strip():
+        try:
+            import caption_dedup_ledger as cdl
+            ok, sim, matched = cdl.check_caption_unique(sku, caption_vi, max_jaccard=0.65)
+            if not ok:
+                vetoes.append({"code": "DUPLICATE_CAPTION", "detail": f"与30天内历史标题重合度 {sim:.2f}: {matched[:40]}"})
+        except Exception:
+            pass
+    return vetoes
+
+
+def run_l1_objective_gate(mp4: Path, approved_dhashes: list[int] | None = None) -> dict:
+    """L1 deterministic CV + audio + timing engineering gate."""
+    rubric = _load_json(RULES_DIR / "universal_funnel_rubric.json", {})
+    g = rubric.get("l1_objective_gates") or {}
+    dur = probe_duration(mp4)
+    f0 = extract_frame_rgb(mp4, 0.10)
+    f1 = extract_frame_rgb(mp4, 1.00)
+    if f0 is None or f1 is None:
+        return {"pass": False, "fails": ["frame_extract_failed"], "dur": dur}
+
+    mean0 = float(f0.mean())
+    std0 = float(f0.std())
+    motion01 = float(np.abs(f1.astype(np.float32) - f0.astype(np.float32)).mean())
+    dh = compute_dhash64(f0)
+    max_sim = max((dhash_similarity(dh, h) for h in (approved_dhashes or [])), default=0.0)
+
+    ar = subprocess.run(
+        [FFMPEG, "-hide_banner", "-i", str(mp4), "-af", "volumedetect", "-f", "null", "-"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    vm = re.search(r"mean_volume:\s*([-\d.]+)\s*dB", ar.stderr or "")
+    mean_db = float(vm.group(1)) if vm else -99.0
+
+    fails: list[str] = []
+    if not (float(g.get("frame0_brightness_min", 42.0)) <= mean0 <= float(g.get("frame0_brightness_max", 216.0))):
+        fails.append(f"frame0_brightness={mean0:.1f}")
+    if std0 < float(g.get("frame0_contrast_std_min", 38.0)):
+        fails.append(f"frame0_low_contrast={std0:.1f}")
+    if motion01 < float(g.get("motion_0_1s_min", 6.5)):
+        fails.append(f"static_0_1s_motion={motion01:.1f}")
+    if mean_db < float(g.get("audio_mean_db_min", -25.0)):
+        fails.append(f"audio_quiet={mean_db:.1f}dB")
+    if max_sim >= float(g.get("dhash_max_sim", 0.78)):
+        fails.append(f"dup_opener_dhash={max_sim:.2f}")
+    if dur < float(g.get("duration_min_s", 11.5)) or dur > float(g.get("duration_max_s", 26.0)):
+        fails.append(f"duration_out_of_range={dur:.1f}s")
+
+    return {
+        "pass": len(fails) == 0,
+        "dur": round(dur, 2),
+        "mean0": round(mean0, 1),
+        "std0": round(std0, 1),
+        "motion_0_1s": round(motion01, 1),
+        "mean_db": round(mean_db, 1),
+        "max_dhash_sim": round(max_sim, 3),
+        "dhash": dh,
+        "fails": fails,
+    }
+
+
+def run_l2_director_vlm(
+    storyboard_img: Image.Image,
+    identity_img: Image.Image,
+    sku: str,
+    category: str,
+    rulepack: dict,
+    extra_rules: dict,
+    meta: dict,
+) -> dict:
+    """L2 8-Keyframe + Bilingual Script Joint VLM Funnel Audit (100 pts across D1..D6)."""
+    slicer = _get_slicer()
+    cfg = _load_json(AI_VISION_CFG, {})
+
+    price_info = (rulepack.get("live_sku_prices") or {}).get(sku) or {}
+    active_price_str = price_info.get("active_combos") or "按产品在售实价"
+    disabled_str = ", ".join(price_info.get("disabled_combos") or []) or "无"
+    patterns_str = "\n".join(f"  - {x}" for x in (rulepack.get("fastmoss_and_shop_winning_patterns_zh") or [])[:5])
+    penalties_str = "\n".join(f"  - {x}" for x in (rulepack.get("category_specific_penalties_zh") or []))
+    learned_str = "\n".join(f"  - [实盘避坑] {x}" for x in (extra_rules.get("learned_penalties") or []))
+    boss_str = "\n".join(
+        f"  - [老板红线] {r.get('rule_zh') or r.get('reason_zh')}"
+        for r in (extra_rules.get("boss_rules") or [])
+        if r.get("verdict") == "reject"
+    )
+
+    hook_vi = meta.get("hook_vi") or ""
+    caption_vi = meta.get("caption_vi") or ""
+    script_vi = meta.get("script_vi") or ""
+    archetype = meta.get("archetype") or "GENERAL"
+
+    prompt = (
+        f"You are a RUTHLESS TikTok Shop Vietnam Paid-Ad Content Director & GMV Max Funnel Auditor (V2).\n"
+        f"Image 1 is our OFFICIAL HERO PRODUCT ({sku} | Category: {rulepack.get('name_zh', category)}).\n"
+        f"Image 2 is an 8-keyframe funnel storyboard (#1 @0.10s, #2 @0.80s, #3 @1.80s, #4 @3.20s, #5 @4.20s, #6 @7.50s, #7 @11.5s, #8 final CTA @dur-1.1s).\n\n"
+        f"DECLARED VIDEO METADATA:\n"
+        f"- Archetype/Hook: {archetype} | Hook Text: {hook_vi}\n"
+        f"- Publish Caption (VN): {caption_vi}\n"
+        f"- Spoken Script (VN): {script_vi[:600]}\n"
+        f"- Active Live Shop Prices: {active_price_str} | DISABLED/FORBIDDEN combos: {disabled_str}\n\n"
+        f"PROVEN VIETNAM WINNING PATTERNS (FastMoss + Live 75-order/40%-CVR Winners):\n{patterns_str}\n\n"
+        f"CATEGORY & LEARNED PENALTIES:\n{penalties_str}\n{learned_str}\n{boss_str}\n\n"
+        f"AUDIT STRICTLY ON 6 FUNNEL AXES (TOTAL 100 PTS):\n"
+        f"1. D1_hook_2s (0-25, pass>=22): Frames #1-#3 (0-2s). High scroll-stop tension/action/pain contrast? "
+        f"DEDUCT HEAVILY (<=16) if #1 is blank, blurry, dull empty faucet, or visually dead!\n"
+        f"2. D2_bridge_4s (0-15, pass>=13): Frames #3-#5 (2-4.2s). Does the hook pay off immediately by 3.2s? "
+        f"Top hook banner MUST be GONE by #4/#5 (3.2s+) and NEVER block human faces or hands!\n"
+        f"3. D3_retention_psych (0-15, pass>=13): Frames #5-#7 (4-12s). Tight pacing, clear pain/itch/payoff progression, zero white phone frames, zero corner PiP stickers, zero watermarks!\n"
+        f"4. D4_ctr_desire (0-15, pass>=13): Visual texture/value appeal (thick stack, sparkling clean result, price anchor) making VN buyers want to tap orange cart.\n"
+        f"5. D5_cvr_close (0-20, pass>=17): Objection-killer proof + MANDATORY bottom-left white/orange VN price promo card in Frame #8 matching Active Live Shop Prices! "
+        f"SCORE <=10 and add 8 to bad_frames if Frame #8 is MISSING the promo card or shows disabled price ({disabled_str})!\n"
+        f"6. D6_vn_native (0-10, pass>=8): Natural Vietnamese colloquialism (zero robotic translation, zero garbled diacritics/tofu boxes □, zero foreign Chinese/English/Thai baked-in text!).\n\n"
+        f"L0 HARD VETO CHECK: List any violated L0 code in l0_vetoes (e.g. WRONG_PRODUCT, FOREIGN_BAKED_TEXT, FACE_OR_ACTION_OCCLUSION, PHONE_BORDER_OR_PIP, PRICE_MISMATCH). Leave [] if clean.\n"
+        f"SURGICAL FIXES: If NOT S-grade (total<92 or any core axis below pass or l0_vetoes non-empty), output concrete machine actions in `diagnoses` using ONLY action codes from: "
+        f"[SWAP_HOOK_CLIP_HIGH_MOTION, BLACKLIST_DIRTY_CLIP, CAP_HOOK_DURATION_2_4S, SLIM_RAISE_HOOK_BANNER, BOOST_HOOK_ZOOM, FIX_FINAL_PROMO_CARD, INJECT_FOMO_PRICE_CTA, REWRITE_VN_NATIVE_SLANG].\n\n"
+        f"Reply ONLY with valid JSON (with Chinese explanations so the Chinese Boss understands immediately!):\n"
+        '{"d1_hook_2s":24,"d2_bridge_4s":14,"d3_retention_psych":14,"d4_ctr_desire":14,"d5_cvr_close":19,"d6_vn_native":9,'
+        '"l0_vetoes":[],"bad_frames":[],"on_screen_vn_detected":"识别到的顶部钩子与尾帧越文","on_screen_zh_translation":"对应中文精准翻译",'
+        '"summary_zh":"一句给老板看的中文总评（优点或致命硬伤）",'
+        '"diagnoses":[{"issue_code":"WEAK_0_2S_HOOK","bad_frames":[1,2],"action":"SWAP_HOOK_CLIP_HIGH_MOTION","note_zh":"中文修改建议"}]}'
+    )
+
+    parsed, usage = slicer._call_vlm_json(
+        prompt,
+        [slicer.img_to_b64(identity_img, 360, 85), slicer.img_to_b64(storyboard_img, 1200, 85)],
+        cfg,
+        timeout=85,
+    )
+    d1 = max(0, min(25, int(parsed.get("d1_hook_2s") or 0)))
+    d2 = max(0, min(15, int(parsed.get("d2_bridge_4s") or 0)))
+    d3 = max(0, min(15, int(parsed.get("d3_retention_psych") or 0)))
+    d4 = max(0, min(15, int(parsed.get("d4_ctr_desire") or 0)))
+    d5 = max(0, min(20, int(parsed.get("d5_cvr_close") or 0)))
+    d6 = max(0, min(10, int(parsed.get("d6_vn_native") or 0)))
+    total = d1 + d2 + d3 + d4 + d5 + d6
+    l0 = [str(x) for x in (parsed.get("l0_vetoes") or []) if str(x).strip()]
+    bad_frames = [int(x) for x in (parsed.get("bad_frames") or []) if str(x).isdigit()]
+
+    return {
+        "scores": {
+            "d1_hook_2s": d1,
+            "d2_bridge_4s": d2,
+            "d3_retention_psych": d3,
+            "d4_ctr_desire": d4,
+            "d5_cvr_close": d5,
+            "d6_vn_native": d6,
+            "total": total,
+        },
+        "scores_pct": {
+            "hook_2s_pct": round(d1 / 25 * 100),
+            "bridge_4s_pct": round(d2 / 15 * 100),
+            "retention_psych_pct": round(d3 / 15 * 100),
+            "ctr_pct": round(d4 / 15 * 100),
+            "cvr_pct": round(d5 / 20 * 100),
+            "vn_native_pct": round(d6 / 10 * 100),
+        },
+        "l0_vetoes": l0,
+        "bad_frames": bad_frames,
+        "on_screen_vn_detected": str(parsed.get("on_screen_vn_detected") or ""),
+        "on_screen_zh_translation": str(parsed.get("on_screen_zh_translation") or ""),
+        "summary_zh": str(parsed.get("summary_zh") or ""),
+        "diagnoses": parsed.get("diagnoses") if isinstance(parsed.get("diagnoses"), list) else [],
+        "usage": usage,
+    }
+
+
+def compute_grade(l0_all: list[dict], l1: dict, l2: dict | None) -> tuple[str, bool]:
+    """Compute S / A / B / C grade and S-pass boolean."""
+    if l0_all or not l1.get("pass") or not l2:
+        return "C", False
+    sc = l2["scores"]
+    pct = l2["scores_pct"]
+    tot = sc["total"]
+    if (
+        tot >= 92
+        and pct["hook_2s_pct"] >= 88
+        and pct["bridge_4s_pct"] >= 86
+        and pct["ctr_pct"] >= 86
+        and pct["cvr_pct"] >= 88
+        and not l2.get("l0_vetoes")
+    ):
+        return "S", True
+    if tot >= 85 and pct["hook_2s_pct"] >= 80 and pct["cvr_pct"] >= 80 and not l2.get("l0_vetoes"):
+        return "A", False
+    if tot >= 75:
+        return "B", False
+    return "C", False
+
+
+def upsert_lab_record(record: dict) -> None:
+    """Persist audited bilingual record into `config/auditor_lab_records.json` for Hub Audit Lab."""
+    data = _load_json(LAB_RECORDS_PATH, {"updated_at": "", "records": []})
+    recs = data.get("records") if isinstance(data.get("records"), list) else []
+    key = record.get("file")
+    recs = [r for r in recs if r.get("file") != key]
+    recs.insert(0, record)
+    data["updated_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    data["records"] = recs[:200]
+    LAB_RECORDS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    LAB_RECORDS_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def audit_video_v2(
+    mp4: Path,
+    sku: str,
+    identity_png: Path,
+    storyboard_jpg: Path,
+    meta: dict | None = None,
+    approved_dhashes: list[int] | None = None,
+    check_caption_dedup: bool = False,
+    save_to_lab: bool = True,
+) -> dict:
+    """Full 4-layer V2 Funnel Director Audit on one video."""
+    meta = meta or {}
+    category, rulepack = resolve_category_rulepack(sku)
+    extra_rules = load_learned_and_boss_rules(category, sku)
+
+    # L0 deterministic text/price/dedup vetoes
+    l0_text = run_l0_text_checks(
+        sku,
+        rulepack,
+        str(meta.get("caption_vi") or ""),
+        str(meta.get("script_vi") or ""),
+        check_dedup=check_caption_dedup,
+    )
+
+    # L1 objective CV/audio/dHash gate
+    l1 = run_l1_objective_gate(mp4, approved_dhashes=approved_dhashes)
+
+    # Build 8-frame funnel contact sheet always (even on L1 fail so Boss can inspect why!)
+    sb_img, sb_ts, dur = build_8frame_funnel_sheet(mp4, storyboard_jpg)
+
+    l2 = None
+    if l1["pass"] and not l0_text:
+        id_img = Image.open(identity_png).convert("RGB")
+        l2 = run_l2_director_vlm(sb_img, id_img, sku, category, rulepack, extra_rules, meta)
+
+    l0_all = list(l0_text) + [{"code": c, "detail": f"VLM L0 触发: {c}"} for c in ((l2 or {}).get("l0_vetoes") or [])]
+    grade, is_s_pass = compute_grade(l0_all, l1, l2)
+
+    rec = {
+        "file": mp4.name,
+        "path": str(mp4),
+        "sku": sku,
+        "category": category,
+        "category_zh": rulepack.get("name_zh", category),
+        "archetype": meta.get("archetype") or "",
+        "psychology_engine": meta.get("psychology_engine") or "",
+        "duration_s": dur,
+        "storyboard_path": str(storyboard_jpg),
+        "storyboard_ts": sb_ts,
+        "audited_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "rounds_used": int(meta.get("rounds_used") or 1),
+        "bilingual": {
+            "caption_vi": meta.get("caption_vi") or "",
+            "caption_zh": meta.get("caption_zh") or "",
+            "hook_vi": meta.get("hook_vi") or (l2 or {}).get("on_screen_vn_detected", ""),
+            "hook_zh": meta.get("hook_zh") or (l2 or {}).get("on_screen_zh_translation", ""),
+            "beats": meta.get("beats_bilingual") or [],
+        },
+        "l0_vetoes": l0_all,
+        "l1_objective": l1,
+        "l2_funnel": l2,
+        "total_score": (l2["scores"]["total"] if l2 else 0),
+        "grade": grade,
+        "s_pass": is_s_pass,
+        "verdict": "PASS_S" if is_s_pass else ("PASS_A" if grade == "A" else "ITERATE"),
+        "summary_zh": (l2 or {}).get("summary_zh") or (f"L0/L1 拦截: {l0_all or l1.get('fails')}"),
+        "diagnoses": (l2 or {}).get("diagnoses") or [],
+        "clips": meta.get("clips") or [],
+        "boss_feedback": None,
+    }
+    if save_to_lab:
+        upsert_lab_record(rec)
+    return rec
+
+
+def main():
+    ap = argparse.ArgumentParser(description="V2 6-Axis Funnel Director AI Auditor")
+    ap.add_argument("--sku", default="dishcloth_race2_vn")
+    ap.add_argument("--video-dir", required=True, help="Directory of MP4s to audit")
+    ap.add_argument("--identity", default="", help="Path to product_identity.png")
+    ap.add_argument("--limit", type=int, default=12)
+    args = ap.parse_args()
+
+    vdir = Path(args.video_dir)
+    sku_folder = "dishcloth_zero_vn" if "dishcloth" in args.sku else args.sku
+    id_png = Path(args.identity) if args.identity else (ROOT / "products" / sku_folder / "product_identity.png")
+    sb_dir = vdir / "storyboards_v2_8f"
+    sb_dir.mkdir(parents=True, exist_ok=True)
+
+    # Load caption/script metadata if available from wf17 elite studio or publish queue
+    q_data = _load_json(ROOT / "config" / "gmvmax_publish_queue.json", {"items": []})
+    q_items = q_data if isinstance(q_data, list) else (q_data.get("items") or [])
+    q_by_file = {str(it.get("file") or ""): it for it in q_items if isinstance(it, dict)}
+
+    # Load wf17 bilingual archetype templates for rich bilingual enrichment on existing elite MP4s
+    arch_lookup: dict[str, dict] = {}
+    try:
+        spec = importlib.util.spec_from_file_location("wf17_mod", ROOT / "workflows" / "wf17_hook_elite_studio.py")
+        wf17m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(wf17m)
+        for a in getattr(wf17m, "HOOK_ARCHETYPES", []):
+            arch_lookup[a["id"].lower()] = a
+    except Exception:
+        pass
+
+    import caption_dedup_ledger as cdl
+
+    mp4s = sorted(vdir.glob("*.mp4"))[: args.limit]
+    print(f"=== 🎬 V2 漏斗内容导演审计官启动 | SKU={args.sku} | 待审={len(mp4s)} 条 ===", flush=True)
+    approved_dhashes: list[int] = []
+    counts = {"S": 0, "A": 0, "B": 0, "C": 0}
+
+    for idx, mp4 in enumerate(mp4s, 1):
+        # Match archetype from filename (e.g. elite_h01_bacteria_shock_a_r1_...)
+        matched_arch = None
+        for aid, adict in arch_lookup.items():
+            if aid in mp4.name.lower():
+                matched_arch = adict
+                break
+        qrec = q_by_file.get(mp4.name) or {}
+        arch_code = (matched_arch or {}).get("archetype") or qrec.get("archetype") or "H02_INSTANT_WIPE"
+        cap_vi = qrec.get("caption_vi") or ""
+        cap_zh = qrec.get("caption_zh") or ""
+        if not cap_vi:
+            cap_obj = cdl.generate_unique_bilingual_caption(args.sku, arch_code, mp4.name, seed=idx * 101, reserve=True)
+            cap_vi, cap_zh = cap_obj["caption_vi"], cap_obj["caption_zh"]
+
+        beats_bi = []
+        script_vi = ""
+        if matched_arch:
+            beats_zh = matched_arch.get("beats_zh") or []
+            for bi, (_sl, txt_vi) in enumerate(matched_arch.get("beats") or []):
+                beats_bi.append({"beat": bi + 1, "vi": txt_vi, "zh": beats_zh[bi] if bi < len(beats_zh) else ""})
+            script_vi = " ".join(x["vi"] for x in beats_bi)
+
+        meta = {
+            "archetype": arch_code,
+            "psychology_engine": (matched_arch or {}).get("psychology_engine") or "",
+            "hook_vi": f"{(matched_arch or {}).get('hook_line1', '')} | {(matched_arch or {}).get('hook_line2', '')}".strip(" |"),
+            "hook_zh": (matched_arch or {}).get("hook_zh") or "",
+            "caption_vi": cap_vi,
+            "caption_zh": cap_zh,
+            "script_vi": script_vi,
+            "beats_bilingual": beats_bi,
+            "rounds_used": int(qrec.get("rounds_used") or 1),
+        }
+        sb_jpg = sb_dir / f"v2_8f_{mp4.stem}.jpg"
+        res = audit_video_v2(
+            mp4,
+            sku=args.sku,
+            identity_png=id_png,
+            storyboard_jpg=sb_jpg,
+            meta=meta,
+            approved_dhashes=approved_dhashes,
+            check_caption_dedup=False,
+            save_to_lab=True,
+        )
+        counts[res["grade"]] = counts.get(res["grade"], 0) + 1
+        if res["s_pass"] and res["l1_objective"].get("dhash") is not None:
+            approved_dhashes.append(res["l1_objective"]["dhash"])
+        sc = (res.get("l2_funnel") or {}).get("scores") or {}
+        print(
+            f"  [{idx}/{len(mp4s)}] [{res['grade']}级 {res['total_score']:2d}分] {mp4.name} | "
+            f"2s={sc.get('d1_hook_2s',0)}/25 4s={sc.get('d2_bridge_4s',0)}/15 留存={sc.get('d3_retention_psych',0)}/15 "
+            f"CTR={sc.get('d4_ctr_desire',0)}/15 CVR={sc.get('d5_cvr_close',0)}/20 地道={sc.get('d6_vn_native',0)}/10 | {res['summary_zh'][:60]}",
+            flush=True,
+        )
+
+    print(f"=== ✅ V2 审计完成 | S级={counts['S']} A级={counts['A']} B级={counts['B']} C级={counts['C']} | 已写入 {LAB_RECORDS_PATH.name} ===", flush=True)
+
+
+if __name__ == "__main__":
+    main()

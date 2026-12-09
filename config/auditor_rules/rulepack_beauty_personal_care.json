@@ -1,0 +1,25 @@
+{
+  "category": "beauty_personal_care",
+  "name_zh": "美妆个护类（双头修眉刀 / 椭圆手带洗脸扑 / 拇指粉扑）",
+  "mapped_skus": ["eyebrow_razor_fulltest", "oval_face_sponge_vn", "thumb_powder_puff_vn", "pu_body_lotion_applicator_v3"],
+  "live_sku_prices": {
+    "eyebrow_razor_fulltest": {"active_combos": "SET 3 CÂY 19K · SET 6 CÂY 35K", "disabled_combos": [], "hero_combo": "SET 3 CÂY 19K"},
+    "oval_face_sponge_vn": {"active_combos": "COMBO 2 MIẾNG 18K · COMBO 4 MIẾNG 32K", "disabled_combos": [], "hero_combo": "COMBO 4 MIẾNG 32K"}
+  },
+  "priority_psychology_engines": ["P3_ITCH", "P1_PAIN", "P7_PROOF_FOMO", "P4_PAYOFF", "P6_VALUE_BOMB"],
+  "ideal_duration_s": [15, 28],
+  "fastmoss_and_shop_winning_patterns_zh": [
+    "0秒超近景自拍上脸/上眉实操：一手绷紧皮肤、一手持修眉刀正在顺毛轻刮（参考 FastMoss 4.0M播放/7.0K单 29s 同款双头修眉刀 7713245923106671890）",
+    "精准打『学生党/手残新手』人群标签（Học Sinh - Sinh Viên / người mới tập tỉa），瞬间拉高点击意愿（参考 FastMoss 7.6K单 7714613183515757831）",
+    "结果前置 + 微距安全细节：展示刀片微距保护网（不刮伤不泛红）、洗脸扑揉捏起绵密奶油泡 + 手带穿指防滑特写",
+    "强调『用手洗不净防晒残留/旧刀片刮出血』痛点，结尾带涨价 FOMO 与多色/多支组合装囤货引导"
+  ],
+  "mandatory_objection_killers_zh": [
+    "修眉刀必给刀片安全防护网特写，彻底打消『新手刮破脸』恐惧",
+    "洗脸扑必给吸水变软、揉捏回弹与手带不脱落演示，打消『太硬磨脸/掉渣』顾虑"
+  ],
+  "category_specific_penalties_zh": [
+    "修眉刀严禁混入电动圆柱修眉笔、眉刷、镊子等串品镜头（一票否决）",
+    "洗脸扑严禁出现无手带普通圆海绵或颜色明显不符的串品镜头"
+  ]
+}

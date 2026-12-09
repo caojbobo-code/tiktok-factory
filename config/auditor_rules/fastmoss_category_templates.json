@@ -1,0 +1,281 @@
+{
+  "generated_at": "2026-12-08 23:55:00",
+  "source": "FastMoss Vietnam Top Ads Videos (16 videos across 4 categories) + Kim Cat Tam Dien Live Affiliate Winners (5 videos)",
+  "total_benchmark_videos": 21,
+  "cross_category_empirical_laws_zh": [
+    "100%高销量跑量视频均带 Ads 投流标记，且 2.8K-3.2K 小粉号靠精准 0-2s POV 痛点/爽点钩子即可跑出 90万-880万播放与 1,400-8,200 单",
+    "0-2s 黄金停划核心不是花哨转场，而是『0秒动作进行中（直接擦水垢/直接贴眉修剪/直接倒出脏旧物/破屏手指戳镜头）』，杜绝寒暄与静态空镜头",
+    "转化率冲上 22%-40% 的关键是『极度具象的生活厌恶痛点（粘米粒/挂鱼汤发腥/白床单显微镜尘螨/黑烂旧钢丝球）』+『直观新旧/洁净反差』",
+    "结尾 100% 标配『趁没涨价赶紧点左下角购物车（kẻo vài bữa tăng giá tiếc lắm）』FOMO 紧迫感 + 低单价囤货锚点（如 10片19K/20片34K用一年、买2送2）",
+    "品类黄金时长分化：3C桌面/香氛收纳走极简 12-35s 脉冲转化；厨卫清洁/美妆教程若含多场景实测或前后对比可拉到 29-70s，AI 混剪主力控盘 14-20s",
+    "必须使用地道越南日常口语（mấy chị/mấy bà/mấy vợ、cành/ca、sạch kin kít、giá hạt dẻ、nha/nè），严禁僵硬中文翻译腔"
+  ],
+  "categories": {
+    "kitchen_cleaning": {
+      "name_zh": "厨卫清洁类（洗碗布 / 缝隙刷 / 除垢魔力擦 / 清洁剂）",
+      "sweet_spot_duration_s": [14, 24],
+      "fastmoss_long_demo_duration_s": [50, 74],
+      "price_sweet_spot_vnd": "19,000 - 87,000₫",
+      "winning_visual_templates_zh": [
+        "【模板 K1 · 0秒一擦即净实时反差】极近景手部 POV 直接擦拭起雾重水垢玻璃/烧焦黑锅，0.5s 擦出一条透亮反光带（参考 FastMoss 8.5M播放/4.1K单 除垢魔力擦 7700622397937847572）",
+        "【模板 K2 · 脏烂旧物生理厌恶同框】左手亮银新布 vs 右手缠满米粒菜叶的发黑生锈旧钢丝球怼镜头（参考本店 Bé Rùa ROI 2.18 & Kim Toàn 40% CVR）",
+        "【模板 K3 · 真人破屏手势 + 0.9s 价格锚点】真人直视镜头手指前戳开喊 + 不遮脸贴出实价/囤货量（参考本店 Quyền Gia Dụng 75单/75.4% 2s播放率）",
+        "【模板 K4 · 画中画真人讲解 + 焦黑锅底特写】上屏真人表情痛点喊话 + 下屏极度焦黑锅底实拍，左侧白底黑字大标（参考 FastMoss 4.1M播放/2.1K单 纳米去污喷雾 7708571244358126855）",
+        "【模板 K5 · 高角度真实居家湿地面实刷】穿居家服在真实卫生间瓷砖+塑料桶场景下暴力刷缝隙，纯原生零棚拍感（参考 FastMoss 4.5K单 地板缝隙刷 7711328321195265288）"
+      ],
+      "benchmark_videos": [
+        {
+          "video_id": "7700622397937847572",
+          "source": "fastmoss",
+          "creator": "Song Đào Review (@songdao_review)",
+          "title_vi": "Miếng Tẩy Cặn Canxi Đa Năng #taycancanxi #donnhadontet",
+          "title_zh": "多功能去水垢魔力擦 #去水垢 #大扫除迎新年",
+          "duration_s": 74,
+          "is_ads": true,
+          "views": "8.5M",
+          "est_sales": "4.1K units",
+          "est_gmv_vnd": "179.5M₫",
+          "price_vnd": "43,780₫",
+          "hook_pattern_zh": "0秒极近景手部实擦水垢玻璃，一划瞬间透亮（单帧内呈现 Before/After 实时反差）+ 左上角小字标签"
+        },
+        {
+          "video_id": "7711328321195265288",
+          "source": "fastmoss",
+          "creator": "Như Ý (@nhuy01041)",
+          "title_vi": "#choichasannhatamthongminh",
+          "title_zh": "#智能卫生间缝隙地板刷",
+          "duration_s": 51,
+          "is_ads": true,
+          "views": "2.1M",
+          "est_sales": "4.5K units",
+          "est_gmv_vnd": "90.0M₫",
+          "price_vnd": "20,000₫",
+          "hook_pattern_zh": "高俯拍真实家庭卫生间湿地板+塑料桶，穿居家服直接开刷脏瓷砖缝，极度真实生活感"
+        },
+        {
+          "video_id": "7708571244358126855",
+          "source": "fastmoss",
+          "creator": "Em Thái Bến Tre (@dks.chay)",
+          "title_vi": "Xịt tẩy NaNo mới , tẩy các vết cứng đa năng",
+          "title_zh": "新款纳米去污喷雾，强力去顽固污渍",
+          "duration_s": 70,
+          "is_ads": true,
+          "views": "4.1M",
+          "est_sales": "2.1K units",
+          "est_gmv_vnd": "165.9M₫",
+          "price_vnd": "79,000₫",
+          "hook_pattern_zh": "真人露脸口播 + 下半屏举着焦黑重油锅底做极端痛点对比，左侧醒目黑白大字框"
+        },
+        {
+          "video_id": "7712500698436472065",
+          "source": "fastmoss",
+          "creator": "Thùy Mua Rồi Review (@thuythichmuado.020)",
+          "title_vi": "Ta nói nó bóng hới, cái nhà thơm phức #xuhuong #nước_lau_sàn",
+          "title_zh": "我说真的亮到反光，满屋子喷香 #热门 #地板清洁液",
+          "duration_s": 50,
+          "is_ads": true,
+          "views": "1.7M",
+          "est_sales": "2.1K units",
+          "est_gmv_vnd": "183.2M₫",
+          "price_vnd": "87,220₫",
+          "hook_pattern_zh": "低角度自然光镜面反光湿地板一拖滑过，0文字干扰直给治愈爽感"
+        },
+        {
+          "video_id": "7713517186681179444",
+          "source": "shop_live_winner",
+          "creator": "Quyền Gia Dụng 68",
+          "title_vi": "Combo 5 miếng rửa chén dây kim loại #miengruabat #miengruachen",
+          "title_zh": "金属丝洗碗布组合装（实盘75单 / 2s播放率75.4% / 25%完播48% / CVR 22%）",
+          "duration_s": 32,
+          "is_ads": true,
+          "views": "live_shop_#1",
+          "est_sales": "75 orders (shop)",
+          "est_gmv_vnd": "1.46M₫",
+          "price_vnd": "19,000₫+",
+          "hook_pattern_zh": "0.1s 红草帽记忆点+手指戳镜头大喊 + 0.9s 贴出店铺低价截图 + 具体痛点（不粘米粒鱼汤不发腥）+ 自己带头买10片用一年 + 结尾涨价催单"
+        },
+        {
+          "video_id": "7714986622642703636",
+          "source": "shop_live_winner",
+          "creator": "Kim Toàn",
+          "title_vi": "khăn rửa chén bằng dây kim loại, rửa chén sạch sẽ, an toàn",
+          "title_zh": "金属丝洗碗布干净卫生安全（实盘 ROI 3.72 / CVR 40.0%全场最高）",
+          "duration_s": 40,
+          "is_ads": true,
+          "views": "live_shop_top_cvr",
+          "est_sales": "5 orders (40% CVR)",
+          "est_gmv_vnd": "129K₫",
+          "price_vnd": "19,000₫+",
+          "hook_pattern_zh": "0-2s 恐惧金句『一人洗碗全家生病』+ 6s 举起破烂生锈蓝绿旧钢丝球嫌弃 + 22s 一把攥紧测柔软 + 结尾涨价 FOMO 催单"
+        }
+      ]
+    },
+    "beauty_personal_care": {
+      "name_zh": "美妆个护类（双头修眉刀 / 椭圆洗脸扑 / 拇指粉扑）",
+      "sweet_spot_duration_s": [15, 30],
+      "fastmoss_long_demo_duration_s": [29, 91],
+      "price_sweet_spot_vnd": "14,000 - 60,000₫",
+      "winning_visual_templates_zh": [
+        "【模板 B1 · 0秒上脸/上眉超近景自拍实操】前置自拍视角，一手绷紧皮肤、一手拿淡紫双头修眉刀正在顺毛轻刮（0秒动作进行中，打消刮伤恐惧！参考 FastMoss 4.0M播放/7.0K单 29s 双头修眉刀 7713245923106671890）",
+        "【模板 B2 · 学生党/新手友好教程钩子】『学生党/手残新手也能一秒搞定』面对面贴脸慢动作教学（参考 FastMoss 7.6K单 眼线笔 7714613183515757831）",
+        "【模板 B3 · 效果特写微距信任证明】微距展示刀片安全防护网、洗脸扑揉捏起泡绵密弹性与手带防滑细节（参考 FastMoss 4.8K单 露齿效果 7708735637620264200）",
+        "【模板 B4 · 表情夸张种草 + 盒装实拍】真人拿产品在脸侧夸张表情安利 + 底部露出完整套装包装强调多件划算（参考 FastMoss 11.0M播放/11.8K单 7711352214484241685）"
+      ],
+      "benchmark_videos": [
+        {
+          "video_id": "7713245923106671890",
+          "source": "fastmoss",
+          "creator": "Vinh Rì Viu (@fakewzzzz)",
+          "title_vi": "Dao Tỉa Lông Mày 2 Đầu Cạo Mặt",
+          "title_zh": "双头修眉刮脸刀（与本店主力修眉刀完全同品！）",
+          "duration_s": 29,
+          "is_ads": true,
+          "views": "4.0M",
+          "est_sales": "7.0K units",
+          "est_gmv_vnd": "134.3M₫",
+          "price_vnd": "19,190₫",
+          "hook_pattern_zh": "29秒短平快！0秒超近景额头眉部自拍，一手绷皮一手持修眉刀正在轻刮，极强真实代入感，无花哨边框干扰"
+        },
+        {
+          "video_id": "7714613183515757831",
+          "source": "fastmoss",
+          "creator": "Ty Lê Daily (@tyleeveryday)",
+          "title_vi": "Kẻ mắt \"Học Sinh - Sinh Viên\" cho người mới bắt đầu !!!",
+          "title_zh": "学生党新手入门专用眼线笔！！！",
+          "duration_s": 70,
+          "is_ads": true,
+          "views": "2.9M",
+          "est_sales": "7.6K units",
+          "est_gmv_vnd": "370.6M₫",
+          "price_vnd": "48,760₫",
+          "hook_pattern_zh": "精准人群标签『学生党/新手』+ 暖光室内贴脸实操教学，降低购买门槛"
+        },
+        {
+          "video_id": "7708735637620264200",
+          "source": "fastmoss",
+          "creator": "Thầy Hoàng (@thayhoang18)",
+          "title_vi": "Trắng thật nha @Hoàng Tổng #kemdanhrang #trangrang",
+          "title_zh": "真的变白了呀 #牙膏 #亮白",
+          "duration_s": 69,
+          "is_ads": true,
+          "views": "563.8K",
+          "est_sales": "4.8K units",
+          "est_gmv_vnd": "288.0M₫",
+          "price_vnd": "60,000₫",
+          "hook_pattern_zh": "超强结果前置露脸特写 + 极高互动率（1.58% ER / 15 IPM），直接给最终变美结果建立信任"
+        }
+      ]
+    },
+    "electronics_desk": {
+      "name_zh": "3C 办公桌面配件类（折叠笔记本支架 / 100W 液态硅胶快充线）",
+      "sweet_spot_duration_s": [12, 22],
+      "fastmoss_long_demo_duration_s": [12, 52],
+      "price_sweet_spot_vnd": "30,000 - 99,000₫",
+      "winning_visual_templates_zh": [
+        "【模板 E1 · 12-15秒极简桌面 POV 暴力开箱 + 顶部大字规格轰炸】暗色桌面衬托高对比度产品，0秒手部特写 + 顶部居中大字直接亮核心参数（7mm隐形折叠 / 100W快充！参考 FastMoss 8.8M播放 12s 67W快充 7698624284406730005）",
+        "【模板 E2 · 暖光卧室高饱和色产品怼镜真人安利】年轻女生/男生手持高对比亮色配件（橙色硅胶线/金属支架）举到镜头前生动安利（参考 FastMoss 8.2K单 橙色快充线 7710717986897677588）",
+        "【模板 E3 · 懒人解放双手/护颈场景痛点切入】15秒展示低头酸痛 vs 立刻抬高视线/躺平解放双手的爽感对比（参考 FastMoss 15s 懒人支架 7713630811819478273）",
+        "【模板 E4 · 朋友闲聊原生种草风】日常桌搭/宿舍两人互相体验推荐，毫无硬广味（参考 FastMoss 2.6K单 蓝牙耳机 7710706565346512149）"
+      ],
+      "benchmark_videos": [
+        {
+          "video_id": "7710717986897677588",
+          "source": "fastmoss",
+          "creator": "Bé dâu iu (@kakechuyen_108)",
+          "title_vi": "Cap sạc nhanh ip #xuhuong #capsacnhanh",
+          "title_zh": "快充数据线（与本店第二批橙色液态硅胶线高度一致！）",
+          "duration_s": 52,
+          "is_ads": true,
+          "views": "1.8M",
+          "est_sales": "8.2K units",
+          "est_gmv_vnd": "263.5M₫",
+          "price_vnd": "32,140₫",
+          "hook_pattern_zh": "暖光卧室高能量女生露脸，双手将高饱和橙色粗线直接举在镜头中央，色彩冲击极强"
+        },
+        {
+          "video_id": "7698624284406730005",
+          "source": "fastmoss",
+          "creator": "Phụ Kiện Chuẩn (@phukienchuan2026)",
+          "title_vi": "Sạc 67w #sacnhanh #sac67w #xuhuongtiktok",
+          "title_zh": "67W快充头（仅12秒狂揽880万播放+1.5K单！）",
+          "duration_s": 12,
+          "is_ads": true,
+          "views": "8.8M",
+          "est_sales": "1.5K units",
+          "est_gmv_vnd": "149.3M₫",
+          "price_vnd": "99,550₫",
+          "hook_pattern_zh": "12秒极短脉冲片！暗色桌面 POV 手部开箱特写 + 顶部居中醒目大字直喊 67W 核心参数，3K小粉号靠投流爆量"
+        },
+        {
+          "video_id": "7713630811819478273",
+          "source": "fastmoss",
+          "creator": "Thế Giới Đồ Gia Dụng (@the.gioidogiadung)",
+          "title_vi": "#dogiadung #xuhuong1212 #tiktokshop1111",
+          "title_zh": "床头懒人支架（15秒极简场景痛点直出1.4K单）",
+          "duration_s": 15,
+          "is_ads": true,
+          "views": "909.8K",
+          "est_sales": "1.4K units",
+          "est_gmv_vnd": "67.2M₫",
+          "price_vnd": "48,000₫",
+          "hook_pattern_zh": "15秒纯场景痛点解法：暖光床头舒服躺着看手机，瞬间激发懒人/护颈痒点"
+        }
+      ]
+    },
+    "home_freshener_storage": {
+      "name_zh": "居家香氛与收纳类（固体香膏 / 弹力保鲜膜套 / 免打孔挂钩）",
+      "sweet_spot_duration_s": [15, 29],
+      "fastmoss_long_demo_duration_s": [26, 48],
+      "price_sweet_spot_vnd": "23,000 - 112,000₫",
+      "winning_visual_templates_zh": [
+        "【模板 H1 · 隐形威胁/异味显微镜冲击钩子】上半屏放虫螨/异味/蚊虫视觉痛点，下半屏清晰特征信息卡，口播用『mấy vợ』土话警示（参考 FastMoss 6.5M播放/4.4K单 29s 除螨喷雾 7713138173248867604）",
+        "【模板 H2 · 买二送二多盒囤货视觉轰炸 + 底部黄白粗字】26秒紧凑口播 + 醒目黄白字幕强推『Set 2 Tặng 2 / 4盒放满卧室衣柜卫生间』（参考 FastMoss 1.9M播放/1.9K单 26s Aumira 香膏 7715690689723485458）",
+        "【模板 H3 · 俯拍一秒抽取直接套大盆实操】厨房瓷砖墙面挂袋 POV 一手抽出弹力保鲜套直接套上满满一大盆菜，展示『超大口径+一秒套好』（参考 FastMoss 弹力保鲜膜套 7715647777576996103）"
+      ],
+      "benchmark_videos": [
+        {
+          "video_id": "7713138173248867604",
+          "source": "fastmoss",
+          "creator": "BẢNH TỎN RI VIU (@banhtonriviu)",
+          "title_vi": "Ngứa ngáy trâm chích từ mấy con này nè mấy vợ #xitmatbui #xitthomvai",
+          "title_zh": "浑身发痒刺痛就是因为这些小虫子啊姐妹们 #除螨香氛喷雾",
+          "duration_s": 29,
+          "is_ads": true,
+          "views": "6.5M",
+          "est_sales": "4.4K units",
+          "est_gmv_vnd": "247.9M₫",
+          "price_vnd": "56,340₫",
+          "hook_pattern_zh": "29秒隐形威胁恐惧钩子！上半屏显微镜白床单虫螨冲击 + 下半屏清晰蓝色说明卡，29秒跑出 650 万播放"
+        },
+        {
+          "video_id": "7715690689723485458",
+          "source": "fastmoss",
+          "creator": "Săn sale nè (@taphoabanhi)",
+          "title_vi": "Set 2 Tặng 2 Sáp Thơm Aumira Để Phòng Ngủ Tủ Quần Áo Nhà Vệ Sinh #sapthomphong",
+          "title_zh": "买2送2 Aumira 香膏，放卧室衣柜卫生间天然精油（老板同款对标！）",
+          "duration_s": 26,
+          "is_ads": true,
+          "views": "1.9M",
+          "est_sales": "1.9K units",
+          "est_gmv_vnd": "213.8M₫",
+          "price_vnd": "112,500₫",
+          "hook_pattern_zh": "26秒精准多件组合卖法：露脸手持香膏 + 底部黄白粗字强打『买2送2』+ 多空间使用场景（卧室/衣柜/卫生间）"
+        },
+        {
+          "video_id": "7715647777576996103",
+          "source": "fastmoss",
+          "creator": "Trúc Mai Gia Dụng (@trc.mai754)",
+          "title_vi": "Màng bọc thực phẩm size to bọc được nhiều #mangbocthucpham",
+          "title_zh": "大号弹力保鲜膜套能套超多盆（与本店第二批弹力保鲜套同品！）",
+          "duration_s": 48,
+          "is_ads": true,
+          "views": "123.9K",
+          "est_sales": "464 units",
+          "est_gmv_vnd": "18.1M₫",
+          "price_vnd": "39,000₫",
+          "hook_pattern_zh": "厨房俯拍挂袋秒抽 POV，直接对着一大铁盆肉菜套上去，直观解决传统保鲜膜难撕打结痛点"
+        }
+      ]
+    }
+  }
+}

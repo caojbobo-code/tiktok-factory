@@ -1,0 +1,20 @@
+{
+  "category": "home_freshener_storage",
+  "name_zh": "居家香氛与收纳类（固体香膏 / 弹力保鲜膜套 / 免打孔旋转挂钩）",
+  "mapped_skus": ["solid_air_freshener_70g_v3", "elastic_food_cover_v3"],
+  "live_sku_prices": {},
+  "priority_psychology_engines": ["P2_FEAR", "P3_ITCH", "P4_PAYOFF", "P6_VALUE_BOMB", "P7_PROOF_FOMO"],
+  "ideal_duration_s": [15, 29],
+  "fastmoss_and_shop_winning_patterns_zh": [
+    "隐形威胁恐惧钩子：用视觉冲击点出床单尘螨/卫生间异味/剩菜招苍蝇蚂蚁痛点（参考 FastMoss 6.5M播放/4.4K单 29s 7713138173248867604）",
+    "香氛酒店感痒点 + 多盒买赠核弹：『下班回家像走进5星级酒店』+ 26秒紧凑强推『买2送2放满卧室/衣柜/卫生间』（参考 FastMoss 1.9M播放 Aumira 香膏 7715690689723485458）",
+    "保鲜膜套俯拍 1 秒抽出直接套大盆：对比传统保鲜膜难撕粘手打结，1 秒套满大铁盆肉菜（参考 FastMoss 7715647777576996103）"
+  ],
+  "mandatory_objection_killers_zh": [
+    "固体香膏必强调天然植物香型不刺鼻、孕婴家庭适用、多场景持久留香",
+    "弹力保鲜膜套必展示加厚食品级拉伸不破 + 大中小方圆盘盆通用"
+  ],
+  "category_specific_penalties_zh": [
+    "香膏/驱蚊类严禁做出医疗级杀虫/药效违禁承诺，紧扣清新香氛与舒适居家体验"
+  ]
+}

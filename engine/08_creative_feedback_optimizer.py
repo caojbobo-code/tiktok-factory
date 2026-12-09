@@ -904,6 +904,14 @@ def main() -> None:
         f"=== 全局框架权重已写入 {args.output} | mode={res['mode']} | SKUs={len(res['skus'])} ===",
         flush=True,
     )
+    # Phase 3: Automatically trigger GMV Max 24h AI Auditor Calibration Loop!
+    try:
+        spec_cal = importlib.util.spec_from_file_location("aud_cal", Path(__file__).resolve().parent / "07c_auditor_calibrator.py")
+        cal_mod = importlib.util.module_from_spec(spec_cal)
+        spec_cal.loader.exec_module(cal_mod)
+        cal_mod.run_calibration(extract_vlm_rules=not args.offline)
+    except Exception as _ce:
+        print(f"[WARN] Phase 3 auditor calibrator skipped: {_ce}", flush=True)
 
 
 if __name__ == "__main__":

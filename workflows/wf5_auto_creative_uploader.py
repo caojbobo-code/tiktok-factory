@@ -242,12 +242,32 @@ def _has_captcha(page) -> bool:
 
 def _upload_one_batch(page, sku: str, info: dict, batch_items: list[dict], public_profile: bool = False) -> bool:
     pid = info["product_id"]
-    pool = info.get("captions_vi") or [info["caption_vi"]]
-    # Rotate Vietnamese ad caption per batch using first file name hash so batches never repeat identical copy
-    seed_key = str((batch_items[0] or {}).get("file") or time.time())
-    caption = pool[sum(ord(ch) for ch in seed_key) % len(pool)][:98]
+    first_item = batch_items[0] or {}
+    # 1-to-1 Unique Caption Rule: prefer per-video bilingual caption from WF17 / 30-day dedup ledger!
+    caption = str(first_item.get("caption_vi") or "").strip()
+    caption_zh = str(first_item.get("caption_zh") or "").strip()
+    if not caption:
+        try:
+            sys.path.insert(0, str(ROOT / "engine"))
+            import caption_dedup_ledger as _cdl
+            _c = _cdl.generate_unique_bilingual_caption(
+                sku,
+                str(first_item.get("archetype") or "H02_INSTANT_WIPE"),
+                str(first_item.get("file") or ""),
+                reserve=True,
+            )
+            caption = _c["caption_vi"]
+            caption_zh = _c["caption_zh"]
+            first_item["caption_vi"] = caption
+            first_item["caption_zh"] = caption_zh
+        except Exception:
+            pool = info.get("captions_vi") or [info["caption_vi"]]
+            seed_key = str(first_item.get("file") or time.time())
+            caption = pool[sum(ord(ch) for ch in seed_key) % len(pool)][:98]
+    caption = caption[:98]
     files = [it["path"] for it in batch_items]
-    print(f"  [WF5 上传批次] {info['name_zh']} ({pid}) | {len(files)} 条成片...", flush=True)
+    zh_tag = f" | 中译: {caption_zh[:42]}" if caption_zh else ""
+    print(f"  [WF5 上传批次] {info['name_zh']} ({pid}) | {len(files)} 条成片 | 专属文案: {caption[:45]}{zh_tag}", flush=True)
 
     # Always load Creative Assets page cleanly before every batch to avoid stale modal/file-input state from previous batch
     page.goto(CREATIVE_URL, wait_until="domcontentloaded", timeout=45000)
@@ -493,7 +513,10 @@ def run_uploader(
             for sku, sku_items in by_sku.items():
                 info = SKU_PRODUCT_MAP[sku]
                 todo = sku_items[:max_per_sku]
-                # When attached via CDP, Playwright caps each set_files() transfer at 50MB total -> chunk by <= 38MB
+                # 1-to-1 Unique Caption Protection: if items carry individual unique captions, force 1 video/call so TikTok never stamps 1 caption onto multiple videos!
+                has_unique_caps = any(bool(it.get("caption_vi")) for it in todo)
+                eff_batch_size = 1 if has_unique_caps else batch_size
+                # When attached via CDP, Playwright caps each set_files() transfer at 50MB total -> chunk by <= 45MB
                 chunks: list[list[dict]] = []
                 if attached:
                     cur: list[dict] = []
@@ -501,7 +524,7 @@ def run_uploader(
                     max_bytes = 45 * 1024 * 1024
                     for it in todo:
                         sz = Path(it["path"]).stat().st_size if Path(it["path"]).exists() else 0
-                        if cur and (cur_bytes + sz > max_bytes or len(cur) >= batch_size):
+                        if cur and (cur_bytes + sz > max_bytes or len(cur) >= eff_batch_size):
                             chunks.append(cur)
                             cur = []
                             cur_bytes = 0
@@ -510,7 +533,7 @@ def run_uploader(
                     if cur:
                         chunks.append(cur)
                 else:
-                    chunks = [todo[i : i + batch_size] for i in range(0, len(todo), batch_size)]
+                    chunks = [todo[i : i + eff_batch_size] for i in range(0, len(todo), eff_batch_size)]
 
                 for bi, chunk in enumerate(chunks, 1):
                     try:

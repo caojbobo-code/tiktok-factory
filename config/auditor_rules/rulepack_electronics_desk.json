@@ -1,0 +1,24 @@
+{
+  "category": "electronics_desk",
+  "name_zh": "3C 办公桌面配件类（7mm 折叠笔记本支架 / 100W 液态硅胶快充线）",
+  "mapped_skus": ["laptop_stand_mini_vn", "liquid_silicone_100w_cable_v3"],
+  "live_sku_prices": {
+    "laptop_stand_mini_vn": {"active_combos": "1 ĐÔI 29K · COMBO 2 ĐÔI 49K", "disabled_combos": [], "hero_combo": "COMBO 2 ĐÔI 49K"}
+  },
+  "priority_psychology_engines": ["P1_PAIN", "P4_PAYOFF", "P3_ITCH", "P6_VALUE_BOMB", "P7_PROOF_FOMO"],
+  "ideal_duration_s": [12, 20],
+  "fastmoss_and_shop_winning_patterns_zh": [
+    "12-15秒极简脉冲打法：暗色/整洁桌面 POV 手部特写 + 顶部居中高对比大字直喊核心硬参数（7mm隐形折叠 / 8-13°黄金仰角 / 100W快充，参考 FastMoss 8.8M播放 12s 快充 7698624284406730005）",
+    "高对比亮色单品怼镜露脸安利：暖光卧室/宿舍手持高饱和橙色粗线或金属支架举在镜头中央（参考 FastMoss 8.2K单 橙色线 7710717986897677588）",
+    "精准打击上班族/大学生痛点：低头敲键盘颈椎酸痛、电脑发烫风扇狂转、笨重支架塞不进背包",
+    "1秒咔哒展开/折叠隐形贴合的机械解压爽点 + 重压打字不晃动实测打消承重顾虑"
+  ],
+  "mandatory_objection_killers_zh": [
+    "笔记本支架必演示用力敲击键盘依然稳固不塌陷 + 折叠后 7mm 塞进电脑包零凸起",
+    "快充线必演示粗线身弯折回弹不断裂 + 实插快充亮屏"
+  ],
+  "category_specific_penalties_zh": [
+    "3C 配件严禁冗长拖沓超过 22 秒，12-18s 脉冲完播最高",
+    "笔记本支架严禁出现与本品不符的大型金属 X 型桌面大支架（仅限 7mm 迷你粘贴折叠支脚）"
+  ]
+}

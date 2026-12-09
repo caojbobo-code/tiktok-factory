@@ -1,0 +1,28 @@
+{
+  "category": "kitchen_cleaning",
+  "name_zh": "厨卫清洁类（洗碗布 / 缝隙刷 / 除垢魔力擦 / 清洁剂）",
+  "mapped_skus": ["dishcloth_zero_vn", "dishcloth_race2_vn", "crevice_brush_set_v3", "bathroom_magic_eraser_v3", "silicone_drain_core_v3", "sink_strainer_mesh_v3"],
+  "live_sku_prices": {
+    "dishcloth_zero_vn": {"active_combos": "10 MIẾNG 19K · 20 MIẾNG 34K · 50 MIẾNG 65K", "disabled_combos": ["5 miếng", "13k", "13.000"], "hero_combo": "20 MIẾNG 34K"},
+    "dishcloth_race2_vn": {"active_combos": "10 MIẾNG 19K · 20 MIẾNG 34K · 50 MIẾNG 65K", "disabled_combos": ["5 miếng", "13k", "13.000"], "hero_combo": "20 MIẾNG 34K"}
+  },
+  "priority_psychology_engines": ["P2_FEAR", "P5_CONTRAST", "P4_PAYOFF", "P6_VALUE_BOMB", "P7_PROOF_FOMO"],
+  "ideal_duration_s": [14, 21],
+  "fastmoss_and_shop_winning_patterns_zh": [
+    "0秒直接手部特写暴力擦去烧焦锅底/水垢玻璃（0.5s 出现透亮反差带，参考 FastMoss 8.5M 魔力擦 7700622397937847572）",
+    "旧烂痛点冲击：直接讲『一人洗碗全家生病』或对比粘满米粒/鱼汤发臭发黑的旧钢丝球/海绵（参考本店 40% CVR 爆款 Kim Toàn & Bé Rùa）",
+    "具体到食材残渣的痛点词：不粘米粒(không dính cơm)、不挂鱼汤菜渣(canh cá)、不发腥臭(không tanh hôi)、不伤不粘锅(0 vết xước chảo chống dính)",
+    "第一人称自己带头升单：『em chốt luôn combo 20 miếng 34 cành xài cả năm chưa hết』（我自己直接拍20片装34K用一年用不完）",
+    "尾帧 3.2s 强制左下角促销卡 + 100% 涨价催单 FOMO（kẻo vài bữa tăng giá tiếc lắm nha mấy bà）"
+  ],
+  "mandatory_objection_killers_zh": [
+    "实测擦不粘锅不刮花涂层",
+    "双层金属网眼不生锈不扎手、揉捏柔软",
+    "水一冲 3 秒滑走油污、悬挂速干不发霉"
+  ],
+  "category_specific_penalties_zh": [
+    "严禁出现静态空水龙头、白屏起手、或无任何擦拭/对比动作的平淡开场",
+    "严禁在已关闭 5 片装(H5=0)的情况下口播或卡片提及『5 miếng / 13K』导致买家点进购物车买不到而跳失",
+    "严禁使用干瘪翻译腔（如仅说『sản phẩm rất tốt』），必须用越南主妇地道口语"
+  ]
+}

@@ -777,6 +777,108 @@ def _safe_shared_path(raw: str) -> Path | None:
     return p
 
 
+def _auditor_lab_overview() -> dict:
+    rules_dir = ROOT_DIR / "config" / "auditor_rules"
+    fastmoss = _read_json_file(rules_dir / "fastmoss_category_templates.json", {})
+    rubric = _read_json_file(rules_dir / "universal_funnel_rubric.json", {})
+    lab_raw = _read_json_file(ROOT_DIR / "config" / "auditor_lab_records.json", {"records": []})
+    records = lab_raw.get("records") if isinstance(lab_raw, dict) and isinstance(lab_raw.get("records"), list) else []
+    calib = _read_json_file(rules_dir / "calibration_state.json", {})
+    boss_rules = _read_json_file(rules_dir / "boss_feedback_rules.json", {"rules": [], "benchmarks": []})
+    cap_ledger = _read_json_file(ROOT_DIR / "config" / "caption_dedup_ledger.json", {"entries": []})
+
+    rulepacks = {}
+    if rules_dir.exists():
+        for rp in sorted(rules_dir.glob("rulepack_*.json")):
+            d = _read_json_file(rp, {})
+            if isinstance(d, dict) and d.get("category"):
+                rulepacks[d["category"]] = d
+
+    # Convert absolute storyboard & video paths to safe /api/media/video?path=... URLs
+    from urllib.parse import quote as _uquote
+    enriched = []
+    grade_counts = {"S": 0, "A": 0, "B": 0, "C": 0}
+    for r in records[:40]:
+        g = str(r.get("grade") or "C")
+        grade_counts[g] = grade_counts.get(g, 0) + 1
+        sb_p = str(r.get("storyboard_path") or "")
+        mp4_p = str(r.get("path") or "")
+        item = dict(r)
+        item["storyboard_url"] = f"/api/media/video?path={_uquote(sb_p)}" if sb_p else ""
+        item["video_url"] = f"/api/media/video?path={_uquote(mp4_p)}" if mp4_p else ""
+        enriched.append(item)
+
+    return {
+        "ok": True,
+        "updated_at": lab_raw.get("updated_at") if isinstance(lab_raw, dict) else "",
+        "total_records": len(records),
+        "grade_counts": grade_counts,
+        "caption_ledger_count": len(cap_ledger.get("entries") or []) if isinstance(cap_ledger, dict) else 0,
+        "boss_rules_count": len(boss_rules.get("rules") or []) if isinstance(boss_rules, dict) else 0,
+        "boss_benchmarks_count": len(boss_rules.get("benchmarks") or []) if isinstance(boss_rules, dict) else 0,
+        "boss_feedback_rules": boss_rules,
+        "fastmoss_templates": fastmoss,
+        "rubric": rubric,
+        "rulepacks": rulepacks,
+        "calibration": calib,
+        "records": enriched,
+    }
+
+
+def _save_auditor_boss_feedback(body: dict) -> dict:
+    file_name = str(body.get("file") or "").strip()
+    sku = str(body.get("sku") or "").strip()
+    category = str(body.get("category") or "kitchen_cleaning").strip()
+    verdict = str(body.get("verdict") or "").strip()  # approve_benchmark | reject
+    rule_zh = str(body.get("rule_zh") or "").strip()
+    if not file_name or verdict not in ("approve_benchmark", "reject"):
+        return {"ok": False, "error": "需要 file 与 verdict (approve_benchmark / reject)"}
+
+    rules_dir = ROOT_DIR / "config" / "auditor_rules"
+    rules_dir.mkdir(parents=True, exist_ok=True)
+    bp = rules_dir / "boss_feedback_rules.json"
+    bdata = _read_json_file(bp, {"rules": [], "benchmarks": []})
+    if not isinstance(bdata, dict):
+        bdata = {"rules": [], "benchmarks": []}
+    now_s = time.strftime("%Y-%m-%d %H:%M:%S")
+    entry = {
+        "ts": now_s,
+        "file": file_name,
+        "sku": sku,
+        "category": category,
+        "verdict": verdict,
+        "rule_zh": rule_zh or ("老板标杆点赞，后续出片与审片优先对齐此风格" if verdict == "approve_benchmark" else "老板人工打回，严禁复现此类问题"),
+    }
+    if verdict == "approve_benchmark":
+        bdata.setdefault("benchmarks", []).append(entry)
+    else:
+        bdata.setdefault("rules", []).append(entry)
+    bp.write_text(json.dumps(bdata, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    # Reflect boss feedback onto the lab record immediately
+    lp = ROOT_DIR / "config" / "auditor_lab_records.json"
+    lraw = _read_json_file(lp, {"records": []})
+    if isinstance(lraw, dict) and isinstance(lraw.get("records"), list):
+        for r in lraw["records"]:
+            if r.get("file") == file_name:
+                r["boss_feedback"] = entry
+                break
+        lp.write_text(json.dumps(lraw, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"ok": True, "saved": entry}
+
+
+def _trigger_auditor_calibration() -> dict:
+    try:
+        import importlib.util as _ilu
+        spec = _ilu.spec_from_file_location("aud_cal_hub", ROOT_DIR / "engine" / "07c_auditor_calibrator.py")
+        mod = _ilu.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        st = mod.run_calibration(extract_vlm_rules=True)
+        return {"ok": True, "calibration": st}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
 def _approvals_list() -> dict:
     data = _read_json_file(APPROVALS_FILE, [])
     items = data if isinstance(data, list) else (data.get("items") or data.get("approvals") or []) if isinstance(data, dict) else []
@@ -1532,6 +1634,9 @@ class HubHandler(BaseHTTPRequestHandler):
                         history.append({"day": d.get("day_number"), "date": d.get("vn_date"), "file": fp.name})
             self._send_json({"ok": True, "plan": _read_json_file(DAILY_OPS_PLAN_FILE, None), "history": history})
             return
+        if path == "/api/auditor-lab/overview":
+            self._send_json(_auditor_lab_overview())
+            return
         if path == "/api/ops":
             self._send_json(_ops_data())
             return
@@ -1760,6 +1865,14 @@ class HubHandler(BaseHTTPRequestHandler):
                     daemon=True,
                 ).start()
             self._send_json(res)
+            return
+        if path == "/api/auditor-lab/boss-feedback":
+            res = _save_auditor_boss_feedback(body)
+            self._send_json(res, 200 if res.get("ok") else 400)
+            return
+        if path == "/api/auditor-lab/calibrate":
+            res = _trigger_auditor_calibration()
+            self._send_json(res, 200 if res.get("ok") else 500)
             return
         if path == "/api/artifact/share":
             res = core.share_artifact(body.get("name", ""), body.get("author", "user"), body.get("path", ""), body.get("summary", ""), body.get("tags", ""))

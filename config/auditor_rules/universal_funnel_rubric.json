@@ -1,0 +1,76 @@
+{
+  "version": "2.0",
+  "updated_at": "2026-12-08 23:55:00",
+  "description_zh": "TikTok Shop 越南站 V2 漏斗级内容导演 AI 审片总纲（覆盖 2s / 4s / 6s完播 / CTR / CVR / 越语地道度 六大维度 + 越中双语透明铁律）",
+  "grade_thresholds": {
+    "S": {"min_total": 92, "min_d1_2s_pct": 88, "min_d2_4s_pct": 86, "min_d4_ctr_pct": 86, "min_d5_cvr_pct": 88, "auto_upload": true},
+    "A": {"min_total": 85, "min_d1_2s_pct": 80, "min_d2_4s_pct": 80, "min_d4_ctr_pct": 80, "min_d5_cvr_pct": 82, "auto_upload": false},
+    "B": {"min_total": 75, "auto_upload": false},
+    "C": {"min_total": 0, "auto_upload": false}
+  },
+  "l0_hard_vetoes": [
+    {"code": "WRONG_PRODUCT", "desc_zh": "画面出现与本品无关的串品道具"},
+    {"code": "FOREIGN_BAKED_TEXT", "desc_zh": "画面残留中文/英文/泰语/印尼语原始硬字幕或平台水印"},
+    {"code": "FORBIDDEN_CLAIM", "desc_zh": "脚本或字幕包含 TikTok 违禁绝对词 (100% / vĩnh viễn / tuyệt đối / tiktok)"},
+    {"code": "PRICE_MISMATCH", "desc_zh": "尾帧价格或口播价格与店铺实时在售主力 SKU 价格冲突（如已关 5 片装仍推 5 片装）"},
+    {"code": "FACE_OR_ACTION_OCCLUSION", "desc_zh": "贴片/横幅遮挡人脸或核心手部演示动作，或促销卡提前出现在中段"},
+    {"code": "PHONE_BORDER_OR_PIP", "desc_zh": "画面含圆角手机白框、重度黑边或原片角落画中画(PiP)贴纸"},
+    {"code": "DUPLICATE_CAPTION", "desc_zh": "发布标题与过去 30 天历史标题词组重合度 >= 0.65"},
+    {"code": "MISSING_ZH_TRANSLATION", "desc_zh": "缺少供老板审阅的越中双语逐句翻译对照"}
+  ],
+  "l1_objective_gates": {
+    "frame0_ts": 0.10,
+    "frame0_brightness_min": 42.0,
+    "frame0_brightness_max": 216.0,
+    "frame0_contrast_std_min": 38.0,
+    "motion_0_1s_min": 6.5,
+    "audio_mean_db_min": -25.0,
+    "dhash_max_sim": 0.78,
+    "duration_min_s": 11.5,
+    "duration_max_s": 25.0
+  },
+  "l2_funnel_axes": [
+    {"id": "D1_hook_2s", "name_zh": "2秒停划钩子 (2s播放率)", "max_pts": 25, "min_pass_pts": 22, "frames": [1, 2, 3]},
+    {"id": "D2_bridge_4s", "name_zh": "4秒承接与声画同步 (4s播放率)", "max_pts": 15, "min_pass_pts": 13, "frames": [3, 4, 5]},
+    {"id": "D3_retention_psych", "name_zh": "6秒留存与内容心理学递进 (完播率)", "max_pts": 15, "min_pass_pts": 13, "frames": [5, 6, 7]},
+    {"id": "D4_ctr_desire", "name_zh": "点击诱惑与痒点/价格锚 (CTR)", "max_pts": 15, "min_pass_pts": 13, "frames": [6, 7, 8]},
+    {"id": "D5_cvr_close", "name_zh": "顾虑击杀与临门转化 (CVR)", "max_pts": 20, "min_pass_pts": 17, "frames": [6, 7, 8]},
+    {"id": "D6_vn_native", "name_zh": "越南地道口语与原生感", "max_pts": 10, "min_pass_pts": 8, "frames": [1, 2, 3, 4, 5, 6, 7, 8]}
+  ],
+  "keyframe_timestamps_spec": {
+    "description": "8 个漏斗关键帧：0.10s / 0.80s / 1.80s / 3.20s / 4.20s / 7.50s / 11.5s / 倒数1.1s",
+    "fixed_ts": [0.10, 0.80, 1.80, 3.20, 4.20, 7.50, 11.50],
+    "final_offset_from_end": 1.10
+  },
+  "psychology_engines": {
+    "P1_PAIN": {"name_zh": "生活具象痛点", "trigger_zh": "直戳卡米粒/挂鱼汤/刮伤手/低头颈椎痛等具体烦心瞬间"},
+    "P2_FEAR": {"name_zh": "健康/损失恐惧", "trigger_zh": "一人洗碗全家生病、几百K不粘锅被刮报废、床单隐形尘螨"},
+    "P3_ITCH": {"name_zh": "精致/省事痒点", "trigger_zh": "主妇/学生党/上班族高颜值省力生活方式激发向往"},
+    "P4_PAYOFF": {"name_zh": "即时解压爽点", "trigger_zh": "0秒一擦亮银、3秒水冲滑油、咔哒一秒折叠薄至7mm"},
+    "P5_CONTRAST": {"name_zh": "脏旧/新旧视觉反差", "trigger_zh": "黑烂生锈旧物 vs 亮银新品同框对比或单帧前后对比"},
+    "P6_VALUE_BOMB": {"name_zh": "白菜囤货价值锚", "trigger_zh": "算单片低价(1.7K/片) + 买10/20片用一整年 + 买多送多"},
+    "P7_PROOF_FOMO": {"name_zh": "硬核实测 + 涨价催单", "trigger_zh": "猛擦不粘锅0划痕/揉捏测试 + 趁没涨价赶紧下单(kẻo tăng giá tiếc lắm)"}
+  },
+  "vn_native_slang_bank": {
+    "greetings": ["mấy chị ơi", "mấy bà ơi", "mấy vợ ơi", "chị em nội trợ ơi", "mấy bạn sinh viên ơi"],
+    "price_slang": ["cành (千盾)", "ca (千盾)", "giá hạt dẻ (白菜价)", "hời xỉu (超划算)", "rẻ hơn ngoài chợ một nửa (比菜市场便宜一半)"],
+    "clean_power_words": ["sạch bong (光亮洁净)", "sạch kin kít (洗得嘎吱响干净)", "trôi tuột dầu mỡ (油污一冲溜走)", "không dính cơm canh cá (不粘米饭鱼汤)", "0 vết xước (零划痕)"],
+    "fomo_closers": [
+      "tranh thủ bấm giỏ hàng góc trái kẻo vài bữa tăng giá tiếc lắm nha mấy bà!",
+      "deal đang giảm sâu freeship, mấy chị chốt luôn kẻo hết mã ưu đãi nha!",
+      "đang giá tận kho quá hời, mua liền tay kẻo mai về giá gốc tiếc hùi hụi đó!"
+    ],
+    "particle_endings": ["nha", "nè", "luôn á", "đó nha", "liền đi"]
+  },
+  "surgical_fix_actions": [
+    "SWAP_HOOK_CLIP_HIGH_MOTION",
+    "BLACKLIST_DIRTY_CLIP",
+    "CAP_HOOK_DURATION_2_4S",
+    "SLIM_RAISE_HOOK_BANNER",
+    "BOOST_HOOK_ZOOM",
+    "FIX_FINAL_PROMO_CARD",
+    "INJECT_FOMO_PRICE_CTA",
+    "REWRITE_VN_NATIVE_SLANG",
+    "REGENERATE_UNIQUE_CAPTION"
+  ]
+}
