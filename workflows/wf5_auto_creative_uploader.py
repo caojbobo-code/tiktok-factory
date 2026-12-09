@@ -73,7 +73,7 @@ SKU_PRODUCT_MAP: dict[str, dict] = {
     },
     "dishcloth_zero_vn": {
         "product_id": "1738679748299097486",
-        "name_zh": "不沾油加厚钢丝洗碗布",
+        "name_zh": "不沾油加厚钢丝洗碗布(主链)",
         "caption_vi": "Khăn rửa bát lưới bạc không dính dầu mỡ, cọ sạch nồi chảo không trầy #khanruabat #giadung",
         "captions_vi": [
             "Khăn rửa bát lưới bạc không dính dầu mỡ, cọ sạch nồi chảo không trầy #khanruabat #giadung",
@@ -82,6 +82,19 @@ SKU_PRODUCT_MAP: dict[str, dict] = {
             "Combo 20 miếng dùng cả năm cực tiết kiệm, treo lên khô nhanh sạch khuẩn #giadungthongminh",
             "Nồi cháy khét cọ nhẹ là sạch! Khăn lưới bạc viền may chắc chắn không bung sợi #meovatnhabep",
             "Deal hời hôm nay mua combo 10-20 khăn lưới bạc rửa chén freeship tận nhà #sandeal #taphoa",
+        ],
+    },
+    "dishcloth_race2_vn": {
+        "product_id": "1738988477305685390",
+        "name_zh": "不沾油加厚钢丝洗碗布(赛马2链)",
+        "caption_vi": "Chà 1 đường sạch bong dầu mỡ không xước chảo chống dính! Combo 10-20 miếng siêu hời #khanruabat #bep",
+        "captions_vi": [
+            "Chà 1 đường sạch bong dầu mỡ không xước chảo chống dính! Combo 10-20 miếng siêu hời #khanruabat #bep",
+            "Giẻ rửa bát cũ ẩm mốc đầy vi khuẩn? Đổi ngay khăn lưới bạc xả nước trôi sạch dầu #giadung #noitro",
+            "Combo 20 khăn lưới bạc dùng cả năm chỉ 34k! Cọ nồi cháy sạch tinh không đau tay #sandeal #review",
+            "Test trực tiếp trên chảo chống dính không trầy 1 vết! Viền may 2 lớp siêu bền #khanruachen #meovat",
+            "Xả dưới vòi nước trôi sạch dầu mỡ trong 3 giây, treo lên khô ngay không hôi #giadungthongminh",
+            "Chị em nội trợ săn rần rần: 10 miếng 19k, 20 miếng 34k freeship kho Bình Dương #taphoa #chotdon",
         ],
     },
     "eyebrow_razor_fulltest": {
@@ -227,7 +240,7 @@ def _has_captcha(page) -> bool:
     return False
 
 
-def _upload_one_batch(page, sku: str, info: dict, batch_items: list[dict]) -> bool:
+def _upload_one_batch(page, sku: str, info: dict, batch_items: list[dict], public_profile: bool = False) -> bool:
     pid = info["product_id"]
     pool = info.get("captions_vi") or [info["caption_vi"]]
     # Rotate Vietnamese ad caption per batch using first file name hash so batches never repeat identical copy
@@ -339,13 +352,18 @@ def _upload_one_batch(page, sku: str, info: dict, batch_items: list[dict]) -> bo
         except Exception:
             pass
 
-    # Ensure "在公开的 TikTok 主页显示" is UNCHECKED (dark-post ads!)
+    # Toggle "在公开的 TikTok 主页显示": ON for curated elite WF17 videos (organic likes/comments!), OFF for dark-post ads
     try:
         pub_row = page.locator("label:has-text('在公开的 TikTok 主页显示'), div:has-text('在公开的 TikTok 主页显示')").last
         pub_cb = pub_row.locator("input[type='checkbox']").first
-        if pub_cb.count() > 0 and pub_cb.is_checked():
-            pub_cb.uncheck(force=True)
-            page.wait_for_timeout(300)
+        if pub_cb.count() > 0:
+            if public_profile and not pub_cb.is_checked():
+                pub_cb.check(force=True)
+                page.wait_for_timeout(300)
+                print("    -> 已开启「在公开的 TikTok 主页显示」（同步吃自然流点赞评论背书！）", flush=True)
+            elif (not public_profile) and pub_cb.is_checked():
+                pub_cb.uncheck(force=True)
+                page.wait_for_timeout(300)
     except Exception:
         pass
 
@@ -382,6 +400,8 @@ def run_uploader(
     include_razor: bool = False,
     headless: bool = False,
     login_wait_s: int = 180,
+    public_profile: bool = False,
+    cdp_port: int = 9222,
 ) -> dict:
     from playwright.sync_api import sync_playwright
 
@@ -414,7 +434,7 @@ def run_uploader(
     uploaded_total = 0
     errors: list[str] = []
 
-    with acquire_cdp_lock("WF5", wait_timeout_s=600), sync_playwright() as p:
+    with acquire_cdp_lock("WF5", wait_timeout_s=600, port=cdp_port), sync_playwright() as p:
         launch_kwargs = dict(
             user_data_dir=str(PROFILE_DIR),
             headless=headless,
@@ -425,14 +445,14 @@ def run_uploader(
             launch_kwargs["channel"] = channel
         attached = False
         try:
-            # Close any stale leftover manage-analyze tabs on CDP 9222 via raw HTTP so connect_over_cdp never hangs!
+            # Close any stale leftover manage-analyze tabs on target CDP port via raw HTTP so connect_over_cdp never hangs!
             import urllib.request as _ur
-            _tabs = json.loads(_ur.urlopen("http://127.0.0.1:9222/json/list", timeout=3).read())
+            _tabs = json.loads(_ur.urlopen(f"http://127.0.0.1:{cdp_port}/json/list", timeout=3).read())
             _pages = [t for t in _tabs if t.get("type") == "page"]
             for _t in _pages:
                 if "manage-analyze" in (_t.get("url") or "") and len(_pages) > 1:
                     try:
-                        _ur.urlopen(f"http://127.0.0.1:9222/json/close/{_t['id']}", timeout=2).read()
+                        _ur.urlopen(f"http://127.0.0.1:{cdp_port}/json/close/{_t['id']}", timeout=2).read()
                     except Exception:
                         pass
         except Exception:
@@ -440,14 +460,14 @@ def run_uploader(
         for _cdp_try in range(2):
             try:
                 # Prefer attaching to the boss's already-logged-in Chrome (session cookies survive, zero relaunch)
-                browser = p.chromium.connect_over_cdp("http://127.0.0.1:9222", timeout=15000)
+                browser = p.chromium.connect_over_cdp(f"http://127.0.0.1:{cdp_port}", timeout=15000)
                 ctx = browser.contexts[0]
                 attached = True
-                print("[WF5] 已接管老板已登录的专用 Chrome (CDP 9222)", flush=True)
+                print(f"[WF5] 已接管老板已登录的专用 Chrome (CDP {cdp_port})", flush=True)
                 break
             except Exception as cdp_err:
                 if _cdp_try == 1:
-                    print(f"[WF5 WARN] CDP 9222 连接失败 ({cdp_err})，尝试独立上下文...", flush=True)
+                    print(f"[WF5 WARN] CDP {cdp_port} 连接失败 ({cdp_err})，尝试独立上下文...", flush=True)
                 else:
                     time.sleep(1.5)
         try:
@@ -478,7 +498,7 @@ def run_uploader(
                 if attached:
                     cur: list[dict] = []
                     cur_bytes = 0
-                    max_bytes = 38 * 1024 * 1024
+                    max_bytes = 45 * 1024 * 1024
                     for it in todo:
                         sz = Path(it["path"]).stat().st_size if Path(it["path"]).exists() else 0
                         if cur and (cur_bytes + sz > max_bytes or len(cur) >= batch_size):
@@ -494,7 +514,7 @@ def run_uploader(
 
                 for bi, chunk in enumerate(chunks, 1):
                     try:
-                        ok = _upload_one_batch(page, sku, info, chunk)
+                        ok = _upload_one_batch(page, sku, info, chunk, public_profile=public_profile)
                         if ok:
                             now_str = time.strftime("%Y-%m-%d %H:%M:%S")
                             for it in chunk:
@@ -566,6 +586,8 @@ def main():
     ap.add_argument("--include-razor", action="store_true", help="Also upload remaining eyebrow_razor_fulltest videos")
     ap.add_argument("--headless", action="store_true", help="Run Chrome headless (only works after initial login)")
     ap.add_argument("--login-wait", type=int, default=120, help="Seconds to wait for login if session expired")
+    ap.add_argument("--public-profile", action="store_true", help="Also publish curated elite videos to public TikTok shop profile for organic likes/comments")
+    ap.add_argument("--cdp-port", type=int, default=9222, help="Chrome CDP port (default 9222)")
     args = ap.parse_args()
     skus = [s.strip() for s in args.skus.split(",") if s.strip()] or None
     res = run_uploader(
@@ -575,6 +597,8 @@ def main():
         include_razor=args.include_razor,
         headless=args.headless,
         login_wait_s=args.login_wait,
+        public_profile=args.public_profile,
+        cdp_port=args.cdp_port,
     )
     sys.exit(0 if res.get("ok") else 1)
 

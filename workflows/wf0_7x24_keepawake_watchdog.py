@@ -199,8 +199,10 @@ def main():
                 ai_map = st.get("ai_hooks_by_sku") or {}
                 ai_hooks_total = sum(int(v or 0) for v in ai_map.values())
 
-                # ── LANE A (GPU 4080): Keep WF4 alive + fill AI Hooks via HK$0 WF7 ─
-                if not wf4_running:
+                # ── LANE A (GPU 4080): WF4 blind 500-video bulk loop PAUSED per Boss directive (2026-12-08) ─
+                # Switch from blind 500-video dilution to curated WF17 0-2s Hook Fission (top 10-15/week)!
+                auto_restart_wf4 = (ROOT / "config" / "wf4_enable_bulk_loop.flag").exists()
+                if auto_restart_wf4 and not wf4_running:
                     res = http_json(
                         "http://127.0.0.1:8799/api/workflows/run",
                         {
