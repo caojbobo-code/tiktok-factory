@@ -34,6 +34,7 @@ import wf7_ai_hook_generator as wf7_mod
 import wf10_auto_dispatch_patrol as wf10_mod
 import wf21_cross_platform_voc_radar as wf21_mod
 import wf22_standalone_cod_scout as wf22_mod
+import wf23_autonomous_evolution_loop as wf23_mod
 import hub_core as core
 import hub_mcp as mcp_mod
 
@@ -312,7 +313,7 @@ CHARACTER_CARDS_FILE = ROOT_DIR / "config" / "character_cards.json"
 ASSET_PACKS_INDEX_FILE = ROOT_DIR / "config" / "asset_packs_index.json"
 SCOUT_12H_ROUNDS_DIR = ROOT_DIR / "config" / "scout_12h_rounds"
 TOP6_XLSX_FILE = SHARED_FILES_DIR / "TOP6_黄金暴利组合_平阳仓首批采购执行表_20261208.xlsx"
-SHARED_ALLOWED_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".txt", ".json"}
+SHARED_ALLOWED_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".txt", ".json", ".html", ".csv", ".md"}
 CONSISTENT_DEMO_META = {
     "mp4_rel": "dishcloth_zero_vn/ai_hooks/samples/ai_hook_dishcloth_zero_vn_demo_chi_lan_consistent.mp4",
     "qc_rel": "dishcloth_zero_vn/ai_hooks/samples/qc_dishcloth_zero_vn_demo_chi_lan_consistent.jpg",
@@ -1481,6 +1482,9 @@ class HubHandler(BaseHTTPRequestHandler):
             ".png": "image/png",
             ".webp": "image/webp",
             ".txt": "text/plain; charset=utf-8",
+            ".md": "text/markdown; charset=utf-8",
+            ".csv": "text/csv; charset=utf-8",
+            ".html": "text/html; charset=utf-8",
             ".json": "application/json; charset=utf-8",
         }
         ctype = ctype_map.get(ext, "application/octet-stream")
@@ -1714,7 +1718,11 @@ class HubHandler(BaseHTTPRequestHandler):
             gr = _read_json_file(GUARDRAILS_FILE, {}) or {}
             cl = _read_json_file(OPS_CHANGELOG_FILE, []) or []
             recent = cl[-8:][::-1] if isinstance(cl, list) else []
-            self._send_json({"ok": True, "mandate": mandate, "guardrails": gr, "recent_changes": recent})
+            brain = wf23_mod.load_brain()
+            self._send_json({"ok": True, "mandate": mandate, "guardrails": gr, "recent_changes": recent, "evolution": brain})
+            return
+        if path == "/api/evolution/status":
+            self._send_json(wf23_mod.get_evolution_status())
             return
         if path.startswith("/api/asset_pack/status/"):
             pid_s = path[len("/api/asset_pack/status/"):].strip("/")
@@ -1734,6 +1742,11 @@ class HubHandler(BaseHTTPRequestHandler):
                 return
             self.send_error(400, "Invalid media path")
             return
+        if path == "/api/evolution/run":
+            res = wf23_mod.run_evolution_cycle(dispatch_agents=bool(body.get("dispatch_agents", True)))
+            self._send_json(res)
+            return
+
         self.send_error(404, "Not found")
 
     def do_POST(self):
@@ -2314,6 +2327,11 @@ class HubHandler(BaseHTTPRequestHandler):
                 self._send_json(res, 200 if res.get("ok") else 400)
             except Exception as exc:
                 self._send_json({"ok": False, "error": f"操作异常: {exc}"}, 500)
+            return
+
+        if path == "/api/evolution/run":
+            res = wf23_mod.run_evolution_cycle(dispatch_agents=bool(body.get("dispatch_agents", True)))
+            self._send_json(res)
             return
 
         self.send_error(404, "Not found")

@@ -1,0 +1,138 @@
+{
+  "schema_version": "1.0",
+  "generation": 1,
+  "updated_at": "2026-12-09 07:12:59",
+  "proven_playbooks": [
+    {
+      "id": "PB01",
+      "domain": "TikTok 投流与客单",
+      "rule": "取消 13K₫ 亏本 5片引流装，主推 20片 35K₫+ 组合装 + 基础 ROI ≥ 2.30（保证促销日有效 ROI ≥ 2.1）",
+      "evidence": "AOV 18K₫ 时同等 CPA 下 ROI 暴跌至 1.05；提 AOV 至 30K+ 可让 ROI 直接翻倍。",
+      "promoted_at": "2026-12-09 07:12:59"
+    },
+    {
+      "id": "PB02",
+      "domain": "4080 自产视频进化",
+      "rule": "严禁 400 条同质混剪稀释素材池；只用 V2 S级(≥90分)多钩子 0% 佣金视频直传，保本 ROI 仅 ~1.45 远优于 15%+7% 达人流",
+      "evidence": "H01_BACTERIA_SHOCK_A 0 消耗自然出 2 单 (CVR 16.7%)，H03_NONSTICK_TEST_A 2s 停划达 48.7% / 6s 留存 38.8%。",
+      "promoted_at": "2026-12-09 07:12:59"
+    },
+    {
+      "id": "PB03",
+      "domain": "跨平台蓝海套利",
+      "rule": "Meta 广告库中连投 ≥90 天的越南 COD 独立站爆品，往往存在 2x–5.7x 溢价空间（如马桶除垢泡沫 199K vs TK 35K），优先抢跑 TK/独立站",
+      "evidence": "WF22 首轮已锁定 50 条 S 级常青独立站爆品与 30 个大卖广告主页。",
+      "promoted_at": "2026-12-09 07:12:59"
+    },
+    {
+      "id": "PB04",
+      "domain": "Shopee 越南控退铁律",
+      "rule": "只铺平阳仓非尺码非易碎标品 + 强制 59K–149K₫ 家庭多件装 + 打包台面单录像 + PiShip 退货保，压死退货率 ≤5%",
+      "evidence": "避开 19K 羊毛党与 15 天无理由退货/开箱验货杀伤，收割 TK/FB 外溢精准搜款流量（搜索广告 ROI 4–8）。",
+      "promoted_at": "2026-12-09 07:12:59"
+    }
+  ],
+  "anti_patterns": [
+    {
+      "id": "AP01",
+      "rule": "严禁听从平台推荐把 GMV Max 有效 ROI 降到 1.5–1.6 空烧；实跑 ROI < 1.75 且消耗 ≥ 150K₫ 必须立刻砍预算或提 ROI 止血",
+      "banned_at": "2026-12-09 07:12:59"
+    },
+    {
+      "id": "AP02",
+      "rule": "严禁把 19K₫ 单件引流品、尺码服饰或易碎品铺上 Shopee 越南站",
+      "banned_at": "2026-12-09 07:12:59"
+    },
+    {
+      "id": "AP03",
+      "rule": "严禁在未核验 1688 真实 500 件大货价前盲目按新人限购价核算毛利",
+      "banned_at": "2026-12-09 07:12:59"
+    }
+  ],
+  "active_hypotheses": [
+    {
+      "id": "EXP-01",
+      "channel": "Kim Cát 本土店",
+      "title": "全店 GMV Max ROI 底线拉升至 2.1–2.6 + 修眉刀预算砍至 100K 止血实验",
+      "baseline": "Day 3 实时 ROI 1.05 (修眉刀1.22 / 支架1.05 / 洗脸扑0.60)",
+      "target": "24h 内全店实跑 ROI 回升至 ≥2.10，单日广告净亏压缩 ≥60%",
+      "status": "running",
+      "started_at": "2026-12-09 07:12:59",
+      "last_check": "2026-12-09 07:12:59 实盘 ROI=1.05 / 订单=27（持续观察24h效果）"
+    },
+    {
+      "id": "EXP-02",
+      "channel": "4080 视频自进化",
+      "title": "洗碗巾 V2 规则包 H01(细菌恐慌) + H03(不粘锅0划痕) 0%佣金素材接力验证",
+      "baseline": "H01 0消耗已自然出2单(CVR 16.7%)；H03 2s=48.7%/6s=38.8%",
+      "target": "将 H01/H03 爆款结构自动复刻裂变到修眉刀/洗脸扑/支架，商家自产视频成交占比从 0% → ≥20%",
+      "status": "running",
+      "started_at": "2026-12-09 07:12:59"
+    },
+    {
+      "id": "EXP-03",
+      "channel": "独立站部 + Shopee 预构建",
+      "title": "自动产出 Top 3 独立站 COD 样板单页 HTML + Shopee 5%退货防线上架包 + 跨境测品派单",
+      "baseline": "仅有选品清单，缺少可直接上线的独立站单页与 Shopee 批量上架表",
+      "target": "全自动生成开箱即用的 COD 独立站 HTML 样板页与 Shopee 妙手导入 CSV，接上账号 5 分钟即可上线",
+      "status": "won",
+      "started_at": "2026-12-09 07:12:59",
+      "result": "已自动产出 24 款 Shopee 防退货上架包 + 3 套越南独立站 COD 样板单页！"
+    }
+  ],
+  "deliverables": {
+    "three_channel_matrix_skus": 25,
+    "shopee_kit_skus": 24,
+    "shopee_kit_csv_url": "/api/media/shared?path=shopee_vn_ready_kit/shopee_vn_whitelist_bulk_upload.csv",
+    "three_channel_md_url": "/api/media/shared?path=shopee_vn_ready_kit/三渠道利润对比与Shopee防退货上架包_latest.md",
+    "cod_landing_pages": [
+      {
+        "slug": "cod_proto_1_muasamthongminhvip_site.html",
+        "domain_ref": "muasamthongminhvip.site",
+        "category": "卫浴除垢",
+        "title_zh": "🚫 不要再擦洗了！马桶刷比你想象的更脏😱 👉 只需一喷，神奇泡沫就会自膨胀，深入每一个脏缝隙——",
+        "price_vnd": 199000,
+        "running_days": 428,
+        "preview_url": "/api/media/shared?path=standalone_cod_pages/cod_proto_1_muasamthongminhvip_site.html",
+        "local_path": "D:\\tk视频工作站\\tri_agent_hub\\shared_files\\standalone_cod_pages\\cod_proto_1_muasamthongminhvip_site.html"
+      },
+      {
+        "slug": "cod_proto_2_smarthomejapan_store.html",
+        "domain_ref": "smarthomejapan.store",
+        "category": "汽车生活",
+        "title_zh": "✅ 高品质 2 向拖把 ✅ 雨刷 - 扫描多个位置 - 多功能厕所雨刷、汽车雨刷、玻璃雨刷 既可",
+        "price_vnd": 189000,
+        "running_days": 420,
+        "preview_url": "/api/media/shared?path=standalone_cod_pages/cod_proto_2_smarthomejapan_store.html",
+        "local_path": "D:\\tk视频工作站\\tri_agent_hub\\shared_files\\standalone_cod_pages\\cod_proto_2_smarthomejapan_store.html"
+      },
+      {
+        "slug": "cod_proto_3_smarthomejapan_store.html",
+        "domain_ref": "smarthomejapan.store",
+        "category": "香氛除味",
+        "title_zh": "⭐️ 厕所清洁棒 - 绿色泡泡清洁 ✅ 产品信息： * 厕所清洁 - 橡皮擦片有助于去除厕所中的",
+        "price_vnd": 190000,
+        "running_days": 400,
+        "preview_url": "/api/media/shared?path=standalone_cod_pages/cod_proto_3_smarthomejapan_store.html",
+        "local_path": "D:\\tk视频工作站\\tri_agent_hub\\shared_files\\standalone_cod_pages\\cod_proto_3_smarthomejapan_store.html"
+      }
+    ],
+    "auto_dispatched_tasks": [
+      {
+        "task_id": 69,
+        "owner": "codex",
+        "title": "[WF23自驱·独立站爆品转TK] 多功能蔬菜切片机 🌟 不再厌倦手工切割 🌟 采用优质"
+      }
+    ]
+  },
+  "evolution_log": [
+    {
+      "gen": 1,
+      "ts": "2026-12-09 07:12:59",
+      "summary": "Gen 1 自主进化完成：重算 25 SKU 三渠道利润矩阵、生成 24 款 Shopee 防退货上架包、产出 3 套可直接部署的越南独立站 COD 样板单页、自动派发 1 项团队协作单",
+      "notes": [
+        "已自动产出 24 款 Shopee 防退货上架包 + 3 套越南独立站 COD 样板单页！"
+      ]
+    }
+  ]
+}

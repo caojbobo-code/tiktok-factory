@@ -15,8 +15,23 @@
   "cumulative_net_pnl_rmb": -125.0,
   "roi_guard_interventions": 4,
   "shops_under_autonomy": [
-    {"shop": "Kim Cát Tâm Điện", "type": "VN_LOCAL", "cdp_ports": [9222, 9223], "role": "主力盈利放量 + 0佣金S级AI视频接力 + 7x24全新池达人建联"},
-    {"shop": "jackcao", "type": "CROSSBORDER", "cdp_ports": [9224], "role": "零库存快速测款赛马 + 独立站高毛利爆品抢跑测试"}
+    {
+      "shop": "Kim Cát Tâm Điện",
+      "type": "VN_LOCAL",
+      "cdp_ports": [
+        9222,
+        9223
+      ],
+      "role": "主力盈利放量 + 0佣金S级AI视频接力 + 7x24全新池达人建联"
+    },
+    {
+      "shop": "jackcao",
+      "type": "CROSSBORDER",
+      "cdp_ports": [
+        9224
+      ],
+      "role": "零库存快速测款赛马 + 独立站高毛利爆品抢跑测试"
+    }
   ],
   "decision_log": [
     {
@@ -30,6 +45,15 @@
       "actor": "antigravity (WF12)",
       "action": "Day 1 首次自动止血 · 严禁 1.5/1.6 空烧",
       "detail": "实盘巡检发现洗碗布促销日有效ROI滑至1.9、修眉刀1.22、支架1.05、洗脸扑0.60 → 已自主执行：洗碗布目标ROI提至2.30(有效2.1)、修眉刀日预算400K→100K止血、笔记本支架&洗脸扑目标ROI提至2.40(有效2.2)，全部经页面刷新核验持久化。"
+    },
+    {
+      "ts": "2026-12-09 07:12:59",
+      "actor": "WF23 自主进化大脑 (Gen 1)",
+      "action": "跨渠道资产自驱产齐（独立站单页 + Shopee防退货包 + 团队派单）",
+      "detail": "Gen 1 自主进化完成：重算 25 SKU 三渠道利润矩阵、生成 24 款 Shopee 防退货上架包、产出 3 套可直接部署的越南独立站 COD 样板单页、自动派发 1 项团队协作单"
     }
-  ]
+  ],
+  "evolution_generation": 1,
+  "shopee_ready_skus": 24,
+  "cod_prototypes_ready": 3
 }

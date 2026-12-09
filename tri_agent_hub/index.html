@@ -499,10 +499,12 @@
             <span class="mc-badge mc-b-purp" id="ckAutoLossBadge">💰 预算池 ¥3,000 · 最大止损 ¥2,000</span>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn-sm" style="background:rgba(16,185,129,.22);border-color:#10b981;color:#a7f3d0;font-weight:700" onclick="triggerEvolutionCycle(this)">🧠 跑一轮自进化</button>
             <button class="btn-sm" style="background:rgba(168,85,247,.25);border-color:var(--agy);color:#f3e8ff;font-weight:700" onclick="switchView('voc');vocSwitchMode('standalone')">🌐 看独立站选品池 →</button>
           </div>
         </div>
         <div id="ckAutoTrace" class="mc-sub" style="color:#d1fae5;line-height:1.55">正在同步双店自主决策流水与独立站 6h 巡航状态...</div>
+        <div id="ckEvoDeliverables" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"></div>
       </div>
       <div class="mc-kpi-grid" id="ckKpiGrid"></div>
       <div class="mc-card" id="ckDailyPlanCard" style="border-color:rgba(168,85,247,.42);background:linear-gradient(180deg,rgba(168,85,247,.08),var(--card))">
@@ -4368,7 +4370,35 @@ async function refreshAutonomyBanner() {
     const trace = decs.map(x => `• [${esc(x.ts || "")}] <b>${esc(x.action || "")}</b>：${esc(x.detail || "")}`).join("<br>");
     const el = document.getElementById("ckAutoTrace");
     if (el) el.innerHTML = trace || "已开启 5 天双店全权托管 + WF22 每日 6 小时独立站深挖。";
+    const evo = d.evolution || {};
+    const deliv = evo.deliverables || {};
+    const dBox = document.getElementById("ckEvoDeliverables");
+    if (dBox && evo.generation) {
+      const chips = [
+        `<span class="mc-badge mc-b-info">🧠 进化大脑 Gen ${evo.generation} · 实战法则 ${(evo.proven_playbooks || []).length}条 · 禁区 ${(evo.anti_patterns || []).length}条</span>`,
+      ];
+      if (deliv.shopee_kit_csv_url) {
+        chips.push(`<a href="${esc(deliv.shopee_kit_csv_url)}" target="_blank" class="mc-badge mc-b-warn" style="text-decoration:none">🛒 Shopee防退货上架表 (${deliv.shopee_kit_skus || 0}品 CSV)</a>`);
+      }
+      (deliv.cod_landing_pages || []).forEach((cp, i) => {
+        chips.push(`<a href="${esc(cp.preview_url)}" target="_blank" class="mc-badge mc-b-ok" style="text-decoration:none">🌐 独立站COD样板页#${i+1} (${esc(cp.domain_ref)})</a>`);
+      });
+      dBox.innerHTML = chips.join("");
+    }
   } catch (e) {}
+}
+
+async function triggerEvolutionCycle(btn) {
+  const old = btn ? btn.textContent : "";
+  if (btn) { btn.disabled = true; btn.textContent = "🧠 进化推演中..."; }
+  try {
+    const r = await (await fetch("/api/evolution/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dispatch_agents: true }) })).json();
+    if (!r.ok) return alert(r.error || "执行失败");
+    await refreshAutonomyBanner();
+    alert(`✅ 自主进化完成 (Gen ${r.generation})！\n${r.summary}`);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = old; }
+  }
 }
 
 async function refreshStandaloneOverview() {
