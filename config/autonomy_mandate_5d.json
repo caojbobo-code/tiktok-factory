@@ -10,10 +10,10 @@
   "recharge_pool_rmb": 3000,
   "max_loss_rmb": 2000,
   "min_roi_floor": 2.0,
-  "cumulative_spend_vnd": 512967,
-  "cumulative_gmv_vnd": 490957,
+  "cumulative_spend_vnd": 653051,
+  "cumulative_gmv_vnd": 618156,
   "cumulative_net_pnl_rmb": -125.0,
-  "roi_guard_interventions": 4,
+  "roi_guard_interventions": 8,
   "shops_under_autonomy": [
     {
       "shop": "Kim Cát Tâm Điện",
@@ -69,9 +69,45 @@
       "actor": "WF3B 跨境建联 + 自愈修复",
       "action": "jackcao 跨境店 Wave 2 成功发出 +80 达人邀约 (累计180人) 并自愈日期选择器",
       "detail": "硅胶防臭地漏芯(7717298022749292306) +40、保鲜膜套(7717298283689756434) +40；自动定位并修复 wf3b 日期弹窗选择器越界匹配 bug。"
+    },
+    {
+      "ts": "2026-12-09 09:15:59",
+      "actor": "WF19 创意加热巡检",
+      "action": "V2 自产 0%佣金 AI 视频重大突破！",
+      "detail": "H01细菌恐慌 0消耗已自然出4单(CVR 25.0% 反超达人标杆21.3%!)；H02 3秒擦焦锅起量 2s=65.0% / 6s=50.0% / CTR=2.82%；H03 不粘锅实测 961曝光 2s=54.5%。继续监控等待加热放量。"
+    },
+    {
+      "ts": "2026-12-09 09:33:04",
+      "actor": "双店守卫 + WF3B",
+      "action": "22:30 通宵防空烧锁流 + jackcao Wave 2 全部收官 (+80达人/累计260人)",
+      "detail": "Kim Cat 洗碗布基础ROI提至2.60(促销日有效2.3)且日预算100万→40万₫，支架/洗脸扑预算压至10万₫；jackcao 魔力擦(7717327060494075655) +40、缝隙刷(7717327155974375175) +40 均成功发出。"
+    },
+    {
+      "ts": "2026-12-09 09:45:33",
+      "actor": "WF23 自主进化大脑 (Gen 2)",
+      "action": "跨渠道资产自驱产齐（独立站单页 + Shopee防退货包 + 团队派单）",
+      "detail": "Gen 2 自主进化完成：重算 25 SKU 三渠道利润矩阵、生成 24 款 Shopee 防退货上架包、产出 3 套可直接部署的越南独立站 COD 样板单页"
+    },
+    {
+      "ts": "2026-12-09 12:16:20",
+      "actor": "WF19 实盘放量监测 (80.1%)",
+      "action": "H01(ROI 1.70盈利) + H06(ROI 3.27黑马) 胜出 · H02 判 KILL_HOOK 淘汰",
+      "detail": "20万加热已花 160.3K₫(80.1%) 出6单：H01(CVR 26.1%/ROI 1.70>保本1.45净赚)、H06(CTR 2.48%/CVR 20%/ROI 3.27 仅花5.8K)、H03(2s 56.7%高留存低转化需杂交H06收口)、H02(花50.5K 0单已花完停烧并淘汰)。"
+    },
+    {
+      "ts": "2026-12-09 12:30:38",
+      "actor": "双店 ROI≥2.0 守卫 (01:30 VN)",
+      "action": "Day 2 跨零点全线解锁 ROI 保障 · 零空烧",
+      "detail": "全部 5 条在投 GMV Max 计划已全部转为「符合投资回报率(ROI)保障资格」；过去 3 小时修眉刀/支架/洗脸扑/赛马2链合计仅温和消耗 17.5K₫，洗碗布基础预算零空烧。无需干预，继续静默守夜。"
+    },
+    {
+      "ts": "2026-12-09 15:22:06",
+      "actor": "WF25 夜间研发进化 (04:20 VN)",
+      "action": "扫描 GitHub 20项目 + YouTube 15案例，并直接实装 V2.4 实盘杂交模板",
+      "detail": "收录 Open-AI-UGC / Tiktok-Agentic-Video / ClipForge 等开源灵感写入 WF25_全网电商自动化灵感库_latest.md；结合 WF19 实盘数据，直接将 H07(H02 61%停划开头×H06 2.68%CTR炸价收口) 与 H08(H03 57.5%留存开头×H01 29.2%CVR恐慌收口) 实装进 WF17。"
     }
   ],
-  "evolution_generation": 1,
+  "evolution_generation": 2,
   "shopee_ready_skus": 24,
   "cod_prototypes_ready": 3,
   "profit_milestone_date": "2026-12-16",

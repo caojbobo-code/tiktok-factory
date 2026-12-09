@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "generation": 1,
-  "updated_at": "2026-12-09 07:54:12",
+  "generation": 2,
+  "updated_at": "2026-12-09 09:45:33",
   "proven_playbooks": [
     {
       "id": "PB01",
@@ -37,6 +37,13 @@
       "rule": "WF17 强制启用跨视频 LRU 防复用账本 (clip_usage_ledger.json) 优先抽 0 次使用新镜头；WF24 每日自动补血 4 大品多角度实拍切片，杜绝镜头反复调用与算法去重限流",
       "evidence": "老板实盘审片直指反复调用同镜头痛点；审计发现修眉刀 01_hook_pain 仅 2 条、洗脸扑仅 5 条、洗碗布 05_ending_packshot 为 0",
       "promoted_at": "2026-12-09 07:28:50"
+    },
+    {
+      "id": "PB06",
+      "domain": "V2 钩子实盘胜负与杂交进化",
+      "rule": "0%佣金实盘已证：H01细菌恐慌(CVR 26.1%/ROI 1.70盈利)与H06价格炸弹(CTR 2.48%/ROI 3.27)为转化赢家；H03不粘锅实测(2s 56.7%/6s 45.7%)为吸睛王；下一代 V2.4 定向杂交【H03强吸睛开头 + H01痛点/H06 20片34K价格炸弹收口】，彻底淘汰 H02(50K 0单)",
+      "evidence": "WF19 160K₫实盘消耗逐条归因(2026-12-10 01:15 VN)",
+      "promoted_at": "2026-12-09 12:16:20"
     }
   ],
   "anti_patterns": [
@@ -70,7 +77,7 @@
       "target": "24h 内全店实跑 ROI 回升至 ≥2.10，单日广告净亏压缩 ≥60%",
       "status": "running",
       "started_at": "2026-12-09 07:12:59",
-      "last_check": "2026-12-09 07:12:59 实盘 ROI=1.05 / 订单=27（持续观察24h效果）"
+      "last_check": "2026-12-09 09:45:33 实盘 ROI=0.99 / 订单=34（持续观察24h效果）"
     },
     {
       "id": "EXP-02",
@@ -138,19 +145,21 @@
         "local_path": "D:\\tk视频工作站\\tri_agent_hub\\shared_files\\standalone_cod_pages\\cod_proto_3_smarthomejapan_store.html"
       }
     ],
-    "auto_dispatched_tasks": [
-      {
-        "task_id": 69,
-        "owner": "codex",
-        "title": "[WF23自驱·独立站爆品转TK] 多功能蔬菜切片机 🌟 不再厌倦手工切割 🌟 采用优质"
-      }
-    ]
+    "auto_dispatched_tasks": []
   },
   "evolution_log": [
     {
       "gen": 1,
       "ts": "2026-12-09 07:12:59",
       "summary": "Gen 1 自主进化完成：重算 25 SKU 三渠道利润矩阵、生成 24 款 Shopee 防退货上架包、产出 3 套可直接部署的越南独立站 COD 样板单页、自动派发 1 项团队协作单",
+      "notes": [
+        "已自动产出 24 款 Shopee 防退货上架包 + 3 套越南独立站 COD 样板单页！"
+      ]
+    },
+    {
+      "gen": 2,
+      "ts": "2026-12-09 09:45:33",
+      "summary": "Gen 2 自主进化完成：重算 25 SKU 三渠道利润矩阵、生成 24 款 Shopee 防退货上架包、产出 3 套可直接部署的越南独立站 COD 样板单页",
       "notes": [
         "已自动产出 24 款 Shopee 防退货上架包 + 3 套越南独立站 COD 样板单页！"
       ]
@@ -170,5 +179,224 @@
   "continuous_hunting": {
     "products": "WF22 每日6h独立站深挖 + FastMoss专业版交叉核价",
     "shots": "WF24 每日自动补血多角度实拍切片 + WF17 LRU跨视频防复用"
-  }
+  },
+  "rd_last_scanned_at": "2026-12-09 15:21:49",
+  "rd_github_top": [
+    {
+      "source": "GitHub",
+      "topic": "AI短视频自动化剪辑",
+      "name": "ArcReel/ArcReel",
+      "stars": 7456,
+      "updated": "2026-12-09",
+      "desc": "AI Agent 驱动的开源可自部署视频工作台：将小说与剧本转为角色、场景、道具资产、分镜、视频和剪映草稿，支持跨镜头一致性、多供应商与费用追踪 | Self-hosted AI video workspace for stories, storyboards and short-form video producti",
+      "url": "https://github.com/ArcReel/ArcReel"
+    },
+    {
+      "source": "GitHub",
+      "topic": "AI带货UGC生成",
+      "name": "omnimux-ai/omnimux-client",
+      "stars": 178,
+      "updated": "2026-12-09",
+      "desc": "Open-source local AI video studio & editor for e-commerce product videos, UGC ads & AI agent workflows (macOS/Windows). 开源本地 AI 电商带货与 UGC 短视频工作台，集成数字人资产库、灵感拆解、无",
+      "url": "https://github.com/omnimux-ai/omnimux-client"
+    },
+    {
+      "source": "GitHub",
+      "topic": "AI短视频自动化剪辑",
+      "name": "stkzlv/ContentEngineAI",
+      "stars": 13,
+      "updated": "2026-12-07",
+      "desc": "AI-powered video production pipeline that scrapes e-commerce products, generates short-form review videos with voiceover and subtitles, and publishes them to Yo",
+      "url": "https://github.com/stkzlv/ContentEngineAI"
+    },
+    {
+      "source": "GitHub",
+      "topic": "TikTok电商自动化Agent",
+      "name": "hazelhu644-collab/tiktok-creator-sop-tool",
+      "stars": 11,
+      "updated": "2026-12-01",
+      "desc": "AI-powered creator outreach and collaboration platform for TikTok Shop sellers.",
+      "url": "https://github.com/hazelhu644-collab/tiktok-creator-sop-tool"
+    },
+    {
+      "source": "GitHub",
+      "topic": "ComfyUI商品/一致性视频",
+      "name": "JanRTstudio/comfyui-workflows",
+      "stars": 5,
+      "updated": "2026-12-08",
+      "desc": "Free ComfyUI workflows from the JanRT Studio videos: one folder per video, each with its models and how to use it.",
+      "url": "https://github.com/JanRTstudio/comfyui-workflows"
+    },
+    {
+      "source": "GitHub",
+      "topic": "AI短视频自动化剪辑",
+      "name": "guillempuche/shorts-studio",
+      "stars": 3,
+      "updated": "2026-11-29",
+      "desc": "Turn audio into vertical short videos with AI images, word-timed captions and FFmpeg: a CLI and MCP server for Reels, TikTok and YouTube Shorts.",
+      "url": "https://github.com/guillempuche/shorts-studio"
+    },
+    {
+      "source": "GitHub",
+      "topic": "TikTok电商自动化Agent",
+      "name": "jonji886/tiktok-light-listing",
+      "stars": 2,
+      "updated": "2026-12-03",
+      "desc": "AI Agent Skill: TikTok Shop 跨境铺货六段链路自动化 — 选品 / 1688采集 / 认领 / 图片本地化 / 定价 / 发布回查",
+      "url": "https://github.com/jonji886/tiktok-light-listing"
+    },
+    {
+      "source": "GitHub",
+      "topic": "ComfyUI商品/一致性视频",
+      "name": "axior/ComfyUI-DOGMA-Nodes",
+      "stars": 1,
+      "updated": "2026-11-12",
+      "desc": "Custom ComfyUI nodes for DOGMA AI video workflows.",
+      "url": "https://github.com/axior/ComfyUI-DOGMA-Nodes"
+    },
+    {
+      "source": "GitHub",
+      "topic": "AI带货UGC生成",
+      "name": "kaishinglo-create/ugc-affiliate-creator-clipping-os",
+      "stars": 1,
+      "updated": "2026-12-09",
+      "desc": "Autonomous multi-agent business ecosystem for UGC Affiliate, Creator Revenue, Video Clipping and Amazon KDP, integrating AI content production, digital advertis",
+      "url": "https://github.com/kaishinglo-create/ugc-affiliate-creator-clipping-os"
+    },
+    {
+      "source": "GitHub",
+      "topic": "AI短视频自动化剪辑",
+      "name": "juw12/sunting",
+      "stars": 0,
+      "updated": "2026-12-09",
+      "desc": "Local AI video editor for Sony a6400 footage: picks the good parts, cuts a short diary-style video, and shows every cut on a review board. ffmpeg, Whisper, Remo",
+      "url": "https://github.com/juw12/sunting"
+    },
+    {
+      "source": "GitHub",
+      "topic": "AI短视频自动化剪辑",
+      "name": "VoHoang07/tool_scan_video_tiktok",
+      "stars": 0,
+      "updated": "2026-11-13",
+      "desc": "Automated Python pipeline & scheduler for sourcing, splitting, localizing, AI-dubbing, and publishing short-form videos across 10 TikTok channels",
+      "url": "https://github.com/VoHoang07/tool_scan_video_tiktok"
+    },
+    {
+      "source": "GitHub",
+      "topic": "ComfyUI商品/一致性视频",
+      "name": "faresmohamed260/renderlab",
+      "stars": 0,
+      "updated": "2026-12-02",
+      "desc": "Production AI media workspace for durable image/video generation, editing, animation, and ComfyUI workflow orchestration.",
+      "url": "https://github.com/faresmohamed260/renderlab"
+    }
+  ],
+  "rd_youtube_top": [
+    {
+      "source": "YouTube",
+      "topic": "AI UGC带货视频自动化",
+      "name": "Create Realistic AI UGC Ads from Viral Videos with Sora 2... (Topview's NEW UGC AI Agent)",
+      "views": 311729,
+      "channel": "Jonny Shapland",
+      "url": "https://www.youtube.com/watch?v=k-PuwUlplyw"
+    },
+    {
+      "source": "YouTube",
+      "topic": "AI出海独立站自动化工作流",
+      "name": "2026 AI電商從0到1教學｜選品+建站+投放，最後實操驗證能不能出單",
+      "views": 165048,
+      "channel": "马尔科Mark",
+      "url": "https://www.youtube.com/watch?v=x6s3TT8niik"
+    },
+    {
+      "source": "YouTube",
+      "topic": "AI UGC带货视频自动化",
+      "name": "This Is The Only Way To Make Realistic AI UGC (New Method)",
+      "views": 155755,
+      "channel": "Ads with Cami",
+      "url": "https://www.youtube.com/watch?v=6zeremfeank"
+    },
+    {
+      "source": "YouTube",
+      "topic": "AI UGC带货视频自动化",
+      "name": "How to Make Viral AI UGC Ads in 2026 (Full Workflow)",
+      "views": 139832,
+      "channel": "ElevenLabs",
+      "url": "https://www.youtube.com/watch?v=_H01wcSCEko"
+    },
+    {
+      "source": "YouTube",
+      "topic": "AI UGC带货视频自动化",
+      "name": "How to Make Viral AI UGC for TikTok Ads (Step by Step)",
+      "views": 120142,
+      "channel": "Youri van Hofwegen",
+      "url": "https://www.youtube.com/watch?v=JOWcBEIk94U"
+    },
+    {
+      "source": "YouTube",
+      "topic": "AI出海独立站自动化工作流",
+      "name": "用 AI 把跨境电商产品图片做成 YouTube / TikTok 广告视频｜完整实战教程",
+      "views": 6060,
+      "channel": "和有风一起学习跨境电商",
+      "url": "https://www.youtube.com/watch?v=oLuCkj0KWCk"
+    },
+    {
+      "source": "YouTube",
+      "topic": "AI UGC带货视频自动化",
+      "name": "How to Create TikTok Shop Shoppable Videos Using FREE AI Tools (Step-by-Step)",
+      "views": 3430,
+      "channel": "Pholars Empire",
+      "url": "https://www.youtube.com/watch?v=wKFelN_TTj0"
+    },
+    {
+      "source": "YouTube",
+      "topic": "AI出海独立站自动化工作流",
+      "name": "跨境卖家怎样用 AI Agent？Codex 选品、调研与 5 项自动化工作｜SCT 一期 W1 P1",
+      "views": 2307,
+      "channel": "SCT出海-Scott",
+      "url": "https://www.youtube.com/watch?v=81FK6mi63ew"
+    },
+    {
+      "source": "YouTube",
+      "topic": "AI出海独立站自动化工作流",
+      "name": "用 AI Agent 做跨境选品：Codex 分析 Amazon 差评、Reddit 与趋势｜SCT 一期 W1 P2",
+      "views": 1081,
+      "channel": "SCT出海-Scott",
+      "url": "https://www.youtube.com/watch?v=w4sYRnnpPRU"
+    },
+    {
+      "source": "YouTube",
+      "topic": "AI出海独立站自动化工作流",
+      "name": "选品别只看数据平台：10分钟挖出5000条真实需求",
+      "views": 841,
+      "channel": "SCT出海-Scott",
+      "url": "https://www.youtube.com/watch?v=yPmSasUvWOQ"
+    }
+  ],
+  "rd_inspirations": [
+    {
+      "id": "RD-01",
+      "source": "GitHub/YouTube + WF19 实盘数据",
+      "idea": "模块化『强留存开头 × 高转化收口』视频自动杂交（Hook-Body-Close 独立乐高基因库）",
+      "action_for_us": "将 WF19 实证的 H02/H03 高停划开头(61% 2s) 与 H01/H06 高转化收口(29% CVR / 2.68% CTR) 解耦杂交，直接沉淀为 WF17 V2.4 新一代王炸模板",
+      "status": "adopted_ready",
+      "added_at": "2026-12-09 15:21:09"
+    },
+    {
+      "id": "RD-02",
+      "source": "GitHub 开源 ComfyUI/视频生态",
+      "idea": "多角度实拍镜头语义向量检索（CLIP/SigLIP 按台词自动匹配最贴合画面 + 防复用）",
+      "action_for_us": "在 WF24 补血后的 shot_bank 上叠加轻量化帧标签，按每句越南语口播动作词（刷焦锅/冲油污/贴不粘锅）精准匹配 0 次使用新鲜镜头，杜绝音画错位",
+      "status": "queued_next",
+      "added_at": "2026-12-09 15:21:09"
+    },
+    {
+      "id": "RD-03",
+      "source": "出海 AI 独立站/UGC 自动化工作流",
+      "idea": "单品多渠道素材一键三用（TK 竖屏 9:16 挂车版 + FB/IG 独立站 COD 5折包邮尾帧版 + Shopee 主图 1:1 动图版）",
+      "action_for_us": "4080 每产 1 条 S 级过审视频，自动顺带渲染 1 条去 TK 引导换『50% OFF FREESHIP COD』尾帧的 FB 独立站投流版，零额外制作成本供后期独立站部直接投放",
+      "status": "queued_next",
+      "added_at": "2026-12-09 15:21:09"
+    }
+  ]
 }
