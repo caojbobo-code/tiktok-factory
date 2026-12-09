@@ -79,5 +79,7 @@
     }
   ],
   "submit_responses": [],
-  "reload_verified": true
+  "reload_verified": true,
+  "status": "STOPPED_BY_BOSS",
+  "stopped_at": "2026-12-09 06:26:09"
 }

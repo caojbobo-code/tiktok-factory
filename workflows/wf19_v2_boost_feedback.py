@@ -508,9 +508,16 @@ def main():
         print(f"[WF19 ERROR] Missing or empty {cfg_path}", flush=True)
         sys.exit(2)
 
-    is_race2 = "race2" in cfg_path.name.lower()
-    out_json = (ROOT / "config" / "dishcloth_race2_v22_boost_feedback_latest.json") if is_race2 else LATEST_JSON_PATH
-    out_md = (ROOT / "tri_agent_hub" / "shared_files" / "洗碗巾赛马2链_V2.2_NativeUGC_20万加热复盘报告_latest.md") if is_race2 else REPORT_MD_PATH
+    low_nm = cfg_path.name.lower()
+    if "v23" in low_nm:
+        out_json = ROOT / "config" / "dishcloth_link1_v23_boost_feedback_latest.json"
+        out_md = ROOT / "tri_agent_hub" / "shared_files" / "洗碗布老主链_V2.3_强对比真分屏_20万加热复盘报告_latest.md"
+    elif "race2" in low_nm:
+        out_json = ROOT / "config" / "dishcloth_race2_v22_boost_feedback_latest.json"
+        out_md = ROOT / "tri_agent_hub" / "shared_files" / "洗碗巾赛马2链_V2.2_NativeUGC_20万加热复盘报告_latest.md"
+    else:
+        out_json = LATEST_JSON_PATH
+        out_md = REPORT_MD_PATH
 
     live = fetch_live_boost_metrics(cfg, cdp_port=args.cdp_port)
     summary = build_feedback(cfg, live, run_calibrator=not args.no_calibrator, out_json_path=out_json, out_md_path=out_md)
