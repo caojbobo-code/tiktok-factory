@@ -53,6 +53,8 @@ _sliced_manifest.json
 _chk/
 *.log
 tri_agent_hub/hub.db*
+tri_agent_hub/voc_radar.db*
+products/_voc_inbox/
 tri_agent_hub/_codex_last_msg_*.txt
 tri_agent_hub/BOARD_SUMMARY.md
 tri_agent_hub/dispatch_queue/

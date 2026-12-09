@@ -32,6 +32,7 @@ import cdp_lock
 import disk_janitor
 import wf7_ai_hook_generator as wf7_mod
 import wf10_auto_dispatch_patrol as wf10_mod
+import wf21_cross_platform_voc_radar as wf21_mod
 import hub_core as core
 import hub_mcp as mcp_mod
 
@@ -1646,6 +1647,40 @@ class HubHandler(BaseHTTPRequestHandler):
         if path == "/api/scout/pool":
             self._send_json(_scout_pool_data())
             return
+        if path == "/api/voc/overview":
+            self._send_json(wf21_mod.get_overview())
+            return
+        if path == "/api/voc/scan/status":
+            with wf21_mod.SCAN_LOCK:
+                st = dict(wf21_mod.SCAN_STATE)
+            self._send_json({"ok": True, "scan_state": st})
+            return
+        if path == "/api/voc/items":
+            kw_raw = (qs.get("keyword_id") or [""])[0].strip()
+            kw_id = int(kw_raw) if kw_raw.isdigit() else None
+            plat = (qs.get("platform") or ["all"])[0]
+            gap_only = (qs.get("gap_only") or ["0"])[0] == "1"
+            starred_only = (qs.get("starred_only") or ["0"])[0] == "1"
+            scaling_only = (qs.get("scaling_only") or ["0"])[0] == "1"
+            q_search = (qs.get("search") or [""])[0]
+            sort_by = (qs.get("sort") or ["score"])[0]
+            try:
+                lim = int((qs.get("limit") or ["80"])[0])
+            except Exception:
+                lim = 80
+            self._send_json(
+                wf21_mod.list_items(
+                    keyword_id=kw_id,
+                    platform=plat,
+                    gap_only=gap_only,
+                    starred_only=starred_only,
+                    scaling_only=scaling_only,
+                    search=q_search,
+                    sort=sort_by,
+                    limit=lim,
+                )
+            )
+            return
         if path.startswith("/api/asset_pack/status/"):
             pid_s = path[len("/api/asset_pack/status/"):].strip("/")
             res = _get_asset_pack_status(pid_s)
@@ -2147,6 +2182,70 @@ class HubHandler(BaseHTTPRequestHandler):
                 return
             ok = cdp_lock.ensure_cdp_browser(port=port, sync_from_port=(9223 if port == 9222 else (9222 if port == 9223 else None)))
             self._send_json({"ok": ok, "port": port, "message": f"Chrome 专窗 CDP {port} 已拉起" if ok else f"拉起 CDP {port} 失败"})
+            return
+
+        if path == "/api/voc/keyword/add":
+            res = wf21_mod.add_keyword(
+                keyword=str(body.get("keyword") or ""),
+                keyword_zh=str(body.get("keyword_zh") or ""),
+                group_name=str(body.get("group_name") or "产品核心痛点"),
+                category=str(body.get("category") or "综合家居"),
+            )
+            self._send_json(res, 200 if res.get("ok") else 400)
+            return
+
+        if path == "/api/voc/keyword/delete":
+            try:
+                kid = int(body.get("id") or 0)
+            except Exception:
+                kid = 0
+            if kid <= 0:
+                self._send_json({"ok": False, "error": "Invalid keyword id"}, 400)
+                return
+            self._send_json(wf21_mod.delete_keyword(kid))
+            return
+
+        if path == "/api/voc/scan":
+            with wf21_mod.SCAN_LOCK:
+                if wf21_mod.SCAN_STATE.get("running"):
+                    self._send_json({"ok": False, "error": "雷达正在扫描中，请稍候片刻"}, 200)
+                    return
+            kw_id = int(body["keyword_id"]) if body.get("keyword_id") else None
+            limit_kw = max(1, min(20, int(body.get("limit_keywords") or (1 if kw_id else 6))))
+            plats = body.get("platforms") if isinstance(body.get("platforms"), list) else ["meta", "shorts"]
+            threading.Thread(
+                target=wf21_mod.run_scan,
+                kwargs={"keyword_id": kw_id, "limit_keywords": limit_kw, "platforms": plats},
+                daemon=True,
+            ).start()
+            self._send_json({"ok": True, "started": True, "message": "跨平台蓝海雷达已启动后台扫描"})
+            return
+
+        if path == "/api/voc/ingest-url":
+            res = wf21_mod.ingest_manual_url(
+                url=str(body.get("url") or ""),
+                keyword_id=int(body.get("keyword_id") or 0),
+            )
+            self._send_json(res, 200 if res.get("ok") else 400)
+            return
+
+        if path == "/api/voc/item/action":
+            try:
+                iid = int(body.get("id") or 0)
+            except Exception:
+                iid = 0
+            if iid <= 0:
+                self._send_json({"ok": False, "error": "Invalid item id"}, 400)
+                return
+            try:
+                res = wf21_mod.item_action(
+                    item_id=iid,
+                    action=str(body.get("action") or ""),
+                    value=str(body.get("value") or ""),
+                )
+                self._send_json(res, 200 if res.get("ok") else 400)
+            except Exception as exc:
+                self._send_json({"ok": False, "error": f"操作异常: {exc}"}, 500)
             return
 
         self.send_error(404, "Not found")

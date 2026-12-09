@@ -24,7 +24,62 @@
       --red: #ef4444;
     }
     * { box-sizing: border-box; }
-    #panel-cockpit, #panel-video-live, #panel-ops, #panel-affiliate, #panel-scout-pool, #panel-approvals { overflow-y: auto; }
+    #panel-cockpit, #panel-video-live, #panel-ops, #panel-affiliate, #panel-scout-pool, #panel-voc, #panel-approvals { overflow-y: auto; }
+    /* VOC CROSS-PLATFORM BLUE-OCEAN RADAR (WF21) */
+    .voc-layout { display: grid; grid-template-columns: 278px minmax(0, 1fr); gap: 12px; align-items: start; }
+    @media (max-width: 1120px) { .voc-layout { grid-template-columns: 1fr; } }
+    .voc-side { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 11px; display: flex; flex-direction: column; gap: 10px; position: sticky; top: 0; max-height: calc(100vh - 150px); overflow-y: auto; }
+    .voc-plat-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+    .voc-pbtn { background: var(--card2); border: 1px solid var(--border-hi); color: var(--muted); border-radius: 8px; padding: 6px 7px; font-size: 11.5px; font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: .14s; }
+    .voc-pbtn:hover { color: #fff; border-color: var(--agy); }
+    .voc-pbtn.active { background: rgba(168,85,247,.22); border-color: var(--agy); color: #f3e8ff; }
+    .voc-tog-row { display: flex; gap: 5px; flex-wrap: wrap; }
+    .voc-tbtn { background: #0c101b; border: 1px solid var(--border); color: var(--muted); border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 700; cursor: pointer; transition: .14s; }
+    .voc-tbtn.active { background: rgba(245,158,11,.2); border-color: #f59e0b; color: #fde68a; }
+    .voc-add-box { background: #0b0f1a; border: 1px solid var(--border); border-radius: 9px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .voc-add-box input, .voc-add-box select { width: 100%; background: var(--card2); border: 1px solid var(--border-hi); color: #fff; border-radius: 7px; padding: 5px 8px; font-size: 11.5px; }
+    .voc-grp-h { font-size: 11px; font-weight: 800; color: var(--dim); text-transform: uppercase; letter-spacing: .4px; padding: 6px 4px 3px; display: flex; justify-content: space-between; align-items: center; }
+    .voc-kw-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 7px 8px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; transition: .12s; }
+    .voc-kw-item:hover { background: var(--card2); border-color: var(--border); }
+    .voc-kw-item.active { background: rgba(168,85,247,.18); border-color: var(--agy); }
+    .voc-kw-zh { font-size: 12px; font-weight: 700; color: #f1f5f9; line-height: 1.25; }
+    .voc-kw-vi { font-size: 10.5px; color: var(--muted); font-family: Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 158px; }
+    .voc-kw-ops { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .voc-icon-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 6px; padding: 1px 5px; font-size: 11px; cursor: pointer; }
+    .voc-icon-btn:hover { border-color: var(--agy); color: #fff; background: rgba(168,85,247,.2); }
+    .voc-main { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .voc-toolbar { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .voc-tb-row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+    .voc-tb-row input, .voc-tb-row select { background: #0a0d16; border: 1px solid var(--border-hi); color: #fff; border-radius: 8px; padding: 6px 9px; font-size: 12px; }
+    .voc-scan-bar { background: linear-gradient(90deg, rgba(168,85,247,.18), rgba(59,130,246,.16)); border: 1px solid rgba(168,85,247,.5); border-radius: 10px; padding: 9px 12px; display: none; flex-direction: column; gap: 6px; }
+    .voc-scan-bar.show { display: flex; }
+    .voc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(292px, 1fr)); gap: 11px; }
+    .voc-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; transition: border-color .15s, transform .15s; }
+    .voc-card:hover { border-color: var(--border-hi); transform: translateY(-1px); }
+    .voc-card.starred { border-color: rgba(245,158,11,.65); box-shadow: 0 0 0 1px rgba(245,158,11,.2); }
+    .voc-thumb-wrap { position: relative; aspect-ratio: 16/10; background: #05070e; cursor: pointer; overflow: hidden; }
+    .voc-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s; }
+    .voc-thumb-wrap:hover img { transform: scale(1.03); }
+    .voc-play-ov { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.22); opacity: .88; transition: .15s; }
+    .voc-thumb-wrap:hover .voc-play-ov { background: rgba(0,0,0,.4); opacity: 1; }
+    .voc-play-btn { background: rgba(15,23,42,.82); border: 1px solid rgba(255,255,255,.35); color: #fff; border-radius: 999px; padding: 6px 13px; font-size: 12px; font-weight: 800; backdrop-filter: blur(4px); }
+    .voc-top-l { position: absolute; top: 7px; left: 7px; display: flex; gap: 4px; flex-wrap: wrap; }
+    .voc-top-r { position: absolute; top: 7px; right: 7px; display: flex; gap: 4px; }
+    .voc-bot-l { position: absolute; bottom: 0; left: 0; right: 0; padding: 18px 8px 6px; background: linear-gradient(transparent, rgba(0,0,0,.88)); display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #f8fafc; font-weight: 700; }
+    .voc-body { padding: 10px 11px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .voc-title-zh { font-size: 13px; font-weight: 800; color: #fff; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .voc-title-vi { font-size: 11px; color: var(--muted); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .voc-gap-box { border-radius: 7px; padding: 5px 8px; font-size: 11px; line-height: 1.35; border: 1px solid var(--border); background: #0c1220; }
+    .voc-gap-box.hot { background: rgba(16,185,129,.12); border-color: rgba(16,185,129,.42); color: #a7f3d0; }
+    .voc-gap-box.early { background: rgba(59,130,246,.12); border-color: rgba(59,130,246,.42); color: #bfdbfe; }
+    .voc-gap-box.warn { background: rgba(245,158,11,.12); border-color: rgba(245,158,11,.42); color: #fde68a; }
+    .voc-meta-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 11px; color: var(--muted); }
+    .voc-foot { padding: 8px 10px; border-top: 1px solid var(--border); background: #0e1320; display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+    .voc-act-btn { flex: 1; min-width: 78px; background: var(--card2); border: 1px solid var(--border-hi); color: #e2e8f0; border-radius: 7px; padding: 5px 7px; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center; transition: .13s; white-space: nowrap; }
+    .voc-act-btn:hover { border-color: var(--agy); color: #fff; }
+    .voc-act-btn.ok { background: rgba(16,185,129,.18); border-color: #10b981; color: #6ee7b7; }
+    .voc-act-btn.gold { background: rgba(245,158,11,.22); border-color: #f59e0b; color: #fde68a; }
+    .voc-act-btn.purp { background: rgba(168,85,247,.2); border-color: var(--agy); color: #e9d5ff; }
     /* UNIFIED 6-PANEL MISSION CONTROL STYLES */
     .mc-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
     @media (max-width: 1200px) { .mc-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -358,6 +413,7 @@
         <button class="ntab" id="nav-ops" onclick="switchView('ops')"><span>🏪 店铺运营</span><span class="sm-pill sm-todo" id="nav-ops-cnt">健康检查</span></button>
         <button class="ntab" id="nav-affiliate" onclick="switchView('affiliate')"><span>🤝 达人中心</span><span class="sm-pill sm-run" id="nav-aff-cnt">漏斗</span></button>
         <button class="ntab" id="nav-scout-pool" onclick="switchView('scout-pool')"><span>🎯 选品池</span><span class="sm-pill sm-ok" id="nav-pool-cnt">36品</span></button>
+        <button class="ntab" id="nav-voc" onclick="switchView('voc')"><span>📡 蓝海雷达 (VOC)</span><span class="sm-pill sm-run" id="nav-voc-cnt">0视频</span></button>
         <button class="ntab" id="nav-approvals" onclick="switchView('approvals')"><span>🛡️ 审批中心</span><span class="sm-pill sm-todo" id="nav-appr-cnt">0待审</span></button>
       </div>
     </div>
@@ -1063,6 +1119,109 @@
       </div>
     </section>
 
+    <!-- PANEL 6B: CROSS-PLATFORM BLUE-OCEAN VOC RADAR (WF21) -->
+    <section class="pane" id="panel-voc">
+      <div class="mc-kpi-grid">
+        <div class="mc-kpi" style="--kc:var(--agy)">
+          <div class="mc-kpi-lbl"><span>📡 收录爆款视频</span><span class="mc-badge mc-b-purp" id="vocLastRunBadge">待扫描</span></div>
+          <div class="mc-kpi-val" id="vocKpiTotal">0</div>
+          <div class="mc-kpi-sub" id="vocKpiPlatSub">FB 0 · IG 0 · Shorts 0 · TK 0</div>
+        </div>
+        <div class="mc-kpi" style="--kc:var(--codex)">
+          <div class="mc-kpi-lbl"><span>🔥 蓝海缺口 (疑似未上TK)</span><span class="mc-badge mc-b-ok">套利核心</span></div>
+          <div class="mc-kpi-val" id="vocKpiBlue">0</div>
+          <div class="mc-kpi-sub">独立站COD / FB私域 / 高播无小黄车</div>
+        </div>
+        <div class="mc-kpi" style="--kc:var(--grok)">
+          <div class="mc-kpi-lbl"><span>📈 活跃扩量广告 (≥2组)</span><span class="mc-badge mc-b-warn" id="vocSurgeBadge">0起爆</span></div>
+          <div class="mc-kpi-val" id="vocKpiScaling">0</div>
+          <div class="mc-kpi-sub">真金白银在烧钱扩量的越南视频广告</div>
+        </div>
+        <div class="mc-kpi" style="--kc:var(--blue)">
+          <div class="mc-kpi-lbl"><span>📥 已扔进本地素材库</span><span class="mc-badge mc-b-info">4080可用</span></div>
+          <div class="mc-kpi-val" id="vocKpiSaved">0</div>
+          <div class="mc-kpi-sub" id="vocKpiStarSub">⭐ 已标星追踪 0 条</div>
+        </div>
+      </div>
+
+      <div class="voc-scan-bar" id="vocScanBanner">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px">
+          <b id="vocScanText" style="color:#e9d5ff">⚡ 雷达扫描中...</b>
+          <span class="mc-sub" id="vocScanPct">0%</span>
+        </div>
+        <div class="lv-bar" style="margin:0"><div id="vocScanBar" style="width:8%"></div></div>
+      </div>
+
+      <div class="voc-layout">
+        <!-- LEFT SIDEBAR: PLATFORM + KEYWORD TREE -->
+        <aside class="voc-side">
+          <div class="voc-plat-row" id="vocPlatPills">
+            <button class="voc-pbtn active" data-p="all" onclick="vocSetPlatform('all')"><span>🌐 全部</span><span id="vocPCntAll">0</span></button>
+            <button class="voc-pbtn" data-p="facebook" onclick="vocSetPlatform('facebook')"><span>📘 FB广告</span><span id="vocPCntFb">0</span></button>
+            <button class="voc-pbtn" data-p="instagram" onclick="vocSetPlatform('instagram')"><span>📸 IG广告</span><span id="vocPCntIg">0</span></button>
+            <button class="voc-pbtn" data-p="organic" onclick="vocSetPlatform('organic')"><span>▶ Shorts/TK</span><span id="vocPCntOrg">0</span></button>
+          </div>
+
+          <div class="voc-tog-row">
+            <button class="voc-tbtn" id="vocTogGap" onclick="vocToggleFilter('gap')">🔥 仅蓝海缺口</button>
+            <button class="voc-tbtn" id="vocTogScale" onclick="vocToggleFilter('scale')">📈 扩量≥2组</button>
+            <button class="voc-tbtn" id="vocTogStar" onclick="vocToggleFilter('star')">⭐ 已标星</button>
+          </div>
+
+          <div class="voc-add-box">
+            <div style="font-size:11px;font-weight:800;color:#cbd5e1">➕ 添加越南监控词</div>
+            <input id="vocNewKw" placeholder="越南语词（如: bình xịt dầu ăn）" />
+            <div style="display:flex;gap:5px">
+              <input id="vocNewKwZh" placeholder="中文备注（可留空自动翻译）" style="flex:1" />
+            </div>
+            <div style="display:flex;gap:5px">
+              <select id="vocNewKwGrp" style="flex:1">
+                <option value="产品核心痛点">产品核心痛点</option>
+                <option value="需求与场景情绪">需求与场景情绪</option>
+                <option value="种草与求购热词">种草与求购热词</option>
+              </select>
+              <button class="btn-sm" style="background:rgba(168,85,247,.25);border-color:var(--agy);color:#f3e8ff;font-weight:700" onclick="vocAddKeyword(this)">添加</button>
+            </div>
+          </div>
+
+          <div id="vocKwTree" style="display:flex;flex-direction:column;gap:2px"></div>
+        </aside>
+
+        <!-- RIGHT MAIN: TOOLBAR + VIDEO CARD FEED -->
+        <div class="voc-main">
+          <div class="voc-toolbar">
+            <div class="voc-tb-row">
+              <input id="vocSearch" placeholder="🔍 搜索中文译文 / 越文 / 独立站域名 / 广告主..." style="flex:1;min-width:210px" onkeydown="if(event.key==='Enter')refreshVocItems()" />
+              <select id="vocSort" onchange="refreshVocItems()">
+                <option value="score">排序：综合蓝海机会分</option>
+                <option value="ads">排序：在投广告组最多</option>
+                <option value="plays">排序：自然播放量最高</option>
+                <option value="surge">排序：起爆增速优先</option>
+                <option value="newest">排序：最新收录</option>
+              </select>
+              <select id="vocTargetSku" title="点击「扔进素材库」时默认落盘的目标目录">
+                <option value="_voc_inbox">📥 入库：_voc_inbox 通用池</option>
+                <option value="dishcloth_zero_vn">📥 入库：银丝洗碗布 shot_bank</option>
+                <option value="eyebrow_razor_fulltest">📥 入库：修眉刀 shot_bank</option>
+                <option value="oval_face_sponge_vn">📥 入库：洗脸扑 shot_bank</option>
+                <option value="laptop_stand_mini_vn">📥 入库：笔记本支架 shot_bank</option>
+              </select>
+              <button class="btn-sm" onclick="refreshVocItems()">筛选</button>
+              <button class="btn-sm" style="background:rgba(168,85,247,.24);border-color:var(--agy);color:#f3e8ff;font-weight:700" onclick="vocTriggerScan(true)">⚡ 扫当前词</button>
+              <button class="btn-sm" style="background:linear-gradient(90deg,#7c3aed,#db2777);border:none;color:#fff;font-weight:800" onclick="vocTriggerScan(false)">🚀 批量扫6词</button>
+            </div>
+            <div class="voc-tb-row">
+              <input id="vocManualUrl" placeholder="🔗 粘贴任意 TikTok / Facebook / Instagram / Shorts 爆款链接一键收录追踪..." style="flex:1;min-width:240px" />
+              <button class="btn-sm" style="border-color:#10b981;color:#6ee7b7;font-weight:700" onclick="vocIngestManualUrl(this)">➕ 收录单条链接</button>
+              <span class="mc-sub" id="vocListMeta" style="margin-left:auto">加载中...</span>
+            </div>
+          </div>
+
+          <div class="voc-grid" id="vocGrid"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- PANEL 6: APPROVAL CENTER -->
     <section class="pane" id="panel-approvals">
       <div class="mc-card">
@@ -1082,7 +1241,7 @@
       </div>
     </section>
 
-    <div id="lvModal" class="lv-modal" onclick="if(event.target===this)closeLvModal()"><div class="lv-modal-in"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b id="lvModalTitle"></b><button class="btn-sm" onclick="closeLvModal()">✕ 关闭</button></div><video id="lvVideo" controls autoplay playsinline></video></div></div>
+    <div id="lvModal" class="lv-modal" onclick="if(event.target===this)closeLvModal()"><div class="lv-modal-in"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b id="lvModalTitle"></b><button class="btn-sm" onclick="closeLvModal()">✕ 关闭</button></div><video id="lvVideo" controls autoplay playsinline referrerpolicy="no-referrer"></video></div></div>
 
     <!-- WF16: RIGHT SLIDE-OVER DRAWER (SKU VIRAL VIDEOS + 4-PIECE ASSET STUDIO) -->
     <div id="wf16DrawerBackdrop" class="wf16-drawer-bg" onclick="if(event.target===this)closeSkuDrawer()">
@@ -1178,6 +1337,7 @@ const VIEW_DOM = {
   ops:          { nav: "nav-ops",        pane: "panel-ops" },
   affiliate:    { nav: "nav-affiliate",  pane: "panel-affiliate" },
   "scout-pool": { nav: "nav-scout-pool", pane: "panel-scout-pool" },
+  voc:          { nav: "nav-voc",        pane: "panel-voc" },
   approvals:    { nav: "nav-approvals",  pane: "panel-approvals" },
   kanban:       { nav: "nav-kanban",     pane: "view-kanban" },
   workflows:    { nav: "nav-workflows",  pane: "view-workflows" },
@@ -1216,6 +1376,7 @@ function switchView(v) {
     ops:          ["🏪 店铺运营中心", "保本 ROI 利润核算 · 履约健康监控 · 大促作战日历 · 资金改动留痕"],
     affiliate:    ["🤝 达人中心", "6 层全链路转化漏斗 · 待审申样智能推荐 · 越南语买家智能客服草稿箱"],
     "scout-pool": ["🎯 选品池与测品赛马榜", "jackcao 5 天零库存赛马 · 36 品六维评分卡 · 6 周越南春节备货日历"],
+    voc:          ["📡 跨平台蓝海雷达 · VOC (FB / IG / Shorts / TK)", "追踪越南 Facebook/Instagram 扩量视频广告与自然流痛点爆款 · 识别 TikTok Shop 空白期 · 一键扔进素材库 & 1688 核价"],
     approvals:    ["🛡️ 审批中心 & 风控护栏", "自动放行规则 · 高风险改价/佣金/库存审批队列 · 最近执行留痕"],
     kanban:       ["📊 可视化总调度任务看板", "点卡片上的「✅ 老板一键批准并派发」即刻放行执行，无需切回聊天框"],
     workflows:    ["⚙️ 自动化工作流中心", "1. 对标主图详情 · 2. 自动上架 · 3. 达人全新池建联 · 4. 24h 自驱视频厂（一键启停）"],
@@ -1229,6 +1390,7 @@ function switchView(v) {
   if (v === "ops") { refreshOps(); }
   if (v === "affiliate") { refreshAffiliate(); }
   if (v === "scout-pool") { refreshScoutPool(); }
+  if (v === "voc") { refreshVoc(true); }
   if (v === "approvals") { refreshApprovals(); }
   if (v === "workflows") { refreshWorkflows(); refreshDisk(); refreshAiHooks(); refreshBrowsers(); }
 }
@@ -3687,6 +3849,386 @@ async function runAudLabCalibrate(btn) {
   }
 }
 
+// ===== 📡 PANEL VOC: 跨平台蓝海雷达 (WF21) =====
+const vocState = {
+  keywordId: null,
+  platform: "all",
+  gapOnly: false,
+  scaleOnly: false,
+  starOnly: false,
+  keywords: [],
+  items: [],
+  pollTimer: null,
+};
+
+function fmtCompact(n) {
+  const v = Number(n || 0);
+  if (v >= 1000000) return (v / 1000000).toFixed(1) + "M";
+  if (v >= 10000) return (v / 10000).toFixed(1) + "万";
+  if (v >= 1000) return (v / 1000).toFixed(1) + "K";
+  return String(v);
+}
+
+async function refreshVocOverview() {
+  try {
+    const d = await (await fetch("/api/voc/overview")).json();
+    if (!d.ok) return;
+    const st = d.stats || {};
+    const bp = st.by_platform || {};
+    vocState.keywords = d.keywords || [];
+
+    const navBadge = document.getElementById("nav-voc-cnt");
+    if (navBadge) navBadge.textContent = `${st.total || 0}视频`;
+
+    const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setT("vocKpiTotal", fmtNum(st.total || 0));
+    setT("vocKpiBlue", fmtNum(st.blue_ocean || 0));
+    setT("vocKpiScaling", fmtNum(st.scaling_ads || 0));
+    setT("vocKpiSaved", fmtNum(st.saved_to_bank || 0));
+    setT("vocKpiPlatSub", `FB ${bp.facebook || 0} · IG ${bp.instagram || 0} · Shorts ${bp.youtube_shorts || 0} · TK ${bp.tiktok || 0}`);
+    setT("vocKpiStarSub", `⭐ 已标星追踪 ${st.starred || 0} 条`);
+    setT("vocSurgeBadge", `${st.surge || 0}起爆`);
+    setT("vocPCntAll", st.total || 0);
+    setT("vocPCntFb", bp.facebook || 0);
+    setT("vocPCntIg", bp.instagram || 0);
+    setT("vocPCntOrg", (bp.youtube_shorts || 0) + (bp.tiktok || 0));
+
+    const lr = d.last_run;
+    if (lr && lr.finished_at) {
+      setT("vocLastRunBadge", `更新 ${String(lr.finished_at).slice(5, 16)}`);
+    } else if (lr && lr.status === "running") {
+      setT("vocLastRunBadge", "扫描中...");
+    }
+
+    renderVocKeywordTree();
+    updateVocScanBanner(d.scan_state || {});
+  } catch (e) { console.warn("refreshVocOverview err", e); }
+}
+
+function renderVocKeywordTree() {
+  const box = document.getElementById("vocKwTree");
+  if (!box) return;
+  const kws = vocState.keywords || [];
+  const groups = ["产品核心痛点", "需求与场景情绪", "种草与求购热词"];
+  const byGrp = {};
+  kws.forEach(k => {
+    const g = k.group_name || "产品核心痛点";
+    if (!byGrp[g]) byGrp[g] = [];
+    byGrp[g].push(k);
+  });
+
+  let html = `<div class="voc-kw-item ${vocState.keywordId === null ? "active" : ""}" onclick="vocSelectKeyword(null)">
+    <div><div class="voc-kw-zh">🌐 全部监控词</div><div class="voc-kw-vi">全库 ${kws.length} 个越南词汇总</div></div>
+    <span class="mc-badge mc-b-purp">${document.getElementById("vocPCntAll")?.textContent || 0}</span>
+  </div>`;
+
+  groups.forEach(g => {
+    const list = byGrp[g] || [];
+    if (!list.length) return;
+    html += `<div class="voc-grp-h"><span>${esc(g)}</span><span>${list.length}词</span></div>`;
+    list.forEach(k => {
+      const act = vocState.keywordId === k.id ? "active" : "";
+      const cnt = Number(k.item_count || 0);
+      const blue = Number(k.blue_count || 0);
+      html += `<div class="voc-kw-item ${act}" onclick="vocSelectKeyword(${k.id})">
+        <div style="min-width:0;flex:1">
+          <div class="voc-kw-zh">${esc(k.keyword_zh || k.keyword)}</div>
+          <div class="voc-kw-vi" title="${esc(k.keyword)}">${esc(k.keyword)}</div>
+        </div>
+        <div class="voc-kw-ops" onclick="event.stopPropagation()">
+          ${blue > 0 ? `<span class="mc-badge mc-b-ok" style="padding:1px 5px;font-size:10px" title="蓝海缺口数">🔥${blue}</span>` : ""}
+          <span class="mc-badge mc-b-dim" style="padding:1px 6px;font-size:10px">${cnt}</span>
+          <button class="voc-icon-btn" title="立刻单扫该词" onclick="vocTriggerScan(true, ${k.id})">⚡</button>
+          <button class="voc-icon-btn" title="删除监控词" onclick="vocDeleteKeyword(${k.id}, '${esc(k.keyword)}')">×</button>
+        </div>
+      </div>`;
+    });
+  });
+  box.innerHTML = html;
+}
+
+function vocSelectKeyword(id) {
+  vocState.keywordId = id;
+  renderVocKeywordTree();
+  refreshVocItems();
+}
+
+function vocSetPlatform(p) {
+  vocState.platform = p;
+  document.querySelectorAll("#vocPlatPills .voc-pbtn").forEach(b => b.classList.toggle("active", b.dataset.p === p));
+  refreshVocItems();
+}
+
+function vocToggleFilter(kind) {
+  if (kind === "gap") vocState.gapOnly = !vocState.gapOnly;
+  if (kind === "scale") vocState.scaleOnly = !vocState.scaleOnly;
+  if (kind === "star") vocState.starOnly = !vocState.starOnly;
+  document.getElementById("vocTogGap")?.classList.toggle("active", vocState.gapOnly);
+  document.getElementById("vocTogScale")?.classList.toggle("active", vocState.scaleOnly);
+  document.getElementById("vocTogStar")?.classList.toggle("active", vocState.starOnly);
+  refreshVocItems();
+}
+
+function vocGapBadge(st) {
+  const m = {
+    confirmed_blue_ocean: ["💎 老板确认蓝海", "hot"],
+    gap_high:             ["🔥 疑似TK空白蓝海", "hot"],
+    demand_no_cart:       ["🔥 高播无小黄车", "hot"],
+    early_blue_ocean:     ["🚀 早期可切蓝海", "early"],
+    tk_crowded:           ["⚠️ 疑似已上TK", "warn"],
+    unknown:              ["👀 早期收录观察", ""],
+  };
+  return m[st] || m.unknown;
+}
+
+function openVocPlay(idx) {
+  const it = vocState.items[idx];
+  if (!it) return;
+  const playable = it.local_video_url || it.video_stream_url || "";
+  if (playable) {
+    openLvModal(playable, (it.title_zh || it.title_vi || "VOC 爆款视频").slice(0, 64));
+  } else if (it.source_url) {
+    window.open(it.source_url, "_blank", "noopener");
+  }
+}
+
+async function refreshVocItems() {
+  const grid = document.getElementById("vocGrid");
+  const meta = document.getElementById("vocListMeta");
+  if (!grid) return;
+  const p = new URLSearchParams();
+  if (vocState.keywordId) p.set("keyword_id", String(vocState.keywordId));
+  p.set("platform", vocState.platform || "all");
+  if (vocState.gapOnly) p.set("gap_only", "1");
+  if (vocState.scaleOnly) p.set("scaling_only", "1");
+  if (vocState.starOnly) p.set("starred_only", "1");
+  const q = (document.getElementById("vocSearch")?.value || "").trim();
+  if (q) p.set("search", q);
+  const sort = document.getElementById("vocSort")?.value || "score";
+  p.set("sort", sort);
+  p.set("limit", "90");
+
+  try {
+    const d = await (await fetch("/api/voc/items?" + p.toString())).json();
+    if (!d.ok) return;
+    vocState.items = d.items || [];
+    if (meta) {
+      const kwObj = vocState.keywords.find(k => k.id === vocState.keywordId);
+      const kwLbl = kwObj ? `当前词：${kwObj.keyword_zh || kwObj.keyword}` : "全部监控词";
+      meta.textContent = `${kwLbl} · 命中 ${vocState.items.length} 条爆款视频`;
+    }
+    if (!vocState.items.length) {
+      grid.innerHTML = `<div class="mc-card" style="grid-column:1/-1;text-align:center;padding:34px">
+        <div style="font-size:15px;font-weight:800;color:#fff;margin-bottom:6px">📡 当前筛选条件下暂无收录视频</div>
+        <div class="mc-sub" style="margin-bottom:12px">点击右上角「⚡ 扫当前词」或「🚀 批量扫6词」立即抓取越南 Facebook/Instagram 广告与 YouTube Shorts 自然流爆款</div>
+        <div><button class="btn-sm" style="background:var(--agy);border:none;color:#fff;padding:7px 16px;font-weight:800" onclick="vocTriggerScan(!!vocState.keywordId)">⚡ 立即扫描抓一波</button></div>
+      </div>`;
+      return;
+    }
+
+    grid.innerHTML = vocState.items.map((it, idx) => {
+      const plats = Array.isArray(it.platforms) ? it.platforms : [it.platform];
+      const platBadges = [];
+      if (it.platform === "facebook_ads" || plats.includes("facebook")) platBadges.push(`<span class="mc-badge" style="background:rgba(37,99,235,.86);color:#fff">📘 FB</span>`);
+      if (it.platform === "instagram" || plats.includes("instagram")) platBadges.push(`<span class="mc-badge" style="background:rgba(219,39,119,.86);color:#fff">📸 IG</span>`);
+      if (it.platform === "youtube_shorts") platBadges.push(`<span class="mc-badge" style="background:rgba(220,38,38,.86);color:#fff">▶ Shorts</span>`);
+      if (it.platform === "tiktok") platBadges.push(`<span class="mc-badge" style="background:rgba(15,23,42,.92);color:#fff;border:1px solid #38bdf8">🎵 TK</span>`);
+
+      const [gapLbl, gapCls] = vocGapBadge(it.tk_shop_gap_status);
+      const isPaid = it.platform === "facebook_ads" || it.platform === "instagram";
+      const metricLeft = isPaid
+        ? `🔥 ${it.active_ads_count || 1}组在投 · 已跑${it.running_days || 1}天`
+        : `👁 ${fmtCompact(it.plays || 0)}播${it.duration_sec ? ` · ${it.duration_sec}s` : ""}`;
+      const canPlayInline = Boolean(it.local_video_url || it.video_stream_url);
+      const playLabel = it.local_video_url ? "▶ 播本地MP4" : (it.video_stream_url ? "▶ 直接播高清" : "↗ 打开原视频");
+
+      const savedBtn = it.local_video_url
+        ? `<button class="voc-act-btn ok" onclick="openVocPlay(${idx})">✅ 已入库·播放</button>`
+        : `<button class="voc-act-btn" onclick="vocItemAction(${it.id},'save_bank',this)">📥 扔进素材库</button>`;
+      const starBtn = `<button class="voc-act-btn ${it.is_starred ? "gold" : ""}" style="flex:0 0 auto;min-width:58px" onclick="vocItemAction(${it.id},'toggle_star',this)">${it.is_starred ? "⭐ 已标星" : "☆ 标星"}</button>`;
+      const auditBtn = it.hub_task_id
+        ? `<button class="voc-act-btn purp" onclick="switchView('kanban')">✅ 核价#${it.hub_task_id}</button>`
+        : `<button class="voc-act-btn purp" onclick="vocItemAction(${it.id},'dispatch_audit',this)">💰 1688核价</button>`;
+
+      return `<div class="voc-card ${it.is_starred ? "starred" : ""}">
+        <div class="voc-thumb-wrap" onclick="openVocPlay(${idx})">
+          ${it.thumb_url ? `<img src="${esc(it.thumb_url)}" referrerpolicy="no-referrer" loading="lazy" alt="thumb" onerror="this.style.display='none'" />` : `<div class="lv-nothumb">🎬</div>`}
+          <div class="voc-play-ov"><span class="voc-play-btn">${playLabel}</span></div>
+          <div class="voc-top-l">${platBadges.join("")}</div>
+          <div class="voc-top-r">
+            ${it.is_surge ? `<span class="mc-badge mc-b-bad" style="background:rgba(239,68,68,.9);color:#fff">📈 +${it.velocity_delta_pct || 0}%</span>` : ""}
+            <span class="mc-badge" style="background:rgba(15,23,42,.86);color:#fcd34d;border:1px solid rgba(250,204,21,.45)">⚡${Math.round(it.viral_score || 0)}分</span>
+          </div>
+          <div class="voc-bot-l">
+            <span>${esc(metricLeft)}</span>
+            <span style="opacity:.85;font-weight:600">${esc(it.ad_start_date || String(it.first_seen_at || "").slice(5, 10))}</span>
+          </div>
+        </div>
+        <div class="voc-body">
+          <div class="voc-gap-box ${gapCls}">
+            <b>${gapLbl}</b>${it.tk_shop_gap_reason ? ` · ${esc(it.tk_shop_gap_reason)}` : ""}
+          </div>
+          <div class="voc-title-zh" title="${esc(it.title_zh || it.title_vi)}">${esc(it.title_zh || it.title_vi || "—")}</div>
+          <div class="voc-title-vi" title="${esc(it.title_vi)}">越文：${esc(it.title_vi || "—")}</div>
+          <div class="voc-meta-row">
+            <span>👤 ${esc((it.author_name || "未知").slice(0, 22))}</span>
+            ${it.landing_domain ? `<span class="mc-badge mc-b-info" style="padding:1px 6px;font-size:10px">🌐 ${esc(it.landing_domain)}</span>` : ""}
+            <span class="mc-badge mc-b-dim" style="padding:1px 6px;font-size:10px">#${esc((it.keyword_text || "").slice(0, 18))}</span>
+          </div>
+        </div>
+        <div class="voc-foot">
+          ${savedBtn}
+          ${starBtn}
+          ${auditBtn}
+          ${it.source_url ? `<a href="${esc(it.source_url)}" target="_blank" rel="noopener" class="voc-icon-btn" style="text-decoration:none;padding:4px 6px" title="新标签打开原始广告/视频页">↗</a>` : ""}
+          <button class="voc-icon-btn" style="padding:4px 6px" title="老板确认真蓝海" onclick="vocItemAction(${it.id},'set_gap',this,'confirmed_blue_ocean')">💎</button>
+          <button class="voc-icon-btn" style="padding:4px 6px" title="隐藏忽略此条" onclick="vocItemAction(${it.id},'ignore',this)">✕</button>
+        </div>
+      </div>`;
+    }).join("");
+  } catch (e) {
+    console.warn("refreshVocItems err", e);
+  }
+}
+
+async function refreshVoc(includeItems = true) {
+  await refreshVocOverview();
+  if (includeItems) await refreshVocItems();
+}
+
+function updateVocScanBanner(st) {
+  const b = document.getElementById("vocScanBanner");
+  if (!b) return;
+  if (st && st.running) {
+    b.classList.add("show");
+    const pct = st.total ? Math.max(8, Math.round((st.progress / st.total) * 100)) : 12;
+    document.getElementById("vocScanText").textContent =
+      `⚡ 正在扫描 [${st.progress}/${st.total || "?"}] ${st.current_platform || ""} · 「${st.current_keyword || "..."}」 · 已抓 ${st.items_found || 0} 条（新 ${st.new_items || 0}）`;
+    document.getElementById("vocScanPct").textContent = `${pct}%`;
+    document.getElementById("vocScanBar").style.width = `${pct}%`;
+    if (!vocState.pollTimer) {
+      vocState.pollTimer = setInterval(async () => {
+        const r = await (await fetch("/api/voc/scan/status")).json();
+        updateVocScanBanner(r.scan_state || {});
+        if (currentView === "voc") {
+          refreshVocOverview();
+          refreshVocItems();
+        }
+        if (!r.scan_state || !r.scan_state.running) {
+          clearInterval(vocState.pollTimer);
+          vocState.pollTimer = null;
+          refreshVoc(true);
+        }
+      }, 3500);
+    }
+  } else {
+    b.classList.remove("show");
+    if (vocState.pollTimer) {
+      clearInterval(vocState.pollTimer);
+      vocState.pollTimer = null;
+    }
+  }
+}
+
+async function vocTriggerScan(singleOnly, explicitKwId) {
+  const kwId = explicitKwId || (singleOnly ? vocState.keywordId : null);
+  if (singleOnly && !kwId) {
+    return alert("请先在左侧点击选中 1 个监控词，或直接点「🚀 批量扫6词」！");
+  }
+  const res = await (await fetch("/api/voc/scan", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ keyword_id: kwId, limit_keywords: kwId ? 1 : 6, platforms: ["meta", "shorts"] }),
+  })).json();
+  if (!res.ok) return alert(res.error || "启动扫描失败");
+  updateVocScanBanner({ running: true, progress: 0, total: kwId ? 1 : 6, current_keyword: "连接 Meta 广告库与 YouTube Shorts 越南站..." });
+}
+
+async function vocAddKeyword(btn) {
+  const kw = (document.getElementById("vocNewKw")?.value || "").trim();
+  const zh = (document.getElementById("vocNewKwZh")?.value || "").trim();
+  const grp = document.getElementById("vocNewKwGrp")?.value || "产品核心痛点";
+  if (!kw) return alert("请输入要监控的越南语关键词");
+  if (btn) btn.disabled = true;
+  try {
+    const r = await (await fetch("/api/voc/keyword/add", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ keyword: kw, keyword_zh: zh, group_name: grp }),
+    })).json();
+    if (!r.ok) return alert(r.error || "添加失败");
+    document.getElementById("vocNewKw").value = "";
+    document.getElementById("vocNewKwZh").value = "";
+    vocState.keywordId = r.id;
+    await refreshVoc(true);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function vocDeleteKeyword(id, label) {
+  if (!confirm(`确定删除监控词「${label}」？（已收录的视频仍保留在总库中）`)) return;
+  await fetch("/api/voc/keyword/delete", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id }),
+  });
+  if (vocState.keywordId === id) vocState.keywordId = null;
+  refreshVoc(true);
+}
+
+async function vocIngestManualUrl(btn) {
+  const inp = document.getElementById("vocManualUrl");
+  const u = (inp?.value || "").trim();
+  if (!u) return alert("请先粘贴一条 TikTok / Facebook / Instagram / Shorts 链接");
+  const old = btn ? btn.textContent : "";
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ 解析中..."; }
+  try {
+    const r = await (await fetch("/api/voc/ingest-url", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url: u, keyword_id: vocState.keywordId || 0 }),
+    })).json();
+    if (!r.ok) return alert(r.error || "解析失败");
+    inp.value = "";
+    await refreshVoc(true);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = old; }
+  }
+}
+
+async function vocItemAction(id, action, btn, extraVal) {
+  const old = btn ? btn.textContent : "";
+  let val = extraVal || "";
+  if (action === "save_bank") {
+    val = document.getElementById("vocTargetSku")?.value || "_voc_inbox";
+    if (btn) { btn.disabled = true; btn.textContent = "⏳ 下载中..."; }
+  } else if (action === "dispatch_audit") {
+    if (btn) { btn.disabled = true; btn.textContent = "⏳ 派单中..."; }
+  }
+  try {
+    const r = await (await fetch("/api/voc/item/action", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, action, value: val }),
+    })).json();
+    if (!r.ok) {
+      alert(r.error || "操作失败");
+      if (btn) { btn.disabled = false; btn.textContent = old; }
+      return;
+    }
+    if (action === "save_bank") {
+      alert(`✅ 无水印视频已落盘素材库！\n目录：${r.target_sku} (${r.size_kb} KB)\n现在可以直接点卡片播放本地 MP4，或给 4080 视频厂拆镜！`);
+    } else if (action === "dispatch_audit") {
+      alert(`✅ 已生成四重铁血核价任务 #${r.task_id}！\n可在「📊 可视化任务看板」一键查看并派发执行。`);
+    }
+    await refreshVoc(true);
+  } catch (e) {
+    alert("请求异常: " + e);
+    if (btn) { btn.disabled = false; btn.textContent = old; }
+  }
+}
+
 // Initial boot
 refresh(true);
 refreshCockpit();
@@ -3697,6 +4239,7 @@ refreshWorkflows();
 refreshPatrol();
 refreshApprovals();
 refreshScoutPool();
+refreshVocOverview();
 setTimeout(() => { refreshOps(); refreshAffiliate(); refreshDisk(); refreshAiHooks(); refreshBrowsers(); }, 500);
 </script>
 </body>
