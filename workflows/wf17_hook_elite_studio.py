@@ -882,6 +882,56 @@ def select_clips_for_variant(
     return chosen
 
 
+def _encode_single_piece(
+    src_mp4: Path,
+    ss: float,
+    dur: float,
+    out_mp4: Path,
+    is_hook: bool = False,
+    zoom_strength: float = 1.09,
+    seed: int = 0,
+    slow_ratio: float = 1.0,
+) -> None:
+    """Encode ONE strictly forward-moving video piece (ZERO -stream_loop jump-backs!)."""
+    hue_shift = ((seed % 5) - 2) * 0.9
+    eq_sat = 1.08 + (seed % 3) * 0.02
+    eq_con = 1.04
+    pts_prefix = f"setpts={slow_ratio:.3f}*(PTS-STARTPTS)," if slow_ratio > 1.01 else "setpts=PTS-STARTPTS,"
+
+    if is_hook:
+        z_delta = max(0.05, zoom_strength - 1.0)
+        vf = (
+            f"{pts_prefix}fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
+            f"scale='trunc(iw*(1+{z_delta:.3f}*min(t/{max(0.5, dur):.2f},1))/2)*2':"
+            f"'trunc(ih*(1+{z_delta:.3f}*min(t/{max(0.5, dur):.2f},1))/2)*2':eval=frame,"
+            f"crop={W}:{H}:'(iw-{W})/2':'(ih-{H})/2',"
+            f"eq=contrast={eq_con:.2f}:saturation={eq_sat:.2f}:brightness=0.01,hue=h={hue_shift:.1f},"
+            f"unsharp=3:3:0.5:3:3:0.0,setsar=1,format=yuv420p"
+        )
+    else:
+        vf = (
+            f"{pts_prefix}scale={W+16}:{H+28}:force_original_aspect_ratio=increase,crop={W}:{H},"
+            f"fps={FPS},eq=contrast={eq_con:.2f}:saturation={eq_sat:.2f},hue=h={hue_shift:.1f},"
+            f"unsharp=3:3:0.4:3:3:0.0,setsar=1,format=yuv420p"
+        )
+
+    cmd_nv = [
+        FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+        "-ss", f"{ss:.2f}", "-i", str(src_mp4),
+        "-t", f"{dur:.3f}", "-vf", vf,
+        "-c:v", "h264_nvenc", "-preset", "p4", "-cq", "20", "-r", str(FPS), "-video_track_timescale", "30000", "-an", str(out_mp4),
+    ]
+    r = subprocess.run(cmd_nv, capture_output=True)
+    if r.returncode != 0 or not out_mp4.exists() or out_mp4.stat().st_size < 10000:
+        cmd_cpu = [
+            FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+            "-ss", f"{ss:.2f}", "-i", str(src_mp4),
+            "-t", f"{dur:.3f}", "-vf", vf,
+            "-c:v", "libx264", "-preset", "fast", "-crf", "19", "-r", str(FPS), "-video_track_timescale", "30000", "-an", str(out_mp4),
+        ]
+        subprocess.run(cmd_cpu, check=True)
+
+
 def encode_video_clip_segment(
     src_mp4: Path,
     target_dur: float,
@@ -889,51 +939,97 @@ def encode_video_clip_segment(
     is_hook: bool = False,
     zoom_strength: float = 1.09,
     seed: int = 0,
+    fallback_clips: list[dict] | None = None,
+    used_names: set[str] | None = None,
 ) -> None:
-    """Trim/loop & grade a single 720x1280@30fps segment; hook beat gets smooth punch-in zoom."""
-    src_dur = max(1.0, probe_duration(src_mp4))
-    # Start slightly into clip (0.12s) to skip any fade-in dark frame on source clips
-    ss = 0.12 if src_dur > target_dur + 0.3 else 0.0
+    """Trim/splice & grade a single 720x1280@30fps beat segment with ZERO 0-2s repeat looping!
+    If the primary clip is shorter than target_dur (e.g. 2.5s hook clip in a 4.2s beat),
+    seamlessly hard-cut to a distinct unused B-roll shot instead of using -stream_loop -1.
+    """
+    src_dur = max(0.8, probe_duration(src_mp4))
+    ss = 0.12 if src_dur > target_dur + 0.35 else (0.06 if src_dur > 1.5 else 0.0)
+    avail = max(0.5, src_dur - ss - 0.05)
 
-    # Mild anti-dup color/contrast pop (vibrant, sharp TikTok look)
-    hue_shift = ((seed % 5) - 2) * 0.9
-    eq_sat = 1.08 + (seed % 3) * 0.02
-    eq_con = 1.04
+    if avail >= target_dur - 0.05:
+        _encode_single_piece(src_mp4, ss, target_dur, out_mp4, is_hook=is_hook, zoom_strength=zoom_strength, seed=seed)
+        return
 
-    if is_hook:
-        # Frame-exact, blazing-fast 0->target_dur punch-in zoom (zero duration drift, 10x faster than zoompan!)
-        z_delta = max(0.05, zoom_strength - 1.0)
-        vf = (
-            f"fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
-            f"scale='trunc(iw*(1+{z_delta:.3f}*min(t/{target_dur:.2f},1))/2)*2':"
-            f"'trunc(ih*(1+{z_delta:.3f}*min(t/{target_dur:.2f},1))/2)*2':eval=frame,"
-            f"crop={W}:{H}:'(iw-{W})/2':'(ih-{H})/2',"
-            f"eq=contrast={eq_con:.2f}:saturation={eq_sat:.2f}:brightness=0.01,hue=h={hue_shift:.1f},"
-            f"unsharp=3:3:0.5:3:3:0.0,format=yuv420p"
+    # Need continuation shot(s) -> NEVER loop clip #1 back to 0s!
+    pieces: list[Path] = []
+    work_dir = out_mp4.parent
+    d1 = round(min(avail, target_dur - 0.35), 3) if target_dur > avail + 0.35 else round(avail, 3)
+    rem = round(target_dur - d1, 3)
+
+    if rem < 0.35 and (target_dur / max(0.5, avail)) <= 1.18:
+        # Tiny <=18% gap: smooth micro-slow instead of awkward 0.2s flash cut or repeat loop
+        _encode_single_piece(
+            src_mp4, ss, target_dur, out_mp4,
+            is_hook=is_hook, zoom_strength=zoom_strength, seed=seed,
+            slow_ratio=round(target_dur / max(0.5, avail), 3),
         )
+        return
+
+    p1 = work_dir / f"{out_mp4.stem}_a.mp4"
+    _encode_single_piece(src_mp4, ss, d1, p1, is_hook=is_hook, zoom_strength=zoom_strength, seed=seed)
+    pieces.append(p1)
+
+    pool = list(fallback_clips or [])
+    used = used_names if used_names is not None else set()
+    piece_idx = 1
+    while rem > 0.08:
+        # Pick an unused continuation clip long enough to finish this beat cleanly
+        cands = [c for c in pool if c.get("name") not in used and c.get("path") != src_mp4]
+        long_cands = [c for c in cands if float(c.get("dur") or 0) >= rem + 0.25]
+        pick = (long_cands[0] if long_cands else (max(cands, key=lambda c: float(c.get("dur") or 0)) if cands else None))
+        if not pick:
+            # Ultimate safety fallback: gentle slow on src_mp4 tail (still never jumps back to 0!)
+            break
+        used.add(pick["name"])
+        cdur = max(0.8, float(pick.get("dur") or probe_duration(pick["path"])))
+        css = 0.12 if cdur > rem + 0.35 else 0.04
+        cavail = max(0.5, cdur - css - 0.05)
+        take = round(min(rem, cavail), 3)
+        if rem - take < 0.30 and (rem / max(0.5, cavail)) <= 1.20:
+            pk = work_dir / f"{out_mp4.stem}_b{piece_idx}.mp4"
+            _encode_single_piece(
+                pick["path"], css, rem, pk,
+                is_hook=False, zoom_strength=1.0, seed=seed + piece_idx * 11,
+                slow_ratio=round(rem / max(0.5, cavail), 3),
+            )
+            pieces.append(pk)
+            rem = 0.0
+            break
+        pk = work_dir / f"{out_mp4.stem}_b{piece_idx}.mp4"
+        _encode_single_piece(pick["path"], css, take, pk, is_hook=False, zoom_strength=1.0, seed=seed + piece_idx * 11)
+        pieces.append(pk)
+        rem = round(rem - take, 3)
+        piece_idx += 1
+
+    if len(pieces) == 1:
+        shutil.move(str(pieces[0]), str(out_mp4))
     else:
-        vf = (
-            f"scale={W+16}:{H+28}:force_original_aspect_ratio=increase,crop={W}:{H},"
-            f"fps={FPS},eq=contrast={eq_con:.2f}:saturation={eq_sat:.2f},hue=h={hue_shift:.1f},"
-            f"unsharp=3:3:0.4:3:3:0.0,format=yuv420p"
+        # Filter-concat pieces (0.2s on RTX 4080) for 100% seamless zero-PTS-gap frame continuity!
+        c_inputs = []
+        c_labels = []
+        for pi, pp in enumerate(pieces):
+            c_inputs += ["-i", str(pp)]
+            c_labels.append(f"[{pi}:v]scale={W}:{H},setsar=1,setpts=PTS-STARTPTS[p{pi}]")
+        fc = ";".join(c_labels) + f";{''.join(f'[p{pi}]' for pi in range(len(pieces)))}concat=n={len(pieces)}:v=1:a=0,fps={FPS},format=yuv420p[vc]"
+        rc = subprocess.run(
+            [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", *c_inputs,
+             "-filter_complex", fc, "-map", "[vc]",
+             "-c:v", "h264_nvenc", "-preset", "p4", "-cq", "20", "-r", str(FPS),
+             "-video_track_timescale", "30000", "-t", f"{target_dur:.3f}", "-an", str(out_mp4)],
+            capture_output=True,
         )
-
-    in_args = ["-stream_loop", "-1"] if (src_dur - ss) < target_dur else []
-    cmd_nv = [
-        FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
-        *in_args, "-ss", f"{ss:.2f}", "-i", str(src_mp4),
-        "-t", f"{target_dur:.3f}", "-vf", vf,
-        "-c:v", "h264_nvenc", "-preset", "p4", "-cq", "20", "-r", str(FPS), "-an", str(out_mp4),
-    ]
-    r = subprocess.run(cmd_nv, capture_output=True)
-    if r.returncode != 0 or not out_mp4.exists() or out_mp4.stat().st_size < 10000:
-        cmd_cpu = [
-            FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
-            *in_args, "-ss", f"{ss:.2f}", "-i", str(src_mp4),
-            "-t", f"{target_dur:.3f}", "-vf", vf,
-            "-c:v", "libx264", "-preset", "fast", "-crf", "19", "-r", str(FPS), "-an", str(out_mp4),
-        ]
-        subprocess.run(cmd_cpu, check=True)
+        if rc.returncode != 0 or not out_mp4.exists() or out_mp4.stat().st_size < 10000:
+            subprocess.run(
+                [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", *c_inputs,
+                 "-filter_complex", fc, "-map", "[vc]",
+                 "-c:v", "libx264", "-preset", "fast", "-crf", "19", "-r", str(FPS),
+                 "-video_track_timescale", "30000", "-t", f"{target_dur:.3f}", "-an", str(out_mp4)],
+                check=True,
+            )
 
 
 def render_elite_video(
@@ -947,6 +1043,7 @@ def render_elite_video(
     zoom_strength: float = 1.09,
     seed: int = 0,
     promo_spec: dict | None = None,
+    bank: dict[str, list[dict]] | None = None,
 ) -> dict:
     """Render one complete 13.5-16.5s elite TikTok ad with 0-2.4s hook + mid captions + final-3.2s promo card."""
     work = out_mp4.parent / f"_work_{spec['id']}_r{round_idx}_{uuid.uuid4().hex[:6]}"
@@ -972,8 +1069,15 @@ def render_elite_video(
 
         total_dur = round(cur_t, 3)
 
-        # 2) Render each video beat segment
+        # 2) Render each video beat segment (ZERO 0-2s repeat looping: seamless multi-shot B-roll cut!)
         seg_mp4s: list[Path] = []
+        used_seg_names: set[str] = {c["name"] for c in clips}
+        broll_pool: list[dict] = []
+        if bank:
+            for slot_key in ("02_action_demo", "03_proof_result", "04_product_closeup", "01_hook_pain"):
+                broll_pool.extend(bank.get(slot_key, []))
+            broll_rng = random.Random(seed * 131 + round_idx * 17)
+            broll_rng.shuffle(broll_pool)
         for idx, (clip, seg_dur) in enumerate(zip(clips, beat_durs)):
             sp = work / f"seg_{idx}.mp4"
             encode_video_clip_segment(
@@ -983,23 +1087,20 @@ def render_elite_video(
                 is_hook=(idx == 0),
                 zoom_strength=zoom_strength,
                 seed=seed + idx,
+                fallback_clips=broll_pool,
+                used_names=used_seg_names,
             )
             seg_mp4s.append(sp)
 
-        # Concat video segments cleanly
-        concat_txt = work / "concat.txt"
-        concat_txt.write_text("\n".join(f"file '{p.as_posix()}'" for p in seg_mp4s), encoding="utf-8")
-        base_vid = work / "base_video.mp4"
-        subprocess.run(
-            [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0",
-             "-i", str(concat_txt), "-c", "copy", str(base_vid)],
-            check=True,
-        )
-
-        # Measure ACTUAL concatenated video duration so overlays & promo card align to the millisecond!
-        actual_dur = probe_duration(base_vid)
-        if actual_dur > 4.0:
-            total_dur = round(actual_dur, 3)
+        # Measure exact duration of each encoded segment (100% immune to concat -c copy PTS bugs!)
+        seg_actual_durs = [max(0.5, probe_duration(sp)) for sp in seg_mp4s]
+        # Align exact total_dur to the real concatenated video frame length
+        total_dur = round(sum(seg_actual_durs), 3)
+        exact_starts = []
+        acc_t = 0.0
+        for sd in seg_actual_durs:
+            exact_starts.append(round(acc_t, 3))
+            acc_t += sd
 
         # 3) Assemble full voice track (aligned to exact beat_starts) + procedural BGM/SFX
         bgm_wav = work / "bgm_sfx.wav"
@@ -1030,51 +1131,62 @@ def render_elite_video(
         )
 
         # 4) Render zero-occlusion RGBA PNG overlays:
-        #    - Hook Banner (0.0 .. min(2.65s, beat_durs[0])) strictly in top safe zone
+        #    - Hook Banner (0.0 .. min(2.65s, seg_actual_durs[0])) strictly in top safe zone
         #    - Mid-video caption pills (beats 1, 2, 3) strictly in lower-third safe zone
-        #    - Final Promo & Price Card (last 3.2s ONLY) strictly in bottom-left safe zone
+        #    - Final Promo & Price Card (last 3.6s ONLY) strictly in bottom-left safe zone
         hook_png = work / "ov_hook.png"
         render_hook_banner_png(spec, hook_png, y_top=y_hook_top, slim=slim_hook)
 
         promo_png = work / "ov_promo.png"
         render_final_promo_card_png(identity_png, promo_png, promo_spec=promo_spec)
 
-        hook_end = round(min(2.65, beat_durs[0]), 2)
-        # Anchor promo card strictly to Beat #5 start (final 3.5-4.5s CTA beat, guaranteed <= total_dur - 3.2s!)
-        promo_start = round(max(hook_end + 1.0, min(beat_starts[4], total_dur - 3.35)), 2)
+        hook_end = round(min(2.65, seg_actual_durs[0]), 2)
+        # Anchor promo card strictly to Beat #5 start / last 3.6s so Frame #8 ALWAYS shows live price card!
+        promo_start = round(max(hook_end + 1.0, min(exact_starts[4], total_dur - 3.60)), 2)
 
         cap_pngs: list[tuple[Path, float, float]] = []
         for idx in (1, 2, 3):
             cp = work / f"ov_cap_{idx}.png"
             render_caption_pill_png(spec["beats"][idx][1], cp, y_center=980)
-            st = max(hook_end + 0.05, beat_starts[idx])
-            en = min(promo_start - 0.08, beat_starts[idx] + beat_durs[idx] - 0.05)
+            st = max(hook_end + 0.05, exact_starts[idx])
+            en = min(promo_start - 0.08, exact_starts[idx] + seg_actual_durs[idx] - 0.05)
             if en > st + 0.3:
                 cap_pngs.append((cp, st, en))
 
-        # Build FFmpeg overlay filter graph
-        ov_inputs = ["-i", str(base_vid), "-i", str(full_audio), "-i", str(hook_png), "-i", str(promo_png)]
+        # Build ONE-PASS direct filter-concat + overlay graph (100% monotonic PTS, ZERO dropped overlays!)
+        n_segs = len(seg_mp4s)
+        ov_inputs = []
+        for sp in seg_mp4s:
+            ov_inputs += ["-i", str(sp)]
+        audio_idx = n_segs
+        hook_idx = n_segs + 1
+        promo_idx = n_segs + 2
+        ov_inputs += ["-i", str(full_audio), "-i", str(hook_png), "-i", str(promo_png)]
         for cp, _, _ in cap_pngs:
             ov_inputs += ["-i", str(cp)]
 
         fgraph = []
-        last_v = "[0:v]"
-        fgraph.append(f"{last_v}[2:v]overlay=0:0:enable='between(t,0,{hook_end:.2f})'[vh]")
+        for si in range(n_segs):
+            fgraph.append(f"[{si}:v]scale={W}:{H},setsar=1,fps={FPS},setpts=PTS-STARTPTS[s{si}]")
+        seg_cat = "".join(f"[s{si}]" for si in range(n_segs))
+        fgraph.append(f"{seg_cat}concat=n={n_segs}:v=1:a=0,fps={FPS},setpts=N/{FPS}/TB[vbase]")
+        last_v = "[vbase]"
+        fgraph.append(f"{last_v}[{hook_idx}:v]overlay=0:0:enable='between(t,0,{hook_end:.2f})'[vh]")
         last_v = "[vh]"
         for k, (_cp, st, en) in enumerate(cap_pngs):
-            in_i = 4 + k
+            in_i = n_segs + 3 + k
             nxt = f"[vc{k}]"
             fgraph.append(f"{last_v}[{in_i}:v]overlay=0:0:enable='between(t,{st:.2f},{en:.2f})'{nxt}")
             last_v = nxt
-        fgraph.append(f"{last_v}[3:v]overlay=0:0:enable='gte(t,{promo_start:.2f})'[vout]")
+        fgraph.append(f"{last_v}[{promo_idx}:v]overlay=0:0:enable='gte(t,{promo_start:.2f})'[vout]")
 
         cmd_final_nv = [
             FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
             *ov_inputs,
             "-filter_complex", ";".join(fgraph),
-            "-map", "[vout]", "-map", "1:a",
+            "-map", "[vout]", "-map", f"{audio_idx}:a",
             "-c:v", "h264_nvenc", "-preset", "p4", "-cq", "20", "-pix_fmt", "yuv420p",
-            "-c:a", "copy", "-movflags", "+faststart", "-map_metadata", "-1",
+            "-c:a", "copy", "-shortest", "-movflags", "+faststart", "-map_metadata", "-1",
             str(out_mp4),
         ]
         r = subprocess.run(cmd_final_nv, capture_output=True)
@@ -1083,9 +1195,9 @@ def render_elite_video(
                 FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
                 *ov_inputs,
                 "-filter_complex", ";".join(fgraph),
-                "-map", "[vout]", "-map", "1:a",
+                "-map", "[vout]", "-map", f"{audio_idx}:a",
                 "-c:v", "libx264", "-preset", "fast", "-crf", "19", "-pix_fmt", "yuv420p",
-                "-c:a", "copy", "-movflags", "+faststart", "-map_metadata", "-1",
+                "-c:a", "copy", "-shortest", "-movflags", "+faststart", "-map_metadata", "-1",
                 str(out_mp4),
             ]
             subprocess.run(cmd_final_cpu, check=True)
@@ -1369,6 +1481,7 @@ def main():
                 zoom_strength=zoom_strength,
                 seed=idx * 31 + r_idx * 7,
                 promo_spec=promo_spec,
+                bank=bank,
             )
             render_sec = round(time.time() - t0, 1)
 

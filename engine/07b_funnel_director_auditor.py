@@ -257,6 +257,9 @@ def run_l1_objective_gate(mp4: Path, approved_dhashes: list[int] | None = None) 
         fails.append(f"dup_opener_dhash={max_sim:.2f}")
     if dur < float(g.get("duration_min_s", 11.5)) or dur > float(g.get("duration_max_s", 26.0)):
         fails.append(f"duration_out_of_range={dur:.1f}s")
+    f_tail = extract_frame_rgb(mp4, max(1.0, dur - 0.9))
+    if f_tail is None or float(f_tail.std()) < 15.0:
+        fails.append("blank_or_frozen_tail_frame")
 
     return {
         "pass": len(fails) == 0,

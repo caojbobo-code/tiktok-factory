@@ -1,0 +1,70 @@
+{
+  "test_name": "洗碗巾主链V2最新规则AI视频_20万越南盾创意加热赛马",
+  "shop_name": "Kim Cát Tâm Điện",
+  "shop_id": "7494953502464379278",
+  "aadvid": "7711302844036775943",
+  "campaign_id": "1883883987255362",
+  "campaign_name": "商品 GMV Max_单品_洗碗布_ROI2.3_500K",
+  "product_id": "1738679748299097486",
+  "total_daily_budget_vnd": 200000,
+  "duration_hours": 24,
+  "started_ts": 1796806897.3,
+  "started_at_vn": "2026-12-09 16:01:37 (UTC+7)",
+  "start_date_vn": "2026-12-09",
+  "boosted_videos": [
+    {
+      "slot_id": "H01_BACTERIA_SHOCK_A",
+      "archetype": "H01_BACTERIA_SHOCK",
+      "psychology_engine": "P2_FEAR",
+      "hook_line1": "BỎ NGAY BÚI SẮT RỈ SÉT!",
+      "file": "elite_h01_bacteria_shock_a_r1_20261209_022936.mp4",
+      "path": "d:\\tk视频工作站\\products\\dishcloth_zero_vn\\elite_race2\\elite_h01_bacteria_shock_a_r1_20261209_022936.mp4",
+      "ai_score": 94,
+      "item_id": "7717221618056957236",
+      "caption_vi": "Miếng mút cũ = ổ vi khuẩn đó mấy vợ! Ưu đãi có hạn, đặt combo 20 miếng cho tiết kiệm nha!",
+      "caption_zh": "旧海绵就是细菌窝啊姐妹们！洗碗记得换银丝网布 优惠有限，拍20片装最省钱哦！",
+      "daily_budget_vnd": 50000
+    },
+    {
+      "slot_id": "H02_INSTANT_WIPE_A",
+      "archetype": "H02_INSTANT_WIPE",
+      "psychology_engine": "P4_PAYOFF",
+      "hook_line1": "CHÀ 1 ĐƯỜNG SẠCH BONG!",
+      "file": "elite_h02_instant_wipe_a_r1_20261209_023002.mp4",
+      "path": "d:\\tk视频工作站\\products\\dishcloth_zero_vn\\elite_race2\\elite_h02_instant_wipe_a_r1_20261209_023002.mp4",
+      "ai_score": 94,
+      "item_id": "7717221789679570197",
+      "caption_vi": "Nồi chảo cháy khét không cần ngâm tẩy, cọ 3 giây sạch kin kít nè! #khankhongdinhdau",
+      "caption_zh": "烧焦锅具不用泡化学剂，刷3秒嘎吱响干净！ 赶紧点购物车不然过几天涨价太可惜！",
+      "daily_budget_vnd": 50000
+    },
+    {
+      "slot_id": "H03_NONSTICK_TEST_A",
+      "archetype": "H03_NONSTICK_TEST",
+      "psychology_engine": "P7_PROOF_FOMO",
+      "hook_line1": "CHẢO CHỐNG DÍNH 0 VẾT XƯỚC!",
+      "file": "elite_h03_nonstick_test_a_r1_20261209_023028.mp4",
+      "path": "d:\\tk视频工作站\\products\\dishcloth_zero_vn\\elite_race2\\elite_h03_nonstick_test_a_r1_20261209_023028.mp4",
+      "ai_score": 94,
+      "item_id": "7717221978293177607",
+      "caption_vi": "Cọ chảo chống dính êm ru không trầy xước, mấy chị nội trợ nên thử liền! #khanruabat",
+      "caption_zh": "刷不粘锅丝滑零刮痕，主妇姐妹一定要试试！ 今天就拍下享19K-34K特价哦姐妹们！",
+      "daily_budget_vnd": 50000
+    },
+    {
+      "slot_id": "H06_VALUE_BOMB_A",
+      "archetype": "H06_VALUE_BOMB",
+      "psychology_engine": "P6_VALUE_BOMB",
+      "hook_line1": "19K = 10 MIẾNG DÙNG CẢ NĂM!",
+      "file": "elite_h06_value_bomb_a_r1_20261209_023311.mp4",
+      "path": "d:\\tk视频工作站\\products\\dishcloth_zero_vn\\elite_race2\\elite_h06_value_bomb_a_r1_20261209_023311.mp4",
+      "ai_score": 94,
+      "item_id": "7717222223806778630",
+      "caption_vi": "Combo 20 miếng chỉ 34K freeship, mua 1 lần thay khăn sạch quanh năm mấy chị! #khankhongdinhdau",
+      "caption_zh": "20片组合只要34K包邮，买一次全年常换新布！ 正包邮特价，快买来试试不然恢复原价后悔！",
+      "daily_budget_vnd": 50000
+    }
+  ],
+  "submit_responses": [],
+  "reload_verified": true
+}

@@ -455,6 +455,20 @@ def run_uploader(
     errors: list[str] = []
 
     with acquire_cdp_lock("WF5", wait_timeout_s=600, port=cdp_port), sync_playwright() as p:
+        # Re-read queue AFTER acquiring lock so queued/waiting WF5 instances NEVER double-upload!
+        q = sync_approved_to_queue()
+        items = q.get("items") or []
+        by_sku = {}
+        for it in items:
+            s = it.get("sku", "")
+            if s not in allowed_skus or s not in SKU_PRODUCT_MAP:
+                continue
+            if it.get("status") == "ready_to_upload" and Path(it.get("path", "")).exists():
+                by_sku.setdefault(s, []).append(it)
+        if not by_sku:
+            print("=== ℹ️ WF5 拿到锁后队列已被前序批次清空，直接安全退出（0 重复上传） ===", flush=True)
+            _save_state({"status": "idle", "uploaded_last_run": 0, "pending": 0, "updated_at": time.strftime("%Y-%m-%d %H:%M:%S")})
+            return {"ok": True, "uploaded": 0, "message": "队列已被前序批次清空"}
         launch_kwargs = dict(
             user_data_dir=str(PROFILE_DIR),
             headless=headless,
@@ -537,7 +551,8 @@ def run_uploader(
 
                 for bi, chunk in enumerate(chunks, 1):
                     try:
-                        ok = _upload_one_batch(page, sku, info, chunk, public_profile=public_profile)
+                        auto_pub = public_profile or any(str(it.get("source") or "") == "wf17_hook_elite_studio_v2" for it in chunk)
+                        ok = _upload_one_batch(page, sku, info, chunk, public_profile=auto_pub)
                         if ok:
                             now_str = time.strftime("%Y-%m-%d %H:%M:%S")
                             for it in chunk:

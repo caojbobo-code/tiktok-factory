@@ -1,0 +1,21 @@
+{
+  "rules": [
+    {
+      "ts": "2026-12-09 02:13:16",
+      "file": "elite_h01_bacteria_shock_b_r2_20261208_221257.mp4",
+      "sku": "dishcloth_race2_vn",
+      "category": "kitchen_cleaning",
+      "verdict": "reject",
+      "rule_zh": "前2秒镜头有重复 看着不习惯"
+    },
+    {
+      "ts": "2026-12-09 02:29:20",
+      "file": "elite_h04_vs_contrast_a_r1_20261208_221801.mp4",
+      "sku": "dishcloth_zero_vn",
+      "category": "kitchen_cleaning",
+      "verdict": "reject",
+      "rule_zh": "严禁出现白色圆角手机画中画边框、画面中出现中文字符围裙、以及旧版29.9K静态尾卡"
+    }
+  ],
+  "benchmarks": []
+}
