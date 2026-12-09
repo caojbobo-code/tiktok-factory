@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "generation": 1,
-  "updated_at": "2026-12-09 07:12:59",
+  "updated_at": "2026-12-09 07:54:12",
   "proven_playbooks": [
     {
       "id": "PB01",
@@ -161,5 +161,14 @@
     "daily_2000_orders_by_date": "2027-01-09",
     "fastmoss_pro_active": true,
     "inventory_protocol": "测出盈利爆品后直接给老板报品名与平阳仓发货数量"
+  },
+  "rd_inspiration_sources": [
+    "GitHub (AI电商自动化/ComfyUI一致性工作流/TikTok-Meta广告Agent)",
+    "YouTube (AI UGC爆款钩子/跨境独立站COD自动化/Shorts实拍镜头)",
+    "抖音 (AI出海卖货/VOC跨平台雷达/矩阵投流新打法)"
+  ],
+  "continuous_hunting": {
+    "products": "WF22 每日6h独立站深挖 + FastMoss专业版交叉核价",
+    "shots": "WF24 每日自动补血多角度实拍切片 + WF17 LRU跨视频防复用"
   }
 }
