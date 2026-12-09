@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 import time
@@ -103,6 +104,7 @@ def fetch_live_boost_metrics(cfg: dict, cdp_port: int = 9223) -> dict:
             try:
                 page.set_viewport_size({"width": 1600, "height": 1000})
                 captured_sessions = []
+                captured_session_reqs = []
                 captured_creatives = []
 
                 def on_resp(resp):
@@ -120,7 +122,15 @@ def fetch_live_boost_metrics(cfg: dict, cdp_port: int = 9223) -> dict:
                         except Exception:
                             pass
 
+                def on_sreq(req):
+                    if "post_session_list" in req.url and req.method == "POST":
+                        try:
+                            captured_session_reqs.append((req.url, json.loads(req.post_data or "{}")))
+                        except Exception:
+                            pass
+
                 page.on("response", on_resp)
+                page.on("request", on_sreq)
                 page.goto("https://seller-vn.tiktok.com/ads-creation/dashboard?mpa=1&shop_region=VN", wait_until="domcontentloaded", timeout=60000)
                 camp_hint = str(cfg.get("campaign_name") or "商品 GMV Max_单品_洗碗布")[:16]
                 page.get_by_text(camp_hint, exact=False).first.wait_for(timeout=30000)
@@ -132,32 +142,117 @@ def fetch_live_boost_metrics(cfg: dict, cdp_port: int = 9223) -> dict:
                 except Exception:
                     pass
 
-                # Open target campaign's Creative Boost drawer cleanly (row-matched!)
+                # Open target campaign's Creative Boost drawer cleanly (y-aligned across split virtual tables!)
+                # Active campaigns display "修改创意作品加热 (N)"; empty campaigns display "创意作品加热".
                 clicked_row = False
                 try:
-                    row_el = page.locator("tr").filter(has_text=camp_hint).first
-                    if row_el.count() > 0 and row_el.get_by_text("创意作品加热", exact=True).count() > 0:
-                        row_el.get_by_text("创意作品加热", exact=True).first.click(force=True)
-                        clicked_row = True
+                    nel = page.get_by_text(camp_hint, exact=False).first
+                    nel.evaluate("el => el.scrollIntoView({block: 'center'})")
+                    page.wait_for_timeout(800)
+                    camp_box = nel.bounding_box()
+                    if camp_box:
+                        cy = camp_box["y"] + camp_box["height"] / 2.0
+                        best_el = None
+                        best_dy = 9999.0
+                        for txt, is_exact in (("修改创意作品加热", False), ("创意作品加热", True)):
+                            btns = page.get_by_text(txt, exact=is_exact)
+                            for i in range(btns.count()):
+                                el = btns.nth(i)
+                                b = el.bounding_box()
+                                if not b or b["width"] <= 0:
+                                    continue
+                                dy = abs((b["y"] + b["height"] / 2.0) - cy)
+                                if dy < 55.0 and dy < best_dy:
+                                    best_dy = dy
+                                    best_el = el
+                            if best_el is not None:
+                                break
+                        if best_el is not None:
+                            best_el.click(force=True)
+                            clicked_row = True
                 except Exception:
                     pass
                 if not clicked_row:
+                    try:
+                        mod_btn = page.get_by_text("修改创意作品加热", exact=False).first
+                        if mod_btn.count() > 0:
+                            mod_btn.click(force=True)
+                            clicked_row = True
+                    except Exception:
+                        pass
+                if not clicked_row:
                     page.get_by_text("创意作品加热", exact=True).nth(0).click(force=True)
-                time.sleep(4)
 
-                # Inspect captured sessions first
+                # Pump Playwright's event loop (NEVER bare time.sleep!) while waiting for post_session_list
+                try:
+                    page.get_by_text("正在加热", exact=False).first.wait_for(state="visible", timeout=10000)
+                except Exception:
+                    pass
+                t_wait = time.time()
+                while time.time() - t_wait < 8.0:
+                    if captured_sessions:
+                        page.wait_for_timeout(1200)
+                        break
+                    page.wait_for_timeout(400)
+
+                # Inspect captured sessions & paginate if page_count > 1
+                seen_sess_keys: set[str] = set()
+
+                def _ingest_session_table(rows_list):
+                    for r in (rows_list or []):
+                        if not isinstance(r, dict):
+                            continue
+                        sk = str(r.get("gmv_max_session_id") or r.get("item_id") or "")
+                        if sk and sk in seen_sess_keys:
+                            continue
+                        if sk:
+                            seen_sess_keys.add(sk)
+                        sessions.append(r)
+
+                max_pages = 1
                 for sc in captured_sessions:
                     session_raw = sc
-                    tbl = ((sc.get("data") or {}).get("table")) or ((sc.get("data") or {}).get("table_v2")) or []
+                    d = sc.get("data") or {}
+                    tbl = d.get("table") or d.get("table_v2") or []
                     if isinstance(tbl, list):
-                        sessions.extend(tbl)
+                        _ingest_session_table(tbl)
+                    pag = d.get("pagination") or {}
+                    try:
+                        max_pages = max(max_pages, int(pag.get("page_count") or 1))
+                    except Exception:
+                        pass
 
-                # Query post_video_list directly from page context for each boosted item_id / caption!
+                if max_pages > 1 and captured_session_reqs:
+                    s_url, s_base = captured_session_reqs[-1]
+                    for pg in range(2, min(max_pages + 1, 15)):
+                        sq = json.loads(json.dumps(s_base))
+                        if "common_req" in sq and isinstance(sq["common_req"], dict):
+                            sq["common_req"]["page"] = pg
+                        else:
+                            sq["page"] = pg
+                        try:
+                            rj = page.evaluate(
+                                """async ([u, body]) => {
+                                    const r = await fetch(u, {
+                                        method: 'POST',
+                                        credentials: 'include',
+                                        headers: {'content-type': 'application/json'},
+                                        body: JSON.stringify(body),
+                                    });
+                                    return await r.json();
+                                }""",
+                                [s_url, sq],
+                            )
+                            tbl = ((rj or {}).get("data") or {}).get("table") or ((rj or {}).get("data") or {}).get("table_v2") or []
+                            _ingest_session_table(tbl)
+                        except Exception:
+                            break
+
+                # Query post_creative_list only if empty boost drawer opened (no sessions yet)
                 api_url = (
                     f"https://seller-vn.tiktok.com/oec_ads/shopping/v1/oec/stat/post_creative_list"
                     f"?locale=zh&language=zh&oec_seller_id={shop_id}&aadvid={aadvid}"
                 )
-                # Also try navigating to Creative Boost product picker to capture fresh request template
                 req_payload_holder = []
 
                 def on_req(req):
@@ -168,18 +263,18 @@ def fetch_live_boost_metrics(cfg: dict, cdp_port: int = 9223) -> dict:
                             pass
 
                 page.on("request", on_req)
-                # Open product selector if visible (when no session yet, or click "+ 创意作品加热" / "编辑")
-                try:
-                    ph = page.get_by_text("选择商品", exact=True)
-                    if ph.count() >= 2:
-                        box = ph.nth(1).bounding_box()
-                        if box:
-                            page.mouse.click(box["x"] + 80, box["y"] + box["height"] / 2)
-                            time.sleep(1.5)
-                            page.locator(f"text={product_id}").first.click(force=True)
-                            time.sleep(3.5)
-                except Exception:
-                    pass
+                if not sessions:
+                    try:
+                        ph = page.get_by_text("选择商品", exact=True)
+                        if ph.count() >= 2:
+                            box = ph.nth(1).bounding_box()
+                            if box:
+                                page.mouse.click(box["x"] + 80, box["y"] + box["height"] / 2)
+                                time.sleep(1.5)
+                                page.locator(f"text={product_id}").first.click(force=True)
+                                time.sleep(3.5)
+                    except Exception:
+                        pass
 
                 # Harvest any creatives already captured
                 def _ingest_creative_table(rows_list):
@@ -245,7 +340,7 @@ def fetch_live_boost_metrics(cfg: dict, cdp_port: int = 9223) -> dict:
                         page.get_by_text("作品 ID").first.wait_for(timeout=25000)
                     except Exception:
                         pass
-                    time.sleep(2.5)
+                    page.wait_for_timeout(2500)
                     for cc in captured_creatives:
                         if "post_video_list" in cc.get("url", ""):
                             _ingest_creative_table(((cc.get("data") or {}).get("data") or {}).get("table"))
@@ -329,7 +424,19 @@ def build_feedback(
 ) -> dict:
     boosted = cfg.get("boosted_videos") or []
     by_id = live.get("creatives_by_id") or {}
-    # Also index by prefix of material_name
+    # Index Creative Boost sessions (post_session_list) by item_id — authoritative source of real boost spend!
+    sess_by_id: dict[str, dict] = {}
+    for sr in (live.get("sessions") or []):
+        if not isinstance(sr, dict):
+            continue
+        siid = str(sr.get("item_id") or "")
+        if siid:
+            # Prefer row with higher mixed_real_cost if duplicate sessions exist
+            prev = sess_by_id.get(siid)
+            if not prev or _num(sr.get("mixed_real_cost")) >= _num(prev.get("mixed_real_cost")):
+                sess_by_id[siid] = sr
+
+    # Also index video analytics (post_video_list) by prefix of material_name
     by_cap = {}
     for iid, row in by_id.items():
         mn = str(row.get("material_name") or row.get("video_name") or "").strip().lower()
@@ -347,26 +454,49 @@ def build_feedback(
         iid = str(bv.get("item_id") or "")
         cap_key = str(bv.get("caption_vi") or "").strip().lower()[:32]
         raw = by_id.get(iid) or by_cap.get(cap_key) or {}
-        cost = round(_num(raw.get("mixed_real_cost") or raw.get("cost") or raw.get("billed_cost")))
-        gmv = round(_num(raw.get("onsite_roi2_shopping_value") or raw.get("gross_revenue") or raw.get("gmv")))
-        orders = int(round(_num(raw.get("onsite_roi2_shopping_sku") or raw.get("orders"))))
-        impr = int(round(_num(raw.get("roi2_show_cnt") or raw.get("impressions"))))
-        clicks = int(round(_num(raw.get("roi2_click_cnt") or raw.get("clicks"))))
-        ctr = _pct(raw.get("roi2_ctr") or raw.get("ctr"))
+        sraw = sess_by_id.get(iid) or {}
+
+        # Merge authoritative Creative Boost session metrics (spend/show/click) + Video analytics (2s/6s/CVR/orders/GMV)
+        s_cost = round(_num(sraw.get("mixed_real_cost") or sraw.get("cost") or sraw.get("billed_cost")))
+        v_cost = round(_num(raw.get("mixed_real_cost") or raw.get("cost") or raw.get("billed_cost")))
+        cost = max(s_cost, v_cost)
+
+        s_gmv = round(_num(sraw.get("onsite_roi2_shopping_value") or sraw.get("gross_revenue") or sraw.get("gmv")))
+        v_gmv = round(_num(raw.get("onsite_roi2_shopping_value") or raw.get("gross_revenue") or raw.get("gmv")))
+        gmv = max(s_gmv, v_gmv)
+
+        s_orders = int(round(_num(sraw.get("onsite_roi2_shopping_sku") or sraw.get("orders"))))
+        v_orders = int(round(_num(raw.get("onsite_roi2_shopping_sku") or raw.get("orders"))))
+        orders = max(s_orders, v_orders)
+
+        s_impr = int(round(_num(sraw.get("roi2_show_cnt") or sraw.get("impressions"))))
+        v_impr = int(round(_num(raw.get("roi2_show_cnt") or raw.get("impressions"))))
+        impr = max(s_impr, v_impr)
+
+        s_clicks = int(round(_num(sraw.get("roi2_click_cnt") or sraw.get("clicks"))))
+        v_clicks = int(round(_num(raw.get("roi2_click_cnt") or raw.get("clicks"))))
+        clicks = max(s_clicks, v_clicks)
+
+        ctr = _pct(raw.get("roi2_ctr") or raw.get("ctr") or sraw.get("roi2_ctr"))
+        if ctr == 0.0 and impr > 0 and clicks > 0:
+            ctr = round(clicks / impr * 100.0, 2)
         cvr = _pct(raw.get("onsite_shopping_sku_cvr") or raw.get("cvr"))
+        if cvr == 0.0 and clicks > 0 and orders > 0:
+            cvr = round(orders / clicks * 100.0, 2)
         p2s = _pct(raw.get("play_2s_rate"))
         p6s = _pct(raw.get("play_6s_rate"))
         pover = _pct(raw.get("play_over_rate"))
-        roi = round(_num(raw.get("onsite_mixed_real_roi2_shopping") or raw.get("roi")), 2)
+        roi = round(_num(raw.get("onsite_mixed_real_roi2_shopping") or raw.get("roi") or sraw.get("onsite_mixed_real_roi2_shopping")), 2)
         if roi == 0.0 and cost > 0 and gmv > 0:
             roi = round(gmv / cost, 2)
 
+        sinfo = sraw.get("session_info") if isinstance(sraw.get("session_info"), dict) else {}
         rec = {
             "slot_id": bv.get("slot_id"),
             "archetype": bv.get("archetype"),
             "psychology_engine": bv.get("psychology_engine"),
             "file": bv.get("file"),
-            "item_id": iid or str(raw.get("item_id") or ""),
+            "item_id": iid or str(raw.get("item_id") or sraw.get("item_id") or ""),
             "ai_score": bv.get("ai_score"),
             "daily_budget_vnd": int(bv.get("daily_budget_vnd") or 50000),
             "caption_vi": bv.get("caption_vi"),
@@ -381,9 +511,14 @@ def build_feedback(
             "play_6s_pct": p6s,
             "play_over_pct": pover,
             "orders": orders,
+            "boost_session_orders": s_orders,
+            "video_total_orders": v_orders,
             "gmv_vnd": gmv,
             "roi": roi,
-            "matched_live": bool(raw),
+            "session_active": bool(sraw),
+            "session_id": str(sraw.get("gmv_max_session_id") or ""),
+            "session_status": str(sinfo.get("status") or sinfo.get("session_status") or ""),
+            "matched_live": bool(raw or sraw),
         }
         verdict, reason_zh = classify_video(rec)
         rec["verdict"] = verdict

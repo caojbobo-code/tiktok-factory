@@ -90,13 +90,13 @@ def _classify_video(v: dict) -> tuple[str, str]:
     p2s = float(v.get("play_2s_pct") or v.get("play_2s_rate") or 0.0)
     ctr = float(v.get("ctr_pct") or 0.0)
 
-    if (orders >= 2 and roi >= 2.2) or (impr >= 1000 and p2s >= 60.0 and ctr >= 2.8):
-        return "SCALE", f"跑出爆款信号(单={orders}, ROI={roi:.2f}, 2s={p2s:.1f}%, CTR={ctr:.2f}%) -> 立即解锁 1:5 裂变！"
+    if (orders >= 2 and roi >= 2.2) or (orders >= 3 and roi >= 1.8) or (impr >= 1000 and p2s >= 60.0 and ctr >= 2.8):
+        return "SCALE", f"🔥 跑出爆款信号(单={orders}, ROI={roi:.2f}, 2s={p2s:.1f}%, CTR={ctr:.2f}%) -> 立即解锁 1:5 裂变！"
     if (spend >= 40000 and orders == 0) or (impr >= 800 and p2s < 30.0):
-        return "KILL", f"触发止损红线(耗={spend:,.0f}₫, 单={orders}, 2s={p2s:.1f}%) -> 关停加热+自动沉淀避坑规则"
+        return "KILL", f"❌ 触发止损红线(耗={spend:,.0f}₫, 单={orders}, 2s={p2s:.1f}%) -> 关停加热+自动沉淀避坑规则"
     if spend > 0 or impr > 0:
-        return "HOLD", f"正常冷启爬坡中(耗={spend:,.0f}₫, 曝光={impr}, 2s={p2s:.1f}%) -> 继续观察至满40K₫"
-    return "WARMING", "创意加热待起量中（尚未消耗）"
+        return "HOLD", f"🟡 正常冷启爬坡中(耗={spend:,.0f}₫, 曝光={impr}, 2s={p2s:.1f}%) -> 继续观察至满40K₫"
+    return "WARMING", "⏳ 创意加热待起量中（尚未消耗）"
 
 
 def _write_status_markdown(st: dict) -> None:
@@ -107,20 +107,22 @@ def _write_status_markdown(st: dict) -> None:
         f"- 语音引擎: `V2.2 Native-UGC (Gemini 3.8 Expressive VN 6人声库 + 物理ASMR + TikTok原生无框字幕)`",
         "",
         "## 各 SKU 赛马与留优判定",
-        "| SKU | 赛马母片/槽位 | Item ID | 消耗(VND) | 曝光 | 2s播放率 | 订单 | ROI | 判定 | 建议动作 |",
-        "|---|---|---|---:|---:|---:|---:|---:|---|---|",
+        "| SKU | 波次 | 赛马母片/槽位 | Item ID | 消耗(VND) | 曝光 | 2s播放 | CTR | CVR | 订单 | GMV(VND) | ROI | 判定 | 建议动作 |",
+        "|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|",
     ]
     for sku, sdata in (st.get("skus") or {}).items():
         vids = sdata.get("live_evaluations") or []
         if not vids:
-            lines.append(f"| `{sku}` | 母片数={len(sdata.get('race_mothers') or [])} | - | 0 | 0 | - | 0 | 0.00 | `{sdata.get('stage','IDLE')}` | 待上传或待加热 |")
+            lines.append(f"| `{sku}` | - | 母片数={len(sdata.get('race_mothers') or [])} | - | 0 | 0 | - | - | - | 0 | 0 | 0.00 | `{sdata.get('stage','IDLE')}` | 待上传或待加热 |")
             continue
         for v in vids:
             lines.append(
-                f"| `{sku}` | `{v.get('slot_id','')}` | `{v.get('item_id','')}` | "
+                f"| `{sku}` | `{v.get('wave','Wave1')}` | `{v.get('slot_id','')}` | `{v.get('item_id','')}` | "
                 f"{float(v.get('spend_vnd') or 0):,.0f} | {int(v.get('impressions') or 0)} | "
-                f"{float(v.get('play_2s_pct') or 0):.1f}% | {int(v.get('orders') or 0)} | "
-                f"{float(v.get('roi') or 0):.2f} | **{v.get('verdict','WARMING')}** | {v.get('action_zh','')} |"
+                f"{float(v.get('play_2s_pct') or 0):.1f}% | {float(v.get('ctr_pct') or 0):.2f}% | "
+                f"{float(v.get('cvr_pct') or 0):.1f}% | {int(v.get('orders') or 0)} | "
+                f"{float(v.get('gmv_vnd') or 0):,.0f} | {float(v.get('roi') or 0):.2f} | "
+                f"**{v.get('verdict','WARMING')}** | {v.get('action_zh','')} |"
             )
 
     fh = st.get("fission_history") or []
@@ -222,48 +224,67 @@ def run_race(sku: str, count: int = 4, only_slots: str = "", target_account: str
 def run_evaluate(sku: str = "dishcloth_zero_vn", skip_fetch: bool = False) -> dict:
     print(f"=== [WF20 STAGE 2: 留优判定与校准] SKU={sku} | skip_fetch={skip_fetch} ===", flush=True)
     is_race2 = "race2" in sku.lower()
-    test_cfg = ROOT / "config" / ("dishcloth_race2_v22_boost_test.json" if is_race2 else "dishcloth_v2_boost_test.json")
-    fb_path = ROOT / "config" / ("dishcloth_race2_v22_boost_feedback_latest.json" if is_race2 else "dishcloth_v2_boost_feedback_latest.json")
+    if is_race2:
+        wave_specs = [
+            ("Race2_V2.2", ROOT / "config" / "dishcloth_race2_v22_boost_test.json", ROOT / "config" / "dishcloth_race2_v22_boost_feedback_latest.json"),
+        ]
+    else:
+        wave_specs = [
+            ("Wave1_V2.0", ROOT / "config" / "dishcloth_v2_boost_test.json", ROOT / "config" / "dishcloth_v2_boost_feedback_latest.json"),
+            ("Wave2_V2.3", ROOT / "config" / "dishcloth_link1_v23_boost_test.json", ROOT / "config" / "dishcloth_link1_v23_boost_feedback_latest.json"),
+        ]
+
     if not skip_fetch and (WF_DIR / "wf19_v2_boost_feedback.py").exists():
-        subprocess.run([sys.executable, "-u", str(WF_DIR / "wf19_v2_boost_feedback.py"), "--test-cfg", str(test_cfg)], check=False)
+        for _wlabel, test_cfg, _fb_p in wave_specs:
+            if test_cfg.exists():
+                subprocess.run([sys.executable, "-u", str(WF_DIR / "wf19_v2_boost_feedback.py"), "--test-cfg", str(test_cfg)], check=False)
 
     # Also refresh Phase-3 Auditor Calibrator
     if (ENGINE_DIR / "07c_auditor_calibrator.py").exists():
         subprocess.run([sys.executable, "-u", str(ENGINE_DIR / "07c_auditor_calibrator.py"), "--no-vlm"], check=False)
 
-    fb = _load_json(fb_path, {})
-    rows = fb.get("videos") or fb.get("rows") or []
     evals: list[dict] = []
     winners: list[dict] = []
     losers: list[dict] = []
-    for r in rows:
-        verdict, action_zh = _classify_video(r)
-        item = {
-            "slot_id": r.get("slot_id") or r.get("archetype") or "",
-            "archetype": r.get("archetype") or "",
-            "file": r.get("file") or "",
-            "item_id": str(r.get("item_id") or ""),
-            "spend_vnd": float(r.get("spend_vnd") or 0),
-            "impressions": int(r.get("impressions") or 0),
-            "play_2s_pct": float(r.get("play_2s_pct") or 0),
-            "play_6s_pct": float(r.get("play_6s_pct") or 0),
-            "ctr_pct": float(r.get("ctr_pct") or 0),
-            "cvr_pct": float(r.get("cvr_pct") or 0),
-            "orders": int(r.get("orders") or 0),
-            "roi": float(r.get("roi") or 0),
-            "verdict": verdict,
-            "action_zh": action_zh,
-        }
-        evals.append(item)
-        if verdict == "SCALE":
-            winners.append(item)
-        elif verdict == "KILL":
-            losers.append(item)
-        print(
-            f"  [{verdict:7s}] {item['slot_id']:22s} | spend={item['spend_vnd']:7,.0f}₫ | "
-            f"impr={item['impressions']:5d} | 2s={item['play_2s_pct']:5.1f}% | ord={item['orders']:2d} | ROI={item['roi']:.2f}",
-            flush=True,
-        )
+    seen_ids: set[str] = set()
+    for wlabel, _test_cfg, fb_path in wave_specs:
+        fb = _load_json(fb_path, {})
+        rows = fb.get("videos") or fb.get("rows") or []
+        for r in rows:
+            iid = str(r.get("item_id") or "")
+            if iid and iid in seen_ids:
+                continue
+            if iid:
+                seen_ids.add(iid)
+            verdict, action_zh = _classify_video(r)
+            item = {
+                "wave": wlabel,
+                "slot_id": r.get("slot_id") or r.get("archetype") or "",
+                "archetype": r.get("archetype") or "",
+                "file": r.get("file") or "",
+                "item_id": iid,
+                "spend_vnd": float(r.get("cost_vnd") or r.get("spend_vnd") or 0),
+                "impressions": int(r.get("impressions") or 0),
+                "play_2s_pct": float(r.get("play_2s_pct") or 0),
+                "play_6s_pct": float(r.get("play_6s_pct") or 0),
+                "ctr_pct": float(r.get("ctr_pct") or 0),
+                "cvr_pct": float(r.get("cvr_pct") or 0),
+                "orders": int(r.get("orders") or 0),
+                "gmv_vnd": float(r.get("gmv_vnd") or 0),
+                "roi": float(r.get("roi") or 0),
+                "verdict": verdict,
+                "action_zh": action_zh,
+            }
+            evals.append(item)
+            if verdict == "SCALE":
+                winners.append(item)
+            elif verdict == "KILL":
+                losers.append(item)
+            print(
+                f"  [{wlabel:10s}][{verdict:7s}] {item['slot_id']:24s} | spend={item['spend_vnd']:7,.0f}₫ | "
+                f"impr={item['impressions']:5d} | 2s={item['play_2s_pct']:5.1f}% | ord={item['orders']:2d} | ROI={item['roi']:.2f}",
+                flush=True,
+            )
 
     st = _load_state()
     sdata = st["skus"].setdefault(sku, {})
