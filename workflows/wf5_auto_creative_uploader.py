@@ -33,12 +33,20 @@ CREATIVE_URL = (
     "?origin=SC_ads_tab_button_PC&mpa=1&shop_region=VN&reporting_type=video"
 )
 
-# Live Kim Cát Tâm Điện SKU -> (product_id, Vietnamese ad caption <= 95 chars)
-SKU_PRODUCT_MAP: dict[str, dict[str, str]] = {
+# Live Kim Cát Tâm Điện SKU -> (product_id, rotated high-CTR Vietnamese ad captions <= 95 chars)
+SKU_PRODUCT_MAP: dict[str, dict] = {
     "laptop_stand_mini_vn": {
         "product_id": "1738967337902704014",
         "name_zh": "迷你折叠笔记本支架",
         "caption_vi": "Giá đỡ laptop mini gấp gọn 7mm, nâng 8-13 độ thoáng nhiệt, gọn nhẹ #giadolaptop #phukien",
+        "captions_vi": [
+            "Giá đỡ laptop mini gấp gọn 7mm, nâng 8-13 độ thoáng nhiệt, gọn nhẹ #giadolaptop #phukien",
+            "Gõ laptop hết đau cổ mỏi vai nhờ bộ chân kê mini 7mm siêu mỏng tản nhiệt #setup #laptop",
+            "Dán đáy laptop mang đi học đi làm siêu gọn, combo 2 đôi giảm sâu hôm nay #gochoctap #tech",
+            "Máy tính nóng quạt kêu to? Kê ngay chân nâng tản nhiệt 7mm hợp kim chắc chắn #phukienlaptop",
+            "Phụ kiện setup bàn làm việc dưới 50k mà dân văn phòng nào cũng nên có #vanphong #decor",
+            "Gấp phẳng 7mm bỏ túi balo không cộm, chống trượt gõ cực êm tay #sinhvien #reviewcongnghe",
+        ],
     },
     "eagle_nail_clipper_vn": {
         "product_id": "1738967389046670734",
@@ -54,16 +62,40 @@ SKU_PRODUCT_MAP: dict[str, dict[str, str]] = {
         "product_id": "1738967422904927630",
         "name_zh": "椭圆带手带洗脸扑",
         "caption_vi": "Bọt biển rửa mặt oval có quai cầm, lỗ xốp siêu mịn tạo bọt êm da #botbienruamat #lamdep",
+        "captions_vi": [
+            "Bọt biển rửa mặt oval có quai cầm, lỗ xốp siêu mịn tạo bọt êm da #botbienruamat #lamdep",
+            "Rửa mặt bằng tay không sạch hết kem chống nắng đâu! Thử ngay bọt biển có quai này #skincare",
+            "Bọt biển tạo bọt dày mịn êm da nhạy cảm, combo 3 màu xinh xỉu giá hời #chamsocda #ruamat",
+            "Có quai đeo ngón tay rửa mặt siêu tiện không rơi, xả nước sạch bọt khô nhanh #lamdep",
+            "Bí quyết làm sạch sâu lỗ chân lông mỗi sáng chỉ từ 14k, mua combo 3 miếng tiết kiệm #beauty",
+            "Bọt biển rửa mặt mềm như mây không rát da, chị em skincare nhất định phải thử #reviewmypham",
+        ],
     },
     "dishcloth_zero_vn": {
         "product_id": "1738679748299097486",
         "name_zh": "不沾油加厚钢丝洗碗布",
         "caption_vi": "Khăn rửa bát lưới bạc không dính dầu mỡ, cọ sạch nồi chảo không trầy #khanruabat #giadung",
+        "captions_vi": [
+            "Khăn rửa bát lưới bạc không dính dầu mỡ, cọ sạch nồi chảo không trầy #khanruabat #giadung",
+            "Đừng dùng miếng rửa chén cũ hôi mùi nữa! Đổi sang khăn lưới bạc xả nước trôi dầu ngay #bep",
+            "Rửa chảo chống dính sạch bong không xước, 2 lớp dày dặn không đau tay #khanruachen #noitro",
+            "Combo 20 miếng dùng cả năm cực tiết kiệm, treo lên khô nhanh sạch khuẩn #giadungthongminh",
+            "Nồi cháy khét cọ nhẹ là sạch! Khăn lưới bạc viền may chắc chắn không bung sợi #meovatnhabep",
+            "Deal hời hôm nay mua combo 10-20 khăn lưới bạc rửa chén freeship tận nhà #sandeal #taphoa",
+        ],
     },
     "eyebrow_razor_fulltest": {
         "product_id": "1738703397814371726",
         "name_zh": "淡紫色双头修眉刀",
         "caption_vi": "Dao tỉa lông mày 2 đầu kèm lược chải an toàn gọn nhẹ dễ dùng #daotialongmay #lamdep",
+        "captions_vi": [
+            "Dao tỉa lông mày 2 đầu kèm lược chải an toàn gọn nhẹ dễ dùng #daotialongmay #lamdep",
+            "Mới tập tỉa mày sợ xước da? Dao lưới bảo vệ siêu an toàn cạo êm ru #tialongmay #makeup",
+            "2 đầu tiện lợi vừa tỉa dáng mày sắc nét vừa cạo lông tơ mịn da #lamdep #goclamdep",
+            "Màu tím pastel siêu xinh có nắp đậy mang theo túi makeup gọn gàng #mypham #reviewlamdep",
+            "Combo 2 cây dao tỉa mày lưới an toàn giá siêu hời, chị em chốt nhanh #sandeal #beauty",
+            "Tỉa gọn lông mày tại nhà 30 giây vào form chuẩn salon không đau rát #huongdanmakeup #xuhuong",
+        ],
     },
 }
 
@@ -195,9 +227,12 @@ def _has_captcha(page) -> bool:
     return False
 
 
-def _upload_one_batch(page, sku: str, info: dict[str, str], batch_items: list[dict]) -> bool:
+def _upload_one_batch(page, sku: str, info: dict, batch_items: list[dict]) -> bool:
     pid = info["product_id"]
-    caption = info["caption_vi"][:98]
+    pool = info.get("captions_vi") or [info["caption_vi"]]
+    # Rotate Vietnamese ad caption per batch using first file name hash so batches never repeat identical copy
+    seed_key = str((batch_items[0] or {}).get("file") or time.time())
+    caption = pool[sum(ord(ch) for ch in seed_key) % len(pool)][:98]
     files = [it["path"] for it in batch_items]
     print(f"  [WF5 上传批次] {info['name_zh']} ({pid}) | {len(files)} 条成片...", flush=True)
 
