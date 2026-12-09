@@ -33,6 +33,7 @@ import disk_janitor
 import wf7_ai_hook_generator as wf7_mod
 import wf10_auto_dispatch_patrol as wf10_mod
 import wf21_cross_platform_voc_radar as wf21_mod
+import wf22_standalone_cod_scout as wf22_mod
 import hub_core as core
 import hub_mcp as mcp_mod
 
@@ -1681,6 +1682,40 @@ class HubHandler(BaseHTTPRequestHandler):
                 )
             )
             return
+        if path == "/api/standalone/overview":
+            self._send_json(wf22_mod.get_pool_overview())
+            return
+        if path == "/api/standalone/scan/status":
+            with wf22_mod.SCAN_LOCK:
+                st = dict(wf22_mod.SCAN_STATE)
+            self._send_json({"ok": True, "scan_state": st})
+            return
+        if path == "/api/standalone/items":
+            cat = (qs.get("category") or ["all"])[0]
+            grade = (qs.get("grade") or ["all"])[0]
+            try:
+                md = int((qs.get("min_days") or ["0"])[0])
+            except Exception:
+                md = 0
+            q_s = (qs.get("search") or [""])[0]
+            sort_b = (qs.get("sort") or ["days"])[0]
+            try:
+                lim = int((qs.get("limit") or ["120"])[0])
+            except Exception:
+                lim = 120
+            self._send_json(
+                wf22_mod.list_pool_items(
+                    category=cat, grade=grade, min_days=md, search=q_s, sort=sort_b, limit=lim
+                )
+            )
+            return
+        if path == "/api/autonomy/status":
+            mandate = _read_json_file(ROOT_DIR / "config" / "autonomy_mandate_5d.json", {}) or {}
+            gr = _read_json_file(GUARDRAILS_FILE, {}) or {}
+            cl = _read_json_file(OPS_CHANGELOG_FILE, []) or []
+            recent = cl[-8:][::-1] if isinstance(cl, list) else []
+            self._send_json({"ok": True, "mandate": mandate, "guardrails": gr, "recent_changes": recent})
+            return
         if path.startswith("/api/asset_pack/status/"):
             pid_s = path[len("/api/asset_pack/status/"):].strip("/")
             res = _get_asset_pack_status(pid_s)
@@ -2239,6 +2274,39 @@ class HubHandler(BaseHTTPRequestHandler):
                 return
             try:
                 res = wf21_mod.item_action(
+                    item_id=iid,
+                    action=str(body.get("action") or ""),
+                    value=str(body.get("value") or ""),
+                )
+                self._send_json(res, 200 if res.get("ok") else 400)
+            except Exception as exc:
+                self._send_json({"ok": False, "error": f"操作异常: {exc}"}, 500)
+            return
+
+        if path == "/api/standalone/scan":
+            with wf22_mod.SCAN_LOCK:
+                if wf22_mod.SCAN_STATE.get("running"):
+                    self._send_json({"ok": False, "error": "独立站选品官正在扫描中，请稍候"}, 200)
+                    return
+            wave = str(body.get("wave") or "auto").strip()
+            threading.Thread(
+                target=wf22_mod.run_wave_scan,
+                kwargs={"wave": wave, "max_ads_per_target": 20},
+                daemon=True,
+            ).start()
+            self._send_json({"ok": True, "started": True, "wave": wave, "message": "WF22 独立站深挖波次已启动"})
+            return
+
+        if path == "/api/standalone/item/action":
+            try:
+                iid = int(body.get("id") or 0)
+            except Exception:
+                iid = 0
+            if iid <= 0:
+                self._send_json({"ok": False, "error": "Invalid standalone item id"}, 400)
+                return
+            try:
+                res = wf22_mod.pool_item_action(
                     item_id=iid,
                     action=str(body.get("action") or ""),
                     value=str(body.get("value") or ""),

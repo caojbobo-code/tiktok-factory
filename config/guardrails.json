@@ -1,5 +1,28 @@
 {
- "money_actions": ["budget", "roi", "price", "commission", "delist", "stock"],
- "auto_approve": {"roi_abs_delta": 0.3, "budget_pct_delta": 0.20},
- "hard_rules": {"never_delist": ["1738988477305685390"], "max_budget_multiplier": 2.0}
+  "autonomy_mode": "full_5d_sprint",
+  "mandate_granted_at": "2026-12-09 20:52:48 VN",
+  "sprint_start_date": "2026-12-09",
+  "sprint_end_date": "2026-12-14",
+  "north_star_orders_per_day": 2000,
+  "money_actions": ["budget", "roi", "price", "commission", "delist", "stock"],
+  "auto_approve": {
+    "enabled_5d_full_autonomy": true,
+    "roi_abs_delta": 1.0,
+    "budget_pct_delta": 0.50,
+    "allow_price_optimization": true,
+    "allow_stock_optimization": true,
+    "allow_commission_optimization": true,
+    "allow_jackcao_listing": true
+  },
+  "hard_rules": {
+    "never_delist": ["1738988477305685390"],
+    "max_budget_multiplier": 2.0,
+    "min_target_roi_floor": 2.0,
+    "kill_switch_actual_roi_below": 1.75,
+    "kill_switch_min_spend_vnd": 150000,
+    "budget_pool_rmb": 3000,
+    "max_acceptable_net_loss_rmb": 2000,
+    "warn_net_loss_rmb": 1200,
+    "max_daily_ad_spend_vnd": 2500000
+  }
 }

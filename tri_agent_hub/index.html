@@ -413,7 +413,7 @@
         <button class="ntab" id="nav-ops" onclick="switchView('ops')"><span>🏪 店铺运营</span><span class="sm-pill sm-todo" id="nav-ops-cnt">健康检查</span></button>
         <button class="ntab" id="nav-affiliate" onclick="switchView('affiliate')"><span>🤝 达人中心</span><span class="sm-pill sm-run" id="nav-aff-cnt">漏斗</span></button>
         <button class="ntab" id="nav-scout-pool" onclick="switchView('scout-pool')"><span>🎯 选品池</span><span class="sm-pill sm-ok" id="nav-pool-cnt">36品</span></button>
-        <button class="ntab" id="nav-voc" onclick="switchView('voc')"><span>📡 蓝海雷达 (VOC)</span><span class="sm-pill sm-run" id="nav-voc-cnt">0视频</span></button>
+        <button class="ntab" id="nav-voc" onclick="switchView('voc')"><span>🌐 独立站池 · 蓝海雷达</span><span class="sm-pill sm-run" id="nav-voc-cnt">0品</span></button>
         <button class="ntab" id="nav-approvals" onclick="switchView('approvals')"><span>🛡️ 审批中心</span><span class="sm-pill sm-todo" id="nav-appr-cnt">0待审</span></button>
       </div>
     </div>
@@ -489,6 +489,20 @@
           </select>
           <button class="btn-sm" id="ckRefreshLiveBtn" style="border-color:rgba(59,130,246,.6);color:#93c5fd;padding:5px 11px" onclick="triggerCockpitLiveRefresh()">🔄 立即拉取最新店铺数据</button>
         </div>
+      </div>
+      <div class="mc-card" id="ckAutonomyBanner" style="border-color:rgba(16,185,129,.5);background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(168,85,247,.12))">
+        <div class="mc-head">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <div class="mc-title" style="font-size:14.5px">👑 老板 30 秒极简总控 · 5 天全权自主冲刺模式</div>
+            <span class="mc-badge mc-b-ok" id="ckAutoModeBadge">🟢 7×24 全权托管中 (Day 1/5)</span>
+            <span class="mc-badge mc-b-warn" id="ckAutoRoiBadge">🛡️ 广告 ROI 红线 ≥ 2.0 (禁1.5/1.6空烧)</span>
+            <span class="mc-badge mc-b-purp" id="ckAutoLossBadge">💰 预算池 ¥3,000 · 最大止损 ¥2,000</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn-sm" style="background:rgba(168,85,247,.25);border-color:var(--agy);color:#f3e8ff;font-weight:700" onclick="switchView('voc');vocSwitchMode('standalone')">🌐 看独立站选品池 →</button>
+          </div>
+        </div>
+        <div id="ckAutoTrace" class="mc-sub" style="color:#d1fae5;line-height:1.55">正在同步双店自主决策流水与独立站 6h 巡航状态...</div>
       </div>
       <div class="mc-kpi-grid" id="ckKpiGrid"></div>
       <div class="mc-card" id="ckDailyPlanCard" style="border-color:rgba(168,85,247,.42);background:linear-gradient(180deg,rgba(168,85,247,.08),var(--card))">
@@ -1119,8 +1133,102 @@
       </div>
     </section>
 
-    <!-- PANEL 6B: CROSS-PLATFORM BLUE-OCEAN VOC RADAR (WF21) -->
+    <!-- PANEL 6B: STANDALONE COD POOL (WF22) + CROSS-PLATFORM VOC RADAR (WF21) -->
     <section class="pane" id="panel-voc">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px 12px">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="mc-fbtn active" id="vocTabStandalone" onclick="vocSwitchMode('standalone')">🌐 独立站选品池 (8大分类 · 6h/天深挖)</button>
+          <button class="mc-fbtn" id="vocTabVideos" onclick="vocSwitchMode('videos')">🎬 跨平台爆款视频雷达 (FB / IG / Shorts / TK)</button>
+        </div>
+        <span class="mc-sub" id="vocTopModeHint">默认展示纯独立站 COD 爆品（含独立站价 vs TK价 · 投放天数 · 盈利反推评级）</span>
+      </div>
+
+      <!-- SUB-MODE 1: STANDALONE COD PRODUCT POOL (WF22) -->
+      <div id="vocModeStandalone" style="display:flex;flex-direction:column;gap:11px">
+        <div class="mc-kpi-grid">
+          <div class="mc-kpi" style="--kc:var(--codex)">
+            <div class="mc-kpi-lbl"><span>🌐 纯独立站爆品池</span><span class="mc-badge mc-b-ok" id="spCodLastRun">待巡航</span></div>
+            <div class="mc-kpi-val" id="spCodKpiTotal">0</div>
+            <div class="mc-kpi-sub" id="spCodKpiDomSub">覆盖 0 个独立站域名 · 每日6h自动更新</div>
+          </div>
+          <div class="mc-kpi" style="--kc:#f59e0b">
+            <div class="mc-kpi-lbl"><span>👑 S级常青盈利款 (≥90天)</span><span class="mc-badge mc-b-warn">硬核验证</span></div>
+            <div class="mc-kpi-val" id="spCodKpiS">0</div>
+            <div class="mc-kpi-sub">连投超3个月 · 反推后台ROAS≥2.0稳赚</div>
+          </div>
+          <div class="mc-kpi" style="--kc:var(--agy)">
+            <div class="mc-kpi-lbl"><span>🚀 A级稳定扩量 (≥30天)</span><span class="mc-badge mc-b-purp" id="spCodMultiBadge">0多站共振</span></div>
+            <div class="mc-kpi-val" id="spCodKpiA">0</div>
+            <div class="mc-kpi-sub">跨过越南COD 7天生死线 · 适合直接切TK/独立站</div>
+          </div>
+          <div class="mc-kpi" style="--kc:var(--blue)">
+            <div class="mc-kpi-lbl"><span>🕵️ 锁定大卖独立站主页</span><span class="mc-badge mc-b-info">第6波连锅端</span></div>
+            <div class="mc-kpi-val" id="spCodKpiPages">0</div>
+            <div class="mc-kpi-sub">自动顺藤摸瓜反查大卖名下全部在投爆品</div>
+          </div>
+        </div>
+
+        <div class="voc-scan-bar" id="spCodScanBanner">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px">
+            <b id="spCodScanText" style="color:#a7f3d0">⚡ WF22 独立站选品官深挖中...</b>
+            <span class="mc-sub" id="spCodScanPct">0%</span>
+          </div>
+          <div class="lv-bar" style="margin:0"><div id="spCodScanBar" style="width:12%"></div></div>
+        </div>
+
+        <div class="voc-toolbar">
+          <div class="mc-filter-bar" id="spCodCatPills"></div>
+          <div class="voc-tb-row">
+            <input id="spCodSearch" placeholder="🔍 搜索产品名 / 独立站域名 / 架构(LadiPage/Pancake)..." style="flex:1;min-width:200px" onkeydown="if(event.key==='Enter')refreshStandaloneItems()" />
+            <select id="spCodGrade" onchange="refreshStandaloneItems()">
+              <option value="all">全部盈利评级</option>
+              <option value="SA">仅看 S+A 级盈利款</option>
+              <option value="S">仅看 S 级常青(≥90天)</option>
+              <option value="A">仅看 A 级稳定(≥30天)</option>
+            </select>
+            <select id="spCodSort" onchange="refreshStandaloneItems()">
+              <option value="days">排序：投放天数最长</option>
+              <option value="ads">排序：在投广告组最多</option>
+              <option value="gap">排序：独立站 vs TK 溢价最高</option>
+              <option value="price">排序：独立站售价最高</option>
+              <option value="newest">排序：最新入池</option>
+            </select>
+            <select id="spCodWave">
+              <option value="auto">智能轮换波次</option>
+              <option value="wave1">第1波 · 厨房清洁</option>
+              <option value="wave2">第2波 · 卫浴五金防水</option>
+              <option value="wave3">第3波 · 收纳挂钩清洁刷</option>
+              <option value="wave4">第4波 · 香氛汽车小物</option>
+              <option value="wave5">第5波 · 美妆个护驱虫</option>
+              <option value="wave6">第6波 · 大卖主页连锅端反查</option>
+            </select>
+            <button class="btn-sm" onclick="refreshStandaloneItems()">筛选</button>
+            <button class="btn-sm" style="background:linear-gradient(90deg,#059669,#7c3aed);border:none;color:#fff;font-weight:800" onclick="triggerStandaloneScan()">⚡ 立刻深挖1波</button>
+          </div>
+          <div class="mc-sub" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
+            <span>💡 <b>透明说明</b>：独立站后台真实精准销量与 Pixel 投产(ROAS)属私密数据全网不可见；系统自动扒取落地页公开销量 + 用<b>「真实连投天数 × 扩量广告组 × 多站同款共振」</b>精准反推后台盈利度，并算好我方 0 佣金保本 ROI。</span>
+            <span id="spCodListMeta" style="color:#a7f3d0;font-weight:700">加载中...</span>
+          </div>
+        </div>
+
+        <div class="mc-tbl-wrap">
+          <table class="mc-tbl">
+            <thead>
+              <tr>
+                <th style="width:92px">评级 / 分类</th>
+                <th>独立站产品 &amp; 落地页域名</th>
+                <th style="width:175px">独立站价 vs TK价</th>
+                <th style="width:210px">投放天数 / 销量与投产反推</th>
+                <th style="width:118px">操作</th>
+              </tr>
+            </thead>
+            <tbody id="spCodTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SUB-MODE 2: CROSS-PLATFORM VIDEO RADAR (WF21) -->
+      <div id="vocModeVideos" style="display:none;flex-direction:column;gap:11px">
       <div class="mc-kpi-grid">
         <div class="mc-kpi" style="--kc:var(--agy)">
           <div class="mc-kpi-lbl"><span>📡 收录爆款视频</span><span class="mc-badge mc-b-purp" id="vocLastRunBadge">待扫描</span></div>
@@ -1219,6 +1327,7 @@
 
           <div class="voc-grid" id="vocGrid"></div>
         </div>
+      </div>
       </div>
     </section>
 
@@ -1376,7 +1485,7 @@ function switchView(v) {
     ops:          ["🏪 店铺运营中心", "保本 ROI 利润核算 · 履约健康监控 · 大促作战日历 · 资金改动留痕"],
     affiliate:    ["🤝 达人中心", "6 层全链路转化漏斗 · 待审申样智能推荐 · 越南语买家智能客服草稿箱"],
     "scout-pool": ["🎯 选品池与测品赛马榜", "jackcao 5 天零库存赛马 · 36 品六维评分卡 · 6 周越南春节备货日历"],
-    voc:          ["📡 跨平台蓝海雷达 · VOC (FB / IG / Shorts / TK)", "追踪越南 Facebook/Instagram 扩量视频广告与自然流痛点爆款 · 识别 TikTok Shop 空白期 · 一键扔进素材库 & 1688 核价"],
+    voc:          ["🌐 独立站选品池 · 跨平台蓝海雷达 (WF22 + WF21)", "每日 6 小时自动深挖越南 COD 独立站爆品（8大分类 · 独立站价 vs TK价 · 投放天数 · 盈利反推）+ FB/IG/Shorts 视频库"],
     approvals:    ["🛡️ 审批中心 & 风控护栏", "自动放行规则 · 高风险改价/佣金/库存审批队列 · 最近执行留痕"],
     kanban:       ["📊 可视化总调度任务看板", "点卡片上的「✅ 老板一键批准并派发」即刻放行执行，无需切回聊天框"],
     workflows:    ["⚙️ 自动化工作流中心", "1. 对标主图详情 · 2. 自动上架 · 3. 达人全新池建联 · 4. 24h 自驱视频厂（一键启停）"],
@@ -1390,7 +1499,7 @@ function switchView(v) {
   if (v === "ops") { refreshOps(); }
   if (v === "affiliate") { refreshAffiliate(); }
   if (v === "scout-pool") { refreshScoutPool(); }
-  if (v === "voc") { refreshVoc(true); }
+  if (v === "voc") { refreshStandalone(true); refreshVoc(true); }
   if (v === "approvals") { refreshApprovals(); }
   if (v === "workflows") { refreshWorkflows(); refreshDisk(); refreshAiHooks(); refreshBrowsers(); }
 }
@@ -3878,7 +3987,7 @@ async function refreshVocOverview() {
     vocState.keywords = d.keywords || [];
 
     const navBadge = document.getElementById("nav-voc-cnt");
-    if (navBadge) navBadge.textContent = `${st.total || 0}视频`;
+    if (navBadge && !navBadge.textContent.includes("独立站")) navBadge.textContent = `${st.total || 0}视频`;
 
     const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
     setT("vocKpiTotal", fmtNum(st.total || 0));
@@ -4229,9 +4338,238 @@ async function vocItemAction(id, action, btn, extraVal) {
   }
 }
 
+// ===== 🌐 SUB-MODE: 独立站选品池 (WF22) & 👑 5天自主模式总控条 =====
+const spCodState = { mode: "standalone", category: "all", items: [], pollTimer: null };
+
+function vocSwitchMode(m) {
+  spCodState.mode = m;
+  const isSt = m === "standalone";
+  document.getElementById("vocModeStandalone").style.display = isSt ? "flex" : "none";
+  document.getElementById("vocModeVideos").style.display = isSt ? "none" : "flex";
+  document.getElementById("vocTabStandalone")?.classList.toggle("active", isSt);
+  document.getElementById("vocTabVideos")?.classList.toggle("active", !isSt);
+  if (isSt) refreshStandalone(true);
+  else refreshVoc(true);
+}
+
+async function refreshAutonomyBanner() {
+  try {
+    const d = await (await fetch("/api/autonomy/status")).json();
+    if (!d.ok) return;
+    const m = d.mandate || {};
+    const gr = (d.guardrails || {}).hard_rules || {};
+    const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    const start = m.start_date || "2026-12-09";
+    const dayNum = Math.max(1, Math.min(5, Math.floor((Date.now() - new Date(start + "T00:00:00").getTime()) / 86400000) + 1));
+    setT("ckAutoModeBadge", `🟢 7×24 全权托管中 (Day ${dayNum}/${m.sprint_days || 5})`);
+    setT("ckAutoRoiBadge", `🛡️ 广告 ROI 红线 ≥ ${gr.min_target_roi_floor || 2.0} (禁1.5/1.6空烧)`);
+    setT("ckAutoLossBadge", `💰 预算池 ¥${m.recharge_pool_rmb || 3000} · 最大止损 ¥${m.max_loss_rmb || 2000}`);
+    const decs = (m.decision_log || []).slice(-2).reverse();
+    const trace = decs.map(x => `• [${esc(x.ts || "")}] <b>${esc(x.action || "")}</b>：${esc(x.detail || "")}`).join("<br>");
+    const el = document.getElementById("ckAutoTrace");
+    if (el) el.innerHTML = trace || "已开启 5 天双店全权托管 + WF22 每日 6 小时独立站深挖。";
+  } catch (e) {}
+}
+
+async function refreshStandaloneOverview() {
+  try {
+    const d = await (await fetch("/api/standalone/overview")).json();
+    if (!d.ok) return;
+    const st = d.stats || {};
+    const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setT("spCodKpiTotal", fmtNum(st.total || 0));
+    setT("spCodKpiDomSub", `覆盖 ${st.unique_domains || 0} 个独立站域名 · 每日6h自动巡航`);
+    setT("spCodKpiS", fmtNum(st.s_grade || 0));
+    setT("spCodKpiA", fmtNum(st.a_grade || 0));
+    setT("spCodMultiBadge", `${st.multi_site_resonance || 0}多站共振`);
+    setT("spCodKpiPages", fmtNum(st.tracked_advertiser_pages || 0));
+    const navB = document.getElementById("nav-voc-cnt");
+    if (navB) navB.textContent = `${st.total || 0}独立站`;
+    if (d.last_run && d.last_run.finished_at) setT("spCodLastRun", `更新 ${String(d.last_run.finished_at).slice(5, 16)}`);
+
+    const catMap = {};
+    (d.categories || []).forEach(c => { catMap[c.category] = c; });
+    const pills = document.getElementById("spCodCatPills");
+    if (pills) {
+      let html = `<button class="mc-fbtn ${spCodState.category === "all" ? "active" : ""}" onclick="setStandaloneCat('all')">全部 (${st.total || 0})</button>`;
+      (d.all_categories || []).forEach(cat => {
+        const info = catMap[cat] || { cnt: 0, hot_cnt: 0 };
+        html += `<button class="mc-fbtn ${spCodState.category === cat ? "active" : ""}" onclick="setStandaloneCat('${esc(cat)}')">${esc(cat)} <span style="opacity:.75">${info.cnt}</span>${info.hot_cnt > 0 ? ` <span style="color:#34d399">🔥${info.hot_cnt}</span>` : ""}</button>`;
+      });
+      pills.innerHTML = html;
+    }
+    updateStandaloneScanBanner(d.scan_state || {});
+  } catch (e) { console.warn("refreshStandaloneOverview err", e); }
+}
+
+function setStandaloneCat(cat) {
+  spCodState.category = cat;
+  refreshStandaloneOverview();
+  refreshStandaloneItems();
+}
+
+function openStandalonePlay(idx) {
+  const it = spCodState.items[idx];
+  if (!it) return;
+  const playable = it.local_video_url || it.video_stream_url || "";
+  if (playable) openLvModal(playable, `[${it.domain}] ${(it.product_name_zh || it.product_name_vi || "").slice(0, 52)}`);
+  else if (it.source_url) window.open(it.source_url, "_blank", "noopener");
+}
+
+async function refreshStandaloneItems() {
+  const tb = document.getElementById("spCodTbody");
+  const meta = document.getElementById("spCodListMeta");
+  if (!tb) return;
+  const p = new URLSearchParams();
+  p.set("category", spCodState.category || "all");
+  p.set("grade", document.getElementById("spCodGrade")?.value || "all");
+  p.set("sort", document.getElementById("spCodSort")?.value || "days");
+  const q = (document.getElementById("spCodSearch")?.value || "").trim();
+  if (q) p.set("search", q);
+  p.set("limit", "120");
+  try {
+    const d = await (await fetch("/api/standalone/items?" + p.toString())).json();
+    if (!d.ok) return;
+    spCodState.items = d.items || [];
+    if (meta) meta.textContent = `${spCodState.category === "all" ? "全品类" : spCodState.category} · 命中 ${spCodState.items.length} 条纯独立站爆品`;
+    if (!spCodState.items.length) {
+      tb.innerHTML = `<tr><td colspan="5" class="mc-sub" style="text-align:center;padding:28px">当前分类暂无收录，点上方「⚡ 立刻深挖1波」立即抓取越南 COD 独立站爆品</td></tr>`;
+      return;
+    }
+    tb.innerHTML = spCodState.items.map((it, idx) => {
+      const gCls = it.profitability_grade === "S" ? "mc-b-ok" : (it.profitability_grade === "A" ? "mc-b-warn" : "mc-b-info");
+      const gapHot = Number(it.price_gap_ratio || 0) >= 1.5;
+      const dlBtn = it.local_video_url
+        ? `<button class="voc-icon-btn" style="border-color:#10b981;color:#6ee7b7" title="播放本地MP4" onclick="openStandalonePlay(${idx})">✅▶</button>`
+        : `<button class="voc-icon-btn" title="一键无水印视频扔进素材库" onclick="standaloneAction(${it.id},'save_bank',this)">📥</button>`;
+      const audBtn = it.hub_task_id
+        ? `<button class="voc-icon-btn" style="border-color:var(--agy);color:#e9d5ff" onclick="switchView('kanban')">#${it.hub_task_id}</button>`
+        : `<button class="voc-icon-btn" style="border-color:var(--agy);color:#e9d5ff" title="一键1688三渠道核价" onclick="standaloneAction(${it.id},'dispatch_audit',this)">💰核价</button>`;
+      return `<tr>
+        <td>
+          <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start">
+            <span class="mc-badge ${gCls}">${esc(it.profitability_grade)}级</span>
+            <span class="mc-badge mc-b-purp">${esc(it.category)}</span>
+            <span class="mc-sub" style="font-size:10px">${esc(it.tech_stack || "独立站COD")}</span>
+          </div>
+        </td>
+        <td style="min-width:220px;max-width:300px">
+          <div style="display:flex;gap:8px;align-items:flex-start">
+            <div onclick="openStandalonePlay(${idx})" style="width:52px;height:52px;flex:0 0 52px;border-radius:7px;overflow:hidden;background:#05070e;border:1px solid var(--border);cursor:pointer;position:relative">
+              ${it.thumb_url ? `<img src="${esc(it.thumb_url)}" referrerpolicy="no-referrer" loading="lazy" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'" />` : `<div style="display:flex;align-items:center;justify-content:center;height:100%">🎬</div>`}
+              <span style="position:absolute;bottom:2px;right:2px;background:rgba(0,0,0,.78);color:#fff;font-size:9px;padding:1px 4px;border-radius:4px">▶</span>
+            </div>
+            <div style="min-width:0">
+              <div style="font-weight:700;color:#fff;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden" title="${esc(it.product_name_zh)}">${esc(it.product_name_zh || it.product_name_vi || "—")}</div>
+              <div style="margin-top:3px;display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+                <a href="${esc(it.landing_url || ("https://" + it.domain))}" target="_blank" rel="noopener" class="mc-badge mc-b-info" style="text-decoration:none;font-size:10.5px">🌐 ${esc(it.domain)}</a>
+              </div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <div style="font-size:10.5px;color:var(--muted)">独立站卖：</div>
+          <div class="mc-num" style="color:#fde68a;font-size:12.5px;white-space:normal">${esc(it.standalone_price_text || "待核价")}</div>
+          <div style="margin-top:4px;display:flex;align-items:center;gap:4px;flex-wrap:wrap">
+            <span class="${gapHot ? "mc-badge mc-b-ok" : "mc-sub"}" style="font-size:10.5px;white-space:normal">${esc(it.tk_price_text || "待核")}</span>
+            <button class="voc-icon-btn" title="手动录入FastMoss真实TK售价" onclick="standaloneEditTkPrice(${it.id})">✎</button>
+          </div>
+        </td>
+        <td>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <span class="mc-num" style="color:${Number(it.running_days) >= 90 ? "#34d399" : (Number(it.running_days) >= 30 ? "#fbbf24" : "#e2e8f0")}">🔥 ${it.running_days || 1}天</span>
+            <span class="mc-sub">${it.active_ads_count || 1}组在投</span>
+            ${Number(it.multi_site_count) >= 2 ? `<span class="mc-badge mc-b-purp" style="font-size:10px;padding:1px 5px">${it.multi_site_count}站共振</span>` : ""}
+          </div>
+          <div style="font-size:11px;color:#e2e8f0;margin-top:3px">${esc(it.public_sales_text || "后台销量不公开")}</div>
+          <div class="mc-sub" style="font-size:10.5px;line-height:1.3;margin-top:2px">${Number(it.running_days) >= 30 ? "连投≥30天反推ROAS≥2.0盈利" : "后台ROAS不公开·盯扩量"} · 0佣保本≈${it.est_breakeven_roi || 1.65}</div>
+        </td>
+        <td>
+          <div style="display:flex;gap:4px;flex-wrap:wrap">
+            ${dlBtn}
+            <button class="voc-icon-btn" style="${it.is_starred ? "border-color:#f59e0b;color:#fde68a" : ""}" onclick="standaloneAction(${it.id},'toggle_star',this)">${it.is_starred ? "⭐" : "☆"}</button>
+            ${audBtn}
+            <a href="${esc(it.source_url)}" target="_blank" rel="noopener" class="voc-icon-btn" style="text-decoration:none" title="Meta广告原链">↗</a>
+            <button class="voc-icon-btn" title="隐藏" onclick="standaloneAction(${it.id},'ignore',this)">✕</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join("");
+  } catch (e) { console.warn("refreshStandaloneItems err", e); }
+}
+
+async function refreshStandalone(includeItems = true) {
+  await refreshStandaloneOverview();
+  if (includeItems) await refreshStandaloneItems();
+}
+
+function updateStandaloneScanBanner(st) {
+  const b = document.getElementById("spCodScanBanner");
+  if (!b) return;
+  if (st && st.running) {
+    b.classList.add("show");
+    const pct = st.total ? Math.max(10, Math.round((st.progress / st.total) * 100)) : 12;
+    document.getElementById("spCodScanText").textContent =
+      `⚡ WF22 ${st.wave || ""} [${st.progress}/${st.total || "?"}] · ${st.current_target || "..."}`;
+    document.getElementById("spCodScanPct").textContent = `${pct}%`;
+    document.getElementById("spCodScanBar").style.width = `${pct}%`;
+    if (!spCodState.pollTimer) {
+      spCodState.pollTimer = setInterval(async () => {
+        const r = await (await fetch("/api/standalone/scan/status")).json();
+        updateStandaloneScanBanner(r.scan_state || {});
+        if (!r.scan_state || !r.scan_state.running) {
+          clearInterval(spCodState.pollTimer);
+          spCodState.pollTimer = null;
+          refreshStandalone(true);
+        }
+      }, 3500);
+    }
+  } else {
+    b.classList.remove("show");
+    if (spCodState.pollTimer) { clearInterval(spCodState.pollTimer); spCodState.pollTimer = null; }
+  }
+}
+
+async function triggerStandaloneScan() {
+  const wave = document.getElementById("spCodWave")?.value || "auto";
+  const r = await (await fetch("/api/standalone/scan", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ wave }),
+  })).json();
+  if (!r.ok) return alert(r.error || "启动失败");
+  updateStandaloneScanBanner({ running: true, progress: 0, total: 4, wave, current_target: "正在连接越南 Meta 广告库筛选纯独立站..." });
+}
+
+async function standaloneEditTkPrice(id) {
+  const v = prompt("请输入该商品在越南 TikTok Shop 的真实售价（越盾，例如 39000）：", "39000");
+  if (!v) return;
+  const r = await (await fetch("/api/standalone/item/action", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, action: "set_tk_price", value: v }),
+  })).json();
+  if (!r.ok) return alert(r.error || "保存失败");
+  refreshStandalone(true);
+}
+
+async function standaloneAction(id, action, btn) {
+  const old = btn ? btn.textContent : "";
+  if (btn && (action === "save_bank" || action === "dispatch_audit")) { btn.disabled = true; btn.textContent = "⏳"; }
+  try {
+    const r = await (await fetch("/api/standalone/item/action", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, action, value: "_voc_inbox" }),
+    })).json();
+    if (!r.ok) { alert(r.error || "操作失败"); if (btn) { btn.disabled = false; btn.textContent = old; } return; }
+    if (action === "save_bank") alert(`✅ 独立站高清视频已落盘 _voc_inbox (${r.size_kb} KB)！`);
+    if (action === "dispatch_audit") alert(`✅ 已派发三渠道核价任务 #${r.task_id}！`);
+    refreshStandalone(true);
+  } catch (e) {
+    alert("异常: " + e);
+    if (btn) { btn.disabled = false; btn.textContent = old; }
+  }
+}
+
 // Initial boot
 refresh(true);
 refreshCockpit();
+refreshAutonomyBanner();
 refreshLive();
 refreshPnl();
 refreshAuditorLab();
@@ -4239,6 +4577,7 @@ refreshWorkflows();
 refreshPatrol();
 refreshApprovals();
 refreshScoutPool();
+refreshStandaloneOverview();
 refreshVocOverview();
 setTimeout(() => { refreshOps(); refreshAffiliate(); refreshDisk(); refreshAiHooks(); refreshBrowsers(); }, 500);
 </script>

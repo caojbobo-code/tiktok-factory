@@ -1,0 +1,35 @@
+{
+  "version": "1.0",
+  "status": "ACTIVE",
+  "granted_by": "boss",
+  "granted_at": "2026-12-09 20:52:48 VN",
+  "sprint_days": 5,
+  "start_date": "2026-12-09",
+  "end_date": "2026-12-14",
+  "target_daily_orders": 2000,
+  "recharge_pool_rmb": 3000,
+  "max_loss_rmb": 2000,
+  "min_roi_floor": 2.0,
+  "cumulative_spend_vnd": 512967,
+  "cumulative_gmv_vnd": 490957,
+  "cumulative_net_pnl_rmb": -125.0,
+  "roi_guard_interventions": 4,
+  "shops_under_autonomy": [
+    {"shop": "Kim Cát Tâm Điện", "type": "VN_LOCAL", "cdp_ports": [9222, 9223], "role": "主力盈利放量 + 0佣金S级AI视频接力 + 7x24全新池达人建联"},
+    {"shop": "jackcao", "type": "CROSSBORDER", "cdp_ports": [9224], "role": "零库存快速测款赛马 + 独立站高毛利爆品抢跑测试"}
+  ],
+  "decision_log": [
+    {
+      "ts": "2026-12-09 20:53 VN",
+      "actor": "antigravity",
+      "action": "启用 5 天全权自主运营模式 (Day 1/5)",
+      "detail": "锁定底线 ROI >= 2.0、5天最大止损红线 ¥2,000、日消耗安全帽 250万₫；上线 WF22 独立站选品池（60条纯独立站爆品，每日6h自动巡航）。"
+    },
+    {
+      "ts": "2026-12-09 21:02 VN",
+      "actor": "antigravity (WF12)",
+      "action": "Day 1 首次自动止血 · 严禁 1.5/1.6 空烧",
+      "detail": "实盘巡检发现洗碗布促销日有效ROI滑至1.9、修眉刀1.22、支架1.05、洗脸扑0.60 → 已自主执行：洗碗布目标ROI提至2.30(有效2.1)、修眉刀日预算400K→100K止血、笔记本支架&洗脸扑目标ROI提至2.40(有效2.2)，全部经页面刷新核验持久化。"
+    }
+  ]
+}

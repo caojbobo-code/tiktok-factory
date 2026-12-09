@@ -51,21 +51,34 @@ def evaluate(action, target, before, after):
     """Return ('deny'|'allow'|'pending', reason)."""
     c = config()
     hr = c["hard_rules"]
+    aa = c.get("auto_approve") or {}
     if action not in c["money_actions"]:
         return "allow", "non-money action"
     if action == "delist" and str(target) in [str(x) for x in hr.get("never_delist", [])]:
         return "deny", f"hard rule: never delist {target}"
     b, a = _num(before), _num(after)
     if action == "budget":
+        max_day = _num(hr.get("max_daily_ad_spend_vnd"))
+        if max_day and a is not None and a > max_day:
+            return "deny", f"hard rule: daily budget {int(a)} exceeds cap {int(max_day)}"
         if b and a and a > b * hr.get("max_budget_multiplier", 2.0):
             return "deny", f"hard rule: budget increase >{hr.get('max_budget_multiplier')}x in one step"
-        if b and a is not None and abs(a - b) / b <= c["auto_approve"]["budget_pct_delta"]:
+        if b and a is not None and abs(a - b) / b <= aa.get("budget_pct_delta", 0.20):
             return "allow", "within budget auto band"
+        if aa.get("enabled_5d_full_autonomy"):
+            return "allow", "5d full autonomy mandate (within daily cap)"
         return "pending", "budget change outside auto band"
     if action == "roi":
-        if b is not None and a is not None and abs(a - b) <= c["auto_approve"]["roi_abs_delta"] + 1e-9:
+        min_roi = _num(hr.get("min_target_roi_floor")) or 2.0
+        if a is not None and a < min_roi:
+            return "deny", f"hard rule: ROI {a} below Boss floor {min_roi}"
+        if b is not None and a is not None and abs(a - b) <= aa.get("roi_abs_delta", 0.3) + 1e-9:
             return "allow", "within ROI auto band"
+        if aa.get("enabled_5d_full_autonomy"):
+            return "allow", "5d full autonomy mandate (ROI >= floor)"
         return "pending", "ROI change outside auto band"
+    if aa.get("enabled_5d_full_autonomy") and action in ("price", "stock", "commission"):
+        return "allow", f"5d full autonomy mandate ({action})"
     return "pending", f"{action} always needs approval"
 
 
