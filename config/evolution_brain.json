@@ -30,6 +30,13 @@
       "rule": "只铺平阳仓非尺码非易碎标品 + 强制 59K–149K₫ 家庭多件装 + 打包台面单录像 + PiShip 退货保，压死退货率 ≤5%",
       "evidence": "避开 19K 羊毛党与 15 天无理由退货/开箱验货杀伤，收割 TK/FB 外溢精准搜款流量（搜索广告 ROI 4–8）。",
       "promoted_at": "2026-12-09 07:12:59"
+    },
+    {
+      "id": "PB05",
+      "domain": "4080 镜头防复用与新鲜度",
+      "rule": "WF17 强制启用跨视频 LRU 防复用账本 (clip_usage_ledger.json) 优先抽 0 次使用新镜头；WF24 每日自动补血 4 大品多角度实拍切片，杜绝镜头反复调用与算法去重限流",
+      "evidence": "老板实盘审片直指反复调用同镜头痛点；审计发现修眉刀 01_hook_pain 仅 2 条、洗脸扑仅 5 条、洗碗布 05_ending_packshot 为 0",
+      "promoted_at": "2026-12-09 07:28:50"
     }
   ],
   "anti_patterns": [
@@ -47,6 +54,11 @@
       "id": "AP03",
       "rule": "严禁在未核验 1688 真实 500 件大货价前盲目按新人限购价核算毛利",
       "banned_at": "2026-12-09 07:12:59"
+    },
+    {
+      "id": "AP04",
+      "rule": "严禁在 01_hook_pain < 15 条或未经过 LRU 冷却的情况下反复调用同一批老镜头出新视频",
+      "banned_at": "2026-12-09 07:28:50"
     }
   ],
   "active_hypotheses": [
@@ -78,6 +90,15 @@
       "status": "won",
       "started_at": "2026-12-09 07:12:59",
       "result": "已自动产出 24 款 Shopee 防退货上架包 + 3 套越南独立站 COD 样板单页！"
+    },
+    {
+      "id": "EXP-04",
+      "channel": "4080 视频镜头库升级",
+      "title": "WF24 自动补血 + WF17 LRU 防复用上线：大幅提升 4 大品独立镜头覆盖率与 2s 停划率",
+      "baseline": "修眉刀 01_hook_pain=2 / 洗脸扑=5 / 支架=9 / 洗碗布=11",
+      "target": "48h 内每品 01_hook_pain >= 20、全槽位零断档，跨视频镜头重复率下降 >= 70%",
+      "status": "running",
+      "started_at": "2026-12-09 07:28:50"
     }
   ],
   "deliverables": {
@@ -134,5 +155,11 @@
         "已自动产出 24 款 Shopee 防退货上架包 + 3 套越南独立站 COD 样板单页！"
       ]
     }
-  ]
+  ],
+  "north_star": {
+    "profit_by_date": "2026-12-16",
+    "daily_2000_orders_by_date": "2027-01-09",
+    "fastmoss_pro_active": true,
+    "inventory_protocol": "测出盈利爆品后直接给老板报品名与平阳仓发货数量"
+  }
 }

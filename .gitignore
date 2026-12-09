@@ -45,6 +45,9 @@ _raw_plates/
 _ai_sliced_manifest.json
 _ai_sb_tmp/
 raw_videos/
+raw_videos_wf24/
+clip_usage_ledger.json
+wf24_harvest_ledger.json
 output/
 shot_bank/
 inbox/

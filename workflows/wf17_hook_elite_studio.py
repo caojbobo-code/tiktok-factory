@@ -1138,6 +1138,28 @@ def _clip_source_group(name: str) -> str:
     return parts[0].lower() if parts else ""
 
 
+def load_clip_usage(sku_dir: Path) -> dict[str, int]:
+    p = sku_dir / "clip_usage_ledger.json"
+    if not p.exists():
+        return {}
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+        return {str(k): int(v) for k, v in (d.get("counts") or d).items()} if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+
+def save_clip_usage(sku_dir: Path, counts: dict[str, int]) -> None:
+    p = sku_dir / "clip_usage_ledger.json"
+    try:
+        p.write_text(
+            json.dumps({"updated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "counts": counts}, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+    except Exception:
+        pass
+
+
 def select_clips_for_variant(
     spec: dict,
     bank: dict[str, list[dict]],
@@ -1146,10 +1168,12 @@ def select_clips_for_variant(
     round_idx: int,
     rng: random.Random,
     locked_body_clips: list[dict] | None = None,
+    clip_usage: dict[str, int] | None = None,
 ) -> list[dict]:
-    """Select 5 crisp, non-blacklisted, high-motion, scene-coherent clips ensuring unique 0.15s opening thumbnail.
-    When `locked_body_clips` is passed (WF20 1:5 winner fission), swaps hook #1 while locking proven beats 2-5!
+    """Select 5 crisp, non-blacklisted, high-motion, scene-coherent clips ensuring unique 0.15s opening thumbnail
+    AND strict cross-video LRU anti-reuse so the same clips are never spammed repeatedly!
     """
+    usage = clip_usage if clip_usage is not None else {}
     chosen: list[dict] = []
     used_in_this_video: set[str] = set()
     hook_group = ""
@@ -1200,29 +1224,42 @@ def select_clips_for_variant(
             ]
             if unique_cands:
                 cands = unique_cands
-            # Score by keyword affinity + motion + contrast (in Round 2+, boost highest motion!)
+            # Strict LRU anti-reuse: strongly prefer least-used / never-used fresh clips!
+            min_u = min((int(usage.get(c["name"], 0)) for c in cands), default=0)
+            fresh_cands = [c for c in cands if int(usage.get(c["name"], 0)) <= min_u + 1]
+            if fresh_cands:
+                cands = fresh_cands
             kws = spec.get("prefer_hook_keywords") or []
             def _hook_score(c):
-                kw_bonus = 25.0 if any(k.lower() in c["name"].lower() for k in kws) else 0.0
-                ai_bonus = 10.0 if (c["is_ai_hook"] and round_idx == 1) else 0.0
-                return kw_bonus + ai_bonus + c["motion"] * (1.8 + 0.5 * round_idx) + c["std"] * 0.35 + rng.uniform(0, 6)
+                u_cnt = int(usage.get(c["name"], 0))
+                kw_bonus = (14.0 if u_cnt == 0 else 4.0) if any(k.lower() in c["name"].lower() for k in kws) else 0.0
+                ai_bonus = 8.0 if (c["is_ai_hook"] and round_idx == 1 and u_cnt == 0) else 0.0
+                reuse_penalty = u_cnt * 24.0
+                return kw_bonus + ai_bonus - reuse_penalty + c["motion"] * (1.8 + 0.5 * round_idx) + c["std"] * 0.35 + rng.uniform(0, 8)
             cands.sort(key=_hook_score, reverse=True)
             pick = cands[0]
             hook_group = _clip_source_group(pick["name"])
             hook_mean = float(pick.get("mean") or 128.0)
         else:
-            # V2.2 Native-UGC Scene Coherence: prefer same-creator / matching lighting clips over jarring random cuts!
+            # V2.3 Native-UGC Scene Coherence + Strict LRU Anti-Reuse (prevent repeating same B-roll clips!)
+            min_u = min((int(usage.get(c["name"], 0)) for c in cands), default=0)
+            fresh_cands = [c for c in cands if int(usage.get(c["name"], 0)) <= min_u + 1]
+            if fresh_cands:
+                cands = fresh_cands
             def _body_score(c):
-                same_src = 14.0 if (hook_group and _clip_source_group(c["name"]) == hook_group) else 0.0
+                u_cnt = int(usage.get(c["name"], 0))
+                same_src = 10.0 if (hook_group and _clip_source_group(c["name"]) == hook_group) else 0.0
                 light_diff = abs(float(c.get("mean") or 128.0) - hook_mean)
                 light_bonus = max(0.0, 8.0 - light_diff * 0.16)
-                return same_src + light_bonus + float(c.get("motion") or 0.0) * 0.8 + rng.uniform(0, 5.5)
+                reuse_penalty = u_cnt * 22.0
+                return same_src + light_bonus - reuse_penalty + float(c.get("motion") or 0.0) * 0.8 + rng.uniform(0, 7.5)
             cands.sort(key=_body_score, reverse=True)
             top_k = cands[: min(5, len(cands))]
             pick = rng.choice(top_k)
 
         chosen.append(pick)
         used_in_this_video.add(pick["name"])
+        usage[pick["name"]] = int(usage.get(pick["name"], 0)) + 1
     return chosen
 
 
@@ -1903,6 +1940,7 @@ def main():
             out_mp4 = out_dir / f"elite_{spec['id'].lower()}_r{r_idx}_{ts_tag}.mp4"
             sb_jpg = sb_dir / f"sb_{spec['id'].lower()}_r{r_idx}.jpg"
 
+            clip_usage_map = load_clip_usage(sku_dir)
             clips = select_clips_for_variant(
                 spec,
                 bank,
@@ -1910,7 +1948,9 @@ def main():
                 approved_dhashes,
                 round_idx=r_idx,
                 rng=rng,
+                clip_usage=clip_usage_map,
             )
+            save_clip_usage(sku_dir, clip_usage_map)
             t0 = time.time()
             meta = render_elite_video(
                 spec,
