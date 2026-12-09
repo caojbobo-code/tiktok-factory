@@ -221,14 +221,17 @@ def run_race(sku: str, count: int = 4, only_slots: str = "", target_account: str
 # ---------------------------------------------------------------------------
 def run_evaluate(sku: str = "dishcloth_zero_vn", skip_fetch: bool = False) -> dict:
     print(f"=== [WF20 STAGE 2: 留优判定与校准] SKU={sku} | skip_fetch={skip_fetch} ===", flush=True)
+    is_race2 = "race2" in sku.lower()
+    test_cfg = ROOT / "config" / ("dishcloth_race2_v22_boost_test.json" if is_race2 else "dishcloth_v2_boost_test.json")
+    fb_path = ROOT / "config" / ("dishcloth_race2_v22_boost_feedback_latest.json" if is_race2 else "dishcloth_v2_boost_feedback_latest.json")
     if not skip_fetch and (WF_DIR / "wf19_v2_boost_feedback.py").exists():
-        subprocess.run([sys.executable, "-u", str(WF_DIR / "wf19_v2_boost_feedback.py")], check=False)
+        subprocess.run([sys.executable, "-u", str(WF_DIR / "wf19_v2_boost_feedback.py"), "--test-cfg", str(test_cfg)], check=False)
 
     # Also refresh Phase-3 Auditor Calibrator
     if (ENGINE_DIR / "07c_auditor_calibrator.py").exists():
         subprocess.run([sys.executable, "-u", str(ENGINE_DIR / "07c_auditor_calibrator.py"), "--no-vlm"], check=False)
 
-    fb = _load_json(BOOST_FEEDBACK_PATH, {})
+    fb = _load_json(fb_path, {})
     rows = fb.get("videos") or fb.get("rows") or []
     evals: list[dict] = []
     winners: list[dict] = []
