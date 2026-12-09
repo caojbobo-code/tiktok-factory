@@ -360,19 +360,28 @@ def fetch_live_boost_metrics(cfg: dict, cdp_port: int = 9223) -> dict:
                                 flts.append({"field": "spu_id", "filter_type": 10, "in_field_values": [product_id]})
                             creq["filters"] = flts
                         try:
-                            rj = page.evaluate(
-                                """async ([u, body]) => {
-                                    const r = await fetch(u, {
-                                        method: 'POST',
-                                        credentials: 'include',
-                                        headers: {'content-type': 'application/json'},
-                                        body: JSON.stringify(body),
-                                    });
-                                    return await r.json();
-                                }""",
-                                [v_url, vq],
-                            )
-                            _ingest_creative_table(((rj or {}).get("data") or {}).get("table"))
+                            for vpg in range(1, 15):
+                                if "common_req" in vq and isinstance(vq["common_req"], dict):
+                                    vq["common_req"]["page"] = vpg
+                                rj = page.evaluate(
+                                    """async ([u, body]) => {
+                                        const r = await fetch(u, {
+                                            method: 'POST',
+                                            credentials: 'include',
+                                            headers: {'content-type': 'application/json'},
+                                            body: JSON.stringify(body),
+                                        });
+                                        return await r.json();
+                                    }""",
+                                    [v_url, vq],
+                                )
+                                vtbl = ((rj or {}).get("data") or {}).get("table") or []
+                                _ingest_creative_table(vtbl)
+                                if all(iid in creative_rows for iid in target_item_ids):
+                                    break
+                                vpag = ((rj or {}).get("data") or {}).get("pagination") or {}
+                                if vpg >= int(vpag.get("page_count") or 1) or not vtbl:
+                                    break
                         except Exception:
                             pass
             finally:
@@ -404,14 +413,18 @@ def classify_video(m: dict) -> tuple[str, str]:
 
     if impr < 200 and spend < 15000:
         return "WARMING", "曝光爬坡中（<200曝光），继续观察"
-    if (orders >= 2 and roi >= 2.2) or (orders >= 3 and roi >= 1.8):
-        return "SCALE", f"🔥 爆款赢家！实盘出 {orders} 单 / ROI {roi:.2f} / 2s={p2s:.1f}%，建议次日加注至 100K/天 接力主链"
-    if p2s >= 48.0 and (ctr >= 2.5 or orders >= 1):
-        return "HOLD", f"🟡 潜力股：2s={p2s:.1f}% / CTR={ctr:.2f}% / 出单={orders}，继续放量跑满观察转化"
+    if (orders >= 2 and roi >= 2.2) or (orders >= 3 and roi >= 1.65):
+        return "SCALE", f"🔥 爆款赢家！实盘出 {orders} 单 / ROI {roi:.2f} (0%佣金保本1.45) / CVR={cvr:.1f}%，建议裂变+加注"
     if spend >= 40000 and orders == 0:
+        if cvr >= 5.0:
+            return "HOLD", f"🟡 已出站内转化(CVR={cvr:.1f}% / 2s={p2s:.1f}%)但ROI2归因延迟中，待归因落账后定夺"
         if p2s < 30.0:
             return "KILL_HOOK", f"❌ 止损重做钩子：花 {spend:,}₫ 0单且 2s={p2s:.1f}% 偏低（前2秒未拦住划走）"
         return "KILL_CLOSE", f"⚠️ 钩子过关但尾帧转化弱：2s={p2s:.1f}% / CTR={ctr:.2f}% 但 0单，需强化后半段痛点证据与价格促单"
+    if spend >= 50000 and orders == 1 and roi < 0.6:
+        return "KILL_CLOSE", f"❌ 止损低效单：花 {spend:,}₫ 仅 1 单 (ROI={roi:.2f})，远低于 1.45 保本线，建议关停止血"
+    if p2s >= 48.0 and (ctr >= 2.5 or orders >= 1):
+        return "HOLD", f"🟡 潜力股：2s={p2s:.1f}% / CTR={ctr:.2f}% / 出单={orders}，继续放量跑满观察转化"
     return "HOLD", f"🟡 测试中：花 {spend:,}₫ / 曝光 {impr:,} / 2s={p2s:.1f}% / 出单 {orders}"
 
 

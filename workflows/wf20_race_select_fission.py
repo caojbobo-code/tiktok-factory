@@ -90,10 +90,14 @@ def _classify_video(v: dict) -> tuple[str, str]:
     p2s = float(v.get("play_2s_pct") or v.get("play_2s_rate") or 0.0)
     ctr = float(v.get("ctr_pct") or 0.0)
 
-    if (orders >= 2 and roi >= 2.2) or (orders >= 3 and roi >= 1.8) or (impr >= 1000 and p2s >= 60.0 and ctr >= 2.8):
+    cvr = float(v.get("cvr_pct") or 0.0)
+
+    if (orders >= 2 and roi >= 2.2) or (orders >= 3 and roi >= 1.65) or (impr >= 1000 and p2s >= 60.0 and ctr >= 2.8):
         return "SCALE", f"🔥 跑出爆款信号(单={orders}, ROI={roi:.2f}, 2s={p2s:.1f}%, CTR={ctr:.2f}%) -> 立即解锁 1:5 裂变！"
-    if (spend >= 40000 and orders == 0) or (impr >= 800 and p2s < 30.0):
-        return "KILL", f"❌ 触发止损红线(耗={spend:,.0f}₫, 单={orders}, 2s={p2s:.1f}%) -> 关停加热+自动沉淀避坑规则"
+    if spend >= 40000 and orders == 0 and cvr >= 5.0:
+        return "HOLD", f"🟡 已有站内转化(CVR={cvr:.1f}%, 2s={p2s:.1f}%)但ROI2归因延迟 -> 暂不误杀，待落账复判"
+    if (spend >= 40000 and orders == 0) or (spend >= 50000 and orders == 1 and roi < 0.6) or (impr >= 800 and p2s < 30.0):
+        return "KILL", f"❌ 触发止损红线(耗={spend:,.0f}₫, 单={orders}, ROI={roi:.2f}, 2s={p2s:.1f}%) -> 关停加热+自动沉淀避坑规则"
     if spend > 0 or impr > 0:
         return "HOLD", f"🟡 正常冷启爬坡中(耗={spend:,.0f}₫, 曝光={impr}, 2s={p2s:.1f}%) -> 继续观察至满40K₫"
     return "WARMING", "⏳ 创意加热待起量中（尚未消耗）"
