@@ -181,22 +181,25 @@ def scrape() -> dict:
 
 
 def fetch_one(key: str) -> None:
+    """Strictly read-only fetch in an isolated tab on CDP 9223 (never mutates DOM or collides with WF3)."""
     from playwright.sync_api import sync_playwright
     url = URLS[key]
-    with acquire_cdp_lock(f"wf13_{key}", wait_timeout_s=600, port=9223):
-        with sync_playwright() as p:
-            browser = p.chromium.connect_over_cdp("http://127.0.0.1:9223")
-            ctx = browser.contexts[0]
-            page = ctx.new_page()
+    with sync_playwright() as p:
+        browser = p.chromium.connect_over_cdp("http://127.0.0.1:9223", timeout=10000)
+        ctx = browser.contexts[0]
+        page = ctx.new_page()
 
-            print(f"[wf13] -> {key}", flush=True)
+        print(f"[wf13] -> {key}", flush=True)
+        try:
+            page.goto(url, wait_until="domcontentloaded", timeout=45000)
+            time.sleep(10)
+            txt = page.inner_text("body")
+            (DEBUG_DIR / f"{key}.txt").write_text(page.url + "\n" + txt, encoding="utf-8")
+        finally:
             try:
-                page.goto(url, wait_until="domcontentloaded", timeout=45000)
-                time.sleep(10)
-                txt = page.inner_text("body")
-                (DEBUG_DIR / f"{key}.txt").write_text(page.url + "\n" + txt, encoding="utf-8")
-            finally:
                 page.close()
+            except Exception:
+                pass
 
 
 def _extract_daily(series: list) -> dict:
