@@ -122,21 +122,19 @@ def pick_expiry_safe(page, min_days: int = 35) -> str:
             page.wait_for_timeout(700)
             # Advance to next month so day is strictly >= 30 days ahead
             for _ in range(1 if target.month != datetime.now().month else 0):
-                nxt = page.locator(".core-picker-header-next-btn, .arco-picker-header-next-btn, button[aria-label*='next'], [class*='next-month'], [class*='header'] svg").last
-                if nxt.count() > 0:
-                    # Prefer explicit single-arrow next-month icon inside picker panel
-                    clicked = page.evaluate("""() => {
-                        const pop = document.querySelector('.core-picker-container, .arco-picker-container, [class*="picker-popup"]');
-                        if (!pop) return false;
-                        const icons = Array.from(pop.querySelectorAll('span, button')).filter(el => {
-                            const c = (el.className || '').toString();
-                            return c.includes('icon-next') || c.includes('next-btn') || c.includes('right');
-                        });
-                        if (icons.length) { icons[0].click(); return true; }
-                        return false;
-                    }""")
-                    if not clicked:
-                        nxt.click(force=True, timeout=2000)
+                clicked = page.evaluate("""() => {
+                    const pops = Array.from(document.querySelectorAll('.core-picker-container, .arco-picker-container, [class*="picker-popup"]'))
+                        .filter(el => el.offsetWidth > 100 && el.offsetHeight > 100);
+                    const pop = pops[pops.length - 1];
+                    if (!pop) return false;
+                    const icons = Array.from(pop.querySelectorAll('span, button')).filter(el => {
+                        const c = (el.className || '').toString();
+                        return (c.includes('icon-next') || c.includes('next-btn') || c.includes('right')) && !c.includes('super');
+                    });
+                    if (icons.length) { icons[0].click(); return true; }
+                    return false;
+                }""")
+                if clicked:
                     page.wait_for_timeout(500)
             day_str = str(target.day)
             picked = page.evaluate("""(dayStr) => {
