@@ -435,6 +435,19 @@
         </div>
       </div>
       <div class="mc-kpi-grid" id="ckKpiGrid"></div>
+      <div class="mc-card" id="ckDailyPlanCard" style="border-color:rgba(168,85,247,.42);background:linear-gradient(180deg,rgba(168,85,247,.08),var(--card))">
+        <div class="mc-head">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <div class="mc-title" id="ckDailyPlanTitle">📅 每日运营复盘与今日计划 (Day —)</div>
+            <span class="mc-badge mc-b-purp" id="ckDailyPlanDate">加载中...</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn-sm" id="ckDailyPlanBtn" style="border-color:rgba(168,85,247,.6);color:#e9d5ff;padding:4px 10px" onclick="triggerDailyOpsPlan()">🔄 重算今日运营计划</button>
+            <button class="btn-sm" style="border-color:rgba(245,158,11,.55);color:#fcd34d;padding:4px 10px" onclick="switchView('approvals')">🔒 去待审批队列 →</button>
+          </div>
+        </div>
+        <div id="ckDailyPlanBody" style="display:flex;flex-direction:column;gap:8px;font-size:12px"></div>
+      </div>
       <div class="mc-grid2" id="ckStores"></div>
       <div class="mc-grid2">
         <div class="mc-card">
@@ -2085,7 +2098,92 @@ async function refreshCockpit() {
     }).join("") || '<div class="mc-sub">暂无大促日历数据</div>';
 
     document.getElementById("ckChangeLog").innerHTML = renderChangeLogList(d.change_log || []);
+    renderDailyOpsPlanCard(d.daily_ops_plan || null);
   } catch (e) { console.warn("cockpit refresh failed", e); }
+}
+
+function renderDailyOpsPlanCard(plan) {
+  const titleEl = document.getElementById("ckDailyPlanTitle");
+  const dateEl = document.getElementById("ckDailyPlanDate");
+  const bodyEl = document.getElementById("ckDailyPlanBody");
+  if (!bodyEl) return;
+  if (!plan) {
+    if (titleEl) titleEl.textContent = "📅 每日运营复盘与今日计划 (WF18)";
+    if (dateEl) dateEl.textContent = "未生成";
+    bodyEl.innerHTML = `<div class="mc-sub">尚未生成今日计划，点击右上角「🔄 重算今日运营计划」即可自动拉取昨日+今日全链路数据并输出行动方案。</div>`;
+    return;
+  }
+  const yr = plan.yesterday_review || {};
+  const td = plan.today_snapshot || {};
+  const tt = plan.tomorrow_targets || {};
+  if (titleEl) titleEl.textContent = `📅 每日运营复盘与今日行动计划 · Day ${plan.day_number ?? "—"}`;
+  if (dateEl) dateEl.textContent = `${plan.vn_date || ""} · 更新 ${plan.vn_time || ""}`;
+
+  const diags = (plan.diagnoses || []).slice(0, 5);
+  const p0 = plan.actions_p0 || [];
+  const p1 = plan.actions_p1 || [];
+  const modePill = m => m === "NEED_BOSS_APPROVAL"
+    ? `<span class="mc-badge mc-b-warn">🔒 需老板确认</span>`
+    : (m === "AUTO" ? `<span class="mc-badge mc-b-ok">🤖 AI自动</span>` : `<span class="mc-badge mc-b-info">📦 仓配/人工</span>`);
+
+  bodyEl.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+      <div style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:7px 10px">
+        <div class="mc-sub">昨日 Day ${Math.max(1,(plan.day_number||2)-1)} 全天</div>
+        <div style="font-weight:800;color:#fff;margin-top:2px">${fmtNum(yr.orders)} 单 · ${fmtVnd(yr.gmv_vnd)}</div>
+        <div class="mc-sub">广告花 ${fmtVnd(yr.ad_cost_vnd)} · ROI ${yr.ad_roi ?? "—"}</div>
+      </div>
+      <div style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:7px 10px">
+        <div class="mc-sub">今日 Day ${plan.day_number ?? "—"} 实时</div>
+        <div style="font-weight:800;color:#fbbf24;margin-top:2px">${fmtNum(td.orders)} 单 · ${fmtVnd(td.gmv_vnd)}</div>
+        <div class="mc-sub">推算全天 ~${fmtNum(td.projected_full_day_orders)} 单 · AOV ${fmtVnd(td.aov_vnd)}</div>
+      </div>
+      <div style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:7px 10px">
+        <div class="mc-sub">今日 GMV Max</div>
+        <div style="font-weight:800;color:${Number(td.ad_roi||0) >= 2.2 ? "#34d399" : "#f87171"};margin-top:2px">花 ${fmtVnd(td.ad_cost_vnd)} · ROI ${td.ad_roi ?? "—"}</div>
+        <div class="mc-sub">CPA ${fmtVnd(td.ad_cpa_vnd)} · 余额 ${fmtVnd(td.ad_balance_vnd)}</div>
+      </div>
+      <div style="background:var(--card2);border:1px solid rgba(52,211,153,.35);border-radius:8px;padding:7px 10px">
+        <div class="mc-sub">明日 Day ${tt.target_day ?? "—"} 验收目标</div>
+        <div style="font-weight:800;color:#34d399;margin-top:2px">≥${fmtNum(tt.orders_min)} 单 · AOV ≥${fmtVnd(tt.aov_vnd_min)}</div>
+        <div class="mc-sub">ROI ≥${tt.gmvmax_roi_min ?? "—"} · 新邀 ≥${fmtNum(tt.wf3_daily_new_invites_min)}人</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+      <div style="background:rgba(10,13,22,.45);border:1px solid var(--border);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:6px">
+        <div style="font-weight:800;color:#fca5a5">🔍 自动根因诊断 (${diags.length})</div>
+        ${diags.map(x => `<div style="border-left:3px solid ${x.severity === "critical" ? "#ef4444" : (x.severity === "high" ? "#f59e0b" : "#3b82f6")};padding-left:8px">
+          <div style="font-weight:700;color:#f1f5f9">${esc(x.title)}</div>
+          <div class="mc-sub" style="font-size:11px">${esc(x.evidence)}</div>
+        </div>`).join("") || '<div class="mc-sub">今日经营指标全部健康 ✅</div>'}
+      </div>
+      <div style="background:rgba(10,13,22,.45);border:1px solid var(--border);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:6px">
+        <div style="font-weight:800;color:#93c5fd">🎯 今日执行动作清单 (P0 ${p0.length} · P1 ${p1.length})</div>
+        ${[...p0, ...p1].slice(0, 6).map(a => `<div style="display:flex;flex-direction:column;gap:2px;background:var(--card2);border:1px solid var(--border);border-radius:7px;padding:6px 8px">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <span class="mc-badge ${a.priority === "P0" ? "mc-b-bad" : "mc-b-info"}">${esc(a.priority)}</span>
+            ${modePill(a.mode)}
+            <b style="color:#fff">${esc(a.title)}</b>
+          </div>
+          <div class="mc-sub" style="font-size:11px">负责人 ${esc(a.owner)} · 预期：${esc(a.expected_impact)}</div>
+        </div>`).join("")}
+      </div>
+    </div>
+  `;
+}
+
+async function triggerDailyOpsPlan() {
+  const btn = document.getElementById("ckDailyPlanBtn");
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ 正在拉取全链路数据重算..."; }
+  try {
+    await fetch("/api/daily-ops/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ queue_approvals: true }) });
+    setTimeout(() => {
+      if (btn) { btn.disabled = false; btn.textContent = "🔄 重算今日运营计划"; }
+      refreshCockpit();
+    }, 26000);
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.textContent = "🔄 重算今日运营计划"; }
+  }
 }
 
 async function triggerCockpitLiveRefresh() {

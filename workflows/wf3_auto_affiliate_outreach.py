@@ -56,6 +56,7 @@ SINGLE_SKU_PROFILES: dict[str, dict] = {
         "primary_categories": ["厨具", "家居用品"],
         "related_categories": ["母婴用品", "家用电器", "家纺布艺", "家居装修", "食品饮料"],
         "broad_categories": ["家具", "工具及五金", "宠物用品", "健康保健", "女装和内衣", "美妆个护"],
+        "koc_keywords": ["giadung", "bep", "taphoa", "review", "donnha", "noitro", "meovat", "sandeal", "unbox", "muasam", "nhacua", "chotdon"],
         "message_vi": (
             "Chào bạn! Mình rất ấn tượng với phong cách review cực có tâm và sức hút kênh của bạn nên rất mong mời bạn làm KOC hợp tác dài hạn (nhận mẫu mới MIỄN PHÍ quanh năm) cùng Kim Cát Tâm Điện – kho tổng 5.000m² chuẩn chất lượng tại Bình Dương!\n"
             "🌟 Mã HOT bếp đang bùng đơn: Khăn Rửa Bát Lưới Bạc Không Dính Dầu Mỡ (10/20 miếng chỉ 19.9k-29.9k, cực dễ chốt).\n"
@@ -72,6 +73,7 @@ SINGLE_SKU_PROFILES: dict[str, dict] = {
         "primary_categories": ["美妆个护"],
         "related_categories": ["女装和内衣", "时尚配饰", "箱包", "珠宝配饰和衍生品", "鞋靴"],
         "broad_categories": ["健康保健", "母婴用品", "家居用品", "食品饮料", "家纺布艺", "运动与户外"],
+        "koc_keywords": ["makeup", "lamdep", "skincare", "beauty", "review", "mypham", "sandeal", "taphoa", "xinh", "chotdon", "unbox", "gocsacdep"],
         "message_vi": (
             "Chào bạn! Team mình theo dõi thấy kênh của bạn chia sẻ nội dung làm đẹp rất duyên và được chị em tin tưởng, rất muốn mời bạn trở thành KOC đối tác dài hạn (được ưu tiên nhận MẪU MIỄN PHÍ mọi mã mới) của Kim Cát Tâm Điện – kho 5.000m² Bình Dương!\n"
             "🌟 Sản phẩm dễ ra đơn nhất tuần: Dao Tỉa Lông Mày 2 Đầu Kèm Lược Chải an toàn, gọn nhẹ (giá dùng thử 17k-32k, khách chốt cực nhanh).\n"
@@ -88,6 +90,7 @@ SINGLE_SKU_PROFILES: dict[str, dict] = {
         "primary_categories": ["美妆个护"],
         "related_categories": ["女装和内衣", "时尚配饰", "箱包", "家居用品", "母婴用品", "健康保健"],
         "broad_categories": ["鞋靴", "珠宝配饰和衍生品", "家纺布艺", "厨具", "食品饮料", "家用电器"],
+        "koc_keywords": ["skincare", "ruamat", "lamdep", "beauty", "review", "mevabe", "mypham", "decor", "taphoa", "sandeal", "giadung", "chotdon"],
         "message_vi": (
             "Chào bạn! Mình rất thích gu thẩm mỹ và cách quay clip tự nhiên của kênh bạn, trân trọng mời bạn làm đối tác KOC dài hạn (tặng mẫu mới MIỄN PHÍ liên tục) cùng Shop Kim Cát Tâm Điện – kho 5.000m² Bình Dương, hàng tuyển kiểm định kỹ từng lô!\n"
             "🌟 Mã skincare siêu xinh: Bọt Biển Rửa Mặt Dáng Oval Có Quai Cầm 3 màu (14.9k / combo 3 miếng 36.9k cực dễ mua kèm).\n"
@@ -104,6 +107,7 @@ SINGLE_SKU_PROFILES: dict[str, dict] = {
         "primary_categories": ["电脑和办公设备", "手机和电子产品"],
         "related_categories": ["家居用品", "家具", "箱包", "家用电器", "工具及五金"],
         "broad_categories": ["家居装修", "运动与户外", "男装与男士内衣", "玩具和爱好", "汽车和摩托车相关", "厨具"],
+        "koc_keywords": ["setup", "laptop", "decor", "congnghe", "phukien", "sinhvien", "vanphong", "review", "tech", "banhoc", "giadung", "unbox"],
         "message_vi": (
             "Chào bạn! Rất ấn tượng với chất lượng video và tệp người xem năng động trên kênh của bạn, Kim Cát Tâm Điện (kho tổng 5.000m² Bình Dương) trân trọng mời bạn làm KOC đối tác dài hạn, nhận MẪU MIỄN PHÍ các mã phụ kiện trend mới nhất!\n"
             "🌟 Phụ kiện công nghệ bán chạy: Giá Đỡ Laptop Mini Gấp Gọn 7mm 2 mức nâng 8°/13° tản nhiệt cực tốt (24.9k / combo 2 đôi 43.9k).\n"
@@ -185,14 +189,14 @@ def _dismiss_right_rail(page):
         pass
 
 
-def _apply_filters(page, categories: list[str], levels: list[str], video_only: bool = False, sort_by: str = "相关性"):
+def _apply_filters(page, categories: list[str], levels: list[str], video_only: bool = False, sort_by: str = "相关性", search_keyword: str = ""):
     _dismiss_right_rail(page)
-    page.get_by_text("过去 90 天内未获邀请", exact=False).first.wait_for(state="visible", timeout=25000)
+    page.locator("label:has-text('过去 90 天内未获邀请'), label:has-text('Not invited in past 90 days')").first.wait_for(state="visible", timeout=25000)
     time.sleep(0.9)
 
     # 1. Check "过去 90 天内未获邀请的达人"
     try:
-        chk = page.locator("label:has-text('过去 90 天内未获邀请')").first
+        chk = page.locator("label:has-text('过去 90 天内未获邀请'), label:has-text('Not invited in past 90 days')").first
         if chk.count() > 0:
             inp = chk.locator("input[type='checkbox']").first
             if inp.count() == 0 or not inp.is_checked():
@@ -201,6 +205,20 @@ def _apply_filters(page, categories: list[str], levels: list[str], video_only: b
         print("  ✓ 已勾选：过去 90 天内未获邀请的达人", flush=True)
     except Exception as exc:
         print(f"  [WARN] 勾选90天未获邀请失败: {exc}", flush=True)
+
+    # 1b. Optional VN KOC niche keyword search (SOP v5.1 — unlocks 10,000+ fresh targeted KOCs!)
+    if search_keyword:
+        try:
+            sbox = page.locator("input[placeholder*='搜索姓名'], input[placeholder*='Search creators']").first
+            if sbox.count() > 0:
+                sbox.click(force=True, timeout=3000)
+                sbox.fill("")
+                sbox.fill(search_keyword)
+                sbox.press("Enter")
+                time.sleep(2.5)
+                print(f"  ✓ 已按垂直 KOC 关键词精准检索：{search_keyword}", flush=True)
+        except Exception as exc:
+            print(f"  [WARN] KOC关键词检索跳过 ({search_keyword}): {exc}", flush=True)
 
     # 2. Category filter (`商品类目`) — TRUE cascader checkbox click (`<label data-tid="m4b_checkbox">` inside matching <li>!)
     if categories:
@@ -833,16 +851,29 @@ def run_outreach(
                     if tier_strategy != "high_first"
                     else [["7 级", "8 级"], ["5 级", "6 级"], ["3 级", "4 级"], ["0 级", "1 级", "2 级"]]
                 )
-                # Build (levels, stage_label, cats, sort_by) work matrix:
-                # Start sort offset rotated by batch_no so every new wave mines a fresh slice immediately!
+                # Build (levels, stage_label, cats, sort_by, search_keyword) work matrix (SOP v5.1!):
+                # High tiers (Lv7-8 / 5-6 / 3-4): category P1->P4 + rotated sorts.
+                # Unlimited Lv0-2: prioritize vertical VN KOC keyword search FIRST (98% fresh targeted micro-KOCs!),
+                # then fallback to P1->P4 categories so outreach NEVER stalls at 0/wave!
                 rot = (batch_no - 1) % len(SORT_OPTIONS_VI)
                 ordered_sorts = SORT_OPTIONS_VI[rot:] + SORT_OPTIONS_VI[:rot]
-                work_stages = [
-                    (lv, sl, cs, sb)
-                    for lv in tier_bands
-                    for sb in ordered_sorts[:3]  # Top 3 rotated sorts per pass (covers all 6 across waves)
-                    for (sl, cs) in cat_stages
-                ]
+                koc_kws = prof.get("koc_keywords") or ["review", "giadung", "taphoa", "sandeal", "unbox"]
+                kw_rot = (batch_no - 1) % len(koc_kws)
+                ordered_kws = koc_kws[kw_rot:] + koc_kws[:kw_rot]
+                work_stages: list[tuple[list[str], str, list[str], str, str]] = []
+                for lv in tier_bands:
+                    if _tier_band_key(lv) == "0-2" and not categories_override:
+                        # 6 vertical VN KOC keywords x 2 sort orders = 12 high-yield fresh pools per wave!
+                        for kw in ordered_kws[:6]:
+                            for sb in ["相关性", "成交件数"]:
+                                work_stages.append((lv, f"KOC搜词:{kw}", [], sb, kw))
+                        for sb in ordered_sorts[:2]:
+                            for (sl, cs) in cat_stages:
+                                work_stages.append((lv, sl, cs, sb, ""))
+                    else:
+                        for sb in ordered_sorts[:3]:
+                            for (sl, cs) in cat_stages:
+                                work_stages.append((lv, sl, cs, sb, ""))
                 ws_idx = 0
 
                 while sent_this_prod < rem_prod and ws_idx < len(work_stages):
@@ -850,14 +881,14 @@ def run_outreach(
                         print("⚠️ 检测到安全验证/滑块，按合规红线自动暂停！", flush=True)
                         return
 
-                    levels, stage_label, cats, sort_by = work_stages[ws_idx]
+                    levels, stage_label, cats, sort_by, search_kw = work_stages[ws_idx]
                     band_key = _tier_band_key(levels)
                     if band_key in exhausted_bands:
                         ws_idx += 1
                         continue
 
                     need = min(batch_size, rem_prod - sent_this_prod)
-                    print(f"\n[{prof['name_zh']} | Batch #{batch_no} | {stage_label} {cats or '全类目'} | 档位 {levels} | 排序 {sort_by}] 目标勾选 {need} 人...", flush=True)
+                    print(f"\n[{prof['name_zh']} | Batch #{batch_no} | {stage_label} {cats or (search_kw or '全类目')} | 档位 {levels} | 排序 {sort_by}] 目标勾选 {need} 人...", flush=True)
 
                     try:
                         if need_reload_before_batch or ("affiliate/creator" not in (page.url or "")):
@@ -877,7 +908,7 @@ def run_outreach(
                             ws_idx += 1
                             continue
 
-                        _apply_filters(page, cats, levels, video_only=False, sort_by=sort_by)
+                        _apply_filters(page, cats, levels, video_only=False, sort_by=sort_by, search_keyword=search_kw)
                         is_high_tier = (band_key != "0-2")
                         handles, quota_hit = _select_fresh_creators(page, need, known_handles, check_quota=is_high_tier)
 

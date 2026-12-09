@@ -304,6 +304,8 @@ GUARDRAILS_FILE = ROOT_DIR / "config" / "guardrails.json"
 PRODUCT_POOL_FILE = ROOT_DIR / "config" / "product_pool_scored.json"
 SUPPLIERS_DB_FILE = ROOT_DIR / "config" / "suppliers_db.json"
 RISING_BLACKHORSE_FILE = ROOT_DIR / "config" / "rising_blackhorse_state.json"
+DAILY_OPS_PLAN_FILE = ROOT_DIR / "config" / "daily_ops_plan_latest.json"
+DAILY_OPS_PLANS_DIR = ROOT_DIR / "config" / "daily_ops_plans"
 CHARACTER_CARDS_FILE = ROOT_DIR / "config" / "character_cards.json"
 ASSET_PACKS_INDEX_FILE = ROOT_DIR / "config" / "asset_packs_index.json"
 SCOUT_12H_ROUNDS_DIR = ROOT_DIR / "config" / "scout_12h_rounds"
@@ -912,10 +914,15 @@ def _cockpit_data() -> dict:
     if not isinstance(rising, dict):
         rising = {}
 
+    daily_plan = _read_json_file(DAILY_OPS_PLAN_FILE, None)
+    if not isinstance(daily_plan, dict):
+        daily_plan = None
+
     return {
         "ok": True,
         "now": time.strftime("%Y-%m-%d %H:%M:%S"),
         "pnl": pnl,
+        "daily_ops_plan": daily_plan,
         "framework_baseline": fw_baseline,
         "health_alerts": health,
         "affiliate_summary": affiliate_summary,
@@ -1516,6 +1523,15 @@ class HubHandler(BaseHTTPRequestHandler):
         if path == "/api/cockpit":
             self._send_json(_cockpit_data())
             return
+        if path == "/api/daily-ops/latest":
+            history = []
+            if DAILY_OPS_PLANS_DIR.exists():
+                for fp in sorted(DAILY_OPS_PLANS_DIR.glob("day_*.json"), reverse=True)[:14]:
+                    d = _read_json_file(fp, {})
+                    if isinstance(d, dict):
+                        history.append({"day": d.get("day_number"), "date": d.get("vn_date"), "file": fp.name})
+            self._send_json({"ok": True, "plan": _read_json_file(DAILY_OPS_PLAN_FILE, None), "history": history})
+            return
         if path == "/api/ops":
             self._send_json(_ops_data())
             return
@@ -1973,6 +1989,24 @@ class HubHandler(BaseHTTPRequestHandler):
                 channel=body.get("channel") or "general",
             )
             self._send_json(res)
+            return
+
+        if path == "/api/daily-ops/generate":
+            def _run_wf18():
+                py_exe = sys.executable
+                if py_exe.lower().endswith("pythonw.exe"):
+                    cand = Path(py_exe).with_name("python.exe")
+                    if cand.exists():
+                        py_exe = str(cand)
+                env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
+                cmd = [py_exe, "-u", str(ROOT_DIR / "workflows" / "wf18_daily_ops_planner.py")]
+                if body.get("queue_approvals"):
+                    cmd.append("--queue-approvals")
+                if body.get("offline"):
+                    cmd.append("--offline")
+                subprocess.run(cmd, cwd=str(ROOT_DIR), env=env, timeout=120, check=False)
+            threading.Thread(target=_run_wf18, daemon=True).start()
+            self._send_json({"ok": True, "started": True, "message": "WF18 正在后台抓取最新数据并重算今日运营计划（约 25 秒后自动刷新）"})
             return
 
         if path == "/api/cockpit/refresh-live":
