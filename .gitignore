@@ -64,3 +64,6 @@ config/*browser_profile*/
 config/approvals_pending.json
 config/ops_change_log.json
 elite_race2/
+config/tiktok_comment_profile*/
+config/comment_ops_ledger.json
+config/licensed_vn_voices/

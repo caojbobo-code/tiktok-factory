@@ -1,0 +1,81 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-09",
+  "compliance_policy": {
+    "mode": "OFFICIAL_ACCOUNT_ONLY",
+    "no_fake_accounts": true,
+    "no_fabricated_buyer_reviews": true,
+    "description_zh": "严格遵守平台合规底线：仅用本店自有官方号/已绑定渠道号在自家公开视频下发布透明官方置顶FAQ、回复真实买家咨询、及清理恶意差评/竞品引流垃圾评论，绝不使用小号伪造假买家评论。"
+  },
+  "sku_pinned_faqs": {
+    "dishcloth_zero_vn": {
+      "product_id": "1738679748299097486",
+      "pinned_faq_vi": "📌 [Shop Kim Cát Tâm Điện - Kho Bình Dương] Hàng có sẵn đóng gói giao nhanh trong 24h ạ! ✨ Combo 10 miếng 19K · 20 miếng 34K (tiết kiệm nhất dùng cả năm) · 50 miếng 65K. Sợi lưới bạc 2 lớp cọ sạch nồi cháy, AN TOÀN không trầy chảo chống dính, xả nước 3 giây trôi sạch dầu mỡ. Chị em cần tư vấn bấm giỏ hàng hoặc bình luận bên dưới shop rep ngay nhé! 🛒",
+      "pinned_faq_zh": "【官方透明置顶FAQ】平阳仓现货24h发出！10片19K / 20片34K(最划算用一年) / 50片65K。双层银丝刷焦锅不刮花不粘锅，水冲3秒油污滑走。姐妹们有问题直接评论秒回！"
+    },
+    "dishcloth_race2_vn": {
+      "product_id": "1738988477305685390",
+      "pinned_faq_vi": "📌 [Shop Kim Cát Tâm Điện - Kho Bình Dương] Hàng sẵn kho giao mỗi ngày ạ! Combo 10 miếng 19K · 20 miếng 34K · 50 miếng 65K (gộp đơn từ 59K nhớ lưu Voucher giảm 5K + Freeship nha). Cọ chảo chống dính 0 trầy xước, xả nước sạch dầu không hôi mốc. Cần hỏi thêm cứ bình luận shop hỗ trợ ngay! 🛒",
+      "pinned_faq_zh": "【官方置顶FAQ】平阳仓每日现发！10片19K/20片34K/50片65K（满59K领5K券+包邮）。刷不粘锅0划痕，不沾油不发臭，评论随时答疑！"
+    },
+    "eyebrow_razor_fulltest": {
+      "product_id": "1738703397814371726",
+      "pinned_faq_vi": "📌 [Shop Kim Cát Tâm Điện - Kho Bình Dương] Hàng có sẵn giao nhanh 24h ạ! 💜 1 cây 17K · Combo 2 cây chỉ 32K (16K/cây). Thiết kế 2 đầu (đầu lớn cạo lông tơ mặt + đầu nhỏ tỉa khung mày) có lưới bảo vệ siêu an toàn cho người mới, kèm nắp đậy vệ sinh. Chị em cần tư vấn cứ bình luận bên dưới nhé! 🛒",
+      "pinned_faq_zh": "【官方置顶FAQ】平阳仓24h发！1支17K / 2支32K。双头设计+安全防护网新手不刮伤+独立防尘盖，有疑问随时评论！"
+    },
+    "oval_face_sponge_vn": {
+      "product_id": "1738967422904927630",
+      "pinned_faq_vi": "📌 [Shop Kim Cát Tâm Điện - Kho Bình Dương] Sẵn đủ 3 màu pastel Xanh – Vàng – Tím giao 24h ạ! 🫧 1 miếng 14.9K · 2 miếng 26.9K · Combo 3 miếng đủ màu chỉ 36.9K. Có quai đeo ngón tay tiện lợi không tuột, tạo bọt mịn êm da nhạy cảm. Chị em cần tư vấn bình luận shop rep liền nha! 🛒",
+      "pinned_faq_zh": "【官方置顶FAQ】平阳仓24h发！绿/黄/紫三色现货：1片14.9K / 2片26.9K / 3片全色36.9K。带手带不滑落、敏感肌绵密起泡！"
+    },
+    "laptop_stand_mini_vn": {
+      "product_id": "1738967337902704014",
+      "pinned_faq_vi": "📌 [Shop Kim Cát Tâm Điện - Kho Bình Dương] Sẵn 2 màu Bạc & Đen Mờ giao nhanh 24h! 💻 1 đôi 24.9K · Combo 2 đôi 42.9K · 3 đôi 59.9K (áp thêm voucher 59K-5K). Hợp kim kẽm mỏng 7mm gấp phẳng, nâng 2 mức 8°/13° tản nhiệt cực tốt cho mọi dòng laptop 13-16 inch. Anh/chị cần hỏi thêm cứ comment bên dưới nhé! 🛒",
+      "pinned_faq_zh": "【官方置顶FAQ】平阳仓24h发！银/黑两色：1对24.9K / 2对42.9K / 3对59.9K（可叠59K减5K券）。7mm锌合金折叠两档散热，适配13-16寸！"
+    }
+  },
+  "negative_spam_rules": {
+    "description_zh": "命中恶意人身攻击、竞品引流(Zalo/私信低价)、无依据抹黑词时标记为 NEGATIVE_SPAM，交由本店官方账号清理隐藏",
+    "hard_spam_keywords": [
+      "nhắn zalo", "ib zalo", "kb zalo", "kết bạn zalo", "liên hệ zalo",
+      "mình bán rẻ hơn", "shop mình rẻ hơn", "qua shop mình", "inbox mình bán",
+      "nhận tăng follow", "buff view", "chạy quảng cáo giá rẻ", "tuyển ctv",
+      "cờ bạc", "nhà cái", "vay tiền"
+    ],
+    "malicious_negative_keywords": [
+      "lừa đảo", "lua dao", "scam", "hàng rác", "hang rac", "đồ rác", "do rac",
+      "đừng mua", "dung mua", "tránh xa", "tranh xa", "hàng đểu", "hang deu",
+      "lởm vãi", "rác rưởi", "phốt", "treo đầu dê", "bán hàng giả", "hàng fake"
+    ],
+    "service_complaint_escalate_keywords": [
+      "giao thiếu", "giao nhầm", "bị hỏng", "bị rách", "chưa nhận được", "mất hàng", "đổi trả", "hoàn tiền"
+    ]
+  },
+  "real_buyer_qa_rules": [
+    {
+      "intent": "shipping_time",
+      "keywords": ["mấy ngày", "may ngay", "bao lâu", "bao lau", "kho ở đâu", "kho o dau", "giao từ đâu", "bình dương", "freeship", "phí ship", "phi ship"],
+      "reply_vi": "Dạ hàng sẵn kho Bình Dương shop đóng gói gửi trong 24h ạ! Khu vực miền Nam/HCM nhận khoảng 1-2 ngày, miền Trung & Bắc 3-5 ngày nha chị. Bấm giỏ hàng nhớ chọn mã Freeship Xtra giúp shop nhé! 🚚❤️"
+    },
+    {
+      "intent": "nonstick_safety",
+      "keywords": ["xước chảo", "xuoc chao", "chống dính", "chong dinh", "trầy", "tray", "đâm tay", "dam tay", "rỉ sét", "ri set"],
+      "reply_vi": "Dạ chị yên tâm nha, khăn dệt sợi lưới bạc mềm mịn bo viền 2 lớp nên cọ sạch dầu mỡ mà không làm trầy xước chảo chống dính, không đâm tay và không rỉ sét như búi sắt cũ đâu ạ! ✨"
+    },
+    {
+      "intent": "price_combo",
+      "keywords": ["giá", "gia bao nhieu", "bao nhiêu tiền", "mấy miếng", "may mieng", "combo", "mua sao", "link đâu", "giỏ hàng"],
+      "reply_vi": "Dạ chị bấm trực tiếp vào giỏ hàng màu cam góc trái video để xem giá ưu đãi hôm nay ạ! Đang có combo 10 miếng 19K · 20 miếng 34K (tiết kiệm nhất) · 50 miếng 65K sẵn kho Bình Dương giao nhanh nhé! 🛒❤️"
+    },
+    {
+      "intent": "stock_check",
+      "keywords": ["còn hàng", "con hang", "sẵn hàng", "có sẵn", "đặt được không"],
+      "reply_vi": "Dạ còn hàng sẵn số lượng lớn tại kho Bình Dương ạ! Chị bấm giỏ hàng chọn phân loại là shop đóng gói giao ngay trong 24h nhé! ✅❤️"
+    },
+    {
+      "intent": "service_issue_private",
+      "keywords": ["giao thiếu", "giao nhầm", "bị hỏng", "bị rách", "chưa nhận được", "đổi trả", "hoàn tiền"],
+      "reply_vi": "Dạ Shop Kim Cát Tâm Điện thành thật xin lỗi chị ạ 🙏 Chị nhắn trực tiếp vào hộp thư TikTok Shop kèm ảnh/mã đơn giúp em để bên em gửi bù miễn phí hoặc hỗ trợ xử lý ngay lập tức cho chị nhé ❤️"
+    }
+  ]
+}

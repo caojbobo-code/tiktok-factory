@@ -27,6 +27,22 @@ from cdp_lock import acquire_cdp_lock
 PROFILE_DIR = ROOT / "config/seller_browser_profile"
 QUEUE_PATH = ROOT / "config/gmvmax_publish_queue.json"
 STATE_PATH = ROOT / "config/wf5_uploader_state.json"
+CHANNEL_ACCOUNTS_PATH = ROOT / "config/channel_accounts.json"
+
+
+def _resolve_channel_account(alias: str) -> dict:
+    """Resolve optional linked Official/Marketing TikTok channel account from `config/channel_accounts.json`."""
+    if not CHANNEL_ACCOUNTS_PATH.exists():
+        return {"alias": alias or "official_shop", "tiktok_handle": "", "role": "official"}
+    try:
+        cfg = json.loads(CHANNEL_ACCOUNTS_PATH.read_text(encoding="utf-8"))
+        want = (alias or cfg.get("default_account") or "official_shop").strip()
+        for acc in (cfg.get("accounts") or []):
+            if str(acc.get("alias") or "").strip() == want:
+                return acc
+    except Exception:
+        pass
+    return {"alias": alias or "official_shop", "tiktok_handle": "", "role": "official"}
 
 CREATIVE_URL = (
     "https://seller-vn.tiktok.com/ads-creation/manage-analyze"
@@ -240,9 +256,12 @@ def _has_captcha(page) -> bool:
     return False
 
 
-def _upload_one_batch(page, sku: str, info: dict, batch_items: list[dict], public_profile: bool = False) -> bool:
+def _upload_one_batch(page, sku: str, info: dict, batch_items: list[dict], public_profile: bool = False, account_alias: str = "") -> bool:
     pid = info["product_id"]
     first_item = batch_items[0] or {}
+    eff_alias = account_alias or str(first_item.get("target_account") or "").strip()
+    acc_info = _resolve_channel_account(eff_alias)
+    target_handle = str(acc_info.get("tiktok_handle") or "").strip().lstrip("@")
     # 1-to-1 Unique Caption Rule: prefer per-video bilingual caption from WF17 / 30-day dedup ledger!
     caption = str(first_item.get("caption_vi") or "").strip()
     caption_zh = str(first_item.get("caption_zh") or "").strip()
@@ -387,6 +406,21 @@ def _upload_one_batch(page, sku: str, info: dict, batch_items: list[dict], publi
     except Exception:
         pass
 
+    # Optional Multi-Channel Account Selection (Boss's 2-3 VN lifestyle 0%-commission Marketing accounts!)
+    if target_handle:
+        try:
+            acc_sel = page.locator("div:has-text('TikTok 账号'), div:has-text('TikTok account')").locator("div[role='combobox'], button, input").first
+            if acc_sel.is_visible(timeout=2000):
+                acc_sel.click()
+                page.wait_for_timeout(600)
+                opt_acc = page.locator(f"li:has-text('{target_handle}'), div[role='option']:has-text('{target_handle}')").first
+                if opt_acc.is_visible(timeout=3000):
+                    opt_acc.click()
+                    page.wait_for_timeout(400)
+                    print(f"    -> 已切换渠道发布账号: @{target_handle} ({acc_info.get('alias')})", flush=True)
+        except Exception as acc_exc:
+            print(f"    -> [渠道号切换提示] 未找到 @{target_handle} 下拉项（使用默认主号）: {acc_exc}", flush=True)
+
     cap_box.fill(caption)
     page.wait_for_timeout(800)
 
@@ -422,6 +456,7 @@ def run_uploader(
     login_wait_s: int = 180,
     public_profile: bool = False,
     cdp_port: int = 9222,
+    account_alias: str = "",
 ) -> dict:
     from playwright.sync_api import sync_playwright
 
@@ -473,7 +508,7 @@ def run_uploader(
             user_data_dir=str(PROFILE_DIR),
             headless=headless,
             viewport={"width": 1366, "height": 860},
-            args=["--disable-blink-features=AutomationControlled", "--start-maximized"],
+            args=["--disable-blink-features=AutomationControlled", "--start-maximized", f"--remote-debugging-port={cdp_port}"],
         )
         if channel:
             launch_kwargs["channel"] = channel
@@ -552,7 +587,7 @@ def run_uploader(
                 for bi, chunk in enumerate(chunks, 1):
                     try:
                         auto_pub = public_profile or any(str(it.get("source") or "") == "wf17_hook_elite_studio_v2" for it in chunk)
-                        ok = _upload_one_batch(page, sku, info, chunk, public_profile=auto_pub)
+                        ok = _upload_one_batch(page, sku, info, chunk, public_profile=auto_pub, account_alias=account_alias)
                         if ok:
                             now_str = time.strftime("%Y-%m-%d %H:%M:%S")
                             for it in chunk:
@@ -626,6 +661,7 @@ def main():
     ap.add_argument("--login-wait", type=int, default=120, help="Seconds to wait for login if session expired")
     ap.add_argument("--public-profile", action="store_true", help="Also publish curated elite videos to public TikTok shop profile for organic likes/comments")
     ap.add_argument("--cdp-port", type=int, default=9222, help="Chrome CDP port (default 9222)")
+    ap.add_argument("--account", default="", help="Optional linked Official/Marketing TikTok channel account alias from config/channel_accounts.json")
     args = ap.parse_args()
     skus = [s.strip() for s in args.skus.split(",") if s.strip()] or None
     res = run_uploader(
@@ -637,6 +673,7 @@ def main():
         login_wait_s=args.login_wait,
         public_profile=args.public_profile,
         cdp_port=args.cdp_port,
+        account_alias=args.account,
     )
     sys.exit(0 if res.get("ok") else 1)
 

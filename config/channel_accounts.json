@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-09",
+  "default_account": "official_shop",
+  "binding_sop_zh": [
+    "在 TikTok Shop 商家后台「我的账号 -> 已绑定的 TikTok 账号 -> 渠道账号 (Marketing Accounts)」绑定最多 4 个渠道号",
+    "官方号与渠道号带本店商品均为 0% 达人佣金，且能以真实个人/种草号身份公开发布视频+直接跑 GMV Max",
+    "每个渠道号只专注 1 个垂直人设（如居家主妇 / 美妆护肤 / 桌面好物），禁止用店名/白底商品图当头像",
+    "绑定完成后将对应的 @handle 填入下方 accounts[].tiktok_handle 并将 active 改为 true，WF5 与 WF20 即自动分号分发"
+  ],
+  "accounts": [
+    {
+      "alias": "official_shop",
+      "role": "official",
+      "commission_pct": 0,
+      "active": true,
+      "display_name_vi": "Kim Cát Tâm Điện Official",
+      "tiktok_handle": "",
+      "persona_zh": "店铺官方号（兜底承载平阳仓直发背书、官方客服置顶FAQ）",
+      "voice_personas": ["vn_saigon_mom", "vn_warehouse_boss"],
+      "target_skus": ["dishcloth_zero_vn", "dishcloth_race2_vn", "eyebrow_razor_fulltest", "oval_face_sponge_vn", "laptop_stand_mini_vn"],
+      "comment_profile_dir": "config/tiktok_comment_profile_official"
+    },
+    {
+      "alias": "lifestyle_home_1",
+      "role": "marketing",
+      "commission_pct": 0,
+      "active": false,
+      "display_name_vi": "Mẹo Bếp Nhà Lan (居家厨房种草人设号1)",
+      "tiktok_handle": "",
+      "persona_zh": "30岁胡志明主妇人设：厨房洗碗巾、地漏芯、防尘保鲜膜、清洁刷日常实测",
+      "voice_personas": ["vn_saigon_mom", "vn_saigon_bestie", "vn_husband_tester"],
+      "target_skus": ["dishcloth_zero_vn", "dishcloth_race2_vn"],
+      "comment_profile_dir": "config/tiktok_comment_profile_home1"
+    },
+    {
+      "alias": "lifestyle_beauty_2",
+      "role": "marketing",
+      "commission_pct": 0,
+      "active": false,
+      "display_name_vi": "Góc Xinh Minh Anh (美妆个护种草人设号2)",
+      "tiktok_handle": "",
+      "persona_zh": "25岁越南女生人设：修眉刀、椭圆洗脸扑、无热卷发棒、化妆收纳实测",
+      "voice_personas": ["vn_genz_beauty", "vn_saigon_bestie"],
+      "target_skus": ["eyebrow_razor_fulltest", "oval_face_sponge_vn"],
+      "comment_profile_dir": "config/tiktok_comment_profile_beauty2"
+    },
+    {
+      "alias": "lifestyle_office_3",
+      "role": "marketing",
+      "commission_pct": 0,
+      "active": false,
+      "display_name_vi": "Review Tiện Ích 99K (效率桌面好物号3)",
+      "tiktok_handle": "",
+      "persona_zh": "年轻上班族/学生党人设：7mm迷你笔记本支架、小夜灯、实用居家效率好物",
+      "voice_personas": ["vn_hanoi_reviewer", "vn_husband_tester", "vn_genz_beauty"],
+      "target_skus": ["laptop_stand_mini_vn", "usb_mini_nightlight_vn", "eagle_nail_clipper_vn"],
+      "comment_profile_dir": "config/tiktok_comment_profile_office3"
+    }
+  ]
+}

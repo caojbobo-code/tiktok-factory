@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
 import importlib.util
 import json
 import math
@@ -550,10 +551,57 @@ def fit_font_to_width(draw: ImageDraw.ImageDraw, text: str, max_w: int, start_si
     return load_vn_font(min_size, bold=bold)
 
 
-def render_hook_banner_png(spec: dict, out_png: Path, y_top: int = 104, slim: bool = False) -> None:
-    """Render sleek 0-2.4s Vietnamese top-safe-zone hook banner (zero face/hand occlusion, zero emoji boxes!)."""
+def render_hook_banner_png(spec: dict, out_png: Path, y_top: int = 104, slim: bool = False, ugc_native: bool = True) -> None:
+    """Render 0-2.4s Vietnamese top-safe-zone hook overlay.
+    V2.2 Native-UGC Mode (`ugc_native=True`): replaces heavy corporate opaque boxes with authentic
+    TikTok App creator-style snug top tag pill + crisp outlined native yellow/white headline text,
+    preserving maximum kitchen/product visibility while keeping high 0-2s scroll-stop punch!
+    """
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
+
+    if ugc_native:
+        # 1) Snug native TikTok creator badge pill (compact, never full-width corporate header!)
+        tag_txt = spec.get("tag_text", "TEST THỰC TẾ")
+        f_tag = load_vn_font(19 if slim else 21, bold=True)
+        tb = draw.textbbox((0, 0), tag_txt, font=f_tag)
+        tw = (tb[2] - tb[0]) + 32
+        th = 30 if slim else 34
+        tx0 = (W - tw) // 2
+        ty0 = y_top
+        tag_rgb = spec.get("tag_color", (220, 38, 38))
+        draw_rounded_box(draw, [tx0 + 2, ty0 + 3, tx0 + tw + 2, ty0 + th + 3], radius=16, fill=(0, 0, 0, 120))
+        draw_rounded_box(draw, [tx0, ty0, tx0 + tw, ty0 + th], radius=16, fill=tag_rgb + (242,))
+        draw.text((tx0 + 16, ty0 + (th - (tb[3] - tb[1])) // 2 - 2), tag_txt, font=f_tag, fill=(255, 255, 255, 255))
+
+        # 2) Line 1: TikTok native snug highlight pill OR bold outlined yellow headline
+        l1 = spec["hook_line1"]
+        f1 = fit_font_to_width(draw, l1, W - 76, 36 if slim else 40, 24, bold=True)
+        b1 = draw.textbbox((0, 0), l1, font=f1)
+        w1, h1 = b1[2] - b1[0], b1[3] - b1[1]
+        x1 = (W - w1) // 2
+        y1 = ty0 + th + 12
+        # Soft TikTok-style snug rounded label behind Line 1 (hugging text tightly, semi-translucent!)
+        pad_x, pad_y = 18, 7
+        draw_rounded_box(
+            draw,
+            [max(22, x1 - pad_x), y1 - pad_y, min(W - 22, x1 + w1 + pad_x), y1 + h1 + pad_y + 4],
+            radius=14,
+            fill=(15, 18, 28, 178),
+        )
+        draw.text((x1, y1), l1, font=f1, fill=(254, 240, 138, 255), stroke_width=3, stroke_fill=(10, 12, 20, 245))
+
+        # 3) Line 2: Pure native TikTok outlined white text (ZERO opaque rectangle box!)
+        l2 = spec["hook_line2"]
+        f2 = fit_font_to_width(draw, l2, W - 84, 23 if slim else 26, 18, bold=True)
+        b2 = draw.textbbox((0, 0), l2, font=f2)
+        w2 = b2[2] - b2[0]
+        x2 = (W - w2) // 2
+        y2 = y1 + h1 + 18
+        draw.text((x2 + 2, y2 + 3), l2, font=f2, fill=(0, 0, 0, 175))
+        draw.text((x2, y2), l2, font=f2, fill=(255, 255, 255, 255), stroke_width=4, stroke_fill=(12, 16, 26, 245))
+        img.save(out_png)
+        return
 
     style = spec.get("hook_style", "alert_red")
     palettes = {
@@ -670,8 +718,11 @@ def render_final_promo_card_png(identity_png: Path, out_png: Path, promo_spec: d
     img.save(out_png)
 
 
-def render_caption_pill_png(text: str, out_png: Path, y_center: int = 975) -> None:
-    """Render clean 1-2 line lower-third Vietnamese caption pill (zero face/hand obstruction)."""
+def render_caption_pill_png(text: str, out_png: Path, y_center: int = 975, ugc_native: bool = True) -> None:
+    """Render clean 1-2 line lower-third Vietnamese subtitles.
+    V2.2 Native-UGC Mode (`ugc_native=True`): pure TikTok App native crisp outlined white text
+    (zero heavy black hard-ad rectangle bar covering the footage!).
+    """
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
     # Word wrap into max 2 crisp lines (~30 chars/line)
@@ -693,18 +744,32 @@ def render_caption_pill_png(text: str, out_png: Path, y_center: int = 975) -> No
         lines = [" ".join(words[:mid]), " ".join(words[mid:])]
 
     max_w = W - 120
-    f = load_vn_font(27, bold=True)
+    base_sz = 30 if ugc_native else 27
+    f = load_vn_font(base_sz, bold=True)
     for ln in lines:
-        f_try = fit_font_to_width(draw, ln, max_w, 27, 20, bold=True)
+        f_try = fit_font_to_width(draw, ln, max_w, base_sz, 21, bold=True)
         if f_try.size < f.size:
             f = f_try
 
-    lh = f.size + 10
-    total_h = lh * len(lines) + 22
+    lh = f.size + 12
+    total_h = lh * len(lines) + (8 if ugc_native else 22)
+    by0 = y_center - total_h // 2
+
+    if ugc_native:
+        for idx, ln in enumerate(lines):
+            bb = draw.textbbox((0, 0), ln, font=f)
+            lw = bb[2] - bb[0]
+            lx = (W - lw) // 2
+            ly = by0 + 4 + idx * lh
+            # Subtle soft drop shadow + crisp TikTok-style dark outline (100% readable on any background, zero hard-ad box!)
+            draw.text((lx + 2, ly + 3), ln, font=f, fill=(0, 0, 0, 170))
+            draw.text((lx, ly), ln, font=f, fill=(255, 255, 255, 255), stroke_width=4, stroke_fill=(12, 16, 26, 245))
+        img.save(out_png)
+        return
+
     max_lw = max((draw.textbbox((0, 0), ln, font=f)[2] - draw.textbbox((0, 0), ln, font=f)[0]) for ln in lines)
     box_w = min(W - 64, max_lw + 44)
     bx0 = (W - box_w) // 2
-    by0 = y_center - total_h // 2
     draw_rounded_box(draw, [bx0, by0, bx0 + box_w, by0 + total_h], radius=16, fill=(10, 15, 28, 195), outline=(255, 255, 255, 70), width=1)
 
     for idx, ln in enumerate(lines):
@@ -814,6 +879,14 @@ def generate_sfx_bgm_wav(total_dur: float, beat_starts: list[float], out_wav: Pa
 # ---------------------------------------------------------------------------
 # Video Assembly (RTX 4080 NVENC + Zero-Occlusion Overlays)
 # ---------------------------------------------------------------------------
+def _clip_source_group(name: str) -> str:
+    """Extract creator/source prefix from a shot_bank clip name for UGC scene-coherence grouping."""
+    parts = Path(name).stem.split("_")
+    if len(parts) >= 2 and parts[0] == "tt":
+        return f"tt_{parts[1].lower()}"
+    return parts[0].lower() if parts else ""
+
+
 def select_clips_for_variant(
     spec: dict,
     bank: dict[str, list[dict]],
@@ -821,12 +894,23 @@ def select_clips_for_variant(
     used_hook_dhashes: list[int],
     round_idx: int,
     rng: random.Random,
+    locked_body_clips: list[dict] | None = None,
 ) -> list[dict]:
-    """Select 5 crisp, non-blacklisted, high-motion clips ensuring unique 0.15s opening thumbnail."""
+    """Select 5 crisp, non-blacklisted, high-motion, scene-coherent clips ensuring unique 0.15s opening thumbnail.
+    When `locked_body_clips` is passed (WF20 1:5 winner fission), swaps hook #1 while locking proven beats 2-5!
+    """
     chosen: list[dict] = []
     used_in_this_video: set[str] = set()
+    hook_group = ""
+    hook_mean = 128.0
 
     for b_idx, (slot, _text) in enumerate(spec["beats"]):
+        if b_idx > 0 and locked_body_clips and (b_idx - 1) < len(locked_body_clips):
+            lk = locked_body_clips[b_idx - 1]
+            if lk and lk.get("name") not in blacklisted_names and lk.get("name") not in used_in_this_video and Path(lk["path"]).exists():
+                chosen.append(lk)
+                used_in_this_video.add(lk["name"])
+                continue
         # Final beat (CTA) uses best clean action/closeup/proof shot (never blank ending card)
         pool_slots = [slot]
         if b_idx == 0:
@@ -873,8 +957,17 @@ def select_clips_for_variant(
                 return kw_bonus + ai_bonus + c["motion"] * (1.8 + 0.5 * round_idx) + c["std"] * 0.35 + rng.uniform(0, 6)
             cands.sort(key=_hook_score, reverse=True)
             pick = cands[0]
+            hook_group = _clip_source_group(pick["name"])
+            hook_mean = float(pick.get("mean") or 128.0)
         else:
-            top_k = cands[: min(10, len(cands))]
+            # V2.2 Native-UGC Scene Coherence: prefer same-creator / matching lighting clips over jarring random cuts!
+            def _body_score(c):
+                same_src = 14.0 if (hook_group and _clip_source_group(c["name"]) == hook_group) else 0.0
+                light_diff = abs(float(c.get("mean") or 128.0) - hook_mean)
+                light_bonus = max(0.0, 8.0 - light_diff * 0.16)
+                return same_src + light_bonus + float(c.get("motion") or 0.0) * 0.8 + rng.uniform(0, 5.5)
+            cands.sort(key=_body_score, reverse=True)
+            top_k = cands[: min(5, len(cands))]
             pick = rng.choice(top_k)
 
         chosen.append(pick)
@@ -1044,28 +1137,65 @@ def render_elite_video(
     seed: int = 0,
     promo_spec: dict | None = None,
     bank: dict[str, list[dict]] | None = None,
+    ugc_native: bool = True,
+    voice_engine: str = "ugc",
+    persona_id: str = "",
+    sku_name: str = "dishcloth_zero_vn",
 ) -> dict:
-    """Render one complete 13.5-16.5s elite TikTok ad with 0-2.4s hook + mid captions + final-3.2s promo card."""
+    """Render one complete Native-UGC V2.2 TikTok video with expressive VN persona voice, physical ASMR bed,
+    clean TikTok-native outlined captions, 0-2.4s punch hook & final-3.2s live SKU promo card.
+    """
     work = out_mp4.parent / f"_work_{spec['id']}_r{round_idx}_{uuid.uuid4().hex[:6]}"
     work.mkdir(parents=True, exist_ok=True)
     try:
-        # 1) Synthesize tight, silence-trimmed Vietnamese voice beats
-        beat_wavs: list[Path] = []
-        beat_durs: list[float] = []
+        # 1) Synthesize tight, silence-trimmed Vietnamese voice beats (V2.2: Expressive Gemini 3.8 VN UGC Voice Bank!)
+        beat_wavs: list[Path] = [work / f"vo_{i}.wav" for i in range(len(spec["beats"]))]
+        beat_durs: list[float] = [0.0] * len(spec["beats"])
         beat_starts: list[float] = []
-        cur_t = 0.0
-        for idx, (_slot, text) in enumerate(spec["beats"]):
-            wpath = work / f"vo_{idx}.wav"
-            dur = synth_beat_voice(text, spec["voice"], spec["rate"], spec["pitch"], wpath)
-            # Keep hook tight (2.2s..3.2s) and overall video crisp (13.5..17.5s)
-            pad = 0.08 if idx == 0 else 0.12
-            seg_dur = round(dur + pad, 3)
-            if idx == 4:
-                seg_dur = max(3.2, seg_dur)  # Ensure final promo card stays readable >= 3.2s
-            beat_wavs.append(wpath)
-            beat_starts.append(cur_t)
-            beat_durs.append(seg_dur)
-            cur_t += seg_dur
+        voice_meta: dict = {"persona_id": "edge_legacy", "engine": "edge_tts"}
+
+        if voice_engine == "ugc":
+            import vn_voice_bank as vvb
+            persona = vvb.pick_persona(
+                persona_id=persona_id or str(spec.get("persona_id") or ""),
+                sku=sku_name,
+                archetype=str(spec.get("archetype") or ""),
+                seed=seed,
+            )
+            voice_meta = {"persona_id": persona.get("id", ""), "persona_name_zh": persona.get("name_zh", ""), "region": persona.get("region", "")}
+
+            def _gen_one(b_i: int):
+                _sl, b_txt = spec["beats"][b_i]
+                d_s, info = vvb.synth_vn_ugc_beat(
+                    b_txt, beat_wavs[b_i], persona=persona, is_hook=(b_i == 0), use_gemini=True
+                )
+                return b_i, d_s, info
+
+            with ThreadPoolExecutor(max_workers=3) as pool:
+                for b_i, d_s, info in pool.map(_gen_one, range(len(spec["beats"]))):
+                    pad = 0.08 if b_i == 0 else 0.12
+                    seg_d = round(d_s + pad, 3)
+                    if b_i == 4:
+                        seg_d = max(3.2, seg_d)
+                    beat_durs[b_i] = seg_d
+                    if b_i == 0:
+                        voice_meta["engine"] = info.get("engine", "gemini")
+            cur_t = 0.0
+            for sd in beat_durs:
+                beat_starts.append(cur_t)
+                cur_t += sd
+        else:
+            cur_t = 0.0
+            for idx, (_slot, text) in enumerate(spec["beats"]):
+                wpath = beat_wavs[idx]
+                dur = synth_beat_voice(text, spec["voice"], spec["rate"], spec["pitch"], wpath)
+                pad = 0.08 if idx == 0 else 0.12
+                seg_dur = round(dur + pad, 3)
+                if idx == 4:
+                    seg_dur = max(3.2, seg_dur)  # Ensure final promo card stays readable >= 3.2s
+                beat_starts.append(cur_t)
+                beat_durs[idx] = seg_dur
+                cur_t += seg_dur
 
         total_dur = round(cur_t, 3)
 
@@ -1102,21 +1232,44 @@ def render_elite_video(
             exact_starts.append(round(acc_t, 3))
             acc_t += sd
 
-        # 3) Assemble full voice track (aligned to exact beat_starts) + procedural BGM/SFX
+        # 3) Assemble full voice track (aligned to exact beat_starts) + authentic physical ASMR / clip audio!
         bgm_wav = work / "bgm_sfx.wav"
-        generate_sfx_bgm_wav(total_dur, beat_starts, bgm_wav, seed=seed)
+        if ugc_native:
+            import vn_voice_bank as vvb
+            cat_hint = (
+                "kitchen_cleaning" if "dishcloth" in sku_name else
+                ("beauty_personal_care" if ("sponge" in sku_name or "razor" in sku_name) else "electronics_desk")
+            )
+            vvb.generate_ugc_asmr_bed_wav(total_dur, exact_starts, bgm_wav, category=cat_hint, seed=seed)
+        else:
+            generate_sfx_bgm_wav(total_dur, beat_starts, bgm_wav, seed=seed)
 
         af_inputs = []
         af_chains = []
         mix_labels = []
-        for idx, (wpath, st) in enumerate(zip(beat_wavs, beat_starts)):
+        for idx, (wpath, st) in enumerate(zip(beat_wavs, exact_starts)):
             af_inputs += ["-i", str(wpath)]
             ms = int(round(st * 1000))
-            af_chains.append(f"[{idx}:a]adelay={ms}|{ms},volume=1.35[v{idx}]")
+            af_chains.append(f"[{idx}:a]adelay={ms}|{ms},volume=1.32[v{idx}]")
             mix_labels.append(f"[v{idx}]")
-        bgm_idx = len(beat_wavs)
+        next_in = len(beat_wavs)
+
+        # Preserve real physical ASMR from any source clip that carries its own audio track (35% blend!)
+        if ugc_native:
+            import vn_voice_bank as vvb
+            for idx, (clip, st, sd) in enumerate(zip(clips, exact_starts, seg_actual_durs)):
+                raw_a = work / f"clip_asmr_{idx}.wav"
+                if vvb.extract_clip_asmr_audio(clip["path"], 0.08, sd, raw_a):
+                    af_inputs += ["-i", str(raw_a)]
+                    ms = int(round(st * 1000))
+                    af_chains.append(f"[{next_in}:a]adelay={ms}|{ms},volume=0.36[ca{idx}]")
+                    mix_labels.append(f"[ca{idx}]")
+                    next_in += 1
+
+        bgm_idx = next_in
         af_inputs += ["-i", str(bgm_wav)]
-        af_chains.append(f"[{bgm_idx}:a]volume=0.55[bgm]")
+        bgm_vol = "0.68" if ugc_native else "0.55"
+        af_chains.append(f"[{bgm_idx}:a]volume={bgm_vol}[bgm]")
         mix_labels.append("[bgm]")
         af_chains.append(
             f"{''.join(mix_labels)}amix=inputs={len(mix_labels)}:duration=longest:normalize=0,"
@@ -1131,11 +1284,11 @@ def render_elite_video(
         )
 
         # 4) Render zero-occlusion RGBA PNG overlays:
-        #    - Hook Banner (0.0 .. min(2.65s, seg_actual_durs[0])) strictly in top safe zone
-        #    - Mid-video caption pills (beats 1, 2, 3) strictly in lower-third safe zone
+        #    - Hook Overlay (0.0 .. min(2.65s, seg_actual_durs[0])) strictly in top safe zone
+        #    - Mid-video native TikTok outlined subtitles (beats 1, 2, 3) strictly in lower-third safe zone
         #    - Final Promo & Price Card (last 3.6s ONLY) strictly in bottom-left safe zone
         hook_png = work / "ov_hook.png"
-        render_hook_banner_png(spec, hook_png, y_top=y_hook_top, slim=slim_hook)
+        render_hook_banner_png(spec, hook_png, y_top=y_hook_top, slim=slim_hook, ugc_native=ugc_native)
 
         promo_png = work / "ov_promo.png"
         render_final_promo_card_png(identity_png, promo_png, promo_spec=promo_spec)
@@ -1147,7 +1300,7 @@ def render_elite_video(
         cap_pngs: list[tuple[Path, float, float]] = []
         for idx in (1, 2, 3):
             cp = work / f"ov_cap_{idx}.png"
-            render_caption_pill_png(spec["beats"][idx][1], cp, y_center=980)
+            render_caption_pill_png(spec["beats"][idx][1], cp, y_center=980, ugc_native=ugc_native)
             st = max(hook_end + 0.05, exact_starts[idx])
             en = min(promo_start - 0.08, exact_starts[idx] + seg_actual_durs[idx] - 0.05)
             if en > st + 0.3:
@@ -1204,10 +1357,12 @@ def render_elite_video(
 
         return {
             "total_dur": total_dur,
-            "beat_starts": beat_starts,
-            "beat_durs": beat_durs,
+            "beat_starts": exact_starts,
+            "beat_durs": seg_actual_durs,
             "clips": [c["name"] for c in clips],
             "clip_slots": [c["slot"] for c in clips],
+            "voice_meta": voice_meta,
+            "render_mode": "ugc_native_v2_2" if ugc_native else "legacy_hardad_v2_0",
         }
     finally:
         shutil.rmtree(work, ignore_errors=True)
@@ -1389,6 +1544,9 @@ def enqueue_approved_videos(approved: list[dict], target_sku: str) -> int:
             "path": rec["path"],
             "status": "ready_to_upload",
             "source": "wf17_hook_elite_studio_v2",
+            "render_mode": rec.get("render_mode", "ugc_native_v2_2"),
+            "voice_persona": (rec.get("voice_meta") or {}).get("persona_id", ""),
+            "target_account": rec.get("target_account", ""),
             "archetype": rec["archetype"],
             "psychology_engine": rec.get("psychology_engine", ""),
             "caption_vi": rec.get("caption_vi", ""),
@@ -1413,6 +1571,10 @@ def main():
     ap.add_argument("--target-pass", type=int, default=10, help="Minimum passing >=90pt elite videos desired")
     ap.add_argument("--max-rounds", type=int, default=3, help="Max self-evaluation & auto-iteration rounds per slot")
     ap.add_argument("--enqueue-sku", default="", help="If set (e.g. dishcloth_race2_vn), enqueue passing >=90pt videos")
+    ap.add_argument("--voice-engine", choices=["ugc", "edge"], default="ugc", help="ugc=Gemini 3.8 Expressive VN Voice Bank (default), edge=legacy Edge-TTS")
+    ap.add_argument("--persona", default="", help="Optional Vietnamese voice persona ID from config/vn_voice_bank.json")
+    ap.add_argument("--legacy-hardad", action="store_true", help="Disable V2.2 Native-UGC visuals/ASMR and use legacy dark-box banner style")
+    ap.add_argument("--target-account", default="", help="Optional TikTok channel account alias (from config/channel_accounts.json) for WF5")
     args = ap.parse_args()
 
     sku_dir = Path(args.sku_dir)
@@ -1482,6 +1644,10 @@ def main():
                 seed=idx * 31 + r_idx * 7,
                 promo_spec=promo_spec,
                 bank=bank,
+                ugc_native=not args.legacy_hardad,
+                voice_engine=args.voice_engine,
+                persona_id=args.persona,
+                sku_name=canon_sku,
             )
             render_sec = round(time.time() - t0, 1)
 
@@ -1558,6 +1724,9 @@ def main():
                     "storyboard": str(sb_jpg),
                     "duration": meta["total_dur"],
                     "clips": meta["clips"],
+                    "voice_meta": meta.get("voice_meta") or {},
+                    "render_mode": meta.get("render_mode", "ugc_native_v2_2"),
+                    "target_account": args.target_account,
                     "rounds_used": r_idx,
                     "grade": v2_res["grade"],
                     "total_score": v2_res["total_score"],

@@ -1,0 +1,82 @@
+{
+  "schema_version": "2.2",
+  "updated_at": "2026-12-09",
+  "default_model": "gemini-3.8-flash-lite-tts",
+  "fallback_model": "gemini-3.8-flash-tts",
+  "fallback_engine": "edge_tts",
+  "licensed_voice_drop_dir": "config/licensed_vn_voices",
+  "personas": [
+    {
+      "id": "vn_saigon_mom",
+      "name_zh": "西贡宝妈 · Chị Lan (南越自然口语)",
+      "region": "South",
+      "gender": "female",
+      "gemini_voice": "Aoede",
+      "gemini_model": "gemini-3.8-flash-lite-tts",
+      "style_en": "Say warmly and enthusiastically in natural Southern Vietnamese Saigon housewife accent, conversational TikTok kitchen review pace",
+      "edge_fallback": {"voice": "vi-VN-HoaiMyNeural", "rate": "+14%", "pitch": "+2Hz"},
+      "best_skus": ["dishcloth_zero_vn", "dishcloth_race2_vn", "kitchen_cleaning"],
+      "speed_factor": 1.06
+    },
+    {
+      "id": "vn_saigon_bestie",
+      "name_zh": "胡志明闺蜜种草 · Bé My (快节奏抓停划)",
+      "region": "South",
+      "gender": "female",
+      "gemini_voice": "Kore",
+      "gemini_model": "gemini-3.8-flash-lite-tts",
+      "style_en": "Say excitedly in lively Southern Vietnamese accent like a real Vietnamese woman amazed by a great TikTok find, upbeat natural UGC pace",
+      "edge_fallback": {"voice": "vi-VN-HoaiMyNeural", "rate": "+16%", "pitch": "+4Hz"},
+      "best_skus": ["dishcloth_zero_vn", "oval_face_sponge_vn", "eyebrow_razor_fulltest"],
+      "speed_factor": 1.07
+    },
+    {
+      "id": "vn_hanoi_reviewer",
+      "name_zh": "河内理性测评姐 · Chị Hà (北越清晰高信任)",
+      "region": "North",
+      "gender": "female",
+      "gemini_voice": "Leda",
+      "gemini_model": "gemini-3.8-flash-tts",
+      "style_en": "Say clearly and earnestly in crisp Northern Vietnamese Hanoi accent like a trusted home product reviewer talking directly to friends",
+      "edge_fallback": {"voice": "vi-VN-HoaiMyNeural", "rate": "+13%", "pitch": "+0Hz"},
+      "best_skus": ["dishcloth_zero_vn", "laptop_stand_mini_vn", "eyebrow_razor_fulltest"],
+      "speed_factor": 1.05
+    },
+    {
+      "id": "vn_genz_beauty",
+      "name_zh": "越南都市白领 · Minh Anh (美妆3C种草声)",
+      "region": "South",
+      "gender": "female",
+      "gemini_voice": "Zephyr",
+      "gemini_model": "gemini-3.8-flash-lite-tts",
+      "style_en": "Say brightly and casually in modern Saigon Gen-Z Vietnamese accent like a friendly young woman filming a quick skincare or desk gadget review",
+      "edge_fallback": {"voice": "vi-VN-HoaiMyNeural", "rate": "+15%", "pitch": "+3Hz"},
+      "best_skus": ["oval_face_sponge_vn", "eyebrow_razor_fulltest", "laptop_stand_mini_vn"],
+      "speed_factor": 1.06
+    },
+    {
+      "id": "vn_husband_tester",
+      "name_zh": "实测实用男声 · Anh Tuấn (反差对比高完播)",
+      "region": "South",
+      "gender": "male",
+      "gemini_voice": "Puck",
+      "gemini_model": "gemini-3.8-flash-tts",
+      "style_en": "Say casually and convincingly in down-to-earth Southern Vietnamese male accent like a real husband testing a practical gadget on his phone at home",
+      "edge_fallback": {"voice": "vi-VN-NamMinhNeural", "rate": "+15%", "pitch": "+1Hz"},
+      "best_skus": ["dishcloth_zero_vn", "laptop_stand_mini_vn", "eagle_nail_clipper_vn"],
+      "speed_factor": 1.05
+    },
+    {
+      "id": "vn_warehouse_boss",
+      "name_zh": "平阳仓直发老哥 · Anh Hùng (炸价清仓高转化)",
+      "region": "North",
+      "gender": "male",
+      "gemini_voice": "Fenrir",
+      "gemini_model": "gemini-3.8-flash-lite-tts",
+      "style_en": "Say briskly and honestly in confident Northern Vietnamese male accent like a direct warehouse seller sharing a real wholesale flash deal",
+      "edge_fallback": {"voice": "vi-VN-NamMinhNeural", "rate": "+16%", "pitch": "-1Hz"},
+      "best_skus": ["dishcloth_zero_vn", "dishcloth_race2_vn", "laptop_stand_mini_vn"],
+      "speed_factor": 1.06
+    }
+  ]
+}
