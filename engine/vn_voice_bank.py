@@ -212,13 +212,17 @@ def synth_vn_ugc_beat(
             raise RuntimeError(f"Both Gemini TTS and Edge-TTS failed: {last_err}")
         raw_tmp = tmp_mp3
 
-    # Post-process for authentic TikTok UGC phone-mic presence:
+    # Post-process for authentic TikTok UGC phone-mic presence & snappy 17-22s total pacing:
     # - Aggressive leading/trailing silence trim so hook voice starts immediately (<0.04s)
-    # - Slight natural pace tightening (atempo 1.04-1.08 for snappy TikTok pacing)
+    # - Adaptive TikTok UGC tempo tightening (keeps every beat <= ~4.2s so 5 beats land cleanly at 18-22s!)
     # - Warm vocal presence EQ (highpass 90Hz, gentle presence boost 2.8kHz, subtle phone-mic compression)
-    speed = float(p.get("speed_factor") or 1.06)
+    speed = max(1.10, float(p.get("speed_factor") or 1.12))
     if is_hook:
-        speed = min(1.12, speed + 0.03)
+        speed = min(1.18, speed + 0.03)
+    raw_dur_est = _probe_wav_dur(raw_tmp)
+    max_beat_s = 3.8 if is_hook else 4.35
+    if raw_dur_est > 0 and (raw_dur_est / speed) > max_beat_s:
+        speed = min(1.26, round(raw_dur_est / max_beat_s, 3))
     af_chain = (
         f"silenceremove=start_periods=1:start_silence=0.02:start_threshold=-38dB,"
         f"areverse,silenceremove=start_periods=1:start_silence=0.04:start_threshold=-40dB,areverse,"

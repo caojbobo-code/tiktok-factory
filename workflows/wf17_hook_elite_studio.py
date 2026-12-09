@@ -82,6 +82,7 @@ HOOK_ARCHETYPES: list[dict] = [
         "hook_style": "alert_red",
         "prefer_hook_keywords": ["chi_lan", "embethangtu", "meeriviu", "burnt_pan"],
         "voice": "vi-VN-HoaiMyNeural",
+        "persona_id": "vn_saigon_mom",
         "rate": "+16%",
         "pitch": "+2Hz",
         "beats": [
@@ -141,6 +142,7 @@ HOOK_ARCHETYPES: list[dict] = [
         "prefer_hook_keywords": ["burnt_pan", "demo", "action"],
         "hook_slot_fallback": "02_action_demo",
         "voice": "vi-VN-HoaiMyNeural",
+        "persona_id": "vn_saigon_bestie",
         "rate": "+17%",
         "pitch": "+4Hz",
         "beats": [
@@ -201,6 +203,7 @@ HOOK_ARCHETYPES: list[dict] = [
         "prefer_hook_keywords": ["nonstick", "cobavuonnha", "daoxuanny"],
         "hook_slot_fallback": "02_action_demo",
         "voice": "vi-VN-HoaiMyNeural",
+        "persona_id": "vn_hanoi_reviewer",
         "rate": "+15%",
         "pitch": "+1Hz",
         "beats": [
@@ -260,6 +263,7 @@ HOOK_ARCHETYPES: list[dict] = [
         "hook_style": "vs_split",
         "prefer_hook_keywords": ["thanhtuyen", "burnt_pan", "embethangtu"],
         "voice": "vi-VN-NamMinhNeural",
+        "persona_id": "vn_husband_tester",
         "rate": "+16%",
         "pitch": "+2Hz",
         "beats": [
@@ -319,6 +323,7 @@ HOOK_ARCHETYPES: list[dict] = [
         "prefer_hook_keywords": ["tap_rinse", "bbmmong", "geeann", "lobachi"],
         "hook_slot_fallback": "03_proof_result",
         "voice": "vi-VN-HoaiMyNeural",
+        "persona_id": "vn_saigon_mom",
         "rate": "+16%",
         "pitch": "+0Hz",
         "beats": [
@@ -379,6 +384,7 @@ HOOK_ARCHETYPES: list[dict] = [
         "prefer_hook_keywords": ["chi_lan", "closeup", "stack", "demo"],
         "hook_slot_fallback": "04_product_closeup",
         "voice": "vi-VN-HoaiMyNeural",
+        "persona_id": "vn_genz_beauty",
         "rate": "+17%",
         "pitch": "+5Hz",
         "beats": [
@@ -409,6 +415,7 @@ HOOK_ARCHETYPES: list[dict] = [
         "prefer_hook_keywords": ["closeup", "demo", "nonstick", "burnt_pan"],
         "hook_slot_fallback": "04_product_closeup",
         "voice": "vi-VN-NamMinhNeural",
+        "persona_id": "vn_warehouse_boss",
         "rate": "+16%",
         "pitch": "+0Hz",
         "beats": [

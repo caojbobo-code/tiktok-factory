@@ -122,7 +122,8 @@ def fetch_live_boost_metrics(cfg: dict, cdp_port: int = 9223) -> dict:
 
                 page.on("response", on_resp)
                 page.goto("https://seller-vn.tiktok.com/ads-creation/dashboard?mpa=1&shop_region=VN", wait_until="domcontentloaded", timeout=60000)
-                page.get_by_text("商品 GMV Max_单品_洗碗布").first.wait_for(timeout=30000)
+                camp_hint = str(cfg.get("campaign_name") or "商品 GMV Max_单品_洗碗布")[:16]
+                page.get_by_text(camp_hint, exact=False).first.wait_for(timeout=30000)
                 time.sleep(2.5)
                 try:
                     if page.locator("[data-testid='gmv-revamp-announcement-modal']").count() > 0:
@@ -131,8 +132,17 @@ def fetch_live_boost_metrics(cfg: dict, cdp_port: int = 9223) -> dict:
                 except Exception:
                     pass
 
-                # Open Link 1 Creative Boost drawer (triggers post_session_list + lets us query post_creative_list cleanly)
-                page.get_by_text("创意作品加热", exact=True).nth(0).click(force=True)
+                # Open target campaign's Creative Boost drawer cleanly (row-matched!)
+                clicked_row = False
+                try:
+                    row_el = page.locator("tr").filter(has_text=camp_hint).first
+                    if row_el.count() > 0 and row_el.get_by_text("创意作品加热", exact=True).count() > 0:
+                        row_el.get_by_text("创意作品加热", exact=True).first.click(force=True)
+                        clicked_row = True
+                except Exception:
+                    pass
+                if not clicked_row:
+                    page.get_by_text("创意作品加热", exact=True).nth(0).click(force=True)
                 time.sleep(4)
 
                 # Inspect captured sessions first
@@ -310,7 +320,13 @@ def classify_video(m: dict) -> tuple[str, str]:
     return "HOLD", f"🟡 测试中：花 {spend:,}₫ / 曝光 {impr:,} / 2s={p2s:.1f}% / 出单 {orders}"
 
 
-def build_feedback(cfg: dict, live: dict, run_calibrator: bool = True) -> dict:
+def build_feedback(
+    cfg: dict,
+    live: dict,
+    run_calibrator: bool = True,
+    out_json_path: Path | None = None,
+    out_md_path: Path | None = None,
+) -> dict:
     boosted = cfg.get("boosted_videos") or []
     by_id = live.get("creatives_by_id") or {}
     # Also index by prefix of material_name
@@ -445,11 +461,12 @@ def build_feedback(cfg: dict, live: dict, run_calibrator: bool = True) -> dict:
         "videos": rows_sorted,
         "calibrator_summary": calibrator_summary,
     }
-    _save_json(LATEST_JSON_PATH, summary)
+    _save_json(out_json_path or LATEST_JSON_PATH, summary)
 
     # Render concise Chinese CFO/Director Markdown feedback report
+    title_str = str(cfg.get("test_name") or "洗碗巾 V2 最新规则 AI 视频 · 20万₫ 创意加热赛马复盘")
     md_lines = [
-        f"# 洗碗巾 V2 最新规则 AI 视频 · 20万₫ 创意加热赛马复盘",
+        f"# {title_str}",
         f"",
         f"- **统计时间**: {summary['generated_at']} | **已跑时长**: {elapsed_hours:.1f} 小时",
         f"- **状态**: {'✅ 已花完 / 到期，可决策放大' if test_complete else '⏳ 加热投放爬坡中'}",
@@ -472,28 +489,35 @@ def build_feedback(cfg: dict, live: dict, run_calibrator: bool = True) -> dict:
         )
     if calibrator_summary:
         md_lines += ["", "## Phase 3 AI 审计官自动校准", f"```", calibrator_summary, "```"]
-    REPORT_MD_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_MD_PATH.write_text("\n".join(md_lines) + "\n", encoding="utf-8")
+    md_target = out_md_path or REPORT_MD_PATH
+    md_target.parent.mkdir(parents=True, exist_ok=True)
+    md_target.write_text("\n".join(md_lines) + "\n", encoding="utf-8")
     return summary
 
 
 def main():
-    ap = argparse.ArgumentParser(description="WF19: Dishcloth V2 AI Video 200K Boost Tracker & Feedback")
+    ap = argparse.ArgumentParser(description="WF19: Dishcloth V2/V2.2 AI Video 200K Boost Tracker & Feedback")
     ap.add_argument("--cdp-port", type=int, default=9223)
     ap.add_argument("--no-calibrator", action="store_true")
+    ap.add_argument("--test-cfg", default=str(TEST_CFG_PATH), help="Path to boost test config JSON")
     args = ap.parse_args()
 
-    cfg = _load_json(TEST_CFG_PATH, {})
+    cfg_path = Path(args.test_cfg)
+    cfg = _load_json(cfg_path, {})
     if not cfg or not cfg.get("boosted_videos"):
-        print(f"[WF19 ERROR] Missing or empty {TEST_CFG_PATH}", flush=True)
+        print(f"[WF19 ERROR] Missing or empty {cfg_path}", flush=True)
         sys.exit(2)
 
+    is_race2 = "race2" in cfg_path.name.lower()
+    out_json = (ROOT / "config" / "dishcloth_race2_v22_boost_feedback_latest.json") if is_race2 else LATEST_JSON_PATH
+    out_md = (ROOT / "tri_agent_hub" / "shared_files" / "洗碗巾赛马2链_V2.2_NativeUGC_20万加热复盘报告_latest.md") if is_race2 else REPORT_MD_PATH
+
     live = fetch_live_boost_metrics(cfg, cdp_port=args.cdp_port)
-    summary = build_feedback(cfg, live, run_calibrator=not args.no_calibrator)
-    print(f"[{summary['status_banner']}] Spend={summary['total_spend_vnd']:,}/{summary['target_budget_vnd']:,} VND ({summary['spend_pct']}%) | Orders={summary['total_orders']} | GMV={summary['total_gmv_vnd']:,} VND | ROI={summary['blended_roi']} | Elapsed={summary['elapsed_hours']}h", flush=True)
+    summary = build_feedback(cfg, live, run_calibrator=not args.no_calibrator, out_json_path=out_json, out_md_path=out_md)
+    print(f"[{summary['status_banner']}] ({cfg.get('campaign_name','')}) Spend={summary['total_spend_vnd']:,}/{summary['target_budget_vnd']:,} VND ({summary['spend_pct']}%) | Orders={summary['total_orders']} | GMV={summary['total_gmv_vnd']:,} VND | ROI={summary['blended_roi']} | Elapsed={summary['elapsed_hours']}h", flush=True)
     for r in summary["videos"]:
         print(f"  - {r['slot_id']:22s} | item={r['item_id']} | spend={r['cost_vnd']:6,} | impr={r['impressions']:5,} | 2s={r['play_2s_pct']:4.1f}% | 6s={r['play_6s_pct']:4.1f}% | CTR={r['ctr_pct']:4.2f}% | CVR={r['cvr_pct']:4.1f}% | ord={r['orders']:2d} | ROI={r['roi']:4.2f} | {r['verdict']}", flush=True)
-    print(f"[REPORT] {REPORT_MD_PATH}", flush=True)
+    print(f"[REPORT] {out_md}", flush=True)
 
 
 if __name__ == "__main__":
