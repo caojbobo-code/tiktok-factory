@@ -1,0 +1,100 @@
+{
+  "id": "viral_a_9107_clone",
+  "name": "全越9107单/1.39亿₫/ROAS 3.23 销冠精准7镜骨架 (fm_top_01)",
+  "viral_file": "d:\\tk视频工作站\\products\\dishcloth_zero_vn\\viral_autopsy\\competitor_videos\\fm_top_01_7678561702346083602.mp4",
+  "benchmark_metrics": {
+    "sales": 9107,
+    "gmv": "1.39亿₫",
+    "ad_spend": "4309.30万₫",
+    "roas": 3.23,
+    "views": "2870万",
+    "orig_dur_s": 28.28
+  },
+  "target_luma": 132.0,
+  "shots": [
+    {
+      "shot_idx": 1,
+      "label_zh": "0-3.5s 黄瓶洗洁精挤银丝布狂起绵密白泡",
+      "orig_mid_s": 1.2,
+      "dur_s": 3.6,
+      "action_tag": "soap_foaming",
+      "fallback_tags": ["scrub_bowl_plate"],
+      "allow_face": false,
+      "prefer_names": ["muse_3lock_20261210_080509"],
+      "script_vi": "Một người rửa bát cả nhà chịu bệnh là có thật mấy bà ơi, bỏ ngay cái miếng lưới đỏ đi nha!",
+      "script_zh": "一人洗碗全家遭罪是真的啊姐妹们，赶紧把这个红网兜扔掉吧！"
+    },
+    {
+      "shot_idx": 2,
+      "label_zh": "3.5-7.8s 越南红网兜洗碗球塞满米粒菜渣细菌特写",
+      "orig_mid_s": 4.2,
+      "dur_s": 3.9,
+      "action_tag": "dirty_red_net",
+      "fallback_tags": ["dirty_moldy_sponge"],
+      "allow_face": false,
+      "prefer_names": ["dirty_4080_dp13_vn_red_net", "dirty_4080_dp03_moldy"],
+      "script_vi": "Cặn cơm dầu mỡ bám đầy bên trong dễ sinh vi khuẩn nấm mốc, rửa tiếp rất hại sức khỏe.",
+      "script_zh": "米粒油渣粘满里面极易滋生细菌霉菌，继续洗碗太伤健康！"
+    },
+    {
+      "shot_idx": 3,
+      "label_zh": "7.8-11.5s 亮出厚厚一叠双层银丝布+性价比锚点",
+      "orig_mid_s": 11.0,
+      "dur_s": 3.8,
+      "action_tag": "thick_stack_display",
+      "fallback_tags": ["mesh_texture_stretch"],
+      "allow_face": false,
+      "prefer_names": ["ai_hook_sc03_stack20", "closeup"],
+      "script_vi": "Mấy chị đổi ngay qua khăn lưới bạc hai lớp này, lấy hẳn xấp hai mươi miếng chỉ ba tư cành thôi.",
+      "script_zh": "姐妹们赶紧换成这种双层银丝布，直接拿厚厚20片装才只要34K！"
+    },
+    {
+      "shot_idx": 4,
+      "label_zh": "11.5-16.2s 水龙头流水一冲即净+网眼透水快干",
+      "orig_mid_s": 14.5,
+      "dur_s": 4.5,
+      "action_tag": "tap_water_rinse",
+      "fallback_tags": ["mesh_texture_stretch"],
+      "allow_face": false,
+      "prefer_names": ["ai_hook_sc05_tap_rinse", "proof"],
+      "script_vi": "Mắt lưới thoáng không giữ cặn thức ăn, rửa xong xả vòi nước một phát là sạch, phơi năm phút khô ráo không hôi mốc.",
+      "script_zh": "网眼透气绝不卡菜渣，洗完水龙头冲一下就干净，晾5分钟就干爽不发霉发臭。"
+    },
+    {
+      "shot_idx": 5,
+      "label_zh": "16.2-20.8s 手持银丝布起泡猛刷碗碟锅盖顺手丝滑",
+      "orig_mid_s": 18.5,
+      "dur_s": 4.5,
+      "action_tag": "scrub_bowl_plate",
+      "fallback_tags": ["soap_foaming", "scrub_burnt_pan"],
+      "allow_face": false,
+      "prefer_names": ["wf26c_way1_muse", "demo"],
+      "script_vi": "Bề mặt lưới bạc dệt mịn tạo bọt nhiều, kỳ tới đâu sạch kin kít tới đó, không nhớt rít như lưới đỏ cũ.",
+      "script_zh": "细腻银丝网面起泡超多，刷到哪亮到哪，绝不像旧红网兜黏糊糊难受。"
+    },
+    {
+      "shot_idx": 6,
+      "label_zh": "20.8-25.2s 实擦重油炒锅/不粘锅一擦即净0划痕不用铁丝球",
+      "orig_mid_s": 23.0,
+      "dur_s": 4.4,
+      "action_tag": "scrub_burnt_pan",
+      "fallback_tags": ["scrub_bowl_plate"],
+      "allow_face": false,
+      "prefer_names": ["muse_3lock_20261209_222522", "muse_3lock_20261209_221916", "ai_hook_sc04"],
+      "script_vi": "Kể cả chảo dầu mỡ cháy khét hay chảo chống dính cũng lau sạch bong 0 vết xước, khỏi cần búi sắt gỉ luôn.",
+      "script_zh": "就算重油焦锅或不粘锅也能一擦即净零划痕，完全不用生锈铁丝球。"
+    },
+    {
+      "shot_idx": 7,
+      "label_zh": "25.2-29.0s 近景展示双层锁边整叠+平阳仓包邮涨价催单",
+      "orig_mid_s": 27.0,
+      "dur_s": 4.2,
+      "action_tag": "mesh_texture_stretch",
+      "fallback_tags": ["thick_stack_display"],
+      "allow_face": false,
+      "prefer_names": ["closeup", "stack"],
+      "script_vi": "Kho Bình Dương đang freeship mười miếng hai lăm cành, hai mươi miếng ba tư cành, chị nào cần bấm giỏ trái kẻo về giá gốc nha!",
+      "script_zh": "平阳仓正包邮特惠10片25K、20片34K，需要的姐妹赶紧点左下角小黄车别等涨回原价！"
+    }
+  ]
+}
