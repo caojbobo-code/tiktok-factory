@@ -1,0 +1,60 @@
+{
+  "sku_slug": "bathroom_magic_eraser_kimcat_v3",
+  "name_zh": "浴室玻璃水垢魔力擦（双面灰砂+绿海绵芯，对标Gió Mát同款）",
+  "benchmark_shop": "Gió Mát Liệu Lượng (7494633962408412315)",
+  "benchmark_product_id": "1738522367471223963",
+  "category_hint_vi": "Dụng cụ & Phần cứng / Vật tư mài mòn / Dụng cụ vệ sinh phòng tắm",
+  "title_vi": "Miếng Mút Nhám Hai Mặt Lõi Xốp Xanh Tẩy Cặn Canxi Vách Kính Phòng Tắm Vòi Sen Inox Đa Năng, Gói 1/2/3 Miếng",
+  "description_vi": "✨ ĐIỂM NỔI BẬT\n• Miếng mút nhám hai mặt lõi xốp xanh chuyên hỗ trợ chà vết ố nước cứng, cặn canxi và màng xà phòng trên vách kính phòng tắm, gương soi và vòi sen inox.\n• Thiết kế hai mặt nhám xám siêu mịn tiện đổi bên khi vệ sinh, giúp sử dụng bền bỉ và tiết kiệm hơn.\n• Chỉ cần làm ẩm miếng mút với nước sạch rồi chà nhẹ — không cần hóa chất tẩy rửa hắc mùi, êm dịu cho da tay.\n• Lõi mút xốp xanh đàn hồi tốt, khối chữ nhật gọn tay dễ thao tác ở mép kính, chân vòi nước và góc lavabo.\n• Sau khi dùng chỉ cần xả sạch với nước và để ráo cho lần vệ sinh tiếp theo.\n\n📦 PHÂN LOẠI SẢN PHẨM\n• Gói 1 miếng: 1 miếng mút nhám hai mặt lõi xốp xanh.\n• Combo 2 miếng: 2 miếng mút nhám hai mặt lõi xốp xanh (phổ biến, tiết kiệm hơn).\n• Bộ 3 miếng: 3 miếng mút nhám hai mặt lõi xốp xanh (dùng dự phòng cho phòng tắm & nhà bếp).\n\n📏 THÔNG SỐ KỸ THUẬT\n• Cấu tạo: 2 mặt nhám xám mịn kết hợp lõi mút xốp xanh đàn hồi.\n• Kích thước đóng gói: 3 x 2 x 1 cm | Khối lượng: 5g.\n• Ứng dụng: Vách kính phòng tắm, gương nhà tắm, vòi sen inox, bồn rửa sứ lavabo.\n\n💡 HƯỚNG DẪN SỬ DỤNG\n1. Làm ướt kỹ miếng mút nhám và khu vực kính/inox cần vệ sinh bằng nước sạch.\n2. Chà nhẹ đều tay lên vùng bám cặn canxi hoặc vết nước cứng.\n3. Xả lại bằng nước sạch, vắt nhẹ miếng mút và để ráo nơi thoáng.\n\n🛡️ CAM KẾT CỦA SHOP KIM CÁT TÂM ĐIỆN\nĐơn có hàng sẵn được chuẩn bị và gửi từ kho tại Việt Nam trong 24 giờ theo lịch xử lý đơn của shop.\nNếu hàng bị lỗi, giao thiếu hoặc sai phân loại, hãy nhắn shop kèm ảnh/video mở hộp để được hỗ trợ đổi trả hoặc hoàn tiền theo chính sách TikTok Shop.",
+  "weight_g": 5,
+  "dimensions_cm": {
+    "l": 3,
+    "w": 2,
+    "h": 1
+  },
+  "commission_open_pct": 15.0,
+  "commission_shop_ads_pct": 5.0,
+  "variation_name_vi": "Phân loại",
+  "skus": [
+    {
+      "sku_code": "KC-ME-1",
+      "variant_vi": "Gói 1 miếng",
+      "retail_price_vnd": 19900,
+      "init_stock": 3000,
+      "image": "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\bathroom_magic_eraser_kimcat_v3\\sku_images\\sku_01_goi_1_mieng.png"
+    },
+    {
+      "sku_code": "KC-ME-2",
+      "variant_vi": "Combo 2 miếng",
+      "retail_price_vnd": 34900,
+      "init_stock": 3000,
+      "image": "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\bathroom_magic_eraser_kimcat_v3\\sku_images\\sku_02_combo_2_mieng.png"
+    },
+    {
+      "sku_code": "KC-ME-3",
+      "variant_vi": "Bộ 3 miếng",
+      "retail_price_vnd": 46900,
+      "init_stock": 3000,
+      "image": "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\bathroom_magic_eraser_kimcat_v3\\sku_images\\sku_03_bo_3_mieng.png"
+    }
+  ],
+  "main_images": [
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\bathroom_magic_eraser_kimcat_v3\\images\\main_01_v3_cover.png",
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\bathroom_magic_eraser_kimcat_v3\\images\\main_02_v3_before_after.png",
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\bathroom_magic_eraser_kimcat_v3\\images\\main_03_v3_4scenes.png",
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\bathroom_magic_eraser_kimcat_v3\\images\\main_04_v3_anatomy.png",
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\bathroom_magic_eraser_kimcat_v3\\images\\main_05_v3_combo.png"
+  ],
+  "detail_images": [
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\bathroom_magic_eraser_kimcat_v3\\detail_images\\detail_01_v3_hero_story.png",
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\bathroom_magic_eraser_kimcat_v3\\detail_images\\detail_02_v3_macro_craft.png",
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\bathroom_magic_eraser_kimcat_v3\\detail_images\\detail_03_v3_3steps_guide.png",
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\bathroom_magic_eraser_kimcat_v3\\detail_images\\detail_04_v3_specs_warehouse.png"
+  ],
+  "sku_images": [
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\bathroom_magic_eraser_kimcat_v3\\sku_images\\sku_01_goi_1_mieng.png",
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\bathroom_magic_eraser_kimcat_v3\\sku_images\\sku_02_combo_2_mieng.png",
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\bathroom_magic_eraser_kimcat_v3\\sku_images\\sku_03_bo_3_mieng.png"
+  ],
+  "qa_contact_sheet": "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\bathroom_magic_eraser_kimcat_v3\\qa_contact_sheet.jpg"
+}

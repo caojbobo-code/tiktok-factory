@@ -82,14 +82,14 @@ SKU_3LOCK_PRESETS: dict[str, dict] = {
         },
     },
     "bathroom_magic_eraser_vn": {
-        "name_zh": "浴室玻璃水垢金刚砂魔力擦",
+        "name_zh": "浴室玻璃水垢魔力擦 (Gió Mát同款双面灰砂+绿海绵芯)",
         "slot": "01_hook_pain",
         "ref_candidates": [
-            READY_DIR / "bathroom_magic_eraser_v3" / "sku_images" / "sku_02_blue.png",
-            READY_DIR / "bathroom_magic_eraser_v3" / "sku_images" / "sku_01_green.png",
-            READY_DIR / "_jackcao_wave1_refs" / "bathroom_magic_eraser_ref_1.jpg",
+            READY_DIR / "bathroom_magic_eraser_kimcat_v3" / "_raw_plates" / "raw_04_macro_layers.png",
+            READY_DIR / "bathroom_magic_eraser_kimcat_v3" / "sku_images" / "sku_01_goi_1_mieng.png",
+            READY_DIR / "bathroom_magic_eraser_v3" / "sku_images" / "sku_01_xanh_la_1_mieng.png",
         ],
-        "product_dna": "exact rectangular 3-layer high-density sponge block with fine diamond fish-scale abrasive scrubbing surface from the reference image",
+        "product_dna": "exact straight-edged rectangular 3-layer sanding sponge block with flat fine-grit charcoal-grey abrasive layers on both top and bottom faces and a vibrant bright mint-green foam core in the middle from the reference image",
         "before_scene": (
             "Vertical 9:16 candid handheld smartphone UGC photo inside a bright real Vietnamese bathroom. "
             "A woman's hand firmly holds the {dna} pressed flat at the top-right of a heavily calcified, cloudy white hard-water limescale glass shower door. "

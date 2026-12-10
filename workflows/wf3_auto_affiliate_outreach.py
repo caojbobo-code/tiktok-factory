@@ -33,7 +33,7 @@ from cdp_lock import acquire_cdp_lock, ensure_cdp_browser, install_bytedance_blo
 PROFILE_DIR = ROOT / "config/seller_browser_profile"
 LEDGER_PATH = ROOT / "config/outreach_ledger.json"
 SHOP_ID = "7494953502464379278"
-DEFAULT_CORE4_PRODUCTS = "1738679748299097486,1738703397814371726,1738967422904927630,1738967337902704014"
+DEFAULT_CORE4_PRODUCTS = "1738679748299097486,1738703397814371726,1738967422904927630,1738967337902704014,1739046218178463118"
 FIND_CREATORS_URL = f"https://seller-vn.tiktok.com/affiliate/creator?shop_region=VN&shop_id={SHOP_ID}"
 
 # Per-SKU exact Seller Center VN categories (verified live 27 VN categories, SOP v5.0 4-stage progressive expansion:
@@ -115,6 +115,23 @@ SINGLE_SKU_PROFILES: dict[str, dict] = {
             "• Hoa hồng cao 15% + Gửi MẪU MIỄN PHÍ.\n"
             "• Shop có quỹ Ads GMV Max 300.000₫/ngày chạy thẳng vào video ngắn setup bàn học/bàn làm việc của bạn giúp nổ đơn & tăng đề xuất cực mạnh!\n"
             "Nhận mẫu quay nhanh 15-25s góc dán đáy laptop rất dễ viral, đồng hành cùng Shop nhé!"
+        ),
+    },
+    "1739046218178463118": {
+        "slug": "MagicEraser",
+        "title_hook": "🔥[15%+Ads300K] Mút Tẩy Cặn Kính",
+        "name_zh": "浴室玻璃水垢魔力擦 (Gió Mát同款双面灰砂+绿芯)",
+        "primary_categories": ["家居用品", "厨具"],
+        "related_categories": ["家居装修", "工具及五金", "母婴用品", "家用电器", "家纺布艺"],
+        "broad_categories": ["家具", "美妆个护", "健康保健", "宠物用品", "女装和内衣", "食品饮料"],
+        "koc_keywords": ["giadung", "donnha", "nhatam", "meovat", "vesinh", "review", "noitro", "sandeal", "taphoa", "nhacua", "unbox", "chotdon"],
+        "message_vi": (
+            "Chào bạn! Mình rất thích các clip chia sẻ mẹo vặt & dọn nhà cực cuốn trên kênh của bạn, trân trọng mời bạn làm KOC đối tác dài hạn (tặng MẪU MIỄN PHÍ mọi mã hot mới về) cùng Kim Cát Tâm Điện – kho tổng 5.000m² tại Bình Dương!\n"
+            "🌟 Mã mới siêu hot dễ lên xu hướng: Miếng Mút Nhám Hai Mặt Lõi Xốp Xanh tẩy cặn canxi vách kính phòng tắm & vòi sen inox chỉ cần nước sạch (19.9k / combo 2 miếng 34.9k / bộ 3 miếng 46.9k).\n"
+            "💎 Quyền lợi dành riêng cho bạn:\n"
+            "• Hoa hồng cao 15% + Tặng MẪU MIỄN PHÍ giao hỏa tốc 24h.\n"
+            "• Shop cam kết bơm quỹ Ads GMV Max 300.000₫/ngày trực tiếp vào các video ngắn 15-20s quay cảnh trước/sau chà sạch kính mờ & vòi inox cực mãn nhãn!\n"
+            "Bấm nhận mẫu quay nhanh 1 clip test chà kính bùng view cùng Shop ngay nhé!"
         ),
     },
 }
