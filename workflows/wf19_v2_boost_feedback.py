@@ -57,8 +57,8 @@ def _num(v: Any, default: float = 0.0) -> float:
 
 
 def _pct(v: Any) -> float:
-    x = _num(v, 0.0)
-    return round(x * 100.0, 2) if 0.0 < x <= 1.0 else round(x, 2)
+    # TikTok oec_ads stat APIs return percentage points directly as strings (e.g. "0.60" = 0.60%, "44.2" = 44.2%).
+    return round(_num(v, 0.0), 2)
 
 
 def fetch_live_boost_metrics(cfg: dict, cdp_port: int = 9223) -> dict:
@@ -416,7 +416,7 @@ def classify_video(m: dict) -> tuple[str, str]:
     if (orders >= 2 and roi >= 2.2) or (orders >= 3 and roi >= 1.65):
         return "SCALE", f"🔥 爆款赢家！实盘出 {orders} 单 / ROI {roi:.2f} (0%佣金保本1.45) / CVR={cvr:.1f}%，建议裂变+加注"
     if spend >= 40000 and orders == 0:
-        if cvr >= 5.0:
+        if cvr >= 5.0 and spend < 58000:
             return "HOLD", f"🟡 已出站内转化(CVR={cvr:.1f}% / 2s={p2s:.1f}%)但ROI2归因延迟中，待归因落账后定夺"
         if p2s < 30.0:
             return "KILL_HOOK", f"❌ 止损重做钩子：花 {spend:,}₫ 0单且 2s={p2s:.1f}% 偏低（前2秒未拦住划走）"
