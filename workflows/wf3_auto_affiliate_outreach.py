@@ -170,16 +170,22 @@ def _load_daily_quota_cfg() -> dict:
 
 
 def _count_sent_last_24h(prod_rec: dict) -> int:
-    """Count invitations sent for this SKU on current Vietnam calendar day (UTC+7) for 24h balanced allocation."""
+    """Count invitations sent for this SKU on current Vietnam calendar day (UTC+7) so reset happens cleanly at 00:00 VN."""
     from datetime import timezone
-    vn_now = datetime.now(timezone.utc) + timedelta(hours=7)
-    vn_day = vn_now.strftime("%Y-%m-%d")
-    local_day = time.strftime("%Y-%m-%d")
+    vn_tz = timezone(timedelta(hours=7))
+    vn_day = datetime.now(vn_tz).strftime("%Y-%m-%d")
     total = 0
     for b in (prod_rec.get("batches") or []):
-        ts_str = str(b.get("sent_at") or "")
-        if ts_str.startswith(local_day) or ts_str.startswith(vn_day):
-            total += int(b.get("count") or 0)
+        ts_str = str(b.get("sent_at") or "").strip()
+        if not ts_str:
+            continue
+        try:
+            dt_local = datetime.strptime(ts_str[:19], "%Y-%m-%d %H:%M:%S").astimezone()
+            if dt_local.astimezone(vn_tz).strftime("%Y-%m-%d") == vn_day:
+                total += int(b.get("count") or 0)
+        except Exception:
+            if ts_str.startswith(vn_day):
+                total += int(b.get("count") or 0)
     return total
 
 
