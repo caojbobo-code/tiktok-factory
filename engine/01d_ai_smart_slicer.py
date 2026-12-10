@@ -179,10 +179,63 @@ def img_to_b64(img: Image.Image, max_w: int = 864, quality: int = 82) -> str:
     return base64.b64encode(buf.getvalue()).decode("ascii")
 
 
-def _call_vlm_json(prompt: str, images_b64: list[str], cfg: dict, timeout: int = 75, retries: int = 3) -> tuple[dict, dict]:
-    """Unified VLM caller supporting native Google Gemini generateContent (strict JSON) + OpenAI-compatible endpoints,
-    with automatic retry on HTTP 429/503/SSL EOF and detailed API error reporting.
-    """
+def _build_failover_chain(cfg: dict) -> list[dict]:
+    """Build ordered 3-tier VLM failover chain: Primary -> Aliyun Bailian DashScope (Qwen-VL) -> Local Ollama (4080)."""
+    chain: list[dict] = [dict(cfg)]
+    seen = {(str(cfg.get("provider") or ""), str(cfg.get("model") or ""))}
+
+    # Explicit fallback_providers list in config/ai_vision.json
+    for fb in (cfg.get("fallback_providers") or []):
+        if not isinstance(fb, dict):
+            continue
+        prov = str(fb.get("provider") or "").strip()
+        model = str(fb.get("model") or PROVIDER_PRESETS.get(prov, {}).get("model") or "").strip()
+        base_url = str(fb.get("base_url") or PROVIDER_PRESETS.get(prov, {}).get("base_url") or "").strip()
+        key = str(fb.get("api_key") or "").strip()
+        if prov == "dashscope" and not key:
+            key = os.environ.get("DASHSCOPE_API_KEY", "").strip()
+        if prov != "ollama" and not key:
+            continue
+        if (prov, model) not in seen and base_url:
+            seen.add((prov, model))
+            chain.append({"provider": prov, "base_url": base_url, "model": model, "api_key": key})
+
+    # Implicit Tier 2: Aliyun Bailian / DashScope Qwen-VL (from config dashscope_api_key or env DASHSCOPE_API_KEY)
+    ds_key = str(cfg.get("dashscope_api_key") or os.environ.get("DASHSCOPE_API_KEY") or "").strip()
+    ds_model = str(cfg.get("dashscope_model") or PROVIDER_PRESETS["dashscope"]["model"]).strip()
+    if ds_key and ("dashscope", ds_model) not in seen:
+        seen.add(("dashscope", ds_model))
+        chain.append({
+            "provider": "dashscope",
+            "base_url": PROVIDER_PRESETS["dashscope"]["base_url"],
+            "model": ds_model,
+            "api_key": ds_key,
+        })
+
+    # Implicit Tier 3: Local 4080 Ollama ($0 fallback when enabled & reachable)
+    if cfg.get("ollama_fallback_enabled", True) and ("ollama", str(cfg.get("ollama_model") or "qwen2.5vl:7b")) not in seen:
+        ol_model = str(cfg.get("ollama_model") or "qwen2.5vl:7b").strip()
+        chain.append({
+            "provider": "ollama",
+            "base_url": PROVIDER_PRESETS["ollama"]["base_url"],
+            "model": ol_model,
+            "api_key": "ollama",
+            "_probe_local": True,
+        })
+    return chain
+
+
+def _is_ollama_up() -> bool:
+    try:
+        req = urllib.request.Request("http://127.0.0.1:11434/api/tags", method="GET")
+        with urllib.request.urlopen(req, timeout=1.5) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
+def _call_vlm_json_single(prompt: str, images_b64: list[str], cfg: dict, timeout: int = 75, retries: int = 2) -> tuple[dict, dict]:
+    """Single-provider VLM JSON caller (Gemini native or OpenAI-compatible DashScope/Qwen-VL/Ollama)."""
     api_key = cfg.get("api_key") or "ollama"
     base_url = cfg.get("base_url", "").rstrip("/")
     model = cfg.get("model", "gemini-3.5-flash-lite")
@@ -217,7 +270,6 @@ def _call_vlm_json(prompt: str, images_b64: list[str], cfg: dict, timeout: int =
             "User-Agent": "TikTokFactory/2.0",
         }
 
-    last_exc: Exception | None = None
     raw_resp = None
     for attempt in range(1, max(1, retries) + 1):
         req = urllib.request.Request(url, data=req_data, headers=req_headers, method="POST")
@@ -233,12 +285,14 @@ def _call_vlm_json(prompt: str, images_b64: list[str], cfg: dict, timeout: int =
                 detail = ((j.get("error") or {}).get("message") or detail)[:260]
             except Exception:
                 pass
+            # Don't waste time retrying hard monthly spending cap errors
+            if "spending cap" in detail.lower() or "quota" in detail.lower():
+                raise RuntimeError(f"HTTP {e.code} ({model}): {detail}") from e
             if e.code in (429, 500, 502, 503, 504) and attempt < retries:
-                time.sleep(2.0 * attempt)
+                time.sleep(1.5 * attempt)
                 continue
             raise RuntimeError(f"HTTP {e.code} ({model}): {detail}") from e
         except Exception as e:
-            last_exc = e
             if attempt < retries:
                 time.sleep(1.5 * attempt)
                 continue
@@ -248,12 +302,16 @@ def _call_vlm_json(prompt: str, images_b64: list[str], cfg: dict, timeout: int =
     if is_gemini:
         um = raw_resp.get("usageMetadata") or {}
         usage = {
+            "provider": "gemini",
+            "model": model,
             "prompt_tokens": um.get("promptTokenCount", 0),
             "completion_tokens": um.get("candidatesTokenCount", 0),
         }
         content = raw_resp["candidates"][0]["content"]["parts"][0]["text"]
     else:
-        usage = raw_resp.get("usage") or {}
+        usage = dict(raw_resp.get("usage") or {})
+        usage["provider"] = cfg.get("provider") or "openai_compat"
+        usage["model"] = model
         content = raw_resp["choices"][0]["message"]["content"]
 
     cleaned = re.sub(r"^```(?:json)?|```$", "", content.strip(), flags=re.MULTILINE).strip()
@@ -264,10 +322,26 @@ def _call_vlm_json(prompt: str, images_b64: list[str], cfg: dict, timeout: int =
     try:
         return json.loads(raw_json), usage
     except json.JSONDecodeError:
-        # Repair common minor VLM JSON formatting glitches (trailing commas / stray newlines)
         repaired = re.sub(r",\s*([}\]])", r"\1", raw_json)
         repaired = re.sub(r'("\s*)\n(\s*")', r'\1,\n\2', repaired)
         return json.loads(repaired), usage
+
+
+def _call_vlm_json(prompt: str, images_b64: list[str], cfg: dict, timeout: int = 75, retries: int = 2) -> tuple[dict, dict]:
+    """Unified VLM caller with automatic 3-tier failover: Primary (Gemini) -> Aliyun Bailian Qwen-VL -> Local 4080 Ollama."""
+    chain = _build_failover_chain(cfg)
+    errors: list[str] = []
+    for idx, node in enumerate(chain):
+        if node.get("_probe_local") and not _is_ollama_up():
+            continue
+        try:
+            if idx > 0:
+                print(f"[VLM 自动切换] 主模型异常 -> 自动切换至 {node.get('provider')}:{node.get('model')}", flush=True)
+            return _call_vlm_json_single(prompt, images_b64, node, timeout=timeout, retries=retries)
+        except Exception as exc:
+            errors.append(f"{node.get('provider')}/{node.get('model')}: {exc}")
+            continue
+    raise RuntimeError(" | ".join(errors) if errors else "No VLM provider configured")
 
 
 def test_vision_connection(cfg: dict | None = None) -> dict:

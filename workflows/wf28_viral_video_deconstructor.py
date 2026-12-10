@@ -1176,12 +1176,218 @@ def run_pair_diff(sku: str, orig_mp4: Path, clone_mp4: Path) -> dict[str, Any]:
     return res
 
 
+def _parse_human_num(v: Any) -> float:
+    if isinstance(v, (int, float)):
+        return float(v)
+    s = str(v or "").strip().replace(",", "").replace("₫", "").replace("đ", "").replace("$", "").replace("¥", "")
+    m = re.search(r"(\d+(?:\.\d+)?)\s*(万|亿|w|k|m|b)?", s, re.I)
+    if not m:
+        return 0.0
+    val = float(m.group(1))
+    unit = (m.group(2) or "").lower()
+    mult = {"k": 1e3, "w": 1e4, "万": 1e4, "m": 1e6, "亿": 1e8, "b": 1e9}.get(unit, 1.0)
+    return round(val * mult, 2)
+
+
+def download_tiktok_no_watermark(video_url_or_id: str, dst_mp4: Path) -> bool:
+    """Download watermark-free TikTok video via tikwm API (fallback: yt-dlp)."""
+    if dst_mp4.exists() and dst_mp4.stat().st_size > 80_000:
+        return True
+    dst_mp4.parent.mkdir(parents=True, exist_ok=True)
+    url = video_url_or_id.strip()
+    if re.fullmatch(r"\d{15,22}", url):
+        url = f"https://www.tiktok.com/@tiktok/video/{url}"
+
+    # Method 1: tikwm public API
+    try:
+        import urllib.parse
+        import urllib.request
+
+        api = f"https://www.tikwm.com/api/?url={urllib.parse.quote(url, safe='')}"
+        req = urllib.request.Request(api, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            j = json.loads(r.read().decode("utf-8", errors="replace"))
+        play = ((j.get("data") or {}).get("play")) or ((j.get("data") or {}).get("hdplay")) or ""
+        if play:
+            if play.startswith("/"):
+                play = "https://www.tikwm.com" + play
+            req2 = urllib.request.Request(play, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req2, timeout=35) as r2:
+                data = r2.read()
+            if len(data) > 80_000:
+                dst_mp4.write_bytes(data)
+                return True
+    except Exception:
+        pass
+
+    # Method 2: yt-dlp fallback
+    ytdlp = shutil.which("yt-dlp")
+    if ytdlp:
+        try:
+            subprocess.run(
+                [ytdlp, "--no-warnings", "-f", "mp4/best", "-o", str(dst_mp4), url],
+                capture_output=True,
+                timeout=45,
+                creationflags=_NOWIN,
+            )
+            if dst_mp4.exists() and dst_mp4.stat().st_size > 80_000:
+                return True
+        except Exception:
+            pass
+    return False
+
+
+def import_fastmoss_competitor_videos(sku: str, fastmoss_json: Path, max_good: int = 12, max_bad: int = 10) -> Path:
+    """
+    Download real competitor TOP vs BOTTOM TikTok videos collected from FastMoss Pro,
+    and build a WF28-ready `fastmoss_manifest.json` for large-sample category autopsy!
+    """
+    raw = json.loads(fastmoss_json.read_text(encoding="utf-8"))
+    top_rows = (raw.get("top_videos") or [])[:max_good]
+    bot_rows = (raw.get("bottom_videos") or [])[:max_bad]
+
+    dl_dir = PRODUCTS_DIR / sku / "viral_autopsy" / "competitor_videos"
+    dl_dir.mkdir(parents=True, exist_ok=True)
+    manifest_rows: list[dict[str, Any]] = []
+
+    print(f"[WF28-FASTMOSS] Importing {len(top_rows)} TOP + {len(bot_rows)} BOTTOM competitor videos for {sku}...", flush=True)
+    for grp, rows in (("GOOD", top_rows), ("BAD", bot_rows)):
+        for idx, r in enumerate(rows, 1):
+            vid = str(r.get("video_id") or "").strip()
+            turl = str(r.get("tiktok_url") or "").strip()
+            if not vid and turl:
+                m = re.search(r"/video/(\d{15,22})", turl)
+                if m:
+                    vid = m.group(1)
+            target = turl if "tiktok.com" in turl else vid
+            if not target:
+                continue
+            safe_id = vid or f"{grp.lower()}_{idx:02d}"
+            mp4 = dl_dir / f"fm_{grp.lower()}_{safe_id}.mp4"
+            ok = download_tiktok_no_watermark(target, mp4)
+            sales = _parse_human_num(r.get("sales"))
+            views = _parse_human_num(r.get("views"))
+            gmv = _parse_human_num(r.get("gmv"))
+            gpm = round(gmv / max(1.0, views / 1000.0), 1) if views > 0 and gmv > 0 else 0.0
+            print(f"  [{grp} {idx:02d}] id={safe_id} | sales={sales} | views={views} -> {'OK' if ok else 'SKIP'}", flush=True)
+            if ok:
+                manifest_rows.append({
+                    "group": grp,
+                    "label": f"竞品@{str(r.get('author') or 'creator')[:14]}_{safe_id[-5:]}",
+                    "file": str(mp4),
+                    "roi": round(min(9.9, max(0.0, (sales / max(1.0, views / 1000.0)) * 2.0)), 2) if views > 0 else (3.0 if grp == "GOOD" else 0.1),
+                    "orders": int(sales),
+                    "cost_vnd": 0,
+                    "gmv_vnd": gmv,
+                    "views": int(views),
+                    "gpm": gpm,
+                    "play_2s_pct": 0.0,
+                    "cvr_pct": round(100.0 * sales / max(1.0, views), 3) if views > 0 else 0.0,
+                    "caption": str(r.get("title") or ""),
+                })
+            time.sleep(0.4)
+
+    out_m = PRODUCTS_DIR / sku / "viral_autopsy" / "fastmoss_manifest.json"
+    out_m.write_text(json.dumps({"sku": sku, "source": str(fastmoss_json), "videos": manifest_rows}, ensure_ascii=False, indent=2), encoding="utf-8")
+    g_cnt = sum(1 for x in manifest_rows if x["group"] == "GOOD")
+    b_cnt = sum(1 for x in manifest_rows if x["group"] == "BAD")
+    print(f"[WF28-FASTMOSS] Ready: GOOD={g_cnt}, BAD={b_cnt} -> {out_m}", flush=True)
+    return out_m
+
+
+def audit_shot_bank_gaps(sku: str, min_long_s: float = 3.5) -> dict[str, Any]:
+    """
+    Audit local `products/<sku>/shot_bank/` strictly for CONTINUOUS LONG SHOTS (>=3.5s)
+    against the 5-Slot Golden Storyboard Blueprint, and route every missing footage gap
+    to the lowest-cost production track (Track 1/2/3A/3B/3C).
+    """
+    sb = PRODUCTS_DIR / sku / "shot_bank"
+    slot_specs = [
+        {
+            "slot_dir": "01_hook_pain",
+            "golden_slot": "Slot 1 (0-3s 钩子抓人)",
+            "target_long_shots": 12,
+            "low_cost_route": "Track 2 (WF26 MuseCanvas 3-Lock 全屏单镜同框脏vs净, $0) + Track 3B (发货前10分钟手机实拍真实旧海绵/焦锅)",
+        },
+        {
+            "slot_dir": "02_action_demo",
+            "golden_slot": "Slot 2 (3-10s 一镜连续脏->擦->净)",
+            "target_long_shots": 15,
+            "low_cost_route": "Track 1 (WF24 跨区ID/MY/TH无字长镜收割, >=4s完整保留, $0) + Track 2 (WF26 5s单镜连续擦拭)",
+        },
+        {
+            "slot_dir": "03_proof_result",
+            "golden_slot": "Slot 3 (10-18s 冲水不沾油/揉捏破疑)",
+            "target_long_shots": 12,
+            "low_cost_route": "Track 1 (跨区实拍冲水长镜, $0) + Track 3B (自拍无脸水槽冲水/不粘锅零划痕实测, ¥0)",
+        },
+        {
+            "slot_dir": "04_product_closeup",
+            "golden_slot": "Slot 4 (18-26s 真人/双手捧20片厚实翻叠暴击)",
+            "target_long_shots": 12,
+            "low_cost_route": "Track 3A (给已合作达人发¥30-50红包买断无字裸片) + Track 3B (发货前留样手捧20片翻书实拍15段) + Track 3C (越南居家数字人前5s+尾4s口播)",
+        },
+        {
+            "slot_dir": "05_ending_packshot",
+            "golden_slot": "Slot 5 (26-32s 右上角原生商品截图+温和指左下角收口)",
+            "target_long_shots": 8,
+            "low_cost_route": "Track 3B/3C (复用Slot 4整叠长镜 + FFmpeg轻盈贴右上角TikTok原生商品卡截图，彻底取消底部大白卡)",
+        },
+    ]
+    report_slots = []
+    for sp in slot_specs:
+        d = sb / sp["slot_dir"]
+        mp4s = sorted(d.glob("*.mp4")) if d.exists() else []
+        long_files, short_cnt = [], 0
+        for m in mp4s:
+            dur = probe_video_duration(m)
+            if dur >= min_long_s:
+                long_files.append({"file": m.name, "dur_s": round(dur, 1)})
+            else:
+                short_cnt += 1
+        long_cnt = len(long_files)
+        gap = max(0, sp["target_long_shots"] - long_cnt)
+        # Also detect whether human/stack/same-frame real shots exist via filename cues
+        ai_3lock = sum(1 for x in long_files if "muse_3lock" in x["file"].lower() or "ai_hook" in x["file"].lower())
+        studio_master = sum(1 for x in long_files if "master" in x["file"].lower() or "human" in x["file"].lower() or "stack" in x["file"].lower())
+        report_slots.append({
+            "slot_dir": sp["slot_dir"],
+            "golden_slot": sp["golden_slot"],
+            "total_clips": len(mp4s),
+            "long_shots_ge_3_5s": long_cnt,
+            "short_fragments_lt_3_5s": short_cnt,
+            "wf26_3lock_count": ai_3lock,
+            "human_or_stack_master_count": studio_master,
+            "target_long_shots": sp["target_long_shots"],
+            "quantity_gap": gap,
+            "quality_gap_note": "⚠️ 缺少『真人手捧20片厚叠/一镜同框脏净对比』核心高CVR主镜" if (sp["slot_dir"] in ("01_hook_pain", "04_product_closeup") and studio_master == 0) else ("✅ 数量充足，可直接切V2.6长镜版" if gap == 0 else f"需补 {gap} 条 >=3.5s 连续长镜"),
+            "recommended_low_cost_route": sp["low_cost_route"],
+        })
+
+    out_root = PRODUCTS_DIR / sku / "viral_autopsy"
+    out_root.mkdir(parents=True, exist_ok=True)
+    plan = {
+        "sku": sku,
+        "audited_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "min_long_shot_s": min_long_s,
+        "slots": report_slots,
+    }
+    out_p = out_root / "shot_gap_plan.json"
+    out_p.write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"[WF28-GAP] Shot-bank long-shot (>= {min_long_s}s) audit saved -> {out_p}", flush=True)
+    for r in report_slots:
+        print(f"  {r['golden_slot']}: 总{r['total_clips']}条 | 长镜(>=3.5s)={r['long_shots_ge_3_5s']} | 真人/整叠主镜={r['human_or_stack_master_count']} | {r['quality_gap_note']}", flush=True)
+    return plan
+
+
 def main():
     ap = argparse.ArgumentParser(description="WF28: AI Viral Video Deconstructor & Good-vs-Bad Autopsy")
     ap.add_argument("--sku", default="dishcloth_zero_vn")
     ap.add_argument("--mode", choices=["good_vs_bad", "pair_diff"], default="good_vs_bad")
     ap.add_argument("--stage", choices=["auto", "extract", "render"], default="auto", help="extract=local FFmpeg only ($0); render=build HTML+sync rules from analysis JSON; auto=full VLM with graceful fallback")
     ap.add_argument("--manifest", default="", help="Optional JSON/CSV manifest with GOOD/BAD video rows")
+    ap.add_argument("--import-fastmoss", default="", help="FastMoss competitor JSON -> download watermark-free MP4s & generate fastmoss_manifest.json")
+    ap.add_argument("--audit-gaps", action="store_true", help="Audit shot_bank for >=3.5s continuous long shots and output 5-slot low-cost footage routing plan")
     ap.add_argument("--analysis", default="", help="Path to Agent/VLM analysis JSON for --stage render")
     ap.add_argument("--max-good", type=int, default=6)
     ap.add_argument("--max-bad", type=int, default=6)
@@ -1191,6 +1397,15 @@ def main():
     ap.add_argument("--clone", default="", help="Cloned AI video MP4 for pair_diff mode")
     args = ap.parse_args()
 
+    if args.audit_gaps:
+        audit_shot_bank_gaps(args.sku)
+        if not args.import_fastmoss and not args.manifest and not args.analysis:
+            return
+
+    manifest_path = Path(args.manifest) if args.manifest else None
+    if args.import_fastmoss:
+        manifest_path = import_fastmoss_competitor_videos(args.sku, Path(args.import_fastmoss), max_good=args.max_good, max_bad=args.max_bad)
+
     if args.mode == "pair_diff":
         if not args.orig or not args.clone:
             ap.error("--orig and --clone are required in pair_diff mode")
@@ -1198,7 +1413,7 @@ def main():
     elif args.stage == "extract":
         extract_sku_bundle(
             sku=args.sku,
-            manifest=Path(args.manifest) if args.manifest else None,
+            manifest=manifest_path,
             max_good=args.max_good,
             max_bad=args.max_bad,
             use_asr=args.asr,
@@ -1210,7 +1425,7 @@ def main():
     else:
         run_good_vs_bad(
             sku=args.sku,
-            manifest=Path(args.manifest) if args.manifest else None,
+            manifest=manifest_path,
             max_good=args.max_good,
             max_bad=args.max_bad,
             use_asr=args.asr,
