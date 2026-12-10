@@ -7,13 +7,14 @@
     "dishcloth_race2_vn": {"active_combos": "10 MIẾNG 25K · 20 MIẾNG 34K (HERO) · 50 MIẾNG 65K", "disabled_combos": ["5 miếng", "13k", "13.000"], "hero_combo": "20 MIẾNG 34K"}
   },
   "priority_psychology_engines": ["P2_FEAR", "P5_CONTRAST", "P4_PAYOFF", "P6_VALUE_BOMB", "P7_PROOF_FOMO"],
-  "ideal_duration_s": [14, 21],
+  "ideal_duration_s": [26, 45],
+  "min_avg_shot_s": 3.2,
   "fastmoss_and_shop_winning_patterns_zh": [
-    "0秒直接手部特写暴力擦去烧焦锅底/水垢玻璃（0.5s 出现透亮反差带，参考 FastMoss 8.5M 魔力擦 7700622397937847572）",
-    "旧烂痛点冲击：直接讲『一人洗碗全家生病』或对比粘满米粒/鱼汤发臭发黑的旧钢丝球/海绵（参考本店 40% CVR 爆款 Kim Toàn & Bé Rùa）",
+    "【FastMoss 36.79万单大盘TOP15 + 本店TOP6铁律】厨卫抹布爆款100%落在 28-63s（本店30.6-42.8s），均镜>=3.5s（大盘#1 9107单/ROAS 3.23为28.3s均镜3.54s，本店75单销冠为31.9s一镜到底）",
+    "0秒全屏原生破屏（0硬广横幅/0上下VS分屏）：真人举指/手捏发黑发霉真旧海绵与银丝布同框对比，或一镜连续5秒焦黑锅底擦亮（参考本店40% CVR Kim Toàn & 2.18 ROI Bé Rùa）",
+    "价格锚点改用『1.5-2.5s右上角轻盈贴真实TikTok原生商品页截图』替代底部遮屏1/3的大白硬广卡（参考本店75单+22单销冠 Quyền Gia Dụng 68）",
     "具体到食材残渣的痛点词：不粘米粒(không dính cơm)、不挂鱼汤菜渣(canh cá)、不发腥臭(không tanh hôi)、不伤不粘锅(0 vết xước chảo chống dính)",
-    "第一人称自己带头升单：『em chốt luôn combo 20 miếng 34 cành xài cả năm chưa hết』（我自己直接拍20片装34K用一年用不完）",
-    "尾帧 3.2s 强制左下角促销卡 + 100% 涨价催单 FOMO（kẻo vài bữa tăng giá tiếc lắm nha mấy bà）"
+    "第一人称自己带头升单+双手翻叠厚厚20片实物：『em chốt luôn combo 20 miếng 34 cành xài cả năm chưa hết』（我自己直接拍20片装34K用一年用不完）"
   ],
   "mandatory_objection_killers_zh": [
     "实测擦不粘锅不刮花涂层",
@@ -21,8 +22,10 @@
     "水一冲 3 秒滑走油污、悬挂速干不发霉"
   ],
   "category_specific_penalties_zh": [
-    "严禁出现静态空水龙头、白屏起手、或无任何擦拭/对比动作的平淡开场",
-    "严禁在已关闭 5 片装(H5=0)的情况下口播或卡片提及『5 miếng / 13K』导致买家点进购物车买不到而跳失",
+    "严禁上下强行腰斩VS分屏线 + 顶部厚重黑底黄字硬广横幅 + 底部遮屏1/3大白广告卡（实盘6/6条全部0单！）",
+    "严禁均镜<2.2s的14-16刀碎切素材拼盘，更严禁『红标写❌旧海绵/钢丝球却配自家银丝布画面』的图文自相矛盾",
+    "严禁出现静态空水龙头、白屏起手、或拿本来就干净的新布冲水假装去油",
+    "严禁在已关闭 5 片装(H5=0)与涨价后提及『5 miếng / 13K』或过时『10 miếng / 19K』错价，必须严格对齐10片25K / 20片34K / 50片65K",
     "严禁使用干瘪翻译腔（如仅说『sản phẩm rất tốt』），必须用越南主妇地道口语"
   ]
 }

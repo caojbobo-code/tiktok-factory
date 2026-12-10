@@ -43,6 +43,8 @@ python -u d:\tk视频工作站\workflows\wf28_viral_video_deconstructor.py --sku
 Optional flags:
 - `--asr`: Enable zero-cost local `faster-whisper` audio transcription.
 - `--manifest <path.csv|json>`: Use an external FastMoss TOP vs BOTTOM export (`file,group,roi,orders,cost_vnd,play_2s_pct,cvr_pct,caption,label`).
+- `--import-fastmoss <fastmoss_json>`: Automatically downloads watermark-free TikTok MP4s from a FastMoss Pro competitor dataset (`top_videos` + `bottom_videos`) via `tikwm`/`yt-dlp` and builds `fastmoss_manifest.json` for large-sample category autopsy!
+- `--audit-gaps`: Audits `products/<sku>/shot_bank/` strictly for `>=3.5s` continuous long shots across the 5 Golden Slots and outputs `shot_gap_plan.json` routing every missing shot to the cheapest production track.
 - `--no-sync-rules`: Inspect report without writing back to `config/auditor_rules/learned_rules_<category>.json`.
 
 ### Mode B: Original Viral vs Cloned AI Pair Diagnosis
