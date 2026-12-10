@@ -140,6 +140,24 @@ SKU_3LOCK_PRESETS: dict[str, dict] = {
             "the woman's hand presses the {dna} firmly against the cloudy white limescale shower glass and wipes steadily downward, instantly dissolving the stubborn calcified scale to reveal crystal-clear sparkling glass. "
             "Keep the rectangular sponge's exact layers, color and abrasive texture 100% rigid and consistent with ZERO morphing. Zero text."
         ),
+        "variants": {
+            "v2_faucet_limescale": {
+                "before_scene": (
+                    "Vertical 9:16 candid handheld smartphone UGC close-up in a bright real Vietnamese bathroom. "
+                    "EXACTLY ONE natural Vietnamese woman's hand holds the {dna} pressed against a dull, heavily white-crusted hard-water limescale chrome stainless-steel bathroom faucet tap. "
+                    "Natural bathroom daylight, authentic smartphone video look, zero text, zero watermarks."
+                ),
+                "after_scene": (
+                    "Strictly edit Image 1 keeping the EXACT same bathroom sink, faucet shape, lighting, camera angle, hand, and the {dna} from Image 1 and Image 2 (keep exact slim light silver-grey abrasive pad, thin white trim, bright turquoise-cyan EVA core). "
+                    "Half of the chrome stainless-steel bathroom faucet behind the sponge now gleams mirror-shiny bright silver completely free of white limescale buildup with zero scratches, while the unwiped side still shows chalky white hard-water scale. Zero text."
+                ),
+                "video_motion": (
+                    "Smooth continuous 5-second vertical 9:16 handheld UGC bathroom demo starting from frame 1: "
+                    "the woman's hand rubs the wet {dna} steadily back and forth along the white-crusted chrome faucet tap, effortlessly lifting off chalky white hard-water limescale to reveal mirror-bright stainless steel with realistic water droplets and zero scratches. "
+                    "Strict anatomy: ONE natural hand only, zero sponge morphing, zero text."
+                ),
+            },
+        },
     },
     "eyebrow_razor_fulltest": {
         "name_zh": "淡紫双头修眉刀",
