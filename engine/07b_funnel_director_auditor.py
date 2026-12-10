@@ -149,27 +149,31 @@ def dhash_similarity(h1: int, h2: int) -> float:
 
 
 def build_8frame_funnel_sheet(mp4: Path, out_jpg: Path) -> tuple[Image.Image, list[float], float]:
-    """Build 4x2 labeled 8-keyframe funnel storyboard (0.10 / 0.80 / 1.80 / 3.20 / 4.20 / 7.50 / 11.50 / dur-1.10s)."""
+    """Build 4x3 labeled 12-keyframe FULL-TIMELINE funnel storyboard (0.1s..end-1.0s, zero blind spots)."""
     dur = max(4.0, probe_duration(mp4))
     ts_list = [
         0.10,
-        min(0.80, dur * 0.06),
-        min(1.80, dur * 0.13),
-        min(3.20, dur * 0.22),
-        min(4.20, dur * 0.30),
-        min(7.50, dur * 0.50),
-        min(11.50, dur * 0.72),
-        max(dur - 1.10, dur * 0.88),
+        min(1.20, dur * 0.05),
+        min(2.60, dur * 0.10),
+        min(4.20, dur * 0.16),
+        dur * 0.24,
+        dur * 0.34,
+        dur * 0.45,
+        dur * 0.56,
+        dur * 0.67,
+        dur * 0.78,
+        dur * 0.88,
+        max(dur - 1.00, dur * 0.94),
     ]
-    cw, ch = 300, 460
-    grid = Image.new("RGB", (cw * 4, ch * 2), (12, 16, 28))
+    cw, ch = 260, 400
+    grid = Image.new("RGB", (cw * 4, ch * 3), (12, 16, 28))
     draw = ImageDraw.Draw(grid)
     try:
-        font = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", 18)
+        font = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", 16)
     except Exception:
         font = ImageFont.load_default()
-    tags = ["0-2s", "0-2s", "2s", "4s", "4s+", "6s+", "Mid", "CTA"]
-    tmp = out_jpg.parent / f"_sb8_{uuid.uuid4().hex[:8]}"
+    tags = ["0s", "1s", "2.6s", "4s", "B2", "B2+", "B3", "B4", "B4+", "B5", "B5+", "CTA"]
+    tmp = out_jpg.parent / f"_sb12_{uuid.uuid4().hex[:8]}"
     tmp.mkdir(parents=True, exist_ok=True)
     try:
         for i, ts in enumerate(ts_list):
@@ -184,8 +188,8 @@ def build_8frame_funnel_sheet(mp4: Path, out_jpg: Path) -> tuple[Image.Image, li
             if fj.exists() and fj.stat().st_size > 1000:
                 im = Image.open(fj).convert("RGB").resize((cw, ch), Image.Resampling.LANCZOS)
                 grid.paste(im, (x0, y0))
-            draw.rectangle([x0 + 5, y0 + 5, x0 + 178, y0 + 33], fill=(15, 23, 42))
-            draw.text((x0 + 10, y0 + 8), f"#{i+1} {ts:.2f}s [{tags[i]}]", font=font, fill=(250, 204, 21))
+            draw.rectangle([x0 + 4, y0 + 4, x0 + 170, y0 + 30], fill=(15, 23, 42))
+            draw.text((x0 + 8, y0 + 7), f"#{i+1} {ts:.1f}s [{tags[i]}]", font=font, fill=(250, 204, 21))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     out_jpg.parent.mkdir(parents=True, exist_ok=True)
@@ -218,6 +222,24 @@ def run_l0_text_checks(
                 vetoes.append({"code": "DUPLICATE_CAPTION", "detail": f"与30天内历史标题重合度 {sim:.2f}: {matched[:40]}"})
         except Exception:
             pass
+    return vetoes
+
+
+def run_l0_clip_sync_checks(script_vi: str, clips: list[str] | None) -> list[dict]:
+    """Deterministic L0 audio-visual evidence gate when source clip list is provided."""
+    vetoes: list[dict] = []
+    if not clips:
+        return vetoes
+    txt = (script_vi or "").lower()
+    joined = " ".join(str(c).lower() for c in clips)
+    if any(k in txt for k in ("miếng lưới đỏ", "lưới đỏ")):
+        if not any(k in joined for k in ("red_net", "dp13", "redmesh", "080509")):
+            vetoes.append({"code": "AUDIO_VISUAL_MISMATCH", "detail": "口播提及红网兜(miếng lưới đỏ)，但镜头清单无红网兜脏痛点镜"})
+    if any(k in txt for k in ("chảo cháy", "dầu ớt", "chảo chống dính")):
+        if not any(k in joined for k in ("burnt", "nonstick", "chili", "221916", "222522", "dp01", "dp05")):
+            vetoes.append({"code": "AUDIO_VISUAL_MISMATCH", "detail": "口播提及焦黑锅/辣油不粘锅，但镜头清单无重油/焦黑实证镜"})
+    if len(set(Path(str(c)).name for c in clips)) < len(clips):
+        vetoes.append({"code": "DUPLICATE_CLIP_REPEAT", "detail": "单条视频内重复使用同一段源素材"})
     return vetoes
 
 
@@ -305,34 +327,37 @@ def run_l2_director_vlm(
     archetype = meta.get("archetype") or "GENERAL"
 
     prompt = (
-        f"You are a RUTHLESS TikTok Shop Vietnam Paid-Ad Content Director & GMV Max Funnel Auditor (V2).\n"
+        f"You are a RUTHLESS TikTok Shop Vietnam Paid-Ad Content Director & GMV Max Funnel Auditor (V2.5 Strict).\n"
         f"Image 1 is our OFFICIAL HERO PRODUCT ({sku} | Category: {rulepack.get('name_zh', category)}).\n"
-        f"Image 2 is an 8-keyframe funnel storyboard (#1 @0.10s, #2 @0.80s, #3 @1.80s, #4 @3.20s, #5 @4.20s, #6 @7.50s, #7 @11.5s, #8 final CTA @dur-1.1s).\n\n"
+        f"Image 2 is a 12-keyframe FULL-TIMELINE funnel storyboard (#1 @0.1s through #12 final CTA @dur-1.0s, covering EVERY beat with zero blind spots!).\n\n"
         f"DECLARED VIDEO METADATA:\n"
         f"- Archetype/Hook: {archetype} | Hook Text: {hook_vi}\n"
         f"- Publish Caption (VN): {caption_vi}\n"
-        f"- Spoken Script (VN): {script_vi[:600]}\n"
+        f"- Spoken Script (VN): {script_vi[:900]}\n"
         f"- Active Live Shop Prices: {active_price_str} | DISABLED/FORBIDDEN combos: {disabled_str}\n\n"
         f"PROVEN VIETNAM WINNING PATTERNS (FastMoss + Live 75-order/40%-CVR Winners):\n{patterns_str}\n\n"
         f"CATEGORY & LEARNED PENALTIES:\n{penalties_str}\n{learned_str}\n{boss_str}\n\n"
-        f"AUDIT STRICTLY ON 6 FUNNEL AXES (TOTAL 100 PTS):\n"
-        f"1. D1_hook_2s (0-25, pass>=22): Frames #1-#3 (0-2s). High scroll-stop tension/action/pain contrast? "
-        f"DEDUCT HEAVILY (<=16) if #1 is blank, blurry, dull empty faucet, or visually dead!\n"
-        f"2. D2_bridge_4s (0-15, pass>=13): Frames #3-#5 (2-4.2s). Does the hook pay off immediately by 3.2s? "
-        f"Top hook banner MUST be GONE by #4/#5 (3.2s+) and NEVER block human faces or hands!\n"
-        f"3. D3_retention_psych (0-15, pass>=13): Frames #5-#7 (4-12s). Tight pacing, clear pain/itch/payoff progression, zero white phone frames, zero corner PiP stickers, zero watermarks!\n"
-        f"4. D4_ctr_desire (0-15, pass>=13): Visual texture/value appeal (thick stack, sparkling clean result, price anchor) making VN buyers want to tap orange cart.\n"
-        f"5. D5_cvr_close (0-20, pass>=17): Objection-killer proof + clean live price anchor matching Active Live Shop Prices (PREFERRED V3.0 winning style: compact lightweight top-right TikTok Shop native product card sticker that does NOT block center product/hands; AVOID cheap giant 1/3 bottom white ad banners or thick VS split lines!). "
-        f"SCORE <=10 and add 8 to bad_frames if Frame #8 shows disabled/stale price ({disabled_str} or 19K/13K) or completely lacks any visual/spoken price anchor!\n"
-        f"6. D6_vn_native (0-10, pass>=8): Natural Vietnamese colloquialism (zero robotic translation, zero garbled diacritics/tofu boxes □, zero foreign Chinese/English/Thai baked-in text!).\n\n"
-        f"L0 HARD VETO CHECK: List any violated L0 code in l0_vetoes (e.g. WRONG_PRODUCT, FOREIGN_BAKED_TEXT, FACE_OR_ACTION_OCCLUSION, PHONE_BORDER_OR_PIP, PRICE_MISMATCH). Leave [] if clean.\n"
+        f"STRICT L0 HARD VETO RULES (ANY violation = add code to l0_vetoes, cap total<=70!):\n"
+        f"- AUDIO_VISUAL_MISMATCH: Script/subtitle mentions dirty red mesh scrubber ('miếng lưới đỏ'), rusty steel wool ('búi sắt gỉ'), moldy sponge, or burnt pot ('chảo cháy khét'), yet frames #1-#6 NEVER show any dirty/rusty/burnt object (only clean bowl foaming)!\n"
+        f"- CLEAN_BOWL_REPEAT_NO_GREASE: More than half of frames #1-#12 repeat the same clean-bowl soap-rubbing action without real grease/burnt cleaning contrast or closing action variety (e.g., ending repeats opening soap-pour).\n"
+        f"- PERSISTENT_CORNER_CARD_OCCLUSION: Top-right product card stays permanently frozen across middle frames #5-#10 (instead of brief pop-in 1.2-3.8s + final 4s) OR blocks hands/product.\n"
+        f"- WRONG_PRODUCT, FOREIGN_BAKED_TEXT, FACE_OR_ACTION_OCCLUSION, PHONE_BORDER_OR_PIP, PRICE_MISMATCH, HARD_AD_SPLIT_OR_WHITE_CARD.\n\n"
+        f"AUDIT STRICTLY ON 6 FUNNEL AXES (TOTAL 100 PTS — BE HARSH, DO NOT INFLATE SCORES!):\n"
+        f"1. D1_hook_2s (0-25, pass>=22): Frames #1-#4 (0-4.2s). High scroll-stop tension AND visual match to spoken hook? "
+        f"DEDUCT HEAVILY (<=16) if #1 is dull OR spoken pain object (red mesh / rusty wool / dirt) is missing from #1-#4!\n"
+        f"2. D2_bridge_4s (0-15, pass>=13): Frames #3-#6. Real dirty/burnt->clean physical proof visible? DEDUCT (<=10) if scrubbing already-clean bowls/pots!\n"
+        f"3. D3_retention_psych (0-15, pass>=13): Frames #5-#10. Distinct visual progression (pain -> real grease wipe -> real faucet water stream rinse -> thick stack)? DEDUCT (<=9) if repetitive foaming or blurry low-res middle clips!\n"
+        f"4. D4_ctr_desire (0-15, pass>=13): Genuine visual desire (real thick 20-piece bundle stack held in hands for multipacks, sparkling clean reveal, clean timed price anchor).\n"
+        f"5. D5_cvr_close (0-20, pass>=17): Objection-killer proof + thick bundle/stack visual in #9-#12 + timed top-right native card (1.2-3.8s & final 4s only, zero 1/3 bottom white card) + exact live price ({active_price_str}). "
+        f"SCORE <=12 if #9-#12 repeats opening soap-pour or lacks visible thick bundle stack when claiming '20 miếng'!\n"
+        f"6. D6_vn_native (0-10, pass>=8): Natural Vietnamese colloquialism, zero garbled diacritics/tofu boxes □, zero foreign baked-in text.\n\n"
         f"SURGICAL FIXES: If NOT S-grade (total<92 or any core axis below pass or l0_vetoes non-empty), output concrete machine actions in `diagnoses` using ONLY action codes from: "
         f"[SWAP_HOOK_CLIP_HIGH_MOTION, BLACKLIST_DIRTY_CLIP, CAP_HOOK_DURATION_2_4S, SLIM_RAISE_HOOK_BANNER, BOOST_HOOK_ZOOM, FIX_FINAL_PROMO_CARD, INJECT_FOMO_PRICE_CTA, REWRITE_VN_NATIVE_SLANG].\n\n"
         f"Reply ONLY with valid JSON (with Chinese explanations so the Chinese Boss understands immediately!):\n"
-        '{"d1_hook_2s":24,"d2_bridge_4s":14,"d3_retention_psych":14,"d4_ctr_desire":14,"d5_cvr_close":19,"d6_vn_native":9,'
+        '{"d1_hook_2s":22,"d2_bridge_4s":13,"d3_retention_psych":13,"d4_ctr_desire":13,"d5_cvr_close":17,"d6_vn_native":9,'
         '"l0_vetoes":[],"bad_frames":[],"on_screen_vn_detected":"识别到的顶部钩子与尾帧越文","on_screen_zh_translation":"对应中文精准翻译",'
         '"summary_zh":"一句给老板看的中文总评（优点或致命硬伤）",'
-        '"diagnoses":[{"issue_code":"WEAK_0_2S_HOOK","bad_frames":[1,2],"action":"SWAP_HOOK_CLIP_HIGH_MOTION","note_zh":"中文修改建议"}]}'
+        '"diagnoses":[{"issue_code":"AUDIO_VISUAL_MISMATCH","bad_frames":[1,2,3],"action":"SWAP_HOOK_CLIP_HIGH_MOTION","note_zh":"中文修改建议"}]}'
     )
 
     parsed, usage = slicer._call_vlm_json(
@@ -430,13 +455,16 @@ def audit_video_v2(
     category, rulepack = resolve_category_rulepack(sku)
     extra_rules = load_learned_and_boss_rules(category, sku)
 
-    # L0 deterministic text/price/dedup vetoes
+    # L0 deterministic text/price/dedup + audio-visual clip sync vetoes
     l0_text = run_l0_text_checks(
         sku,
         rulepack,
         str(meta.get("caption_vi") or ""),
         str(meta.get("script_vi") or ""),
         check_dedup=check_caption_dedup,
+    ) + run_l0_clip_sync_checks(
+        str(meta.get("script_vi") or ""),
+        meta.get("clips") if isinstance(meta.get("clips"), list) else None,
     )
 
     # L1 objective CV/audio/dHash gate

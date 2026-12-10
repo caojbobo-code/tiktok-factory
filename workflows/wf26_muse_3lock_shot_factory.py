@@ -96,6 +96,24 @@ SKU_3LOCK_PRESETS: dict[str, dict] = {
                     "Keep the square silver mesh dishcloth weave, metallic sheen and overcast border 100% consistent with ZERO morphing. Zero text, zero split borders."
                 ),
             },
+            "v4_stack20_hands_value": {
+                "before_scene": (
+                    "Vertical 9:16 candid handheld smartphone UGC close-up in a bright natural-light Vietnamese home kitchen. "
+                    "A thick, tall, impressive neat stack of 20 folded {dna} from the reference image sits prominently centered on a warm stone kitchen counter, "
+                    "with EXACTLY TWO natural Vietnamese woman's hands gently resting on both sides of the thick 20-piece silver stack to show its generous thickness and metallic diamond mesh texture. "
+                    "Strict human anatomy: EXACTLY TWO hands with 5 normal fingers each (NEVER 3 hands). Natural daylight, zero text, zero logos, zero watermarks."
+                ),
+                "after_scene": (
+                    "Strictly edit Image 1 keeping the EXACT same Vietnamese kitchen counter, natural daylight, camera angle, and EXACTLY TWO natural Vietnamese woman's hands (NEVER 3 hands). "
+                    "Both hands now lift and softly fan open the thick 20-piece stack of {dna} from Image 1 and Image 2 like a deck of cards toward the camera, clearly revealing the thick bundle of 20 gleaming silver-gray double-layer wire mesh dishcloths with neatly stitched overcast borders. "
+                    "Zero morphing, zero text, zero logos, zero split borders."
+                ),
+                "video_motion": (
+                    "Smooth continuous 5-second vertical 9:16 handheld smartphone UGC close-up starting from frame 1: "
+                    "EXACTLY TWO natural Vietnamese woman's hands lift the thick 20-piece stack of {dna} from the kitchen counter, gently tap the thick side edge to emphasize the generous 20-piece bundle, and slowly fan through the top silver mesh sheets toward the camera showing soft flexible double-layer metallic weave and neat stitched edges. "
+                    "Strict anatomy: NEVER more than two hands, zero morphing, zero text, zero watermarks."
+                ),
+            },
         },
     },
     "bathroom_magic_eraser_vn": {
