@@ -1,0 +1,48 @@
+{
+  "sku_slug": "peeler_y_kimcat_v3",
+  "name_zh": "#07 加厚一体不锈钢Y字宽口削皮刀（12.7x5.3cm）",
+  "offer_1688_url": "https://detail.1688.com/offer/617780374043.html",
+  "category_search_zh": "削皮器",
+  "title_vi": "Dao Nạo Gọt Vỏ Rau Củ Quả Inox Nguyên Khối Dày Chữ Y Bản Rộng 12.7x5.3cm, Lưỡi Sắc Bén Bào Vỏ Mỏng Nhanh",
+  "description_vi": "✨ ĐIỂM NỔI BẬT\n• Thiết kế inox nguyên khối bản dày chắc chắn (12.7 x 5.3 cm), bền bỉ không gãy cán nhựa và dễ vệ sinh.\n• Đầu nạo chữ Y bản rộng 5.3cm kết hợp lưỡi dao xoay sắc bén giúp gọt vỏ mỏng đều, tiết kiệm thịt rau củ.\n• Tay cầm khung rỗng cầm chắc tay không trơn trượt, tiện treo gọn trên giá bếp.\n• Đa năng sơ chế mọi loại rau củ & trái cây: khoai tây, cà rốt, dưa leo, bầu bí, xoài, táo, bào lát salad.\n• Bề mặt inox chải xước sạch đẹp, xả nước sạch ngay và nhanh khô.\n\n📦 PHÂN LOẠI SẢN PHẨM\n• 1 Cây (Inox Dày 12.7cm): 1 dao bào chữ Y inox nguyên khối.\n• Combo 2 Cây Tiết Kiệm: 2 dao bào chữ Y inox (tiện phân riêng gọt rau củ & trái cây).\n\n💡 HƯỚNG DẪN SỬ DỤNG\n1. Rửa sạch rau củ quả cần gọt.\n2. Đặt lưỡi nạo áp sát vỏ và kéo nhẹ đều tay.\n3. Rửa sạch và treo khô sau khi sử dụng (lưỡi dao sắc, tránh xa tầm tay trẻ nhỏ).\n\n🛡️ CAM KẾT CỦA SHOP KIM CÁT TÂM ĐIỆN\nHàng có sẵn kho Việt Nam, đóng gói kỹ gửi nhanh trong 24h. Hỗ trợ đổi trả theo chính sách TikTok Shop (vui lòng quay video mở hộp).",
+  "weight_g": 85,
+  "dimensions_cm": {
+    "l": 14,
+    "w": 6,
+    "h": 2
+  },
+  "skus": [
+    {
+      "sku_code": "KC-PL-Y1",
+      "variant_vi": "1 Cây (Inox Dày 12.7cm)",
+      "retail_price_vnd": 39900,
+      "init_stock": 0,
+      "image": "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\peeler_y_kimcat_v3\\sku_images\\sku_01_1_cay.png"
+    },
+    {
+      "sku_code": "KC-PL-Y2",
+      "variant_vi": "Combo 2 Cây Tiết Kiệm",
+      "retail_price_vnd": 69900,
+      "init_stock": 0,
+      "image": "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\peeler_y_kimcat_v3\\sku_images\\sku_02_combo_2.png"
+    }
+  ],
+  "main_images": [
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\peeler_y_kimcat_v3\\images\\main_01_v3_cover.png",
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\peeler_y_kimcat_v3\\images\\main_02_v3_compare.png",
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\peeler_y_kimcat_v3\\images\\main_03_v3_macro.png",
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\peeler_y_kimcat_v3\\images\\main_04_v3_4scenes.png",
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\peeler_y_kimcat_v3\\images\\main_05_v3_combo.png"
+  ],
+  "detail_images": [
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\peeler_y_kimcat_v3\\detail_images\\detail_01_v3_hero_story.png",
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\peeler_y_kimcat_v3\\detail_images\\detail_02_v3_macro_craft.png",
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\peeler_y_kimcat_v3\\detail_images\\detail_03_v3_3steps_guide.png",
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\peeler_y_kimcat_v3\\detail_images\\detail_04_v3_specs_warehouse.png"
+  ],
+  "sku_images": [
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\peeler_y_kimcat_v3\\sku_images\\sku_01_1_cay.png",
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\peeler_y_kimcat_v3\\sku_images\\sku_02_combo_2.png"
+  ],
+  "qa_contact_sheet": "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\peeler_y_kimcat_v3\\qa_contact_sheet.jpg"
+}

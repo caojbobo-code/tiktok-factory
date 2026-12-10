@@ -1,0 +1,79 @@
+{
+  "batch_name": "平阳仓首批4大爆品在途预备仓 (2026-12-10国内已下单·明日发往越南)",
+  "updated_at": "2026-12-10 12:50 VN",
+  "store": "Kim Cát Tâm Điện (7494953502464379278)",
+  "status": "all_4_drafts_and_shot_banks_ready_for_1click_launch",
+  "products": [
+    {
+      "rank_code": "#04",
+      "name_zh": "卡通笑脸水滴形防水PU身体乳/防晒涂抹扑",
+      "offer_1688_url": "https://detail.1688.com/offer/1051300187394.html",
+      "supplier_zh": "东莞市舒可海绵制品有限公司 (¥2.40/个)",
+      "style_locked": "黄/红/绿三色水滴形防水PU皮面+卡通圆眼镜笑脸+纯黑弹力手带+白色挂孔独立袋",
+      "kimcat_draft_id": "1739046736000812430",
+      "v3_kit_dir": "tri_agent_hub/shared_files/ready_to_upload/pu_lotion_kimcat_v3",
+      "skus": [
+        {"variant_vi": "1 Miếng - Màu Vàng", "sku_code": "KC-PU-YL1", "price_vnd": 49900},
+        {"variant_vi": "1 Miếng - Màu Đỏ", "sku_code": "KC-PU-RD1", "price_vnd": 49900},
+        {"variant_vi": "1 Miếng - Màu Xanh Lá", "sku_code": "KC-PU-GN1", "price_vnd": 49900},
+        {"variant_vi": "Combo 3 Màu (Vàng + Đỏ + Xanh)", "sku_code": "KC-PU-MX3", "price_vnd": 119000}
+      ],
+      "shot_bank_dir": "products/pu_lotion_applicator_vn/shot_bank",
+      "wf24_real_clips": 14,
+      "wf26_free_3lock_hook": "products/pu_lotion_applicator_vn/shot_bank/01_hook_pain/muse_3lock_20261209_234046.mp4",
+      "wf26_qc": {"motion_delta": 27.47, "min_corr": 0.923}
+    },
+    {
+      "rank_code": "#06",
+      "name_zh": "烟熏透灰分层高颅顶魔力梳",
+      "offer_1688_url": "https://detail.1688.com/offer/1010955966632.html",
+      "supplier_zh": "义乌市粤维美妆用具有限公司 (¥0.98~¥1.35/把)",
+      "style_locked": "半透明烟熏灰弧形实体背板 + 黑色高低错落圆头齿 (100%对齐老板下单实拍图)",
+      "kimcat_draft_id": "1739046694427854222",
+      "v3_kit_dir": "tri_agent_hub/shared_files/ready_to_upload/volume_comb_kimcat_v3",
+      "skus": [
+        {"variant_vi": "1 Chiếc (Xám Trong Mờ)", "sku_code": "KC-CB-GR1", "price_vnd": 39900},
+        {"variant_vi": "Combo 2 Chiếc Tiết Kiệm", "sku_code": "KC-CB-GR2", "price_vnd": 69900}
+      ],
+      "shot_bank_dir": "products/volume_magic_comb_vn/shot_bank",
+      "wf24_real_clips": 10,
+      "wf26_free_3lock_hook": "products/volume_magic_comb_vn/shot_bank/01_hook_pain/muse_3lock_20261209_233712.mp4",
+      "wf26_qc": {"motion_delta": 25.39, "min_corr": 0.978}
+    },
+    {
+      "rank_code": "#07",
+      "name_zh": "加厚一体不锈钢Y字宽口削皮刀 (12.7x5.3cm)",
+      "offer_1688_url": "https://detail.1688.com/offer/617780374043.html",
+      "supplier_zh": "潮州市家加旺五金有限公司 (¥0.38/支起)",
+      "style_locked": "12.7x5.3cm拉丝不锈钢一体中空外扩框柄+宽口Y字活动刀头 (纯白牌零LOGO)",
+      "kimcat_draft_id": "1739046700630050190",
+      "v3_kit_dir": "tri_agent_hub/shared_files/ready_to_upload/peeler_y_kimcat_v3",
+      "skus": [
+        {"variant_vi": "1 Cây (Inox Dày 12.7cm)", "sku_code": "KC-PL-Y1", "price_vnd": 39900},
+        {"variant_vi": "Combo 2 Cây Tiết Kiệm", "sku_code": "KC-PL-Y2", "price_vnd": 69900}
+      ],
+      "shot_bank_dir": "products/peeler_stainless_y_vn/shot_bank",
+      "wf24_real_clips": 19,
+      "wf26_free_3lock_hook": "products/peeler_stainless_y_vn/shot_bank/01_hook_pain/muse_3lock_20261209_234023.mp4",
+      "wf26_qc": {"motion_delta": 39.49, "min_corr": 0.983}
+    },
+    {
+      "rank_code": "#14",
+      "name_zh": "纯黑金属夹条斜角硬毛缝隙清洁刷 (23cm)",
+      "offer_1688_url": "https://detail.1688.com/offer/948284639889.html",
+      "supplier_zh": "义乌市定旺日用百货有限公司 (¥0.12/支 · 10支组¥1.20)",
+      "style_locked": "纯黑色23cm弧形长柄(方挂孔)+银色金属夹条+9cm×2cm黑色斜角硬毛 (纯黑非杂色套装)",
+      "kimcat_draft_id": "1739046797641680270",
+      "v3_kit_dir": "tri_agent_hub/shared_files/ready_to_upload/crevice_brush_kimcat_v3",
+      "skus": [
+        {"variant_vi": "Combo 3 Cây (Đen 23cm)", "sku_code": "KC-CB-BK3", "price_vnd": 24900},
+        {"variant_vi": "Combo 5 Cây (Đen 23cm)", "sku_code": "KC-CB-BK5", "price_vnd": 35900},
+        {"variant_vi": "Combo 10 Cây (Đen 23cm)", "sku_code": "KC-CB-BK10", "price_vnd": 49900}
+      ],
+      "shot_bank_dir": "products/crevice_brush_vn/shot_bank",
+      "wf24_real_clips": 18,
+      "wf26_free_3lock_hook": "products/crevice_brush_vn/shot_bank/01_hook_pain/muse_3lock_20261209_234453.mp4",
+      "wf26_qc": {"motion_delta": 61.02, "min_corr": 0.670}
+    }
+  ]
+}

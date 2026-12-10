@@ -171,12 +171,13 @@ SKU_3LOCK_PRESETS: dict[str, dict] = {
         ),
     },
     "volume_magic_comb_vn": {
-        "name_zh": "网红茶色分层高颅顶魔力梳",
+        "name_zh": "烟熏透灰分层高颅顶魔力梳 (1688实拍透灰款)",
         "slot": "01_hook_pain",
         "ref_candidates": [
-            READY_DIR / "volume_magic_comb_v3" / "images" / "main_01_hook.png",
+            PRODUCTS_DIR / "volume_magic_comb_vn" / "product_identity.png",
+            READY_DIR / "volume_comb_kimcat_v3" / "_raw_plates" / "raw_03.png",
         ],
-        "product_dna": "exact translucent tea-brown curved back detangling/volumizing comb with alternating high-low rounded black bristles from the reference image",
+        "product_dna": "exact translucent smoke-grey curved solid acrylic hairbrush with staggered alternating high-low jet-black ball-tip bristles from the reference image",
         "before_scene": (
             "Vertical 9:16 candid handheld smartphone UGC haircare clip in bright bedroom daylight. "
             "A young Vietnamese woman with flat limp hair roots at the crown holds the {dna} positioned right at her hair part ready to lift the roots. "
@@ -184,12 +185,82 @@ SKU_3LOCK_PRESETS: dict[str, dict] = {
         ),
         "after_scene": (
             "Strictly edit Image 1 keeping the EXACT same woman, bedroom background, lighting, hand, and the {dna} from Image 1 and Image 2. "
-            "Her crown hair now has visibly lifted, airy high-volume roots with smooth glossy waves after one quick lift with the tea-brown curved comb. Zero text."
+            "Her crown hair now has visibly lifted, airy high-volume roots with smooth glossy waves after one quick lift with the translucent smoke-grey curved comb. Zero text."
         ),
         "video_motion": (
             "Smooth continuous 5-second vertical 9:16 haircare UGC demo starting from frame 1: "
             "the woman glides the {dna} gently into her flat crown hair roots and lifts upward smoothly, creating instant airy natural high-crown hair volume. "
-            "Keep the tea-brown curved comb shape and black teeth 100% consistent with ZERO morphing. Zero text."
+            "Keep the translucent smoke-grey curved comb shape and black ball-tip teeth 100% consistent with ZERO morphing. Zero text."
+        ),
+    },
+    "pu_lotion_applicator_vn": {
+        "name_zh": "卡通笑脸水滴形防水PU涂抹扑",
+        "slot": "01_hook_pain",
+        "ref_candidates": [
+            READY_DIR / "pu_lotion_kimcat_v3" / "_raw_plates" / "raw_03.png",
+            READY_DIR / "pu_lotion_kimcat_v3" / "_raw_plates" / "raw_01.png",
+            PRODUCTS_DIR / "pu_lotion_applicator_vn" / "product_identity.png",
+        ],
+        "product_dna": "exact flat teardrop-shaped sunshine-yellow smooth waterproof PU leather cosmetic applicator puff with cute black cartoon glasses smiling face on front and black elastic hand strap across the back from the reference image",
+        "before_scene": (
+            "Vertical 9:16 candid handheld smartphone UGC skincare clip in bright sunlit bedroom light. "
+            "A young Vietnamese woman slips her clean hand through the back black elastic strap of the {dna} topped with a fresh white ribbon of body sunscreen, poised right above her bare arm. "
+            "Natural skin texture, authentic handheld smartphone look, zero text, zero logos."
+        ),
+        "after_scene": (
+            "Strictly edit Image 1 keeping the EXACT same woman's arm, lighting, camera angle, hand, and the {dna} worn via its black strap from Image 1 and Image 2. "
+            "She smoothly glides the waterproof PU puff down her forearm, leaving an even silky moisturized glow while her fingers remain 100% clean, dry and cream-free. Zero text."
+        ),
+        "video_motion": (
+            "Smooth continuous 5-second vertical 9:16 skincare UGC demo starting from frame 1: "
+            "wearing the {dna} securely on her hand via the black elastic strap, she glides the smooth waterproof PU puff effortlessly along her arm spreading white sunscreen evenly with zero cream on her fingers. "
+            "Keep the yellow teardrop PU puff shape, cartoon smile and black strap 100% consistent with ZERO morphing. Zero text."
+        ),
+    },
+    "peeler_stainless_y_vn": {
+        "name_zh": "加厚一体不锈钢Y字宽口削皮刀 (12.7x5.3cm)",
+        "slot": "01_hook_pain",
+        "ref_candidates": [
+            PRODUCTS_DIR / "peeler_stainless_y_vn" / "product_identity.png",
+            READY_DIR / "peeler_y_kimcat_v3" / "_raw_plates" / "raw_03.png",
+        ],
+        "product_dna": "exact 12.7cm monolithic brushed stainless steel Y-shaped horizontal vegetable peeler with wide 5.3cm floating swivel blade, flat metal neck and flared hollow closed-loop steel frame handle from the reference image",
+        "before_scene": (
+            "Vertical 9:16 candid handheld smartphone UGC kitchen close-up in crisp bright daylight. "
+            "A hand grips the hollow flared metal handle of the {dna} positioned right at the top end of a fresh green cucumber held over a wooden cutting board, ready to peel. "
+            "Ultra-realistic kitchen UGC lighting, zero text, zero logos."
+        ),
+        "after_scene": (
+            "Strictly edit Image 1 keeping the EXACT same kitchen board, hand, cucumber, lighting, and the {dna} from Image 1 and Image 2. "
+            "The stainless steel Y-peeler has glided cleanly down the cucumber producing a long continuous paper-thin translucent green ribbon curl effortlessly in one smooth pass. Zero text."
+        ),
+        "video_motion": (
+            "Smooth continuous 5-second vertical 9:16 kitchen UGC demo starting from frame 1: "
+            "the hand glides the {dna} rapidly and smoothly down the fresh cucumber, slicing off a continuous ultra-thin translucent ribbon peel in one effortless stroke with zero snagging. "
+            "Keep the brushed stainless steel Y-peeler shape and hollow flared metal handle 100% rigid and consistent with ZERO morphing. Zero text."
+        ),
+    },
+    "crevice_brush_vn": {
+        "name_zh": "纯黑金属夹条斜角硬毛缝隙清洁刷 (23cm)",
+        "slot": "01_hook_pain",
+        "ref_candidates": [
+            PRODUCTS_DIR / "crevice_brush_vn" / "product_identity.png",
+            READY_DIR / "crevice_brush_kimcat_v3" / "_raw_plates" / "raw_03.png",
+        ],
+        "product_dna": "exact 23cm pure-black ergonomic curved crevice cleaning brush with rectangular tail hanging hole, bright silver stainless steel metal ferrule clamp strip and dense 9cm stiff angled jet-black bristles from the reference image",
+        "before_scene": (
+            "Vertical 9:16 candid handheld smartphone UGC home cleaning close-up in bright natural window daylight. "
+            "A hand firmly grips the curved black handle of the {dna}, pressing the slim angled black bristles into a heavily dusty, grime-packed narrow aluminum sliding window track. "
+            "Authentic handheld smartphone video look, zero text, zero watermark."
+        ),
+        "after_scene": (
+            "Strictly edit Image 1 keeping the EXACT same window track, camera angle, daylight, hand, and the {dna} from Image 1 and Image 2. "
+            "The hand has swept the slim black crevice brush halfway down the narrow track, revealing a sparkling spotless clean track directly behind the brush while the untouched front section still has dark grime. Zero text."
+        ),
+        "video_motion": (
+            "Smooth continuous 5-second vertical 9:16 cleaning UGC demo starting from frame 1: "
+            "the hand scrubs rapidly and firmly back-and-forth along the narrow dirty window track using the {dna}, instantly sweeping away stubborn black grit and dust to reveal a gleaming spotless clean groove. "
+            "Keep the pure-black curved handle, silver metal ferrule strip and angled stiff black bristles 100% rigid and consistent with ZERO morphing. Zero text."
         ),
     },
 }

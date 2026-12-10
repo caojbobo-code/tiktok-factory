@@ -1,0 +1,64 @@
+{
+  "sku_slug": "pu_lotion_kimcat_v3",
+  "name_zh": "#04 卡通笑脸水滴形防水PU身体乳/防晒涂抹扑",
+  "offer_1688_url": "https://detail.1688.com/offer/1051300187394.html",
+  "category_search_zh": "化妆海绵",
+  "title_vi": "Miếng Mút PU Chống Thấm Thoa Kem Chống Nắng Sữa Dưỡng Thể Hình Giọt Nước Mặt Cười Có Quai Đeo Tay Không Hút Kem",
+  "description_vi": "✨ ĐIỂM NỔI BẬT\n• Bề mặt PU láng mịn chống thấm giúp không hút ngược kem chống nắng hay sữa dưỡng thể, tiết kiệm mỹ phẩm.\n• Dáng giọt nước (10 x 15 cm) vừa bàn tay, đầu thuôn dễ tán vùng cổ, vai, khuỷu tay và toàn thân.\n• Mặt sau có quai thun đen co giãn giữ chắc tay khi thoa, giúp ngón tay luôn sạch sẽ không bết dính.\n• In họa tiết mặt cười đeo kính dễ thương, dễ rửa sạch dưới vòi nước và tái sử dụng nhiều lần.\n• Đóng gói túi lỗ treo gọn gàng, tiện mang theo đi biển, du lịch hoặc dùng hằng ngày.\n\n📦 PHÂN LOẠI SẢN PHẨM\n• 1 Miếng - Màu Vàng: 1 miếng mút PU chống thấm màu vàng mặt cười.\n• 1 Miếng - Màu Đỏ: 1 miếng mút PU chống thấm màu đỏ mặt cười.\n• 1 Miếng - Màu Xanh Lá: 1 miếng mút PU chống thấm màu xanh lá mặt cười.\n• Combo 3 Màu (Vàng + Đỏ + Xanh): Bộ 3 miếng đủ 3 màu Vàng, Đỏ, Xanh Lá tiết kiệm.\n\n💡 HƯỚNG DẪN SỬ DỤNG\n1. Luồn ngón tay qua quai thun đen phía sau miếng mút.\n2. Cho kem chống nắng hoặc sữa dưỡng thể lên mặt PU rồi thoa đều lên vùng da cần dưỡng.\n3. Rửa sạch mặt mút bằng nước sạch và lau khô nơi thoáng mát.\n\n🛡️ CAM KẾT CỦA SHOP KIM CÁT TÂM ĐIỆN\nHàng có sẵn kho Việt Nam, đóng gói kỹ gửi nhanh trong 24h. Hỗ trợ đổi trả theo chính sách TikTok Shop (vui lòng quay video mở hộp).",
+  "weight_g": 35,
+  "dimensions_cm": {
+    "l": 16,
+    "w": 11,
+    "h": 2
+  },
+  "skus": [
+    {
+      "sku_code": "KC-PU-YL1",
+      "variant_vi": "1 Miếng - Màu Vàng",
+      "retail_price_vnd": 49900,
+      "init_stock": 0,
+      "image": "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\pu_lotion_kimcat_v3\\sku_images\\sku_01_vang.png"
+    },
+    {
+      "sku_code": "KC-PU-RD1",
+      "variant_vi": "1 Miếng - Màu Đỏ",
+      "retail_price_vnd": 49900,
+      "init_stock": 0,
+      "image": "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\pu_lotion_kimcat_v3\\sku_images\\sku_02_do.png"
+    },
+    {
+      "sku_code": "KC-PU-GN1",
+      "variant_vi": "1 Miếng - Màu Xanh Lá",
+      "retail_price_vnd": 49900,
+      "init_stock": 0,
+      "image": "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\pu_lotion_kimcat_v3\\sku_images\\sku_03_xanh.png"
+    },
+    {
+      "sku_code": "KC-PU-MX3",
+      "variant_vi": "Combo 3 Màu (Vàng + Đỏ + Xanh)",
+      "retail_price_vnd": 119000,
+      "init_stock": 0,
+      "image": "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\pu_lotion_kimcat_v3\\sku_images\\sku_04_combo3.png"
+    }
+  ],
+  "main_images": [
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\pu_lotion_kimcat_v3\\images\\main_01_v3_cover.png",
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\pu_lotion_kimcat_v3\\images\\main_02_v3_compare.png",
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\pu_lotion_kimcat_v3\\images\\main_03_v3_macro.png",
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\pu_lotion_kimcat_v3\\images\\main_04_v3_4scenes.png",
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\pu_lotion_kimcat_v3\\images\\main_05_v3_combo.png"
+  ],
+  "detail_images": [
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\pu_lotion_kimcat_v3\\detail_images\\detail_01_v3_hero_story.png",
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\pu_lotion_kimcat_v3\\detail_images\\detail_02_v3_macro_craft.png",
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\pu_lotion_kimcat_v3\\detail_images\\detail_03_v3_3steps_guide.png",
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\pu_lotion_kimcat_v3\\detail_images\\detail_04_v3_specs_warehouse.png"
+  ],
+  "sku_images": [
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\pu_lotion_kimcat_v3\\sku_images\\sku_01_vang.png",
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\pu_lotion_kimcat_v3\\sku_images\\sku_02_do.png",
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\pu_lotion_kimcat_v3\\sku_images\\sku_03_xanh.png",
+    "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\pu_lotion_kimcat_v3\\sku_images\\sku_04_combo3.png"
+  ],
+  "qa_contact_sheet": "d:\\tk视频工作站\\tri_agent_hub\\shared_files\\ready_to_upload\\pu_lotion_kimcat_v3\\qa_contact_sheet.jpg"
+}

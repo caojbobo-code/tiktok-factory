@@ -71,13 +71,23 @@ SKU_SEARCH_PROFILES: dict[str, dict] = {
         "min_hooks_target": 20,
     },
     "volume_magic_comb_vn": {
-        "name_zh": "网红茶色分层高颅顶魔力梳",
+        "name_zh": "烟熏透灰分层高颅顶魔力梳",
         "keywords": ["lược tạo phồng chân tóc", "lược chải tóc gỡ rối", "lược tạo kiểu tóc phồng"],
         "min_hooks_target": 20,
     },
     "pu_lotion_applicator_vn": {
         "name_zh": "卡通笑脸PU防水涂抹扑",
         "keywords": ["miếng bôi kem chống nắng", "mút tán kem body", "dụng cụ thoa kem dưỡng thể"],
+        "min_hooks_target": 20,
+    },
+    "peeler_stainless_y_vn": {
+        "name_zh": "加厚一体不锈钢Y字宽口削皮刀 (12.7x5.3cm)",
+        "keywords": ["dao bào rau củ inox", "dao gọt vỏ hoa quả inox", "nạo rau củ siêu bén"],
+        "min_hooks_target": 20,
+    },
+    "crevice_brush_vn": {
+        "name_zh": "纯黑金属夹条斜角硬毛缝隙清洁刷 (23cm)",
+        "keywords": ["bàn chải cọ khe hở", "cọ khe cửa sổ nhà tắm", "bàn chải chà ron gạch"],
         "min_hooks_target": 20,
     },
     "eyelash_curler_wide_vn": {
