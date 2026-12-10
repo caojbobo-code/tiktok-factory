@@ -1,0 +1,108 @@
+{
+  "generated_at": "2026-12-10 17:10 VN",
+  "method": "FastMoss Pro VN Live Rankings (2026-12-10) x detail.1688.com Real 500-pc Bulk Price & Weight Verification x 4-Gate Iron Profit",
+  "approved_fresh_winners": [
+    {
+      "code": "#N1",
+      "tier": "S+",
+      "name_zh": "月牙形多功能硅胶画眼线/睫毛挡板(紫色长柄)",
+      "fastmoss_pid": "1738807128478811486",
+      "vn_7d_sales": 3006,
+      "vn_avg_price_vnd": 78000,
+      "offer_1688": "https://detail.1688.com/offer/731189096106.html",
+      "bulk_price_rmb": 0.28,
+      "weight_g": 9,
+      "freight_rmb": 0.04,
+      "roi3_7pct_net_rmb": 6.19,
+      "roi3_0pct_net_rmb": 7.58,
+      "breakeven_roi_7pct": 1.55,
+      "rec_qty": 1000,
+      "goods_rmb": 280
+    },
+    {
+      "code": "#N3",
+      "tier": "S+",
+      "name_zh": "洗衣机防串色吸色片(50片白盒英文装,非液非粉)",
+      "fastmoss_pid": "1731441686567028031",
+      "vn_7d_sales": 2177,
+      "vn_28d_sales": 7971,
+      "vn_avg_price_vnd": 84055,
+      "offer_1688": "https://detail.1688.com/offer/979014340634.html",
+      "bulk_price_rmb": 1.78,
+      "weight_g": 60,
+      "vol_cm3": 720,
+      "freight_rmb": 0.56,
+      "roi3_7pct_net_rmb": 5.29,
+      "roi3_0pct_net_rmb": 6.78,
+      "breakeven_roi_7pct": 1.72,
+      "rec_qty": 600,
+      "goods_rmb": 1394
+    },
+    {
+      "code": "#N2",
+      "tier": "S",
+      "name_zh": "自粘免胶水狐系假睫毛(6排48簇透明盒无标)",
+      "fastmoss_pid": "1737500575487002524",
+      "vn_7d_sales": 13000,
+      "vn_28d_sales": 59200,
+      "vn_avg_price_vnd": 64037,
+      "offer_1688": "https://detail.1688.com/offer/971088604434.html",
+      "backup_1688": "https://detail.1688.com/offer/1036079748272.html",
+      "bulk_price_rmb": 3.2,
+      "weight_g": 30,
+      "freight_rmb": 0.13,
+      "roi3_7pct_net_rmb": 1.82,
+      "roi3_0pct_net_rmb": 2.96,
+      "breakeven_roi_7pct": 2.25,
+      "rec_qty": 500,
+      "goods_rmb": 1600
+    },
+    {
+      "code": "#N6",
+      "tier": "A+",
+      "name_zh": "200只食品级透明PE/TPE手套(120g袋装,避开500g重盒)",
+      "fastmoss_pid": "1734482935852467388",
+      "vn_7d_sales": 13700,
+      "vn_avg_price_vnd": 60511,
+      "offer_1688": "https://detail.1688.com/offer/845981826094.html",
+      "backup_1688": "https://detail.1688.com/offer/717952873350.html",
+      "bulk_price_rmb": 2.2,
+      "weight_g": 120,
+      "freight_rmb": 0.5,
+      "roi3_7pct_net_rmb": 2.33,
+      "roi3_0pct_net_rmb": 3.38,
+      "breakeven_roi_7pct": 2.05,
+      "rec_qty": 500,
+      "goods_rmb": 1100
+    },
+    {
+      "code": "#N5",
+      "tier": "A(轻仓测爆)",
+      "name_zh": "衣柜悬挂透明网纱内衣袜子挂袋(双边3层燕麦色)",
+      "fastmoss_pid": "1738794005912257648",
+      "vn_7d_sales": 5808,
+      "vn_avg_price_vnd": 65000,
+      "offer_1688": "https://detail.1688.com/offer/1073010236086.html",
+      "bulk_price_rmb": 3.45,
+      "weight_g": 150,
+      "freight_rmb": 0.63,
+      "roi3_7pct_net_rmb": 1.58,
+      "roi3_0pct_net_rmb": 2.74,
+      "breakeven_roi_7pct": 2.33,
+      "rec_qty": 300,
+      "goods_rmb": 1035
+    }
+  ],
+  "rejected_after_verification": [
+    {
+      "code": "#N4",
+      "name_zh": "26合1盒装棘轮螺丝刀",
+      "reason": "1688真盒装¥5.30+215g运费¥0.90=到仓¥6.51，对标54.2K下7%保本ROI=4.70、ROI3.0亏-¥1.66，直接PASS"
+    },
+    {
+      "code": "#N6-Heavy",
+      "name_zh": "200只真1.8g TPE英科重盒装(500g)",
+      "reason": "1688¥11+运费¥2.10=到仓¥13.41，卖60K巨亏-¥7.91，直接PASS"
+    }
+  ]
+}
