@@ -409,14 +409,14 @@ def main():
 
                     now_vn = datetime.now(VN_TZ)
                     cfg_out = {
-                        "test_name": plan.get("plan_name") or "V2.4 Additive Boost",
+                        "test_name": plan.get("plan_name") or plan.get("test_name") or "Additive Boost",
                         "shop_name": "Kim Cát Tâm Điện",
                         "shop_id": "7494953502464379278",
                         "aadvid": "7711302844036775943",
                         "campaign_id": args.campaign_id,
                         "campaign_name": args.campaign_name,
                         "product_id": args.product_id,
-                        "render_mode": "ugc_native_v2_4_winner_fusion",
+                        "render_mode": plan.get("render_mode") or "ugc_native_v2_4_winner_fusion",
                         "total_daily_budget_vnd": expected_total,
                         "duration_hours": 24,
                         "started_ts": round(time.time(), 1),
@@ -435,7 +435,7 @@ def main():
                         entry = {
                             "ts_vn": now_vn.strftime("%Y-%m-%d %H:%M:%S (UTC+7)"),
                             "actor": "antigravity Window A (WF19C autonomous)",
-                            "action": "add_link1_v24_winner_fusion_boost",
+                            "action": plan.get("action_tag") or "add_link1_creative_boost",
                             "campaign_id": args.campaign_id,
                             "total_daily_budget_vnd": expected_total,
                             "video_count": len(matched_targets),

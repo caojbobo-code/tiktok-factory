@@ -1,0 +1,18 @@
+{
+  "id": "wf29_real_v3d_hanoi",
+  "name": "WF29纯实拍变体4 · 河内测评姐Chị Hà (不同话术同内核)",
+  "viral_file": "d:\\tk视频工作站\\products\\dishcloth_zero_vn\\viral_autopsy\\competitor_videos\\fm_top_01_7678561702346083602.mp4",
+  "persona": "vn_hanoi_reviewer",
+  "caption_vi": "Các chị thay ngay lưới rửa bát cũ sang khăn lưới bạc 2 lớp đi, sạch dầu khô nhanh 20 miếng 34K #meovatnhabep #donbep",
+  "caption_zh": "姐妹们快把旧洗碗球换成双层银丝布吧，去油快干20片才34K",
+  "target_luma": 130.0,
+  "shots": [
+    {"shot_idx": 1, "orig_mid_s": 1.2, "dur_s": 3.8, "action_tag": "soap_foaming", "allow_face": false, "pin_real_clip": "tt_mymummim1998_7664262870334475527_ai_02_demo.mp4", "script_vi": "Một người rửa bát ảnh hưởng sức khỏe cả nhà đó các chị ơi, bỏ ngay miếng lưới đỏ cũ trong bếp đi nhé!"},
+    {"shot_idx": 2, "orig_mid_s": 4.2, "dur_s": 3.8, "action_tag": "dirty_red_net", "allow_face": false, "pin_real_clip": "wf24_facebook_ads_1476173864465473_01.mp4", "script_vi": "Mẩu thức ăn với dầu mỡ đọng kín bên trong để lâu sinh nấm mốc vi khuẩn, ngày nào cũng rửa bát vậy rất mất vệ sinh."},
+    {"shot_idx": 3, "orig_mid_s": 11.0, "dur_s": 3.8, "action_tag": "thick_stack_display", "allow_face": false, "pin_real_clip": "wf24_facebook_ads_1083040398100760_05.mp4", "script_vi": "Các chị chuyển qua dùng khăn lưới bạc hai lớp này vừa sạch vừa bền, combo hai mươi miếng chỉ ba mươi tư nghìn."},
+    {"shot_idx": 4, "orig_mid_s": 14.5, "dur_s": 4.4, "action_tag": "tap_water_rinse", "allow_face": false, "pin_real_clip": "tt_ducduyofficial_7689709002409954581_ai_03_proof.mp4", "script_vi": "Sợi lưới thoáng không giữ cặn bẩn, dùng xong xả nước lạnh là sạch ngay, phơi rất nhanh khô hạn chế hoàn toàn mùi ẩm mốc."},
+    {"shot_idx": 5, "orig_mid_s": 18.5, "dur_s": 4.4, "action_tag": "scrub_bowl_plate", "allow_face": false, "pin_real_clip": "tt_mebeca95_7689066128257109266_ai_03_demo.mp4", "script_vi": "Bề mặt lưới mềm mà tạo bọt cực nhanh, rửa bát đĩa dầu mỡ sạch kin kít, không bết dính khó chịu như miếng rửa cũ."},
+    {"shot_idx": 6, "orig_mid_s": 23.0, "dur_s": 4.3, "action_tag": "scrub_burnt_pan", "allow_face": false, "pin_real_clip": "tt_embethangtu15_7674232598733917460_ai_04_demo.mp4", "script_vi": "Xoong nồi bám bẩn lâu ngày hay chảo chống dính cũng cọ sạch nhẹ nhàng không xước mặt chảo, không cần dùng búi sắt nữa."},
+    {"shot_idx": 7, "orig_mid_s": 27.0, "dur_s": 4.2, "action_tag": "mesh_texture_stretch", "allow_face": false, "pin_real_clip": "tt_mebeca95_7689066128257109266_ai_04_proof.mp4", "script_vi": "Giá kho Bình Dương hôm nay hai mươi miếng ba tư nghìn, năm mươi miếng sáu lăm nghìn freeship! Các chị nhấn giỏ hàng góc trái đặt ngay kẻo hết ưu đãi nhé!"}
+  ]
+}

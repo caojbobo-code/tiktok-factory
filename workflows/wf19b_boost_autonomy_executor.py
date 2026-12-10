@@ -49,7 +49,20 @@ def _open_campaign_boost_drawer(page, camp_hint: str, captured_sessions: list) -
             dy = abs((bb["y"] + bb["height"] / 2.0) - cy)
             if dy < best_dy:
                 best_dy, best_i = dy, i
-    assert best_i >= 0 and best_dy < 55.0, f"Cannot align 修改创意作品加热 with {camp_hint} (best_dy={best_dy:.1f})"
+    if best_i < 0 or best_dy >= 55.0:
+        # Check if button reverted to plain `创意作品加热` (which TikTok shows when 0 active boost sessions exist!)
+        pbtns = page.get_by_text("创意作品加热", exact=True)
+        p_dy = 99999.0
+        for i in range(pbtns.count()):
+            bb = pbtns.nth(i).bounding_box()
+            if bb and bb["width"] > 0:
+                dy = abs((bb["y"] + bb["height"] / 2.0) - cy)
+                if dy < p_dy:
+                    p_dy = dy
+        if p_dy < 55.0:
+            print(f"[WF19B ZERO ACTIVE ✅] Campaign '{camp_hint}' button is plain '创意作品加热' (dy={p_dy:.1f}px) -> 0 active boost sessions!", flush=True)
+            return []
+        assert False, f"Cannot align 修改创意作品加热 or 创意作品加热 with {camp_hint} (best_dy={best_dy:.1f}, plain_dy={p_dy:.1f})"
     print(f"[WF19B] Opening drawer: 修改创意作品加热 nth({best_i}) dy={best_dy:.1f}px", flush=True)
     mbtns.nth(best_i).click(force=True)
     try:
@@ -76,43 +89,82 @@ def _open_campaign_boost_drawer(page, camp_hint: str, captured_sessions: list) -
     return rows
 
 
-def _find_row_kebab_and_open_edit(page, item_id: str, material_name: str, row_idx_hint: int | None = None) -> bool:
-    """Locate the exact session row matching `item_id` or `material_name` (Shadow-DOM aware + step-scroll),
-    click its `⋮` -> `修改加热`."""
-    snippet = (material_name or "").strip()[:18]
+def _find_row_kebab_and_open_edit(
+    page, item_id: str, material_name: str, row_idx_hint: int | None = None, spend_hint: str = ""
+) -> bool:
+    """Locate the exact ACTIVE session row matching `item_id` / `material_name` (Shadow-DOM aware + step-scroll),
+    strictly requiring a live `⋮` action button on the same row so stopped rows with duplicate captions are skipped."""
+    full_snip = (material_name or "").strip()[:36]
+    short_snip = (material_name or "").strip()[:18]
+    # Format spend_hint like "45,393" or "45.393" if available for disambiguating duplicate captions
+    spend_tokens = []
+    if spend_hint:
+        try:
+            sp_int = int(float(spend_hint))
+            if sp_int > 0:
+                spend_tokens = [f"{sp_int:,}", f"{sp_int:,}".replace(",", "."), str(sp_int)]
+        except Exception:
+            pass
 
     def _scan_drawer():
         return page.evaluate(
-            """([iid, snip]) => {
-                const needles = [iid, snip].filter(s => s && s.length >= 6);
-                let matchY = null;
-                let matchText = '';
+            """([iid, fullSnip, shortSnip, spendTokens]) => {
                 const ana = [];
+                const btns = [];
+                const texts = [];
                 function walk(root) {
                     for (const el of root.querySelectorAll('*')) {
                         if (el.shadowRoot) walk(el.shadowRoot);
                         const r = el.getBoundingClientRect();
                         if (r.width <= 4 || r.height <= 4 || r.y < 140 || r.y > 960 || r.x < 120) continue;
+                        const tag = (el.tagName || '').toLowerCase();
+                        const cy = r.y + r.height / 2;
+                        const cx = r.x + r.width / 2;
+                        const isBtn = (tag === 'button' || tag.startsWith('ks-button') || el.getAttribute('role') === 'button');
+                        if (isBtn && r.width <= 60 && r.height <= 50) {
+                            btns.push({x: cx, y: cy, tag});
+                        }
                         const t = (el.innerText || el.textContent || '').trim();
                         if (!t) continue;
                         if (t === '数据分析' && r.width < 120 && r.height < 60) {
-                            ana.push({x: r.x, y: r.y, w: r.width, h: r.height, cy: r.y + r.height / 2});
-                        }
-                        if (matchY === null && r.height < 140 && t.length <= 260) {
-                            for (const nd of needles) {
-                                if (t.includes(nd)) {
-                                    matchY = r.y + r.height / 2;
-                                    matchText = t.slice(0, 45);
-                                    break;
-                                }
-                            }
+                            ana.push({x: r.x, y: r.y, w: r.width, h: r.height, cy});
+                        } else if (r.height < 120 && t.length <= 260) {
+                            texts.push({cy, t});
                         }
                     }
                 }
                 walk(document);
-                return {matchY, matchText, ana};
+                ana.sort((a, b) => a.cy - b.cy);
+
+                const candidates = [];
+                for (const ab of ana) {
+                    const axRight = ab.x + ab.w;
+                    let bestBtn = null, bestDx = 9999;
+                    for (const b of btns) {
+                        if (Math.abs(b.y - ab.cy) <= 22 && b.x > axRight + 2 && b.x < axRight + 110) {
+                            const dx = b.x - axRight;
+                            if (dx < bestDx) { bestDx = dx; bestBtn = b; }
+                        }
+                    }
+                    // Skip stopped/non-editable rows (no live ⋮ button next to 数据分析!)
+                    if (!bestBtn) continue;
+
+                    const rowTexts = texts.filter(x => Math.abs(x.cy - ab.cy) <= 28).map(x => x.t);
+                    const joined = rowTexts.join(' | ');
+                    let score = 0;
+                    if (iid && iid.length >= 6 && joined.includes(iid)) score += 100;
+                    if (fullSnip && fullSnip.length >= 12 && joined.includes(fullSnip)) score += 60;
+                    else if (shortSnip && shortSnip.length >= 6 && joined.includes(shortSnip)) score += 30;
+                    if (score <= 0) continue;
+                    for (const st of (spendTokens || [])) {
+                        if (st && joined.includes(st)) { score += 40; break; }
+                    }
+                    candidates.push({rowY: ab.cy, kebab: bestBtn, score, preview: joined.slice(0, 70)});
+                }
+                candidates.sort((a, b) => b.score - a.score || a.rowY - b.rowY);
+                return {best: candidates.length ? candidates[0] : null, candCount: candidates.length, anaCount: ana.length};
             }""",
-            [item_id, snippet],
+            [item_id, full_snip, short_snip, spend_tokens],
         )
 
     def _scroll_drawer(top_px: int):
@@ -132,62 +184,35 @@ def _find_row_kebab_and_open_edit(page, item_id: str, material_name: str, row_id
             top_px,
         )
 
-    scan = None
-    for scroll_pos in (0, 320, 640, 960):
+    best_overall = None
+    best_scroll = 0
+    for scroll_pos in (0, 280, 560, 840, 1120):
         _scroll_drawer(scroll_pos)
         page.wait_for_timeout(450)
         scan = _scan_drawer()
-        if scan and scan.get("matchY") is not None and scan.get("ana"):
-            break
+        cand = (scan or {}).get("best")
+        if cand:
+            if best_overall is None or cand["score"] > best_overall["score"]:
+                best_overall = cand
+                best_scroll = scroll_pos
+            if cand["score"] >= 70:
+                break
 
-    if not scan or scan.get("matchY") is None or not scan.get("ana"):
-        print(f"  [WARN] Could not locate visible row for item={item_id} ({snippet}) | ana_cnt={len((scan or {}).get('ana') or [])}", flush=True)
+    if not best_overall:
+        print(f"  [WARN] Could not locate ACTIVE row with ⋮ for item={item_id} ({short_snip})", flush=True)
         return False
 
-    row_y = float(scan["matchY"])
-    ana_list = scan["ana"]
-    best_ab = min(ana_list, key=lambda b: abs(float(b["cy"]) - row_y))
-    dy = abs(float(best_ab["cy"]) - row_y)
-    if dy > 48.0:
-        print(f"  [WARN] Closest 数据分析 dy={dy:.1f}px too far for item={item_id} (row_y={row_y:.0f})", flush=True)
-        return False
-
-    # Find the `⋮` more-actions button immediately to the right of `数据分析` on the same row (strictly prefer button over svg!)
-    ay = float(best_ab["cy"])
-    ax_right = float(best_ab["x"]) + float(best_ab["w"])
-    kebab_pt = page.evaluate(
-        """([ax, ay]) => {
-            let bestBtn = null, bestBtnDx = 9999;
-            let bestAny = null, bestAnyDx = 9999;
-            function walk(root) {
-                for (const el of root.querySelectorAll('*')) {
-                    if (el.shadowRoot) walk(el.shadowRoot);
-                    const tag = (el.tagName || '').toLowerCase();
-                    const isBtn = (tag === 'button' || tag.startsWith('ks-button') || el.getAttribute('role') === 'button');
-                    if (isBtn || tag === 'svg') {
-                        const r = el.getBoundingClientRect();
-                        if (r.width <= 4 || r.height <= 4 || r.width > 60 || r.height > 50) continue;
-                        const cy = r.y + r.height / 2;
-                        const cx = r.x + r.width / 2;
-                        if (Math.abs(cy - ay) <= 22 && cx > ax + 2 && cx < ax + 110) {
-                            const dx = cx - ax;
-                            if (isBtn && dx < bestBtnDx) { bestBtnDx = dx; bestBtn = {x: cx, y: cy, tag}; }
-                            if (dx < bestAnyDx) { bestAnyDx = dx; bestAny = {x: cx, y: cy, tag}; }
-                        }
-                    }
-                }
-            }
-            walk(document);
-            return bestBtn || bestAny;
-        }""",
-        [ax_right, ay],
+    # Re-scroll to winning scroll position and re-read exact coordinates before clicking
+    _scroll_drawer(best_scroll)
+    page.wait_for_timeout(350)
+    scan_final = _scan_drawer()
+    cand_final = (scan_final or {}).get("best") or best_overall
+    kebab_pt = cand_final["kebab"]
+    print(
+        f"  -> Matched ACTIVE row y={cand_final['rowY']:.0f} (score={cand_final['score']}), clicking ⋮ ({kebab_pt['tag']}) at ({kebab_pt['x']:.0f}, {kebab_pt['y']:.0f})",
+        flush=True,
     )
-    if kebab_pt:
-        print(f"  -> Matched row y={row_y:.0f}, clicking ⋮ ({kebab_pt['tag']}) at ({kebab_pt['x']:.0f}, {kebab_pt['y']:.0f})", flush=True)
-        page.mouse.click(kebab_pt["x"], kebab_pt["y"])
-    else:
-        print(f"  -> Matched row y={row_y:.0f}, clicking fallback ⋮ at ({ax_right + 28:.0f}, {ay:.0f})", flush=True)
-        page.mouse.click(ax_right + 28, ay)
+    page.mouse.click(kebab_pt["x"], kebab_pt["y"])
     page.wait_for_timeout(900)
 
     # Click visible "修改加热" in the popped dropdown menu (deep Shadow-DOM walk!)
@@ -417,7 +442,9 @@ def main():
                         continue
                     mname = str(r.get("material_name") or "")
                     print(f"[WF19B DELETE] Targeting item={target_iid} ({mname[:28]})...", flush=True)
-                    ok_open = _find_row_kebab_and_open_edit(page, target_iid, mname, row_idx_hint=idx)
+                    ok_open = _find_row_kebab_and_open_edit(
+                        page, target_iid, mname, row_idx_hint=idx, spend_hint=str(r.get("mixed_real_cost") or "")
+                    )
                     if not ok_open:
                         print(f"  [ERROR] Failed to open edit drawer for {target_iid}", flush=True)
                         continue
@@ -465,7 +492,9 @@ def main():
                         continue
                     mname = str(r.get("material_name") or "")
                     print(f"[WF19B SCALE] Scaling item={target_iid} -> {new_budget:,} VND/day...", flush=True)
-                    ok_open = _find_row_kebab_and_open_edit(page, target_iid, mname, row_idx_hint=idx)
+                    ok_open = _find_row_kebab_and_open_edit(
+                        page, target_iid, mname, row_idx_hint=idx, spend_hint=str(r.get("mixed_real_cost") or "")
+                    )
                     if not ok_open:
                         print(f"  [ERROR] Failed to open edit drawer for {target_iid}", flush=True)
                         continue

@@ -1,0 +1,18 @@
+{
+  "id": "wf29_real_v3a_mom",
+  "name": "WF29纯实拍变体1 · 西贡宝妈Chị Lan (不同话术同内核)",
+  "viral_file": "d:\\tk视频工作站\\products\\dishcloth_zero_vn\\viral_autopsy\\competitor_videos\\fm_top_01_7678561702346083602.mp4",
+  "persona": "vn_saigon_mom",
+  "caption_vi": "Mấy bà bỏ ngay miếng lưới đỏ bám cơm hôi đi! Đổi khăn lưới bạc 20 miếng 34K freeship #khanruabat #noitro",
+  "caption_zh": "姐妹们快扔掉粘米粒发臭的红网兜！换双层银丝布20片34K包邮",
+  "target_luma": 130.0,
+  "shots": [
+    {"shot_idx": 1, "orig_mid_s": 1.2, "dur_s": 3.8, "action_tag": "soap_foaming", "allow_face": false, "pin_real_clip": "tt_mymummim1998_7664262870334475527_ai_02_demo.mp4", "script_vi": "Mấy bà nội trợ ơi, nhà ai còn rửa chén bằng miếng lưới đỏ nhớt hôi thì vứt liền tay đi nha!"},
+    {"shot_idx": 2, "orig_mid_s": 4.2, "dur_s": 3.8, "action_tag": "dirty_red_net", "allow_face": false, "pin_real_clip": "wf24_facebook_ads_1476173864465473_01.mp4", "script_vi": "Nhìn cơm thừa với dầu mỡ kẹt kín trong lưới thế này, để qua đêm là ổ vi khuẩn ăn vào bụng cả nhà đó."},
+    {"shot_idx": 3, "orig_mid_s": 11.0, "dur_s": 3.8, "action_tag": "thick_stack_display", "allow_face": false, "pin_real_clip": "wf24_facebook_ads_1476173864465473_05.mp4", "script_vi": "Nhà em chuyển hẳn sang khăn lưới bạc hai lớp này rồi, nguyên xấp hai mươi miếng dày dặn chỉ ba tư cành thôi."},
+    {"shot_idx": 4, "orig_mid_s": 14.5, "dur_s": 4.4, "action_tag": "tap_water_rinse", "allow_face": false, "pin_real_clip": "tt_ducduyofficial_7689709002409954581_ai_03_proof.mp4", "script_vi": "Mắt lưới thưa không hề bám cặn đồ ăn, rửa xong giũ nhẹ dưới vòi nước sạch tinh, treo lên chút xíu khô liền không mốc."},
+    {"shot_idx": 5, "orig_mid_s": 18.5, "dur_s": 4.4, "action_tag": "scrub_bowl_plate", "allow_face": false, "pin_real_clip": "tt_mymummim1998_7664262870334475527_ai_03_proof.mp4", "script_vi": "Xịt xíu nước rửa chén tạo bọt trắng mịn đã tay lắm, lau tô chén dầu mỡ nhanh gọn sạch kin kít khỏi chê."},
+    {"shot_idx": 6, "orig_mid_s": 23.0, "dur_s": 4.3, "action_tag": "scrub_burnt_pan", "allow_face": false, "pin_real_clip": "tt_duyenmexoaimit_7670809018167807239_ai_03_demo.mp4", "script_vi": "Chảo chống dính hay nồi cháy cặn cũng cọ nhẹ là sáng bóng không một vết trầy, bỏ luôn búi sắt đau tay."},
+    {"shot_idx": 7, "orig_mid_s": 27.0, "dur_s": 4.2, "action_tag": "thick_stack_display", "allow_face": false, "pin_real_clip": "wf24_facebook_ads_1083040398100760_05.mp4", "script_vi": "Kho Bình Dương đang trợ giá mười miếng hai lăm cành, hai mươi miếng ba tư cành freeship! Mấy chị chốt giỏ trái liền kẻo hết deal nha!"}
+  ]
+}
