@@ -236,6 +236,7 @@ def run_evaluate(sku: str = "dishcloth_zero_vn", skip_fetch: bool = False) -> di
         wave_specs = [
             ("Wave1_V2.0", ROOT / "config" / "dishcloth_v2_boost_test.json", ROOT / "config" / "dishcloth_v2_boost_feedback_latest.json"),
             ("Wave2_V2.3", ROOT / "config" / "dishcloth_link1_v23_boost_test.json", ROOT / "config" / "dishcloth_link1_v23_boost_feedback_latest.json"),
+            ("Wave3_V2.4", ROOT / "config" / "dishcloth_link1_v24_boost_test.json", ROOT / "config" / "dishcloth_link1_v24_boost_feedback_latest.json"),
         ]
 
     if not skip_fetch and (WF_DIR / "wf19_v2_boost_feedback.py").exists():

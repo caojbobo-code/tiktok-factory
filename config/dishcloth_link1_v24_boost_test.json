@@ -1,0 +1,49 @@
+{
+  "test_name": "洗碗布老主链_V2.4_王炸合体真分屏(双真人声·新诱饵定价25K/34K)_回投10万加热",
+  "shop_name": "Kim Cát Tâm Điện",
+  "shop_id": "7494953502464379278",
+  "aadvid": "7711302844036775943",
+  "campaign_id": "1883883987255362",
+  "campaign_name": "商品 GMV Max_单品_洗碗布_ROI2.3_500K",
+  "product_id": "1738679748299097486",
+  "render_mode": "ugc_native_v2_4_winner_fusion",
+  "total_daily_budget_vnd": 100000,
+  "duration_hours": 24,
+  "started_ts": 1796872749.6,
+  "started_at_vn": "2026-12-10 10:19:09 (UTC+7)",
+  "start_date_vn": "2026-12-10",
+  "boosted_videos": [
+    {
+      "slot_id": "V24_F01_SPLIT_FEAR_VALUE",
+      "archetype": "H01_BACTERIA_SHOCK",
+      "psychology_engine": "P5_SPLIT_X_P2_FEAR_X_P6_VALUE",
+      "hook_line1": "VỨT NGAY MÚT CŨ Ổ VI KHUẨN!",
+      "file": "elite_v24_f01_split_fear_value_r1_20261209_204518.mp4",
+      "path": "d:\\tk视频工作站\\products\\dishcloth_zero_vn\\elite_race2\\elite_v24_f01_split_fear_value_r1_20261209_204518.mp4",
+      "item_id": "7717504551309659413",
+      "ai_score": 94,
+      "voice_persona": "vn_saigon_mom",
+      "voice_name_zh": "西贡宝妈 · Chị Lan (南越自然口语)",
+      "caption_vi": "Miếng mút cũ = ổ vi khuẩn đó mấy vợ! Đang freeship giá hời, mua thử kẻo về giá gốc tiếc đó!",
+      "caption_zh": "旧海绵就是细菌窝啊姐妹们！正包邮特价，快买来试试不然恢复原价后悔！",
+      "daily_budget_vnd": 50000
+    },
+    {
+      "slot_id": "V24_F04_SPLIT_FAMILY_FEAR",
+      "archetype": "H01_BACTERIA_SHOCK",
+      "psychology_engine": "P5_SPLIT_X_P2_FEAR_X_P6_VALUE",
+      "hook_line1": "1 NGƯỜI RỬA · CẢ NHÀ ĂN VI KHUẨN?",
+      "file": "elite_v24_f04_split_family_fear_r1_20261209_204743.mp4",
+      "path": "d:\\tk视频工作站\\products\\dishcloth_zero_vn\\elite_race2\\elite_v24_f04_split_family_fear_r1_20261209_204743.mp4",
+      "item_id": "7717505964227808532",
+      "ai_score": 94,
+      "voice_persona": "vn_husband_tester",
+      "voice_name_zh": "实测实用男声 · Anh Tuấn (C04同款72.8%停划王)",
+      "caption_vi": "Miếng mút cũ = ổ vi khuẩn đó mấy vợ! Hàng sẵn kho giao nhanh, nhấn giỏ hàng mua liền tay!",
+      "caption_zh": "旧海绵就是细菌窝啊姐妹们！现货速发，点购物车立刻抢！",
+      "daily_budget_vnd": 50000
+    }
+  ],
+  "submit_responses": [],
+  "reload_verified": true
+}

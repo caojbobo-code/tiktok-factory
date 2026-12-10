@@ -3,8 +3,8 @@
   "name_zh": "厨卫清洁类（洗碗布 / 缝隙刷 / 除垢魔力擦 / 清洁剂）",
   "mapped_skus": ["dishcloth_zero_vn", "dishcloth_race2_vn", "crevice_brush_set_v3", "bathroom_magic_eraser_v3", "silicone_drain_core_v3", "sink_strainer_mesh_v3"],
   "live_sku_prices": {
-    "dishcloth_zero_vn": {"active_combos": "10 MIẾNG 19K · 20 MIẾNG 34K · 50 MIẾNG 65K", "disabled_combos": ["5 miếng", "13k", "13.000"], "hero_combo": "20 MIẾNG 34K"},
-    "dishcloth_race2_vn": {"active_combos": "10 MIẾNG 19K · 20 MIẾNG 34K · 50 MIẾNG 65K", "disabled_combos": ["5 miếng", "13k", "13.000"], "hero_combo": "20 MIẾNG 34K"}
+    "dishcloth_zero_vn": {"active_combos": "10 MIẾNG 25K · 20 MIẾNG 34K (HERO) · 50 MIẾNG 65K", "disabled_combos": ["5 miếng", "13k", "13.000"], "hero_combo": "20 MIẾNG 34K"},
+    "dishcloth_race2_vn": {"active_combos": "10 MIẾNG 25K · 20 MIẾNG 34K (HERO) · 50 MIẾNG 65K", "disabled_combos": ["5 miếng", "13k", "13.000"], "hero_combo": "20 MIẾNG 34K"}
   },
   "priority_psychology_engines": ["P2_FEAR", "P5_CONTRAST", "P4_PAYOFF", "P6_VALUE_BOMB", "P7_PROOF_FOMO"],
   "ideal_duration_s": [14, 21],

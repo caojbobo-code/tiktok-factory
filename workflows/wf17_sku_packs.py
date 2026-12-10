@@ -15,9 +15,9 @@ SKU_PROMO_CARDS: dict[str, dict] = {
     "dishcloth_zero_vn": {
         "badge": "DEAL HOT · FREESHIP",
         "title": "Khăn Lưới Bạc Không Dính Dầu",
-        "price_line1": "10 MIẾNG: 19.000đ",
-        "price_line2": "20 MIẾNG: 34K  |  50 MIẾNG: 65K",
-        "cta": "BẤM GIỎ HÀNG MUA NGAY >>",
+        "price_line1": "20 MIẾNG: 34.000đ (BÁN CHẠY)",
+        "price_line2": "10 MIẾNG: 25K  |  50 MIẾNG: 65K",
+        "cta": "BẤM GIỎ HÀNG CHỐT 20 MIẾNG >>",
     },
     "eyebrow_razor_fulltest": {
         "badge": "DEAL ĐẸP · FREESHIP",
