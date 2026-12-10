@@ -46,6 +46,11 @@ import vn_voice_bank as vvb
 FFMPEG = shutil.which("ffmpeg") or imageio_ffmpeg.get_ffmpeg_exe()
 VN_TZ = timezone(timedelta(hours=7))
 W, H, FPS = 720, 1280, 30
+AI_CLIP_PREFIXES = ("muse_3lock_", "dirty_4080_", "ai_hook_", "wf26c_")
+
+
+def is_ai_generated_clip(name: str) -> bool:
+    return name.lower().startswith(AI_CLIP_PREFIXES)
 
 # Closed commercial action taxonomy for kitchen cleaning (extensible per category)
 ACTION_TAGS_KITCHEN = [
@@ -397,7 +402,11 @@ def stage_index_bank(sku: str, max_clips: int = 220, retag: bool = False) -> dic
             "std": std,
             "motion": motion,
             "warmth": warmth,
-            "source_tier": "muse_3lock" if mp4.name.startswith("muse_3lock") else ("dirty_4080" if mp4.name.startswith("dirty_4080") else ("ai_4080" if mp4.name.startswith("ai_hook") else "real_clip")),
+            "source_tier": (
+                "muse_ai" if mp4.name.startswith(("muse_3lock", "wf26c_"))
+                else ("dirty_4080" if mp4.name.startswith("dirty_4080")
+                      else ("ai_4080" if mp4.name.startswith("ai_hook") else "real_clip"))
+            ),
             "action_tag": "",
             "subject_type": "",
             "has_baked_text": False,
@@ -569,6 +578,43 @@ def _encode_commercial_shot(
         )
 
 
+def stage_real_sheet(sku: str, skeleton_path: Path, index_path: Path) -> Path:
+    """Build a visual selection sheet of 100% REAL (zero-AI!) candidates per Viral A skeleton shot."""
+    skel = json.loads(skeleton_path.read_text(encoding="utf-8"))
+    d = json.loads(index_path.read_text(encoding="utf-8"))
+    real_only = [
+        c for c in (d.get("clips") or [])
+        if (not is_ai_generated_clip(c["name"]))
+        and c.get("subject_type") in ("hands_only", "object_macro")
+        and Path(c["path"]).exists()
+    ]
+    print(f"=== 🎥 WF29 100% 实拍候选池盘点 ({sku}) | 纯无脸实拍总数={len(real_only)} 条 ===", flush=True)
+    shots = skel["shots"]
+    tw, th, hdr, pad = 216, 320, 36, 6
+    canvas = Image.new("RGB", (6 * (tw + pad) + pad, len(shots) * (th + hdr + pad) + pad), (15, 17, 22))
+    draw = ImageDraw.Draw(canvas)
+    font = load_vn_font(12, bold=True)
+    for r_i, sh in enumerate(shots):
+        tags = [sh["action_tag"]] + list(sh.get("fallback_tags") or [])
+        cands = [c for c in real_only if c.get("action_tag") in tags and float(c.get("dur_s") or 0) >= 2.2]
+        cands.sort(key=lambda c: (c.get("action_tag") == sh["action_tag"], not c.get("has_baked_text"), int(c.get("quality_1_10") or 0), float(c.get("dur_s") or 0)), reverse=True)
+        top6 = cands[:6]
+        print(f"  Shot #{sh['shot_idx']} [{sh['action_tag']:21s}] ({len(cands)} 条纯实拍候选):", flush=True)
+        for ci, c in enumerate(top6):
+            print(f"    [{ci+1}] {c['name']} | tag={c['action_tag']} | dur={c['dur_s']}s | q={c['quality_1_10']} | luma={c['luma']} | txt={c['has_baked_text']}", flush=True)
+            x0, y0 = pad + ci * (tw + pad), pad + r_i * (th + hdr + pad)
+            draw.rectangle([x0, y0, x0 + tw, y0 + hdr], fill=(30, 41, 59))
+            draw.text((x0 + 4, y0 + 3), f"S{sh['shot_idx']}#{ci+1} {c['dur_s']}s q{c['quality_1_10']} L{int(c['luma'])}", font=font, fill=(250, 204, 21))
+            draw.text((x0 + 4, y0 + 19), c["name"][:29], font=font, fill=(226, 232, 240))
+            im = extract_frame_pil(Path(c["path"]), min(float(c["dur_s"]) * 0.45, 1.5), (tw, th))
+            if im:
+                canvas.paste(im, (x0, y0 + hdr))
+    out_jpg = ROOT / "products" / sku / "wf29_viral_a" / "real_only_candidates_7slots.jpg"
+    canvas.save(out_jpg, quality=88)
+    print(f"  📸 实拍候选总览图: {out_jpg}", flush=True)
+    return out_jpg
+
+
 def stage_assemble(
     sku: str,
     skeleton_path: Path,
@@ -576,6 +622,7 @@ def stage_assemble(
     variant_idx: int = 0,
     persona_id: str = "vn_saigon_mom",
     no_subtitles: bool = False,
+    real_only: bool = False,
 ) -> dict:
     skel = json.loads(skeleton_path.read_text(encoding="utf-8"))
     bank_idx = json.loads(index_path.read_text(encoding="utf-8"))
@@ -614,13 +661,28 @@ def stage_assemble(
         req_tags = [sh["action_tag"]] + list(sh.get("fallback_tags") or [])
         allow_faces = bool(sh.get("allow_face", False))
         prefer_names = [x.lower() for x in (sh.get("prefer_names") or [])]
+        pin_name = str(sh.get("pin_real_clip") or "").strip() if real_only else ""
         need_dur = vb["target_dur"]
 
         pick = None
-        for tag in req_tags:
+        if pin_name:
+            for c in clips:
+                if c["name"] == pin_name and (not is_ai_generated_clip(c["name"])) and Path(c["path"]).exists():
+                    pick = c
+                    break
+            if pick is None:
+                cand_p = Path(pin_name)
+                if cand_p.exists():
+                    inf = probe_video_info(cand_p)
+                    im = extract_frame_pil(cand_p, min(1.0, inf["dur_s"] * 0.4), (160, 284))
+                    lm = round(float(np.asarray(im, dtype=np.float32).mean()), 1) if im is not None else 128.0
+                    pick = {"name": cand_p.name, "path": str(cand_p), "dur_s": inf["dur_s"], "fps": inf["fps"], "quality_1_10": 9, "subject_type": "hands_only", "luma": lm}
+        for tag in (req_tags if pick is None else []):
             cands = []
             for c in clips:
                 if c["name"] in used_names:
+                    continue
+                if real_only and is_ai_generated_clip(c["name"]):
                     continue
                 if c.get("has_baked_text"):
                     continue
@@ -636,13 +698,15 @@ def stage_assemble(
                     continue
                 cands.append(c)
             if not cands:
-                # Relax duration slightly to >= 2.8s if exact long shot scarce
+                # Relax duration slightly to >= 2.4s if exact long shot scarce
                 for c in clips:
                     if c["name"] in used_names or c.get("has_baked_text") or c.get("action_tag") != tag:
                         continue
+                    if real_only and is_ai_generated_clip(c["name"]):
+                        continue
                     if (not allow_faces) and c.get("subject_type") not in ("hands_only", "object_macro"):
                         continue
-                    if int(c.get("quality_1_10") or 0) < 7 or float(c.get("dur_s") or 0) < 2.6:
+                    if int(c.get("quality_1_10") or 0) < 7 or float(c.get("dur_s") or 0) < 2.2:
                         continue
                     if Path(c["path"]).exists():
                         cands.append(c)
@@ -857,7 +921,7 @@ def stage_assemble(
 
 def main():
     ap = argparse.ArgumentParser(description="WF29 Viral Skeleton Shot-for-Shot Commercial Replacement Engine")
-    ap.add_argument("--stage", choices=["dissect", "index-bank", "assemble"], required=True)
+    ap.add_argument("--stage", choices=["dissect", "index-bank", "real-sheet", "assemble"], required=True)
     ap.add_argument("--sku", default="dishcloth_zero_vn")
     ap.add_argument("--viral", default=str(ROOT / "products" / "dishcloth_zero_vn" / "viral_autopsy" / "competitor_videos" / "fm_top_01_7678561702346083602.mp4"))
     ap.add_argument("--scene-thresh", type=float, default=0.28)
@@ -866,18 +930,22 @@ def main():
     ap.add_argument("--variant-idx", type=int, default=0)
     ap.add_argument("--persona", default="vn_saigon_mom")
     ap.add_argument("--no-subtitles", action="store_true")
+    ap.add_argument("--real-only", action="store_true", help="STRICTLY forbid all AI-generated clips (100% real-camera footage only!)")
     ap.add_argument("--retag", action="store_true")
     args = ap.parse_args()
+
+    base = ROOT / "products" / args.sku / "wf29_viral_a"
+    sk = Path(args.skeleton) if args.skeleton else (base / "viral_a_skeleton.json")
+    ix = Path(args.index) if args.index else (base / "shot_bank_index.json")
 
     if args.stage == "dissect":
         stage_dissect(args.sku, Path(args.viral), scene_thresh=args.scene_thresh)
     elif args.stage == "index-bank":
         stage_index_bank(args.sku, retag=args.retag)
+    elif args.stage == "real-sheet":
+        stage_real_sheet(args.sku, sk, ix)
     elif args.stage == "assemble":
-        base = ROOT / "products" / args.sku / "wf29_viral_a"
-        sk = Path(args.skeleton) if args.skeleton else (base / "viral_a_skeleton.json")
-        ix = Path(args.index) if args.index else (base / "shot_bank_index.json")
-        stage_assemble(args.sku, sk, ix, variant_idx=args.variant_idx, persona_id=args.persona, no_subtitles=args.no_subtitles)
+        stage_assemble(args.sku, sk, ix, variant_idx=args.variant_idx, persona_id=args.persona, no_subtitles=args.no_subtitles, real_only=args.real_only)
 
 
 if __name__ == "__main__":
