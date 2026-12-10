@@ -44,6 +44,13 @@
       "rule": "0%佣金实盘已证：H01细菌恐慌(CVR 26.1%/ROI 1.70盈利)与H06价格炸弹(CTR 2.48%/ROI 3.27)为转化赢家；H03不粘锅实测(2s 56.7%/6s 45.7%)为吸睛王；下一代 V2.4 定向杂交【H03强吸睛开头 + H01痛点/H06 20片34K价格炸弹收口】，彻底淘汰 H02(50K 0单)",
       "evidence": "WF19 160K₫实盘消耗逐条归因(2026-12-10 01:15 VN)",
       "promoted_at": "2026-12-09 12:16:20"
+    },
+    {
+      "id": "PB_WF26_MUSE_3LOCK",
+      "added_at": "2026-12-10 10:38 VN",
+      "title": "MuseCanvas 3-Lock 产品一致性 7×24 免费强对比镜头管线 (WF26)",
+      "mechanism": "单SKU实拍主图 -> muse-image-协议出Lock1脏污首帧 -> [Lock1首帧+原品图]双图链式编辑出Lock2像素锁死洁净尾帧 -> muse-video-协议(mode=frames, first_frame+last_frame)出5s 9:16视频 -> 多帧HSV颜色+运动质检门入shot_bank",
+      "verified_proof": "bathroom_magic_eraser_vn 实测 118s 出 6.56MB 9:16 视频($0成本)，全片三层金刚砂海绵0变形、真实手部擦拭水垢变透亮，已入库 products/bathroom_magic_eraser_vn/shot_bank/01_hook_pain/muse_3lock_01.mp4"
     }
   ],
   "anti_patterns": [
@@ -66,6 +73,12 @@
       "id": "AP04",
       "rule": "严禁在 01_hook_pain < 15 条或未经过 LRU 冷却的情况下反复调用同一批老镜头出新视频",
       "banned_at": "2026-12-09 07:28:50"
+    },
+    {
+      "id": "AP_JACKCAO_MIXED_CUT_BURN",
+      "added_at": "2026-12-10 10:38 VN",
+      "title": "jackcao $268 历史混剪三大死穴禁区",
+      "detail": "1) 无底价创意加热烧掉洗碗巾62.3%预算($138.11)把基础2.92 ROI拖死成1.10；2) 96条修眉刀混剪平均CVR仅3.8%、ROI 0.55(而商品卡CVR 21.05%/ROI 16.27)，其中高停划60.45%/CTR 3.30%视频因货不对板导致CVR 0%；3) 千条雷同空泛标题稀释探索致表现出色=0。"
     }
   ],
   "active_hypotheses": [

@@ -1,0 +1,115 @@
+{
+  "updated_at_vn": "2026-12-10 10:38 VN",
+  "shop": "jackcao (7494941859874899251)",
+  "date_range": "2026-10-01 ~ 2026-12-10",
+  "overall": {
+    "cost_usd": 268.06,
+    "orders": 407,
+    "gmv_usd": 309.9,
+    "cpa_usd": 0.66,
+    "roi": 1.16
+  },
+  "campaigns": [
+    {
+      "name": "商品GMV Max_金属洗碗巾_1737773079396844851",
+      "cost_usd": 221.55,
+      "basic_cost_usd": 83.44,
+      "basic_roi": 2.92,
+      "creative_nobid_boost_cost_usd": 138.11,
+      "orders": 345,
+      "gmv_usd": 243.25,
+      "overall_roi": 1.1,
+      "pool_total_videos": 1714,
+      "explored": 167,
+      "excellent": 0,
+      "lesson": "Basic GMV Max hit ROI 2.92 ($83.44 spend), but no-bid Creative Boost burned $138.11 (62.3% of budget) on generic mixed-cuts & dragged total ROI down to 1.10!"
+    },
+    {
+      "name": "修眉刀_GMVMax_20261112",
+      "cost_usd": 45.97,
+      "basic_cost_usd": 42.84,
+      "creative_nobid_boost_cost_usd": 3.13,
+      "orders": 61,
+      "gmv_usd": 64.73,
+      "overall_roi": 1.41,
+      "product_card": {
+        "cost_usd": 2.5,
+        "orders": 39,
+        "gmv_usd": 40.67,
+        "roi": 16.27,
+        "cvr_pct": 21.05
+      },
+      "mixed_cut_videos_aggregate": {
+        "count": 96,
+        "explored": 78,
+        "excellent": 0,
+        "cost_usd": 43.47,
+        "orders": 22,
+        "gmv_usd": 24.06,
+        "roi": 0.55
+      },
+      "notable_videos": [
+        {
+          "item_id": "7707976242003283207",
+          "cost_usd": 14.99,
+          "imp": 48868,
+          "ctr_pct": 0.91,
+          "cvr_pct": 3.8,
+          "p2s_pct": 45.64,
+          "p6s_pct": 18.79,
+          "orders": 4,
+          "roi": 0.3,
+          "verdict": "HIGH_BURN_LOW_CVR"
+        },
+        {
+          "item_id": "7707178645739146503",
+          "cost_usd": 3.5,
+          "imp": 10634,
+          "ctr_pct": 3.3,
+          "cvr_pct": 0.0,
+          "p2s_pct": 60.45,
+          "p6s_pct": 19.55,
+          "orders": 1,
+          "roi": 0.25,
+          "verdict": "CLICKBAIT_ZERO_CVR_MISMATCH"
+        },
+        {
+          "item_id": "7707975957176438022",
+          "cost_usd": 1.76,
+          "imp": 7842,
+          "ctr_pct": 0.45,
+          "cvr_pct": 11.43,
+          "p2s_pct": 20.05,
+          "orders": 3,
+          "roi": 2.18,
+          "verdict": "HIGH_CVR_PROFITABLE"
+        },
+        {
+          "item_id": "7707973939061886229",
+          "cost_usd": 0.76,
+          "imp": 4533,
+          "ctr_pct": 0.51,
+          "cvr_pct": 13.04,
+          "p2s_pct": 22.54,
+          "orders": 1,
+          "roi": 2.0,
+          "verdict": "HIGH_CVR_PROFITABLE"
+        }
+      ]
+    },
+    {
+      "name": "DE3_cloth_NEW_1738748764355396915_20USD_7D",
+      "cost_usd": 0.54,
+      "orders": 1,
+      "gmv_usd": 1.93,
+      "roi": 3.57,
+      "lesson": "Higher AOV ($1.93 ≈ 49K₫) instantaneously produced ROI 3.57."
+    }
+  ],
+  "distilled_hard_rules": [
+    "NEVER dump 100~1700 generic mixed-cut videos with identical/vague captions ('dao cạo lông mày 2 đầu', 'Nhanh tay lấy món hữu ích...') -> 0 excellent creatives & 0.55 ROI!",
+    "CVR >= 11% is the TRUE profitability dividing line (not just 2s/CTR): video 7707178645739146503 had 60.45% 2s & 3.30% CTR yet 0% CVR because opening visual mismatched real product/offer.",
+    "Product Card hit 21.05% CVR & 16.27 ROI because it showed exact real product + clear price/bundle -> videos MUST visually lock exact real product (WF26 MuseCanvas 3-Lock!) + explicit price/combo end-card.",
+    "NEVER let unguarded no-bid Creative Boost burn >30% of campaign spend: on jackcao dishcloth, basic GMV Max ran ROI 2.92 while unguarded boost burned $138.11 and crushed ROI to 1.10!"
+  ]
+}
