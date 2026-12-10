@@ -147,6 +147,29 @@ SKU_3LOCK_PRESETS: dict[str, dict] = {
             }
         },
     },
+    "laptop_stand_mini_vn": {
+        "name_zh": "7mm超薄隐形铝合金折叠笔记本支架",
+        "slot": "01_hook_pain",
+        "ref_candidates": [
+            PRODUCTS_DIR / "laptop_stand_mini_vn" / "product_identity.png",
+            READY_DIR / "laptop_stand_mini_v3" / "images" / "main_01_v3_magazine_cover.png",
+        ],
+        "product_dna": "exact ultra-slim 7mm matte silver zinc-alloy mini foldable laptop kickstand foot with a compact rounded U-shaped flip leg and small dark-grey silicone anti-slip pad attached to the rear underside of a sleek silver laptop from the reference image",
+        "before_scene": (
+            "Vertical 9:16 candid handheld smartphone UGC low-angle SIDE-PROFILE photo on a bright wooden desk. "
+            "An ALREADY-OPEN silver laptop sits tilted slightly up in side view with its screen open at 110 degrees; a user's hand gently tilts the rear underside edge of the open laptop up by 4cm showing the {dna} stuck neatly FLAT on the smooth aluminum bottom casing (folded flat, zero parts on the keyboard or screen!). "
+            "Authentic smartphone realism, zero text, zero watermark."
+        ),
+        "after_scene": (
+            "Strictly edit Image 1 keeping the EXACT same wooden desk, already-open silver laptop, cafe background, lighting, and the {dna} adhered ONLY to the bottom underside casing of the laptop (NEVER touching keyboard or screen). "
+            "The tiny U-shaped matte silver kickstand leg on the underside is now flipped downward against the desk, propping the rear base of the open silver laptop up cleanly at a 15-degree ergonomic angle with an empty triangular airflow gap directly beneath the bottom aluminum casing. Zero text."
+        ),
+        "video_motion": (
+            "Smooth continuous 5-second vertical 9:16 low-angle side-profile tech UGC demo starting from frame 1: "
+            "keeping the laptop lid already open, the user's finger flicks open the tiny 7mm matte silver U-shaped kickstand adhered underneath the rear bottom casing and sets the laptop gently back down onto the wooden desk so the entire keyboard base sits elevated at a sturdy 15-degree angle with clear cooling airflow underneath. "
+            "Keep the tiny silver kickstand ONLY underneath the bottom casing with ZERO morphing. Zero text."
+        ),
+    },
     "oval_face_sponge_vn": {
         "name_zh": "椭圆带手带洗脸扑",
         "slot": "01_hook_pain",
