@@ -16,7 +16,9 @@
     {"code": "FACE_OR_ACTION_OCCLUSION", "desc_zh": "贴片/横幅遮挡人脸或核心手部演示动作，或促销卡提前出现在中段"},
     {"code": "PHONE_BORDER_OR_PIP", "desc_zh": "画面含圆角手机白框、重度黑边或原片角落画中画(PiP)贴纸"},
     {"code": "DUPLICATE_CAPTION", "desc_zh": "发布标题与过去 30 天历史标题词组重合度 >= 0.65"},
-    {"code": "MISSING_ZH_TRANSLATION", "desc_zh": "缺少供老板审阅的越中双语逐句翻译对照"}
+    {"code": "MISSING_ZH_TRANSLATION", "desc_zh": "缺少供老板审阅的越中双语逐句翻译对照"},
+    {"code": "CHEAP_HARDAD_SPLIT_OR_BOTTOM_CARD", "desc_zh": "含厚重上下VS分屏条、黑底黄字硬广横幅或底部遮屏1/3大白广告卡（实盘6/6全0单）"},
+    {"code": "TEXT_VISUAL_CONTRADICTION", "desc_zh": "文字/口播说旧海绵或生锈钢丝球却配了自家银丝布洗锅画面"}
   ],
   "l1_objective_gates": {
     "frame0_ts": 0.10,
@@ -27,7 +29,7 @@
     "audio_mean_db_min": -25.0,
     "dhash_max_sim": 0.78,
     "duration_min_s": 11.5,
-    "duration_max_s": 25.0
+    "duration_max_s": 45.0
   },
   "l2_funnel_axes": [
     {"id": "D1_hook_2s", "name_zh": "2秒停划钩子 (2s播放率)", "max_pts": 25, "min_pass_pts": 22, "frames": [1, 2, 3]},

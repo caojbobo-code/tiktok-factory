@@ -30,6 +30,8 @@ _OPENERS_BY_ARCH: dict[str, list[tuple[str, str]]] = {
         ("Đừng để cặn thức ăn bám mốc trong giẻ rửa chén nữa mấy chị ơi!", "姐妹们别再让食物残渣在洗碗布里发霉了！"),
         ("Thấy miếng rửa bát cũ nhớt hôi là vứt liền, dùng lưới bạc sạch kin kít!", "看到旧洗碗布又滑又臭就立刻扔，换银丝布洗得嘎吱响！"),
         ("Chị em nội trợ ơi, bỏ búi sắt đâm tay chuyển sang khăn lưới bạc ngay!", "主妇姐妹们，快扔掉扎手铁丝球换银丝洗碗布！"),
+        ("Vứt ngay miếng lưới đỏ dính đầy cơm thừa đi mấy bà, xài lưới bạc bọt mịn cực sạch!", "姐妹们快扔掉粘满剩饭的红网兜，银丝布起泡绵密超干净！"),
+        ("Khăn rửa chén cũ ẩm mốc hôi tanh là nguồn vi khuẩn đó, đổi lưới bạc ngay!", "旧洗碗布潮湿发霉发腥全是细菌，快换双层银丝布！"),
     ],
     "H02_INSTANT_WIPE": [
         ("Chà đúng 1 đường đáy nồi cháy đen sạch bong sáng loáng luôn mấy bà!", "擦一趟焦黑锅底直接光亮如新啊姐妹们！"),
@@ -38,6 +40,9 @@ _OPENERS_BY_ARCH: dict[str, list[tuple[str, str]]] = {
         ("Đánh bay vết dầu mỡ bếp ga trong tích tắc mà cực kỳ êm tay nha mấy vợ!", "一秒打掉燃气灶重油污而且超级护手啊姐妹们！"),
         ("Cọ tới đâu sạch bóng tới đó, tạo bọt siêu nhiều đỡ hao nước rửa chén!", "刷到哪亮到哪，起泡巨多还省洗洁精！"),
         ("Đáy nồi đen thui gặp khăn lưới bạc 2 lớp là đi sạch trơn trong 3 giây!", "黑漆漆锅底遇到双层银丝布3秒全干净！"),
+        ("Hội đi làm ở trọ mệt mỏi nhìn nồi cháy bếp dầu thì thử ngay cứu tinh lưới bạc này!", "上班租房党累得看到焦锅油灶崩溃？快试试银丝布救星！"),
+        ("Bếp ga bám dầu cam dày cộp lau nhẹ vài đường sạch tinh khỏi ngâm nước mấy bà ơi!", "燃气灶厚重油垢轻擦几下就干干净净，根本不用泡水！"),
+        ("Xịt nước rửa chén lên khăn lưới bạc bọt trắng đầy tay, quẹt nhẹ sạch bong chảo dầu!", "洗洁精挤银丝布满手白泡，轻擦一下油锅瞬间锃亮！"),
     ],
     "H03_NONSTICK_TEST": [
         ("Test cọ mạnh lên chảo chống dính 0 vết xước luôn mấy chị ơi!", "实测猛刷不粘锅零划痕啊姐妹们！"),
@@ -46,6 +51,7 @@ _OPENERS_BY_ARCH: dict[str, list[tuple[str, str]]] = {
         ("Vừa sạch bóng nồi chảo vừa không đứt vụn sợi thép rơi vào đồ ăn mấy bà!", "既把锅刷亮又不会掉碎铁丝进饭菜里啊姐妹们！"),
         ("Cọ chảo chống dính êm ru không trầy xước, mấy chị nội trợ nên thử liền!", "刷不粘锅丝滑零刮痕，主妇姐妹一定要试试！"),
         ("An toàn êm ái cho chảo chống dính, rửa rau củ lau bếp đều đỉnh!", "对不粘锅温和安全，洗果蔬擦灶台都超绝！"),
+        ("Chảo chiên dính dầu ớt dày cộm lau 1 lượt sạch trơn bảo vệ lớp chống dính nguyên vẹn!", "沾满辣椒油的不粘锅一擦即净，涂层完好无损！"),
     ],
     "H04_VS_CONTRAST": [
         ("So sánh trực tiếp búi sắt cũ rỉ sét vs khăn lưới bạc 2 lớp mới nè mấy bà!", "直接对比生锈旧铁丝球 vs 新款双层银丝布啊姐妹们！"),
@@ -64,21 +70,22 @@ _OPENERS_BY_ARCH: dict[str, list[tuple[str, str]]] = {
         ("Khô nhanh gấp mấy lần khăn vải thường, đỡ hẳn mùi tanh trong bồn rửa chén!", "干得比普通布快几倍，水槽彻底没腥味！"),
     ],
     "H06_VALUE_BOMB": [
-        ("19 cành được hẳn 10 miếng, em chốt luôn 20 miếng 34 cành xài cả năm mấy bà!", "19K拿10片，我自己直接拍20片34K用一整年姐妹们！"),
+        ("25 cành được 10 miếng, thêm 9 cành lấy hẳn 20 miếng 34K xài cả năm mấy bà!", "25K拿10片，加9K直接拍20片34K用一整年姐妹们！"),
         ("Tính ra chưa tới 1.7 cành một miếng khăn lưới bạc 2 lớp, rẻ hơn ngoài chợ một nửa!", "算下来双层银丝布不到1.7K一片，比菜市场便宜一半！"),
         ("Combo 20 miếng chỉ 34K freeship, mua 1 lần thay khăn sạch quanh năm mấy chị!", "20片组合只要34K包邮，买一次全年常换新布！"),
-        ("Giá tận kho hạt dẻ quá trời: 10 miếng 19K, 50 miếng chỉ 65K thôi mấy vợ ơi!", "仓库白菜价太香了：10片19K、50片只要65K姐妹们！"),
-        ("Chị em săn rần rần combo 10-20 khăn lưới bạc, tính ra quá hời luôn á!", "姐妹们疯抢10-20片银丝布组合，算下来巨划算！"),
-        ("Deal 12.12 kho Bình Dương: 19K=10 miếng, 34K=20 miếng dùng cả năm chưa hết!", "平阳仓12.12特惠：19K=10片、34K=20片用一年用不完！"),
+        ("Giá tận kho Bình Dương hạt dẻ: 20 miếng 34K, 50 miếng chỉ 65K thôi mấy vợ ơi!", "平阳仓白菜价太香了：20片34K、50片只要65K姐妹们！"),
+        ("Chị em săn rần rần combo 20-50 khăn lưới bạc, thay mới mỗi tuần siêu vệ sinh!", "姐妹们疯抢20-50片银丝布组合，每周换新超卫生！"),
+        ("Deal kho Bình Dương: 25K=10 miếng, 34K=20 miếng dùng cả năm chưa hết!", "平阳仓特惠：25K=10片、34K=20片用一年用不完！"),
+        ("Nhà đông người cứ chốt xấp 20 hoặc 50 miếng 2 lớp khóa viền cực bền tiết kiệm!", "大家庭直接囤20或50片双层锁边装，耐用又省钱！"),
     ],
 }
 
 _CLOSERS_FOMO: list[tuple[str, str]] = [
     ("Tranh thủ bấm giỏ hàng kẻo vài bữa tăng giá tiếc lắm!", "赶紧点购物车不然过几天涨价太可惜！"),
-    ("Bấm giỏ hàng góc trái chốt combo 10-20 miếng liền nha!", "点左下角购物车马上下单10-20片装！"),
+    ("Bấm giỏ hàng góc trái chốt combo 20 miếng 34K liền nha!", "点左下角购物车马上下单20片34K装！"),
     ("Đang freeship giá hời, mua thử kẻo về giá gốc tiếc đó!", "正包邮特价，快买来试试不然恢复原价后悔！"),
-    ("Chốt ngay hôm nay để nhận deal 19K-34K nhé mấy chị!", "今天就拍下享19K-34K特价哦姐妹们！"),
-    ("Hàng sẵn kho giao nhanh, nhấn giỏ hàng mua liền tay!", "现货速发，点购物车立刻抢！"),
+    ("Chốt ngay hôm nay để nhận deal 34K-65K nhé mấy chị!", "今天就拍下享34K-65K特价哦姐妹们！"),
+    ("Hàng sẵn kho Bình Dương giao nhanh, nhấn giỏ hàng mua liền tay!", "平阳仓现货速发，点购物车立刻抢！"),
     ("Ưu đãi có hạn, đặt combo 20 miếng cho tiết kiệm nha!", "优惠有限，拍20片装最省钱哦！"),
 ]
 

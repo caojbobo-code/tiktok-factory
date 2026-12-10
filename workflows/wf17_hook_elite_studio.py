@@ -30,6 +30,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
+import csv
 import importlib.util
 import json
 import math
@@ -46,7 +47,7 @@ from pathlib import Path
 import edge_tts
 import imageio_ffmpeg
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 ENGINE_DIR = ROOT / "engine"
@@ -894,6 +895,147 @@ HOOK_ARCHETYPES: list[dict] = [
             "平阳仓特惠20片34K、50片65K包邮，赶紧点购物车下单！",
         ],
     },
+    # =========================================================================
+    # V3.0 FULL-SCREEN NATIVE 5-SLOT LONG-SHOT PACK (Zero Hard-Ad Split / Zero Bottom White Card!)
+    # Engineered from Good-vs-Bad Autopsy (6/6 Native = 122 orders ROI 2.04-3.72 vs 6/6 Split = 0 orders)
+    # + FastMoss 36.79万单 TOP15 Formula + 光羽 5-Axis Audience Matrix × Pre-Render Audit CSV!
+    # =========================================================================
+    {
+        "id": "V30_FOAM_REDNET_MOM",
+        "archetype": "H01_BACTERIA_SHOCK",
+        "psychology_engine": "P5_V3_NATIVE_FOAM_REDNET_MOM",
+        "audience_segment": "传统越南家庭主妇/宝妈 (24/25)",
+        "v3_native_long": True,
+        "split_vs": False,
+        "hook_zh": "【V3.0全屏原生长镜 #1 · 传统主妇】0-3s起泡破疑+越南红网兜菜渣痛点 × 西贡宝妈Chị Lan",
+        "tag_text": "SẠCH BONG 3S",
+        "tag_color": (220, 38, 38),
+        "hook_line1": "BỎ NGAY MIẾNG LƯỚI ĐỎ BÁM CƠM CANH!",
+        "hook_line2": "KHĂN LƯỚI BẠC TẠO BỌT · 20 MIẾNG 34K",
+        "hook_style": "ugc_native",
+        "prefer_hook_keywords": ["dp13_vn_red_net", "dp03_moldy_sponge", "pain"],
+        "prefer_slot2_keywords": ["muse_3lock_20261210_080509", "muse_3lock", "demo"],
+        "voice": "vi-VN-HoaiMyNeural",
+        "persona_id": "vn_saigon_mom",
+        "rate": "+8%",
+        "pitch": "+1Hz",
+        "beats": [
+            ("01_hook_pain", "Mấy bà ơi, bỏ ngay miếng lưới đỏ bám cơm canh hôi rình đi! Sợ khăn lưới bạc không bọt thì nhìn nè, xịt rửa chén bọt bông mịn luôn!"),
+            ("02_action_demo", "Đáy nồi cháy đen với chảo dầu mỡ lâu ngày, em chà khăn lưới bạc hai lớp một đường là sáng bóng, không rỉ sét không đau tay."),
+            ("03_proof_result", "Rửa xong xả vòi nước đúng ba giây dầu mỡ trôi tuột hết, treo năm phút khô ráo không bao giờ có mùi hôi bếp."),
+            ("04_product_closeup", "Em tự chốt nguyên xấp hai mươi miếng dày dặn khóa viền chắc chắn, thay mới dần cả năm tính ra chỉ một nghìn bảy một miếng."),
+            ("05_cta_final", "Kho Bình Dương trợ giá mười miếng hai lăm cành, thêm chín cành lấy hai mươi miếng ba tư cành freeship! Bấm giỏ trái liền nha!"),
+        ],
+        "beats_zh": [
+            "姐妹们赶紧扔掉粘满米粒鱼汤发臭的红塑料网兜洗碗球吧！怕银丝布不起泡的看好了，挤点洗洁精立马搓出绵密白泡！",
+            "烧焦黑锅底和陈年油锅，拿双层银丝布轻轻一擦直接锃亮，完全不扎手也不会像老铁丝球那样生锈。",
+            "最爽的是洗完放水龙头下冲3秒油污瞬间流光，绝不卡菜渣，挂起来5分钟就干爽绝不发臭。",
+            "我自己直接囤了厚厚一叠20片锁边加厚款，全年常换新算下来一片只要1.7K超划算。",
+            "平阳仓特惠10片25K，加9K翻倍拿20片34K包邮！姐妹们赶紧点左下角小黄车别等优惠结束啦！",
+        ],
+    },
+    {
+        "id": "V30_NONSTICK_HUSBAND",
+        "archetype": "H03_NONSTICK_TEST",
+        "psychology_engine": "P7_V3_NATIVE_NONSTICK_HUSBAND",
+        "audience_segment": "不粘锅/高价厨具家庭 (24/25)",
+        "v3_native_long": True,
+        "split_vs": False,
+        "hook_zh": "【V3.0全屏原生长镜 #2 · 不粘锅家庭】生锈铁丝球刮花涂层的痛点 × 实测男声Anh Tuấn",
+        "tag_text": "0 XƯỚC CHẢO",
+        "tag_color": (5, 150, 105),
+        "hook_line1": "ĐỪNG LẤY BÚI SẮT CỌ HỎNG CHẢO CHỐNG DÍNH!",
+        "hook_line2": "LƯỚI BẠC 2 LỚP 0 XƯỚC · 20 MIẾNG 34K",
+        "hook_style": "ugc_native",
+        "prefer_hook_keywords": ["dp02_rusty_steel_wool", "dp05_chili_oil", "muse_3lock_20261209_222522"],
+        "prefer_slot2_keywords": ["muse_3lock_20261209_222522", "nonstick", "demo"],
+        "voice": "vi-VN-NamMinhNeural",
+        "persona_id": "vn_husband_tester",
+        "rate": "+8%",
+        "pitch": "+0Hz",
+        "beats": [
+            ("01_hook_pain", "Chảo chống dính mấy trăm nghìn mà còn lấy búi sắt gỉ cọ tróc lớp phủ là phí cả cái chảo luôn đó anh chị ơi!"),
+            ("02_action_demo", "Đổi qua khăn lưới bạc hai lớp này, chảo đầy dầu ớt chỉ cần lau nhẹ một lượt là sạch bong mà mặt chảo vẫn láng mịn 0 vết xước."),
+            ("03_proof_result", "Sợi lưới bạc mềm êm vò không châm chích tay, xả vòi nước ba giây trôi sạch dầu mỡ không nhớt rít khó chịu."),
+            ("04_product_closeup", "Xấp hai mươi miếng chuẩn hai mươi nhân hai mươi xăng ti mét, may viền chắc chắn chà nồi quanh năm không bung sợi."),
+            ("05_cta_final", "Kho Bình Dương xả giá hai mươi miếng ba tư nghìn, năm mươi miếng sáu lăm nghìn freeship. Anh chị bấm giỏ trái đặt liền nha!"),
+        ],
+        "beats_zh": [
+            "花几百K买的不粘锅还在用生锈铁丝球刮花涂层太心疼啦，看这一道道划痕整个锅都报废了！",
+            "自从家里换了这款双层银丝布，满锅红辣椒油和焦糊酱汁轻轻一擦就干干净净，锅面顺滑零划痕。",
+            "银丝网面柔软不扎手，揉搓起泡超轻松，洗完水龙头一冲油污秒净不挂油不发黏。",
+            "厚厚一叠20片标准20×20cm大尺寸，四周精密锁边全年猛刷不散边、不掉铁屑。",
+            "今天平阳仓直发20片仅34K、50片65K包邮，赶紧点左下角购物车给家里囤上！",
+        ],
+    },
+    {
+        "id": "V30_GREASE_RENTER",
+        "archetype": "H02_INSTANT_WIPE",
+        "psychology_engine": "P4_V3_NATIVE_GREASE_RENTER",
+        "audience_segment": "上班族/年轻租房快手做饭党 (22/25)",
+        "v3_native_long": True,
+        "split_vs": False,
+        "hook_zh": "【V3.0全屏原生长镜 #3 · 租房上班族】焦底黑锅/厚油燃气灶痛点 × 胡志明闺蜜Bé My",
+        "tag_text": "SẠCH NHANH 3S",
+        "tag_color": (217, 119, 6),
+        "hook_line1": "ĐÁY NỒI CHÁY ĐEN & BẾP GA ĐÓNG DẦU MỠ?",
+        "hook_line2": "LAU NHẸ SẠCH BONG · KHÔ NHANH 5 PHÚT",
+        "hook_style": "ugc_native",
+        "prefer_hook_keywords": ["dp01_burnt_wok", "dp04_greasy_gas_stove", "dp06_range_hood"],
+        "prefer_slot2_keywords": ["muse_3lock_20261209_221916", "demo", "pan"],
+        "voice": "vi-VN-HoaiMyNeural",
+        "persona_id": "vn_hcm_bestie",
+        "rate": "+8%",
+        "pitch": "+2Hz",
+        "beats": [
+            ("01_hook_pain", "Đi làm về mệt chỉ muốn ăn gọn mà nhìn đáy nồi cháy đen với bếp ga đóng dầu mỡ là muốn bỏ bữa luôn mấy bà ơi!"),
+            ("02_action_demo", "Thử khăn lưới bạc cứu tinh hội ở trọ nè! Cọ trực tiếp vết cháy nồi với dầu bếp vài đường sạch kin kít khỏi ngâm nước."),
+            ("03_proof_result", "Lưới thưa thoáng khí rửa xong vắt nhẹ treo lên là khô cong, phòng trọ nhỏ không lo mùi hôi ẩm mốc như mút cũ."),
+            ("04_product_closeup", "Nguyên xấp hai mươi miếng dày dặn nặng tay, chia riêng miếng rửa chén, lau bếp, lau bàn ăn cực kỳ gọn gàng sạch sẽ."),
+            ("05_cta_final", "Mười miếng hai lăm cành, khuyên thật lấy thẳng hai mươi miếng ba tư cành freeship siêu hời! Bấm giỏ cam góc trái chốt liền nha!"),
+        ],
+        "beats_zh": [
+            "姐妹们下班累得只想快手吃顿饭，看到烧焦大黑锅和厚油燃气灶是不是瞬间崩溃？",
+            "快试试这款银丝洗碗布简直是租房党救星！直接刷焦底锅和灶台厚油几下就亮，根本不用泡水一小时。",
+            "网格透气洗完一拧挂上立马速干，小出租屋也完全不担心像旧海绵那样发臭发霉。",
+            "拿上一整叠20片厚实沉手，专门分片洗碗、擦灶台、擦餐桌干净又卫生。",
+            "10片25K，但真心建议加9K直接拍20片34K包邮最划算！赶紧点左下角小黄车锁定优惠！",
+        ],
+    },
+    {
+        "id": "V30_VALUE_STOCKUP_NORTH",
+        "archetype": "H06_VALUE_BOMB",
+        "psychology_engine": "P2_P6_V3_NATIVE_STOCKUP_NORTH",
+        "audience_segment": "精打细算囤货大家庭 (22/25)",
+        "v3_native_long": True,
+        "split_vs": False,
+        "hook_zh": "【V3.0全屏原生长镜 #4 · 大家庭囤货】发霉海绵渗黑水健康恐惧 × 河内测评姐Chị Hà",
+        "tag_text": "20 MIẾNG 34K",
+        "tag_color": (124, 58, 237),
+        "hook_line1": "MỘT NGƯỜI RỬA BÁT · CẢ NHÀ ĂN VI KHUẨN?",
+        "hook_line2": "THAY KHĂN LƯỚI BẠC · 50 MIẾNG CHỈ 65K",
+        "hook_style": "ugc_native",
+        "prefer_hook_keywords": ["dp03_moldy_sponge", "dp08_sink_strainer", "dp07_greasy_glass_lid"],
+        "prefer_slot2_keywords": ["muse_3lock", "demo", "proof"],
+        "voice": "vi-VN-HoaiMyNeural",
+        "persona_id": "vn_hanoi_reviewer",
+        "rate": "+8%",
+        "pitch": "-1Hz",
+        "beats": [
+            ("01_hook_pain", "Một người rửa bát cả nhà ăn vi khuẩn là có thật đó các chị ơi! Nhìn miếng mút cũ thấm nước dầu đen ngòm ẩm mốc kìa!"),
+            ("02_action_demo", "Đổi sang khăn lưới bạc hai lớp ngay các chị, vừa mềm mịn tạo bọt nhanh vừa đánh bay dầu mỡ nồi niêu nắp vung sạch bóng."),
+            ("03_proof_result", "Không giữ nước bẩn, không rụng vụn sắt như búi cọ cũ, xả qua vòi nước là sạch tinh tươm yên tâm sức khỏe cả nhà."),
+            ("04_product_closeup", "Nhà đông người cứ lấy combo hai mươi hoặc năm mươi miếng thay mới mỗi tuần, tính ra rẻ hơn mua chợ một nửa."),
+            ("05_cta_final", "Giá kho Bình Dương hôm nay hai mươi miếng ba tư nghìn, năm mươi miếng sáu lăm nghìn freeship! Nhấn giỏ trái kẻo về giá gốc nhé!"),
+        ],
+        "beats_zh": [
+            "姐妹们一人洗碗全家吃细菌是真的！看这发霉旧海绵挤出满池黑油水，怎么可能洗得干净碗？",
+            "赶紧换成双层银丝洗碗布吧，柔软起泡快，锅底油垢、锅盖油边和水槽黏泥轻松刷净。",
+            "最重要的是不积脏水、不掉铁屑，洗完水龙头一冲干干净净，全家入口健康更安心。",
+            "家里人多直接囤20片或50片组合装，每周换一片新布，算下来比菜市场便宜一半！",
+            "平阳仓今天特惠20片仅34K、50片仅65K包邮到家，姐妹们抓紧点左下角购物车别等明天涨价！",
+        ],
+    },
 ]
 
 
@@ -1223,13 +1365,13 @@ def render_hook_banner_png(spec: dict, out_png: Path, y_top: int = 104, slim: bo
 
 
 def render_final_promo_card_png(identity_png: Path, out_png: Path, promo_spec: dict | None = None) -> None:
-    """Render native TikTok Shop VN bottom-left promo card for FINAL 3.2 SECONDS ONLY (zero mid-video occlusion!)."""
+    """Render native TikTok Shop VN bottom-left promo card for FINAL 3.2 SECONDS ONLY (legacy V2 fallback)."""
     ps = promo_spec or {
         "badge": "DEAL HOT · FREESHIP",
         "title": "Khăn Lưới Bạc Không Dính Dầu",
-        "price_line1": "10 MIẾNG: 19.000đ",
-        "price_line2": "20 MIẾNG: 34K  |  50 MIẾNG: 65K",
-        "cta": "BẤM GIỎ HÀNG MUA NGAY >>",
+        "price_line1": "20 MIẾNG: 34.000đ (BÁN CHẠY)",
+        "price_line2": "10 MIẾNG: 25K  |  50 MIẾNG: 65K",
+        "cta": "BẤM GIỎ HÀNG CHỐT 20 MIẾNG >>",
     }
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
@@ -1283,6 +1425,126 @@ def render_final_promo_card_png(identity_png: Path, out_png: Path, promo_spec: d
     draw.text((rx + ((x1 - 16 - rx) - (cb[2] - cb[0])) // 2, btn_y0 + (44 - (cb[3] - cb[1])) // 2 - 2), cta, font=f_c, fill=(255, 255, 255, 255))
 
     img.save(out_png)
+
+
+def render_top_right_native_shop_card_png(identity_png: Path, out_png: Path, promo_spec: dict | None = None) -> None:
+    """V3.0 Proven 75-Order Winner (G5) Top-Right Native TikTok Shop Product Card Sticker.
+    Compact translucent rounded card strictly in upper-right safe zone (x: 504..704, y: 112..346, ~27% width)
+    — NEVER blocks center subject, faces, hands, or bottom 1/3!
+    """
+    ps = promo_spec or {
+        "badge": "FREESHIP",
+        "title": "Khăn Lưới Bạc 2 Lớp",
+        "price_line1": "20 MIẾNG · 34K",
+        "price_line2": "10M: 25K | 50M: 65K",
+    }
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+
+    x0, y0, x1, y1 = 504, 112, 704, 348
+    card_w = x1 - x0
+    draw_rounded_box(draw, [x0 + 3, y0 + 5, x1 + 3, y1 + 5], radius=18, fill=(0, 0, 0, 95))
+    draw_rounded_box(draw, [x0, y0, x1, y1], radius=18, fill=(255, 255, 255, 236), outline=(254, 44, 85, 210), width=2)
+
+    # Compact crisp product thumbnail on top (176x118)
+    tx0, ty0, tw, th = x0 + 12, y0 + 10, card_w - 24, 116
+    if identity_png.exists():
+        prod = Image.open(identity_png).convert("RGBA")
+        prod = ImageOps.fit(prod, (tw, th), method=Image.Resampling.LANCZOS)
+        mask = Image.new("L", (tw, th), 0)
+        ImageDraw.Draw(mask).rounded_rectangle([0, 0, tw, th], radius=12, fill=255)
+        img.paste(prod, (tx0, ty0), mask)
+
+    # Tiny native TikTok Shop red pill overlaid on top-left of thumbnail
+    f_b = load_vn_font(13, bold=True)
+    btxt = "TikTok Shop · FREESHIP"
+    bb = draw.textbbox((0, 0), btxt, font=f_b)
+    draw_rounded_box(draw, [tx0 + 4, ty0 + 4, tx0 + 4 + (bb[2] - bb[0]) + 12, ty0 + 24], radius=7, fill=(254, 44, 85, 240))
+    draw.text((tx0 + 10, ty0 + 6), btxt, font=f_b, fill=(255, 255, 255, 255))
+
+    # Crisp live price stack (strictly matching real shop prices!)
+    p1_raw = str(ps.get("price_line1") or "20 MIẾNG: 34K")
+    p1 = p1_raw.replace("(BÁN CHẠY)", "").replace(".000đ", "K").strip()
+    p2_raw = str(ps.get("price_line2") or "10M: 25K | 50M: 65K")
+    p2 = p2_raw.replace("MIẾNG:", "M:").replace("  |  ", " | ").strip()
+    title = str(ps.get("title") or "Khăn Lưới Bạc 2 Lớp")[:24]
+
+    f_t = fit_font_to_width(draw, title, card_w - 20, 16, 12, bold=True)
+    f_p1 = fit_font_to_width(draw, p1, card_w - 20, 21, 15, bold=True)
+    f_p2 = fit_font_to_width(draw, p2, card_w - 20, 14, 11, bold=True)
+    draw.text((x0 + 12, ty0 + th + 8), title, font=f_t, fill=(15, 23, 42, 255))
+    draw.text((x0 + 12, ty0 + th + 30), p1, font=f_p1, fill=(225, 29, 72, 255))
+    draw.text((x0 + 12, ty0 + th + 57), p2, font=f_p2, fill=(51, 65, 85, 255))
+
+    # Compact orange mini CTA pill
+    draw_rounded_box(draw, [x0 + 12, y1 - 32, x1 - 12, y1 - 8], radius=9, fill=(249, 115, 22, 255))
+    cta_txt = "<< GIỎ HÀNG GÓC TRÁI"
+    f_c = fit_font_to_width(draw, cta_txt, card_w - 32, 13, 10, bold=True)
+    cb = draw.textbbox((0, 0), cta_txt, font=f_c)
+    draw.text((x0 + (card_w - (cb[2] - cb[0])) // 2, y1 - 28), cta_txt, font=f_c, fill=(255, 255, 255, 255))
+    img.save(out_png)
+
+
+def run_pre_render_audit_csv(
+    spec: dict,
+    clips: list[dict],
+    beat_durs: list[float],
+    promo_spec: dict | None,
+    csv_path: Path,
+    v3_native_long: bool,
+) -> tuple[bool, list[str]]:
+    """光羽 #18 Mechanical Pre-Render Audit Gate (writes pre_render_audit.csv BEFORE FFmpeg!)."""
+    total_dur = round(sum(beat_durs), 2)
+    avg_shot = round(total_dur / max(1, len(clips)), 2)
+    min_clip_dur = round(min((float(c.get("dur") or 0.0) for c in clips), default=0.0), 2)
+    all_text = " ".join([
+        str(spec.get("hook_line1") or ""),
+        str(spec.get("hook_line2") or ""),
+        " ".join(t for _, t in spec.get("beats", [])),
+        json.dumps(promo_spec or {}, ensure_ascii=False),
+    ]).lower()
+
+    fails: list[str] = []
+    if v3_native_long:
+        if not (25.0 <= total_dur <= 43.0):
+            fails.append(f"total_dur={total_dur}s not in [25,43]")
+        if avg_shot < 3.5:
+            fails.append(f"avg_shot={avg_shot}s < 3.5s")
+        if min_clip_dur < 3.2:
+            fails.append(f"short_clip={min_clip_dur}s < 3.2s")
+        if spec.get("split_vs"):
+            fails.append("split_vs_forbidden_in_v3")
+    # Stale price check (L0 veto for dishcloth!)
+    if any(bad in all_text for bad in ("19.000", "19k", "13.000", "13k", "5 miếng", "năm miếng")):
+        fails.append("stale_price_19k_or_13k_detected")
+    # Text-vs-visual contradiction check on Slot 1
+    hook_nm = str(clips[0].get("name", "") if clips else "").lower()
+    hook_txt = str(spec["beats"][0][1] if spec.get("beats") else "").lower()
+    mentions_dirty = any(k in hook_txt for k in ("lưới đỏ", "búi sắt", "mút cũ", "cháy đen", "bếp ga"))
+    if v3_native_long and mentions_dirty and ("stack20" in hook_nm or "tap_rinse" in hook_nm):
+        fails.append(f"text_visual_contradiction({hook_nm})")
+
+    row = {
+        "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "slot_id": spec["id"],
+        "audience": spec.get("audience_segment", ""),
+        "mode": "v3_native_long" if v3_native_long else "legacy_v2",
+        "total_dur_s": total_dur,
+        "avg_shot_s": avg_shot,
+        "min_clip_dur_s": min_clip_dur,
+        "split_vs": bool(spec.get("split_vs")),
+        "clip_names": " | ".join(c["name"] for c in clips),
+        "gate_verdict": "PASS" if not fails else "FAIL",
+        "fail_reasons": "; ".join(fails),
+    }
+    csv_path.parent.mkdir(parents=True, exist_ok=True)
+    write_hdr = not csv_path.exists()
+    with open(csv_path, "a", newline="", encoding="utf-8-sig") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(row.keys()))
+        if write_hdr:
+            w.writeheader()
+        w.writerow(row)
+    return (len(fails) == 0), fails
 
 
 def render_caption_pill_png(text: str, out_png: Path, y_center: int = 975, ugc_native: bool = True) -> None:
@@ -1485,6 +1747,7 @@ def select_clips_for_variant(
     rng: random.Random,
     locked_body_clips: list[dict] | None = None,
     clip_usage: dict[str, int] | None = None,
+    v3_native_long: bool = False,
 ) -> list[dict]:
     """Select 5 crisp, non-blacklisted, high-motion, scene-coherent clips ensuring unique 0.15s opening thumbnail
     AND strict cross-video LRU anti-reuse so the same clips are never spammed repeatedly!
@@ -1521,12 +1784,20 @@ def select_clips_for_variant(
                     continue
                 if b_idx == 0 and c["motion"] < 6.5:
                     continue
+                if v3_native_long and float(c.get("dur") or 0.0) < 3.35:
+                    continue
                 cands.append(c)
             if cands and b_idx > 0:
                 break
 
         if not cands:
             # Relax motion threshold only if completely exhausted
+            for ps in ["02_action_demo", "03_proof_result", "04_product_closeup", "01_hook_pain"]:
+                for c in bank.get(ps, []):
+                    if c["name"] not in blacklisted_names and c["name"] not in used_in_this_video:
+                        if not v3_native_long or float(c.get("dur") or 0.0) >= 3.2:
+                            cands.append(c)
+        if not cands:
             for ps in ["02_action_demo", "03_proof_result", "04_product_closeup", "01_hook_pain"]:
                 for c in bank.get(ps, []):
                     if c["name"] not in blacklisted_names and c["name"] not in used_in_this_video:
@@ -1568,7 +1839,10 @@ def select_clips_for_variant(
                 light_diff = abs(float(c.get("mean") or 128.0) - hook_mean)
                 light_bonus = max(0.0, 8.0 - light_diff * 0.16)
                 reuse_penalty = u_cnt * 22.0
-                return same_src + light_bonus - reuse_penalty + float(c.get("motion") or 0.0) * 0.8 + rng.uniform(0, 7.5)
+                dur_bonus = min(14.0, float(c.get("dur") or 0.0) * 2.2) if v3_native_long else 0.0
+                s2_kws = spec.get("prefer_slot2_keywords") or []
+                s2_bonus = 18.0 if (v3_native_long and b_idx == 1 and any(k.lower() in c["name"].lower() for k in s2_kws)) else 0.0
+                return same_src + light_bonus + dur_bonus + s2_bonus - reuse_penalty + float(c.get("motion") or 0.0) * 0.8 + rng.uniform(0, 7.5)
             cands.sort(key=_body_score, reverse=True)
             top_k = cands[: min(5, len(cands))]
             pick = rng.choice(top_k)
@@ -1638,10 +1912,11 @@ def encode_video_clip_segment(
     seed: int = 0,
     fallback_clips: list[dict] | None = None,
     used_names: set[str] | None = None,
+    prefer_single_shot: bool = False,
 ) -> None:
     """Trim/splice & grade a single 720x1280@30fps beat segment with ZERO 0-2s repeat looping!
-    If the primary clip is shorter than target_dur (e.g. 2.5s hook clip in a 4.2s beat),
-    seamlessly hard-cut to a distinct unused B-roll shot instead of using -stream_loop -1.
+    In V3.0 (`prefer_single_shot=True`), allows smooth subtle slow-down up to 1.48x so a >=3.5s long shot
+    spans the full 5-6.5s beat as ONE unbroken continuous evidence shot instead of fragmenting!
     """
     src_dur = max(0.8, probe_duration(src_mp4))
     ss = 0.12 if src_dur > target_dur + 0.35 else (0.06 if src_dur > 1.5 else 0.0)
@@ -1649,6 +1924,15 @@ def encode_video_clip_segment(
 
     if avail >= target_dur - 0.05:
         _encode_single_piece(src_mp4, ss, target_dur, out_mp4, is_hook=is_hook, zoom_strength=zoom_strength, seed=seed)
+        return
+
+    max_slow = 1.48 if prefer_single_shot else 1.18
+    if prefer_single_shot and avail >= 3.2 and (target_dur / max(0.5, avail)) <= max_slow:
+        _encode_single_piece(
+            src_mp4, ss, target_dur, out_mp4,
+            is_hook=is_hook, zoom_strength=zoom_strength, seed=seed,
+            slow_ratio=round(target_dur / max(0.5, avail), 3),
+        )
         return
 
     # Need continuation shot(s) -> NEVER loop clip #1 back to 0s!
@@ -1747,6 +2031,8 @@ def render_elite_video(
     sku_name: str = "dishcloth_zero_vn",
     auto_dirty_top: bool = False,
     used_dirty_tops: set[str] | None = None,
+    v3_native_long: bool = False,
+    audit_csv_path: Path | None = None,
 ) -> dict:
     """Render one complete Native-UGC V2.2 TikTok video with expressive VN persona voice, physical ASMR bed,
     clean TikTok-native outlined captions, 0-2.4s punch hook & final-3.2s live SKU promo card.
@@ -1805,6 +2091,14 @@ def render_elite_video(
 
         total_dur = round(cur_t, 3)
 
+        # V3.0 Mechanical Pre-Render Audit CSV Gate (光羽 #18 同款，不达标直接拦截不浪费算力!)
+        is_v3 = bool(v3_native_long or spec.get("v3_native_long"))
+        if is_v3 and audit_csv_path is not None:
+            ok_pre, pre_fails = run_pre_render_audit_csv(spec, clips, beat_durs, promo_spec, audit_csv_path, v3_native_long=True)
+            print(f"    [V3-PRE-AUDIT] {'PASS ✅' if ok_pre else 'FAIL ❌'} dur={total_dur:.1f}s avg_shot={total_dur/max(1,len(clips)):.1f}s {pre_fails or ''}", flush=True)
+            if not ok_pre:
+                raise RuntimeError(f"V3 Pre-Render Audit FAIL: {'; '.join(pre_fails)}")
+
         # 2) Render each video beat segment (ZERO 0-2s repeat looping: seamless multi-shot B-roll cut!)
         seg_mp4s: list[Path] = []
         used_seg_names: set[str] = {c["name"] for c in clips}
@@ -1816,7 +2110,7 @@ def render_elite_video(
             broll_rng.shuffle(broll_pool)
         for idx, (clip, seg_dur) in enumerate(zip(clips, beat_durs)):
             sp = work / f"seg_{idx}.mp4"
-            if idx == 0 and spec.get("split_vs") and bank:
+            if idx == 0 and spec.get("split_vs") and not is_v3 and bank:
                 all_by_nm = {c["name"]: c["path"] for cl in bank.values() for c in cl}
                 req_top = str(spec.get("split_top_clip") or "").strip()
                 top_p = all_by_nm.get(req_top)
@@ -1865,6 +2159,7 @@ def render_elite_video(
                     seed=seed + idx,
                     fallback_clips=broll_pool,
                     used_names=used_seg_names,
+                    prefer_single_shot=is_v3,
                 )
             seg_mp4s.append(sp)
 
@@ -1930,31 +2225,40 @@ def render_elite_video(
         )
 
         # 4) Render zero-occlusion RGBA PNG overlays:
-        #    - Hook Overlay (0.0 .. min(2.65s, seg_actual_durs[0])) strictly in top safe zone
-        #    - Mid-video native TikTok outlined subtitles (beats 1, 2, 3) strictly in lower-third safe zone
-        #    - Final Promo & Price Card (last 3.6s ONLY) strictly in bottom-left safe zone
+        #    - V3.0 Native Long-Shot Mode (`is_v3=True`):
+        #        * ZERO heavy top hook box, ZERO VS split borders, ZERO giant 1/3 bottom white card!
+        #        * Clean TikTok native outlined subtitles across ALL 5 beats (lower-third safe zone)
+        #        * Compact Top-Right Native TikTok Shop Product Card Sticker at 1.2-3.8s & final 4.2s (G5 75-order style!)
         hook_png = work / "ov_hook.png"
-        render_hook_banner_png(spec, hook_png, y_top=y_hook_top, slim=slim_hook, ugc_native=ugc_native)
+        if not is_v3:
+            render_hook_banner_png(spec, hook_png, y_top=y_hook_top, slim=slim_hook, ugc_native=ugc_native)
 
         split_ov_png = None
-        if spec.get("split_vs"):
+        if spec.get("split_vs") and not is_v3:
             split_ov_png = work / "ov_split_vs.png"
             render_split_vs_overlay_png(spec, split_ov_png)
 
         promo_png = work / "ov_promo.png"
-        render_final_promo_card_png(identity_png, promo_png, promo_spec=promo_spec)
+        if is_v3:
+            render_top_right_native_shop_card_png(identity_png, promo_png, promo_spec=promo_spec)
+        else:
+            render_final_promo_card_png(identity_png, promo_png, promo_spec=promo_spec)
 
         hook_end = round(min(2.85 if spec.get("split_vs") else 2.65, seg_actual_durs[0]), 2)
         split_end = round(seg_actual_durs[0], 2)
-        # Anchor promo card strictly to Beat #5 start / last 3.6s so Frame #8 ALWAYS shows live price card!
-        promo_start = round(max(hook_end + 1.0, min(exact_starts[4], total_dur - 3.60)), 2)
+        # Anchor promo card strictly to Beat #5 start / last 4.0s so Frame #8 ALWAYS shows live price card!
+        promo_start = round(max(hook_end + 1.0, min(exact_starts[4], total_dur - (4.20 if is_v3 else 3.60))), 2)
 
         cap_pngs: list[tuple[Path, float, float]] = []
-        for idx in (1, 2, 3):
+        cap_indices = (0, 1, 2, 3, 4) if is_v3 else (1, 2, 3)
+        for idx in cap_indices:
             cp = work / f"ov_cap_{idx}.png"
-            render_caption_pill_png(spec["beats"][idx][1], cp, y_center=980, ugc_native=ugc_native)
-            st = max(hook_end + 0.05, exact_starts[idx])
-            en = min(promo_start - 0.08, exact_starts[idx] + seg_actual_durs[idx] - 0.05)
+            render_caption_pill_png(spec["beats"][idx][1], cp, y_center=1005 if is_v3 else 980, ugc_native=True if is_v3 else ugc_native)
+            st = exact_starts[idx] + (0.05 if idx > 0 else 0.0)
+            en = exact_starts[idx] + seg_actual_durs[idx] - 0.05
+            if not is_v3:
+                st = max(hook_end + 0.05, st)
+                en = min(promo_start - 0.08, en)
             if en > st + 0.3:
                 cap_pngs.append((cp, st, en))
 
@@ -1964,10 +2268,16 @@ def render_elite_video(
         for sp in seg_mp4s:
             ov_inputs += ["-i", str(sp)]
         audio_idx = n_segs
-        hook_idx = n_segs + 1
-        promo_idx = n_segs + 2
-        ov_inputs += ["-i", str(full_audio), "-i", str(hook_png), "-i", str(promo_png)]
-        next_ov = n_segs + 3
+        ov_inputs += ["-i", str(full_audio)]
+        next_ov = n_segs + 1
+        hook_idx = None
+        if not is_v3:
+            ov_inputs += ["-i", str(hook_png)]
+            hook_idx = next_ov
+            next_ov += 1
+        promo_idx = next_ov
+        ov_inputs += ["-i", str(promo_png)]
+        next_ov += 1
         split_idx = None
         if split_ov_png is not None:
             ov_inputs += ["-i", str(split_ov_png)]
@@ -1986,14 +2296,19 @@ def render_elite_video(
         if split_idx is not None:
             fgraph.append(f"{last_v}[{split_idx}:v]overlay=0:0:enable='between(t,0,{split_end:.2f})'[vsp]")
             last_v = "[vsp]"
-        fgraph.append(f"{last_v}[{hook_idx}:v]overlay=0:0:enable='between(t,0,{hook_end:.2f})'[vh]")
-        last_v = "[vh]"
+        if hook_idx is not None:
+            fgraph.append(f"{last_v}[{hook_idx}:v]overlay=0:0:enable='between(t,0,{hook_end:.2f})'[vh]")
+            last_v = "[vh]"
         for k, (_cp, st, en) in enumerate(cap_pngs):
             in_i = cap_start_idx + k
             nxt = f"[vc{k}]"
             fgraph.append(f"{last_v}[{in_i}:v]overlay=0:0:enable='between(t,{st:.2f},{en:.2f})'{nxt}")
             last_v = nxt
-        fgraph.append(f"{last_v}[{promo_idx}:v]overlay=0:0:enable='gte(t,{promo_start:.2f})'[vout]")
+        if is_v3:
+            # G5 75-order winning cadence: compact top-right native TikTok Shop card at 1.2-3.8s AND final 4.2s!
+            fgraph.append(f"{last_v}[{promo_idx}:v]overlay=0:0:enable='between(t,1.20,3.80)+gte(t,{promo_start:.2f})'[vout]")
+        else:
+            fgraph.append(f"{last_v}[{promo_idx}:v]overlay=0:0:enable='gte(t,{promo_start:.2f})'[vout]")
 
         cmd_final_nv = [
             FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
@@ -2238,6 +2553,7 @@ def main():
     ap.add_argument("--legacy-hardad", action="store_true", help="Disable V2.2 Native-UGC visuals/ASMR and use legacy dark-box banner style")
     ap.add_argument("--target-account", default="", help="Optional TikTok channel account alias (from config/channel_accounts.json) for WF5")
     ap.add_argument("--auto-dirty-top", action="store_true", help="Prefer fresh zero-repeat WF27B dirty_*.mp4 clips for split-screen TOP pain panel")
+    ap.add_argument("--mode", choices=["auto", "v3_native_long"], default="auto", help="v3_native_long = Full-Screen Native 28-36s 5-Slot Long-Shot + Top-Right Shop Card + Pre-Render Audit CSV")
     args = ap.parse_args()
 
     sku_dir = Path(args.sku_dir)
@@ -2247,7 +2563,11 @@ def main():
     from wf17_sku_packs import resolve_sku_pack
     canon_sku, extra_hooks, promo_spec = resolve_sku_pack(sku_dir.name)
     active_hooks = extra_hooks if extra_hooks else HOOK_ARCHETYPES
-    out_dir = sku_dir / ("elite_race2" if canon_sku == "dishcloth_zero_vn" else "elite_v2")
+    v3_mode = (args.mode == "v3_native_long")
+    if v3_mode and canon_sku == "dishcloth_zero_vn" and not args.only_slots.strip():
+        active_hooks = [s for s in HOOK_ARCHETYPES if s.get("v3_native_long")]
+    out_dir = sku_dir / ("elite_v3" if v3_mode else ("elite_race2" if canon_sku == "dishcloth_zero_vn" else "elite_v2"))
+    audit_csv_path = out_dir / "pre_render_audit.csv"
     sb_dir = out_dir / "storyboards"
     out_dir.mkdir(parents=True, exist_ok=True)
     sb_dir.mkdir(parents=True, exist_ok=True)
@@ -2296,6 +2616,7 @@ def main():
                 round_idx=r_idx,
                 rng=rng,
                 clip_usage=clip_usage_map,
+                v3_native_long=v3_mode or bool(spec.get("v3_native_long")),
             )
             save_clip_usage(sku_dir, clip_usage_map)
             t0 = time.time()
@@ -2317,6 +2638,8 @@ def main():
                 sku_name=canon_sku,
                 auto_dirty_top=args.auto_dirty_top,
                 used_dirty_tops=used_dirty_tops,
+                v3_native_long=v3_mode or bool(spec.get("v3_native_long")),
+                audit_csv_path=audit_csv_path,
             )
             render_sec = round(time.time() - t0, 1)
 

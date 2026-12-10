@@ -255,7 +255,7 @@ def run_l1_objective_gate(mp4: Path, approved_dhashes: list[int] | None = None) 
         fails.append(f"audio_quiet={mean_db:.1f}dB")
     if max_sim >= float(g.get("dhash_max_sim", 0.78)):
         fails.append(f"dup_opener_dhash={max_sim:.2f}")
-    if dur < float(g.get("duration_min_s", 11.5)) or dur > float(g.get("duration_max_s", 26.0)):
+    if dur < float(g.get("duration_min_s", 11.5)) or dur > float(g.get("duration_max_s", 45.0)):
         fails.append(f"duration_out_of_range={dur:.1f}s")
     f_tail = extract_frame_rgb(mp4, max(1.0, dur - 0.9))
     if f_tail is None or float(f_tail.std()) < 15.0:
@@ -322,8 +322,8 @@ def run_l2_director_vlm(
         f"Top hook banner MUST be GONE by #4/#5 (3.2s+) and NEVER block human faces or hands!\n"
         f"3. D3_retention_psych (0-15, pass>=13): Frames #5-#7 (4-12s). Tight pacing, clear pain/itch/payoff progression, zero white phone frames, zero corner PiP stickers, zero watermarks!\n"
         f"4. D4_ctr_desire (0-15, pass>=13): Visual texture/value appeal (thick stack, sparkling clean result, price anchor) making VN buyers want to tap orange cart.\n"
-        f"5. D5_cvr_close (0-20, pass>=17): Objection-killer proof + MANDATORY bottom-left white/orange VN price promo card in Frame #8 matching Active Live Shop Prices! "
-        f"SCORE <=10 and add 8 to bad_frames if Frame #8 is MISSING the promo card or shows disabled price ({disabled_str})!\n"
+        f"5. D5_cvr_close (0-20, pass>=17): Objection-killer proof + clean live price anchor matching Active Live Shop Prices (PREFERRED V3.0 winning style: compact lightweight top-right TikTok Shop native product card sticker that does NOT block center product/hands; AVOID cheap giant 1/3 bottom white ad banners or thick VS split lines!). "
+        f"SCORE <=10 and add 8 to bad_frames if Frame #8 shows disabled/stale price ({disabled_str} or 19K/13K) or completely lacks any visual/spoken price anchor!\n"
         f"6. D6_vn_native (0-10, pass>=8): Natural Vietnamese colloquialism (zero robotic translation, zero garbled diacritics/tofu boxes □, zero foreign Chinese/English/Thai baked-in text!).\n\n"
         f"L0 HARD VETO CHECK: List any violated L0 code in l0_vetoes (e.g. WRONG_PRODUCT, FOREIGN_BAKED_TEXT, FACE_OR_ACTION_OCCLUSION, PHONE_BORDER_OR_PIP, PRICE_MISMATCH). Leave [] if clean.\n"
         f"SURGICAL FIXES: If NOT S-grade (total<92 or any core axis below pass or l0_vetoes non-empty), output concrete machine actions in `diagnoses` using ONLY action codes from: "

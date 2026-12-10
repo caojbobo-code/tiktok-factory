@@ -246,6 +246,29 @@
           "ts_vn": "2026-12-10 18:48:54 (UTC+7)"
         }
       ]
+    },
+    {
+      "ts_vn": "2026-12-10 21:05:09 (UTC+7)",
+      "engine": "local_4080",
+      "estimated_cny": 0.0,
+      "results": [
+        {
+          "scene_id": "dp13_vn_red_net_scrubber_gross",
+          "title_zh": "越南红塑料网兜洗碗球(miếng lưới đỏ)粘满菜渣黑油特写",
+          "engine": "local_4080",
+          "status": "published",
+          "grade": "S",
+          "score": 92,
+          "reason": "画面极其逼真，网兜内塞满饭粒、菜渣与黑油污垢，完美契合越南红网兜洗碗球脏污特写的痛点钩子要求，细节生动，无违和变形。 (motion=31.0)",
+          "sec": 357.0,
+          "sample_mp4": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\samples\\dirty_4080_dp13_vn_red_net_scrubber_gross.mp4",
+          "qc_jpg": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\qc\\qc_4080_dp13_vn_red_net_scrubber_gross.jpg",
+          "published_paths": [
+            "D:\\tk视频工作站\\products\\dishcloth_zero_vn\\shot_bank\\01_hook_pain\\dirty_4080_dp13_vn_red_net_scrubber_gross.mp4"
+          ],
+          "ts_vn": "2026-12-10 21:05:09 (UTC+7)"
+        }
+      ]
     }
   ],
   "published": {
@@ -394,6 +417,22 @@
         "D:\\tk视频工作站\\products\\bathroom_magic_eraser_vn\\shot_bank\\01_hook_pain\\dirty_4080_dp09_shower_glass_limescale.mp4"
       ],
       "ts_vn": "2026-12-10 18:17:25 (UTC+7)"
+    },
+    "4080:dp13_vn_red_net_scrubber_gross": {
+      "scene_id": "dp13_vn_red_net_scrubber_gross",
+      "title_zh": "越南红塑料网兜洗碗球(miếng lưới đỏ)粘满菜渣黑油特写",
+      "engine": "local_4080",
+      "status": "published",
+      "grade": "S",
+      "score": 92,
+      "reason": "画面极其逼真，网兜内塞满饭粒、菜渣与黑油污垢，完美契合越南红网兜洗碗球脏污特写的痛点钩子要求，细节生动，无违和变形。 (motion=31.0)",
+      "sec": 357.0,
+      "sample_mp4": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\samples\\dirty_4080_dp13_vn_red_net_scrubber_gross.mp4",
+      "qc_jpg": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\qc\\qc_4080_dp13_vn_red_net_scrubber_gross.jpg",
+      "published_paths": [
+        "D:\\tk视频工作站\\products\\dishcloth_zero_vn\\shot_bank\\01_hook_pain\\dirty_4080_dp13_vn_red_net_scrubber_gross.mp4"
+      ],
+      "ts_vn": "2026-12-10 21:05:09 (UTC+7)"
     }
   }
 }

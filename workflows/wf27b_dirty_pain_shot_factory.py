@@ -215,6 +215,25 @@ DIRTY_PAIN_SCENES: list[dict[str, Any]] = [
             "as the camera slowly descends closer. Harsh realistic domestic kitchen lighting, NO hands, no text."
         ),
     },
+    {
+        "id": "dp13_vn_red_net_scrubber_gross",
+        "skus": ["dishcloth_zero_vn"],
+        "tags": ["red_net", "mieng_luoi_do", "bacteria", "sponge", "vietnam_killer"],
+        "title_zh": "越南红塑料网兜洗碗球(miếng lưới đỏ)粘满菜渣黑油特写",
+        "keyframe_prompt": (
+            "Raw authentic 9:16 vertical smartphone macro photo on the wet stainless steel rim of a real Vietnamese home kitchen sink. "
+            "Extreme close-up of a traditional Vietnamese bright-red/pinkish-red loose plastic mesh net dish scrubber ball (miếng rửa chén lưới đỏ) "
+            "heavily tangled and clogged inside its knotted red plastic netting with disgusting soggy cooked white rice grains, orange chili grease, "
+            "dark brown food scraps, and murky oily water dripping onto the wet steel sink. Gritty real-life Vietnamese kitchen fluorescent daylight, "
+            "unretouched documentary smartphone grain, NO hands, NO people, STRICTLY NO text, NO words, NO logos, NO watermarks."
+        ),
+        "motion_prompt": (
+            "Raw handheld smartphone macro video in a real Vietnamese kitchen sink, 9:16 vertical. "
+            "Slow unsettling close-up push-in and slight tilt onto a wet tangled Vietnamese red plastic net dish scrubber ball clogged deeply "
+            "with trapped white rice grains, greasy orange food scraps, and murky brown oil slowly oozing and dripping from the knotted red plastic "
+            "mesh onto the stainless steel sink. Documentary UGC realism, NO hands, no text, no watermark."
+        ),
+    },
     # --- Bathroom Magic Eraser (bathroom_magic_eraser_vn) Limescale / Soap Scum / Rust (2 scenes) ---
     {
         "id": "dp09_shower_glass_limescale",
