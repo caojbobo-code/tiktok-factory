@@ -41,8 +41,9 @@ QUEUE_PATH = ROOT / "config/gmvmax_publish_queue.json"
 STATE_PATH = ROOT / "config/wf4_factory_loop_state.json"
 
 DEFAULT_ACTIVE_SKUS = [
-    "dishcloth_zero_vn",
+    "bathroom_magic_eraser_vn",
     "oval_face_sponge_vn",
+    "dishcloth_zero_vn",
     "laptop_stand_mini_vn",
     "eyebrow_razor_fulltest",
 ]

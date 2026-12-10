@@ -35,8 +35,8 @@ import disk_janitor
 import wf7_ai_hook_generator as wf7_mod
 
 STATE_FILE = ROOT / "config/wf0_watchdog_state.json"
-CORE4_SKUS = "dishcloth_zero_vn,oval_face_sponge_vn,laptop_stand_mini_vn,eyebrow_razor_fulltest"
-CORE4_PIDS = "1738679748299097486,1738703397814371726,1738967422904927630,1738967337902704014"
+CORE4_SKUS = "bathroom_magic_eraser_vn,oval_face_sponge_vn,dishcloth_zero_vn,laptop_stand_mini_vn,eyebrow_razor_fulltest"
+CORE4_PIDS = "1739046218178463118,1738967422904927630,1738703397814371726,1738967337902704014,1738679748299097486"
 
 ES_CONTINUOUS = 0x80000000
 ES_SYSTEM_REQUIRED = 0x00000001
@@ -302,13 +302,13 @@ def main():
                                 "wf_id": "wf3",
                                 "products": CORE4_PIDS,
                                 "commission": 15,
-                                "target": 5000,
-                                "run_count": 400,
+                                "target": 20000,
+                                "per_product": 100,
                                 "batch_size": 50,
-                                "wave_prefix": "Auto7x24",
+                                "wave_prefix": "Auto24h",
                                 "cdp_port": 9223,
                                 "loop_forever": True,
-                                "sleep_between_waves": 180,
+                                "sleep_between_waves": 900,
                             },
                         )
                         if res.get("ok"):

@@ -32,8 +32,9 @@ from cdp_lock import acquire_cdp_lock, ensure_cdp_browser, install_bytedance_blo
 
 PROFILE_DIR = ROOT / "config/seller_browser_profile"
 LEDGER_PATH = ROOT / "config/outreach_ledger.json"
+DAILY_QUOTA_PATH = ROOT / "config/outreach_daily_quota.json"
 SHOP_ID = "7494953502464379278"
-DEFAULT_CORE4_PRODUCTS = "1738679748299097486,1738703397814371726,1738967422904927630,1738967337902704014,1739046218178463118"
+DEFAULT_CORE4_PRODUCTS = "1739046218178463118,1738967422904927630,1738703397814371726,1738967337902704014,1738679748299097486"
 FIND_CREATORS_URL = f"https://seller-vn.tiktok.com/affiliate/creator?shop_region=VN&shop_id={SHOP_ID}"
 
 # Per-SKU exact Seller Center VN categories (verified live 27 VN categories, SOP v5.0 4-stage progressive expansion:
@@ -157,6 +158,29 @@ def _load_ledger() -> dict:
         except Exception:
             pass
     return {"total_invited": 0, "batches": [], "invited_handles": [], "by_product": {}}
+
+
+def _load_daily_quota_cfg() -> dict:
+    if DAILY_QUOTA_PATH.exists():
+        try:
+            return json.loads(DAILY_QUOTA_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return {}
+
+
+def _count_sent_last_24h(prod_rec: dict) -> int:
+    """Count invitations sent for this SKU on current Vietnam calendar day (UTC+7) for 24h balanced allocation."""
+    from datetime import timezone
+    vn_now = datetime.now(timezone.utc) + timedelta(hours=7)
+    vn_day = vn_now.strftime("%Y-%m-%d")
+    local_day = time.strftime("%Y-%m-%d")
+    total = 0
+    for b in (prod_rec.get("batches") or []):
+        ts_str = str(b.get("sent_at") or "")
+        if ts_str.startswith(local_day) or ts_str.startswith(vn_day):
+            total += int(b.get("count") or 0)
+    return total
 
 
 def _save_ledger(d: dict):
@@ -824,6 +848,17 @@ def run_outreach(
             exhausted_bands: set[str] = set() if tier_strategy == "high_first" else {"7-8", "5-6", "3-4"}
             need_reload_before_batch = False
 
+            # Load 24h per-SKU daily quota config & sort products by lowest daily completion % first (starved/new SKUs first!)
+            dq_cfg = _load_daily_quota_cfg()
+            dq_map = dq_cfg.get("per_product_daily_quota") or {}
+            if dq_map:
+                def _fill_ratio(p_id: str) -> tuple[float, int]:
+                    cap = int((dq_map.get(p_id) or {}).get("daily_quota") or 400)
+                    prio = int((dq_map.get(p_id) or {}).get("priority") or 99)
+                    sent24 = _count_sent_last_24h(ledger["by_product"].get(p_id) or {})
+                    return (sent24 / max(1, cap), prio)
+                product_ids = sorted(product_ids, key=_fill_ratio)
+
             for pid in product_ids:
                 prof = SINGLE_SKU_PROFILES.get(pid, {
                     "slug": f"SKU{pid[-6:]}",
@@ -853,8 +888,19 @@ def run_outreach(
                         known_handles.update(h.lower() for h in (rec_prev.get("invited_handles") or []))
                 already = int(prod_rec.get("total_invited", 0))
                 rem_prod = quota_each if (per_product_count > 0 or run_count > 0) else max(0, target_count - already)
-
-                print(f"\n================ 🎯 单品独立建联：{prof['name_zh']} ({pid}) | 目标={rem_prod}人 (每计划满编{batch_size}人 | 4级扩池+6排序轮换) ================", flush=True)
+                dq_info = dq_map.get(pid) if isinstance(dq_map, dict) else None
+                if dq_info and int(dq_info.get("daily_quota") or 0) > 0:
+                    daily_cap = int(dq_info["daily_quota"])
+                    wave_cap = int(dq_cfg.get("wave_per_sku") or 100)
+                    today_sent = _count_sent_last_24h(prod_rec)
+                    daily_rem = max(0, daily_cap - today_sent)
+                    rem_prod = min(rem_prod, daily_rem, wave_cap)
+                    if daily_rem <= 0:
+                        print(f"\n  ✅ [24h分品配额] {prof['name_zh']} ({pid}) 今日已完成 {today_sent}/{daily_cap} 人，自动让出额度给未满品！", flush=True)
+                        continue
+                    print(f"\n================ 🎯 单品独立建联：{prof['name_zh']} ({pid}) | 本波={rem_prod}人 (今日已发 {today_sent}/{daily_cap} | 累计={already}) ================", flush=True)
+                else:
+                    print(f"\n================ 🎯 单品独立建联：{prof['name_zh']} ({pid}) | 目标={rem_prod}人 (每计划满编{batch_size}人 | 4级扩池+6排序轮换) ================", flush=True)
                 if rem_prod <= 0:
                     print(f"  ✅ {prof['name_zh']} 已达成累计目标 ({already}/{target_count})，跳过。", flush=True)
                     continue
@@ -1056,12 +1102,20 @@ def run_outreach(
                             go_btn = page.locator("button:has-text('去解决')").last
                             if go_btn.count() > 0:
                                 try:
-                                    with page.expect_response(
-                                        lambda r: ("invitation_group/create" in r.url or "target_collaboration" in r.url) and r.request.method == "POST",
-                                        timeout=15000,
-                                    ) as resp_ov:
-                                        go_btn.evaluate("el => el.click()")
-                                    resp_data = resp_ov.value.json()
+                                    go_btn.evaluate("el => el.click()")
+                                    time.sleep(1.0)
+                                    # TikTok VN pops a 2nd confirmation modal: "从此邀请中移除 N 位达人？" -> teal [移除]
+                                    rm_btn = page.locator("button").filter(has_text=re.compile(r"^移除$")).last
+                                    if rm_btn.count() > 0:
+                                        try:
+                                            with page.expect_response(
+                                                lambda r: ("invitation_group/create" in r.url or "target_collaboration" in r.url) and r.request.method == "POST",
+                                                timeout=15000,
+                                            ) as resp_ov:
+                                                rm_btn.evaluate("el => el.click()")
+                                            resp_data = resp_ov.value.json()
+                                        except Exception:
+                                            time.sleep(2.5)
                                 except Exception:
                                     time.sleep(2.5)
                             if "target-invitation/create" in (page.url or ""):

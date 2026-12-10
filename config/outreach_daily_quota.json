@@ -1,0 +1,43 @@
+{
+  "updated_at": "2026-12-10 22:32 VN",
+  "mode": "balanced_24h_per_sku",
+  "total_daily_target": 2050,
+  "wave_per_sku": 100,
+  "per_product_daily_quota": {
+    "1739046218178463118": {
+      "slug": "bathroom_magic_eraser_vn",
+      "name_zh": "浴室玻璃水垢魔力擦 V4",
+      "daily_quota": 500,
+      "priority": 1,
+      "reason": "新品刚上架需急速铺达人破冷启动"
+    },
+    "1738967422904927630": {
+      "slug": "oval_face_sponge_vn",
+      "name_zh": "椭圆带手带洗脸扑",
+      "daily_quota": 450,
+      "priority": 2,
+      "reason": "今日ROI 2.29全店黑马，加大达人放量"
+    },
+    "1738703397814371726": {
+      "slug": "eyebrow_razor_fulltest",
+      "name_zh": "淡紫色双头修眉刀",
+      "daily_quota": 400,
+      "priority": 3,
+      "reason": "补足美妆达人视频池"
+    },
+    "1738967337902704014": {
+      "slug": "laptop_stand_mini_vn",
+      "name_zh": "7mm迷你折叠笔记本支架",
+      "daily_quota": 400,
+      "priority": 4,
+      "reason": "补足办公/学生高客单组合视频"
+    },
+    "1738679748299097486": {
+      "slug": "dishcloth_zero_vn",
+      "name_zh": "不沾油加厚钢丝洗碗巾",
+      "daily_quota": 300,
+      "priority": 5,
+      "reason": "已有5463达人+316份在途样，守盘保周建联额度"
+    }
+  }
+}

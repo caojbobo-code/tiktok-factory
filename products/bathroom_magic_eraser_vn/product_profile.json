@@ -1,0 +1,136 @@
+{
+  "sku_id": "bathroom_magic_eraser_vn",
+  "product_id": "1739046218178463118",
+  "product_name_zh": "浴室玻璃水垢魔力清洁擦 V4 (Gió Mát同款 9.1×4.1cm 浅银灰细磨+白边+青绿EVA芯)",
+  "product_name_vi": "Miếng Mút Nhám Hai Mặt Tẩy Cặn Canxi Kính Nhà Tắm",
+  "market": "VN",
+  "target_color_hex": "#2EC4B6",
+  "prices_vnd": {
+    "1": "19.900₫",
+    "2": "34.900₫",
+    "3": "46.900₫"
+  },
+  "forbidden_words": [
+    "tiktok",
+    "diệt khuẩn 100%",
+    "vĩnh viễn",
+    "hóa chất mạnh"
+  ],
+  "voices": [
+    "vi-VN-HoaiMyNeural",
+    "vi-VN-NamMinhNeural"
+  ],
+  "caption_font": "Arial",
+  "search_queries": {
+    "US_EU": [
+      "shower glass hard water stain remover eraser #shorts",
+      "remove limescale glass shower door water only #shorts",
+      "clean calcium buildup faucet mirror sponge #shorts"
+    ],
+    "ID_SEA": [
+      "bersihkan kerak air kaca kamar mandi #shorts",
+      "spons ajaib pembersih kerak keran air shorts"
+    ],
+    "VN": [
+      "tay can canxi kinh nha tam khong hoa chat shorts",
+      "mut tay o kinh voi sen inox shorts"
+    ]
+  },
+  "pain_point_queries": {
+    "US_EU": [
+      "cloudy hard water stains glass shower door before after #shorts",
+      "calcium buildup chrome faucet bathroom cleaning hack #shorts"
+    ],
+    "VN": [
+      "kinh nha tam mo duc can canxi lau khong sach #shorts"
+    ]
+  },
+  "packshot_headline": "MIẾNG MÚT NHÁM TẨY CẶN CANXI KÍNH",
+  "packshot_price_badge": "1 MIẾNG 19.9K  •  COMBO 2 MIẾNG 34.9K  •  BỘ 3 MIẾNG 46.9K",
+  "packshot_cta": "BẤM GIỎ HÀNG GÓC TRÁI CHỐT NGAY",
+  "shot_templates": [
+    {
+      "id": "me_fw01_glass_limescale_water_only",
+      "name": "魔力擦框架1：淋浴玻璃白雾水垢纯清水一擦透亮",
+      "voice": "vi-VN-HoaiMyNeural",
+      "rate": "+12%",
+      "beats": [
+        {
+          "slot": "01_hook_pain",
+          "text": "Vách kính nhà tắm mờ đục toàn cặn canxi trắng xóa, xịt hóa chất vừa hắc vừa không sạch hết!"
+        },
+        {
+          "slot": "02_action_demo",
+          "text": "Mấy bà chỉ cần nhúng nước miếng mút nhám hai mặt lõi xốp xanh này rồi chà nhẹ vài đường lên kính."
+        },
+        {
+          "slot": "03_proof_result",
+          "text": "Nhìn kìa, lớp cặn canxi bám lâu ngày tan sạch tức thì, kính trong veo soi gương được luôn mà không trầy!"
+        },
+        {
+          "slot": "04_product_closeup",
+          "text": "Thiết kế hai mặt nhám mịn chắc chắn, lõi xốp EVA xanh đàn hồi êm tay, chà vòi sen inox sáng bóng như mới."
+        },
+        {
+          "slot": "05_ending_packshot",
+          "text": "Chỉ cần nước sạch không cần hóa chất! Em chốt luôn combo hai miếng ba mươi tư nghìn chín trăm dùng cả năm, bấm giỏ hàng ngay nha!"
+        }
+      ]
+    },
+    {
+      "id": "me_fw02_faucet_mirror_combo3",
+      "name": "魔力擦框架2：不锈钢花洒水龙头+浴室镜子零划痕组合装",
+      "voice": "vi-VN-HoaiMyNeural",
+      "rate": "+12%",
+      "beats": [
+        {
+          "slot": "01_hook_pain",
+          "text": "Vòi sen inox với gương nhà tắm đóng đầy mảng ố trắng nhìn cũ kỹ khó chịu cực kỳ đúng không mấy bà?"
+        },
+        {
+          "slot": "02_action_demo",
+          "text": "Đừng lấy búi sắt chà xước hết vòi! Cứ làm ướt miếng mút tẩy cặn canxi hai mặt này rồi lau nhẹ tay."
+        },
+        {
+          "slot": "03_proof_result",
+          "text": "Chà tới đâu sáng bóng tới đó, sạch bong vết ố nước cứng mà không mùi hóa chất độc hại."
+        },
+        {
+          "slot": "04_product_closeup",
+          "text": "Một miếng dày dặn dùng được cả hai mặt, cầm gọn nhẹ lau sạch cả kính, gương, bồn rửa mặt luôn."
+        },
+        {
+          "slot": "05_ending_packshot",
+          "text": "Combo hai miếng ba mươi tư chín trăm, bộ ba miếng chỉ bốn mươi sáu chín trăm kho Bình Dương giao nhanh. Bấm giỏ hàng góc trái chốt liền!"
+        }
+      ]
+    }
+  ],
+  "beat_pool": {
+    "01_hook_pain": [
+      "Vách kính nhà tắm mờ đục toàn cặn canxi trắng xóa, lau nước thường mãi không sạch!",
+      "Vòi sen inox đóng mảng ố trắng nhìn cũ rích mà dùng hóa chất tẩy thì sợ hại da tay?",
+      "Đừng vứt tiền mua nước tẩy kính nồng nặc nữa mấy bà ơi, nhìn lớp cặn nước cứng này nè!"
+    ],
+    "02_action_demo": [
+      "Chỉ cần làm ướt miếng mút nhám hai mặt lõi xanh này với nước sạch rồi chà nhẹ vài lượt.",
+      "Nhúng nước chà thẳng lên mặt kính ố trắng, không cần thêm một giọt hóa chất nào luôn.",
+      "Hai mặt nhám siêu mịn cuốn bay cặn canxi trên kính và vòi inox nhẹ tênh."
+    ],
+    "03_proof_result": [
+      "Xả lại nước sạch là vách kính trong veo như mới lắp, không một vết xước nào luôn!",
+      "Sạch bong vết ố cứng đầu trong vài giây, vòi sen inox sáng bóng soi gương được luôn nè!",
+      "An toàn cho kính cường lực, gương soi và vòi inox, không hôi mùi tẩy rửa."
+    ],
+    "04_product_closeup": [
+      "Nhỏ gọn vừa tay 9cm, hai mặt nhám mịn viền trắng kèm lõi xốp xanh đàn hồi siêu bền.",
+      "Một miếng dùng được hai mặt cực tiết kiệm, chà xong rửa sạch để ráo xài hoài không hư.",
+      "Cận cảnh kết cấu hai mặt nhám mịn không làm xước kính, êm tay không đau ngón."
+    ],
+    "05_ending_packshot": [
+      "Combo hai miếng chỉ ba mươi tư nghìn chín trăm, bộ ba miếng bốn mươi sáu nghìn chín trăm sẵn kho Bình Dương!",
+      "Mấy bà chốt luôn bộ hai hoặc ba miếng để sẵn mỗi phòng tắm một cái, bấm giỏ hàng góc trái nha!",
+      "Đang trợ giá hời lắm, chỉ từ mười chín chín trăm, bấm giỏ hàng chốt combo tiết kiệm liền nha!"
+    ]
+  }
+}

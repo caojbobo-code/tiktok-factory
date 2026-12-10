@@ -110,7 +110,20 @@ SKU_PRODUCT_MAP: dict[str, dict] = {
             "Combo 20 khăn lưới bạc dùng cả năm chỉ 34k! Cọ nồi cháy sạch tinh không đau tay #sandeal #review",
             "Test trực tiếp trên chảo chống dính không trầy 1 vết! Viền may 2 lớp siêu bền #khanruachen #meovat",
             "Xả dưới vòi nước trôi sạch dầu mỡ trong 3 giây, treo lên khô ngay không hôi #giadungthongminh",
-            "Chị em nội trợ săn rần rần: 10 miếng 19k, 20 miếng 34k freeship kho Bình Dương #taphoa #chotdon",
+            "Chị em nội trợ săn rần rần: 10 miếng 25k, 20 miếng 34k freeship kho Bình Dương #taphoa #chotdon",
+        ],
+    },
+    "bathroom_magic_eraser_vn": {
+        "product_id": "1739046218178463118",
+        "name_zh": "浴室玻璃水垢魔力清洁擦 V4",
+        "caption_vi": "Miếng mút nhám 2 mặt tẩy cặn canxi vách kính nhà tắm chỉ cần nước sạch #giadung #nhatam",
+        "captions_vi": [
+            "Miếng mút nhám 2 mặt tẩy cặn canxi vách kính nhà tắm chỉ cần nước sạch #giadung #nhatam",
+            "Vách kính phòng tắm mờ đục ố trắng? Nhúng nước chà nhẹ 3 giây trong veo không trầy #vesinh",
+            "Không cần hóa chất mùi hắc! Mút nhám lõi xốp xanh chà sạch vòi sen inox sáng bóng #donnha",
+            "Combo 2 miếng 34.9k, bộ 3 miếng 46.9k dùng cả năm cho kính, gương và vòi inox #sandeal",
+            "Bí quyết giữ nhà tắm sáng như khách sạn chỉ từ 19.9k, sẵn kho Bình Dương giao nhanh #meovat",
+            "Mút tẩy cặn canxi hai mặt nhám mịn không làm xước kính cường lực, chị em săn ngay #taphoa",
         ],
     },
     "eyebrow_razor_fulltest": {
