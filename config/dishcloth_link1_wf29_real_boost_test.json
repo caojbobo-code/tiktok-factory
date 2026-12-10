@@ -1,0 +1,39 @@
+{
+  "test_name": "洗碗布老主链_WF29纯实拍9107单爆款复刻_西贡宝妈v10_单条5万加热验证",
+  "shop_name": "Kim Cát Tâm Điện",
+  "shop_id": "7494953502464379278",
+  "aadvid": "7711302844036775943",
+  "campaign_id": "1883883987255362",
+  "campaign_name": "商品 GMV Max_单品_洗碗布_ROI2.3_500K",
+  "product_id": "1738679748299097486",
+  "render_mode": "wf29_viral_a_9107_real_only_v3",
+  "total_daily_budget_vnd": 50000,
+  "duration_hours": 24,
+  "started_ts": 1796917102.6,
+  "started_at_vn": "2026-12-10 22:38:22 (UTC+7)",
+  "start_date_vn": "2026-12-10",
+  "boosted_videos": [
+    {
+      "slot_id": "WF29_REAL_V3A_MOM",
+      "archetype": "VIRAL_A_9107_CLONE_REAL_ONLY",
+      "psychology_engine": "P1_VIRAL_A_7SHOT_HANDS_ONLY_REAL_FOOTAGE",
+      "hook_line1": "Mấy bà bỏ ngay miếng lưới đỏ nhớt hôi!",
+      "file": "wf29_wf29_real_v3a_mom_v10_20261210_221625.mp4",
+      "path": "D:\\tk视频工作站\\products\\dishcloth_zero_vn\\wf29_viral_a\\renders\\wf29_wf29_real_v3a_mom_v10_20261210_221625.mp4",
+      "ai_score": 95,
+      "voice_persona": "vn_saigon_mom",
+      "voice_name_zh": "西贡宝妈 · Chị Lan (南越自然女声)",
+      "caption_vi": "Mấy bà bỏ ngay miếng lưới đỏ bám cơm hôi đi! Đổi khăn lưới bạc 20 miếng 34K freeship #khanruabat #noitro",
+      "caption_zh": "姐妹们快扔掉粘米粒发臭的红网兜！换双层银丝布20片34K包邮",
+      "daily_budget_vnd": 50000,
+      "item_id": "7717697282237287681"
+    }
+  ],
+  "submit_responses": [
+    {
+      "url": "https://seller-vn.tiktok.com/oec_ads/shopping/v1/session/create?locale=zh&language=zh&oec_seller_id=7494953502464379278&aadvid=7711302844036775943",
+      "body": "{\"code\":0,\"msg\":\"\",\"extra\":null,\"data\":{\"session_id\":1884201748568081}}"
+    }
+  ],
+  "reload_verified": true
+}
