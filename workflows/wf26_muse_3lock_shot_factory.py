@@ -61,6 +61,25 @@ SKU_3LOCK_PRESETS: dict[str, dict] = {
             "the woman's hand scrubs the burnt greasy frying pan firmly in steady strokes with the {dna}, effortlessly lifting off dark burnt grease and revealing gleaming clean stainless steel with light suds. "
             "Keep the silver mesh dishcloth's exact weave, color and stitched square edges 100% consistent with ZERO morphing. Natural kitchen lighting, zero text."
         ),
+        "variants": {
+            "v2_nonstick_rinse": {
+                "before_scene": (
+                    "Vertical 9:16 candid handheld smartphone UGC kitchen close-up in bright natural window light. "
+                    "A Vietnamese woman's hand holds the {dna} from the reference image pressed gently onto a glossy black non-stick frying pan coated with messy orange-red chili cooking oil and grease streaks. "
+                    "Ultra-realistic smartphone footage, zero text, zero watermark."
+                ),
+                "after_scene": (
+                    "Strictly edit Image 1 keeping the EXACT same camera angle, black non-stick frying pan, kitchen sink lighting, woman's hand, and the {dna} from Image 1 and Image 2 (zero change to cloth weave or stitched edge). "
+                    "Half of the black non-stick pan surface behind her silver mesh cloth is now 100% spotless, grease-free glossy black with ZERO scratches on the delicate coating, while the unwiped side still has orange cooking oil. "
+                    "Keep the entire hand intact with no line crossing her fingers. Zero text."
+                ),
+                "video_motion": (
+                    "Smooth continuous 5-second vertical 9:16 handheld kitchen UGC demo starting from frame 1: "
+                    "the woman's hand wipes smoothly across the greasy black non-stick frying pan using the {dna}, lifting away all orange cooking oil effortlessly in one sweep leaving the black non-stick coating gleaming and 100% scratch-free. "
+                    "Keep the silver wire mesh cloth weave, color and stitched edges 100% consistent with ZERO morphing. Zero text."
+                ),
+            }
+        },
     },
     "bathroom_magic_eraser_vn": {
         "name_zh": "浴室玻璃水垢金刚砂魔力擦",
@@ -94,21 +113,39 @@ SKU_3LOCK_PRESETS: dict[str, dict] = {
             PRODUCTS_DIR / "eyebrow_razor_fulltest" / "product_identity.png",
             READY_DIR / "eyebrow_razor_v3" / "images" / "main_01_v3_magazine_cover.png",
         ],
-        "product_dna": "exact pastel lavender-purple slim dual-ended eyebrow razor with fine micro-guard safety blade and mini comb tip from the reference image",
+        "product_dna": "exact pastel lavender-purple slim dual-ended eyebrow razor with matte lilac plastic handle, one wider micro-guard steel safety blade on one end and one narrow precision micro-guard blade on the opposite end from the reference image",
         "before_scene": (
-            "Vertical 9:16 candid handheld smartphone UGC beauty close-up in soft natural bedroom mirror light. "
-            "A young Vietnamese woman holds the {dna} gently angled near her messy untrimmed eyebrow with stray fine hairs clearly visible around the brow bone. "
-            "Natural skin texture, ultra-realistic handheld smartphone shot, zero text, zero watermark."
+            "Vertical 9:16 candid handheld smartphone UGC beauty close-up in soft natural bedroom daylight. "
+            "A young Vietnamese woman holds the {dna} gently angled near her messy untrimmed eyebrow with visible stray fine dark hairs around the brow bone. "
+            "Natural realistic skin texture, authentic handheld smartphone shot, zero text, zero watermark."
         ),
         "after_scene": (
-            "Strictly edit Image 1 keeping the EXACT same face, skin tone, lighting, camera framing, hand, and the {dna} from Image 1 and Image 2. "
-            "The stray messy hairs under her eyebrow arch are now cleanly and neatly trimmed leaving a crisp salon-shaped eyebrow contour while she holds the exact same pastel purple eyebrow razor beside her temple smiling lightly. Zero text."
+            "Strictly edit Image 1 keeping the EXACT same woman's face, skin tone, lighting, camera framing, hand, and the {dna} from Image 1 and Image 2 (keep exact pastel purple slim dual-ended razor body and silver micro-guard blade). "
+            "The stray messy hairs under her eyebrow arch are now cleanly trimmed away leaving a crisp, neat, salon-shaped eyebrow contour while she holds the exact same lavender razor beside her brow smiling softly. Zero text."
         ),
         "video_motion": (
             "Smooth continuous 5-second vertical 9:16 beauty UGC close-up starting from frame 1: "
-            "the young Vietnamese woman glides the {dna} gently downward along her brow edge in soft careful strokes, neatly clearing stray fine hairs to reveal a clean sharp eyebrow shape. "
-            "Keep the pastel purple dual-ended eyebrow razor shape and color 100% consistent with ZERO morphing. Zero text."
+            "the young Vietnamese woman glides the {dna} gently downward along her brow edge in soft careful strokes, cleanly trimming away stray fine hairs to reveal a sharp neat eyebrow contour with zero skin redness. "
+            "Keep the pastel lavender-purple dual-ended eyebrow razor exact shape, color and blade 100% consistent with ZERO morphing. Zero text."
         ),
+        "variants": {
+            "v2_precision_arch": {
+                "before_scene": (
+                    "Vertical 9:16 candid handheld smartphone UGC beauty close-up in bright vanity mirror daylight. "
+                    "A young Vietnamese woman holds the {dna} using the narrow precision small blade end poised carefully right above the inner bridge and upper arch of her slightly messy eyebrow with fine peach-fuzz hairs visible. "
+                    "Natural realistic skin pores, smartphone UGC look, zero text, zero logos."
+                ),
+                "after_scene": (
+                    "Strictly edit Image 1 keeping the EXACT same face, skin tone, lighting, fingers, and the {dna} from Image 1 and Image 2. "
+                    "The fine stray hairs above her eyebrow arch and between her brows are now cleanly groomed and smooth, showing crisp defined natural eyebrows while she holds the exact same pastel purple dual-ended razor steady. Zero text."
+                ),
+                "video_motion": (
+                    "Smooth continuous 5-second vertical 9:16 beauty UGC macro demo starting from frame 1: "
+                    "she gently uses the narrow precision blade tip of the {dna} in tiny controlled strokes to clean fine hairs along her eyebrow arch and inner brow safely with zero irritation, revealing crisp defined brows. "
+                    "Keep the pastel lavender-purple slim dual-ended razor 100% rigid and consistent with ZERO morphing. Zero text."
+                ),
+            }
+        },
     },
     "oval_face_sponge_vn": {
         "name_zh": "椭圆带手带洗脸扑",
@@ -296,7 +333,7 @@ def _consistency_gate(kf1: Path, mp4: Path, work_dir: Path) -> dict:
     }
 
 
-def generate_3lock_shot(sku: str, ref_override: str = "", slot_override: str = "") -> dict:
+def generate_3lock_shot(sku: str, ref_override: str = "", slot_override: str = "", variant: str = "default") -> dict:
     if sku not in SKU_3LOCK_PRESETS:
         raise ValueError(f"Unknown SKU {sku}; available: {list(SKU_3LOCK_PRESETS.keys())}")
     prof = SKU_3LOCK_PRESETS[sku]
@@ -309,15 +346,17 @@ def generate_3lock_shot(sku: str, ref_override: str = "", slot_override: str = "
     if st_h != 200 or not h_json.get("ok"):
         raise RuntimeError(f"MuseCanvas protocol service not ready on {base}: {h_json}")
 
+    scene_src = (prof.get("variants") or {}).get(variant, prof) if variant != "default" else prof
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    work_dir = PRODUCTS_DIR / sku / "_muse_3lock_runs" / stamp
+    tag = variant if variant != "default" else "v1"
+    work_dir = PRODUCTS_DIR / sku / "_muse_3lock_runs" / f"{stamp}_{tag}"
     work_dir.mkdir(parents=True, exist_ok=True)
     dna = prof["product_dna"]
-    p_before = prof["before_scene"].format(dna=dna)
-    p_after = prof["after_scene"].format(dna=dna)
-    p_vid = prof["video_motion"].format(dna=dna)
+    p_before = scene_src["before_scene"].format(dna=dna)
+    p_after = scene_src["after_scene"].format(dna=dna)
+    p_vid = scene_src["video_motion"].format(dna=dna)
 
-    print(f"=== 🎬 WF26 MuseCanvas 3-Lock Shot Factory | {sku} ({prof['name_zh']}) | ref={ref_path.name} ===", flush=True)
+    print(f"=== 🎬 WF26 MuseCanvas 3-Lock Shot Factory | {sku} ({prof['name_zh']}) [{tag}] | ref={ref_path.name} ===", flush=True)
     # LOCK 1: KeyFrame A (BEFORE)
     st1, r1 = _post_multipart(
         f"{base}/v1/images/edits", key,
@@ -383,10 +422,11 @@ def generate_3lock_shot(sku: str, ref_override: str = "", slot_override: str = "
 def main():
     ap = argparse.ArgumentParser(description="WF26 MuseCanvas 3-Lock Product-Consistency Shot Factory")
     ap.add_argument("--sku", required=True, choices=sorted(SKU_3LOCK_PRESETS.keys()))
+    ap.add_argument("--variant", default="default", help="Scene variant key (e.g. default, v2_nonstick_rinse, v2_precision_arch)")
     ap.add_argument("--ref", default="", help="Optional explicit single-SKU product reference image path")
     ap.add_argument("--slot", default="", help="Override target shot_bank slot")
     args = ap.parse_args()
-    res = generate_3lock_shot(args.sku, ref_override=args.ref, slot_override=args.slot)
+    res = generate_3lock_shot(args.sku, ref_override=args.ref, slot_override=args.slot, variant=args.variant)
     print(json.dumps(res, ensure_ascii=False, indent=2))
     sys.exit(0 if res.get("ok") else 1)
 
