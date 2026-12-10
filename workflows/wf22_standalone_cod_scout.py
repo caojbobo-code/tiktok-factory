@@ -393,7 +393,7 @@ def match_tk_price(text_vi: str, text_zh: str, standalone_price_vnd: int, bench:
             else:
                 lbl = b["label"]
             return tk_p, lbl, ratio, b["zh"]
-    return 0, "🔥 疑似TK空白/待FastMoss核价", 0.0, ""
+    return 0, "未核验（须FastMoss实查后方可下结论）", 0.0, ""
 
 
 def grade_standalone_profitability(days: int, ads: int, multi_sites: int, price_vnd: int) -> tuple[str, str, float]:
