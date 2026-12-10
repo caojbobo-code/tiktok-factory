@@ -71,6 +71,181 @@
           "ts_vn": "2026-12-10 17:38:35 (UTC+7)"
         }
       ]
+    },
+    {
+      "ts_vn": "2026-12-10 18:17:25 (UTC+7)",
+      "engine": "local_4080",
+      "estimated_cny": 0.0,
+      "results": [
+        {
+          "scene_id": "dp05_chili_oil_greasy_pan",
+          "title_zh": "厚重红辣椒油挂壁粘腻炒锅特写",
+          "engine": "local_4080",
+          "status": "published",
+          "grade": "S",
+          "score": 92,
+          "reason": "画面展示了厚重的红辣椒油残留挂壁，油腻感和视觉脏污程度极高，非常符合去油清洁类视频的痛点开场需求，动线自然连贯，无多余水印或畸变。 (motion=37.9)",
+          "sec": 340.9,
+          "sample_mp4": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\samples\\dirty_4080_dp05_chili_oil_greasy_pan.mp4",
+          "qc_jpg": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\qc\\qc_4080_dp05_chili_oil_greasy_pan.jpg",
+          "published_paths": [
+            "D:\\tk视频工作站\\products\\dishcloth_zero_vn\\shot_bank\\01_hook_pain\\dirty_4080_dp05_chili_oil_greasy_pan.mp4"
+          ],
+          "ts_vn": "2026-12-10 18:17:25 (UTC+7)"
+        },
+        {
+          "scene_id": "dp06_range_hood_oil_drip",
+          "title_zh": "抽油烟机滤网滴落浓稠黄黑废油",
+          "engine": "local_4080",
+          "status": "published",
+          "grade": "S",
+          "score": 92,
+          "reason": "抽油烟机滤网上的重油污细节极其逼真恶心，物理滴落的黄黑废油动态自然，视觉冲击力极强，非常适合作为TikTok清洁类短视频的痛点Hook画面。 (motion=40.3)",
+          "sec": 333.9,
+          "sample_mp4": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\samples\\dirty_4080_dp06_range_hood_oil_drip.mp4",
+          "qc_jpg": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\qc\\qc_4080_dp06_range_hood_oil_drip.jpg",
+          "published_paths": [
+            "D:\\tk视频工作站\\products\\dishcloth_zero_vn\\shot_bank\\01_hook_pain\\dirty_4080_dp06_range_hood_oil_drip.mp4"
+          ],
+          "ts_vn": "2026-12-10 18:17:25 (UTC+7)"
+        },
+        {
+          "scene_id": "dp07_greasy_glass_lid_rim",
+          "title_zh": "锅盖玻璃边缘积满黑腻陈年油边",
+          "engine": "local_4080",
+          "status": "published",
+          "grade": "S",
+          "score": 92,
+          "reason": "画面展示了锅盖边缘积满黑腻陈年油垢的特写，质感极其真实粗粝，痛点抓取精准，非常适合用作TikTok电商混剪视频的痛点Hook上半部分。 (motion=24.8)",
+          "sec": 396.9,
+          "sample_mp4": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\samples\\dirty_4080_dp07_greasy_glass_lid_rim.mp4",
+          "qc_jpg": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\qc\\qc_4080_dp07_greasy_glass_lid_rim.jpg",
+          "published_paths": [
+            "D:\\tk视频工作站\\products\\dishcloth_zero_vn\\shot_bank\\01_hook_pain\\dirty_4080_dp07_greasy_glass_lid_rim.mp4",
+            "D:\\tk视频工作站\\products\\crevice_brush_vn\\shot_bank\\01_hook_pain\\dirty_4080_dp07_greasy_glass_lid_rim.mp4"
+          ],
+          "ts_vn": "2026-12-10 18:17:25 (UTC+7)"
+        },
+        {
+          "scene_id": "dp08_sink_strainer_slime",
+          "title_zh": "水槽滤网油腻黑垢发黏特写",
+          "engine": "local_4080",
+          "status": "published",
+          "grade": "S",
+          "score": 92,
+          "reason": "画面展示了真实的水槽滤网黑垢与油腻污渍特写，细节丰富且带有黏液质感，动态连贯符合痛点钩子要求，无多余水印或畸变。 (motion=31.5)",
+          "sec": 334.0,
+          "sample_mp4": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\samples\\dirty_4080_dp08_sink_strainer_slime.mp4",
+          "qc_jpg": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\qc\\qc_4080_dp08_sink_strainer_slime.jpg",
+          "published_paths": [
+            "D:\\tk视频工作站\\products\\dishcloth_zero_vn\\shot_bank\\01_hook_pain\\dirty_4080_dp08_sink_strainer_slime.mp4"
+          ],
+          "ts_vn": "2026-12-10 18:17:25 (UTC+7)"
+        },
+        {
+          "scene_id": "dp09_shower_glass_limescale",
+          "title_zh": "浴室玻璃门厚白水垢雾蒙蒙特写",
+          "engine": "local_4080",
+          "status": "published",
+          "grade": "B+",
+          "score": 82,
+          "reason": "本地动态通过 (motion=23.7, VLM暂不可用)",
+          "sec": 321.2,
+          "sample_mp4": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\samples\\dirty_4080_dp09_shower_glass_limescale.mp4",
+          "qc_jpg": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\qc\\qc_4080_dp09_shower_glass_limescale.jpg",
+          "published_paths": [
+            "D:\\tk视频工作站\\products\\bathroom_magic_eraser_vn\\shot_bank\\01_hook_pain\\dirty_4080_dp09_shower_glass_limescale.mp4"
+          ],
+          "ts_vn": "2026-12-10 18:17:25 (UTC+7)"
+        },
+        {
+          "scene_id": "dp10_faucet_calcium_crust",
+          "title_zh": "水龙头底座发黄硬钙垢水渍特写",
+          "engine": "local_4080",
+          "status": "error",
+          "grade": "E",
+          "score": 0,
+          "reason": "Gemini dirty keyframe failed across ['gemini-3.1-flash-image', 'gemini-2.5-flash-image', 'gemini-3.1-flash-lite-image', 'gemini-3-pro-image']: HTTP Error 429: Too Many Requests",
+          "sec": 30.2
+        },
+        {
+          "scene_id": "dp11_window_track_black_grime",
+          "title_zh": "推拉窗轨道塞满黑灰泥垢特写",
+          "engine": "local_4080",
+          "status": "error",
+          "grade": "E",
+          "score": 0,
+          "reason": "Gemini dirty keyframe failed across ['gemini-3.1-flash-image', 'gemini-2.5-flash-image', 'gemini-3.1-flash-lite-image', 'gemini-3-pro-image']: HTTP Error 429: Too Many Requests",
+          "sec": 29.8
+        },
+        {
+          "scene_id": "dp12_bathroom_grout_black_mold",
+          "title_zh": "浴室瓷砖缝发黑霉斑近景推镜",
+          "engine": "local_4080",
+          "status": "error",
+          "grade": "E",
+          "score": 0,
+          "reason": "Gemini dirty keyframe failed across ['gemini-3.1-flash-image', 'gemini-2.5-flash-image', 'gemini-3.1-flash-lite-image', 'gemini-3-pro-image']: HTTP Error 429: Too Many Requests",
+          "sec": 29.5
+        }
+      ]
+    },
+    {
+      "ts_vn": "2026-12-10 18:48:54 (UTC+7)",
+      "engine": "local_4080",
+      "estimated_cny": 0.0,
+      "results": [
+        {
+          "scene_id": "dp10_faucet_calcium_crust",
+          "title_zh": "水龙头底座发黄硬钙垢水渍特写",
+          "engine": "local_4080",
+          "status": "published",
+          "grade": "B+",
+          "score": 82,
+          "reason": "本地动态通过 (motion=19.5, VLM暂不可用)",
+          "sec": 422.3,
+          "sample_mp4": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\samples\\dirty_4080_dp10_faucet_calcium_crust.mp4",
+          "qc_jpg": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\qc\\qc_4080_dp10_faucet_calcium_crust.jpg",
+          "published_paths": [
+            "D:\\tk视频工作站\\products\\bathroom_magic_eraser_vn\\shot_bank\\01_hook_pain\\dirty_4080_dp10_faucet_calcium_crust.mp4",
+            "D:\\tk视频工作站\\products\\crevice_brush_vn\\shot_bank\\01_hook_pain\\dirty_4080_dp10_faucet_calcium_crust.mp4"
+          ],
+          "ts_vn": "2026-12-10 18:48:54 (UTC+7)"
+        },
+        {
+          "scene_id": "dp11_window_track_black_grime",
+          "title_zh": "推拉窗轨道塞满黑灰泥垢特写",
+          "engine": "local_4080",
+          "status": "published",
+          "grade": "B+",
+          "score": 82,
+          "reason": "本地动态通过 (motion=5.1, VLM暂不可用)",
+          "sec": 357.5,
+          "sample_mp4": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\samples\\dirty_4080_dp11_window_track_black_grime.mp4",
+          "qc_jpg": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\qc\\qc_4080_dp11_window_track_black_grime.jpg",
+          "published_paths": [
+            "D:\\tk视频工作站\\products\\crevice_brush_vn\\shot_bank\\01_hook_pain\\dirty_4080_dp11_window_track_black_grime.mp4"
+          ],
+          "ts_vn": "2026-12-10 18:48:54 (UTC+7)"
+        },
+        {
+          "scene_id": "dp12_bathroom_grout_black_mold",
+          "title_zh": "浴室瓷砖缝发黑霉斑近景推镜",
+          "engine": "local_4080",
+          "status": "published",
+          "grade": "B+",
+          "score": 82,
+          "reason": "本地动态通过 (motion=7.5, VLM暂不可用)",
+          "sec": 353.7,
+          "sample_mp4": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\samples\\dirty_4080_dp12_bathroom_grout_black_mold.mp4",
+          "qc_jpg": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\qc\\qc_4080_dp12_bathroom_grout_black_mold.jpg",
+          "published_paths": [
+            "D:\\tk视频工作站\\products\\crevice_brush_vn\\shot_bank\\01_hook_pain\\dirty_4080_dp12_bathroom_grout_black_mold.mp4",
+            "D:\\tk视频工作站\\products\\bathroom_magic_eraser_vn\\shot_bank\\01_hook_pain\\dirty_4080_dp12_bathroom_grout_black_mold.mp4"
+          ],
+          "ts_vn": "2026-12-10 18:48:54 (UTC+7)"
+        }
+      ]
     }
   ],
   "published": {
@@ -138,6 +313,87 @@
         "D:\\tk视频工作站\\products\\crevice_brush_vn\\shot_bank\\01_hook_pain\\dirty_4080_dp04_greasy_gas_stove_crust.mp4"
       ],
       "ts_vn": "2026-12-10 17:38:35 (UTC+7)"
+    },
+    "4080:dp05_chili_oil_greasy_pan": {
+      "scene_id": "dp05_chili_oil_greasy_pan",
+      "title_zh": "厚重红辣椒油挂壁粘腻炒锅特写",
+      "engine": "local_4080",
+      "status": "published",
+      "grade": "S",
+      "score": 92,
+      "reason": "画面展示了厚重的红辣椒油残留挂壁，油腻感和视觉脏污程度极高，非常符合去油清洁类视频的痛点开场需求，动线自然连贯，无多余水印或畸变。 (motion=37.9)",
+      "sec": 340.9,
+      "sample_mp4": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\samples\\dirty_4080_dp05_chili_oil_greasy_pan.mp4",
+      "qc_jpg": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\qc\\qc_4080_dp05_chili_oil_greasy_pan.jpg",
+      "published_paths": [
+        "D:\\tk视频工作站\\products\\dishcloth_zero_vn\\shot_bank\\01_hook_pain\\dirty_4080_dp05_chili_oil_greasy_pan.mp4"
+      ],
+      "ts_vn": "2026-12-10 18:17:25 (UTC+7)"
+    },
+    "4080:dp06_range_hood_oil_drip": {
+      "scene_id": "dp06_range_hood_oil_drip",
+      "title_zh": "抽油烟机滤网滴落浓稠黄黑废油",
+      "engine": "local_4080",
+      "status": "published",
+      "grade": "S",
+      "score": 92,
+      "reason": "抽油烟机滤网上的重油污细节极其逼真恶心，物理滴落的黄黑废油动态自然，视觉冲击力极强，非常适合作为TikTok清洁类短视频的痛点Hook画面。 (motion=40.3)",
+      "sec": 333.9,
+      "sample_mp4": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\samples\\dirty_4080_dp06_range_hood_oil_drip.mp4",
+      "qc_jpg": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\qc\\qc_4080_dp06_range_hood_oil_drip.jpg",
+      "published_paths": [
+        "D:\\tk视频工作站\\products\\dishcloth_zero_vn\\shot_bank\\01_hook_pain\\dirty_4080_dp06_range_hood_oil_drip.mp4"
+      ],
+      "ts_vn": "2026-12-10 18:17:25 (UTC+7)"
+    },
+    "4080:dp07_greasy_glass_lid_rim": {
+      "scene_id": "dp07_greasy_glass_lid_rim",
+      "title_zh": "锅盖玻璃边缘积满黑腻陈年油边",
+      "engine": "local_4080",
+      "status": "published",
+      "grade": "S",
+      "score": 92,
+      "reason": "画面展示了锅盖边缘积满黑腻陈年油垢的特写，质感极其真实粗粝，痛点抓取精准，非常适合用作TikTok电商混剪视频的痛点Hook上半部分。 (motion=24.8)",
+      "sec": 396.9,
+      "sample_mp4": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\samples\\dirty_4080_dp07_greasy_glass_lid_rim.mp4",
+      "qc_jpg": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\qc\\qc_4080_dp07_greasy_glass_lid_rim.jpg",
+      "published_paths": [
+        "D:\\tk视频工作站\\products\\dishcloth_zero_vn\\shot_bank\\01_hook_pain\\dirty_4080_dp07_greasy_glass_lid_rim.mp4",
+        "D:\\tk视频工作站\\products\\crevice_brush_vn\\shot_bank\\01_hook_pain\\dirty_4080_dp07_greasy_glass_lid_rim.mp4"
+      ],
+      "ts_vn": "2026-12-10 18:17:25 (UTC+7)"
+    },
+    "4080:dp08_sink_strainer_slime": {
+      "scene_id": "dp08_sink_strainer_slime",
+      "title_zh": "水槽滤网油腻黑垢发黏特写",
+      "engine": "local_4080",
+      "status": "published",
+      "grade": "S",
+      "score": 92,
+      "reason": "画面展示了真实的水槽滤网黑垢与油腻污渍特写，细节丰富且带有黏液质感，动态连贯符合痛点钩子要求，无多余水印或畸变。 (motion=31.5)",
+      "sec": 334.0,
+      "sample_mp4": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\samples\\dirty_4080_dp08_sink_strainer_slime.mp4",
+      "qc_jpg": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\qc\\qc_4080_dp08_sink_strainer_slime.jpg",
+      "published_paths": [
+        "D:\\tk视频工作站\\products\\dishcloth_zero_vn\\shot_bank\\01_hook_pain\\dirty_4080_dp08_sink_strainer_slime.mp4"
+      ],
+      "ts_vn": "2026-12-10 18:17:25 (UTC+7)"
+    },
+    "4080:dp09_shower_glass_limescale": {
+      "scene_id": "dp09_shower_glass_limescale",
+      "title_zh": "浴室玻璃门厚白水垢雾蒙蒙特写",
+      "engine": "local_4080",
+      "status": "published",
+      "grade": "B+",
+      "score": 82,
+      "reason": "本地动态通过 (motion=23.7, VLM暂不可用)",
+      "sec": 321.2,
+      "sample_mp4": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\samples\\dirty_4080_dp09_shower_glass_limescale.mp4",
+      "qc_jpg": "D:\\tk视频工作站\\products\\_dirty_pain_factory\\qc\\qc_4080_dp09_shower_glass_limescale.jpg",
+      "published_paths": [
+        "D:\\tk视频工作站\\products\\bathroom_magic_eraser_vn\\shot_bank\\01_hook_pain\\dirty_4080_dp09_shower_glass_limescale.mp4"
+      ],
+      "ts_vn": "2026-12-10 18:17:25 (UTC+7)"
     }
   }
 }

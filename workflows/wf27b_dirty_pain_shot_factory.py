@@ -440,9 +440,8 @@ def audit_dirty_pain_video(scene: dict, qc_jpg: Path, min_score: int = 80) -> tu
         grade = str(res.get("grade") or ("A" if passed else "D"))
         reason = str(res.get("reason") or ("脏污痛点终审通过" if passed else "脏污痛点终审未通过"))
         return passed, score, grade, f"{reason} (motion={motion:.1f})"
-    if motion >= 2.5:
-        return True, 82, "B+", f"本地动态通过 (motion={motion:.1f}, VLM暂不可用)"
-    return False, 65, "C", f"动态偏弱且 VLM 不可用 (motion={motion:.1f})"
+    # Fail-closed when VLM is offline (e.g. HTTP 429): NEVER auto-publish unchecked clips to shot_bank!
+    return False, 0, "PENDING_QA", f"VLM 质检暂不可用 (motion={motion:.1f})，已暂停自动入库待人工复核"
 
 
 def _run_local_4080_scene(
@@ -452,7 +451,7 @@ def _run_local_4080_scene(
     num_frames: int = 57,
     reuse_frames: bool = True,
 ) -> tuple[Path, Path]:
-    """Generate one dirty-pain clip at ¥0 using Gemini keyframe -> Local RTX 4080 Wan2.1-VACE-1.3B."""
+    """Generate one dirty-pain clip at ¥0 using Gemini pure-macro keyframe -> Local RTX 4080 Wan2.1-VACE-1.3B."""
     sid = scene["id"]
     frame_png = work_dir / "frames" / f"{sid}.png"
     if not (reuse_frames and frame_png.exists()):
