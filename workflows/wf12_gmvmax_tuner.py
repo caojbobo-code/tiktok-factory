@@ -5,6 +5,7 @@
 All writes pass guardrails.check_action and are logged to config/ops_change_log.json.
 """
 import argparse
+from datetime import datetime, timedelta, timezone
 import json
 import re
 import sys
@@ -126,8 +127,62 @@ def submit(page):
                 pass
 
 
+def _parse_xhr_rows(payload):
+    by_name = {}
+    for row in (payload or {}).get("data", {}).get("table_v2", []):
+        d = {c["name"]: c["data"] for c in row if isinstance(c, dict) and "name" in c}
+        nm = d.get("campaign_name")
+        if nm:
+            by_name[nm] = d
+    return by_name
+
+
 def read_campaigns(page):
+    captured = {}
+    def _on_resp(resp):
+        if "post_campaign_list_v2" in resp.url and "url" not in captured:
+            try:
+                captured["url"] = resp.url
+                captured["post_data"] = resp.request.post_data
+                captured["json"] = resp.json()
+            except Exception:
+                pass
+    page.on("response", _on_resp)
     goto_dash(page)
+    page.remove_listener("response", _on_resp)
+
+    today_vn = (datetime.now(timezone.utc) + timedelta(hours=7)).strftime("%Y-%m-%d")
+    today_map = {}
+    if captured.get("url") and captured.get("post_data"):
+        try:
+            body = json.loads(captured["post_data"])
+            def _set_date(obj):
+                if isinstance(obj, dict):
+                    for k, v in obj.items():
+                        if isinstance(v, str) and re.match(r"^20\d{2}-\d{2}-\d{2}", v):
+                            obj[k] = today_vn + v[10:]
+                        elif isinstance(v, (dict, list)):
+                            _set_date(v)
+                elif isinstance(obj, list):
+                    for item in obj:
+                        _set_date(item)
+            _set_date(body)
+            today_resp = page.evaluate(
+                """async ([url, body]) => {
+                    const r = await fetch(url, {
+                        method: 'POST',
+                        headers: {'content-type': 'application/json'},
+                        credentials: 'include',
+                        body: JSON.stringify(body)
+                    });
+                    return await r.json();
+                }""",
+                [captured["url"], body],
+            )
+            today_map = _parse_xhr_rows(today_resp)
+        except Exception:
+            today_map = {}
+
     lines = [x.strip() for x in page.inner_text("body").splitlines() if x.strip()]
     out = []
     for i, ln in enumerate(lines):
@@ -140,11 +195,32 @@ def read_campaigns(page):
         daily = next((x.split("：", 1)[1] for x in seg if x.startswith("日预算")), None)
         m = re.search(r"ROI(\d+(?:\.\d+)?)", ln)
         budget = int(daily.split()[0].replace(",", "")) if daily else None
+        td = today_map.get(ln, {})
+        def _f(v):
+            try:
+                return float(v)
+            except Exception:
+                return None
+        def _i(v):
+            try:
+                return int(float(v))
+            except Exception:
+                return None
+        live_bid = _f(td.get("template_ad_roas_bid"))
         out.append({"name": ln, "status": seg[0] if seg else None,
                     "budget": budget,
                     "cost": vnd[-1] if vnd else None,
-                    "roi_target": float(m.group(1)) if m else None,
-                    "roi_target_source": "campaign_name (use edit page for live value)" if m else None,
+                    "roi_target": live_bid if live_bid is not None else (float(m.group(1)) if m else None),
+                    "roi_target_source": "live_xhr" if live_bid is not None else ("campaign_name (use edit page for live value)" if m else None),
+                    "today_vn": today_vn,
+                    "today_cost": _i(td.get("stats_total_cost")),
+                    "today_basic_cost": _i(td.get("basic_cost")),
+                    "today_boost_cost": _i(td.get("all_boost_cost") or td.get("creative_nobid_cost")),
+                    "today_gmv": _i(td.get("onsite_roi2_shopping_value")),
+                    "today_orders": _i(td.get("onsite_roi2_shopping_sku")),
+                    "today_roi": _f(td.get("onsite_roi2_total_cost_shopping")),
+                    "today_basic_roi": _f(td.get("basic_onsite_roi2_shopping")),
+                    "boost_sessions": _i(td.get("creative_boost_session_count")),
                     "raw": seg})
     return out
 
@@ -156,11 +232,13 @@ def main():
     ap.add_argument("--budget")
     ap.add_argument("--read", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--cdp", default="http://127.0.0.1:9223")
+    ap.add_argument("--cdp", default="http://127.0.0.1:9222")
     ap.add_argument("--actor", default="wf12_gmvmax_tuner")
     a = ap.parse_args()
+    if str(a.cdp).strip().isdigit():
+        a.cdp = f"http://127.0.0.1:{str(a.cdp).strip()}"
     m_port = re.search(r":(\d+)", a.cdp)
-    cdp_port = int(m_port.group(1)) if m_port else 9223
+    cdp_port = int(m_port.group(1)) if m_port else 9222
     from playwright.sync_api import sync_playwright
     with acquire_cdp_lock("WF12_GMVMAX", wait_timeout_s=300, port=cdp_port):
         if cdp_port == 9222:
