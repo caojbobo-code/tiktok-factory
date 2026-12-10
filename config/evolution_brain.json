@@ -106,6 +106,15 @@
       "target": "48h 内每品 01_hook_pain >= 20、全槽位零断档，跨视频镜头重复率下降 >= 70%",
       "status": "running",
       "started_at": "2026-12-09 07:28:50"
+    },
+    {
+      "id": "EXP-05",
+      "channel": "Kim Cát 主力定价",
+      "title": "洗碗布主链 10片诱饵调价 (19K→25K) × 20片锚定 (34K) 抬升 AOV 与 ROI 实验",
+      "baseline": "Day 4 07:30 VN: AOV 19,000₫ (7单全为19K), 当日 ROI 0.88",
+      "target": "24h 内 AOV 跃升至 ≥28,000₫，同等 CPA 下 GMV Max ROI 回升至 ≥1.8–2.2+",
+      "status": "running",
+      "started_at": "2026-12-09 18:32:22"
     }
   ],
   "deliverables": {

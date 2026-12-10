@@ -598,14 +598,14 @@ HOOK_ARCHETYPES: list[dict] = [
             ("02_action_demo", "Sợi lưới bạc dệt mịn đánh bay dầu mỡ bám lâu ngày trên xoong nồi và bếp ga siêu nhẹ tay."),
             ("03_proof_result", "Quan trọng là không làm trầy chảo chống dính, không đâm tay, xả nước nhẹ là sạch tinh không hôi nhớt."),
             ("04_product_closeup", "Ở ngoài bán lẻ bốn năm nghìn một miếng, nay giá tận kho lấy xấp hai mươi miếng chỉ hơn một cành một miếng!"),
-            ("05_cta_final", "Mười miếng mười chín cành, hai mươi miếng ba mươi tư cành freeship giao hỏa tốc từ Bình Dương. Bấm giỏ hàng chốt ngay combo hai mươi miếng kẻo hết ưu đãi nha mấy chị!"),
+            ("05_cta_final", "Mười miếng hai mươi lăm cành, thêm đúng chín cành lấy luôn hai mươi miếng ba mươi tư cành freeship giao hỏa tốc từ Bình Dương. Bấm giỏ hàng chốt ngay combo hai mươi miếng kẻo hết ưu đãi nha mấy chị!"),
         ],
         "beats_zh": [
             "姐妹们看仔细！烧焦黑锅底不用泡化学剂，刷3秒立刻闪亮如新！",
             "细密银丝网格轻松擦掉锅底和灶台顽固油污，省力不费手。",
             "关键不刮花不粘锅涂层也不扎手，清水一冲油污全掉绝不发臭。",
             "外面单买四五千盾一片，今天平阳仓直发囤20片平均一片才1.7K！",
-            "10片19K、20片34K包邮平阳仓速发，赶紧点购物车拍20片装最划算！",
+            "10片25K、只加9K直接抱走20片34K包邮平阳仓速发，赶紧点购物车拍20片装最划算！",
         ],
     },
     {
