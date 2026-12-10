@@ -127,18 +127,25 @@ def pick_expiry_safe(page, min_days: int = 35) -> str:
                         .filter(el => el.offsetWidth > 100 && el.offsetHeight > 100);
                     const pop = pops[pops.length - 1];
                     if (!pop) return false;
-                    const icons = Array.from(pop.querySelectorAll('span, button')).filter(el => {
-                        const c = (el.className || '').toString();
-                        return (c.includes('icon-next') || c.includes('next-btn') || c.includes('right')) && !c.includes('super');
+                    const hdr = pop.querySelector('[class*="header"]') || pop;
+                    const btns = Array.from(hdr.querySelectorAll('button, span[role="button"], [class*="icon"]'))
+                        .filter(el => el.offsetWidth > 8 && el.offsetHeight > 8);
+                    // Arco/Core picker header order: [<< prevYear, < prevMonth, (label), > nextMonth, >> nextYear]
+                    const nextNamed = btns.filter(el => {
+                        const c = (el.className || '').toString() + ' ' + (el.getAttribute('aria-label') || '');
+                        return (c.includes('next') || c.includes('right')) && !c.includes('super') && !c.includes('year');
                     });
-                    if (icons.length) { icons[0].click(); return true; }
+                    if (nextNamed.length) { nextNamed[0].click(); return true; }
+                    if (btns.length >= 4) { btns[btns.length - 2].click(); return true; }
                     return false;
                 }""")
                 if clicked:
                     page.wait_for_timeout(500)
             day_str = str(target.day)
             picked = page.evaluate("""(dayStr) => {
-                const pop = document.querySelector('.core-picker-container, .arco-picker-container, [class*="picker-popup"]');
+                const pops = Array.from(document.querySelectorAll('.core-picker-container, .arco-picker-container, [class*="picker-popup"]'))
+                    .filter(el => el.offsetWidth > 100 && el.offsetHeight > 100);
+                const pop = pops[pops.length - 1];
                 if (!pop) return false;
                 const cells = Array.from(pop.querySelectorAll('td, [class*="cell"]')).filter(td => {
                     const cls = (td.className || '').toString();
@@ -148,9 +155,15 @@ def pick_expiry_safe(page, min_days: int = 35) -> str:
                 return false;
             }""", day_str)
             page.wait_for_timeout(600)
-            val = date_inp.input_value() or ""
-            if val.strip():
-                return val.strip()
+            val = (date_inp.input_value() or "").strip()
+            if val:
+                m_dt = re.search(r"(\d{4})[-/](\d{1,2})[-/](\d{1,2})", val)
+                if m_dt:
+                    picked_dt = datetime(int(m_dt.group(1)), int(m_dt.group(2)), int(m_dt.group(3)))
+                    if (picked_dt - datetime.now()).days >= 25:
+                        return val
+                else:
+                    return val
         except Exception as e:
             print(f"  [DATE RETRY {attempt+1}] {e}", flush=True)
             page.wait_for_timeout(800)
@@ -288,16 +301,17 @@ def main():
                 # Ensure Free Sample stays OFF for cross-border jackcao!
                 sample_state = ensure_free_sample_off(page)
 
-                # Re-assert 邀请名称 right before clicking 发送 (in case date picker or product modal reset React state!)
+                # Re-assert 邀请名称 & commit React state right before clicking 发送!
                 name_inp2 = page.locator("input[placeholder*='邀请名称'], input[placeholder*='请输入名称']").first
-                if name_inp2.count() > 0 and not (name_inp2.input_value() or "").strip():
+                if name_inp2.count() > 0:
                     name_inp2.evaluate("el => el.scrollIntoView({block: 'center'})")
                     page.wait_for_timeout(300)
                     name_inp2.click(force=True)
-                    name_inp2.fill(inv_name)
-                    page.wait_for_timeout(300)
-                    if not (name_inp2.input_value() or "").strip():
-                        name_inp2.type(inv_name, delay=25)
+                    page.keyboard.press("Control+a")
+                    page.keyboard.press("Backspace")
+                    name_inp2.type(inv_name, delay=20)
+                    page.keyboard.press("Tab")
+                    page.wait_for_timeout(400)
                 print(f"  ✓ 计划={name_inp2.input_value() if name_inp2.count() else inv_name} | 有效期={exp_val} | 格式={fmt_val} | 样品开关={sample_state}", flush=True)
 
                 # Click 发送 and capture real POST response!

@@ -1,0 +1,218 @@
+{
+  "sku_slug": "eyelash_curler_wide_v3",
+  "name_zh": "#10 广角无边框太阳花睫毛夹（黑/粉喷橡塑盒装＋替换垫）",
+  "shop_name": "Kim Cát Tâm Điện",
+  "shop_id": "7494953502464379278",
+  "benchmark_product_id": "1731792844140086274",
+  "category_hint_vi": "Làm đẹp và chăm sóc cá nhân / Dụng cụ trang điểm / Kẹp bấm mi",
+  "title_vi": "Kẹp bấm mi dáng cong bản rộng, có đệm silicone thay thế",
+  "description_vi": "ĐẶC ĐIỂM\n• Kẹp bấm mi có đầu kẹp cong bản rộng, hai bên thoáng và tay cầm dạng vòng.\n• Có đệm silicone thay thế đi kèm. Tay cầm có lựa chọn màu đen hoặc hồng.\n\nCHỌN PHÂN LOẠI\n• 1 kẹp: một kẹp bấm mi theo màu đã chọn, kèm đệm thay thế.\n• Bộ 2 kẹp: hai kẹp cùng màu đã chọn, kèm đệm thay thế theo từng hộp và tặng 2 mút tán mini đeo ngón tay.\n\nCÁCH DÙNG\n1. Dùng trên mi sạch và khô, trước khi chuốt mascara.\n2. Đặt đầu kẹp sát chân mi ở vị trí thoải mái, tránh chạm da mí. Bấm nhẹ rồi mở kẹp hoàn toàn trước khi đưa ra.\n3. Khi đệm mòn, tháo đệm cũ và lắp đệm thay thế khít vào rãnh. Lau sạch và để khô sau khi dùng.\n\nHỖ TRỢ\nNếu nhận sai màu, thiếu phụ kiện hoặc kẹp bị lỗi, hãy nhắn shop qua đơn hàng để được hỗ trợ.",
+  "weight_g": null,
+  "dimensions_cm": {
+    "l": null,
+    "w": null,
+    "h": null
+  },
+  "commission_open_pct": null,
+  "commission_shop_ads_pct": null,
+  "publish_mode": "review_only",
+  "skus": [
+    {
+      "sku_code": "KC-ECW-01-BK",
+      "variant_vi": "1 kẹp - Đen",
+      "pack_qty": 1,
+      "color_vi": "Đen",
+      "content_per_sku": {
+        "curler_qty": 1,
+        "spare_pad_qty": null,
+        "spare_pad_included_in_each_box": true
+      },
+      "gifts": [],
+      "promo_price_vnd": 87000,
+      "retail_price_vnd": null,
+      "price_basis": "task_71_target_price",
+      "price_approved": true,
+      "strikethrough_enabled": false,
+      "init_stock": 0,
+      "shipping_weight_g": null,
+      "shipping_dimensions_cm": null
+    },
+    {
+      "sku_code": "KC-ECW-01-PK",
+      "variant_vi": "1 kẹp - Hồng",
+      "pack_qty": 1,
+      "color_vi": "Hồng",
+      "content_per_sku": {
+        "curler_qty": 1,
+        "spare_pad_qty": null,
+        "spare_pad_included_in_each_box": true
+      },
+      "gifts": [],
+      "promo_price_vnd": 87000,
+      "retail_price_vnd": null,
+      "price_basis": "task_71_target_price",
+      "price_approved": true,
+      "strikethrough_enabled": false,
+      "init_stock": 0,
+      "shipping_weight_g": null,
+      "shipping_dimensions_cm": null
+    },
+    {
+      "sku_code": "KC-ECW-02-BK",
+      "variant_vi": "Bộ 2 kẹp - Đen + tặng 2 mút mini",
+      "pack_qty": 2,
+      "color_vi": "Đen",
+      "content_per_sku": {
+        "curler_qty": 2,
+        "spare_pad_qty": null,
+        "spare_pad_included_in_each_box": true
+      },
+      "gifts": [
+        {
+          "sku_code": "KC-FINGER-PUFF-GIFT-20",
+          "name_vi": "Mút tán mini đeo ngón tay",
+          "qty": 2,
+          "unit_charge_vnd": 0
+        }
+      ],
+      "promo_price_vnd": 174000,
+      "retail_price_vnd": null,
+      "price_basis": "proposed_2x_single_price_pending_review",
+      "price_approved": false,
+      "strikethrough_enabled": false,
+      "init_stock": 0,
+      "shipping_weight_g": null,
+      "shipping_dimensions_cm": null
+    },
+    {
+      "sku_code": "KC-ECW-02-PK",
+      "variant_vi": "Bộ 2 kẹp - Hồng + tặng 2 mút mini",
+      "pack_qty": 2,
+      "color_vi": "Hồng",
+      "content_per_sku": {
+        "curler_qty": 2,
+        "spare_pad_qty": null,
+        "spare_pad_included_in_each_box": true
+      },
+      "gifts": [
+        {
+          "sku_code": "KC-FINGER-PUFF-GIFT-20",
+          "name_vi": "Mút tán mini đeo ngón tay",
+          "qty": 2,
+          "unit_charge_vnd": 0
+        }
+      ],
+      "promo_price_vnd": 174000,
+      "retail_price_vnd": null,
+      "price_basis": "proposed_2x_single_price_pending_review",
+      "price_approved": false,
+      "strikethrough_enabled": false,
+      "init_stock": 0,
+      "shipping_weight_g": null,
+      "shipping_dimensions_cm": null
+    }
+  ],
+  "gift_inventory": {
+    "sku_code": "KC-FINGER-PUFF-GIFT-20",
+    "name_vi": "Mút tán mini đeo ngón tay",
+    "purchased_product_qty_required": 2,
+    "gift_qty_per_bundle": 2,
+    "unit_charge_vnd": 0,
+    "standalone_sale_enabled": false,
+    "planned_inbound_qty_shared": 1000,
+    "shared_with": [
+      "#04",
+      "#08",
+      "#10"
+    ],
+    "approved_unit_cost_cny": 0.21,
+    "supplier_name_zh": "义乌诺妆",
+    "offer_id": "827412394847",
+    "init_stock": 0,
+    "confirmed_received_qty": null,
+    "status": "pending_inbound_and_allocation"
+  },
+  "image_briefs": [
+    {
+      "file": "images/main_01.png",
+      "asset_role": "白底单件",
+      "sku_codes": [
+        "KC-ECW-01-BK",
+        "KC-ECW-01-PK"
+      ],
+      "reference_product_image": null,
+      "overlay_vi": "",
+      "prompt_en": "Use verified unbranded samples from the approved shipment. Match the physical sample, including finish, silhouette, proportions and count. Keep every product surface, accessory and package free of brand marks. Use the competitor image only as a shape reference. Do not copy its packaging graphics, layout, promotional text or people. Add Vietnamese copy in post, with correct diacritics. Preserve the broad curved jaw, open-sided profile, scissor-loop grip and exact cushion seating. Use the verified black or pink handle variant. Match the actual spare silicone pad and box if shown.\n\nPhotograph one full curler on pure white in three-quarter front view. Make the curve and both finger loops visible. Capture the second color separately for its SKU."
+    },
+    {
+      "file": "images/main_02.png",
+      "asset_role": "广弧夹口",
+      "sku_codes": [
+        "KC-ECW-01-BK",
+        "KC-ECW-01-PK"
+      ],
+      "reference_product_image": null,
+      "overlay_vi": "ĐẦU KẸP CONG BẢN RỘNG",
+      "prompt_en": "Use verified unbranded samples from the approved shipment. Match the physical sample, including finish, silhouette, proportions and count. Keep every product surface, accessory and package free of brand marks. Use the competitor image only as a shape reference. Do not copy its packaging graphics, layout, promotional text or people. Add Vietnamese copy in post, with correct diacritics. Preserve the broad curved jaw, open-sided profile, scissor-loop grip and exact cushion seating. Use the verified black or pink handle variant. Match the actual spare silicone pad and box if shown.\n\nMake a close-up of the real jaw from above with soft raking light. Show the open sides and the curve clearly."
+    },
+    {
+      "file": "images/main_03.png",
+      "asset_role": "夹垫与备用垫",
+      "sku_codes": [
+        "KC-ECW-01-BK",
+        "KC-ECW-01-PK"
+      ],
+      "reference_product_image": null,
+      "overlay_vi": "CÓ ĐỆM SILICONE THAY THẾ",
+      "prompt_en": "Use verified unbranded samples from the approved shipment. Match the physical sample, including finish, silhouette, proportions and count. Keep every product surface, accessory and package free of brand marks. Use the competitor image only as a shape reference. Do not copy its packaging graphics, layout, promotional text or people. Add Vietnamese copy in post, with correct diacritics. Preserve the broad curved jaw, open-sided profile, scissor-loop grip and exact cushion seating. Use the verified black or pink handle variant. Match the actual spare silicone pad and box if shown.\n\nPhotograph the curler and its actual supplied spare pad contents. Keep the installed cushion visible and separate from the spare parts."
+    },
+    {
+      "file": "images/main_04.png",
+      "asset_role": "双件装与赠品",
+      "sku_codes": [
+        "KC-ECW-02-BK",
+        "KC-ECW-02-PK"
+      ],
+      "reference_product_image": null,
+      "overlay_vi": "2 KẸP CÙNG MÀU • TẶNG 2 MÚT MINI",
+      "prompt_en": "Use verified unbranded samples from the approved shipment. Match the physical sample, including finish, silhouette, proportions and count. Keep every product surface, accessory and package free of brand marks. Use the competitor image only as a shape reference. Do not copy its packaging graphics, layout, promotional text or people. Add Vietnamese copy in post, with correct diacritics. Preserve the broad curved jaw, open-sided profile, scissor-loop grip and exact cushion seating. Use the verified black or pink handle variant. Match the actual spare silicone pad and box if shown.\n\nArrange exactly two same-color curlers and exactly two separate mini finger puffs on a neutral mat. Capture each verified color pair separately. Include the box and pad contents only when the actual pack has been counted."
+    },
+    {
+      "file": "images/main_05.png",
+      "asset_role": "真实手持用法",
+      "sku_codes": [
+        "KC-ECW-01-BK",
+        "KC-ECW-01-PK"
+      ],
+      "reference_product_image": null,
+      "overlay_vi": "BẤM NHẸ TRƯỚC KHI CHUỐT MASCARA",
+      "prompt_en": "Use verified unbranded samples from the approved shipment. Match the physical sample, including finish, silhouette, proportions and count. Keep every product surface, accessory and package free of brand marks. Use the competitor image only as a shape reference. Do not copy its packaging graphics, layout, promotional text or people. Add Vietnamese copy in post, with correct diacritics. Preserve the broad curved jaw, open-sided profile, scissor-loop grip and exact cushion seating. Use the verified black or pink handle variant. Match the actual spare silicone pad and box if shown.\n\nUse an actual adult demonstration frame before mascara. Keep the jaw, hand and lash position clearly visible. Preserve the original eye and lashes."
+    }
+  ],
+  "product_dna_lock": {
+    "notes_zh": "宽弧夹口、无外侧框的轮廓、黑或粉剪刀环柄、防滑部位按实物，盒装并随附替换硅胶垫。黑粉均为计划配色，按到货配色分库存。透明度、盒型、夹头/垫颜色、随盒替换垫数量及手柄喷涂以同批实物为准。",
+    "brand_logo_allowed": false,
+    "batch_product_images": [],
+    "benchmark_reference_path": "tri_agent_hub/shared_files/batch1_ref_imgs/sku_10.png",
+    "benchmark_image_use": "形态参考，严禁沿用品牌、包装版式、人像及宣传图"
+  },
+  "supplier_reference": {
+    "name_zh": "阳江柏拉图",
+    "offer_id": "686371146196",
+    "supplier_url": "https://detail.1688.com/offer/686371146196.html",
+    "approved_unit_cost_cny": 2,
+    "approved_inbound_units": 500,
+    "planned_purchase_total_cny": 1000,
+    "plan_unit_weight_g": 28,
+    "plan_unit_volume_cm3": 328,
+    "confirmed_received_units": null,
+    "destination": "胡志明／平阳仓",
+    "source": "Tri-Agent Hub #71；拍板发货单_胡志明平阳仓首批5大爆品_20261210.xlsx / 拍板发货单_胡志明平阳仓!B7:O7；赠品 B9:O9；结构参考 workflows/build_batch1_all21_procurement_excel.py"
+  },
+  "review_notes": [
+    "单件/套售价 87,000₫ 取工单。双件/套 174000₫ 按两倍单价暂列，待定价复核。粉扑入同一组合，不单卖。",
+    "先验实际包装及赠品分配，所有 SKU 初始可售库存为 0。两个组合各扣两件主品、两只赠品；#04/#08/#10 共用同一赠品池。仅 #08/#10 全做双件装需 900 只赠品，仍须统一分配给三个品。赠品文案、图片和脚本仅在组合配置、实际备货与履约核验通过后使用。",
+    "同色套装为拟定组合；黑/粉每色的单件库存 + 2 × 同色双件库存不得超过该色验收合格数。先按订单样包核对实际盒数、垫款与数量。",
+    "复核产品、盒及赠品无品牌标识。样包实测重量和三边后填物流字段，按实际店铺类目与佣金配置复核。"
+  ]
+}

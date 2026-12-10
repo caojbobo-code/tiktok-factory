@@ -1,0 +1,399 @@
+{
+  "ok": true,
+  "ts_vn": "2026-12-10 10:18:16 (UTC+7)",
+  "dry_run": false,
+  "tab_counts": {
+    "待审核": 9,
+    "待发货": 85,
+    "已发货": 51,
+    "处理中": 181
+  },
+  "shipped_tracked": 0,
+  "in_progress_tracked": 51,
+  "official_reminded_count": 0,
+  "dm_nudged_count": 0,
+  "dm_nudged": [],
+  "dm_not_found_in_im_count": 0,
+  "top_20_priority_creators": [
+    {
+      "stage": "处理中",
+      "group_id": "8071903976266827748",
+      "creator_oec_id": "7494383492410935268",
+      "handle": "ti.khon.bn.hng.gn",
+      "nick": "Tài khoản bán hàng gắn giỏ",
+      "level": 0,
+      "star": 1,
+      "gmv_vnd": 874215600,
+      "units_30d": 0,
+      "views_30d": 152,
+      "score": 83,
+      "fulfill_pct": 36.25,
+      "product_ids": [
+        "1738967337902704014"
+      ],
+      "req_count": 1,
+      "priority_score": 8793.7
+    },
+    {
+      "stage": "处理中",
+      "group_id": "8071903955652610020",
+      "creator_oec_id": "7494383492410935268",
+      "handle": "ti.khon.bn.hng.gn",
+      "nick": "Tài khoản bán hàng gắn giỏ",
+      "level": 0,
+      "star": 1,
+      "gmv_vnd": 874215600,
+      "units_30d": 0,
+      "views_30d": 152,
+      "score": 83,
+      "fulfill_pct": 36.25,
+      "product_ids": [
+        "1738679748299097486"
+      ],
+      "req_count": 1,
+      "priority_score": 8793.7
+    },
+    {
+      "stage": "处理中",
+      "group_id": "8071903950920779748",
+      "creator_oec_id": "7494383492410935268",
+      "handle": "ti.khon.bn.hng.gn",
+      "nick": "Tài khoản bán hàng gắn giỏ",
+      "level": 0,
+      "star": 1,
+      "gmv_vnd": 874215600,
+      "units_30d": 0,
+      "views_30d": 152,
+      "score": 83,
+      "fulfill_pct": 36.25,
+      "product_ids": [
+        "1738703397814371726"
+      ],
+      "req_count": 1,
+      "priority_score": 8793.7
+    },
+    {
+      "stage": "处理中",
+      "group_id": "8071904555988583742",
+      "creator_oec_id": "7494853899891213630",
+      "handle": "hanggiadung925",
+      "nick": "Hằng gia dụng",
+      "level": 0,
+      "star": 0,
+      "gmv_vnd": 325946654,
+      "units_30d": 0,
+      "views_30d": 93,
+      "score": 84,
+      "fulfill_pct": null,
+      "product_ids": [
+        "1738679748299097486"
+      ],
+      "req_count": 1,
+      "priority_score": 3260.4
+    },
+    {
+      "stage": "处理中",
+      "group_id": "8071904116028376707",
+      "creator_oec_id": "7494049442949793411",
+      "handle": "tienichxanhpluss",
+      "nick": "Tiện Ích Xanh Pluss",
+      "level": 0,
+      "star": 0,
+      "gmv_vnd": 55688897,
+      "units_30d": 0,
+      "views_30d": 188,
+      "score": 86,
+      "fulfill_pct": 97.92,
+      "product_ids": [
+        "1738679748299097486"
+      ],
+      "req_count": 1,
+      "priority_score": 558.8
+    },
+    {
+      "stage": "处理中",
+      "group_id": "8071904102372443779",
+      "creator_oec_id": "7494049442949793411",
+      "handle": "tienichxanhpluss",
+      "nick": "Tiện Ích Xanh Pluss",
+      "level": 0,
+      "star": 0,
+      "gmv_vnd": 55688897,
+      "units_30d": 0,
+      "views_30d": 188,
+      "score": 86,
+      "fulfill_pct": 97.92,
+      "product_ids": [
+        "1738967337902704014"
+      ],
+      "req_count": 1,
+      "priority_score": 558.8
+    },
+    {
+      "stage": "处理中",
+      "group_id": "8071903854929151782",
+      "creator_oec_id": "7494468399597718310",
+      "handle": "_nqnah_",
+      "nick": "bee 🦊",
+      "level": 0,
+      "star": 0,
+      "gmv_vnd": 32334149,
+      "units_30d": 0,
+      "views_30d": 140,
+      "score": 81,
+      "fulfill_pct": 97.2,
+      "product_ids": [
+        "1738967422904927630"
+      ],
+      "req_count": 1,
+      "priority_score": 324.7
+    },
+    {
+      "stage": "处理中",
+      "group_id": "8071904201705489522",
+      "creator_oec_id": "7494859109179622514",
+      "handle": "huong.iu9",
+      "nick": "Huong.iu",
+      "level": 0,
+      "star": 0,
+      "gmv_vnd": 32242152,
+      "units_30d": 0,
+      "views_30d": 101,
+      "score": 86,
+      "fulfill_pct": 100.0,
+      "product_ids": [
+        "1738679748299097486"
+      ],
+      "req_count": 1,
+      "priority_score": 323.4
+    },
+    {
+      "stage": "处理中",
+      "group_id": "8071903144341636398",
+      "creator_oec_id": "7496314765790644526",
+      "handle": "phuong.tran267",
+      "nick": "Mẹ Chi Review",
+      "level": 0,
+      "star": 0,
+      "gmv_vnd": 13795778,
+      "units_30d": 0,
+      "views_30d": 82,
+      "score": 82,
+      "fulfill_pct": 92.31,
+      "product_ids": [
+        "1738679748299097486"
+      ],
+      "req_count": 1,
+      "priority_score": 138.8
+    },
+    {
+      "stage": "处理中",
+      "group_id": "8071903596121655103",
+      "creator_oec_id": "7494998753569114943",
+      "handle": "hangngaco1",
+      "nick": "Hàng Nga",
+      "level": 0,
+      "star": 0,
+      "gmv_vnd": 8801950,
+      "units_30d": 0,
+      "views_30d": 45,
+      "score": 79,
+      "fulfill_pct": 21.74,
+      "product_ids": [
+        "1738679748299097486"
+      ],
+      "req_count": 1,
+      "priority_score": 88.5
+    },
+    {
+      "stage": "处理中",
+      "group_id": "8071900498365744701",
+      "creator_oec_id": "7494014285479183933",
+      "handle": "2019.ccc",
+      "nick": "Chanh 🍋",
+      "level": 0,
+      "star": 0,
+      "gmv_vnd": 7118548,
+      "units_30d": 0,
+      "views_30d": 200,
+      "score": 73,
+      "fulfill_pct": null,
+      "product_ids": [
+        "1738703397814371726"
+      ],
+      "req_count": 1,
+      "priority_score": 73.2
+    },
+    {
+      "stage": "处理中",
+      "group_id": "8071900671515395813",
+      "creator_oec_id": "7494012833570457317",
+      "handle": "hannie.unboxx",
+      "nick": "Hannie Unbox 📦",
+      "level": 0,
+      "star": 0,
+      "gmv_vnd": 6137581,
+      "units_30d": 0,
+      "views_30d": 215,
+      "score": 71,
+      "fulfill_pct": 88.89,
+      "product_ids": [
+        "1738703397814371726"
+      ],
+      "req_count": 1,
+      "priority_score": 63.5
+    },
+    {
+      "stage": "处理中",
+      "group_id": "8071902947263678446",
+      "creator_oec_id": "7494096908325062638",
+      "handle": "t.nh.pooh",
+      "nick": "Tạp Hoá Nhà Mía",
+      "level": 0,
+      "star": 0,
+      "gmv_vnd": 5993718,
+      "units_30d": 0,
+      "views_30d": 120,
+      "score": 79,
+      "fulfill_pct": 54.55,
+      "product_ids": [
+        "1738679748299097486"
+      ],
+      "req_count": 1,
+      "priority_score": 61.1
+    },
+    {
+      "stage": "处理中",
+      "group_id": "8071903407434008236",
+      "creator_oec_id": "7494070718161651372",
+      "handle": "xiuriviu1995",
+      "nick": "xiuriviu1995",
+      "level": 0,
+      "star": 0,
+      "gmv_vnd": 5275074,
+      "units_30d": 0,
+      "views_30d": 56,
+      "score": 84,
+      "fulfill_pct": null,
+      "product_ids": [
+        "1738703397814371726"
+      ],
+      "req_count": 1,
+      "priority_score": 53.3
+    },
+    {
+      "stage": "处理中",
+      "group_id": "8071904356108109370",
+      "creator_oec_id": "7495787385879628346",
+      "handle": "shop.cuabiiii",
+      "nick": "Trúc Nhi",
+      "level": 0,
+      "star": 1,
+      "gmv_vnd": 0,
+      "units_30d": 0,
+      "views_30d": 139,
+      "score": 78,
+      "fulfill_pct": 100.0,
+      "product_ids": [
+        "1738967337902704014"
+      ],
+      "req_count": 1,
+      "priority_score": 51.4
+    },
+    {
+      "stage": "处理中",
+      "group_id": "8071900915358008501",
+      "creator_oec_id": "7493990369325581493",
+      "handle": "dautaysho",
+      "nick": "Trâu răng sáng 🌷🍀",
+      "level": 0,
+      "star": 0,
+      "gmv_vnd": 4487547,
+      "units_30d": 0,
+      "views_30d": 146,
+      "score": 72,
+      "fulfill_pct": 100.0,
+      "product_ids": [
+        "1738679748299097486"
+      ],
+      "req_count": 1,
+      "priority_score": 46.3
+    },
+    {
+      "stage": "处理中",
+      "group_id": "8071900691288851933",
+      "creator_oec_id": "7494427945183840733",
+      "handle": "ahn080830",
+      "nick": "𝓝𝓰𝓸̣𝓬 𝓐𝓷𝓱",
+      "level": 0,
+      "star": 0,
+      "gmv_vnd": 3614134,
+      "units_30d": 0,
+      "views_30d": 370,
+      "score": 72,
+      "fulfill_pct": null,
+      "product_ids": [
+        "1738703397814371726"
+      ],
+      "req_count": 1,
+      "priority_score": 39.8
+    },
+    {
+      "stage": "处理中",
+      "group_id": "8071900293547525175",
+      "creator_oec_id": "7494066710632694839",
+      "handle": "timcobameo91",
+      "nick": "Tịm Cô Ba Mèo 🍀",
+      "level": 0,
+      "star": 0,
+      "gmv_vnd": 3692875,
+      "units_30d": 0,
+      "views_30d": 30,
+      "score": 77,
+      "fulfill_pct": 90.0,
+      "product_ids": [
+        "1738703397814371726"
+      ],
+      "req_count": 1,
+      "priority_score": 37.2
+    },
+    {
+      "stage": "处理中",
+      "group_id": "8071902141715809706",
+      "creator_oec_id": "7494270320189474218",
+      "handle": "phuong._thaodoan",
+      "nick": "phthhuhuhihjvdm",
+      "level": 0,
+      "star": 0,
+      "gmv_vnd": 2562841,
+      "units_30d": 0,
+      "views_30d": 476,
+      "score": 80,
+      "fulfill_pct": 100.0,
+      "product_ids": [
+        "1738703397814371726"
+      ],
+      "req_count": 1,
+      "priority_score": 30.4
+    },
+    {
+      "stage": "处理中",
+      "group_id": "8071900872211465526",
+      "creator_oec_id": "7494284486076172598",
+      "handle": "nguyenduytung061986",
+      "nick": "Nguyễn Duy Tùng",
+      "level": 0,
+      "star": 0,
+      "gmv_vnd": 2592842,
+      "units_30d": 0,
+      "views_30d": 109,
+      "score": 68,
+      "fulfill_pct": 100.0,
+      "product_ids": [
+        "1738703397814371726"
+      ],
+      "req_count": 1,
+      "priority_score": 27.0
+    }
+  ]
+}

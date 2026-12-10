@@ -64,6 +64,32 @@ SKU_SEARCH_PROFILES: dict[str, dict] = {
         "keywords": ["khăn lưới bạc rửa bát", "khăn lau bếp không dính dầu", "cọ nồi cháy khét"],
         "min_hooks_target": 25,
     },
+    # === 15-Day Pre-Arrival Incoming HCMC/Binh Duong Hero SKUs ===
+    "bathroom_magic_eraser_vn": {
+        "name_zh": "浴室玻璃水垢魔力擦 (金刚砂三层块)",
+        "keywords": ["miếng bọt biển tẩy cặn canxi", "tẩy cặn canxi kính nhà tắm", "cọ kính nhà tắm sạch bong"],
+        "min_hooks_target": 20,
+    },
+    "volume_magic_comb_vn": {
+        "name_zh": "网红茶色分层高颅顶魔力梳",
+        "keywords": ["lược tạo phồng chân tóc", "lược chải tóc gỡ rối", "lược tạo kiểu tóc phồng"],
+        "min_hooks_target": 20,
+    },
+    "pu_lotion_applicator_vn": {
+        "name_zh": "卡通笑脸PU防水涂抹扑",
+        "keywords": ["miếng bôi kem chống nắng", "mút tán kem body", "dụng cụ thoa kem dưỡng thể"],
+        "min_hooks_target": 20,
+    },
+    "eyelash_curler_wide_vn": {
+        "name_zh": "广角无边框太阳花睫毛夹",
+        "keywords": ["kẹp mi không viền", "bấm mi cong tự nhiên", "kẹp mi góc rộng"],
+        "min_hooks_target": 20,
+    },
+    "concealer_brush_vn": {
+        "name_zh": "双头海绵遮瑕刷+4替换头",
+        "keywords": ["cọ che khuyết điểm 2 đầu", "cọ mút tán kem che khuyết điểm", "che quầng thâm mắt"],
+        "min_hooks_target": 20,
+    },
 }
 
 SLOTS = [

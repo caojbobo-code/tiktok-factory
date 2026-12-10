@@ -129,6 +129,12 @@
       "actor": "antigravity Window A (WF19B + WF6C + WF19C)",
       "action": "双窗口硬分工生效 + 止损5条失血加热 + H06加注100K + 批85单达人寄样 + 上线V2.4真分屏合体2条",
       "detail": "1) AGENTS.md与config/agent_ownership_charter.json落地双窗口权责切分；2) WF19B删停H02/H03/C04/C02/C03(省250K/天)并将H06(ROI 1.98-2.49)加注50K->100K；3) WF6C批通85单高GMV/高履约达人寄样(待发货0->85，待审核92->9，拦截7个白嫖号)；4) WF17+WF19C产出视觉10/10通过的V24_F01(7717504551309659413)与V24_F04(7717505964227808532)挂载新诱饵卡(20片34K/10片25K)并回投100K/天，老主链刷新核验共5条在投(300K/天，净省100K/天)。"
+    },
+    {
+      "ts": "2026-12-10 10:22 VN",
+      "actor": "Window B 自主总控 (WF12 + WF6D + WF24 + 采购拍板)",
+      "action": "全店ROI≥2.0零漏网 + 达人催拍上线 + 首批5大胡志明爆品拍板与15天在途预筹备完工",
+      "detail": "1) 赛马2链_洗碗布AI精剪基础ROI提至2.40(有效2.2≥2.0)且日预算300K→100K已刷新核验，全店5条GMV Max计划100%达标≥2.0；2) 协同窗口A WF6C(待审核92→9、待发货0→85)落地窗口B专属WF6D达人出片跟踪与催拍引擎(已触发9位超期达人官方全部提醒+实发2条内嵌IM催拍+挂载每天11:30/19:30定时巡航)；3) 正式拍板5大首批胡志明/平阳仓核心爆品采购单(货款¥7,860+运费¥1,203=¥9,063全包)，并在货未发车前已提前收割完5/5款共+66条9:16多角度镜头库+验收齐5/5款V3纯白牌上架包；4) WF22独立站选品池完成第2波深挖(+24站，总池达93个纯独立站)。"
     }
   ],
   "evolution_generation": 2,
@@ -136,5 +142,8 @@
   "cod_prototypes_ready": 3,
   "profit_milestone_date": "2026-12-16",
   "scale_2000_orders_date": "2027-01-09",
-  "fastmoss_pro_configured": true
+  "fastmoss_pro_configured": true,
+  "incoming_batch1_prepped_skus": 5,
+  "incoming_batch1_shotbank_clips": 66,
+  "standalone_pool_total": 93
 }

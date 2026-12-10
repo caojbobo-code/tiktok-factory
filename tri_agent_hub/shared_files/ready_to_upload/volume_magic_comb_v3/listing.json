@@ -1,0 +1,139 @@
+{
+  "sku_slug": "volume_magic_comb_v3",
+  "name_zh": "#06 茶色分层高颅顶魔力梳（双层透灰盒装）",
+  "shop_name": "Kim Cát Tâm Điện",
+  "shop_id": "7494953502464379278",
+  "benchmark_product_id": null,
+  "category_hint_vi": "Làm đẹp và chăm sóc cá nhân / Dụng cụ tạo kiểu tóc / Lược chải tóc",
+  "title_vi": "Lược chải tóc tạo kiểu màu nâu trà lưng cong, răng cao thấp, hộp xám trong mờ",
+  "description_vi": "ĐẶC ĐIỂM SẢN PHẨM\n• Lược chải tóc có lưng cong liền màu nâu trà trong mờ.\n• Răng lược màu đen, đầu bo tròn, có răng cao và răng thấp xen kẽ.\n• Dùng để chải tóc hằng ngày và hỗ trợ nâng nhẹ chân tóc khi tạo kiểu.\n• Lược được đóng trong hộp hai lớp màu xám trong mờ.\n\nCHỌN PHÂN LOẠI\n• 1 chiếc: gồm 1 lược màu nâu trà.\n• Bộ 2 chiếc: gồm 2 lược cùng mẫu, cùng màu nâu trà.\n\nCÁCH DÙNG\n1. Chia tóc thành từng lọn. Chải nhẹ phần ngọn trước rồi chải dần lên trên.\n2. Khi tạo kiểu, dùng lược nâng nhẹ một lọn ở chân tóc, sau đó thả tay và chỉnh ngôi theo ý muốn.\n3. Nếu gặp chỗ rối, giữ nhẹ lọn tóc và gỡ từng đoạn nhỏ, tránh kéo mạnh.\n\nBẢO QUẢN VÀ HỖ TRỢ\nGỡ tóc còn vướng trên lược sau khi dùng, lau bằng khăn mềm và để nơi khô thoáng. Nếu nhận sai phân loại, thiếu lược hoặc lược bị lỗi, hãy nhắn shop qua đơn hàng để được hỗ trợ.",
+  "weight_g": null,
+  "dimensions_cm": {
+    "l": null,
+    "w": null,
+    "h": null
+  },
+  "commission_open_pct": null,
+  "commission_shop_ads_pct": null,
+  "publish_mode": "review_only",
+  "skus": [
+    {
+      "sku_code": "KC-VMC-01",
+      "variant_vi": "1 chiếc",
+      "pack_qty": 1,
+      "color_vi": "Nâu trà",
+      "promo_price_vnd": 45000,
+      "retail_price_vnd": null,
+      "price_basis": "task_70_target_sale_price",
+      "requested_reference_price_vnd": 90000,
+      "calculated_discount_pct": 50,
+      "strikethrough_enabled": false,
+      "init_stock": 0,
+      "shipping_weight_g": null,
+      "shipping_dimensions_cm": null
+    },
+    {
+      "sku_code": "KC-VMC-02",
+      "variant_vi": "Bộ 2 chiếc",
+      "pack_qty": 2,
+      "color_vi": "Nâu trà",
+      "promo_price_vnd": 79000,
+      "retail_price_vnd": null,
+      "price_basis": "task_70_target_sale_price",
+      "requested_reference_price_vnd": 158000,
+      "calculated_discount_pct": 50,
+      "strikethrough_enabled": false,
+      "init_stock": 0,
+      "shipping_weight_g": null,
+      "shipping_dimensions_cm": null
+    }
+  ],
+  "image_briefs": [
+    {
+      "file": "images/main_01_hook.png",
+      "asset_role": "白底正面",
+      "sku_codes": [
+        "KC-VMC-01"
+      ],
+      "reference_product_image": null,
+      "overlay_vi": "",
+      "prompt_en": "Use approved reference photos from this exact supplier lot. Preserve the solid curved translucent tea-brown back and the black rounded teeth at staggered heights. Preserve the reference silhouette, tooth count and positions, finish and actual proportions. Where packaging is visible, match the actual two-layer translucent smoke-grey box and delivered box count. No wood grain, vented or skeletal back, altered teeth, added accessories, fabricated logos, rendered text or simulated hair results.\n\nPhotograph one comb alone on seamless white, facing the camera from the tooth side. Keep the complete outline visible and give the item at least 60% of the frame. Use neutral daylight and a soft contact shadow.",
+      "review": "首图只摆一把，完整入镜，白底无叠字。"
+    },
+    {
+      "file": "images/main_02_profile.png",
+      "asset_role": "实体弧背侧面",
+      "sku_codes": [
+        "KC-VMC-01"
+      ],
+      "reference_product_image": null,
+      "overlay_vi": "LƯNG CONG MÀU NÂU TRÀ",
+      "prompt_en": "Use approved reference photos from this exact supplier lot. Preserve the solid curved translucent tea-brown back and the black rounded teeth at staggered heights. Preserve the reference silhouette, tooth count and positions, finish and actual proportions. Where packaging is visible, match the actual two-layer translucent smoke-grey box and delivered box count. No wood grain, vented or skeletal back, altered teeth, added accessories, fabricated logos, rendered text or simulated hair results.\n\nShoot one comb from a low three-quarter side angle. Place a neutral background behind the translucent tea-brown solid curved back so its outline, thickness and tint remain legible. Leave empty space above the product for a caption.",
+      "review": "同批实物侧面复核弧背连续性及茶色透感。"
+    },
+    {
+      "file": "images/main_03_teeth.png",
+      "asset_role": "黑色高低圆齿",
+      "sku_codes": [
+        "KC-VMC-01"
+      ],
+      "reference_product_image": null,
+      "overlay_vi": "RĂNG CAO THẤP XEN KẼ",
+      "prompt_en": "Use approved reference photos from this exact supplier lot. Preserve the solid curved translucent tea-brown back and the black rounded teeth at staggered heights. Preserve the reference silhouette, tooth count and positions, finish and actual proportions. Where packaging is visible, match the actual two-layer translucent smoke-grey box and delivered box count. No wood grain, vented or skeletal back, altered teeth, added accessories, fabricated logos, rendered text or simulated hair results.\n\nUse a close crop of a real sample to show the black rounded tips with alternating heights. Use raking light and retain a portion of the tea-brown back in frame. Leave the top left free for type.",
+      "review": "微距核对真实齿距、齿列和圆头，禁止插值补齿。"
+    },
+    {
+      "file": "images/main_04_bundle.png",
+      "asset_role": "两把装与盒装",
+      "sku_codes": [
+        "KC-VMC-02"
+      ],
+      "reference_product_image": null,
+      "overlay_vi": "BỘ 2 LƯỢC CÙNG MÀU",
+      "prompt_en": "Use approved reference photos from this exact supplier lot. Preserve the solid curved translucent tea-brown back and the black rounded teeth at staggered heights. Preserve the reference silhouette, tooth count and positions, finish and actual proportions. Where packaging is visible, match the actual two-layer translucent smoke-grey box and delivered box count. No wood grain, vented or skeletal back, altered teeth, added accessories, fabricated logos, rendered text or simulated hair results.\n\nMake an overhead photograph of exactly two identical combs alongside the actual closed and open packaging only as appropriate to the verified two-piece packing configuration. Show only the boxes delivered with this SKU and keep exactly two combs visible. Leave a clear upper margin.",
+      "review": "按出库样包拍摄；两个齿面均可数。盒数、盒内摆位按套装实拍，未确认前先只拍两把梳。"
+    },
+    {
+      "file": "images/main_05_usage.png",
+      "asset_role": "发根挑发动作",
+      "sku_codes": [
+        "KC-VMC-01"
+      ],
+      "reference_product_image": null,
+      "overlay_vi": "NÂNG NHẸ CHÂN TÓC",
+      "prompt_en": "Use approved reference photos from this exact supplier lot. Preserve the solid curved translucent tea-brown back and the black rounded teeth at staggered heights. Preserve the reference silhouette, tooth count and positions, finish and actual proportions. Where packaging is visible, match the actual two-layer translucent smoke-grey box and delivered box count. No wood grain, vented or skeletal back, altered teeth, added accessories, fabricated logos, rendered text or simulated hair results.\n\nUse a real frame of an adult lifting a small dry section at the crown with one actual comb, from a side angle that clearly shows the hand, hair contact and the amber back. Keep the hair texture and amount natural; leave room near the left edge for type.",
+      "review": "用实拍原帧，手、梳、发根接触清楚，保持真实发量和发丝。"
+    }
+  ],
+  "product_dna_lock": {
+    "back_vi": "Lưng cong liền, màu nâu trà trong mờ",
+    "teeth_vi": "Răng đen, đầu bo tròn, cao thấp xen kẽ",
+    "box_vi": "Hộp hai lớp màu xám trong mờ",
+    "reference_product_images": [],
+    "bundle_box_count": null,
+    "material": null
+  },
+  "supplier_reference": {
+    "name_zh": "义乌市粤维美妆用具有限公司",
+    "offer_id": "1010955966632",
+    "supplier_url": "https://detail.1688.com/offer/1010955966632.html",
+    "approved_unit_cost_cny": 1.35,
+    "approved_inbound_units": 1000,
+    "planned_purchase_total_cny": 1350,
+    "eta": "2026年12月底（工单预计）",
+    "destination": "胡志明/平阳仓",
+    "confirmed_received_units": null,
+    "source": "Tri-Agent Hub #70；外形来自 workflows/build_batch1_all21_procurement_excel.py 的 T1 #6 纠偏记录。"
+  },
+  "review_notes": [
+    "售价以 #70 为准，单把 45,000₫，双把 79,000₫。90,000₫／158,000₫是按要求计算的内部参考候选，50% 仅为算术结果。有真实适用的参考价依据且通过后台审核再启用划线价。",
+    "只按同批茶色实体弧背样品审图，禁止用 Batch #2 镂空排骨按摩梳或旧选品对标 ID 代替。供应页未能独立读取。",
+    "在途 1,000 把是计划数量，两个 SKU 共用同批库存。到仓验收后分配，单把库存 + 2 × 双把库存不得超过验收合格把数。",
+    "收得同批样品后确认实物正侧、齿面、盒装、两把装盒数、材质标识、尺寸及两个 SKU 打包后的称重和外箱实测值。类目及佣金待店铺运营核验。"
+  ],
+  "reference_urls": [
+    "https://detail.1688.com/offer/1010955966632.html",
+    "https://seller-vn.tiktok.com/university/essay?knowledge_id=6837791128454914",
+    "https://seller-vn.tiktok.com/university/essay?knowledge_id=6440994519484176"
+  ]
+}

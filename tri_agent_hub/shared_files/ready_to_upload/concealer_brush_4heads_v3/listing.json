@@ -1,0 +1,166 @@
+{
+  "sku_slug": "concealer_brush_4heads_v3",
+  "name_zh": "#08 双头海绵遮瑕刷＋4枚替换头（无 Logo 礼盒）",
+  "shop_name": "Kim Cát Tâm Điện",
+  "shop_id": "7494953502464379278",
+  "benchmark_product_id": "1731684510501931444",
+  "category_hint_vi": "Làm đẹp và chăm sóc cá nhân / Dụng cụ trang điểm / Cọ trang điểm",
+  "title_vi": "Cọ mút che khuyết điểm 2 đầu, kèm 4 đầu mút thay thế",
+  "description_vi": "ĐẶC ĐIỂM\n• Cọ mút che khuyết điểm hai đầu, thân màu xám ánh kim.\n• Đầu mút lớn vát chéo để dặm và tán trên vùng rộng hơn. Đầu mút nhỏ dạng đầu đạn để chấm từng điểm hoặc dặm ở vùng hẹp.\n• Mỗi bộ gồm 1 cọ đã gắn 2 đầu mút và 4 đầu mút rời để thay thế. Kem che khuyết điểm không đi kèm.\n\nCHỌN PHÂN LOẠI\n• 1 bộ: 1 cọ hai đầu và 4 đầu mút thay thế.\n• Bộ 2: 2 cọ hai đầu và tổng cộng 8 đầu mút thay thế, tặng 2 mút tán mini đeo ngón tay. Mút tặng được đóng riêng.\n\nCÁCH DÙNG VÀ BẢO QUẢN\n1. Chấm một lượng nhỏ kem che khuyết điểm lên vùng cần tán. Dùng đầu phù hợp, dặm nhẹ từng lớp mỏng.\n2. Vệ sinh phần mút sau khi dùng, để khô hoàn toàn ở nơi thoáng trước khi cất.\n\nHỖ TRỢ\nNếu nhận sai phân loại, thiếu đầu mút hoặc sản phẩm bị lỗi, hãy nhắn shop qua đơn hàng để được hỗ trợ.",
+  "weight_g": null,
+  "dimensions_cm": {
+    "l": null,
+    "w": null,
+    "h": null
+  },
+  "commission_open_pct": null,
+  "commission_shop_ads_pct": null,
+  "publish_mode": "review_only",
+  "skus": [
+    {
+      "sku_code": "KC-CB4-01",
+      "variant_vi": "1 bộ",
+      "pack_qty": 1,
+      "color_vi": null,
+      "content_per_sku": {
+        "dual_ended_brush_qty": 1,
+        "installed_sponge_tip_qty": 2,
+        "loose_replacement_tip_qty": 4
+      },
+      "gifts": [],
+      "promo_price_vnd": 119000,
+      "retail_price_vnd": null,
+      "price_basis": "task_71_target_price",
+      "price_approved": true,
+      "strikethrough_enabled": false,
+      "init_stock": 0,
+      "shipping_weight_g": null,
+      "shipping_dimensions_cm": null
+    },
+    {
+      "sku_code": "KC-CB4-02",
+      "variant_vi": "Bộ 2 bộ + tặng 2 mút mini",
+      "pack_qty": 2,
+      "color_vi": null,
+      "content_per_sku": {
+        "dual_ended_brush_qty": 2,
+        "installed_sponge_tip_qty": 4,
+        "loose_replacement_tip_qty": 8
+      },
+      "gifts": [
+        {
+          "sku_code": "KC-FINGER-PUFF-GIFT-20",
+          "name_vi": "Mút tán mini đeo ngón tay",
+          "qty": 2,
+          "unit_charge_vnd": 0
+        }
+      ],
+      "promo_price_vnd": 238000,
+      "retail_price_vnd": null,
+      "price_basis": "proposed_2x_single_price_pending_review",
+      "price_approved": false,
+      "strikethrough_enabled": false,
+      "init_stock": 0,
+      "shipping_weight_g": null,
+      "shipping_dimensions_cm": null
+    }
+  ],
+  "gift_inventory": {
+    "sku_code": "KC-FINGER-PUFF-GIFT-20",
+    "name_vi": "Mút tán mini đeo ngón tay",
+    "purchased_product_qty_required": 2,
+    "gift_qty_per_bundle": 2,
+    "unit_charge_vnd": 0,
+    "standalone_sale_enabled": false,
+    "planned_inbound_qty_shared": 1000,
+    "shared_with": [
+      "#04",
+      "#08",
+      "#10"
+    ],
+    "approved_unit_cost_cny": 0.21,
+    "supplier_name_zh": "义乌诺妆",
+    "offer_id": "827412394847",
+    "init_stock": 0,
+    "confirmed_received_qty": null,
+    "status": "pending_inbound_and_allocation"
+  },
+  "image_briefs": [
+    {
+      "file": "images/main_01.png",
+      "asset_role": "白底单套",
+      "sku_codes": [
+        "KC-CB4-01"
+      ],
+      "reference_product_image": null,
+      "overlay_vi": "",
+      "prompt_en": "Use verified unbranded samples from the approved shipment. Match the physical sample, including finish, silhouette, proportions and count. Keep every product surface, accessory and package free of brand marks. Use the competitor image only as a shape reference. Do not copy its packaging graphics, layout, promotional text or people. Add Vietnamese copy in post, with correct diacritics. Preserve the metallic-grey barrel and the two distinct sponge profiles: one large angled sponge and one small bullet-shaped sponge. Both tips are sponge, with no bristles. Match the physical gift box and loose tips by actual count; do not assume a split by head shape.\n\nPhotograph one complete dual-ended applicator and exactly four loose replacement tips on white, arranged so the mounted and loose tips are easy to count. Show the supplied unbranded box only if it does not hide kit contents."
+    },
+    {
+      "file": "images/main_02.png",
+      "asset_role": "大斜角头",
+      "sku_codes": [
+        "KC-CB4-01"
+      ],
+      "reference_product_image": null,
+      "overlay_vi": "ĐẦU MÚT VÁT LỚN",
+      "prompt_en": "Use verified unbranded samples from the approved shipment. Match the physical sample, including finish, silhouette, proportions and count. Keep every product surface, accessory and package free of brand marks. Use the competitor image only as a shape reference. Do not copy its packaging graphics, layout, promotional text or people. Add Vietnamese copy in post, with correct diacritics. Preserve the metallic-grey barrel and the two distinct sponge profiles: one large angled sponge and one small bullet-shaped sponge. Both tips are sponge, with no bristles. Match the physical gift box and loose tips by actual count; do not assume a split by head shape.\n\nPhotograph the real large angled sponge in profile and show enough of the grey barrel to identify the tool. Keep the bevel and actual sponge texture sharp."
+    },
+    {
+      "file": "images/main_03.png",
+      "asset_role": "小子弹头",
+      "sku_codes": [
+        "KC-CB4-01"
+      ],
+      "reference_product_image": null,
+      "overlay_vi": "ĐẦU MÚT NHỎ DẠNG ĐẦU ĐẠN",
+      "prompt_en": "Use verified unbranded samples from the approved shipment. Match the physical sample, including finish, silhouette, proportions and count. Keep every product surface, accessory and package free of brand marks. Use the competitor image only as a shape reference. Do not copy its packaging graphics, layout, promotional text or people. Add Vietnamese copy in post, with correct diacritics. Preserve the metallic-grey barrel and the two distinct sponge profiles: one large angled sponge and one small bullet-shaped sponge. Both tips are sponge, with no bristles. Match the physical gift box and loose tips by actual count; do not assume a split by head shape.\n\nPhotograph the real smaller bullet-shaped sponge in macro against a neutral background. Keep the curvature and texture faithful."
+    },
+    {
+      "file": "images/main_04.png",
+      "asset_role": "双套与粉扑赠品",
+      "sku_codes": [
+        "KC-CB4-02"
+      ],
+      "reference_product_image": null,
+      "overlay_vi": "2 BỘ • TẶNG 2 MÚT MINI",
+      "prompt_en": "Use verified unbranded samples from the approved shipment. Match the physical sample, including finish, silhouette, proportions and count. Keep every product surface, accessory and package free of brand marks. Use the competitor image only as a shape reference. Do not copy its packaging graphics, layout, promotional text or people. Add Vietnamese copy in post, with correct diacritics. Preserve the metallic-grey barrel and the two distinct sponge profiles: one large angled sponge and one small bullet-shaped sponge. Both tips are sponge, with no bristles. Match the physical gift box and loose tips by actual count; do not assume a split by head shape.\n\nLay out exactly two complete dual-ended applicators, exactly eight loose replacement heads in two rows of four, and exactly two mini finger puffs in a separate zone. Use the actual assortment of replacement heads."
+    },
+    {
+      "file": "images/main_05.png",
+      "asset_role": "真人点拍",
+      "sku_codes": [
+        "KC-CB4-01"
+      ],
+      "reference_product_image": null,
+      "overlay_vi": "DẶM NHẸ TỪNG LỚP MỎNG",
+      "prompt_en": "Use verified unbranded samples from the approved shipment. Match the physical sample, including finish, silhouette, proportions and count. Keep every product surface, accessory and package free of brand marks. Use the competitor image only as a shape reference. Do not copy its packaging graphics, layout, promotional text or people. Add Vietnamese copy in post, with correct diacritics. Preserve the metallic-grey barrel and the two distinct sponge profiles: one large angled sponge and one small bullet-shaped sponge. Both tips are sponge, with no bristles. Match the physical gift box and loose tips by actual count; do not assume a split by head shape.\n\nUse an actual demonstration frame of an adult applying a small dot of concealer with the real small sponge tip. Keep pores and skin texture visible and preserve the same light and exposure. Do not stage before-and-after panels."
+    }
+  ],
+  "product_dna_lock": {
+    "notes_zh": "金属灰管身，大斜角与小子弹形两端均为海绵，礼盒纯白牌。每套交货为一支双头刷（两端装好）及另外四枚替换海绵头。发货单写明原礼盒加补三枚；按装箱实数核验四枚，大小头配比、装拆方式、柄材及外盒结构待实物确认。",
+    "brand_logo_allowed": false,
+    "batch_product_images": [],
+    "benchmark_reference_path": "tri_agent_hub/shared_files/batch1_ref_imgs/sku_08.png",
+    "benchmark_image_use": "形态参考，严禁沿用品牌、包装版式、人像及宣传图"
+  },
+  "supplier_reference": {
+    "name_zh": "广州妆彩",
+    "offer_id": "1026037079482",
+    "supplier_url": "https://detail.1688.com/offer/1026037079482.html",
+    "approved_unit_cost_cny": 4.9,
+    "approved_inbound_units": 400,
+    "planned_purchase_total_cny": 1960,
+    "plan_unit_weight_g": 45,
+    "plan_unit_volume_cm3": 220,
+    "confirmed_received_units": null,
+    "destination": "胡志明／平阳仓",
+    "source": "Tri-Agent Hub #71；拍板发货单_胡志明平阳仓首批5大爆品_20261210.xlsx / 拍板发货单_胡志明平阳仓!B8:O8；赠品 B9:O9；结构参考 workflows/build_batch1_all21_procurement_excel.py"
+  },
+  "review_notes": [
+    "单件/套售价 119,000₫ 取工单。双件/套 238000₫ 按两倍单价暂列，待定价复核。粉扑入同一组合，不单卖。",
+    "先验实际包装及赠品分配，所有 SKU 初始可售库存为 0。两个组合各扣两件主品、两只赠品；#04/#08/#10 共用同一赠品池。仅 #08/#10 全做双件装需 900 只赠品，仍须统一分配给三个品。赠品文案、图片和脚本仅在组合配置、实际备货与履约核验通过后使用。",
+    "单套库存 + 2 × 双套库存不得超过验收合格套数。发货表 O8 为礼盒加补 3 枚，装箱时逐套清点 2 枚已安装及 4 枚额外替换头；少件先补齐。",
+    "复核产品、盒及赠品无品牌标识。样包实测重量和三边后填物流字段，按实际店铺类目与佣金配置复核。"
+  ]
+}

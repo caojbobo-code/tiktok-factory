@@ -12,6 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import guardrails  # noqa: E402
+from cdp_lock import acquire_cdp_lock, ensure_cdp_browser  # noqa: E402
 
 DASH = "https://seller-vn.tiktok.com/ads-creation/dashboard?shop_region=VN"
 SHOP = "Kim Cát Tâm Điện"
@@ -20,7 +21,7 @@ FIND_JS = """(key) => {
     const rows = Array.from(document.querySelectorAll('tr, [role="row"], div'));
     for (const r of rows) {
         const txt = r.innerText || '';
-        if (txt.includes('单品_' + key) && txt.includes('修改') && txt.length < 450) {
+        if ((txt.includes('单品_' + key) || txt.includes(key)) && txt.includes('修改') && txt.length < 450) {
             const els = Array.from(r.querySelectorAll('a, button, span')).filter(e => (e.innerText || '').trim() === '修改');
             if (els.length) {
                 els[0].scrollIntoView({block: 'center'});
@@ -158,52 +159,57 @@ def main():
     ap.add_argument("--cdp", default="http://127.0.0.1:9223")
     ap.add_argument("--actor", default="wf12_gmvmax_tuner")
     a = ap.parse_args()
+    m_port = re.search(r":(\d+)", a.cdp)
+    cdp_port = int(m_port.group(1)) if m_port else 9223
     from playwright.sync_api import sync_playwright
-    with sync_playwright() as p:
-        page = p.chromium.connect_over_cdp(a.cdp).contexts[0].new_page()
-        try:
-            if a.read or not (a.roi or a.budget):
-                print(json.dumps(read_campaigns(page), ensure_ascii=False, indent=1))
-                return 0
-            if not a.campaign_key:
-                ap.error("--campaign-key required")
-            action = "roi" if a.roi else "budget"
-            after = a.roi if a.roi else a.budget
-            open_edit(page, a.campaign_key, 1050 if action == "roi" else 1850)
-            summary = page.evaluate(SUM_JS)
-            if action == "roi":
-                before = page.evaluate(ROI_JS, None)
-            else:
-                c = page.evaluate(BUDGET_JS)
-                before = c[0]["val"].replace(",", "") if c else None
-            if before is None:
-                raise RuntimeError(f"could not read current {action}")
-            verdict, aid = guardrails.check_action(SHOP, action, a.campaign_key, before, after,
-                                                   reason=f"wf12 {action} {before}->{after}",
-                                                   create=not a.dry_run)
-            res = {"campaign": a.campaign_key, "action": action, "before": before, "after": after,
-                   "verdict": verdict, "approval_id": aid, "summary": summary, "dry_run": a.dry_run}
-            if verdict != "allow" or a.dry_run:
+    with acquire_cdp_lock("WF12_GMVMAX", wait_timeout_s=300, port=cdp_port):
+        if cdp_port == 9222:
+            ensure_cdp_browser(port=9222, sync_from_port=9223)
+        with sync_playwright() as p:
+            page = p.chromium.connect_over_cdp(a.cdp).contexts[0].new_page()
+            try:
+                if a.read or not (a.roi or a.budget):
+                    print(json.dumps(read_campaigns(page), ensure_ascii=False, indent=1))
+                    return 0
+                if not a.campaign_key:
+                    ap.error("--campaign-key required")
+                action = "roi" if a.roi else "budget"
+                after = a.roi if a.roi else a.budget
+                open_edit(page, a.campaign_key, 1050 if action == "roi" else 1850)
+                summary = page.evaluate(SUM_JS)
+                if action == "roi":
+                    before = page.evaluate(ROI_JS, None)
+                else:
+                    c = page.evaluate(BUDGET_JS)
+                    before = c[0]["val"].replace(",", "") if c else None
+                if before is None:
+                    raise RuntimeError(f"could not read current {action}")
+                verdict, aid = guardrails.check_action(SHOP, action, a.campaign_key, before, after,
+                                                       reason=f"wf12 {action} {before}->{after}",
+                                                       create=not a.dry_run)
+                res = {"campaign": a.campaign_key, "action": action, "before": before, "after": after,
+                       "verdict": verdict, "approval_id": aid, "summary": summary, "dry_run": a.dry_run}
+                if verdict != "allow" or a.dry_run:
+                    print(json.dumps(res, ensure_ascii=False, indent=1))
+                    return 0 if verdict != "deny" else 2
+                if action == "roi":
+                    page.evaluate(ROI_JS, after)
+                else:
+                    c = page.evaluate(BUDGET_JS)[0]
+                    page.mouse.click(c["x"], c["y"], click_count=3)
+                    page.keyboard.press("Control+A")
+                    page.keyboard.press("Backspace")
+                    page.keyboard.type(after, delay=30)
+                    page.keyboard.press("Tab")
+                page.wait_for_timeout(900)
+                submit(page)
+                open_edit(page, a.campaign_key, 0)
+                res["persisted"] = page.evaluate(SUM_JS)
+                guardrails.log_change(a.actor, SHOP, action, a.campaign_key, before, after, aid)
                 print(json.dumps(res, ensure_ascii=False, indent=1))
-                return 0 if verdict != "deny" else 2
-            if action == "roi":
-                page.evaluate(ROI_JS, after)
-            else:
-                c = page.evaluate(BUDGET_JS)[0]
-                page.mouse.click(c["x"], c["y"], click_count=3)
-                page.keyboard.press("Control+A")
-                page.keyboard.press("Backspace")
-                page.keyboard.type(after, delay=30)
-                page.keyboard.press("Tab")
-            page.wait_for_timeout(900)
-            submit(page)
-            open_edit(page, a.campaign_key, 0)
-            res["persisted"] = page.evaluate(SUM_JS)
-            guardrails.log_change(a.actor, SHOP, action, a.campaign_key, before, after, aid)
-            print(json.dumps(res, ensure_ascii=False, indent=1))
-            return 0
-        finally:
-            page.close()
+                return 0
+            finally:
+                page.close()
 
 
 if __name__ == "__main__":

@@ -1,0 +1,180 @@
+{
+  "sku_slug": "pu_body_lotion_applicator_v3",
+  "name_zh": "PU 皮防晒霜／身体乳椭圆手带涂抹器",
+  "benchmark_product_id": "1736735229475325194",
+  "category_hint_vi": "Làm đẹp và chăm sóc cá nhân / Dụng cụ chăm sóc cơ thể",
+  "title_vi": "Miếng bôi kem chống nắng và sữa dưỡng thể mặt PU hình bầu dục có quai co giãn 10 x 15 cm",
+  "description_vi": "ĐIỂM NỔI BẬT\n• Mặt PU trắng, láng, dùng để tán kem chống nắng hoặc sữa dưỡng thể trên cơ thể.\n• Cho kem lên mặt PU để tán, giúp hạn chế phải lấy kem trực tiếp bằng lòng bàn tay.\n• Quai co giãn ở mặt sau giúp giữ miếng bôi khi đưa tay qua quai.\n• Dáng bầu dục, mỏng, vừa tay cầm khi tán kem trên cánh tay hoặc chân.\n• Mặt tiếp xúc với da màu trắng. Màu vàng, đỏ hoặc xanh lá là màu mặt sau.\n\nPHÂN LOẠI SẢN PHẨM\n• 1 miếng: chọn mặt sau màu vàng, đỏ hoặc xanh lá.\n• Bộ 3 miếng: 1 vàng, 1 đỏ, 1 xanh lá.\n• Sản phẩm gồm miếng bôi theo phân loại đã chọn. Kem chống nắng và sữa dưỡng thể không đi kèm.\n\nTHÔNG SỐ KỸ THUẬT\n• Kích thước: khoảng 10 × 15 cm.\n• Mặt bôi: PU trắng, bề mặt láng. Mặt sau: có quai co giãn.\n\nHƯỚNG DẪN SỬ DỤNG\n1. Luồn các ngón tay dưới quai, hướng mặt PU ra ngoài.\n2. Cho kem lên mặt PU hoặc chấm lên vùng da cần bôi, rồi dùng miếng bôi để tán. Dùng lượng kem chống nắng theo hướng dẫn trên bao bì kem.\n3. Dùng khăn mềm lau phần kem còn trên bề mặt sau khi dùng và để miếng bôi khô thoáng.\n\nHỖ TRỢ SAU KHI NHẬN HÀNG\nNếu nhận sai màu, thiếu miếng hoặc sản phẩm bị lỗi, hãy nhắn shop qua đơn hàng để được hỗ trợ.",
+  "weight_g": null,
+  "dimensions_cm": {
+    "l": 15,
+    "w": 10,
+    "h": null
+  },
+  "commission_open_pct": 15,
+  "commission_shop_ads_pct": 5,
+  "publish_mode": "review_only",
+  "skus": [
+    {
+      "sku_code": "KC-PUA-YEL",
+      "variant_vi": "1 miếng - Mặt sau vàng",
+      "promo_price_vnd": 69000,
+      "retail_price_vnd": 69000,
+      "price_basis": "benchmark_target",
+      "pack_qty": 1,
+      "back_color_units_vi": {
+        "vàng": 1
+      },
+      "init_stock": 0,
+      "shipping_weight_g": null,
+      "shipping_dimensions_cm": null
+    },
+    {
+      "sku_code": "KC-PUA-RED",
+      "variant_vi": "1 miếng - Mặt sau đỏ",
+      "promo_price_vnd": 69000,
+      "retail_price_vnd": 69000,
+      "price_basis": "benchmark_target",
+      "pack_qty": 1,
+      "back_color_units_vi": {
+        "đỏ": 1
+      },
+      "init_stock": 0,
+      "shipping_weight_g": null,
+      "shipping_dimensions_cm": null
+    },
+    {
+      "sku_code": "KC-PUA-GRN",
+      "variant_vi": "1 miếng - Mặt sau xanh lá",
+      "promo_price_vnd": 69000,
+      "retail_price_vnd": 69000,
+      "price_basis": "benchmark_target",
+      "pack_qty": 1,
+      "back_color_units_vi": {
+        "xanh lá": 1
+      },
+      "init_stock": 0,
+      "shipping_weight_g": null,
+      "shipping_dimensions_cm": null
+    },
+    {
+      "sku_code": "KC-PUA-3CLR",
+      "variant_vi": "Bộ 3 miếng - Vàng, đỏ, xanh lá",
+      "promo_price_vnd": 155000,
+      "retail_price_vnd": 155000,
+      "price_basis": "benchmark_target",
+      "pack_qty": 3,
+      "back_color_units_vi": {
+        "vàng": 1,
+        "đỏ": 1,
+        "xanh lá": 1
+      },
+      "init_stock": 0,
+      "shipping_weight_g": null,
+      "shipping_dimensions_cm": null
+    }
+  ],
+  "image_briefs": [
+    {
+      "file": "images/main_01_hook.png",
+      "asset_role": "白底首图",
+      "sku_codes": [
+        "KC-PUA-YEL"
+      ],
+      "reference_product_image": null,
+      "overlay_vi": "",
+      "prompt_en": "CANONICAL PRODUCT LOCK: Match the approved Kai Zhong production sample. Keep the flat 10 by 15 cm oval silhouette, two-to-three width-to-length ratio, low edge profile and actual edge finish. The skin-contact face is smooth white PU. The reverse color is yellow, red or green according to the selected unit, with one broad elastic hand strap fixed at both ends. Preserve the actual strap width, position, attachment and hue for each sample, and the approved finish under neutral light.\n\nOne yellow-back unit only, front face up on seamless neutral white. Rotate the oval diagonally with its smooth white face dominating the square. Show the complete outline and a shallow edge angle, separated from the ground by a soft contact shadow. Frame tightly with every edge clear and product coverage of at least sixty percent.\n\nNEGATIVE CONSTRAINTS: No mitt, glove, finger sleeve, hand pocket, second strap, handle, sponge pores, flocking, bristles, inflated rim, altered shape, added decoration, changed reverse hue, duplicated item, fabricated cream residue, simulated liquid behavior, lettering, numerals, adhesive decals, promotional emblems or translucent ownership marks.",
+      "review": "使用黄色背面单件的正面实物参考，背面若不可见就由图 2 与 SKU 图交代。全件入镜、纯白底、无叠字、无化妆品瓶。"
+    },
+    {
+      "file": "images/main_02_compare.png",
+      "asset_role": "涂抹动作对照",
+      "sku_codes": [
+        "KC-PUA-YEL"
+      ],
+      "reference_product_image": null,
+      "overlay_vi": "TÁN KEM QUA MIẾNG BÔI",
+      "prompt_en": "CANONICAL PRODUCT LOCK: Match the approved Kai Zhong production sample. Keep the flat 10 by 15 cm oval silhouette, two-to-three width-to-length ratio, low edge profile and actual edge finish. The skin-contact face is smooth white PU. The reverse color is yellow, red or green according to the selected unit, with one broad elastic hand strap fixed at both ends. Preserve the actual strap width, position, attachment and hue for each sample, and the approved finish under neutral light.\n\nUse two recorded frames from the same session and angle. On the left, fingertips touch body lotion during hand application. On the right, the same adult uses one yellow-back oval pad, with fingers under the strap and the white face against the other forearm. Match lotion, dose, exposure and crop. Keep the lower margin clear.\n\nNEGATIVE CONSTRAINTS: No mitt, glove, finger sleeve, hand pocket, second strap, handle, sponge pores, flocking, bristles, inflated rim, altered shape, added decoration, changed reverse hue, duplicated item, fabricated cream residue, simulated liquid behavior, lettering, numerals, adhesive decals, promotional emblems or translucent ownership marks.",
+      "review": "同乳液同剂量、同光同机位，手指和手带接触真实。若没有有效对照，只使用右侧动作单幅。通过同条件手部残留实拍后，才审核是否可用「BỚT DÍNH KEM VÀO TAY」。"
+    },
+    {
+      "file": "images/main_03_bundle.png",
+      "asset_role": "单件与三色套装",
+      "sku_codes": [
+        "KC-PUA-YEL",
+        "KC-PUA-3CLR"
+      ],
+      "reference_product_image": null,
+      "overlay_vi": "1 MIẾNG / BỘ 3 MIẾNG",
+      "prompt_en": "CANONICAL PRODUCT LOCK: Match the approved Kai Zhong production sample. Keep the flat 10 by 15 cm oval silhouette, two-to-three width-to-length ratio, low edge profile and actual edge finish. The skin-contact face is smooth white PU. The reverse color is yellow, red or green according to the selected unit, with one broad elastic hand strap fixed at both ends. Preserve the actual strap width, position, attachment and hue for each sample, and the approved finish under neutral light.\n\nTwo clearly separated groups on a seamless pale neutral ground. The left group holds one yellow-back pad. The right group holds three equally sized pads, reverse sides up, ordered yellow, red, green. Keep all four outlines distinct and use identical scale and lighting. Leave clean space below both groups.\n\nNEGATIVE CONSTRAINTS: No mitt, glove, finger sleeve, hand pocket, second strap, handle, sponge pores, flocking, bristles, inflated rim, altered shape, added decoration, changed reverse hue, duplicated item, fabricated cream residue, simulated liquid behavior, lettering, numerals, adhesive decals, promotional emblems or translucent ownership marks.",
+      "review": "左组 1 黄是单件示例。右组只摆黄、红、绿各 1，后期两列分别叠字。单件另外两个颜色按各自 SKU 实拍绑定。"
+    },
+    {
+      "file": "images/main_04_detail.png",
+      "asset_role": "PU 表面与尺寸",
+      "sku_codes": [
+        "KC-PUA-RED"
+      ],
+      "reference_product_image": null,
+      "overlay_vi": "MẶT PU LÁNG / 10 × 15 CM",
+      "prompt_en": "CANONICAL PRODUCT LOCK: Match the approved Kai Zhong production sample. Keep the flat 10 by 15 cm oval silhouette, two-to-three width-to-length ratio, low edge profile and actual edge finish. The skin-contact face is smooth white PU. The reverse color is yellow, red or green according to the selected unit, with one broad elastic hand strap fixed at both ends. Preserve the actual strap width, position, attachment and hue for each sample, and the approved finish under neutral light.\n\nPhotograph one red-back pad from a shallow angle with the entire white oval face visible. Use soft side lighting to show the smooth finish and thin profile. Keep room along the long and short axes for dimension guides, and use a separate recorded close view if the attachment needs to be shown.\n\nNEGATIVE CONSTRAINTS: No mitt, glove, finger sleeve, hand pocket, second strap, handle, sponge pores, flocking, bristles, inflated rim, altered shape, added decoration, changed reverse hue, duplicated item, fabricated cream residue, simulated liquid behavior, lettering, numerals, adhesive decals, promotional emblems or translucent ownership marks.",
+      "review": "尺量确认后再标 10 × 15 cm，标线对准椭圆最大长、宽；默认只上「MẶT PU LÁNG」。不使用水珠或乳液流动模拟吸收率。"
+    },
+    {
+      "file": "images/main_05_trust.png",
+      "asset_role": "身体乳使用场景",
+      "sku_codes": [
+        "KC-PUA-GRN"
+      ],
+      "reference_product_image": null,
+      "overlay_vi": "TÁN SỮA DƯỠNG THỂ",
+      "prompt_en": "CANONICAL PRODUCT LOCK: Match the approved Kai Zhong production sample. Keep the flat 10 by 15 cm oval silhouette, two-to-three width-to-length ratio, low edge profile and actual edge finish. The skin-contact face is smooth white PU. The reverse color is yellow, red or green according to the selected unit, with one broad elastic hand strap fixed at both ends. Preserve the actual strap width, position, attachment and hue for each sample, and the approved finish under neutral light.\n\nDaylit vanity, square crop. Use a recorded interaction with one green-back oval pad moving across an adult forearm. The green reverse and fingers under the elastic strap should face the camera. Keep skin finish natural and the lower margin clear. Do not include branded containers or depict measured performance.\n\nNEGATIVE CONSTRAINTS: No mitt, glove, finger sleeve, hand pocket, second strap, handle, sponge pores, flocking, bristles, inflated rim, altered shape, added decoration, changed reverse hue, duplicated item, fabricated cream residue, simulated liquid behavior, lettering, numerals, adhesive decals, promotional emblems or translucent ownership marks.",
+      "review": "使用实拍动作原帧，绿背手带与白面边缘可辨。场景只放一片扑，无假肤效、认证、发货时效贴片。"
+    }
+  ],
+  "product_dna_lock": {
+    "exact_shape_ratio": "10 × 15 cm，宽长比 2:3，扁平椭圆；轮廓以凯忠同批样品复核。",
+    "thickness_cm": null,
+    "surface_texture": "白色平滑 PU 使用面。实物边沿、光泽待核。",
+    "color_hex_palette": {
+      "sampled_from_product": false,
+      "hex_by_visible_part": null
+    },
+    "strap_or_hardware_material": "单条弹力手带，带宽、纤维、固定方式及是否与背面完全同色按同色样品核对。",
+    "negative_drift_ban": [
+      "严禁手套、指套、双手带、植绒、多孔海绵、长柄和自行补画花纹。",
+      "颜色按背面 SKU，正面统一白色。"
+    ]
+  },
+  "supplier_reference": {
+    "platform": "1688",
+    "supplier_name_zh": "汕头市凯忠生物科技有限公司",
+    "offer_id": "1103312987912",
+    "url": "https://detail.1688.com/offer/1103312987912.html",
+    "reported_cost_cny": 3.2,
+    "cost_unit": "个",
+    "reported_weight_g": 40,
+    "weight_basis": null,
+    "reported_moq": 1,
+    "evidence_status": "TOP6_黄金暴利组合_平阳仓首批采购执行表_20261208.xlsx「全部1688源头链接明细」第12行。供货页无法公开读取，颜色、报价、称重口径与样品待复核。"
+  },
+  "benchmark_reference": {
+    "platform": "FastMoss",
+    "url": "https://www.fastmoss.com/zh/e-commerce/detail/1736735229475325194",
+    "price_vnd": [
+      69000,
+      155000
+    ],
+    "reported_roas": 4.65,
+    "roas_period": null,
+    "evidence_status": "工单 #55 与 TOP6_黄金暴利组合_平阳仓首批采购执行表_20261208.xlsx「TOP6采购总表（含图+链接）」第7行。B7缩略图可见对标印花；公开详情未读到。ROAS仅为采购表对标记录。"
+  },
+  "review_notes": {
+    "commercial": "同价单件按背色拆为黄、红、绿三个待审 SKU，三色套装每色一片。69,000₫ 与 155,000₫ 为两档试售价。佣金 15%/5% 沿用模板参考，库存 0 为占位。正式类目待后台核对。",
+    "claims": "工单关键词 không hao kem / không dính tay。默认使用面 PU 平滑和掌心不必直接取乳的表达。验证吸收需要同批试样、相同配方及等剂量，记录观察时间、表面可回收量和回收误差；低回收量无法单独证明渗入。手部残留用同剂量和相同光机位下的实拍对照。防水及护理方式请与供货方确认。绝对零吸收、零沾手、两秒抹匀和 SPF 提升不作发布文案。",
+    "assets": "交付阶段为五条提示词及六套脚本。待同批三色实拍、正式出图、越南语人工复核。"
+  },
+  "reference_urls": {
+    "platform": "https://seller-vn.tiktok.com/university/essay?knowledge_id=5918681919178512&lang=vi-VN"
+  }
+}

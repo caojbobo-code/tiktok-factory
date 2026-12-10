@@ -1,0 +1,4004 @@
+{
+  "generated_at": "2026-12-10T09:51:00+07:00",
+  "scoring_model": {
+    "max_score": 100,
+    "jackcao_qualify_threshold": 75.0,
+    "weights": {
+      "demand": 25,
+      "competition_opportunity": 15,
+      "profit_breakeven_roi": 25,
+      "logistics_friendliness": 15,
+      "visual_hookability_3s": 10,
+      "category_compliance": 10
+    },
+    "economics_assumptions": {
+      "fx_vnd_per_rmb": 3600.0,
+      "land_shipping_rmb_per_kg": 18.0,
+      "fixed_fee_vnd": 3000.0,
+      "pack_vnd": 1200.0,
+      "affiliate_comm_pct": 15.0
+    }
+  },
+  "summary": {
+    "total_unique_skus": 36,
+    "qualified_ge_75": 14,
+    "qualified_jackcao_test": 8,
+    "qualified_kimcat_local_only": 6,
+    "lifecycle_counts": {
+      "candidate": 30,
+      "testing_jackcao": 6
+    }
+  },
+  "products": [
+    {
+      "rank": 1,
+      "pid": "1737469034732750057",
+      "name_zh": "[TOP6 #2] 100W 液态硅胶 LED 快充数据线 (40g超轻)",
+      "category_slug": "3c_passive_acc",
+      "category_zh": "3C手机电脑无电池轻小配件",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 93.5,
+      "qualifies_threshold": true,
+      "qualifies_jackcao_test": false,
+      "recommended_track": "QUALIFIED_KIMCAT_LOCAL_ONLY",
+      "dimensions": {
+        "demand": {
+          "score": 25.0,
+          "max": 25.0,
+          "sales_28d": 18900,
+          "sales_total": 32000,
+          "gmv_vnd": 1113210000,
+          "pts_28d": 15.0,
+          "pts_depth": 10.0
+        },
+        "competition_opportunity": {
+          "score": 14.0,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 8.0,
+          "video_count": 863,
+          "pts_crossborder": 5.0,
+          "pts_commission": 4.0,
+          "pts_saturation": 5.0
+        },
+        "profit_breakeven_roi": {
+          "score": 25.0,
+          "max": 25.0,
+          "break_even_roi": 1.76,
+          "net_profit_aff15_rmb": 6.84,
+          "pts_roi": 15.0,
+          "pts_net_profit": 10.0
+        },
+        "logistics_friendliness": {
+          "score": 15.0,
+          "max": 15.0,
+          "weight_g": 40.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 6.0,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 8.5,
+          "max": 10.0,
+          "reference_video_count": 3,
+          "matched_hook_cues": [
+            "对比",
+            "秒",
+            "实测"
+          ],
+          "roas": 2.12,
+          "pts_refs": 3.0,
+          "pts_cues": 4.0,
+          "pts_viral": 1.5
+        },
+        "category_compliance": {
+          "score": 6.0,
+          "max": 10.0,
+          "jackcao_eligible": false,
+          "platform_fee_pct": 19.0,
+          "channel_eligibility": "kimcat_local_only",
+          "compliance_tier": "kimcat_local_19pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 58900,
+        "unit_rmb": 2.07,
+        "weight_g": 40.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 19.0,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 7452,
+        "land_shipping_vnd": 2592,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 11244,
+        "platform_fee_vnd": 14191,
+        "affiliate_comm_vnd": 8835,
+        "pre_ad_profit_vnd": 33465,
+        "pre_ad_margin_pct": 56.8,
+        "break_even_roi": 1.76,
+        "target_gmvmax_roi": 2.02,
+        "net_profit_aff15_vnd": 24630,
+        "net_profit_aff15_rmb": 6.84,
+        "net_margin_aff15_pct": 41.8,
+        "break_even_roi_with_aff15": 2.39,
+        "profitable": true
+      },
+      "price_sku_text": "USB-C 1m 58,900₫ (占55%)\n1.5m 62,300₫\nC-C 1.5m 69,000₫",
+      "mold_rule": "加粗亲肤液态硅胶线身 + LED充电指示灯（纯线材无电池）。配比：60% USB-C 1m + 20% C-C 1.5m + 20% C-L 1.5m",
+      "shop_url": "https://shop.tiktok.com/view/product/1737469034732750057",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1737469034732750057",
+      "primary_1688_url": "https://detail.1688.com/offer/627203191979.html",
+      "supplier_verification": "verified_1688_offers",
+      "sources": [
+        "TOP6_黄金暴利组合_平阳仓首批采购执行表_20261208.xlsx"
+      ]
+    },
+    {
+      "rank": 2,
+      "pid": "1737446289758061936",
+      "name_zh": "[TOP6 #1] 浴室玻璃水垢魔力擦 (金刚砂三层海绵块)",
+      "category_slug": "home_cleaning_daily",
+      "category_zh": "家居用品与厨卫清洁",
+      "lifecycle_status": "testing_jackcao",
+      "jackcao_test_pid": "1739003878399116595",
+      "total_score": 92.5,
+      "qualifies_threshold": true,
+      "qualifies_jackcao_test": true,
+      "recommended_track": "QUALIFIED_JACKCAO_TEST",
+      "dimensions": {
+        "demand": {
+          "score": 25.0,
+          "max": 25.0,
+          "sales_28d": 82100,
+          "sales_total": 219100,
+          "gmv_vnd": 3201900000,
+          "pts_28d": 15.0,
+          "pts_depth": 10.0
+        },
+        "competition_opportunity": {
+          "score": 11.5,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 8.0,
+          "video_count": 12500,
+          "pts_crossborder": 5.0,
+          "pts_commission": 4.0,
+          "pts_saturation": 2.5
+        },
+        "profit_breakeven_roi": {
+          "score": 21.0,
+          "max": 25.0,
+          "break_even_roi": 1.77,
+          "net_profit_aff15_rmb": 4.48,
+          "pts_roi": 15.0,
+          "pts_net_profit": 6.0
+        },
+        "logistics_friendliness": {
+          "score": 15.0,
+          "max": 15.0,
+          "weight_g": 30.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 6.0,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 10.0,
+          "max": 10.0,
+          "reference_video_count": 3,
+          "matched_hook_cues": [
+            "对比",
+            "Trước/Sau",
+            "秒",
+            "实测",
+            "解压",
+            "镜面",
+            "一擦"
+          ],
+          "roas": 3.31,
+          "pts_refs": 3.0,
+          "pts_cues": 5.0,
+          "pts_viral": 2.0
+        },
+        "category_compliance": {
+          "score": 10.0,
+          "max": 10.0,
+          "jackcao_eligible": true,
+          "platform_fee_pct": 19.0,
+          "channel_eligibility": "jackcao_and_kimcat",
+          "compliance_tier": "jackcao_home_19pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 39000,
+        "unit_rmb": 0.96,
+        "weight_g": 30.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 19.0,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 3456,
+        "land_shipping_vnd": 1944,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 6600,
+        "platform_fee_vnd": 10410,
+        "affiliate_comm_vnd": 5850,
+        "pre_ad_profit_vnd": 21990,
+        "pre_ad_margin_pct": 56.4,
+        "break_even_roi": 1.77,
+        "target_gmvmax_roi": 2.04,
+        "net_profit_aff15_vnd": 16140,
+        "net_profit_aff15_rmb": 4.48,
+        "net_margin_aff15_pct": 41.4,
+        "break_even_roi_with_aff15": 2.42,
+        "profitable": true
+      },
+      "price_sku_text": "1块 39,000₫ (占67%)\n2块 69,000₫ (占33%)\n4块装 119,000₫",
+      "mold_rule": "锁定【无手柄长方形三层海绵磨砂块】（金刚砂层+彩色EVA海绵+白背层，约10×5cm）。严禁买液体喷雾！",
+      "shop_url": "https://shop.tiktok.com/view/product/1737446289758061936",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1737446289758061936",
+      "primary_1688_url": "https://detail.1688.com/offer/1052296511753.html",
+      "supplier_verification": "verified_1688_offers",
+      "sources": [
+        "TOP6_黄金暴利组合_平阳仓首批采购执行表_20261208.xlsx"
+      ]
+    },
+    {
+      "rank": 3,
+      "pid": "1738228699750434122",
+      "name_zh": "[TOP6 #3] 硅胶防臭地漏芯三件套 (一体变径+滤网)",
+      "category_slug": "home_cleaning_daily",
+      "category_zh": "家居用品与厨卫清洁",
+      "lifecycle_status": "testing_jackcao",
+      "jackcao_test_pid": "1739004267975509299",
+      "total_score": 92.0,
+      "qualifies_threshold": true,
+      "qualifies_jackcao_test": true,
+      "recommended_track": "QUALIFIED_JACKCAO_TEST",
+      "dimensions": {
+        "demand": {
+          "score": 21.0,
+          "max": 25.0,
+          "sales_28d": 9672,
+          "sales_total": 9672,
+          "gmv_vnd": 420732000,
+          "pts_28d": 13.0,
+          "pts_depth": 8.0
+        },
+        "competition_opportunity": {
+          "score": 15.0,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 0.0,
+          "video_count": 1021,
+          "pts_crossborder": 5.0,
+          "pts_commission": 5.0,
+          "pts_saturation": 5.0
+        },
+        "profit_breakeven_roi": {
+          "score": 23.0,
+          "max": 25.0,
+          "break_even_roi": 1.81,
+          "net_profit_aff15_rmb": 4.88,
+          "pts_roi": 15.0,
+          "pts_net_profit": 8.0
+        },
+        "logistics_friendliness": {
+          "score": 15.0,
+          "max": 15.0,
+          "weight_g": 60.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 6.0,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 8.0,
+          "max": 10.0,
+          "reference_video_count": 2,
+          "matched_hook_cues": [
+            "3秒",
+            "秒",
+            "实测",
+            "痛点"
+          ],
+          "roas": 0.0,
+          "pts_refs": 2.5,
+          "pts_cues": 4.0,
+          "pts_viral": 1.5
+        },
+        "category_compliance": {
+          "score": 10.0,
+          "max": 10.0,
+          "jackcao_eligible": true,
+          "platform_fee_pct": 19.0,
+          "channel_eligibility": "jackcao_and_kimcat",
+          "compliance_tier": "jackcao_home_19pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 43500,
+        "unit_rmb": 0.85,
+        "weight_g": 60.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 19.0,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 3060,
+        "land_shipping_vnd": 3888,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 8148,
+        "platform_fee_vnd": 11265,
+        "affiliate_comm_vnd": 6525,
+        "pre_ad_profit_vnd": 24087,
+        "pre_ad_margin_pct": 55.4,
+        "break_even_roi": 1.81,
+        "target_gmvmax_roi": 2.08,
+        "net_profit_aff15_vnd": 17562,
+        "net_profit_aff15_rmb": 4.88,
+        "net_margin_aff15_pct": 40.4,
+        "break_even_roi_with_aff15": 2.48,
+        "profitable": true
+      },
+      "price_sku_text": "1套 43,500₫ (占67%)\n2套装 77,000₫ (占33%)\n【对标0%佣金·我们开15%抢达人!】",
+      "mold_rule": "一体式变径直插硅胶鸭嘴防臭芯（含变径圈+顶部防头发滤网，通配32-75mm下水管，免工具3秒直插）",
+      "shop_url": "https://shop.tiktok.com/view/product/1738228699750434122",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1738228699750434122",
+      "primary_1688_url": "https://detail.1688.com/offer/620751077149.html",
+      "supplier_verification": "verified_1688_offers",
+      "sources": [
+        "TOP6_黄金暴利组合_平阳仓首批采购执行表_20261208.xlsx"
+      ]
+    },
+    {
+      "rank": 4,
+      "pid": "1736735229475325194",
+      "name_zh": "[TOP6 #4] PU 皮防晒/身体乳涂抹器 (10×15cm椭圆手带款)",
+      "category_slug": "beauty_tools",
+      "category_zh": "美妆工具与护肤辅具(非液体)",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 91.0,
+      "qualifies_threshold": true,
+      "qualifies_jackcao_test": false,
+      "recommended_track": "QUALIFIED_KIMCAT_LOCAL_ONLY",
+      "dimensions": {
+        "demand": {
+          "score": 25.0,
+          "max": 25.0,
+          "sales_28d": 12700,
+          "sales_total": 12700,
+          "gmv_vnd": 876300000,
+          "pts_28d": 15.0,
+          "pts_depth": 10.0
+        },
+        "competition_opportunity": {
+          "score": 14.0,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 8.0,
+          "video_count": 730,
+          "pts_crossborder": 5.0,
+          "pts_commission": 4.0,
+          "pts_saturation": 5.0
+        },
+        "profit_breakeven_roi": {
+          "score": 22.0,
+          "max": 25.0,
+          "break_even_roi": 1.92,
+          "net_profit_aff15_rmb": 7.08,
+          "pts_roi": 12.0,
+          "pts_net_profit": 10.0
+        },
+        "logistics_friendliness": {
+          "score": 15.0,
+          "max": 15.0,
+          "weight_g": 40.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 6.0,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 10.0,
+          "max": 10.0,
+          "reference_video_count": 3,
+          "matched_hook_cues": [
+            "对比",
+            "2秒",
+            "秒",
+            "防水",
+            "一擦",
+            "痛点",
+            "不脏手"
+          ],
+          "roas": 4.65,
+          "pts_refs": 3.0,
+          "pts_cues": 5.0,
+          "pts_viral": 2.0
+        },
+        "category_compliance": {
+          "score": 5.0,
+          "max": 10.0,
+          "jackcao_eligible": false,
+          "platform_fee_pct": 21.5,
+          "channel_eligibility": "kimcat_local_only",
+          "compliance_tier": "kimcat_local_21_5pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 69000,
+        "unit_rmb": 3.2,
+        "weight_g": 40.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 21.5,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 11520,
+        "land_shipping_vnd": 2592,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 15312,
+        "platform_fee_vnd": 17835,
+        "affiliate_comm_vnd": 10350,
+        "pre_ad_profit_vnd": 35853,
+        "pre_ad_margin_pct": 52.0,
+        "break_even_roi": 1.92,
+        "target_gmvmax_roi": 2.21,
+        "net_profit_aff15_vnd": 25503,
+        "net_profit_aff15_rmb": 7.08,
+        "net_margin_aff15_pct": 37.0,
+        "break_even_roi_with_aff15": 2.71,
+        "profitable": true
+      },
+      "price_sku_text": "1个 69,000₫ (黄占59%)\n3色装 155,000₫ (占12%)",
+      "mold_rule": "必须选【10×15cm扁平椭圆白色防水PU皮面+背面亮色宽弹力手带】（60%黄+20%红+20%绿）。严禁买搓澡手套或吸乳植绒款！",
+      "shop_url": "https://shop.tiktok.com/view/product/1736735229475325194",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1736735229475325194",
+      "primary_1688_url": "https://detail.1688.com/offer/1103312987912.html",
+      "supplier_verification": "verified_1688_offers",
+      "sources": [
+        "TOP6_黄金暴利组合_平阳仓首批采购执行表_20261208.xlsx"
+      ]
+    },
+    {
+      "rank": 5,
+      "pid": "1731684510501931444",
+      "name_zh": "双头海绵遮瑕刷（配4枚替换海绵头·白牌去品牌款）",
+      "category_slug": "beauty_tools",
+      "category_zh": "美妆工具与护肤辅具(非液体)",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 87.0,
+      "qualifies_threshold": true,
+      "qualifies_jackcao_test": false,
+      "recommended_track": "QUALIFIED_KIMCAT_LOCAL_ONLY",
+      "dimensions": {
+        "demand": {
+          "score": 21.0,
+          "max": 25.0,
+          "sales_28d": 1900,
+          "sales_total": 22600,
+          "gmv_vnd": 3239000000,
+          "pts_28d": 11.0,
+          "pts_depth": 10.0
+        },
+        "competition_opportunity": {
+          "score": 15.0,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 5.0,
+          "video_count": 1706,
+          "pts_crossborder": 5.0,
+          "pts_commission": 5.0,
+          "pts_saturation": 5.0
+        },
+        "profit_breakeven_roi": {
+          "score": 22.0,
+          "max": 25.0,
+          "break_even_roi": 1.96,
+          "net_profit_aff15_rmb": 8.92,
+          "pts_roi": 12.0,
+          "pts_net_profit": 10.0
+        },
+        "logistics_friendliness": {
+          "score": 15.0,
+          "max": 15.0,
+          "weight_g": 45.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 6.0,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 9.0,
+          "max": 10.0,
+          "reference_video_count": 2,
+          "matched_hook_cues": [
+            "对比",
+            "3秒",
+            "秒",
+            "实拍",
+            "隐形"
+          ],
+          "roas": 0.0,
+          "pts_refs": 2.5,
+          "pts_cues": 5.0,
+          "pts_viral": 1.5
+        },
+        "category_compliance": {
+          "score": 5.0,
+          "max": 10.0,
+          "jackcao_eligible": false,
+          "platform_fee_pct": 21.5,
+          "channel_eligibility": "kimcat_local_only",
+          "compliance_tier": "kimcat_local_21_5pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 89000,
+        "unit_rmb": 4.8,
+        "weight_g": 45.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 21.5,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 17280,
+        "land_shipping_vnd": 2916,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 21396,
+        "platform_fee_vnd": 22135,
+        "affiliate_comm_vnd": 13350,
+        "pre_ad_profit_vnd": 45469,
+        "pre_ad_margin_pct": 51.1,
+        "break_even_roi": 1.96,
+        "target_gmvmax_roi": 2.25,
+        "net_profit_aff15_vnd": 32119,
+        "net_profit_aff15_rmb": 8.92,
+        "net_margin_aff15_pct": 36.1,
+        "break_even_roi_with_aff15": 2.77,
+        "profitable": true
+      },
+      "price_sku_text": "对标售 108,999₫ | 我方建议 89,000₫（总销2.26万 · GMV 32.39亿₫）",
+      "mold_rule": "双头遮瑕刷（一头斜角毛刷铺色 + 一头Q弹指腹海绵头拍开）+ 4枚可替换海绵头；总GMV 32.39亿₫、1,085达人带货，对标跨境+仅5%佣金！我方平阳仓白牌精装卖89K₫+15%高佣直抢达人池！",
+      "shop_url": "https://shop.tiktok.com/view/product/1731684510501931444",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1731684510501931444",
+      "primary_1688_url": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E5%8F%8C%E5%A4%B4%E6%89%8B%E6%8C%87%E6%B5%B7%E7%BB%B5%E9%81%AE%E7%91%95%E5%88%B7%20%E5%B8%A6%E6%9B%BF%E6%8D%A2%E5%A4%B4%20%E6%B3%AA%E6%B2%9F%E7%97%98%E5%8D%B0%E9%81%AE%E7%91%95%E5%88%B7%20%E6%B2%A7%E5%B7%9E%E5%B7%A5%E5%8E%82%E6%89%B9%E5%8F%91",
+      "supplier_verification": "search_link_ready",
+      "sources": [
+        "hour_03_beauty_tools.json"
+      ]
+    },
+    {
+      "rank": 6,
+      "pid": "1733103890028266551",
+      "name_zh": "加厚304不锈钢双刃削皮刨丝两用瓜果刀（NK02同款）",
+      "category_slug": "kitchen_gadgets",
+      "category_zh": "厨房清洁与烹饪轻小神器",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 85.5,
+      "qualifies_threshold": true,
+      "qualifies_jackcao_test": true,
+      "recommended_track": "QUALIFIED_JACKCAO_TEST",
+      "dimensions": {
+        "demand": {
+          "score": 15.0,
+          "max": 25.0,
+          "sales_28d": 941,
+          "sales_total": 0,
+          "gmv_vnd": 84690000,
+          "pts_28d": 9.0,
+          "pts_depth": 6.0
+        },
+        "competition_opportunity": {
+          "score": 12.5,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 8.0,
+          "video_count": 6072,
+          "pts_crossborder": 5.0,
+          "pts_commission": 4.0,
+          "pts_saturation": 3.5
+        },
+        "profit_breakeven_roi": {
+          "score": 25.0,
+          "max": 25.0,
+          "break_even_roi": 1.84,
+          "net_profit_aff15_rmb": 9.82,
+          "pts_roi": 15.0,
+          "pts_net_profit": 10.0
+        },
+        "logistics_friendliness": {
+          "score": 14.5,
+          "max": 15.0,
+          "weight_g": 95.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 5.5,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 8.5,
+          "max": 10.0,
+          "reference_video_count": 3,
+          "matched_hook_cues": [
+            "3秒",
+            "秒",
+            "实拍"
+          ],
+          "roas": 0.0,
+          "pts_refs": 3.0,
+          "pts_cues": 4.0,
+          "pts_viral": 1.5
+        },
+        "category_compliance": {
+          "score": 10.0,
+          "max": 10.0,
+          "jackcao_eligible": true,
+          "platform_fee_pct": 19.0,
+          "channel_eligibility": "jackcao_and_kimcat",
+          "compliance_tier": "jackcao_home_19pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 90000,
+        "unit_rmb": 3.8,
+        "weight_g": 95.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 19.0,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 13680,
+        "land_shipping_vnd": 6156,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 21036,
+        "platform_fee_vnd": 20100,
+        "affiliate_comm_vnd": 13500,
+        "pre_ad_profit_vnd": 48864,
+        "pre_ad_margin_pct": 54.3,
+        "break_even_roi": 1.84,
+        "target_gmvmax_roi": 2.12,
+        "net_profit_aff15_vnd": 35364,
+        "net_profit_aff15_rmb": 9.82,
+        "net_margin_aff15_pct": 39.3,
+        "break_even_roi_with_aff15": 2.54,
+        "profitable": true
+      },
+      "price_sku_text": "1支 90,000₫ | Combo 2支 154,000₫（高客单高毛利！）",
+      "mold_rule": "一体式加厚304/420食品级不锈钢双刃削皮器（约17.5×5.5cm），一侧平口活动薄皮刃（可削甘蔗/南瓜/番茄）+另一侧精密细丝刨齿+侧挖眼器，拉丝宽柄带挂孔。",
+      "shop_url": "https://shop.tiktok.com/view/product/1733103890028266551",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1733103890028266551",
+      "primary_1688_url": "https://detail.1688.com/offer/786558886292.html",
+      "supplier_verification": "verified_1688_offers",
+      "sources": [
+        "hour_01_kitchen_gadgets.json"
+      ]
+    },
+    {
+      "rank": 7,
+      "pid": "1734692768729564890",
+      "name_zh": "[TOP6 #5] 70g 固体香薰膏 (买2送2 = 4盒高客单组合)",
+      "category_slug": "home_cleaning_daily",
+      "category_zh": "家居用品与厨卫清洁",
+      "lifecycle_status": "testing_jackcao",
+      "jackcao_test_pid": "1739004411026113843",
+      "total_score": 83.5,
+      "qualifies_threshold": true,
+      "qualifies_jackcao_test": true,
+      "recommended_track": "QUALIFIED_JACKCAO_TEST",
+      "dimensions": {
+        "demand": {
+          "score": 25.0,
+          "max": 25.0,
+          "sales_28d": 23000,
+          "sales_total": 23000,
+          "gmv_vnd": 1357000000,
+          "pts_28d": 15.0,
+          "pts_depth": 10.0
+        },
+        "competition_opportunity": {
+          "score": 11.0,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 8.0,
+          "video_count": 27200,
+          "pts_crossborder": 5.0,
+          "pts_commission": 4.0,
+          "pts_saturation": 2.0
+        },
+        "profit_breakeven_roi": {
+          "score": 17.0,
+          "max": 25.0,
+          "break_even_roi": 2.08,
+          "net_profit_aff15_rmb": 5.41,
+          "pts_roi": 9.0,
+          "pts_net_profit": 8.0
+        },
+        "logistics_friendliness": {
+          "score": 11.5,
+          "max": 15.0,
+          "weight_g": 200.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 2.5,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 9.0,
+          "max": 10.0,
+          "reference_video_count": 3,
+          "matched_hook_cues": [
+            "对比",
+            "秒",
+            "实拍"
+          ],
+          "roas": 3.26,
+          "pts_refs": 3.0,
+          "pts_cues": 4.0,
+          "pts_viral": 2.0
+        },
+        "category_compliance": {
+          "score": 10.0,
+          "max": 10.0,
+          "jackcao_eligible": true,
+          "platform_fee_pct": 19.0,
+          "channel_eligibility": "jackcao_and_kimcat",
+          "compliance_tier": "jackcao_home_19pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 59000,
+        "unit_rmb": 0.64,
+        "weight_g": 200.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 19.0,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 2304,
+        "land_shipping_vnd": 12960,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 16464,
+        "platform_fee_vnd": 14210,
+        "affiliate_comm_vnd": 8850,
+        "pre_ad_profit_vnd": 28326,
+        "pre_ad_margin_pct": 48.0,
+        "break_even_roi": 2.08,
+        "target_gmvmax_roi": 2.39,
+        "net_profit_aff15_vnd": 19476,
+        "net_profit_aff15_rmb": 5.41,
+        "net_margin_aff15_pct": 33.0,
+        "break_even_roi_with_aff15": 3.03,
+        "profitable": true
+      },
+      "price_sku_text": "2盒 59,000₫\n买2送2(4盒) 99K-108.5K₫\n6盒家庭装 139,000₫",
+      "mold_rule": "70g固体香膏盒装+透气孔盖（单盒带壳实重100g）。必须多盒组合卖（4盒99K-108K），优先拿法式花香/玫瑰(68%)+柠檬+薰衣草！",
+      "shop_url": "https://shop.tiktok.com/view/product/1734692768729564890",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1734692768729564890",
+      "primary_1688_url": "https://detail.1688.com/offer/891366110297.html",
+      "supplier_verification": "verified_1688_offers",
+      "sources": [
+        "TOP6_黄金暴利组合_平阳仓首批采购执行表_20261208.xlsx"
+      ]
+    },
+    {
+      "rank": 8,
+      "pid": "1731792844140086274",
+      "name_zh": "广角无边框太阳花睫毛夹（配硅胶替换垫·白牌精装）",
+      "category_slug": "beauty_tools",
+      "category_zh": "美妆工具与护肤辅具(非液体)",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 81.0,
+      "qualifies_threshold": true,
+      "qualifies_jackcao_test": false,
+      "recommended_track": "QUALIFIED_KIMCAT_LOCAL_ONLY",
+      "dimensions": {
+        "demand": {
+          "score": 17.0,
+          "max": 25.0,
+          "sales_28d": 1100,
+          "sales_total": 11200,
+          "gmv_vnd": 980000000,
+          "pts_28d": 9.0,
+          "pts_depth": 8.0
+        },
+        "competition_opportunity": {
+          "score": 13.0,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 10.0,
+          "video_count": 929,
+          "pts_crossborder": 5.0,
+          "pts_commission": 3.0,
+          "pts_saturation": 5.0
+        },
+        "profit_breakeven_roi": {
+          "score": 22.0,
+          "max": 25.0,
+          "break_even_roi": 2.0,
+          "net_profit_aff15_rmb": 6.69,
+          "pts_roi": 12.0,
+          "pts_net_profit": 10.0
+        },
+        "logistics_friendliness": {
+          "score": 15.0,
+          "max": 15.0,
+          "weight_g": 45.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 6.0,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 9.0,
+          "max": 10.0,
+          "reference_video_count": 3,
+          "matched_hook_cues": [
+            "对比",
+            "3秒",
+            "秒",
+            "实测",
+            "一夹"
+          ],
+          "roas": 0.0,
+          "pts_refs": 3.0,
+          "pts_cues": 5.0,
+          "pts_viral": 1.0
+        },
+        "category_compliance": {
+          "score": 5.0,
+          "max": 10.0,
+          "jackcao_eligible": false,
+          "platform_fee_pct": 21.5,
+          "channel_eligibility": "kimcat_local_only",
+          "compliance_tier": "kimcat_local_21_5pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 69000,
+        "unit_rmb": 3.5,
+        "weight_g": 45.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 21.5,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 12600,
+        "land_shipping_vnd": 2916,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 16716,
+        "platform_fee_vnd": 17835,
+        "affiliate_comm_vnd": 10350,
+        "pre_ad_profit_vnd": 34449,
+        "pre_ad_margin_pct": 49.9,
+        "break_even_roi": 2.0,
+        "target_gmvmax_roi": 2.3,
+        "net_profit_aff15_vnd": 24099,
+        "net_profit_aff15_rmb": 6.69,
+        "net_margin_aff15_pct": 34.9,
+        "break_even_roi_with_aff15": 2.86,
+        "profitable": true
+      },
+      "price_sku_text": "对标售 79,000₫ | 我方建议 69,000₫（总销1.12万 · GMV 9.80亿₫）",
+      "mold_rule": "广角大弧度贴合亚洲单眼皮/内双睫毛夹 + 高弹硅胶替换垫（实重仅45g头程几乎0成本！一夹出太阳花卷翘对比秒转化）",
+      "shop_url": "https://shop.tiktok.com/view/product/1731792844140086274",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1731792844140086274",
+      "primary_1688_url": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E5%B9%BF%E8%A7%92%E7%9D%AB%E6%AF%9B%E5%A4%B9%20%E5%A4%AA%E9%98%B3%E8%8A%B1%E5%8D%B7%E7%BF%98%E6%8C%81%E4%B9%85%20%E4%B8%8D%E5%A4%B9%E7%9C%BC%E7%9A%AE%20%E5%B8%A6%E6%9B%BF%E6%8D%A2%E7%A1%85%E8%83%B6%E5%9E%AB%20%E4%B9%89%E4%B9%8C%E5%B7%A5%E5%8E%82",
+      "supplier_verification": "search_link_ready",
+      "sources": [
+        "hour_03_beauty_tools.json"
+      ]
+    },
+    {
+      "rank": 9,
+      "pid": "1737690952415020106",
+      "name_zh": "[TOP6 #6] 镂空排骨高颅顶按摩梳 (C弧蓬松顺发梳)",
+      "category_slug": "hair_styling_tools",
+      "category_zh": "美发造型工具与头皮按摩梳饰",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 80.5,
+      "qualifies_threshold": true,
+      "qualifies_jackcao_test": false,
+      "recommended_track": "QUALIFIED_KIMCAT_LOCAL_ONLY",
+      "dimensions": {
+        "demand": {
+          "score": 25.0,
+          "max": 25.0,
+          "sales_28d": 15100,
+          "sales_total": 15100,
+          "gmv_vnd": 739900000,
+          "pts_28d": 15.0,
+          "pts_depth": 10.0
+        },
+        "competition_opportunity": {
+          "score": 14.0,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 8.0,
+          "video_count": 793,
+          "pts_crossborder": 5.0,
+          "pts_commission": 4.0,
+          "pts_saturation": 5.0
+        },
+        "profit_breakeven_roi": {
+          "score": 12.0,
+          "max": 25.0,
+          "break_even_roi": 2.44,
+          "net_profit_aff15_rmb": 3.53,
+          "pts_roi": 6.0,
+          "pts_net_profit": 6.0
+        },
+        "logistics_friendliness": {
+          "score": 14.5,
+          "max": 15.0,
+          "weight_g": 82.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 5.5,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 10.0,
+          "max": 10.0,
+          "reference_video_count": 3,
+          "matched_hook_cues": [
+            "对比",
+            "2秒",
+            "秒",
+            "实拍",
+            "一梳",
+            "高颅顶"
+          ],
+          "roas": 4.38,
+          "pts_refs": 3.0,
+          "pts_cues": 5.0,
+          "pts_viral": 2.0
+        },
+        "category_compliance": {
+          "score": 5.0,
+          "max": 10.0,
+          "jackcao_eligible": false,
+          "platform_fee_pct": 21.5,
+          "channel_eligibility": "kimcat_local_only",
+          "compliance_tier": "kimcat_local_21_5pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 49000,
+        "unit_rmb": 2.47,
+        "weight_g": 82.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 21.5,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 8892,
+        "land_shipping_vnd": 5314,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 15406,
+        "platform_fee_vnd": 13535,
+        "affiliate_comm_vnd": 7350,
+        "pre_ad_profit_vnd": 20059,
+        "pre_ad_margin_pct": 40.9,
+        "break_even_roi": 2.44,
+        "target_gmvmax_roi": 2.81,
+        "net_profit_aff15_vnd": 12709,
+        "net_profit_aff15_rmb": 3.53,
+        "net_margin_aff15_pct": 25.9,
+        "break_even_roi_with_aff15": 3.86,
+        "profitable": true
+      },
+      "price_sku_text": "单把 49,000₫ (占56%)\n主推 2把装 89,000₫ (占27%)",
+      "mold_rule": "C型弧面镂空排骨透风背板 + 大小长短错落圆头按摩齿（80-85g）。颜色优先奶白/米色/浅紫/黑，主推2把装89K高利组合！",
+      "shop_url": "https://shop.tiktok.com/view/product/1737690952415020106",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1737690952415020106",
+      "primary_1688_url": "https://detail.1688.com/offer/1058805654468.html",
+      "supplier_verification": "verified_1688_offers",
+      "sources": [
+        "TOP6_黄金暴利组合_平阳仓首批采购执行表_20261208.xlsx"
+      ]
+    },
+    {
+      "rank": 10,
+      "pid": "1731345711174683206",
+      "name_zh": "3个装防水EVA防霉带提手马桶坐便垫",
+      "category_slug": "bathroom_storage",
+      "category_zh": "卫浴免打孔收纳与防霉小物",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 77.5,
+      "qualifies_threshold": true,
+      "qualifies_jackcao_test": true,
+      "recommended_track": "QUALIFIED_JACKCAO_TEST",
+      "dimensions": {
+        "demand": {
+          "score": 17.0,
+          "max": 25.0,
+          "sales_28d": 1200,
+          "sales_total": 18600,
+          "gmv_vnd": 79083600,
+          "pts_28d": 9.0,
+          "pts_depth": 8.0
+        },
+        "competition_opportunity": {
+          "score": 13.0,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 10.0,
+          "video_count": 1301,
+          "pts_crossborder": 5.0,
+          "pts_commission": 3.0,
+          "pts_saturation": 5.0
+        },
+        "profit_breakeven_roi": {
+          "score": 14.0,
+          "max": 25.0,
+          "break_even_roi": 2.51,
+          "net_profit_aff15_rmb": 4.56,
+          "pts_roi": 6.0,
+          "pts_net_profit": 8.0
+        },
+        "logistics_friendliness": {
+          "score": 14.5,
+          "max": 15.0,
+          "weight_g": 120.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 5.5,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 9.0,
+          "max": 10.0,
+          "reference_video_count": 3,
+          "matched_hook_cues": [
+            "对比",
+            "秒",
+            "实拍",
+            "防水",
+            "一擦",
+            "痛点",
+            "不脏手"
+          ],
+          "roas": 0.0,
+          "pts_refs": 3.0,
+          "pts_cues": 5.0,
+          "pts_viral": 1.0
+        },
+        "category_compliance": {
+          "score": 10.0,
+          "max": 10.0,
+          "jackcao_eligible": true,
+          "platform_fee_pct": 19.0,
+          "channel_eligibility": "jackcao_and_kimcat",
+          "compliance_tier": "jackcao_home_19pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 65903,
+        "unit_rmb": 4.2,
+        "weight_g": 120.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 19.0,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 15120,
+        "land_shipping_vnd": 7776,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 24096,
+        "platform_fee_vnd": 15522,
+        "affiliate_comm_vnd": 9885,
+        "pre_ad_profit_vnd": 26285,
+        "pre_ad_margin_pct": 39.9,
+        "break_even_roi": 2.51,
+        "target_gmvmax_roi": 2.89,
+        "net_profit_aff15_vnd": 16400,
+        "net_profit_aff15_rmb": 4.56,
+        "net_margin_aff15_pct": 24.9,
+        "break_even_roi_with_aff15": 4.02,
+        "profitable": true
+      },
+      "price_sku_text": "Combo 3个装 65,903₫（高客单，累计1.86万单）",
+      "mold_rule": "防水免洗EVA发泡马桶垫+侧边免沾手掀盖小提手+可水洗重复粘贴静电背胶，卡通清新印花；3个装组合卖65.9K（轻货防水防霉痛点极强！）",
+      "shop_url": "https://shop.tiktok.com/view/product/1731345711174683206",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1731345711174683206",
+      "primary_1688_url": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E9%98%B2%E6%B0%B4EVA%E9%A9%AC%E6%A1%B6%E5%9E%AB%20%E5%B8%A6%E6%8F%90%E6%89%8B%E5%85%8D%E6%B2%BE%E6%89%8B%20%E5%8F%AF%E6%93%A6%E6%B4%97%E9%98%B2%E9%9C%89%E5%9D%90%E4%BE%BF%E5%A5%97%203%E4%B8%AA%E8%A3%85",
+      "supplier_verification": "search_link_ready",
+      "sources": [
+        "hour_02_bathroom_storage.json"
+      ]
+    },
+    {
+      "rank": 11,
+      "pid": "1733508538753320709",
+      "name_zh": "智能秒贴无尘定位框28°防窥钢化膜（1框+2片装·纯干除尘贴0液体）",
+      "category_slug": "3c_passive_acc",
+      "category_zh": "3C手机电脑无电池轻小配件",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 77.0,
+      "qualifies_threshold": true,
+      "qualifies_jackcao_test": false,
+      "recommended_track": "QUALIFIED_KIMCAT_LOCAL_ONLY",
+      "dimensions": {
+        "demand": {
+          "score": 16.0,
+          "max": 25.0,
+          "sales_28d": 557,
+          "sales_total": 99800,
+          "gmv_vnd": 10612000000,
+          "pts_28d": 6.0,
+          "pts_depth": 10.0
+        },
+        "competition_opportunity": {
+          "score": 10.5,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 16.0,
+          "video_count": 2324,
+          "pts_crossborder": 5.0,
+          "pts_commission": 0.5,
+          "pts_saturation": 5.0
+        },
+        "profit_breakeven_roi": {
+          "score": 22.0,
+          "max": 25.0,
+          "break_even_roi": 2.04,
+          "net_profit_aff15_rmb": 8.42,
+          "pts_roi": 12.0,
+          "pts_net_profit": 10.0
+        },
+        "logistics_friendliness": {
+          "score": 13.0,
+          "max": 15.0,
+          "weight_g": 85.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": false,
+          "pts_weight": 5.5,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 1.5
+        },
+        "visual_hookability_3s": {
+          "score": 9.5,
+          "max": 10.0,
+          "reference_video_count": 3,
+          "matched_hook_cues": [
+            "对比",
+            "瞬间",
+            "秒",
+            "实测",
+            "防窥",
+            "痛点"
+          ],
+          "roas": 0.0,
+          "pts_refs": 3.0,
+          "pts_cues": 5.0,
+          "pts_viral": 1.5
+        },
+        "category_compliance": {
+          "score": 6.0,
+          "max": 10.0,
+          "jackcao_eligible": false,
+          "platform_fee_pct": 19.0,
+          "channel_eligibility": "kimcat_local_only",
+          "compliance_tier": "kimcat_local_19pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 89000,
+        "unit_rmb": 5.2,
+        "weight_g": 85.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 19.0,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 18720,
+        "land_shipping_vnd": 5508,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 25428,
+        "platform_fee_vnd": 19910,
+        "affiliate_comm_vnd": 13350,
+        "pre_ad_profit_vnd": 43662,
+        "pre_ad_margin_pct": 49.1,
+        "break_even_roi": 2.04,
+        "target_gmvmax_roi": 2.35,
+        "net_profit_aff15_vnd": 30312,
+        "net_profit_aff15_rmb": 8.42,
+        "net_margin_aff15_pct": 34.1,
+        "break_even_roi_with_aff15": 2.94,
+        "profitable": true
+      },
+      "price_sku_text": "对标 84,549₫–205,000₫ | 主推「1框+2片防窥膜」89,000₫（总销9.98万 · GMV 106.12亿₫！）",
+      "mold_rule": "高铝硅9H钢化玻璃+ABS无尘抽拉定位框（要求工厂配纯干除尘贴+无尘拉条实现0液体！），单盒约85g；重点做 iPhone 11–16 Pro Max 主流爆款机型库存精简。",
+      "shop_url": "https://shop.tiktok.com/view/product/1733508538753320709?region=VN",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1733508538753320709",
+      "primary_1688_url": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E7%A7%92%E8%B4%B4%E6%97%A0%E5%B0%98%E4%BB%93%E9%98%B2%E7%AA%A5%E9%92%A2%E5%8C%96%E8%86%9C%20%E8%8B%B9%E6%9E%9CiPhone%E5%AE%9A%E4%BD%8D%E6%A1%86%E9%98%B2%E7%AA%A5%E8%86%9C%E5%A5%97%E8%A3%85%20%E6%B7%B1%E5%9C%B3%E5%8D%8E%E5%BC%BA%E5%8C%97%E5%B7%A5%E5%8E%82",
+      "supplier_verification": "search_link_ready",
+      "sources": [
+        "hour_05_3c_passive_acc.json"
+      ]
+    },
+    {
+      "rank": 12,
+      "pid": "1736944204843418841",
+      "name_zh": "5包250只装高弹束口厨房水槽过滤网袋（防堵细密网）",
+      "category_slug": "kitchen_gadgets",
+      "category_zh": "厨房清洁与烹饪轻小神器",
+      "lifecycle_status": "testing_jackcao",
+      "jackcao_test_pid": "1739004504648942899",
+      "total_score": 77.0,
+      "qualifies_threshold": true,
+      "qualifies_jackcao_test": true,
+      "recommended_track": "QUALIFIED_JACKCAO_TEST",
+      "dimensions": {
+        "demand": {
+          "score": 17.0,
+          "max": 25.0,
+          "sales_28d": 1835,
+          "sales_total": 6116,
+          "gmv_vnd": 78905000,
+          "pts_28d": 11.0,
+          "pts_depth": 6.0
+        },
+        "competition_opportunity": {
+          "score": 15.0,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 5.0,
+          "video_count": 612,
+          "pts_crossborder": 5.0,
+          "pts_commission": 5.0,
+          "pts_saturation": 5.0
+        },
+        "profit_breakeven_roi": {
+          "score": 12.0,
+          "max": 25.0,
+          "break_even_roi": 2.44,
+          "net_profit_aff15_rmb": 3.1,
+          "pts_roi": 6.0,
+          "pts_net_profit": 6.0
+        },
+        "logistics_friendliness": {
+          "score": 14.5,
+          "max": 15.0,
+          "weight_g": 90.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 5.5,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 8.5,
+          "max": 10.0,
+          "reference_video_count": 3,
+          "matched_hook_cues": [
+            "1秒",
+            "秒",
+            "实拍"
+          ],
+          "roas": 0.0,
+          "pts_refs": 3.0,
+          "pts_cues": 4.0,
+          "pts_viral": 1.5
+        },
+        "category_compliance": {
+          "score": 10.0,
+          "max": 10.0,
+          "jackcao_eligible": true,
+          "platform_fee_pct": 19.0,
+          "channel_eligibility": "jackcao_and_kimcat",
+          "compliance_tier": "jackcao_home_19pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 43000,
+        "unit_rmb": 2.0,
+        "weight_g": 90.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 19.0,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 7200,
+        "land_shipping_vnd": 5832,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 14232,
+        "platform_fee_vnd": 11170,
+        "affiliate_comm_vnd": 6450,
+        "pre_ad_profit_vnd": 17598,
+        "pre_ad_margin_pct": 40.9,
+        "break_even_roi": 2.44,
+        "target_gmvmax_roi": 2.81,
+        "net_profit_aff15_vnd": 11148,
+        "net_profit_aff15_rmb": 3.1,
+        "net_margin_aff15_pct": 25.9,
+        "break_even_roi_with_aff15": 3.86,
+        "profitable": true
+      },
+      "price_sku_text": "5包约250只默认组合装 43,000₫（累计6,116单）",
+      "mold_rule": "白色高密度涤纶/氨纶细密网眼过滤袋（平铺9×9cm，拉伸适配15-20cm提篮），顶部加宽弹力松紧口不滑落，5独立彩袋装（每袋约50只共250只）。",
+      "shop_url": "https://shop.tiktok.com/view/product/1736944204843418841",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1736944204843418841",
+      "primary_1688_url": "https://detail.1688.com/offer/1097827381094.html",
+      "supplier_verification": "verified_1688_offers",
+      "sources": [
+        "hour_01_kitchen_gadgets.json"
+      ]
+    },
+    {
+      "rank": 13,
+      "pid": "1731634723830270766",
+      "name_zh": "旅行箱手卷/真空压缩衣物收纳袋套装（5-8件免抽气手卷装·jackcao合规！）",
+      "category_slug": "wardrobe_storage",
+      "category_zh": "衣柜收纳整理与承重挂钩神器",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 75.5,
+      "qualifies_threshold": true,
+      "qualifies_jackcao_test": true,
+      "recommended_track": "QUALIFIED_JACKCAO_TEST",
+      "dimensions": {
+        "demand": {
+          "score": 19.0,
+          "max": 25.0,
+          "sales_28d": 1327,
+          "sales_total": 70100,
+          "gmv_vnd": 9974000000,
+          "pts_28d": 9.0,
+          "pts_depth": 10.0
+        },
+        "competition_opportunity": {
+          "score": 13.0,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 10.0,
+          "video_count": 2209,
+          "pts_crossborder": 5.0,
+          "pts_commission": 3.0,
+          "pts_saturation": 5.0
+        },
+        "profit_breakeven_roi": {
+          "score": 11.0,
+          "max": 25.0,
+          "break_even_roi": 2.8,
+          "net_profit_aff15_rmb": 5.13,
+          "pts_roi": 3.0,
+          "pts_net_profit": 8.0
+        },
+        "logistics_friendliness": {
+          "score": 13.5,
+          "max": 15.0,
+          "weight_g": 140.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 4.5,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 9.0,
+          "max": 10.0,
+          "reference_video_count": 3,
+          "matched_hook_cues": [
+            "对比",
+            "3秒",
+            "瞬间",
+            "秒",
+            "一卷"
+          ],
+          "roas": 0.0,
+          "pts_refs": 3.0,
+          "pts_cues": 5.0,
+          "pts_viral": 1.0
+        },
+        "category_compliance": {
+          "score": 10.0,
+          "max": 10.0,
+          "jackcao_eligible": true,
+          "platform_fee_pct": 19.0,
+          "channel_eligibility": "jackcao_and_kimcat",
+          "compliance_tier": "jackcao_home_19pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 89000,
+        "unit_rmb": 7.5,
+        "weight_g": 140.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 19.0,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 27000,
+        "land_shipping_vnd": 9072,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 37272,
+        "platform_fee_vnd": 19910,
+        "affiliate_comm_vnd": 13350,
+        "pre_ad_profit_vnd": 31818,
+        "pre_ad_margin_pct": 35.8,
+        "break_even_roi": 2.8,
+        "target_gmvmax_roi": 3.22,
+        "net_profit_aff15_vnd": 18468,
+        "net_profit_aff15_rmb": 5.13,
+        "net_margin_aff15_pct": 20.8,
+        "break_even_roi_with_aff15": 4.82,
+        "profitable": true
+      },
+      "price_sku_text": "对标 106K–346K₫ | 切入免抽气手卷 6-8件装 79K–89,000₫（总销7.01万 · GMV 99.74亿₫ · 28d 1.44亿₫！）",
+      "mold_rule": "加厚PA+PE双层防漏密封手卷压缩袋（免抽气泵、纯手卷排气，0电0液耐压0破损），6-8件装仅约140g；100% 符合 jackcao 家居收纳类目且享 19% 最低扣点！",
+      "shop_url": "https://shop.tiktok.com/view/product/1731634723830270766?region=VN",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1731634723830270766",
+      "primary_1688_url": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E6%97%85%E8%A1%8C%E6%89%8B%E5%8D%B7%E7%9C%9F%E7%A9%BA%E5%8E%8B%E7%BC%A9%E8%A2%8B%20%E5%85%8D%E6%8A%BD%E6%B0%94%E8%A1%A3%E7%89%A9%E6%94%B6%E7%BA%B3%E8%A2%8B%E5%8A%A0%E5%8E%9APA%2BPE%20%E4%B9%89%E4%B9%8C%E6%BA%90%E5%A4%B4%E5%8E%82",
+      "supplier_verification": "search_link_ready",
+      "sources": [
+        "hour_06_wardrobe_storage.json"
+      ]
+    },
+    {
+      "rank": 14,
+      "pid": "1732322788177315287",
+      "name_zh": "3合1自带空喷雾瓶浴室镜面玻璃刮水器（2个装59.9K）",
+      "category_slug": "bathroom_storage",
+      "category_zh": "卫浴免打孔收纳与防霉小物",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 75.5,
+      "qualifies_threshold": true,
+      "qualifies_jackcao_test": true,
+      "recommended_track": "QUALIFIED_JACKCAO_TEST",
+      "dimensions": {
+        "demand": {
+          "score": 21.0,
+          "max": 25.0,
+          "sales_28d": 2200,
+          "sales_total": 51400,
+          "gmv_vnd": 131997800,
+          "pts_28d": 11.0,
+          "pts_depth": 10.0
+        },
+        "competition_opportunity": {
+          "score": 11.5,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 10.0,
+          "video_count": 3129,
+          "pts_crossborder": 5.0,
+          "pts_commission": 3.0,
+          "pts_saturation": 3.5
+        },
+        "profit_breakeven_roi": {
+          "score": 9.0,
+          "max": 25.0,
+          "break_even_roi": 2.7,
+          "net_profit_aff15_rmb": 3.67,
+          "pts_roi": 3.0,
+          "pts_net_profit": 6.0
+        },
+        "logistics_friendliness": {
+          "score": 14.5,
+          "max": 15.0,
+          "weight_g": 120.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 5.5,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 9.5,
+          "max": 10.0,
+          "reference_video_count": 3,
+          "matched_hook_cues": [
+            "对比",
+            "前后",
+            "瞬间",
+            "实拍",
+            "解压",
+            "镜面",
+            "一刮"
+          ],
+          "roas": 0.0,
+          "pts_refs": 3.0,
+          "pts_cues": 5.0,
+          "pts_viral": 1.5
+        },
+        "category_compliance": {
+          "score": 10.0,
+          "max": 10.0,
+          "jackcao_eligible": true,
+          "platform_fee_pct": 19.0,
+          "channel_eligibility": "jackcao_and_kimcat",
+          "compliance_tier": "jackcao_home_19pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 59999,
+        "unit_rmb": 4.0,
+        "weight_g": 120.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 19.0,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 14400,
+        "land_shipping_vnd": 7776,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 23376,
+        "platform_fee_vnd": 14400,
+        "affiliate_comm_vnd": 9000,
+        "pre_ad_profit_vnd": 22223,
+        "pre_ad_margin_pct": 37.0,
+        "break_even_roi": 2.7,
+        "target_gmvmax_roi": 3.1,
+        "net_profit_aff15_vnd": 13223,
+        "net_profit_aff15_rmb": 3.67,
+        "net_margin_aff15_pct": 22.0,
+        "break_even_roi_with_aff15": 4.54,
+        "profitable": true
+      },
+      "price_sku_text": "单支 35K | 主推 2支装 59,999₫ | 3支装 79,999₫（累计5.14万单）",
+      "mold_rule": "T型手持PP机身+手柄内置空喷雾瓶（0液体纯空瓶发货！）+双面网布海绵刷头+柔软TPR硅胶刮条，一喷一刷一刮搞定浴室镜面/淋浴房玻璃！",
+      "shop_url": "https://shop.tiktok.com/view/product/1732322788177315287",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1732322788177315287",
+      "primary_1688_url": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E5%B8%A6%E5%96%B7%E6%B0%B4%E6%93%A6%E7%8E%BB%E7%92%83%E5%99%A8%203%E5%90%881%E6%B5%B4%E5%AE%A4%E9%95%9C%E9%9D%A2%E5%88%AE%E6%B0%B4%E5%99%A8%20%E5%96%B7%E9%9B%BE%E6%93%A6%E7%AA%97%E7%A5%9E%E5%99%A8",
+      "supplier_verification": "search_link_ready",
+      "sources": [
+        "hour_02_bathroom_storage.json"
+      ]
+    },
+    {
+      "rank": 15,
+      "pid": "1735128060358395305",
+      "name_zh": "反夹不锈钢假睫毛辅助镊子（松手自锁·新手防抖）",
+      "category_slug": "beauty_tools",
+      "category_zh": "美妆工具与护肤辅具(非液体)",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 74.5,
+      "qualifies_threshold": false,
+      "qualifies_jackcao_test": false,
+      "recommended_track": "BELOW_THRESHOLD_HOLD",
+      "dimensions": {
+        "demand": {
+          "score": 10.0,
+          "max": 25.0,
+          "sales_28d": 680,
+          "sales_total": 1032,
+          "gmv_vnd": 46920000,
+          "pts_28d": 6.0,
+          "pts_depth": 4.0
+        },
+        "competition_opportunity": {
+          "score": 11.5,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 15.0,
+          "video_count": 167,
+          "pts_crossborder": 5.0,
+          "pts_commission": 1.5,
+          "pts_saturation": 5.0
+        },
+        "profit_breakeven_roi": {
+          "score": 25.0,
+          "max": 25.0,
+          "break_even_roi": 1.85,
+          "net_profit_aff15_rmb": 7.46,
+          "pts_roi": 15.0,
+          "pts_net_profit": 10.0
+        },
+        "logistics_friendliness": {
+          "score": 15.0,
+          "max": 15.0,
+          "weight_g": 30.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 6.0,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 8.0,
+          "max": 10.0,
+          "reference_video_count": 3,
+          "matched_hook_cues": [
+            "对比",
+            "3秒",
+            "秒"
+          ],
+          "roas": 0.0,
+          "pts_refs": 3.0,
+          "pts_cues": 4.0,
+          "pts_viral": 1.0
+        },
+        "category_compliance": {
+          "score": 5.0,
+          "max": 10.0,
+          "jackcao_eligible": false,
+          "platform_fee_pct": 21.5,
+          "channel_eligibility": "kimcat_local_only",
+          "compliance_tier": "kimcat_local_21_5pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 69000,
+        "unit_rmb": 3.0,
+        "weight_g": 30.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 21.5,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 10800,
+        "land_shipping_vnd": 1944,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 13944,
+        "platform_fee_vnd": 17835,
+        "affiliate_comm_vnd": 10350,
+        "pre_ad_profit_vnd": 37221,
+        "pre_ad_margin_pct": 53.9,
+        "break_even_roi": 1.85,
+        "target_gmvmax_roi": 2.13,
+        "net_profit_aff15_vnd": 26871,
+        "net_profit_aff15_rmb": 7.46,
+        "net_margin_aff15_pct": 38.9,
+        "break_even_roi_with_aff15": 2.57,
+        "profitable": true
+      },
+      "price_sku_text": "对标售 76,630₫ | 我方建议 69,000₫（近90天视频出1,032单 · 仅30g）",
+      "mold_rule": "不锈钢反向交叉锁紧假睫毛镊子（松手即夹紧不掉毛），完美借势越南免胶分段假睫毛热潮且0胶水纯金属干货，实重仅30g客单高达69K–76K₫！",
+      "shop_url": "https://shop.tiktok.com/view/product/1735128060358395305",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1735128060358395305",
+      "primary_1688_url": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E5%8F%8D%E5%A4%B9%E5%81%87%E7%9D%AB%E6%AF%9B%E9%95%8A%E5%AD%90%20%E4%B8%8D%E9%94%88%E9%92%A2%E5%8F%8D%E5%90%91%E5%8D%81%E5%AD%97%E9%95%8A%E5%AD%90%20%E6%96%B0%E6%89%8B%E9%98%B2%E6%89%8B%E6%8A%96%E5%AB%81%E6%8E%A5%E7%9D%AB%E6%AF%9B%E5%B7%A5%E5%85%B7",
+      "supplier_verification": "search_link_ready",
+      "sources": [
+        "hour_03_beauty_tools.json"
+      ]
+    },
+    {
+      "rank": 16,
+      "pid": "1729672293702601057",
+      "name_zh": "免打孔加厚PP沥水浴室壁挂置物架（长方/转角款）",
+      "category_slug": "bathroom_storage",
+      "category_zh": "卫浴免打孔收纳与防霉小物",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 73.5,
+      "qualifies_threshold": false,
+      "qualifies_jackcao_test": false,
+      "recommended_track": "BELOW_THRESHOLD_HOLD",
+      "dimensions": {
+        "demand": {
+          "score": 19.0,
+          "max": 25.0,
+          "sales_28d": 1500,
+          "sales_total": 16400,
+          "gmv_vnd": 103500000,
+          "pts_28d": 11.0,
+          "pts_depth": 8.0
+        },
+        "competition_opportunity": {
+          "score": 13.0,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 9.0,
+          "video_count": 542,
+          "pts_crossborder": 5.0,
+          "pts_commission": 3.0,
+          "pts_saturation": 5.0
+        },
+        "profit_breakeven_roi": {
+          "score": 9.0,
+          "max": 25.0,
+          "break_even_roi": 2.91,
+          "net_profit_aff15_rmb": 3.71,
+          "pts_roi": 3.0,
+          "pts_net_profit": 6.0
+        },
+        "logistics_friendliness": {
+          "score": 13.5,
+          "max": 15.0,
+          "weight_g": 165.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 4.5,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 9.0,
+          "max": 10.0,
+          "reference_video_count": 3,
+          "matched_hook_cues": [
+            "对比",
+            "前后",
+            "2秒",
+            "瞬间",
+            "秒",
+            "实拍",
+            "承重"
+          ],
+          "roas": 0.0,
+          "pts_refs": 3.0,
+          "pts_cues": 5.0,
+          "pts_viral": 1.0
+        },
+        "category_compliance": {
+          "score": 10.0,
+          "max": 10.0,
+          "jackcao_eligible": true,
+          "platform_fee_pct": 19.0,
+          "channel_eligibility": "jackcao_and_kimcat",
+          "compliance_tier": "jackcao_home_19pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 69000,
+        "unit_rmb": 4.8,
+        "weight_g": 165.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 19.0,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 17280,
+        "land_shipping_vnd": 10692,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 29172,
+        "platform_fee_vnd": 16110,
+        "affiliate_comm_vnd": 10350,
+        "pre_ad_profit_vnd": 23718,
+        "pre_ad_margin_pct": 34.4,
+        "break_even_roi": 2.91,
+        "target_gmvmax_roi": 3.35,
+        "net_profit_aff15_vnd": 13368,
+        "net_profit_aff15_rmb": 3.71,
+        "net_margin_aff15_pct": 19.4,
+        "break_even_roi_with_aff15": 5.16,
+        "profitable": true
+      },
+      "price_sku_text": "中号 51.7K | 大号/转角款 69K–91.7K₫（累计1.64万单）",
+      "mold_rule": "极简哑光原生PP长方形/转角浴室壁挂置物架，底部镂空快速沥水防积水发霉+加高圆润护栏+双透明无痕免打孔贴片（奶白/高级灰配色）",
+      "shop_url": "https://shop.tiktok.com/view/product/1729672293702601057",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1729672293702601057",
+      "primary_1688_url": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E5%85%8D%E6%89%93%E5%AD%94%E5%A1%91%E6%96%99%E6%B5%B4%E5%AE%A4%E7%BD%AE%E7%89%A9%E6%9E%B6%20%E6%B2%A5%E6%B0%B4%E9%95%BF%E6%96%B9%E5%BD%A2%E5%8D%AB%E7%94%9F%E9%97%B4%E5%A3%81%E6%8C%82%E6%94%B6%E7%BA%B3%E6%9E%B6%20%E5%8A%A0%E5%8E%9APP",
+      "supplier_verification": "search_link_ready",
+      "sources": [
+        "hour_02_bathroom_storage.json"
+      ]
+    },
+    {
+      "rank": 17,
+      "pid": "1731674019594798837",
+      "name_zh": "企鹅造型免打孔壁挂牙刷牙膏沥水架（主推2-3个组合）",
+      "category_slug": "bathroom_storage",
+      "category_zh": "卫浴免打孔收纳与防霉小物",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 72.0,
+      "qualifies_threshold": false,
+      "qualifies_jackcao_test": false,
+      "recommended_track": "BELOW_THRESHOLD_HOLD",
+      "dimensions": {
+        "demand": {
+          "score": 23.0,
+          "max": 25.0,
+          "sales_28d": 8500,
+          "sales_total": 264300,
+          "gmv_vnd": 460972000,
+          "pts_28d": 13.0,
+          "pts_depth": 10.0
+        },
+        "competition_opportunity": {
+          "score": 10.5,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 10.0,
+          "video_count": 9519,
+          "pts_crossborder": 5.0,
+          "pts_commission": 3.0,
+          "pts_saturation": 2.5
+        },
+        "profit_breakeven_roi": {
+          "score": 6.0,
+          "max": 25.0,
+          "break_even_roi": 2.94,
+          "net_profit_aff15_rmb": 2.86,
+          "pts_roi": 3.0,
+          "pts_net_profit": 3.0
+        },
+        "logistics_friendliness": {
+          "score": 13.5,
+          "max": 15.0,
+          "weight_g": 140.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 4.5,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 9.0,
+          "max": 10.0,
+          "reference_video_count": 3,
+          "matched_hook_cues": [
+            "对比",
+            "3秒",
+            "瞬间",
+            "秒",
+            "实测",
+            "实拍",
+            "一贴",
+            "痛点"
+          ],
+          "roas": 0.0,
+          "pts_refs": 3.0,
+          "pts_cues": 5.0,
+          "pts_viral": 1.0
+        },
+        "category_compliance": {
+          "score": 10.0,
+          "max": 10.0,
+          "jackcao_eligible": true,
+          "platform_fee_pct": 19.0,
+          "channel_eligibility": "jackcao_and_kimcat",
+          "compliance_tier": "jackcao_home_19pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 54232,
+        "unit_rmb": 3.4,
+        "weight_g": 140.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 19.0,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 12240,
+        "land_shipping_vnd": 9072,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 22512,
+        "platform_fee_vnd": 13304,
+        "affiliate_comm_vnd": 8135,
+        "pre_ad_profit_vnd": 18416,
+        "pre_ad_margin_pct": 34.0,
+        "break_even_roi": 2.94,
+        "target_gmvmax_roi": 3.38,
+        "net_profit_aff15_vnd": 10281,
+        "net_profit_aff15_rmb": 2.86,
+        "net_margin_aff15_pct": 19.0,
+        "break_even_roi_with_aff15": 5.27,
+        "profitable": true
+      },
+      "price_sku_text": "1个 26.8K | 主推 2个装 54,232₫ | 3个装 76,382₫（累计26.43万单！）",
+      "mold_rule": "卡通企鹅造型PP壁挂牙刷杯，白色弧形前兜+底部沥水孔防发霉+免打孔强力背胶贴；黑/粉/蓝三色，主推2个装(54K)与3个装(76K)高利组合（100%符合jackcao家居类目！）",
+      "shop_url": "https://shop.tiktok.com/view/product/1731674019594798837",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1731674019594798837",
+      "primary_1688_url": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E4%BC%81%E9%B9%85%E5%A3%81%E6%8C%82%E7%89%99%E5%88%B7%E6%9E%B6%20%E5%85%8D%E6%89%93%E5%AD%94%E6%B2%A5%E6%B0%B4%E7%89%99%E8%86%8F%E6%94%B6%E7%BA%B3%E7%9B%92%20%E5%8D%AB%E7%94%9F%E9%97%B4%E7%BD%AE%E7%89%A9%E6%9D%AF",
+      "supplier_verification": "search_link_ready",
+      "sources": [
+        "hour_02_bathroom_storage.json"
+      ]
+    },
+    {
+      "rank": 18,
+      "pid": "1735230854483314367",
+      "name_zh": "高弹气囊防静电顺发按摩梳（白牌大号礼盒款）",
+      "category_slug": "hair_styling_tools",
+      "category_zh": "美发造型工具与头皮按摩梳饰",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 71.0,
+      "qualifies_threshold": false,
+      "qualifies_jackcao_test": false,
+      "recommended_track": "BELOW_THRESHOLD_HOLD",
+      "dimensions": {
+        "demand": {
+          "score": 17.0,
+          "max": 25.0,
+          "sales_28d": 1450,
+          "sales_total": 19500,
+          "gmv_vnd": 1341000000,
+          "pts_28d": 9.0,
+          "pts_depth": 8.0
+        },
+        "competition_opportunity": {
+          "score": 11.5,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 12.0,
+          "video_count": 1631,
+          "pts_crossborder": 5.0,
+          "pts_commission": 1.5,
+          "pts_saturation": 5.0
+        },
+        "profit_breakeven_roi": {
+          "score": 14.0,
+          "max": 25.0,
+          "break_even_roi": 2.47,
+          "net_profit_aff15_rmb": 5.59,
+          "pts_roi": 6.0,
+          "pts_net_profit": 8.0
+        },
+        "logistics_friendliness": {
+          "score": 14.5,
+          "max": 15.0,
+          "weight_g": 110.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 5.5,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 9.0,
+          "max": 10.0,
+          "reference_video_count": 3,
+          "matched_hook_cues": [
+            "对比",
+            "前后",
+            "实拍",
+            "解压",
+            "一梳"
+          ],
+          "roas": 0.0,
+          "pts_refs": 3.0,
+          "pts_cues": 5.0,
+          "pts_viral": 1.0
+        },
+        "category_compliance": {
+          "score": 5.0,
+          "max": 10.0,
+          "jackcao_eligible": false,
+          "platform_fee_pct": 21.5,
+          "channel_eligibility": "kimcat_local_only",
+          "compliance_tier": "kimcat_local_21_5pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 79000,
+        "unit_rmb": 5.2,
+        "weight_g": 110.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 21.5,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 18720,
+        "land_shipping_vnd": 7128,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 27048,
+        "platform_fee_vnd": 19985,
+        "affiliate_comm_vnd": 11850,
+        "pre_ad_profit_vnd": 31967,
+        "pre_ad_margin_pct": 40.5,
+        "break_even_roi": 2.47,
+        "target_gmvmax_roi": 2.84,
+        "net_profit_aff15_vnd": 20117,
+        "net_profit_aff15_rmb": 5.59,
+        "net_margin_aff15_pct": 25.5,
+        "break_even_roi_with_aff15": 3.93,
+        "profitable": true
+      },
+      "price_sku_text": "对标售 76,630₫–79,000₫ | 我方建议 79,000₫（总销1.95万 · GMV 13.41亿₫）",
+      "mold_rule": "ABS+高弹TPU气囊气垫防静电顺发按摩梳（圆头梳齿按摩头皮、减少扯断打结长发与静电炸毛，约110g；平阳仓白牌精装/大小双梳装避开MINISO品牌词！）",
+      "shop_url": "https://shop.tiktok.com/view/product/1735230854483314367",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1735230854483314367",
+      "primary_1688_url": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E6%B0%94%E5%9B%8A%E9%A1%BA%E5%8F%91%E6%A2%B3%20%E9%98%B2%E9%9D%99%E7%94%B5%E6%8C%89%E6%91%A9%E6%B0%94%E5%9E%AB%E6%A2%B3%20%E9%95%BF%E5%8F%91%E4%B8%8D%E6%89%93%E7%BB%93%E6%8A%A4%E5%8F%91%E6%A2%B3%20%E4%B9%89%E4%B9%8C%E5%B7%A5%E5%8E%82%E6%89%B9%E5%8F%91",
+      "supplier_verification": "search_link_ready",
+      "sources": [
+        "hour_04_hair_styling_tools.json"
+      ]
+    },
+    {
+      "rank": 19,
+      "pid": "1736010232931518423",
+      "name_zh": "360°旋转碳钢金属折叠桌面手机/平板支架（2只装家庭办公Combo）",
+      "category_slug": "3c_passive_acc",
+      "category_zh": "3C手机电脑无电池轻小配件",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 70.5,
+      "qualifies_threshold": false,
+      "qualifies_jackcao_test": false,
+      "recommended_track": "BELOW_THRESHOLD_HOLD",
+      "dimensions": {
+        "demand": {
+          "score": 23.0,
+          "max": 25.0,
+          "sales_28d": 3927,
+          "sales_total": 315100,
+          "gmv_vnd": 8403000000,
+          "pts_28d": 13.0,
+          "pts_depth": 10.0
+        },
+        "competition_opportunity": {
+          "score": 10.5,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 10.0,
+          "video_count": 12100,
+          "pts_crossborder": 5.0,
+          "pts_commission": 3.0,
+          "pts_saturation": 2.5
+        },
+        "profit_breakeven_roi": {
+          "score": 9.0,
+          "max": 25.0,
+          "break_even_roi": 2.69,
+          "net_profit_aff15_rmb": 4.25,
+          "pts_roi": 3.0,
+          "pts_net_profit": 6.0
+        },
+        "logistics_friendliness": {
+          "score": 13.5,
+          "max": 15.0,
+          "weight_g": 135.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 4.5,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 8.5,
+          "max": 10.0,
+          "reference_video_count": 3,
+          "matched_hook_cues": [
+            "对比",
+            "秒",
+            "实测",
+            "实拍"
+          ],
+          "roas": 0.0,
+          "pts_refs": 3.0,
+          "pts_cues": 4.0,
+          "pts_viral": 1.5
+        },
+        "category_compliance": {
+          "score": 6.0,
+          "max": 10.0,
+          "jackcao_eligible": false,
+          "platform_fee_pct": 19.0,
+          "channel_eligibility": "kimcat_local_only",
+          "compliance_tier": "kimcat_local_19pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 69000,
+        "unit_rmb": 4.8,
+        "weight_g": 135.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 19.0,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 17280,
+        "land_shipping_vnd": 8748,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 27228,
+        "platform_fee_vnd": 16110,
+        "affiliate_comm_vnd": 10350,
+        "pre_ad_profit_vnd": 25662,
+        "pre_ad_margin_pct": 37.2,
+        "break_even_roi": 2.69,
+        "target_gmvmax_roi": 3.09,
+        "net_profit_aff15_vnd": 15312,
+        "net_profit_aff15_rmb": 4.25,
+        "net_margin_aff15_pct": 22.2,
+        "break_even_roi_with_aff15": 4.51,
+        "profitable": true
+      },
+      "price_sku_text": "对标单只 28K–47K₫ | 主推加重金属款单只 49K / 2只Combo 69,000₫（总销31.51万 · GMV 84.03亿₫）",
+      "mold_rule": "碳钢/铝合金双轴铰链+硅胶防滑垫（0电0磁），单只约135g；用15%佣金反打对手10%跨境慢物流，360°机械棘轮咔嗒ASMR声音天然适合TikTok短视频爆量！",
+      "shop_url": "https://shop.tiktok.com/view/product/1736010232931518423?region=VN",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1736010232931518423",
+      "primary_1688_url": "https://s.1688.com/selloffer/offer_search.htm?keywords=360%E5%BA%A6%E6%97%8B%E8%BD%AC%E9%87%91%E5%B1%9E%E6%8A%98%E5%8F%A0%E6%89%8B%E6%9C%BA%E6%94%AF%E6%9E%B6%20%E6%A1%8C%E9%9D%A2%E7%A2%B3%E9%92%A2%E5%B9%B3%E6%9D%BF%E6%94%AF%E6%9E%B6%20%E4%B9%89%E4%B9%8C%E6%BA%90%E5%A4%B4%E5%8E%82",
+      "supplier_verification": "search_link_ready",
+      "sources": [
+        "hour_05_3c_passive_acc.json"
+      ]
+    },
+    {
+      "rank": 20,
+      "pid": "1736485088569034111",
+      "name_zh": "免打孔不锈钢透明超强承重粘墙挂钩（30/50个家庭装·jackcao合规！）",
+      "category_slug": "wardrobe_storage",
+      "category_zh": "衣柜收纳整理与承重挂钩神器",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 70.5,
+      "qualifies_threshold": false,
+      "qualifies_jackcao_test": false,
+      "recommended_track": "BELOW_THRESHOLD_HOLD",
+      "dimensions": {
+        "demand": {
+          "score": 17.0,
+          "max": 25.0,
+          "sales_28d": 1029,
+          "sales_total": 46000,
+          "gmv_vnd": 60711000,
+          "pts_28d": 9.0,
+          "pts_depth": 8.0
+        },
+        "competition_opportunity": {
+          "score": 13.0,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 9.5,
+          "video_count": 2386,
+          "pts_crossborder": 5.0,
+          "pts_commission": 3.0,
+          "pts_saturation": 5.0
+        },
+        "profit_breakeven_roi": {
+          "score": 9.0,
+          "max": 25.0,
+          "break_even_roi": 2.7,
+          "net_profit_aff15_rmb": 3.62,
+          "pts_roi": 3.0,
+          "pts_net_profit": 6.0
+        },
+        "logistics_friendliness": {
+          "score": 13.5,
+          "max": 15.0,
+          "weight_g": 135.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 4.5,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 8.0,
+          "max": 10.0,
+          "reference_video_count": 3,
+          "matched_hook_cues": [
+            "实测",
+            "防水",
+            "承重",
+            "一贴"
+          ],
+          "roas": 0.0,
+          "pts_refs": 3.0,
+          "pts_cues": 4.0,
+          "pts_viral": 1.0
+        },
+        "category_compliance": {
+          "score": 10.0,
+          "max": 10.0,
+          "jackcao_eligible": true,
+          "platform_fee_pct": 19.0,
+          "channel_eligibility": "jackcao_and_kimcat",
+          "compliance_tier": "jackcao_home_19pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 59000,
+        "unit_rmb": 3.6,
+        "weight_g": 135.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 19.0,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 12960,
+        "land_shipping_vnd": 8748,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 22908,
+        "platform_fee_vnd": 14210,
+        "affiliate_comm_vnd": 8850,
+        "pre_ad_profit_vnd": 21882,
+        "pre_ad_margin_pct": 37.1,
+        "break_even_roi": 2.7,
+        "target_gmvmax_roi": 3.1,
+        "net_profit_aff15_vnd": 13032,
+        "net_profit_aff15_rmb": 3.62,
+        "net_margin_aff15_pct": 22.1,
+        "break_even_roi_with_aff15": 4.53,
+        "profitable": true
+      },
+      "price_sku_text": "对标 13K–77.8K₫ (9.5%佣金) | 主推30个/50个装 59,000₫–79,000₫（总销4.60万 · 28d 1,029单！）",
+      "mold_rule": "6×6cm加厚PVC背胶+304不锈钢挂钩（防水防油承重10kg，30个仅约135g！），0破损绝对高频刚需消耗品，jackcao 100% 合规！主推30/50个高客单包，进货成本极低利润爆表。",
+      "shop_url": "https://shop.tiktok.com/view/product/1736485088569034111?region=VN",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1736485088569034111",
+      "primary_1688_url": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E9%80%8F%E6%98%8E%E5%BC%BA%E5%8A%9B%E5%85%8D%E6%89%93%E5%AD%94%E7%B2%98%E9%92%A9%206x6%E4%B8%8D%E9%94%88%E9%92%A2%E6%89%BF%E9%87%8D%E6%8C%82%E9%92%A9%E5%8E%A8%E6%88%BF%E6%B5%B4%E5%AE%A4%E9%98%B2%E6%B0%B4%E6%8C%82%E9%92%A9%20%E4%B9%89%E4%B9%8C%E5%B7%A5%E5%8E%82",
+      "supplier_verification": "search_link_ready",
+      "sources": [
+        "hour_06_wardrobe_storage.json"
+      ]
+    },
+    {
+      "rank": 21,
+      "pid": "1732257809340335474",
+      "name_zh": "金属硬毛厨房灶台/水槽/门窗缝隙清洁刷（10支装）",
+      "category_slug": "kitchen_gadgets",
+      "category_zh": "厨房清洁与烹饪轻小神器",
+      "lifecycle_status": "testing_jackcao",
+      "jackcao_test_pid": "1739004406653551923",
+      "total_score": 70.5,
+      "qualifies_threshold": false,
+      "qualifies_jackcao_test": false,
+      "recommended_track": "BELOW_THRESHOLD_HOLD",
+      "dimensions": {
+        "demand": {
+          "score": 21.0,
+          "max": 25.0,
+          "sales_28d": 1871,
+          "sales_total": 366500,
+          "gmv_vnd": 95421000,
+          "pts_28d": 11.0,
+          "pts_depth": 10.0
+        },
+        "competition_opportunity": {
+          "score": 10.5,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 11.0,
+          "video_count": 14100,
+          "pts_crossborder": 5.0,
+          "pts_commission": 3.0,
+          "pts_saturation": 2.5
+        },
+        "profit_breakeven_roi": {
+          "score": 6.0,
+          "max": 25.0,
+          "break_even_roi": 2.77,
+          "net_profit_aff15_rmb": 2.98,
+          "pts_roi": 3.0,
+          "pts_net_profit": 3.0
+        },
+        "logistics_friendliness": {
+          "score": 13.5,
+          "max": 15.0,
+          "weight_g": 150.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 4.5,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 9.5,
+          "max": 10.0,
+          "reference_video_count": 3,
+          "matched_hook_cues": [
+            "对比",
+            "前后",
+            "3秒",
+            "瞬间",
+            "秒",
+            "一擦"
+          ],
+          "roas": 0.0,
+          "pts_refs": 3.0,
+          "pts_cues": 5.0,
+          "pts_viral": 1.5
+        },
+        "category_compliance": {
+          "score": 10.0,
+          "max": 10.0,
+          "jackcao_eligible": true,
+          "platform_fee_pct": 19.0,
+          "channel_eligibility": "jackcao_and_kimcat",
+          "compliance_tier": "jackcao_home_19pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 51000,
+        "unit_rmb": 2.5,
+        "weight_g": 150.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 19.0,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 9000,
+        "land_shipping_vnd": 9720,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 19920,
+        "platform_fee_vnd": 12690,
+        "affiliate_comm_vnd": 7650,
+        "pre_ad_profit_vnd": 18390,
+        "pre_ad_margin_pct": 36.1,
+        "break_even_roi": 2.77,
+        "target_gmvmax_roi": 3.19,
+        "net_profit_aff15_vnd": 10740,
+        "net_profit_aff15_rmb": 2.98,
+        "net_margin_aff15_pct": 21.1,
+        "break_even_roi_with_aff15": 4.75,
+        "profitable": true
+      },
+      "price_sku_text": "3支 17.6K | 5支 28.6K | 主推 10支装 51,000₫（累计36.65万单！）",
+      "mold_rule": "扁平窄缝硬毛刷，黑色PP弧形手柄（约23×2cm带挂孔）+ 金属夹条扁平刷脊 + 超密高弹硬尼龙平头刷毛（前端微翘15°），10支捆装。",
+      "shop_url": "https://shop.tiktok.com/view/product/1732257809340335474",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1732257809340335474",
+      "primary_1688_url": "https://detail.1688.com/offer/931061086528.html",
+      "supplier_verification": "verified_1688_offers",
+      "sources": [
+        "hour_01_kitchen_gadgets.json"
+      ]
+    },
+    {
+      "rank": 22,
+      "pid": "1730261261903104952",
+      "name_zh": "8件套不锈钢粉刺针黑头夹套装（纯干货盒装·去酒精棉）",
+      "category_slug": "beauty_tools",
+      "category_zh": "美妆工具与护肤辅具(非液体)",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 70.0,
+      "qualifies_threshold": false,
+      "qualifies_jackcao_test": false,
+      "recommended_track": "BELOW_THRESHOLD_HOLD",
+      "dimensions": {
+        "demand": {
+          "score": 19.0,
+          "max": 25.0,
+          "sales_28d": 1500,
+          "sales_total": 24100,
+          "gmv_vnd": 1714000000,
+          "pts_28d": 11.0,
+          "pts_depth": 8.0
+        },
+        "competition_opportunity": {
+          "score": 11.5,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 12.0,
+          "video_count": 1556,
+          "pts_crossborder": 5.0,
+          "pts_commission": 1.5,
+          "pts_saturation": 5.0
+        },
+        "profit_breakeven_roi": {
+          "score": 19.0,
+          "max": 25.0,
+          "break_even_roi": 2.3,
+          "net_profit_aff15_rmb": 7.05,
+          "pts_roi": 9.0,
+          "pts_net_profit": 10.0
+        },
+        "logistics_friendliness": {
+          "score": 11.5,
+          "max": 15.0,
+          "weight_g": 110.0,
+          "zero_liquid": false,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 5.5,
+          "pts_liquid": 0.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 7.0,
+          "max": 10.0,
+          "reference_video_count": 3,
+          "matched_hook_cues": [
+            "实拍",
+            "解压"
+          ],
+          "roas": 0.0,
+          "pts_refs": 3.0,
+          "pts_cues": 3.0,
+          "pts_viral": 1.0
+        },
+        "category_compliance": {
+          "score": 2.0,
+          "max": 10.0,
+          "jackcao_eligible": false,
+          "platform_fee_pct": 21.5,
+          "channel_eligibility": "restricted_review_required",
+          "compliance_tier": "restricted_hazmat"
+        }
+      },
+      "economics": {
+        "price_vnd": 89000,
+        "unit_rmb": 5.5,
+        "weight_g": 110.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 21.5,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 19800,
+        "land_shipping_vnd": 7128,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 28128,
+        "platform_fee_vnd": 22135,
+        "affiliate_comm_vnd": 13350,
+        "pre_ad_profit_vnd": 38737,
+        "pre_ad_margin_pct": 43.5,
+        "break_even_roi": 2.3,
+        "target_gmvmax_roi": 2.64,
+        "net_profit_aff15_vnd": 25387,
+        "net_profit_aff15_rmb": 7.05,
+        "net_margin_aff15_pct": 28.5,
+        "break_even_roi_with_aff15": 3.51,
+        "profitable": true
+      },
+      "price_sku_text": "对标售 79,000₫–99,000₫ | 建议 89,000₫（总销2.41万 · GMV 17.14亿₫）",
+      "mold_rule": "8件套304不锈钢粉刺针/斜嘴细胞夹/勾嘴针/暗疮环 + 便携收纳盒（严格去掉酒精棉片仅发纯干货金属套装，0液体0破损0保质期！）",
+      "shop_url": "https://shop.tiktok.com/view/product/1730261261903104952",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1730261261903104952",
+      "primary_1688_url": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E7%B2%89%E5%88%BA%E9%92%888%E4%BB%B6%E5%A5%97%20%E4%B8%8D%E9%94%88%E9%92%A2%E6%8C%A4%E9%BB%91%E5%A4%B4%E7%BB%86%E8%83%9E%E5%A4%B9%20%E7%BE%8E%E5%AE%B9%E9%99%A2%E4%B8%93%E7%94%A8%E5%8E%BB%E9%BB%91%E5%A4%B4%E5%B7%A5%E5%85%B7%E7%9B%92%E8%A3%85",
+      "supplier_verification": "search_link_ready",
+      "sources": [
+        "hour_03_beauty_tools.json"
+      ]
+    },
+    {
+      "rank": 23,
+      "pid": "1731499563764581700",
+      "name_zh": "高导24针银纤维超薄防汗电竞游戏指套（2铁盒4对装·仅40g极轻运费！）",
+      "category_slug": "3c_passive_acc",
+      "category_zh": "3C手机电脑无电池轻小配件",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 69.0,
+      "qualifies_threshold": false,
+      "qualifies_jackcao_test": false,
+      "recommended_track": "BELOW_THRESHOLD_HOLD",
+      "dimensions": {
+        "demand": {
+          "score": 14.0,
+          "max": 25.0,
+          "sales_28d": 337,
+          "sales_total": 16900,
+          "gmv_vnd": 19883000,
+          "pts_28d": 6.0,
+          "pts_depth": 8.0
+        },
+        "competition_opportunity": {
+          "score": 13.0,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 10.0,
+          "video_count": 528,
+          "pts_crossborder": 5.0,
+          "pts_commission": 3.0,
+          "pts_saturation": 5.0
+        },
+        "profit_breakeven_roi": {
+          "score": 14.0,
+          "max": 25.0,
+          "break_even_roi": 2.35,
+          "net_profit_aff15_rmb": 4.53,
+          "pts_roi": 6.0,
+          "pts_net_profit": 8.0
+        },
+        "logistics_friendliness": {
+          "score": 15.0,
+          "max": 15.0,
+          "weight_g": 40.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 6.0,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 7.0,
+          "max": 10.0,
+          "reference_video_count": 2,
+          "matched_hook_cues": [
+            "对比",
+            "实测"
+          ],
+          "roas": 0.0,
+          "pts_refs": 2.5,
+          "pts_cues": 3.0,
+          "pts_viral": 1.5
+        },
+        "category_compliance": {
+          "score": 6.0,
+          "max": 10.0,
+          "jackcao_eligible": false,
+          "platform_fee_pct": 19.0,
+          "channel_eligibility": "kimcat_local_only",
+          "compliance_tier": "kimcat_local_19pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 59000,
+        "unit_rmb": 4.4,
+        "weight_g": 40.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 19.0,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 15840,
+        "land_shipping_vnd": 2592,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 19632,
+        "platform_fee_vnd": 14210,
+        "affiliate_comm_vnd": 8850,
+        "pre_ad_profit_vnd": 25158,
+        "pre_ad_margin_pct": 42.6,
+        "break_even_roi": 2.35,
+        "target_gmvmax_roi": 2.7,
+        "net_profit_aff15_vnd": 16308,
+        "net_profit_aff15_rmb": 4.53,
+        "net_margin_aff15_pct": 27.6,
+        "break_even_roi_with_aff15": 3.62,
+        "profitable": true
+      },
+      "price_sku_text": "对标 43.7K–122.8K₫ | 主推「2铁盒4对装」59,000₫（总销1.69万 · 仅40g超低头程！）",
+      "mold_rule": "24针银纤维+尼龙氨纶针织+收纳铁盒（纯织物0电0液），2盒仅重约40g海陆运费近乎忽略不计！切中越南海量Liên Quân/PUBG/Free Fire手游玩家防手汗刚需。",
+      "shop_url": "https://shop.tiktok.com/view/product/1731499563764581700?region=VN",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1731499563764581700",
+      "primary_1688_url": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E9%93%B6%E7%BA%A4%E7%BB%B4%E5%90%83%E9%B8%A1%E6%89%8B%E6%B8%B8%E6%8C%87%E5%A5%97%20%E8%B6%85%E8%96%84%E9%98%B2%E6%B1%97%E9%AB%98%E7%81%B5%E6%95%8F%E5%BA%A6%E7%94%B5%E7%AB%9E%E9%93%81%E7%9B%92%E8%A3%85%E6%89%8B%E6%8C%87%E5%A5%97",
+      "supplier_verification": "search_link_ready",
+      "sources": [
+        "hour_05_3c_passive_acc.json"
+      ]
+    },
+    {
+      "rank": 24,
+      "pid": "1731561874171071102",
+      "name_zh": "50个装免打孔强力无痕不锈钢壁挂粘钩",
+      "category_slug": "bathroom_storage",
+      "category_zh": "卫浴免打孔收纳与防霉小物",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 68.5,
+      "qualifies_threshold": false,
+      "qualifies_jackcao_test": false,
+      "recommended_track": "BELOW_THRESHOLD_HOLD",
+      "dimensions": {
+        "demand": {
+          "score": 23.0,
+          "max": 25.0,
+          "sales_28d": 6500,
+          "sales_total": 99900,
+          "gmv_vnd": 259993500,
+          "pts_28d": 13.0,
+          "pts_depth": 10.0
+        },
+        "competition_opportunity": {
+          "score": 13.5,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 5.0,
+          "video_count": 4781,
+          "pts_crossborder": 5.0,
+          "pts_commission": 5.0,
+          "pts_saturation": 3.5
+        },
+        "profit_breakeven_roi": {
+          "score": 0.0,
+          "max": 25.0,
+          "break_even_roi": 6.8,
+          "net_profit_aff15_rmb": -0.03,
+          "pts_roi": 0.0,
+          "pts_net_profit": 0.0
+        },
+        "logistics_friendliness": {
+          "score": 13.5,
+          "max": 15.0,
+          "weight_g": 150.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 4.5,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 8.5,
+          "max": 10.0,
+          "reference_video_count": 3,
+          "matched_hook_cues": [
+            "实测",
+            "防水",
+            "承重"
+          ],
+          "roas": 0.0,
+          "pts_refs": 3.0,
+          "pts_cues": 4.0,
+          "pts_viral": 1.5
+        },
+        "category_compliance": {
+          "score": 10.0,
+          "max": 10.0,
+          "jackcao_eligible": true,
+          "platform_fee_pct": 19.0,
+          "channel_eligibility": "jackcao_and_kimcat",
+          "compliance_tier": "jackcao_home_19pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 39999,
+        "unit_rmb": 3.5,
+        "weight_g": 150.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 19.0,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 12600,
+        "land_shipping_vnd": 9720,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 23520,
+        "platform_fee_vnd": 10600,
+        "affiliate_comm_vnd": 6000,
+        "pre_ad_profit_vnd": 5879,
+        "pre_ad_margin_pct": 14.7,
+        "break_even_roi": 6.8,
+        "target_gmvmax_roi": 7.82,
+        "net_profit_aff15_vnd": -121,
+        "net_profit_aff15_rmb": -0.03,
+        "net_margin_aff15_pct": -0.3,
+        "break_even_roi_with_aff15": null,
+        "profitable": false
+      },
+      "price_sku_text": "50个装 39,999₫（建议增设 100个装 69,000₫ 提毛利！累计9.99万单）",
+      "mold_rule": "6×6cm磨砂透明防水PVC背胶贴片+180°可旋转不锈钢弯钩，50个/盒或OPP装；卫浴瓷砖/玻璃防水免打孔强力承重（对标佣金仅5%，15%佣金极易撬达人！）",
+      "shop_url": "https://shop.tiktok.com/view/product/1731561874171071102",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1731561874171071102",
+      "primary_1688_url": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E6%97%A0%E7%97%95%E6%8C%82%E9%92%A9%2050%E4%B8%AA%E8%A3%85%20%E4%B8%8D%E9%94%88%E9%92%A2%E5%BC%BA%E5%8A%9B%E7%B2%98%E9%92%A9%20%E6%B5%B4%E5%AE%A4%E9%98%B2%E6%B0%B4%E5%85%8D%E6%89%93%E5%AD%94",
+      "supplier_verification": "search_link_ready",
+      "sources": [
+        "hour_02_bathroom_storage.json"
+      ]
+    },
+    {
+      "rank": 25,
+      "pid": "1731890289183982825",
+      "name_zh": "丝绒记忆棉无热睡眠卷发棒套装（发箍+大肠圈+抓夹）",
+      "category_slug": "hair_styling_tools",
+      "category_zh": "美发造型工具与头皮按摩梳饰",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 67.5,
+      "qualifies_threshold": false,
+      "qualifies_jackcao_test": false,
+      "recommended_track": "BELOW_THRESHOLD_HOLD",
+      "dimensions": {
+        "demand": {
+          "score": 10.0,
+          "max": 25.0,
+          "sales_28d": 420,
+          "sales_total": 3812,
+          "gmv_vnd": 37380000,
+          "pts_28d": 6.0,
+          "pts_depth": 4.0
+        },
+        "competition_opportunity": {
+          "score": 12.5,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 7.0,
+          "video_count": 56,
+          "pts_crossborder": 5.0,
+          "pts_commission": 4.0,
+          "pts_saturation": 3.5
+        },
+        "profit_breakeven_roi": {
+          "score": 16.0,
+          "max": 25.0,
+          "break_even_roi": 2.37,
+          "net_profit_aff15_rmb": 6.73,
+          "pts_roi": 6.0,
+          "pts_net_profit": 10.0
+        },
+        "logistics_friendliness": {
+          "score": 14.5,
+          "max": 15.0,
+          "weight_g": 100.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 5.5,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 9.5,
+          "max": 10.0,
+          "reference_video_count": 3,
+          "matched_hook_cues": [
+            "对比",
+            "前后",
+            "3秒",
+            "瞬间",
+            "秒",
+            "实测",
+            "变身"
+          ],
+          "roas": 0.0,
+          "pts_refs": 3.0,
+          "pts_cues": 5.0,
+          "pts_viral": 1.5
+        },
+        "category_compliance": {
+          "score": 5.0,
+          "max": 10.0,
+          "jackcao_eligible": false,
+          "platform_fee_pct": 21.5,
+          "channel_eligibility": "kimcat_local_only",
+          "compliance_tier": "kimcat_local_21_5pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 89000,
+        "unit_rmb": 6.0,
+        "weight_g": 100.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 21.5,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 21600,
+        "land_shipping_vnd": 6480,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 29280,
+        "platform_fee_vnd": 22135,
+        "affiliate_comm_vnd": 13350,
+        "pre_ad_profit_vnd": 37585,
+        "pre_ad_margin_pct": 42.2,
+        "break_even_roi": 2.37,
+        "target_gmvmax_roi": 2.73,
+        "net_profit_aff15_vnd": 24235,
+        "net_profit_aff15_rmb": 6.73,
+        "net_margin_aff15_pct": 27.2,
+        "break_even_roi_with_aff15": 3.67,
+        "profitable": true
+      },
+      "price_sku_text": "对标售 69,404₫–157,618₫ | 建议完整套装 89,000₫（蓝海仅23达人出3,812单 · 仅7%佣金!）",
+      "mold_rule": "丝绒面料+高弹海绵芯无热卷发棒 + 2枚大肠发圈 + 1枚固定抓夹（0插电不伤发！睡前缠绕早起拆卷3秒变大波浪，蓝海仅23达人、对标仅7%低佣，我方15%高佣必爆！）",
+      "shop_url": "https://shop.tiktok.com/view/product/1731890289183982825",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1731890289183982825",
+      "primary_1688_url": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E4%B8%9D%E7%BB%92%E6%97%A0%E7%83%AD%E5%8D%B7%E5%8F%91%E6%A3%92%E5%A5%97%E8%A3%85%20%E6%87%92%E4%BA%BA%E7%9D%A1%E8%A7%89%E6%B5%B7%E7%BB%B5%E5%8D%B7%E5%8F%91%E5%B8%A6%E5%A4%A7%E6%B3%A2%E6%B5%AA%E4%B8%8D%E4%BC%A4%E5%8F%91%20%E4%B9%89%E4%B9%8C%E6%89%B9%E5%8F%91",
+      "supplier_verification": "search_link_ready",
+      "sources": [
+        "hour_04_hair_styling_tools.json"
+      ]
+    },
+    {
+      "rank": 26,
+      "pid": "1729633981331573462",
+      "name_zh": "第一视角骑行/Vlog可调式手机防抖胸带挂脖支架",
+      "category_slug": "3c_passive_acc",
+      "category_zh": "3C手机电脑无电池轻小配件",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 67.0,
+      "qualifies_threshold": false,
+      "qualifies_jackcao_test": false,
+      "recommended_track": "BELOW_THRESHOLD_HOLD",
+      "dimensions": {
+        "demand": {
+          "score": 16.0,
+          "max": 25.0,
+          "sales_28d": 573,
+          "sales_total": 88400,
+          "gmv_vnd": 5731000000,
+          "pts_28d": 6.0,
+          "pts_depth": 10.0
+        },
+        "competition_opportunity": {
+          "score": 10.0,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 14.0,
+          "video_count": 3623,
+          "pts_crossborder": 5.0,
+          "pts_commission": 1.5,
+          "pts_saturation": 3.5
+        },
+        "profit_breakeven_roi": {
+          "score": 13.0,
+          "max": 25.0,
+          "break_even_roi": 2.65,
+          "net_profit_aff15_rmb": 6.12,
+          "pts_roi": 3.0,
+          "pts_net_profit": 10.0
+        },
+        "logistics_friendliness": {
+          "score": 13.5,
+          "max": 15.0,
+          "weight_g": 150.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 4.5,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 8.5,
+          "max": 10.0,
+          "reference_video_count": 3,
+          "matched_hook_cues": [
+            "3秒",
+            "秒",
+            "实测",
+            "实拍"
+          ],
+          "roas": 0.0,
+          "pts_refs": 3.0,
+          "pts_cues": 4.0,
+          "pts_viral": 1.5
+        },
+        "category_compliance": {
+          "score": 6.0,
+          "max": 10.0,
+          "jackcao_eligible": false,
+          "platform_fee_pct": 19.0,
+          "channel_eligibility": "kimcat_local_only",
+          "compliance_tier": "kimcat_local_19pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 97000,
+        "unit_rmb": 7.8,
+        "weight_g": 150.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 19.0,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 28080,
+        "land_shipping_vnd": 9720,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 39000,
+        "platform_fee_vnd": 21430,
+        "affiliate_comm_vnd": 14550,
+        "pre_ad_profit_vnd": 36570,
+        "pre_ad_margin_pct": 37.7,
+        "break_even_roi": 2.65,
+        "target_gmvmax_roi": 3.05,
+        "net_profit_aff15_vnd": 22020,
+        "net_profit_aff15_rmb": 6.12,
+        "net_margin_aff15_pct": 22.7,
+        "break_even_roi_with_aff15": 4.41,
+        "profitable": true
+      },
+      "price_sku_text": "对标单售 97,344₫ | 建议主推 97,000₫（总销8.84万 · GMV 57.31亿₫ · 19%最低扣点！）",
+      "mold_rule": "高弹尼龙织带+ABS弹簧手机夹+J型快拆卡扣（纯机械无电0液体），实重约150g耐摔零破损；97K₫单件即处在超高毛利甜点区，契合越南百万摩托车骑行/跑单/探店POV刚需！",
+      "shop_url": "https://shop.tiktok.com/view/product/1729633981331573462?region=VN",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1729633981331573462",
+      "primary_1688_url": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E6%89%8B%E6%9C%BA%E8%83%B8%E5%B8%A6%E7%AC%AC%E4%B8%80%E8%A7%86%E8%A7%92%E9%AA%91%E8%A1%8C%E6%8B%8D%E6%91%84%E5%9B%BA%E5%AE%9A%E6%94%AF%E6%9E%B6%20%E8%83%B8%E5%89%8D%E7%BB%91%E5%B8%A6%E6%89%8B%E6%9C%BA%E5%A4%B9%20%E4%B9%89%E4%B9%8C%E5%B7%A5%E5%8E%82%E6%89%B9%E5%8F%91",
+      "supplier_verification": "search_link_ready",
+      "sources": [
+        "hour_05_3c_passive_acc.json"
+      ]
+    },
+    {
+      "rank": 27,
+      "pid": "1729600280575707489",
+      "name_zh": "硬框PP板可折叠分格衣物收纳盒（7/9/12格2件组合·jackcao合规！）",
+      "category_slug": "wardrobe_storage",
+      "category_zh": "衣柜收纳整理与承重挂钩神器",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 65.5,
+      "qualifies_threshold": false,
+      "qualifies_jackcao_test": false,
+      "recommended_track": "BELOW_THRESHOLD_HOLD",
+      "dimensions": {
+        "demand": {
+          "score": 19.0,
+          "max": 25.0,
+          "sales_28d": 1406,
+          "sales_total": 92000,
+          "gmv_vnd": 2689000000,
+          "pts_28d": 9.0,
+          "pts_depth": 10.0
+        },
+        "competition_opportunity": {
+          "score": 14.0,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 8.0,
+          "video_count": 473,
+          "pts_crossborder": 5.0,
+          "pts_commission": 4.0,
+          "pts_saturation": 5.0
+        },
+        "profit_breakeven_roi": {
+          "score": 3.0,
+          "max": 25.0,
+          "break_even_roi": 3.58,
+          "net_profit_aff15_rmb": 2.84,
+          "pts_roi": 0.0,
+          "pts_net_profit": 3.0
+        },
+        "logistics_friendliness": {
+          "score": 13.5,
+          "max": 15.0,
+          "weight_g": 160.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 4.5,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 6.0,
+          "max": 10.0,
+          "reference_video_count": 2,
+          "matched_hook_cues": [
+            "对比"
+          ],
+          "roas": 0.0,
+          "pts_refs": 2.5,
+          "pts_cues": 2.0,
+          "pts_viral": 1.5
+        },
+        "category_compliance": {
+          "score": 10.0,
+          "max": 10.0,
+          "jackcao_eligible": true,
+          "platform_fee_pct": 19.0,
+          "channel_eligibility": "jackcao_and_kimcat",
+          "compliance_tier": "jackcao_home_19pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 79000,
+        "unit_rmb": 7.6,
+        "weight_g": 160.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 19.0,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 27360,
+        "land_shipping_vnd": 10368,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 38928,
+        "platform_fee_vnd": 18010,
+        "affiliate_comm_vnd": 11850,
+        "pre_ad_profit_vnd": 22062,
+        "pre_ad_margin_pct": 27.9,
+        "break_even_roi": 3.58,
+        "target_gmvmax_roi": 4.12,
+        "net_profit_aff15_vnd": 10212,
+        "net_profit_aff15_rmb": 2.84,
+        "net_margin_aff15_pct": 12.9,
+        "break_even_roi_with_aff15": 7.74,
+        "profitable": true
+      },
+      "price_sku_text": "对标单只 42K–90K₫ (8%低佣) | 主推2件/3件分格组合 79,000₫（总销9.20万 · GMV 26.89亿₫ · 28d 1,406单！）",
+      "mold_rule": "内置PP硬板防塌陷+可水洗阳离子无纺布/网纱分格收纳盒（可完全折叠扁平发货，单只约135g），jackcao 100% 合规！对标仅8%佣金且473视频尚未饱和，15%高佣直攻衣柜整理刚需。",
+      "shop_url": "https://shop.tiktok.com/view/product/1729600280575707489?region=VN",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1729600280575707489",
+      "primary_1688_url": "https://s.1688.com/selloffer/offer_search.htm?keywords=PP%E6%9D%BF%E7%A1%AC%E6%A1%86%E6%8A%98%E5%8F%A0%E8%A1%A3%E7%89%A9%E5%88%86%E6%A0%BC%E6%94%B6%E7%BA%B3%E7%9B%92%20%E7%89%9B%E4%BB%94%E8%A3%A4T%E6%81%A47%E6%A0%BC9%E6%A0%BC%E8%A1%A3%E6%9F%9C%E6%95%B4%E7%90%86%E7%AE%B1%20%E4%B9%89%E4%B9%8C%E5%8E%82",
+      "supplier_verification": "search_link_ready",
+      "sources": [
+        "hour_06_wardrobe_storage.json"
+      ]
+    },
+    {
+      "rank": 28,
+      "pid": "1730855938715060579",
+      "name_zh": "14支专业软毛化妆刷套装（含便携束口收纳袋）",
+      "category_slug": "beauty_tools",
+      "category_zh": "美妆工具与护肤辅具(非液体)",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 64.0,
+      "qualifies_threshold": false,
+      "qualifies_jackcao_test": false,
+      "recommended_track": "BELOW_THRESHOLD_HOLD",
+      "dimensions": {
+        "demand": {
+          "score": 21.0,
+          "max": 25.0,
+          "sales_28d": 2100,
+          "sales_total": 43100,
+          "gmv_vnd": 2174000000,
+          "pts_28d": 11.0,
+          "pts_depth": 10.0
+        },
+        "competition_opportunity": {
+          "score": 14.0,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 8.0,
+          "video_count": 1259,
+          "pts_crossborder": 5.0,
+          "pts_commission": 4.0,
+          "pts_saturation": 5.0
+        },
+        "profit_breakeven_roi": {
+          "score": 6.0,
+          "max": 25.0,
+          "break_even_roi": 3.08,
+          "net_profit_aff15_rmb": 3.84,
+          "pts_roi": 0.0,
+          "pts_net_profit": 6.0
+        },
+        "logistics_friendliness": {
+          "score": 13.5,
+          "max": 15.0,
+          "weight_g": 135.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 4.5,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 4.5,
+          "max": 10.0,
+          "reference_video_count": 3,
+          "matched_hook_cues": [],
+          "roas": 0.0,
+          "pts_refs": 3.0,
+          "pts_cues": 0.5,
+          "pts_viral": 1.0
+        },
+        "category_compliance": {
+          "score": 5.0,
+          "max": 10.0,
+          "jackcao_eligible": false,
+          "platform_fee_pct": 21.5,
+          "channel_eligibility": "kimcat_local_only",
+          "compliance_tier": "kimcat_local_21_5pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 79000,
+        "unit_rmb": 6.5,
+        "weight_g": 135.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 21.5,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 23400,
+        "land_shipping_vnd": 8748,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 33348,
+        "platform_fee_vnd": 19985,
+        "affiliate_comm_vnd": 11850,
+        "pre_ad_profit_vnd": 25667,
+        "pre_ad_margin_pct": 32.5,
+        "break_even_roi": 3.08,
+        "target_gmvmax_roi": 3.54,
+        "net_profit_aff15_vnd": 13817,
+        "net_profit_aff15_rmb": 3.84,
+        "net_margin_aff15_pct": 17.5,
+        "break_even_roi_with_aff15": 5.72,
+        "profitable": true
+      },
+      "price_sku_text": "对标售 54,648₫–77,418₫ | 建议 79,000₫（总销4.31万 · GMV 21.74亿₫）",
+      "mold_rule": "14支全套纤维软毛化妆刷（散粉/粉底/腮红/修容/高光/眼影/细节刷）+ 便携束口收纳袋；沧州化妆刷产业带仅¥6.5/套，常青大盘4.31万单，对标仅8%佣金！",
+      "shop_url": "https://shop.tiktok.com/view/product/1730855938715060579",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1730855938715060579",
+      "primary_1688_url": "https://s.1688.com/selloffer/offer_search.htm?keywords=14%E6%94%AF%E5%8C%96%E5%A6%86%E5%88%B7%E5%A5%97%E8%A3%85%20%E6%B2%A7%E5%B7%9E%E5%8C%96%E5%A6%86%E5%88%B7%20%E4%BE%BF%E6%90%BA%E8%BD%AF%E6%AF%9B%E5%A5%97%E5%88%B7%20%E5%B8%A6%E6%94%B6%E7%BA%B3%E8%A2%8B",
+      "supplier_verification": "search_link_ready",
+      "sources": [
+        "hour_03_beauty_tools.json"
+      ]
+    },
+    {
+      "rank": 29,
+      "pid": "1737950302021649563",
+      "name_zh": "300只装加厚弹力保鲜膜套（厨房碗碟通用松紧保鲜袋）",
+      "category_slug": "kitchen_gadgets",
+      "category_zh": "厨房清洁与烹饪轻小神器",
+      "lifecycle_status": "testing_jackcao",
+      "jackcao_test_pid": "1739004863270061363",
+      "total_score": 64.0,
+      "qualifies_threshold": false,
+      "qualifies_jackcao_test": false,
+      "recommended_track": "BELOW_THRESHOLD_HOLD",
+      "dimensions": {
+        "demand": {
+          "score": 10.0,
+          "max": 25.0,
+          "sales_28d": 701,
+          "sales_total": 0,
+          "gmv_vnd": 27338299,
+          "pts_28d": 6.0,
+          "pts_depth": 4.0
+        },
+        "competition_opportunity": {
+          "score": 15.0,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 0.0,
+          "video_count": 1260,
+          "pts_crossborder": 5.0,
+          "pts_commission": 5.0,
+          "pts_saturation": 5.0
+        },
+        "profit_breakeven_roi": {
+          "score": 6.0,
+          "max": 25.0,
+          "break_even_roi": 2.98,
+          "net_profit_aff15_rmb": 2.01,
+          "pts_roi": 3.0,
+          "pts_net_profit": 3.0
+        },
+        "logistics_friendliness": {
+          "score": 13.5,
+          "max": 15.0,
+          "weight_g": 125.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 4.5,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 9.5,
+          "max": 10.0,
+          "reference_video_count": 3,
+          "matched_hook_cues": [
+            "对比",
+            "3秒",
+            "1秒",
+            "秒",
+            "实拍"
+          ],
+          "roas": 0.0,
+          "pts_refs": 3.0,
+          "pts_cues": 5.0,
+          "pts_viral": 1.5
+        },
+        "category_compliance": {
+          "score": 10.0,
+          "max": 10.0,
+          "jackcao_eligible": true,
+          "platform_fee_pct": 19.0,
+          "channel_eligibility": "jackcao_and_kimcat",
+          "compliance_tier": "jackcao_home_19pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 38999,
+        "unit_rmb": 1.72,
+        "weight_g": 125.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 19.0,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 6192,
+        "land_shipping_vnd": 8100,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 15492,
+        "platform_fee_vnd": 10410,
+        "affiliate_comm_vnd": 5850,
+        "pre_ad_profit_vnd": 13097,
+        "pre_ad_margin_pct": 33.6,
+        "break_even_roi": 2.98,
+        "target_gmvmax_roi": 3.43,
+        "net_profit_aff15_vnd": 7247,
+        "net_profit_aff15_rmb": 2.01,
+        "net_margin_aff15_pct": 18.6,
+        "break_even_roi_with_aff15": 5.38,
+        "profitable": true
+      },
+      "price_sku_text": "1袋300只 38,999₫ | 多袋组合至 146,000₫（建议主推2袋600只 69K）",
+      "mold_rule": "食品级加厚PE材质透明松紧保鲜膜套，平铺展开直径38-42cm（兼容10-30cm碗盘/果盆），高弹双筋橡皮筋包边，自立抽取式防潮自封袋（100只/300只装）。",
+      "shop_url": "https://shop.tiktok.com/view/product/1737950302021649563",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1737950302021649563",
+      "primary_1688_url": "https://detail.1688.com/offer/634154825808.html",
+      "supplier_verification": "verified_1688_offers",
+      "sources": [
+        "hour_01_kitchen_gadgets.json"
+      ]
+    },
+    {
+      "rank": 30,
+      "pid": "1737000109099484343",
+      "name_zh": "懒人韩系丸子头/花苞头盘发棒多件套（4–6件礼盒装）",
+      "category_slug": "hair_styling_tools",
+      "category_zh": "美发造型工具与头皮按摩梳饰",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 63.5,
+      "qualifies_threshold": false,
+      "qualifies_jackcao_test": false,
+      "recommended_track": "BELOW_THRESHOLD_HOLD",
+      "dimensions": {
+        "demand": {
+          "score": 14.0,
+          "max": 25.0,
+          "sales_28d": 650,
+          "sales_total": 35400,
+          "gmv_vnd": 38350000,
+          "pts_28d": 6.0,
+          "pts_depth": 8.0
+        },
+        "competition_opportunity": {
+          "score": 13.0,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 10.0,
+          "video_count": 770,
+          "pts_crossborder": 5.0,
+          "pts_commission": 3.0,
+          "pts_saturation": 5.0
+        },
+        "profit_breakeven_roi": {
+          "score": 9.0,
+          "max": 25.0,
+          "break_even_roi": 2.63,
+          "net_profit_aff15_rmb": 3.78,
+          "pts_roi": 3.0,
+          "pts_net_profit": 6.0
+        },
+        "logistics_friendliness": {
+          "score": 14.5,
+          "max": 15.0,
+          "weight_g": 70.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 5.5,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 8.0,
+          "max": 10.0,
+          "reference_video_count": 2,
+          "matched_hook_cues": [
+            "瞬间",
+            "秒",
+            "一卷"
+          ],
+          "roas": 0.0,
+          "pts_refs": 2.5,
+          "pts_cues": 4.0,
+          "pts_viral": 1.5
+        },
+        "category_compliance": {
+          "score": 5.0,
+          "max": 10.0,
+          "jackcao_eligible": false,
+          "platform_fee_pct": 21.5,
+          "channel_eligibility": "kimcat_local_only",
+          "compliance_tier": "kimcat_local_21_5pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 59000,
+        "unit_rmb": 4.2,
+        "weight_g": 70.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 21.5,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 15120,
+        "land_shipping_vnd": 4536,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 20856,
+        "platform_fee_vnd": 15685,
+        "affiliate_comm_vnd": 8850,
+        "pre_ad_profit_vnd": 22459,
+        "pre_ad_margin_pct": 38.1,
+        "break_even_roi": 2.63,
+        "target_gmvmax_roi": 3.02,
+        "net_profit_aff15_vnd": 13609,
+        "net_profit_aff15_rmb": 3.78,
+        "net_margin_aff15_pct": 23.1,
+        "break_even_roi_with_aff15": 4.34,
+        "profitable": true
+      },
+      "price_sku_text": "对标16K–120K₫ | 必做4–6件组合卖 59,000₫（总销3.54万 · 近7天77单 · 10%佣金）",
+      "mold_rule": "加厚海绵/丝绒包布记忆金属盘发棒 + U型发针 + 法式抓夹组合（4–6件套仅70g！严禁卖17K低价单支，主推59K₫组合装拉高毛利！）",
+      "shop_url": "https://shop.tiktok.com/view/product/1737000109099484343",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1737000109099484343",
+      "primary_1688_url": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E9%9F%A9%E7%B3%BB%E4%B8%B8%E5%AD%90%E5%A4%B4%E7%9B%98%E5%8F%91%E7%A5%9E%E5%99%A8%20%E6%87%92%E4%BA%BA%E6%B5%B7%E7%BB%B5%E8%8A%B1%E8%8B%9E%E5%A4%B4%E7%9B%98%E5%8F%91%E6%A3%92%E5%A5%97%E8%A3%85%20%E4%B9%89%E4%B9%8C%E5%8F%91%E9%A5%B0%E5%B7%A5%E5%8E%82%E6%89%B9%E5%8F%91",
+      "supplier_verification": "search_link_ready",
+      "sources": [
+        "hour_04_hair_styling_tools.json"
+      ]
+    },
+    {
+      "rank": 31,
+      "pid": "1732757377880917602",
+      "name_zh": "PVC防滑不锈钢拱形20夹内衣袜子晾晒架（对标仅4.5%佣金·15%降维洗劫！）",
+      "category_slug": "wardrobe_storage",
+      "category_zh": "衣柜收纳整理与承重挂钩神器",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 63.0,
+      "qualifies_threshold": false,
+      "qualifies_jackcao_test": false,
+      "recommended_track": "BELOW_THRESHOLD_HOLD",
+      "dimensions": {
+        "demand": {
+          "score": 13.0,
+          "max": 25.0,
+          "sales_28d": 132,
+          "sales_total": 31300,
+          "gmv_vnd": 2218000000,
+          "pts_28d": 3.0,
+          "pts_depth": 10.0
+        },
+        "competition_opportunity": {
+          "score": 15.0,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 4.5,
+          "video_count": 2301,
+          "pts_crossborder": 5.0,
+          "pts_commission": 5.0,
+          "pts_saturation": 5.0
+        },
+        "profit_breakeven_roi": {
+          "score": 3.0,
+          "max": 25.0,
+          "break_even_roi": 3.93,
+          "net_profit_aff15_rmb": 2.08,
+          "pts_roi": 0.0,
+          "pts_net_profit": 3.0
+        },
+        "logistics_friendliness": {
+          "score": 13.5,
+          "max": 15.0,
+          "weight_g": 175.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 4.5,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 8.5,
+          "max": 10.0,
+          "reference_video_count": 3,
+          "matched_hook_cues": [
+            "对比",
+            "秒",
+            "实测",
+            "解压"
+          ],
+          "roas": 0.0,
+          "pts_refs": 3.0,
+          "pts_cues": 4.0,
+          "pts_viral": 1.5
+        },
+        "category_compliance": {
+          "score": 10.0,
+          "max": 10.0,
+          "jackcao_eligible": true,
+          "platform_fee_pct": 19.0,
+          "channel_eligibility": "jackcao_and_kimcat",
+          "compliance_tier": "jackcao_home_19pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 72000,
+        "unit_rmb": 6.8,
+        "weight_g": 175.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 19.0,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 24480,
+        "land_shipping_vnd": 11340,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 37020,
+        "platform_fee_vnd": 16680,
+        "affiliate_comm_vnd": 10800,
+        "pre_ad_profit_vnd": 18300,
+        "pre_ad_margin_pct": 25.4,
+        "break_even_roi": 3.93,
+        "target_gmvmax_roi": 4.52,
+        "net_profit_aff15_vnd": 7500,
+        "net_profit_aff15_rmb": 2.08,
+        "net_margin_aff15_pct": 10.4,
+        "break_even_roi_with_aff15": 9.6,
+        "profitable": true
+      },
+      "price_sku_text": "对标售 72,668₫ 仅给4.5%佣金！| 我方售 72,000₫+15%高佣（总销3.13万 · GMV 22.18亿₫ · 2,301视频！）",
+      "mold_rule": "不锈钢浸塑PVC防滑拱形20夹一体晾晒架（防风防锈不留夹痕，约175g），jackcao 100% 合规！竞品跨境仅4.5%超低佣，我方开15%高佣（3.3倍佣金差）+平阳仓现货可直接收割原有298达人池。",
+      "shop_url": "https://shop.tiktok.com/view/product/1732757377880917602?region=VN",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1732757377880917602",
+      "primary_1688_url": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E4%B8%8D%E9%94%88%E9%92%A2%E6%B5%B8%E5%A1%91%E6%8B%B1%E5%BD%A220%E5%A4%B9%E8%A1%A3%E6%9E%B6%20PVC%E9%98%B2%E6%BB%91%E8%A2%9C%E5%AD%90%E5%86%85%E8%A1%A3%E9%98%B2%E9%A3%8E%E6%99%BE%E6%99%92%E5%A4%B9%20%E9%98%B3%E6%B1%9F/%E4%B9%89%E4%B9%8C%E5%8E%82",
+      "supplier_verification": "search_link_ready",
+      "sources": [
+        "hour_06_wardrobe_storage.json"
+      ]
+    },
+    {
+      "rank": 32,
+      "pid": "1731421827936651095",
+      "name_zh": "实木+不锈钢防烫通用锅盖提手/锅盖钮（3只/5只装）",
+      "category_slug": "kitchen_gadgets",
+      "category_zh": "厨房清洁与烹饪轻小神器",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 61.0,
+      "qualifies_threshold": false,
+      "qualifies_jackcao_test": false,
+      "recommended_track": "BELOW_THRESHOLD_HOLD",
+      "dimensions": {
+        "demand": {
+          "score": 8.0,
+          "max": 25.0,
+          "sales_28d": 373,
+          "sales_total": 0,
+          "gmv_vnd": 17028196,
+          "pts_28d": 6.0,
+          "pts_depth": 2.0
+        },
+        "competition_opportunity": {
+          "score": 14.0,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 8.0,
+          "video_count": 1444,
+          "pts_crossborder": 5.0,
+          "pts_commission": 4.0,
+          "pts_saturation": 5.0
+        },
+        "profit_breakeven_roi": {
+          "score": 6.0,
+          "max": 25.0,
+          "break_even_roi": 2.68,
+          "net_profit_aff15_rmb": 2.83,
+          "pts_roi": 3.0,
+          "pts_net_profit": 3.0
+        },
+        "logistics_friendliness": {
+          "score": 14.5,
+          "max": 15.0,
+          "weight_g": 115.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 5.5,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 8.5,
+          "max": 10.0,
+          "reference_video_count": 3,
+          "matched_hook_cues": [
+            "反差",
+            "秒",
+            "实拍",
+            "痛点"
+          ],
+          "roas": 0.0,
+          "pts_refs": 3.0,
+          "pts_cues": 4.0,
+          "pts_viral": 1.5
+        },
+        "category_compliance": {
+          "score": 10.0,
+          "max": 10.0,
+          "jackcao_eligible": true,
+          "platform_fee_pct": 19.0,
+          "channel_eligibility": "jackcao_and_kimcat",
+          "compliance_tier": "jackcao_home_19pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 45652,
+        "unit_rmb": 2.3,
+        "weight_g": 115.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 19.0,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 8280,
+        "land_shipping_vnd": 7452,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 16932,
+        "platform_fee_vnd": 11674,
+        "affiliate_comm_vnd": 6848,
+        "pre_ad_profit_vnd": 17046,
+        "pre_ad_margin_pct": 37.3,
+        "break_even_roi": 2.68,
+        "target_gmvmax_roi": 3.08,
+        "net_profit_aff15_vnd": 10198,
+        "net_profit_aff15_rmb": 2.83,
+        "net_margin_aff15_pct": 22.3,
+        "break_even_roi_with_aff15": 4.48,
+        "profitable": true
+      },
+      "price_sku_text": "3只木钮 45,652₫ | 5只装 59,900₫（建议主推5只装 59.9K！）",
+      "mold_rule": "实木防烫圆蘑菇头（直径4.5-5cm）或304不锈钢钮，配不锈钢底托垫片+硅胶防滑隔热垫圈+M5螺丝，适配5-12mm孔径玻璃/铁锅盖。",
+      "shop_url": "https://shop.tiktok.com/view/product/1731421827936651095",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1731421827936651095",
+      "primary_1688_url": "https://detail.1688.com/offer/1075578027362.html",
+      "supplier_verification": "verified_1688_offers",
+      "sources": [
+        "hour_01_kitchen_gadgets.json"
+      ]
+    },
+    {
+      "rank": 33,
+      "pid": "1731897087998658196",
+      "name_zh": "加厚大毛圈菠萝格超吸水速干发帽（2条装组合·jackcao合规可测！）",
+      "category_slug": "hair_styling_tools",
+      "category_zh": "美发造型工具与头皮按摩梳饰",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 60.5,
+      "qualifies_threshold": false,
+      "qualifies_jackcao_test": false,
+      "recommended_track": "BELOW_THRESHOLD_HOLD",
+      "dimensions": {
+        "demand": {
+          "score": 13.0,
+          "max": 25.0,
+          "sales_28d": 177,
+          "sales_total": 147200,
+          "gmv_vnd": 3893000000,
+          "pts_28d": 3.0,
+          "pts_depth": 10.0
+        },
+        "competition_opportunity": {
+          "score": 13.0,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 10.0,
+          "video_count": 2040,
+          "pts_crossborder": 5.0,
+          "pts_commission": 3.0,
+          "pts_saturation": 5.0
+        },
+        "profit_breakeven_roi": {
+          "score": 3.0,
+          "max": 25.0,
+          "break_even_roi": 3.65,
+          "net_profit_aff15_rmb": 2.38,
+          "pts_roi": 0.0,
+          "pts_net_profit": 3.0
+        },
+        "logistics_friendliness": {
+          "score": 13.5,
+          "max": 15.0,
+          "weight_g": 150.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 4.5,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 8.0,
+          "max": 10.0,
+          "reference_video_count": 2,
+          "matched_hook_cues": [
+            "对比",
+            "秒",
+            "实测"
+          ],
+          "roas": 0.0,
+          "pts_refs": 2.5,
+          "pts_cues": 4.0,
+          "pts_viral": 1.5
+        },
+        "category_compliance": {
+          "score": 10.0,
+          "max": 10.0,
+          "jackcao_eligible": true,
+          "platform_fee_pct": 19.0,
+          "channel_eligibility": "jackcao_and_kimcat",
+          "compliance_tier": "jackcao_home_19pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 69000,
+        "unit_rmb": 6.4,
+        "weight_g": 150.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 19.0,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 23040,
+        "land_shipping_vnd": 9720,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 33960,
+        "platform_fee_vnd": 16110,
+        "affiliate_comm_vnd": 10350,
+        "pre_ad_profit_vnd": 18930,
+        "pre_ad_margin_pct": 27.4,
+        "break_even_roi": 3.65,
+        "target_gmvmax_roi": 4.2,
+        "net_profit_aff15_vnd": 8580,
+        "net_profit_aff15_rmb": 2.38,
+        "net_margin_aff15_pct": 12.4,
+        "break_even_roi_with_aff15": 8.04,
+        "profitable": true
+      },
+      "price_sku_text": "对标单条 28K / 2-3条装 59K–89K₫ | 主推2条装 69,000₫（总销14.72万 · GMV 38.93亿₫）",
+      "mold_rule": "加厚大毛圈/大菠萝格超细纤维干发帽（2条装组合约150g，纯织物耐摔0破损！归属「家居用品>卫浴用品>毛巾」19%低扣点且 jackcao 100% 合规可上！）",
+      "shop_url": "https://shop.tiktok.com/view/product/1731897087998658196",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1731897087998658196",
+      "primary_1688_url": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E5%8A%A0%E5%8E%9A%E5%A4%A7%E8%8F%A0%E8%90%9D%E6%A0%BC%E5%B9%B2%E5%8F%91%E5%B8%BD%20%E8%B6%85%E5%BC%BA%E5%90%B8%E6%B0%B4%E7%8F%8A%E7%91%9A%E7%BB%92%E5%8C%85%E5%A4%B4%E5%B7%BE%20%E4%B9%89%E4%B9%8C%E6%BA%90%E5%A4%B4%E5%B7%A5%E5%8E%82%E6%89%B9%E5%8F%91",
+      "supplier_verification": "search_link_ready",
+      "sources": [
+        "hour_04_hair_styling_tools.json"
+      ]
+    },
+    {
+      "rank": 34,
+      "pid": "1735715217880679536",
+      "name_zh": "门后/柜门免打孔5连收纳挂钩（3个装宿舍租房套装·jackcao合规！）",
+      "category_slug": "wardrobe_storage",
+      "category_zh": "衣柜收纳整理与承重挂钩神器",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 59.5,
+      "qualifies_threshold": false,
+      "qualifies_jackcao_test": false,
+      "recommended_track": "BELOW_THRESHOLD_HOLD",
+      "dimensions": {
+        "demand": {
+          "score": 11.0,
+          "max": 25.0,
+          "sales_28d": 210,
+          "sales_total": 34000,
+          "gmv_vnd": 12390000,
+          "pts_28d": 3.0,
+          "pts_depth": 8.0
+        },
+        "competition_opportunity": {
+          "score": 13.0,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 10.0,
+          "video_count": 718,
+          "pts_crossborder": 5.0,
+          "pts_commission": 3.0,
+          "pts_saturation": 5.0
+        },
+        "profit_breakeven_roi": {
+          "score": 3.0,
+          "max": 25.0,
+          "break_even_roi": 3.11,
+          "net_profit_aff15_rmb": 2.81,
+          "pts_roi": 0.0,
+          "pts_net_profit": 3.0
+        },
+        "logistics_friendliness": {
+          "score": 13.5,
+          "max": 15.0,
+          "weight_g": 130.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 4.5,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 9.0,
+          "max": 10.0,
+          "reference_video_count": 3,
+          "matched_hook_cues": [
+            "1秒",
+            "秒",
+            "实测",
+            "实拍",
+            "痛点"
+          ],
+          "roas": 0.0,
+          "pts_refs": 3.0,
+          "pts_cues": 5.0,
+          "pts_viral": 1.0
+        },
+        "category_compliance": {
+          "score": 10.0,
+          "max": 10.0,
+          "jackcao_eligible": true,
+          "platform_fee_pct": 19.0,
+          "channel_eligibility": "jackcao_and_kimcat",
+          "compliance_tier": "jackcao_home_19pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 59000,
+        "unit_rmb": 4.5,
+        "weight_g": 130.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 19.0,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 16200,
+        "land_shipping_vnd": 8424,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 25824,
+        "platform_fee_vnd": 14210,
+        "affiliate_comm_vnd": 8850,
+        "pre_ad_profit_vnd": 18966,
+        "pre_ad_margin_pct": 32.1,
+        "break_even_roi": 3.11,
+        "target_gmvmax_roi": 3.58,
+        "net_profit_aff15_vnd": 10116,
+        "net_profit_aff15_rmb": 2.81,
+        "net_margin_aff15_pct": 17.1,
+        "break_even_roi_with_aff15": 5.83,
+        "profitable": true
+      },
+      "price_sku_text": "对标单只 8.6K / 多件装 53.4K₫ | 主推3个装组合 59,000₫（总销3.40万 · 28d 210单 · 0贴胶不伤门！）",
+      "mold_rule": "加厚PP/碳钢免打孔门后5连钩（免胶免钉、1秒卡在门顶/衣柜门即可挂5件外套/包包/帽子，3个装仅约130g），切中租房/宿舍不准打孔贴胶核心痛点，jackcao 100% 合规！",
+      "shop_url": "https://shop.tiktok.com/view/product/1735715217880679536?region=VN",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1735715217880679536",
+      "primary_1688_url": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E9%97%A8%E5%90%8E%E5%85%8D%E6%89%93%E5%AD%94%E6%8C%82%E9%92%A95%E8%BF%9E%E9%92%A9%20%E5%AE%BF%E8%88%8D%E5%8D%A7%E5%AE%A4%E8%A1%A3%E6%9F%9C%E9%97%A8%E8%83%8C%E6%8C%82%E8%A1%A3%E6%9E%B6%E5%8C%85%E5%8C%85%E5%B8%BD%E9%92%A9%20%E4%B9%89%E4%B9%8C%E5%8E%82",
+      "supplier_verification": "search_link_ready",
+      "sources": [
+        "hour_06_wardrobe_storage.json"
+      ]
+    },
+    {
+      "rank": 35,
+      "pid": "1729582197585316561",
+      "name_zh": "食品级软硅胶护甲防断发洗头按摩梳（双支装组合）",
+      "category_slug": "hair_styling_tools",
+      "category_zh": "美发造型工具与头皮按摩梳饰",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 54.0,
+      "qualifies_threshold": false,
+      "qualifies_jackcao_test": false,
+      "recommended_track": "BELOW_THRESHOLD_HOLD",
+      "dimensions": {
+        "demand": {
+          "score": 10.0,
+          "max": 25.0,
+          "sales_28d": 360,
+          "sales_total": 3025,
+          "gmv_vnd": 26640000,
+          "pts_28d": 6.0,
+          "pts_depth": 4.0
+        },
+        "competition_opportunity": {
+          "score": 13.0,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 10.0,
+          "video_count": 1213,
+          "pts_crossborder": 5.0,
+          "pts_commission": 3.0,
+          "pts_saturation": 5.0
+        },
+        "profit_breakeven_roi": {
+          "score": 6.0,
+          "max": 25.0,
+          "break_even_roi": 3.08,
+          "net_profit_aff15_rmb": 3.59,
+          "pts_roi": 0.0,
+          "pts_net_profit": 6.0
+        },
+        "logistics_friendliness": {
+          "score": 13.5,
+          "max": 15.0,
+          "weight_g": 150.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 4.5,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 6.5,
+          "max": 10.0,
+          "reference_video_count": 2,
+          "matched_hook_cues": [
+            "实测",
+            "痛点"
+          ],
+          "roas": 0.0,
+          "pts_refs": 2.5,
+          "pts_cues": 3.0,
+          "pts_viral": 1.0
+        },
+        "category_compliance": {
+          "score": 5.0,
+          "max": 10.0,
+          "jackcao_eligible": false,
+          "platform_fee_pct": 21.5,
+          "channel_eligibility": "kimcat_local_only",
+          "compliance_tier": "kimcat_local_21_5pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 74000,
+        "unit_rmb": 5.6,
+        "weight_g": 150.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 21.5,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 20160,
+        "land_shipping_vnd": 9720,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 31080,
+        "platform_fee_vnd": 18910,
+        "affiliate_comm_vnd": 11100,
+        "pre_ad_profit_vnd": 24010,
+        "pre_ad_margin_pct": 32.4,
+        "break_even_roi": 3.08,
+        "target_gmvmax_roi": 3.54,
+        "net_profit_aff15_vnd": 12910,
+        "net_profit_aff15_rmb": 3.59,
+        "net_margin_aff15_pct": 17.4,
+        "break_even_roi_with_aff15": 5.73,
+        "profitable": true
+      },
+      "price_sku_text": "对标售 73,965₫–214,390₫ | 主推双支装 74,000₫（总销3,025 · 1,213视频 · 10%佣金）",
+      "mold_rule": "食品级一体软硅胶圆锥齿洗头按摩梳（长美甲女生洗头防勾断美甲+深层起泡清洁头皮止痒，单支75g，双支家庭装150g售74K₫高毛利！）",
+      "shop_url": "https://shop.tiktok.com/view/product/1729582197585316561",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1729582197585316561",
+      "primary_1688_url": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E7%A1%85%E8%83%B6%E6%B4%97%E5%A4%B4%E5%88%B7%20%E8%BD%AF%E7%A1%85%E8%83%B6%E5%A4%B4%E7%9A%AE%E6%8C%89%E6%91%A9%E6%B4%97%E5%A4%B4%E6%A2%B3%20%E6%8A%A4%E7%BE%8E%E7%94%B2%E9%98%B2%E6%8E%89%E5%8F%91%E5%B9%B2%E6%B9%BF%E4%B8%A4%E7%94%A8%20%E4%B9%89%E4%B9%8C%E6%89%B9%E5%8F%91",
+      "supplier_verification": "search_link_ready",
+      "sources": [
+        "hour_04_hair_styling_tools.json"
+      ]
+    },
+    {
+      "rank": 36,
+      "pid": "1735174350733215135",
+      "name_zh": "3D旋转锁扣饼干数据线/耳机线收纳绕线器（4件套蓝海收割品！）",
+      "category_slug": "3c_passive_acc",
+      "category_zh": "3C手机电脑无电池轻小配件",
+      "lifecycle_status": "candidate",
+      "jackcao_test_pid": null,
+      "total_score": 46.0,
+      "qualifies_threshold": false,
+      "qualifies_jackcao_test": false,
+      "recommended_track": "BELOW_THRESHOLD_HOLD",
+      "dimensions": {
+        "demand": {
+          "score": 7.0,
+          "max": 25.0,
+          "sales_28d": 28,
+          "sales_total": 9908,
+          "gmv_vnd": 1652000,
+          "pts_28d": 1.0,
+          "pts_depth": 6.0
+        },
+        "competition_opportunity": {
+          "score": 10.5,
+          "max": 15.0,
+          "is_crossborder": true,
+          "bench_comm_pct": 16.0,
+          "video_count": 126,
+          "pts_crossborder": 5.0,
+          "pts_commission": 0.5,
+          "pts_saturation": 5.0
+        },
+        "profit_breakeven_roi": {
+          "score": 1.0,
+          "max": 25.0,
+          "break_even_roi": 4.61,
+          "net_profit_aff15_rmb": 1.1,
+          "pts_roi": 0.0,
+          "pts_net_profit": 1.0
+        },
+        "logistics_friendliness": {
+          "score": 14.5,
+          "max": 15.0,
+          "weight_g": 75.0,
+          "zero_liquid": true,
+          "zero_battery": true,
+          "unbreakable": true,
+          "pts_weight": 5.5,
+          "pts_liquid": 3.0,
+          "pts_battery": 3.0,
+          "pts_unbreakable": 3.0
+        },
+        "visual_hookability_3s": {
+          "score": 7.0,
+          "max": 10.0,
+          "reference_video_count": 2,
+          "matched_hook_cues": [
+            "对比",
+            "实测"
+          ],
+          "roas": 0.0,
+          "pts_refs": 2.5,
+          "pts_cues": 3.0,
+          "pts_viral": 1.5
+        },
+        "category_compliance": {
+          "score": 6.0,
+          "max": 10.0,
+          "jackcao_eligible": false,
+          "platform_fee_pct": 19.0,
+          "channel_eligibility": "kimcat_local_only",
+          "compliance_tier": "kimcat_local_19pct"
+        }
+      },
+      "economics": {
+        "price_vnd": 59000,
+        "unit_rmb": 7.2,
+        "weight_g": 75.0,
+        "fx_vnd_per_rmb": 3600.0,
+        "land_shipping_rmb_per_kg": 18.0,
+        "platform_fee_pct": 19.0,
+        "affiliate_comm_pct": 15.0,
+        "cogs_vnd": 25920,
+        "land_shipping_vnd": 4860,
+        "pack_vnd": 1200,
+        "landed_cost_vnd": 31980,
+        "platform_fee_vnd": 14210,
+        "affiliate_comm_vnd": 8850,
+        "pre_ad_profit_vnd": 12810,
+        "pre_ad_margin_pct": 21.7,
+        "break_even_roi": 4.61,
+        "target_gmvmax_roi": 5.3,
+        "net_profit_aff15_vnd": 3960,
+        "net_profit_aff15_rmb": 1.1,
+        "net_margin_aff15_pct": 6.7,
+        "break_even_roi_with_aff15": 14.9,
+        "profitable": true
+      },
+      "price_sku_text": "对标 25.5K–100.5K₫ | 主推「4个多尺寸套装」59,000₫（总销9,908 · 仅68达人极蓝海！）",
+      "mold_rule": "高韧ABS/PLA旋转锁扣饼干造型绕线盒（0电0磁，4尺寸套装仅约75g，4.8高分）；仅68名达人带货却已出近万单，属于典型高视觉治愈+低竞争收割蓝海，平阳仓上现货直接降维打击！",
+      "shop_url": "https://shop.tiktok.com/view/product/1735174350733215135?region=VN",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1735174350733215135",
+      "primary_1688_url": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E9%A5%BC%E5%B9%B2%E6%97%8B%E8%BD%AC%E7%BB%95%E7%BA%BF%E5%99%A8%20%E4%BE%BF%E6%90%BA%E6%95%B0%E6%8D%AE%E7%BA%BF%E8%80%B3%E6%9C%BA%E7%BA%BF%E6%94%B6%E7%BA%B3%E7%9B%92%E7%90%86%E7%BA%BF%E5%99%A8%20%E4%B9%89%E4%B9%8C%E5%B7%A5%E5%8E%82",
+      "supplier_verification": "search_link_ready",
+      "sources": [
+        "hour_05_3c_passive_acc.json"
+      ]
+    }
+  ]
+}
