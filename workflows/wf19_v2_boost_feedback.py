@@ -657,7 +657,10 @@ def main():
         sys.exit(2)
 
     low_nm = cfg_path.name.lower()
-    if "v24" in low_nm:
+    if "v25" in low_nm:
+        out_json = ROOT / "config" / "dishcloth_link1_v25_boost_feedback_latest.json"
+        out_md = ROOT / "tri_agent_hub" / "shared_files" / "洗碗布老主链_V2.5_双引擎合体_10万加热复盘报告_latest.md"
+    elif "v24" in low_nm:
         out_json = ROOT / "config" / "dishcloth_link1_v24_boost_feedback_latest.json"
         out_md = ROOT / "tri_agent_hub" / "shared_files" / "洗碗布老主链_V2.4_王炸合体真分屏_15万加热复盘报告_latest.md"
     elif "v23" in low_nm:
