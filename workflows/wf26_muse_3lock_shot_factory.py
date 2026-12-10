@@ -78,7 +78,24 @@ SKU_3LOCK_PRESETS: dict[str, dict] = {
                     "the woman's hand wipes smoothly across the greasy black non-stick frying pan using the {dna}, lifting away all orange cooking oil effortlessly in one sweep leaving the black non-stick coating gleaming and 100% scratch-free. "
                     "Keep the silver wire mesh cloth weave, color and stitched edges 100% consistent with ZERO morphing. Zero text."
                 ),
-            }
+            },
+            "v3_foam_red_mesh_killer": {
+                "before_scene": (
+                    "Vertical 9:16 candid handheld overhead smartphone UGC photo in a real Vietnamese stainless steel kitchen sink. "
+                    "A Vietnamese woman's hand squeezes yellow dish soap onto the {dna} from the reference image inside a greasy ceramic bowl, creating rich creamy white soap suds, while a tangled dirty old red plastic mesh scrubber sits beside the sink edge. "
+                    "Bright natural kitchen window daylight, authentic smartphone video look, zero text, zero watermark, NO split screen."
+                ),
+                "after_scene": (
+                    "Strictly edit Image 1 keeping the EXACT same camera angle, stainless steel kitchen sink, lighting, hands, and the {dna} from Image 1 and Image 2 (zero change to cloth weave or stitched square border). "
+                    "Her hands hold up the rich foaming silver mesh cloth lathered with abundant fluffy white soap bubbles wiping the ceramic bowl spotless gleaming clean, pushing the dirty old red plastic mesh scrubber aside out of focus. "
+                    "100% full-screen authentic single-take UGC photo, zero text, zero borders."
+                ),
+                "video_motion": (
+                    "Smooth continuous 5-second vertical 9:16 handheld kitchen UGC close-up starting from frame 1: "
+                    "a Vietnamese woman's hands lather yellow dish soap into rich fluffy white foam with the {dna} and scrub a greasy ceramic floral bowl effortlessly until it gleams sparkling clean under natural daylight. "
+                    "Keep the square silver mesh dishcloth weave, metallic sheen and overcast border 100% consistent with ZERO morphing. Zero text, zero split borders."
+                ),
+            },
         },
     },
     "bathroom_magic_eraser_vn": {
