@@ -351,6 +351,7 @@ def main():
                 assert "不得低于" not in drawer_txt, "SAFETY FAIL: Validation error present!"
 
                 if args.submit:
+                    # Step A: Click inner drawer bottom-right 确认
                     cands = page.get_by_text("确认", exact=True)
                     clicked_ok = False
                     for ci in range(cands.count()):
@@ -361,7 +362,40 @@ def main():
                             clicked_ok = True
                             break
                     assert clicked_ok, "Could not find bottom-right 确认 button!"
-                    page.wait_for_timeout(7000)
+                    page.wait_for_timeout(3500)
+                    page.screenshot(path=str(ROOT / "config" / "_wf19c_after_confirm.png"))
+
+                    # Step B: If a second confirm / submit modal or outer drawer button (发布/提交/确认/保存) is visible, click it!
+                    if not submit_resps:
+                        for lbl in ("确认", "发布", "提交", "保存", "确定"):
+                            pt2 = page.evaluate(
+                                """(txt) => {
+                                    const hits = [];
+                                    function walk(root) {
+                                        for (const el of root.querySelectorAll('*')) {
+                                            if (el.shadowRoot) walk(el.shadowRoot);
+                                            const tag = (el.tagName || '').toLowerCase();
+                                            const t = (el.innerText || el.textContent || '').trim();
+                                            if (t !== txt) continue;
+                                            if (!(tag === 'button' || tag.startsWith('ks-button') || el.getAttribute('role') === 'button')) continue;
+                                            const r = el.getBoundingClientRect();
+                                            if (r.width > 20 && r.height > 20 && r.x > 700 && r.y > 400) {
+                                                hits.push({x: r.x + r.width/2, y: r.y + r.height/2, tag});
+                                            }
+                                        }
+                                    }
+                                    walk(document);
+                                    return hits.length ? hits[hits.length - 1] : null;
+                                }""",
+                                lbl,
+                            )
+                            if pt2:
+                                print(f"  [WF19C STEP-B] Clicking follow-up '{lbl}' ({pt2['tag']}) at ({pt2['x']:.0f},{pt2['y']:.0f})", flush=True)
+                                page.mouse.click(pt2["x"], pt2["y"])
+                                page.wait_for_timeout(4000)
+                                page.screenshot(path=str(ROOT / "config" / "_wf19c_after_stepb.png"))
+                                break
+                    page.wait_for_timeout(3500)
 
                     # MANDATORY RELOAD VERIFICATION!
                     page.goto("https://seller-vn.tiktok.com/ads-creation/dashboard?mpa=1&shop_region=VN", wait_until="domcontentloaded", timeout=60000)
