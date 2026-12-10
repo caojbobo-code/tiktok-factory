@@ -73,51 +73,40 @@ def _parse_int(raw) -> int:
 
 
 def evaluate_creator(ci: dict) -> tuple[str, str]:
-    """Return ('approve' | 'reject' | 'hold', reason)."""
+    """Strict WF14-aligned Sample Approval & Rejection Policy (100% matched to Boss's Dashboard):
+      - Hard Freeloader Gate: actual fulfillment_rate < 50% -> REJECT (unless star / GMV >= 100M₫)
+      - APPROVE iff star == 1 OR GMV >= 5,000,000₫ OR units >= 50 OR sample_score >= 70
+      - Otherwise REJECT (protects sample budget from unproven / low-score accounts)
+    """
     score = _parse_int(ci.get("credit_score_overall"))
     fulfill = _parse_pct(ci.get("fulfillment_rate"))
     views = _parse_int(ci.get("content_video_views"))
     gmv = _parse_vnd(ci.get("gmv"))
     units = _parse_int(ci.get("item_sold"))
-    level = _parse_int(ci.get("ecom_level"))
     star = int(ci.get("is_star_creator") or 0)
     followers = _parse_int(ci.get("follower_num"))
 
-    # 1) Mega star / high-GMV instant approve
-    if star == 1 or gmv >= 50_000_000:
+    # 1) Mega star / >=100M GMV instant approve
+    if star == 1 or gmv >= 100_000_000:
         return "approve", f"S-tier star/high-GMV (GMV={gmv:,}₫, units={units})"
 
-    # 2) Hard freeloader gate: fulfillment < 50% -> REJECT
+    # 2) Hard freeloader gate: actual fulfillment_rate < 50% -> REJECT
     if fulfill is not None and fulfill < 50.0:
-        return "reject", f"freeloader_low_fulfillment ({fulfill:.1f}% < 50%)"
+        return "reject", f"low_fulfillment ({fulfill:.1f}% < 50%)"
 
-    # 3) Strong qualified creators -> APPROVE
+    # 3) Strict WF14 qualification gate: score >= 70 OR GMV >= 5M₫ OR units >= 50
     reasons = []
-    if gmv >= 2_000_000:
-        reasons.append(f"GMV={gmv/1e6:.1f}M₫")
-    if units >= 25:
-        reasons.append(f"units={units}")
-    if level >= 2:
-        reasons.append(f"Lv{level}")
-    if score >= 70 and (fulfill is None or fulfill >= 60.0):
-        reasons.append(f"score={score}")
-    if score >= 65 and fulfill is not None and fulfill >= 80.0:
-        reasons.append(f"score={score}+fulfill={fulfill:.0f}%")
-    if views >= 500 and (fulfill is None or fulfill >= 65.0):
-        reasons.append(f"views={views}")
+    if score >= 70:
+        reasons.append(f"score>={70} ({score})")
+    if gmv >= 5_000_000:
+        reasons.append(f"gmv>=5M₫ ({gmv:,}₫)")
+    if units >= 50:
+        reasons.append(f"units>=50 ({units})")
     if reasons:
         return "approve", "qualified: " + ", ".join(reasons)
 
-    # 4) Dead / unproven low-score accounts -> REJECT
-    if (score == 0 or score < 65) and gmv < 1_000_000 and units < 15 and views < 100:
-        return "reject", f"unproven_low_metrics (score={score}, units={units}, views={views}, fans={followers})"
-
-    # 5) Borderline: moderate fulfillment (50-60%) or low units (<25) with decent views -> REJECT if fulfill < 60 else APPROVE if units>=10
-    if fulfill is not None and fulfill < 60.0 and units < 25 and gmv < 2_000_000:
-        return "reject", f"weak_fulfillment_and_sales (fulfill={fulfill:.1f}%, units={units})"
-    if units >= 10 or views >= 150 or (fulfill is not None and fulfill >= 85.0):
-        return "approve", f"growth_creator (units={units}, views={views}, fulfill={fulfill})"
-    return "reject", f"insufficient_signal (score={score}, units={units}, views={views})"
+    # 4) Everything below strict threshold -> REJECT
+    return "reject", f"unproven (score={score}, gmv={gmv:,}₫, units={units}, views={views}, fulfill={fulfill}, fans={followers})"
 
 
 def _dismiss_onboarding_modal(page) -> None:
@@ -432,21 +421,43 @@ def main():
                         return True
                     page.screenshot(path=str(ROOT / "config" / (f"_wf6c_{'reject' if is_reject else 'approve'}_modal.png")))
                     if is_reject:
-                        # Open "请选择原因" select box inside reject modal (centered around x=520..1050, y=495..520)
-                        dd = page.get_by_text("请选择原因", exact=False).last
-                        box = dd.bounding_box() if dd.count() > 0 else None
-                        if box:
-                            page.mouse.click(box["x"] + 120, box["y"] + box["height"] / 2)
-                            page.wait_for_timeout(900)
-                            # Click first visible dropdown option directly below the select box (y > box.y + 30)
+                        # "请选择原因" is an <input placeholder="请选择原因"> inside the modal, NOT innerText!
+                        sel_pt = page.evaluate(
+                            """() => {
+                                const ms = Array.from(document.querySelectorAll('[role="dialog"], [class*="modal"]'))
+                                    .filter(e => { const r = e.getBoundingClientRect(); return r.width > 200 && r.height > 120; });
+                                const top = ms[ms.length - 1] || document;
+                                const inp = top.querySelector('input[placeholder*="原因"], [class*="select-view"], [class*="select"], [role="combobox"]');
+                                if (inp) {
+                                    const r = inp.getBoundingClientRect();
+                                    if (r.width > 80 && r.height > 18) {
+                                        return {x: r.x + r.width / 2, y: r.y + r.height / 2, bottom: r.bottom, left: r.left, right: r.right};
+                                    }
+                                }
+                                // Fallback: locate "原因" label inside modal and click 34px below it
+                                for (const el of top.querySelectorAll('*')) {
+                                    if (el.children.length === 0 && (el.innerText || '').trim() === '原因') {
+                                        const r = el.getBoundingClientRect();
+                                        return {x: r.left + 160, y: r.bottom + 26, bottom: r.bottom + 44, left: r.left, right: r.left + 480};
+                                    }
+                                }
+                                return null;
+                            }"""
+                        )
+                        if sel_pt:
+                            print(f"  -> Opening reject reason select at ({sel_pt['x']:.0f}, {sel_pt['y']:.0f})", flush=True)
+                            page.mouse.click(sel_pt["x"], sel_pt["y"])
+                            page.wait_for_timeout(1000)
+                            page.screenshot(path=str(ROOT / "config" / "_wf6c_reject_dropdown_open.png"))
+                            # Find visible option inside the popped select menu (below sel_pt.bottom!)
                             opt_pt = page.evaluate(
-                                """(minY) => {
+                                """(sp) => {
                                     const hits = [];
-                                    for (const el of document.querySelectorAll('li, div, span')) {
-                                        if (el.children.length > 1) continue;
+                                    for (const el of document.querySelectorAll('li, [role="option"], [class*="option"], [class*="dropdown"] div, [class*="select"] div, span')) {
+                                        if (el.children.length > 2) continue;
                                         const r = el.getBoundingClientRect();
                                         const t = (el.innerText || '').trim();
-                                        if (r.x > 480 && r.x < 1100 && r.y > minY && r.y < minY + 340 && r.width > 80 && r.height >= 24 && r.height <= 56 && t.length >= 2 && t.length <= 60) {
+                                        if (r.x >= sp.left - 30 && r.x <= sp.right + 30 && r.y >= sp.bottom - 5 && r.y <= sp.bottom + 360 && r.width >= 100 && r.height >= 22 && r.height <= 64 && t.length >= 2 && t.length <= 80) {
                                             if (!t.includes('请选择原因') && t !== '取消' && t !== '拒绝') {
                                                 hits.push({t, x: r.x + r.width / 2, y: r.y + r.height / 2});
                                             }
@@ -454,14 +465,16 @@ def main():
                                     }
                                     return hits;
                                 }""",
-                                box["y"] + box["height"] + 4,
+                                sel_pt,
                             )
                             if opt_pt:
-                                pick = next((o for o in opt_pt if any(k in o["t"] for k in ("履约", "达人", "不符合", "其他"))), opt_pt[0])
-                                print(f"  -> Clicking reject reason '{pick['t']}' at ({pick['x']:.0f}, {pick['y']:.0f})", flush=True)
+                                pick = next((o for o in opt_pt if any(k in o["t"] for k in ("履约", "不匹配", "不符合", "达人", "推广", "其他"))), opt_pt[0])
+                                print(f"  -> Selecting reject reason '{pick['t']}' at ({pick['x']:.0f}, {pick['y']:.0f})", flush=True)
                                 page.mouse.click(pick["x"], pick["y"])
                             else:
-                                page.mouse.click(box["x"] + 120, box["y"] + box["height"] + 36)
+                                page.keyboard.press("ArrowDown")
+                                page.wait_for_timeout(200)
+                                page.keyboard.press("Enter")
                             page.wait_for_timeout(700)
                     # Click confirm button inside modal
                     clicked_ok = page.evaluate(

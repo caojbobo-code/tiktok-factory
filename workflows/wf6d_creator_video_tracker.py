@@ -36,24 +36,27 @@ OPS_LOG_PATH = ROOT / "config" / "ops_change_log.json"
 SKU_HOOK_TIPS: dict[str, tuple[str, str]] = {
     "1738679748299097486": (
         "Khăn lưới bạc 2 lớp không dính dầu",
-        "0-2s quay cận cảnh chà thẳng nồi cháy khét / chảo chống dính KHÔNG TRẦY XƯỚC, "
-        "3-10s xả nhẹ dưới vòi nước trôi sạch dầu mỡ trong 3 giây, "
-        "11-18s chốt combo 20 miếng 34K siêu hời (chỉ 1.7K/miếng) trong giỏ hàng cam!",
+        "0-2s (Móc câu giữ chân): so sánh trực diện bùi nhùi sắt cũ gỉ sét VS khăn lưới bạc 2 lớp chà thẳng nồi cháy khét / chảo chống dính KHÔNG 1 VẾT XƯỚC; "
+        "3-10s (Chứng minh niềm tin): xả nhẹ dưới vòi nước 3 giây trôi sạch dầu mỡ, không ám mùi, không tích vi khuẩn; "
+        "11-18s (Chốt đơn bùng nổ): nhấn mạnh deal kho Bình Dương — 10 miếng 25K, thêm chỉ 9K nhân đôi lên combo 20 miếng 34K (chỉ 1.7K/miếng) bấm giỏ hàng cam ngay!",
     ),
     "1738703397814371726": (
         "Dao tỉa lông mày 2 đầu có lược chải",
-        "0-2s quay cận cảnh chải & tỉa gọn chân mày chỉ trong 5 giây (lưỡi vi lưới an toàn không rách da), "
-        "3-12s so sánh 2 bên trước-sau cực nét, 13-18s chốt giá mềm có sẵn hộp nắp bảo vệ trong giỏ cam!",
+        "0-2s (Móc câu giữ chân): quay cận cảnh 1 đường chải + cạo gọn lông mày thừa chỉ trong 5 giây (lưỡi vi lưới an toàn KHÔNG sợ rách da cho người mới); "
+        "3-10s (Chứng minh niềm tin): so sánh trực tiếp 2 bên mày trước–sau cực nét & test cạo nhẹ trên tay chứng minh êm ru; "
+        "11-18s (Chốt đơn): khoe thiết kế 2 đầu kèm lược chải + nắp đậy vệ sinh, giá siêu mềm sẵn kho Bình Dương giao nhanh trong giỏ cam!",
     ),
     "1738967422904927630": (
         "Bọt biển rửa mặt oval có quai đeo tay",
-        "0-2s bóp nhẹ tạo bọt siêu mịn + luồn tay vào quai chống trơn tuột cực tiện, "
-        "3-12s lau sạch kem chống nắng/bụi bẩn trên mặt êm ru không rát da, 13-18s chốt combo thay mới hàng tháng!",
+        "0-2s (Móc câu giữ chân): nhúng nước bóp nhẹ nở phồng tạo bọt siêu mịn + luồn ngón tay vào quai đeo chống trơn tuột cực tiện; "
+        "3-10s (Chứng minh niềm tin): lau sạch lớp kem chống nắng / makeup trên mặt hoặc mu bàn tay êm ru không rát da; "
+        "11-18s (Chốt đơn): nhắc chị em nên thay miếng rửa mặt định kỳ tránh mụn, chốt combo siêu hời trong giỏ cam!",
     ),
     "1738967337902704014": (
         "Giá đỡ laptop mini siêu mỏng 7mm",
-        "0-2s gập phẳng 7mm kẹp gọn sau máy tính rồi bật lên góc nghiêng 15° gõ phím cực đã, "
-        "3-12s test chịu lực vững chắc + tản nhiệt mát máy, 13-18s chốt combo 2 đôi 43.9K siêu tiết kiệm!",
+        "0-2s (Móc câu giữ chân): dán gọn sau đáy máy mỏng chỉ 7mm tàng hình, gẩy 1 cái bật góc nghiêng 15° gõ phím hết mỏi cổ tay; "
+        "3-10s (Chứng minh niềm tin): test ấn lực mạnh lên bàn phím vẫn cực chắc chắn + kê thoáng đáy tản nhiệt mát máy; "
+        "11-18s (Chốt đơn): chốt deal combo 2 đôi 43.9K siêu tiết kiệm (dùng cho cả laptop lẫn bàn phím/iPad) trong giỏ cam!",
     ),
 }
 
@@ -143,7 +146,8 @@ def _extract_creator_record(g: dict, stage: str) -> dict:
     ).strip()
     nick = str(ci.get("nick_name") or ci.get("nickname") or ag.get("creator_nick_name") or handle).strip()
     gmv = _parse_vnd(ci.get("gmv") or ag.get("gmv"))
-    units = _parse_int(ci.get("item_sold") or ag.get("item_sold"))
+    units = _parse_int(ci.get("units_sold") or ci.get("item_sold") or ag.get("units_sold") or ag.get("item_sold"))
+    followers = _parse_int(ci.get("follower_cnt") or ci.get("followers") or ag.get("follower_cnt"))
     level = _parse_int(ci.get("ecom_level") or ag.get("ecom_level"))
     score = _parse_int(ci.get("credit_score_overall") or ag.get("credit_score_overall"))
     fulfill = _parse_pct(ci.get("fulfillment_rate") or ag.get("fulfillment_rate"))
@@ -157,14 +161,23 @@ def _extract_creator_record(g: dict, stage: str) -> dict:
         pid = str(r.get("product_id") or (r.get("product_info") or {}).get("product_id") or "").strip()
         if pid and pid not in pids:
             pids.append(pid)
-    # Priority score for video-production follow-up
-    prio = (gmv / 1_000_000.0) * 10.0 + units * 0.2 + level * 15.0 + (50.0 if star else 0.0) + (views / 100.0)
+    # Priority score for video-production follow-up (rewards GMV, units, followers, star status & high fulfillment)
+    prio = (
+        (gmv / 1_000_000.0) * 10.0
+        + units * 0.25
+        + (followers / 1_000.0) * 1.5
+        + level * 15.0
+        + (50.0 if star else 0.0)
+        + (views / 100.0)
+        + (10.0 if (fulfill is not None and fulfill >= 80.0) else 0.0)
+    )
     return {
         "stage": stage,
         "group_id": str(ag.get("group_id") or ag.get("apply_id") or g.get("group_id") or ""),
         "creator_oec_id": str(ci.get("creator_oec_id") or ci.get("creator_id") or ag.get("creator_id") or ""),
         "handle": handle,
         "nick": nick,
+        "followers": followers,
         "level": level,
         "star": star,
         "gmv_vnd": gmv,
@@ -179,53 +192,96 @@ def _extract_creator_record(g: dict, stage: str) -> dict:
 
 
 def _build_nudge_message(rec: dict) -> str:
-    handle = rec["nick"] or rec["handle"] or "bạn"
-    pid = next((p for p in rec.get("product_ids") or [] if p in SKU_HOOK_TIPS), "1738679748299097486")
+    handle = rec.get("nick") or rec.get("handle") or "bạn"
+    pids = [p for p in (rec.get("product_ids") or []) if p in SKU_HOOK_TIPS]
+    pid = pids[0] if pids else "1738679748299097486"
     prod_name, hook_tip = SKU_HOOK_TIPS[pid]
-    is_vip = rec["gmv_vnd"] >= 5_000_000 or rec["units_30d"] >= 80 or rec["level"] >= 4 or rec["star"] == 1
-    if rec["stage"] == "已发货":
+    is_vip = (
+        rec.get("gmv_vnd", 0) >= 5_000_000
+        or rec.get("units_30d", 0) >= 80
+        or rec.get("followers", 0) >= 20_000
+        or rec.get("level", 0) >= 4
+        or rec.get("star", 0) == 1
+    )
+    ads_tier = "500K₫/ngày (Gói Ưu Tiên VIP)" if is_vip else "300K₫/ngày"
+    multi_note = ""
+    if len(pids) >= 2:
+        other_names = [SKU_HOOK_TIPS[p][0] for p in pids[1:3]]
+        multi_note = f"\n📦 Kênh mình đang giữ thêm mẫu ({', '.join(other_names)}) — quay chuỗi clip sẽ ăn đề xuất kép cực mạnh!"
+    if rec.get("stage") == "已发货":
         return (
-            f"Chào {handle} ạ ❤️ Mẫu {prod_name} từ kho Bình Dương của Shop Kim Cát Tâm Điện đang trên đường giao hỏa tốc tới bạn rồi nha!\n"
-            f"🎬 Gợi ý kịch bản 18s đang cắn đề xuất siêu mạnh cho mã này: {hook_tip}\n"
-            f"🚀 Đặc biệt: ngay khi clip bạn vừa đăng, Shop cam kết ưu tiên bơm thẳng ngân sách Ads GMV Max "
-            f"{'500K₫/ngày (gói VIP)' if is_vip else '300K₫/ngày'} vào clip đẹp để kéo view & bùng hoa hồng 15% cho kênh nhé!"
+            f"Chào {handle} ạ ❤️ Mẫu {prod_name} từ kho Bình Dương của Shop Kim Cát Tâm Điện đang giao hỏa tốc tới bạn rồi nha!\n"
+            f"🎬 Khung kịch bản 18s thực chiến đang cắn đề xuất & chốt đơn 25%+:\n"
+            f"• {hook_tip}{multi_note}\n"
+            f"🎁 Ưu đãi độc quyền 3 tầng cho kênh:\n"
+            f"1️⃣ Lên clip rõ nét trong 72h sau nhận hàng → Shop bơm thẳng Ads GMV Max {ads_tier} đẩy view & hoa hồng 15%.\n"
+            f"2️⃣ Clip đạt ≥20 đơn → Mở hoa hồng VIP 18% + tặng hỏa tốc Full Combo 3 mã Best-Seller còn lại.\n"
+            f"3️⃣ Clip đạt ≥50 đơn → Nâng hoa hồng đỉnh 20% + bơm Ads duy trì 1.000K₫/ngày!"
         )
     return (
-        f"Chào {handle} ạ 🌸 Kiện mẫu {prod_name} từ Shop Kim Cát Tâm Điện bạn đã nhận được và test thử chưa ạ?\n"
-        f"🔥 Đang sát đợt Sale lớn 12.12 nên traffic cực nóng! Bạn tranh thủ lên sớm 1 clip ngắn 15–20s nhé:\n"
-        f"• {hook_tip}\n"
-        f"🚀 Clip lên sớm & rõ nét Shop ưu tiên bơm thẳng Ads GMV Max "
-        f"{'500K₫/ngày (ưu tiên VIP cho kênh mạnh)' if is_vip else '300K₫/ngày'} để đẩy đơn & hoa hồng 15% ngay cho bạn nha! Cần hỗ trợ thêm mẫu mới cứ nhắn Shop ạ ❤️"
+        f"Chào {handle} ạ 🌸 Mẫu {prod_name} từ Shop Kim Cát Tâm Điện bạn đã nhận được và test thử chưa ạ?\n"
+        f"🔥 Đang cao điểm traffic 12.12 — Shop gửi sẵn khung quay 18s đang chốt đơn cực mạnh (CVR 25%+) để bạn lên nhanh khỏi nghĩ kịch bản:\n"
+        f"• {hook_tip}{multi_note}\n"
+        f"🎁 Chính sách thưởng 3 tầng 0 rủi ro cho kênh:\n"
+        f"1️⃣ Lên sớm trong 72h → Shop bơm thẳng Ads GMV Max {ads_tier} vào clip để kéo view & bùng hoa hồng 15%.\n"
+        f"2️⃣ Clip chạm mốc 20 đơn → Mở khóa hoa hồng VIP 18% + gửi tặng hỏa tốc Full Combo 3 mã Best-Seller còn lại.\n"
+        f"3️⃣ Clip chạm mốc 50 đơn → Nâng hoa hồng đỉnh 20% + duy trì bơm Ads 1.000K₫/ngày + hỗ trợ Ads cho clip 2 & 3!\n"
+        f"Cần thêm góc quay hoặc mã mẫu mới cứ nhắn Shop hỗ trợ ngay nha ❤️"
     )
+
+
+def _click_sample_tab(page, tab_label: str) -> bool:
+    """Click a top tab (`已发货`, `处理中`, etc.) precisely inside the tab bar (y in 230..400)."""
+    xy = page.evaluate(
+        r"""(lbl) => {
+            const re = new RegExp('^' + lbl + '(\\s*\\(?\\d+\\)?)?$');
+            let best = null;
+            for (const el of document.querySelectorAll('div, span, button, [role="tab"]')) {
+                const r = el.getBoundingClientRect();
+                const t = (el.innerText || '').trim();
+                if (r.y > 230 && r.y < 400 && r.height > 12 && r.height < 60 && r.width > 20 && t.length < 22 && re.test(t)) {
+                    if (!best || r.width < best.w) {
+                        best = {x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, t};
+                    }
+                }
+            }
+            return best;
+        }""",
+        tab_label,
+    )
+    if xy:
+        page.mouse.click(xy["x"], xy["y"])
+        return True
+    loc = page.get_by_text(tab_label, exact=False)
+    if loc.count() > 0:
+        loc.first.click(force=True, timeout=3000)
+        return True
+    return False
 
 
 def _fetch_tab_groups(page, tab_label: str, captured: list[tuple[str, dict, dict]]) -> list[dict]:
     """Click a non-approval tab (`已发货` or `处理中`) and paginate its group list."""
+    expected_tab_code = {"已发货": 30, "处理中": 40}.get(tab_label)
     before_len = len(captured)
-    tab = page.locator("[role='tab'], button, div, span").filter(has_text=re.compile(rf"^{tab_label}(\s*\(\d+\)|\s+\d+)?$"))
-    clicked = False
-    for i in range(min(tab.count(), 12)):
-        el = tab.nth(i)
-        try:
-            if el.is_visible():
-                el.click(force=True, timeout=3000)
-                clicked = True
-                break
-        except Exception:
-            continue
-    if not clicked:
-        loc = page.get_by_text(tab_label, exact=False)
-        if loc.count() > 0:
-            loc.first.click(force=True, timeout=3000)
+    _click_sample_tab(page, tab_label)
+    # Pump Playwright's event loop with wait_for_timeout (NOT time.sleep!) so response listeners fire reliably!
     t0 = time.time()
-    while time.time() - t0 < 10.0:
+    matched = None
+    while time.time() - t0 < 12.0:
+        page.wait_for_timeout(400)
         if len(captured) > before_len:
-            time.sleep(0.8)
-            break
-        time.sleep(0.4)
-    if len(captured) <= before_len:
+            for item in reversed(captured[before_len:]):
+                if expected_tab_code is None or item[1].get("tab") == expected_tab_code:
+                    matched = item
+                    break
+            if matched:
+                page.wait_for_timeout(600)
+                break
+    if not matched and len(captured) > before_len:
+        matched = captured[-1]
+    if not matched:
         return []
-    url, req_body, first_json = captured[-1]
+    url, req_body, first_json = matched
     out: list[dict] = []
     seen_ids: set[str] = set()
 
@@ -288,9 +344,138 @@ def _infer_pid_from_text(row_txt: str) -> str:
     return "1738679748299097486"
 
 
+def _send_in_inline_im_popup(
+    page,
+    chat_x: float,
+    chat_y: float,
+    msg: str,
+    send_reminder_card: bool = True,
+    proof_shot: Path | None = None,
+) -> tuple[bool, str]:
+    """Click a 处理中 row's 💬 SVG icon (td[3], x≈834) and send via TikTok's inline bottom-right IM widget."""
+    page.mouse.click(chat_x, chat_y)
+    page.wait_for_timeout(2800)
+
+    # Locate the inline IM message textarea
+    box = page.locator("textarea[placeholder='发送消息'], textarea[placeholder*='发送消息'], textarea[placeholder*='消息']").last
+    if box.count() == 0:
+        return False, "no_im_textarea"
+    try:
+        if not box.is_visible():
+            return False, "im_textarea_hidden"
+        if box.is_disabled():
+            return False, "im_textarea_disabled"
+    except Exception as exc:
+        return False, f"textarea_check_err:{exc}"
+
+    # Optional: click TikTok's official "发送内容发布提醒" push-notification button inside the popup!
+    reminded_official = False
+    if send_reminder_card:
+        try:
+            rem_btn = page.locator("button").filter(has_text=re.compile(r"^发送内容发布提醒$")).last
+            if rem_btn.count() > 0 and rem_btn.is_visible() and rem_btn.is_enabled():
+                rem_btn.click(timeout=2500)
+                page.wait_for_timeout(900)
+                reminded_official = True
+        except Exception:
+            pass
+
+    box.click(timeout=3000)
+    box.fill(msg)
+    page.wait_for_timeout(450)
+
+    # Find the exact bottom-right teal "发送" button (y > 850, x > 1300) — NOT the product-card "发送" at y≈786!
+    send_xy = page.evaluate("""() => {
+        const cands = [];
+        for (const b of document.querySelectorAll('button')) {
+            const t = (b.innerText || '').trim();
+            if (t !== '发送' && t !== 'Send') continue;
+            const r = b.getBoundingClientRect();
+            if (r.width > 15 && r.height > 15 && r.y > 830 && r.x > 1200) {
+                cands.push({x: r.x + r.width / 2, y: r.y + r.height / 2, y0: r.y, disabled: !!b.disabled});
+            }
+        }
+        cands.sort((a, b) => b.y0 - a.y0);
+        return cands[0] || null;
+    }""")
+    if send_xy and not send_xy.get("disabled"):
+        page.mouse.click(send_xy["x"], send_xy["y"])
+    else:
+        box.press("Enter")
+    page.wait_for_timeout(1600)
+
+    # Verify textarea actually cleared (confirms TikTok accepted & sent the message!)
+    rem_val = ""
+    try:
+        rem_val = (box.input_value() or "").strip()
+    except Exception:
+        pass
+    if rem_val:
+        # Retry once with Enter if click didn't fire
+        try:
+            box.focus()
+            box.press("Enter")
+            page.wait_for_timeout(1400)
+            rem_val = (box.input_value() or "").strip()
+        except Exception:
+            pass
+
+    if proof_shot is not None:
+        try:
+            page.screenshot(path=str(proof_shot))
+        except Exception:
+            pass
+
+    # Collapse/minimize the bottom-right IM popup so it doesn't cover the `1 份样品` expand column on the next VIP search!
+    try:
+        min_xy = page.evaluate("""() => {
+            const svgs = Array.from(document.querySelectorAll('svg')).map(s => {
+                const r = s.getBoundingClientRect();
+                return {x: r.x + r.width/2, y: r.y + r.height/2, w: r.width, h: r.height};
+            }).filter(s => s.x > 1480 && s.x < 1595 && s.y > 490 && s.y < 570 && s.w >= 10 && s.w <= 28);
+            svgs.sort((a, b) => b.x - a.x);
+            return svgs[0] || null;
+        }""")
+        if min_xy:
+            page.mouse.click(min_xy["x"], min_xy["y"])
+            page.wait_for_timeout(450)
+    except Exception:
+        pass
+
+    if rem_val:
+        return False, "msg_not_cleared_maybe_rate_limited"
+    return True, ("sent+official_card" if reminded_official else "sent")
+
+
+def _find_td3_chat_svg_for_row(page, row_index: int = 0) -> dict | None:
+    """Return handle, row text, and the rightmost 12-26px 💬 <svg> inside td[3] (商品名称) of a 处理中 tbody tr."""
+    return page.evaluate(
+        """(idx) => {
+            const trs = Array.from(document.querySelectorAll('tbody tr'));
+            const tr = trs[idx];
+            if (!tr) return null;
+            const tds = Array.from(tr.querySelectorAll('td'));
+            if (tds.length < 4) return null;
+            const td1 = (tds[1]?.innerText || '').trim();
+            const td3 = tds[3];
+            const td3_txt = (td3?.innerText || '').trim();
+            if (!td1 || td1.includes('列表为空')) return null;
+            const svgs = Array.from(td3.querySelectorAll('svg')).map(s => {
+                const r = s.getBoundingClientRect();
+                return {x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, h: r.height};
+            }).filter(s => s.w >= 11 && s.w <= 26 && s.h >= 11 && s.h <= 26 && s.y > 380 && s.y < 930);
+            svgs.sort((a, b) => b.x - a.x);
+            if (!svgs.length) return null;
+            return {td1, td3_txt, row_txt: (tr.innerText || '').trim(), chat_x: svgs[0].x, chat_y: svgs[0].y};
+        }""",
+        row_index,
+    )
+
+
 def _nudge_via_inprog_inline_drawer(
     page,
     by_handle: dict[str, dict],
+    eligible_inprog: list[dict],
     ledger: dict,
     now_ts: float,
     ts_vn: str,
@@ -298,108 +483,215 @@ def _nudge_via_inprog_inline_drawer(
     max_nudges: int,
     dry_run: bool,
 ) -> list[dict]:
-    """Click the inline chat button directly on 处理中 table rows to open TikTok's built-in IM drawer and send product-tailored nudges."""
+    """Coach delivered 处理中 creators via TikTok's inline IM popup: VIP priority search first, then visible-row sweep."""
     sent: list[dict] = []
     seen_this_run: set[str] = set()
-    # TikTok uses split virtual tables (left info rows vs right sticky action column), so pair each chat button by Y-coordinate!
-    row_infos = page.evaluate("""() => {
-        const out = [];
-        for (const tr of document.querySelectorAll('tr, [role="row"]')) {
-            const r = tr.getBoundingClientRect();
-            const txt = (tr.innerText || '').trim();
-            if (r.height > 20 && r.y > 120 && txt.length > 20) {
-                out.push({cy: r.y + r.height / 2, txt});
-            }
-        }
-        return out;
-    }""")
-    chat_btns = page.locator(
-        "button:has-text('联系'), button:has-text('消息'), a:has-text('联系'), "
-        "[aria-label*='chat' i], [aria-label*='message' i], [data-tid*='im'], [class*='im-icon'], [class*='chat']"
-    )
-    bcount = chat_btns.count()
-    for idx in range(min(bcount, 60)):
-        if len(sent) >= max_nudges:
-            break
-        chat_btn = chat_btns.nth(idx)
-        try:
-            if not chat_btn.is_visible():
-                continue
-            bbox = chat_btn.bounding_box()
-        except Exception:
-            continue
-        if not bbox or bbox["y"] < 120:
-            continue
-        bcy = bbox["y"] + bbox["height"] / 2.0
-        best_txt = ""
-        best_dy = 45.0
-        for ri in row_infos:
-            dy = abs(ri["cy"] - bcy)
-            if dy < best_dy:
-                best_dy = dy
-                best_txt = ri["txt"]
-        row_txt = best_txt
-        handle = _extract_handle_from_row_text(row_txt)
-        if not handle or handle in seen_this_run:
-            continue
-        last_n = ledger["nudged"].get(handle)
-        if last_n and (now_ts - float(last_n.get("ts") or 0)) < cooldown_sec:
-            continue
+    proof_path = ROOT / "config" / "_wf6d_first_sent_im.png"
+    proof_saved = False
 
-        seen_this_run.add(handle)
-        rec = by_handle.get(handle) or {
-            "handle": handle,
-            "nick": handle,
-            "stage": "处理中",
-            "gmv_vnd": 0,
-            "units_30d": 0,
-            "level": 3,
-            "star": 0,
-            "product_ids": [_infer_pid_from_text(row_txt)],
-        }
-        if not rec.get("product_ids"):
-            rec["product_ids"] = [_infer_pid_from_text(row_txt)]
-        msg = _build_nudge_message(rec)
-        if dry_run:
-            sent.append({"handle": handle, "stage": "处理中", "gmv_vnd": rec["gmv_vnd"], "dry_run": True})
-            continue
+    # Ensure we are on 处理中 tab
+    _click_sample_tab(page, "处理中")
+    page.wait_for_timeout(2500)
 
+    # PHASE 1: VIP-First Priority Search via `达人昵称` filter so highest-GMV / highest-follower delivered creators get coached FIRST!
+    vip_candidates = [r for r in eligible_inprog if r.get("handle") and r.get("stage") == "处理中"][: max(max_nudges * 3, 30)]
+    dropdown_switched = False
+    if vip_candidates:
         try:
-            chat_btn.click(force=True, timeout=3000)
-            time.sleep(2.5)
-            box = page.locator("textarea[placeholder*='发送消息'], textarea[placeholder*='消息'], textarea").first
-            if box.count() > 0 and box.is_visible():
-                box.click(timeout=3000)
-                box.fill(msg)
-                time.sleep(0.4)
-                sb = page.get_by_role("button", name="发送").last
-                if sb.count() > 0 and sb.is_visible():
-                    sb.click(timeout=3000)
-                else:
-                    box.press("Enter")
-                time.sleep(1.2)
-                # Close inline IM drawer cleanly before next row
-                page.keyboard.press("Escape")
-                time.sleep(0.6)
-                close_x = page.locator("[class*='drawer'] [aria-label='Close'], [class*='im'] [class*='close'], [role='dialog'] [aria-label='Close']").last
-                if close_x.count() > 0:
-                    try:
-                        if close_x.is_visible():
-                            close_x.click(force=True, timeout=1500)
-                            time.sleep(0.5)
-                    except Exception:
-                        pass
-                ledger["nudged"][handle] = {"ts": now_ts, "at": ts_vn, "stage": "处理中", "source": "wf6d_inline_drawer"}
-                ledger["history"].append({"action": "wf6d_nudge", "handle": handle, "stage": "处理中", "gmv_vnd": rec["gmv_vnd"], "at": ts_vn})
-                _save_json(LEDGER_PATH, ledger)
-                sent.append({"handle": handle, "nick": rec["nick"], "stage": "处理中", "gmv_vnd": rec["gmv_vnd"], "product_ids": rec["product_ids"]})
-                print(f"  [✅ 内嵌IM已精准催拍] @{handle} (GMV={rec['gmv_vnd']:,}₫ | SKU={rec['product_ids'][0][-6:]})", flush=True)
+            # Click the smallest element matching "商品名称" inside the search bar (x in 240..380, y in 340..410, width < 120)
+            dd_xy = page.evaluate("""() => {
+                let best = null;
+                for (const el of document.querySelectorAll('div, span, input')) {
+                    const r = el.getBoundingClientRect();
+                    const t = (el.innerText || el.value || '').trim();
+                    if (r.y > 340 && r.y < 410 && r.x > 240 && r.x < 380 && r.width > 20 && r.width < 120 && t === '商品名称') {
+                        if (!best || r.width < best.w) best = {x: r.x + r.width/2, y: r.y + r.height/2, w: r.width};
+                    }
+                }
+                return best;
+            }""")
+            if dd_xy:
+                page.mouse.click(dd_xy["x"], dd_xy["y"])
+                page.wait_for_timeout(700)
+                opt_xy = page.evaluate("""() => {
+                    let best = null;
+                    for (const el of document.querySelectorAll('[role="option"], li, div, span')) {
+                        const r = el.getBoundingClientRect();
+                        const t = (el.innerText || '').trim();
+                        if (r.y > 385 && r.y < 432 && r.x > 250 && r.x < 400 && r.width > 20 && r.width < 130 && t === '达人昵称') {
+                            if (!best || r.width < best.w) best = {x: r.x + r.width/2, y: r.y + r.height/2, w: r.width};
+                        }
+                    }
+                    return best;
+                }""")
+                if opt_xy:
+                    page.mouse.click(opt_xy["x"], opt_xy["y"])
+                    page.wait_for_timeout(700)
+                    ph = page.locator("input[placeholder*='搜索']").first.get_attribute("placeholder") or ""
+                    dropdown_switched = "达人" in ph
         except Exception as exc:
-            print(f"  [WARN] inline DM @{handle} failed: {exc}", flush=True)
+            print(f"  [WARN] 切换达人昵称搜索下拉失败: {exc}", flush=True)
+
+    if dropdown_switched:
+        inp = page.locator("input[placeholder*='搜索达人'], input[placeholder*='搜索']").first
+        for rec in vip_candidates:
+            if len(sent) >= max_nudges:
+                break
+            handle = rec["handle"]
+            if handle in seen_this_run:
+                continue
+            last_n = ledger["nudged"].get(handle)
+            if last_n and (now_ts - float(last_n.get("ts") or 0)) < cooldown_sec:
+                continue
+            seen_this_run.add(handle)
+
+            if dry_run:
+                sent.append({
+                    "handle": handle, "nick": rec.get("nick", handle), "stage": "处理中",
+                    "gmv_vnd": rec.get("gmv_vnd", 0), "followers": rec.get("followers", 0),
+                    "product_ids": rec.get("product_ids", []), "dry_run": True,
+                })
+                continue
+
             try:
-                page.keyboard.press("Escape")
+                inp.click(timeout=3000)
+                inp.fill(handle)
+                inp.press("Enter")
+                page.wait_for_timeout(2400)
+
+                # Check row 0 matches our handle
+                row0_txt = page.evaluate("() => (document.querySelector('tbody tr')?.innerText || '').trim()")
+                if not row0_txt or "列表为空" in row0_txt or handle.lower() not in row0_txt.lower():
+                    continue
+
+                # Try flat row first (td[3] chat SVG); if collapsed group row ("1 份样品"), click "份样品" to expand!
+                chat_info = _find_td3_chat_svg_for_row(page, 0)
+                if not chat_info:
+                    exp_el = page.locator("tbody tr").first.get_by_text("份样品", exact=False)
+                    if exp_el.count() > 0:
+                        exp_el.first.click(force=True, timeout=2500)
+                        page.wait_for_timeout(1400)
+                        chat_info = page.evaluate("""() => {
+                            const trs = Array.from(document.querySelectorAll('tbody tr'));
+                            for (let i = 1; i < trs.length; i++) {
+                                const tr = trs[i];
+                                const txt = (tr.innerText || '').trim();
+                                const svgs = Array.from(tr.querySelectorAll('svg')).map(s => {
+                                    const r = s.getBoundingClientRect();
+                                    return {x: r.x + r.width/2, y: r.y + r.height/2, w: r.width, h: r.height};
+                                }).filter(s => s.w >= 11 && s.w <= 26 && s.h >= 11 && s.h <= 26 && s.x > 450 && s.x < 1100 && s.y > 400 && s.y < 960);
+                                if (svgs.length) {
+                                    svgs.sort((a, b) => b.x - a.x);
+                                    return {td3_txt: txt, chat_x: svgs[0].x, chat_y: svgs[0].y};
+                                }
+                            }
+                            return null;
+                        }""")
+                if not chat_info:
+                    continue
+                if not rec.get("product_ids"):
+                    rec["product_ids"] = [_infer_pid_from_text(chat_info.get("td3_txt") or row0_txt)]
+                msg = _build_nudge_message(rec)
+                ok, detail = _send_in_inline_im_popup(
+                    page, chat_info["chat_x"], chat_info["chat_y"], msg,
+                    send_reminder_card=True,
+                    proof_shot=(proof_path if not proof_saved else None),
+                )
+                if ok:
+                    proof_saved = True
+                    ledger["nudged"][handle] = {
+                        "ts": now_ts, "at": ts_vn, "stage": "处理中",
+                        "source": f"wf6d_vip_inline_im:{detail}",
+                    }
+                    ledger["history"].append({
+                        "action": "wf6d_nudge", "handle": handle, "stage": "处理中",
+                        "gmv_vnd": rec.get("gmv_vnd", 0), "followers": rec.get("followers", 0),
+                        "detail": detail, "at": ts_vn,
+                    })
+                    _save_json(LEDGER_PATH, ledger)
+                    sent.append({
+                        "handle": handle, "nick": rec.get("nick", handle), "stage": "处理中",
+                        "gmv_vnd": rec.get("gmv_vnd", 0), "followers": rec.get("followers", 0),
+                        "product_ids": rec.get("product_ids", []), "detail": detail,
+                    })
+                    print(
+                        f"  [✅ VIP内嵌IM已精准赋能催拍] @{handle} "
+                        f"(GMV={rec.get('gmv_vnd', 0):,}₫ | 履约={rec.get('fulfill_pct')}% | SKU={rec['product_ids'][0][-6:]} | {detail})",
+                        flush=True,
+                    )
+                else:
+                    print(f"  [WARN] VIP inline IM @{handle} skipped: {detail}", flush=True)
+            except Exception as exc:
+                print(f"  [WARN] VIP inline DM @{handle} failed: {exc}", flush=True)
+
+        # Reset search filter if we still need fallback rows
+        if len(sent) < max_nudges:
+            try:
+                reset_btn = page.get_by_role("button", name="重置").first
+                if reset_btn.count() > 0 and reset_btn.is_visible():
+                    reset_btn.click(timeout=2500)
+                    page.wait_for_timeout(2400)
             except Exception:
                 pass
+
+    # PHASE 2: Visible-Row Fallback Sweep on 处理中 page 1 (covers high-follower accounts even if search skipped them)
+    if len(sent) < max_nudges:
+        row_count = page.locator("tbody tr").count()
+        for idx in range(min(row_count, 30)):
+            if len(sent) >= max_nudges:
+                break
+            row_info = _find_td3_chat_svg_for_row(page, idx)
+            if not row_info:
+                continue
+            handle = _extract_handle_from_row_text(row_info["td1"])
+            if not handle or handle in seen_this_run:
+                continue
+            last_n = ledger["nudged"].get(handle)
+            if last_n and (now_ts - float(last_n.get("ts") or 0)) < cooldown_sec:
+                continue
+            seen_this_run.add(handle)
+            rec = by_handle.get(handle) or {
+                "handle": handle, "nick": handle, "stage": "处理中",
+                "gmv_vnd": 0, "followers": 0, "units_30d": 0, "level": 3, "star": 0,
+                "product_ids": [_infer_pid_from_text(row_info["td3_txt"])],
+            }
+            if not rec.get("product_ids"):
+                rec["product_ids"] = [_infer_pid_from_text(row_info["td3_txt"])]
+            msg = _build_nudge_message(rec)
+            if dry_run:
+                sent.append({"handle": handle, "stage": "处理中", "gmv_vnd": rec.get("gmv_vnd", 0), "dry_run": True})
+                continue
+            try:
+                ok, detail = _send_in_inline_im_popup(
+                    page, row_info["chat_x"], row_info["chat_y"], msg,
+                    send_reminder_card=True,
+                    proof_shot=(proof_path if not proof_saved else None),
+                )
+                if ok:
+                    proof_saved = True
+                    ledger["nudged"][handle] = {
+                        "ts": now_ts, "at": ts_vn, "stage": "处理中",
+                        "source": f"wf6d_row_inline_im:{detail}",
+                    }
+                    ledger["history"].append({
+                        "action": "wf6d_nudge", "handle": handle, "stage": "处理中",
+                        "gmv_vnd": rec.get("gmv_vnd", 0), "detail": detail, "at": ts_vn,
+                    })
+                    _save_json(LEDGER_PATH, ledger)
+                    sent.append({
+                        "handle": handle, "nick": rec.get("nick", handle), "stage": "处理中",
+                        "gmv_vnd": rec.get("gmv_vnd", 0), "followers": rec.get("followers", 0),
+                        "product_ids": rec.get("product_ids", []), "detail": detail,
+                    })
+                    print(
+                        f"  [✅ 内嵌IM已精准赋能催拍] @{handle} "
+                        f"(GMV={rec.get('gmv_vnd', 0):,}₫ | SKU={rec['product_ids'][0][-6:]} | {detail})",
+                        flush=True,
+                    )
+                else:
+                    print(f"  [WARN] row inline IM @{handle} skipped: {detail}", flush=True)
+            except Exception as exc:
+                print(f"  [WARN] row inline DM @{handle} failed: {exc}", flush=True)
     return sent
 
 
@@ -493,7 +785,7 @@ def run_wf6d(max_nudges: int = 12, cooldown_days: int = 4, cdp_port: int = 9222,
             br = p.chromium.connect_over_cdp(f"http://127.0.0.1:{cdp_port}", timeout=15000)
             ctx = br.contexts[0]
             page = ctx.new_page()
-            page.set_viewport_size({"width": 1520, "height": 940})
+            page.set_viewport_size({"width": 1600, "height": 1000})
             try:
                 captured: list[tuple[str, dict, dict]] = []
 
@@ -587,10 +879,10 @@ def run_wf6d(max_nudges: int = 12, cooldown_days: int = 4, cdp_port: int = 9222,
                 print(f"  [精准催拍池] 去重后={len(combined)} 人 | 过冷却可触达={len(eligible)} 人 | 本轮上限={max_nudges}", flush=True)
 
                 if max_nudges > 0:
-                    # Primary path: use TikTok's built-in inline IM drawer right on the 处理中 table rows!
+                    # Primary path: use TikTok's built-in inline IM popup right on the 处理中 table rows (VIP-priority first)!
                     dm_nudged.extend(
                         _nudge_via_inprog_inline_drawer(
-                            page, by_handle, ledger, now_ts, ts_vn, cooldown_sec, max_nudges, dry_run
+                            page, by_handle, eligible, ledger, now_ts, ts_vn, cooldown_sec, max_nudges, dry_run
                         )
                     )
             finally:
