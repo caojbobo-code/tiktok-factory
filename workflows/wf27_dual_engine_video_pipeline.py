@@ -126,7 +126,19 @@ def _run_4080_track(
     return [_run_cmd(cmd, f"4080_WAN21:{'+'.join(wf7_skus)}", timeout_s=900)]
 
 
-def _run_wf17_stage(render_specs: list[tuple[str, str, int]]) -> list[dict]:
+def _run_dirty_track(dirty_skus: list[str], dirty_engine: str, dirty_limit: int) -> list[dict]:
+    if not dirty_skus or dirty_limit <= 0:
+        return []
+    cmd = [
+        sys.executable, "-u", str(ROOT / "workflows" / "wf27b_dirty_pain_shot_factory.py"),
+        "--engine", dirty_engine,
+        "--skus", ",".join(dirty_skus),
+        "--limit", str(dirty_limit),
+    ]
+    return [_run_cmd(cmd, f"WF27B_DIRTY:{dirty_engine}:{'+'.join(dirty_skus)}", timeout_s=1800)]
+
+
+def _run_wf17_stage(render_specs: list[tuple[str, str, int]], auto_dirty_top: bool = True) -> list[dict]:
     out: list[dict] = []
     for sku, only_slots, count in render_specs:
         cmd = [
@@ -135,6 +147,8 @@ def _run_wf17_stage(render_specs: list[tuple[str, str, int]]) -> list[dict]:
             "--voice-engine", "ugc",
             "--max-rounds", "2",
         ]
+        if auto_dirty_top:
+            cmd.append("--auto-dirty-top")
         if only_slots:
             cmd.extend(["--only-slots", only_slots, "--target-pass", str(len([s for s in only_slots.split(",") if s.strip()]))])
         else:
@@ -152,6 +166,7 @@ def _snapshot_shot_bank(skus: list[str]) -> dict[str, dict]:
             "total_hook_clips": len(fs),
             "muse_3lock_clips": [n for n in fs if n.startswith("muse_3lock_")],
             "wan4080_clips": [n for n in fs if n.startswith("ai_hook_")],
+            "dirty_pain_clips": [n for n in fs if n.startswith("dirty_")],
         }
     return snap
 
@@ -169,6 +184,9 @@ def main():
     ap.add_argument("--no-reuse-frames", action="store_true", help="Force fresh Gemini first-frame generation in WF7")
     ap.add_argument("--wf17-renders", default="dishcloth_zero_vn|V25_DUAL_MUSE_PAN,V25_DUAL_MUSE_NONSTICK|2",
                     help="Semicolon-separated sku|only_slots|count specs to assemble after shot generation")
+    ap.add_argument("--dirty-skus", default="", help="Optional SKUs for WF27B dirty-pain TOP shot generation (e.g. dishcloth_zero_vn)")
+    ap.add_argument("--dirty-engine", default="local_4080", choices=["local_4080", "ark_seedance_480p", "minimax_h3_480p"])
+    ap.add_argument("--dirty-limit", type=int, default=0, help="Number of dirty-pain shots to generate via WF27B")
     ap.add_argument("--skip-wf17", action="store_true")
     args = ap.parse_args()
 
@@ -182,6 +200,7 @@ def main():
         parts = tok.split(":", 1)
         muse_jobs.append((parts[0], parts[1] if len(parts) > 1 else "default"))
     wf7_skus = [x.strip() for x in args.wf7_skus.split(",") if x.strip()]
+    dirty_skus = [x.strip() for x in args.dirty_skus.split(",") if x.strip()]
 
     render_specs: list[tuple[str, str, int]] = []
     if not args.skip_wf17 and args.wf17_renders.strip():
@@ -192,23 +211,27 @@ def main():
             cnt = int(p[2]) if len(p) > 2 and p[2].strip().isdigit() else 1
             render_specs.append((sku, slots, cnt))
 
-    tracked_skus = sorted({s for s, _ in muse_jobs} | set(wf7_skus) | {s for s, _, _ in render_specs})
+    tracked_skus = sorted({s for s, _ in muse_jobs} | set(wf7_skus) | set(dirty_skus) | {s for s, _, _ in render_specs})
     before_snap = _snapshot_shot_bank(tracked_skus)
 
-    # STAGE 1+2: Run Track A (Muse 3-Lock Cloud) AND Track B (Local RTX 4080 Wan2.1-VACE) IN PARALLEL!
-    print("\n=== 阶段 1/2：双引擎并行补血 (Muse 3-Lock ∥ Local 4080 Wan2.1-VACE) ===", flush=True)
+    # STAGE 1+2: Run Track A (Muse 3-Lock Cloud) AND Local 4080 (WF7 + optional WF27B sequential on GPU) IN PARALLEL!
+    print("\n=== 阶段 1/2：双引擎并行补血 (Muse 3-Lock ∥ Local 4080 Wan2.1-VACE + WF27B 脏镜头工厂) ===", flush=True)
+    dirty_res: list[dict] = []
     with ThreadPoolExecutor(max_workers=2) as pool:
         f_muse = pool.submit(_run_muse_track, muse_jobs if health["muse_ok"] else [], args.muse_workers)
-        f_4080 = pool.submit(
-            _run_4080_track,
-            wf7_skus if health["comfy_ok"] else [],
-            args.wf7_next_missing,
-            args.use_gemini_frames,
-            args.retry_quarantined,
-            args.no_reuse_frames,
-        )
+        def _gpu_seq():
+            w = _run_4080_track(
+                wf7_skus if health["comfy_ok"] else [],
+                args.wf7_next_missing,
+                args.use_gemini_frames,
+                args.retry_quarantined,
+                args.no_reuse_frames,
+            )
+            d = _run_dirty_track(dirty_skus, args.dirty_engine, args.dirty_limit) if (dirty_skus and args.dirty_limit > 0) else []
+            return w, d
+        f_gpu = pool.submit(_gpu_seq)
         muse_res = f_muse.result()
-        wan_res = f_4080.result()
+        wan_res, dirty_res = f_gpu.result()
 
     after_snap = _snapshot_shot_bank(tracked_skus)
 
@@ -216,7 +239,7 @@ def main():
     wf17_res: list[dict] = []
     if render_specs:
         print("\n=== 阶段 3：WF17 双引擎合体成片渲染 + AI 审计官质检 ===", flush=True)
-        wf17_res = _run_wf17_stage(render_specs)
+        wf17_res = _run_wf17_stage(render_specs, auto_dirty_top=True)
 
     summary = {
         "ts_vn": ts_vn,
@@ -225,6 +248,7 @@ def main():
         "after_shot_bank": after_snap,
         "muse_results": muse_res,
         "wan4080_results": wan_res,
+        "dirty_results": dirty_res,
         "wf17_results": wf17_res,
     }
     REPORT_JSON.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")

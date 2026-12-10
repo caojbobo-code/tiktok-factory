@@ -1745,6 +1745,8 @@ def render_elite_video(
     voice_engine: str = "ugc",
     persona_id: str = "",
     sku_name: str = "dishcloth_zero_vn",
+    auto_dirty_top: bool = False,
+    used_dirty_tops: set[str] | None = None,
 ) -> dict:
     """Render one complete Native-UGC V2.2 TikTok video with expressive VN persona voice, physical ASMR bed,
     clean TikTok-native outlined captions, 0-2.4s punch hook & final-3.2s live SKU promo card.
@@ -1816,7 +1818,34 @@ def render_elite_video(
             sp = work / f"seg_{idx}.mp4"
             if idx == 0 and spec.get("split_vs") and bank:
                 all_by_nm = {c["name"]: c["path"] for cl in bank.values() for c in cl}
-                top_p = all_by_nm.get(str(spec.get("split_top_clip") or "")) or clip["path"]
+                req_top = str(spec.get("split_top_clip") or "").strip()
+                top_p = all_by_nm.get(req_top)
+                dirty_pool = [c for c in bank.get("01_hook_pain", []) if str(c.get("name", "")).startswith("dirty_")]
+                if dirty_pool and (auto_dirty_top or req_top.upper() in ("", "AUTO_DIRTY") or top_p is None):
+                    used_set = used_dirty_tops if used_dirty_tops is not None else set()
+                    avail = [c for c in dirty_pool if c["name"] not in used_set] or dirty_pool
+                    hint_txt = " ".join([
+                        str(spec.get("id") or ""),
+                        str(spec.get("split_top_label") or ""),
+                        str(spec.get("hook_line1") or ""),
+                        " ".join(spec.get("split_top_keywords") or []),
+                    ]).lower()
+                    def _dirty_match_score(item: dict) -> tuple[int, str]:
+                        nm = item["name"].lower()
+                        sc_v = 0
+                        for kw in ("burnt", "pan", "wok", "rust", "steel", "nonstick", "sponge", "mold", "stove", "chili", "hood", "grease", "lid", "sink", "limescale", "glass", "faucet", "window", "track", "grout"):
+                            if kw in nm and (kw in hint_txt or (kw == "sponge" and "mút" in hint_txt) or (kw == "pan" and ("nồi" in hint_txt or "chảo" in hint_txt)) or (kw == "chili" and "ớt" in hint_txt) or (kw == "grease" and "dầu" in hint_txt) or (kw == "rust" and ("rỉ" in hint_txt or "sắt" in hint_txt))):
+                                sc_v += 1
+                        return (sc_v, nm)
+                    rng_d = random.Random(seed * 41 + round_idx * 13)
+                    rng_d.shuffle(avail)
+                    avail.sort(key=_dirty_match_score, reverse=True)
+                    chosen_dirty = avail[0]
+                    top_p = chosen_dirty["path"]
+                    used_set.add(chosen_dirty["name"])
+                    print(f"    [WF17-DIRTY-TOP] {spec['id']} -> {chosen_dirty['name']}", flush=True)
+                if top_p is None:
+                    top_p = clip["path"]
                 bot_p = all_by_nm.get(str(spec.get("split_bottom_clip") or "")) or clip["path"]
                 if top_p == bot_p:
                     # Never allow identical clip on both halves of a VS split-screen!
@@ -2208,6 +2237,7 @@ def main():
     ap.add_argument("--persona", default="", help="Optional Vietnamese voice persona ID from config/vn_voice_bank.json")
     ap.add_argument("--legacy-hardad", action="store_true", help="Disable V2.2 Native-UGC visuals/ASMR and use legacy dark-box banner style")
     ap.add_argument("--target-account", default="", help="Optional TikTok channel account alias (from config/channel_accounts.json) for WF5")
+    ap.add_argument("--auto-dirty-top", action="store_true", help="Prefer fresh zero-repeat WF27B dirty_*.mp4 clips for split-screen TOP pain panel")
     args = ap.parse_args()
 
     sku_dir = Path(args.sku_dir)
@@ -2236,6 +2266,7 @@ def main():
     approved: list[dict] = []
     rejected_final: list[dict] = []
     global_blacklist: set[str] = set()
+    used_dirty_tops: set[str] = set()
     approved_dhashes: list[int] = []
     t_start = time.time()
 
@@ -2284,6 +2315,8 @@ def main():
                 voice_engine=args.voice_engine,
                 persona_id=args.persona,
                 sku_name=canon_sku,
+                auto_dirty_top=args.auto_dirty_top,
+                used_dirty_tops=used_dirty_tops,
             )
             render_sec = round(time.time() - t0, 1)
 
