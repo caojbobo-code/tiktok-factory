@@ -252,16 +252,23 @@ def create_single_sku_gmvmax(
             published = False
             if not dry_run and picked != "none" and dom_ok:
                 pub_btn = pg.get_by_role("button", name="发布").last
+                pub_btn.scroll_into_view_if_needed()
                 pub_btn.click(timeout=8000)
-                pg.wait_for_timeout(6000)
-                for ok_txt in ("确认", "确定", "继续发布", "发布"):
-                    mb = pg.locator("[role='dialog'] button, .arco-modal button").filter(has_text=ok_txt)
-                    if mb.count() > 0:
-                        try:
-                            mb.last.click(timeout=4000)
-                            pg.wait_for_timeout(4000)
-                        except Exception:
-                            pass
+                # Wait up to 20s for TikTok's submit spinner to finish redirecting to dashboard (or show confirm modal)
+                try:
+                    pg.wait_for_url("**/ads-creation/dashboard**", timeout=20000)
+                except Exception:
+                    for ok_txt in ("确认", "确定", "继续发布", "仍然发布", "发布"):
+                        mb = pg.locator("[role='dialog'] button, .arco-modal button, .theme-arco-modal button").filter(has_text=ok_txt)
+                        if mb.count() > 0:
+                            try:
+                                mb.last.click(timeout=4000)
+                                pg.wait_for_timeout(5000)
+                            except Exception:
+                                pass
+                    pg.wait_for_timeout(6000)
+                after_pub_shot = ev_dir / f"wf12b_after_pub_{product_id}.png"
+                pg.screenshot(path=str(after_pub_shot))
                 published = True
 
             # Verify on dashboard reload
