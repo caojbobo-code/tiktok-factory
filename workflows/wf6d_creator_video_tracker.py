@@ -301,6 +301,18 @@ def _nudge_via_inprog_inline_drawer(
     """Click the inline chat button directly on 处理中 table rows to open TikTok's built-in IM drawer and send product-tailored nudges."""
     sent: list[dict] = []
     seen_this_run: set[str] = set()
+    # TikTok uses split virtual tables (left info rows vs right sticky action column), so pair each chat button by Y-coordinate!
+    row_infos = page.evaluate("""() => {
+        const out = [];
+        for (const tr of document.querySelectorAll('tr, [role="row"]')) {
+            const r = tr.getBoundingClientRect();
+            const txt = (tr.innerText || '').trim();
+            if (r.height > 20 && r.y > 120 && txt.length > 20) {
+                out.push({cy: r.y + r.height / 2, txt});
+            }
+        }
+        return out;
+    }""")
     chat_btns = page.locator(
         "button:has-text('联系'), button:has-text('消息'), a:has-text('联系'), "
         "[aria-label*='chat' i], [aria-label*='message' i], [data-tid*='im'], [class*='im-icon'], [class*='chat']"
@@ -313,18 +325,20 @@ def _nudge_via_inprog_inline_drawer(
         try:
             if not chat_btn.is_visible():
                 continue
+            bbox = chat_btn.bounding_box()
         except Exception:
             continue
-        row_txt = ""
-        for xp in ("xpath=ancestor::tr[1]", "xpath=ancestor::div[contains(@class,'row')][1]"):
-            try:
-                loc = chat_btn.locator(xp)
-                if loc.count() > 0:
-                    row_txt = loc.first.inner_text(timeout=800)
-                    if row_txt.strip():
-                        break
-            except Exception:
-                continue
+        if not bbox or bbox["y"] < 120:
+            continue
+        bcy = bbox["y"] + bbox["height"] / 2.0
+        best_txt = ""
+        best_dy = 45.0
+        for ri in row_infos:
+            dy = abs(ri["cy"] - bcy)
+            if dy < best_dy:
+                best_dy = dy
+                best_txt = ri["txt"]
+        row_txt = best_txt
         handle = _extract_handle_from_row_text(row_txt)
         if not handle or handle in seen_this_run:
             continue
