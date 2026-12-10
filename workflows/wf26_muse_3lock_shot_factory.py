@@ -82,14 +82,14 @@ SKU_3LOCK_PRESETS: dict[str, dict] = {
         },
     },
     "bathroom_magic_eraser_vn": {
-        "name_zh": "浴室玻璃水垢魔力擦 (Gió Mát同款双面灰砂+绿海绵芯)",
+        "name_zh": "浴室玻璃水垢魔力擦 V4 (Gió Mát同款 9.1x4.1cm 浅银灰细磨+白边+青绿光滑EVA芯)",
         "slot": "01_hook_pain",
         "ref_candidates": [
-            READY_DIR / "bathroom_magic_eraser_kimcat_v3" / "_raw_plates" / "raw_04_macro_layers.png",
-            READY_DIR / "bathroom_magic_eraser_kimcat_v3" / "sku_images" / "sku_01_goi_1_mieng.png",
-            READY_DIR / "bathroom_magic_eraser_v3" / "sku_images" / "sku_01_xanh_la_1_mieng.png",
+            PRODUCTS_DIR / "bathroom_magic_eraser_vn" / "product_identity.png",
+            READY_DIR / "bathroom_magic_eraser_kimcat_v4" / "sku_images" / "sku_01_goi_1_mieng.png",
+            READY_DIR / "bathroom_magic_eraser_kimcat_v4" / "images" / "main_04_v4_anatomy_size.png",
         ],
-        "product_dna": "exact straight-edged rectangular 3-layer sanding sponge block with flat fine-grit charcoal-grey abrasive layers on both top and bottom faces and a vibrant bright mint-green foam core in the middle from the reference image",
+        "product_dna": "exact slim slender elongated 9.1x4.1x1.2cm rounded-corner handheld pad with smooth fine light silver-grey micro-abrasive surfaces on both top and bottom, crisp thin pure-white trim rims, and a smooth solid bright turquoise-cyan closed-cell EVA foam core in the middle (NOT a thick dark black brick, NOT porous dish sponge) from the reference image",
         "before_scene": (
             "Vertical 9:16 candid handheld smartphone UGC photo inside a bright real Vietnamese bathroom. "
             "A woman's hand firmly holds the {dna} pressed flat at the top-right of a heavily calcified, cloudy white hard-water limescale glass shower door. "
