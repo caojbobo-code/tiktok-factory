@@ -247,24 +247,46 @@ def synth_vn_ugc_beat(
 
 
 def extract_clip_asmr_audio(src_mp4: Path, ss: float, dur: float, out_wav: Path) -> bool:
-    """If a source clip contains a real audio stream, extract & band-pass clean physical ASMR ambience."""
-    probe = subprocess.run([FFMPEG, "-hide_banner", "-i", str(src_mp4)], capture_output=True, text=True, encoding="utf-8", errors="replace")
-    if "Audio:" not in (probe.stderr or ""):
-        return False
-    try:
-        subprocess.run(
-            [FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
-             "-ss", f"{max(0.0, ss):.2f}", "-i", str(src_mp4), "-t", f"{dur:.3f}",
-             "-af", "highpass=f=220,lowpass=f=5200,dynaudnorm=f=150:g=11",
-             "-ar", "44100", "-ac", "1", str(out_wav)],
-            check=True,
-        )
-        return out_wav.exists() and out_wav.stat().st_size > 2000
-    except Exception:
-        return False
+    """DISABLED per 2026-12-10 Boss audio QC redline: extracting dynaudnorm raw audio from scraped
+    clips leaks clashing BGM, chopped voices, and harsh sink hiss under our Vietnamese voiceover."""
+    return False
 
 
 def generate_ugc_asmr_bed_wav(
+    total_dur: float,
+    beat_starts: list[float],
+    out_wav: Path,
+    category: str = "kitchen_cleaning",
+    seed: int = 0,
+) -> None:
+    """Studio-clean silent ambience bed (ZERO synthetic white/pink noise hiss!).
+    Per 2026-12-10 Boss audio QC redline, procedural numpy white-noise 'room tone / fake scrub / fake water'
+    is permanently banned. If a verified real royalty-free MP3 exists in `assets/bgm_clean/`, mix softly at -24dB;
+    otherwise output pure digital silence so the Vietnamese human voiceover stays 100% broadcast-clean!
+    """
+    bgm_dir = ROOT / "assets" / "bgm_clean"
+    real_mp3s = sorted(bgm_dir.glob("*.mp3")) if bgm_dir.exists() else []
+    if real_mp3s:
+        pick = real_mp3s[abs(seed) % len(real_mp3s)]
+        subprocess.run(
+            [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-stream_loop", "-1",
+             "-i", str(pick), "-t", f"{total_dur + 0.2:.3f}",
+             "-af", "volume=-24dB,afade=t=in:st=0:d=0.4,afade=t=out:st=" + f"{max(0.5, total_dur - 0.8):.2f}:d=0.8",
+             "-ar", "44100", "-ac", "1", str(out_wav)],
+            check=True,
+        )
+        return
+    # Pure digital silence — ZERO synthetic static/hiss noise!
+    subprocess.run(
+        [FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+         "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono",
+         "-t", f"{total_dur + 0.2:.3f}", str(out_wav)],
+        check=True,
+    )
+    return
+
+
+def _legacy_disabled_procedural_noise_do_not_call(
     total_dur: float,
     beat_starts: list[float],
     out_wav: Path,

@@ -15,6 +15,14 @@
       "category": "kitchen_cleaning",
       "verdict": "reject",
       "rule_zh": "严禁出现白色圆角手机画中画边框、画面中出现中文字符围裙、以及旧版29.9K静态尾卡"
+    },
+    {
+      "ts": "2026-12-10 21:29:00",
+      "file": "elite_v30_foam_rednet_mom_r2_20261210_081840.mp4",
+      "sku": "dishcloth_zero_vn",
+      "category": "kitchen_cleaning",
+      "verdict": "reject",
+      "rule_zh": "【老板一票否决】1) 严禁程序合成白噪音假ASMR与暴力拉高原片杂音(背景噪音极难听)；2) 严禁5个不同厨房/不同手/男画面配女声的廉价缝合混剪；3) 严禁码农感红框PIL贴片与5秒不动长字幕，必须对齐真实商业级画质与单场景一致性"
     }
   ],
   "benchmarks": []
