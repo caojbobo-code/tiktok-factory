@@ -94,6 +94,20 @@ def init_db(db_path: Path = DB_PATH) -> sqlite3.Connection:
         CREATE INDEX IF NOT EXISTS idx_creators_tier ON creators(tier, gmv_vnd DESC);
         """
     )
+    # Safe additive column migrations for existing DBs
+    existing_cols = {r[1] for r in conn.execute("PRAGMA table_info(creators)").fetchall()}
+    for col_name, col_def in [
+        ("creator_oec_id", "TEXT DEFAULT ''"),
+        ("whatsapp", "TEXT DEFAULT ''"),
+        ("contact_source", "TEXT DEFAULT ''"),
+        ("backend_checked_at", "TEXT DEFAULT ''"),
+    ]:
+        if col_name not in existing_cols:
+            conn.execute(f"ALTER TABLE creators ADD COLUMN {col_name} {col_def};")
+    # Tag previously bio-extracted Zalo rows with source if blank
+    conn.execute(
+        "UPDATE creators SET contact_source='公开主页Bio' WHERE (contact_source='' OR contact_source IS NULL) AND (zalo_phone!='' OR zalo_link!='')"
+    )
     conn.commit()
     return conn
 
@@ -220,16 +234,20 @@ def upsert_creator(conn: sqlite3.Connection, rec: dict) -> bool:
     bio_text = str(rec.get("bio_text") or "").strip() or (cur[17] if cur else "")
     prods = str(rec.get("products_cooperated") or "").strip() or (cur[18] if cur else "")
     notes = str(rec.get("notes") or "").strip() or (cur[19] if cur else "")
+    cid = str(rec.get("creator_oec_id") or "").strip()
 
     if cur:
         conn.execute(
             """UPDATE creators SET handle=?, nick=?, source=?, sample_stage=?, tier=?, gmv_vnd=?, units_sold=?,
                followers=?, credit_score=?, fulfillment_rate=?, ecom_level=?, is_star=?, avg_views=?,
                zalo_phone=?, zalo_link=?, zalo_status=?, email=?, bio_link=?, bio_text=?,
-               products_cooperated=?, notes=?, updated_at=? WHERE handle_lower=?""",
+               products_cooperated=?, notes=?,
+               creator_oec_id = CASE WHEN ?!='' THEN ? ELSE creator_oec_id END,
+               updated_at=? WHERE handle_lower=?""",
             (
                 handle, nick, source, stage, tier, gmv, units, followers, score, ful, level, star, views,
-                zalo_phone, zalo_link, zalo_status, email, bio_link, bio_text, prods, notes, now, hl,
+                zalo_phone, zalo_link, zalo_status, email, bio_link, bio_text, prods, notes,
+                cid, cid, now, hl,
             ),
         )
     else:
@@ -238,11 +256,11 @@ def upsert_creator(conn: sqlite3.Connection, rec: dict) -> bool:
                 handle_lower, handle, nick, source, sample_stage, tier, gmv_vnd, units_sold,
                 followers, credit_score, fulfillment_rate, ecom_level, is_star, avg_views,
                 zalo_phone, zalo_link, zalo_status, email, bio_link, bio_text,
-                products_cooperated, notes, bio_scanned_at, created_at, updated_at
-            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                products_cooperated, notes, creator_oec_id, bio_scanned_at, created_at, updated_at
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (
                 hl, handle, nick, source, stage, tier, gmv, units, followers, score, ful, level, star, views,
-                zalo_phone, zalo_link, zalo_status, email, bio_link, bio_text, prods, notes, "", now, now,
+                zalo_phone, zalo_link, zalo_status, email, bio_link, bio_text, prods, notes, cid, "", now, now,
             ),
         )
     return True
@@ -279,11 +297,20 @@ def _extract_group_creator(g: dict, stage_label: str) -> dict | None:
         pid = str(r.get("product_id") or (r.get("product_info") or {}).get("product_id") or "").strip()
         if pid and pid not in pids:
             pids.append(pid)
+    cid = str(
+        ci.get("creator_oec_id")
+        or ci.get("creator_id")
+        or ag.get("creator_oec_id")
+        or ag.get("creator_id")
+        or ag.get("group_id")
+        or ""
+    ).strip()
     return {
         "handle": h,
         "nick": str(ci.get("nick_name") or ci.get("nickname") or ag.get("creator_nick_name") or "").strip(),
         "source": "kimcat_sample",
         "sample_stage": stage_label,
+        "creator_oec_id": cid,
         "gmv_vnd": ci.get("gmv") or ag.get("gmv"),
         "units_sold": ci.get("units_sold") or ci.get("item_sold") or ag.get("units_sold") or ag.get("item_sold"),
         "followers": ci.get("follower_cnt") or ci.get("followers") or ag.get("follower_cnt"),
@@ -589,10 +616,12 @@ def import_external_excel(conn: sqlite3.Connection, file_path: Path, source_tag:
 
 
 def _normalize_vn_phone(raw: str) -> str:
-    """Normalize Vietnam mobile phone numbers (03x/05x/07x/08x/09x or +84...) to canonical 10-digit `0xxxxxxxxx`."""
+    """Normalize Vietnam mobile phone numbers (03x/05x/07x/08x/09x, 9-digit missing leading 0, or +84...) to canonical 10-digit `0xxxxxxxxx`."""
     digits = re.sub(r"[^\d]", "", raw or "")
     if digits.startswith("84") and len(digits) == 11:
         digits = "0" + digits[2:]
+    elif len(digits) == 9 and digits[0] in ("3", "5", "7", "8", "9"):
+        digits = "0" + digits
     if re.fullmatch(r"0(?:3|5|7|8|9)\d{8}", digits):
         return digits
     return ""
@@ -847,6 +876,164 @@ def scan_public_bios(conn: sqlite3.Connection, limit: int = 500, workers: int = 
     return {"scanned": scanned, "attempted": len(rows), "zalo_found": zalo_found, "email_found": email_found, "link_found": link_found}
 
 
+def fetch_backend_contacts(
+    conn: sqlite3.Connection,
+    cdp_port: int = 9222,
+    limit: int = 600,
+    delay_ms: int = 350,
+    force: bool = False,
+) -> dict:
+    """
+    Fetch official TikTok Shop Affiliate Seller-authorized creator contact info
+    (`GET /api_sens/v1/affiliate/cmp/contact`: field 32=Zalo, field 1=WhatsApp/Phone, field 2=Email)
+    politely with rate-limit/quota protection for cooperated creators with `creator_oec_id`.
+    """
+    from cdp_lock import acquire_cdp_lock, ensure_cdp_browser
+    from playwright.sync_api import sync_playwright
+
+    where = "WHERE length(creator_oec_id) > 0" if force else "WHERE length(creator_oec_id) > 0 AND (backend_checked_at = '' OR backend_checked_at IS NULL)"
+    rows = conn.execute(
+        f"""SELECT handle_lower, handle, creator_oec_id, zalo_phone, zalo_link, email, whatsapp, contact_source
+            FROM creators {where}
+            ORDER BY CASE tier WHEN 'S' THEN 1 WHEN 'A' THEN 2 WHEN 'B' THEN 3 WHEN 'C' THEN 4 ELSE 5 END,
+                     gmv_vnd DESC, units_sold DESC
+            LIMIT ?""",
+        (limit,),
+    ).fetchall()
+
+    if not rows:
+        print("[BACKEND CONTACTS] No unchecked creators with creator_oec_id!", flush=True)
+        return {"checked": 0, "zalo_hits": 0, "wa_hits": 0, "email_hits": 0}
+
+    print(f"[BACKEND CONTACTS] Querying official TikTok Affiliate contact API for {len(rows)} cooperated creators...", flush=True)
+    checked = 0
+    zalo_hits = 0
+    wa_hits = 0
+    email_hits = 0
+    err_streak = 0
+    now = _now_vn()
+
+    with acquire_cdp_lock("WF30_BACKEND_CONTACTS", wait_timeout_s=240, port=cdp_port):
+        if int(cdp_port) == 9222:
+            ensure_cdp_browser(port=9222, sync_from_port=9223)
+        with sync_playwright() as p:
+            br = p.chromium.connect_over_cdp(f"http://127.0.0.1:{cdp_port}", timeout=20000)
+            page = br.contexts[0].new_page()
+            try:
+                page.goto(SAMPLE_URL, wait_until="domcontentloaded", timeout=45000)
+                page.wait_for_timeout(4000)
+
+                for idx, (hl, h, cid, old_zp, old_zl, old_em, old_wa, old_cs) in enumerate(rows, 1):
+                    try:
+                        res = page.evaluate(
+                            """async ([cid, shopId]) => {
+                                const u = `https://affiliate.tiktok.com/api_sens/v1/affiliate/cmp/contact?creator_oecuid=${encodeURIComponent(cid)}&shop_id=${shopId}&shop_region=VN&scene=10&user_language=zh-CN&aid=4331&app_name=i18n_ecom_alliance&oec_seller_id=${shopId}`;
+                                const ctrl = new AbortController();
+                                const tid = setTimeout(() => ctrl.abort(), 10000);
+                                try {
+                                    const r = await fetch(u, {method: 'GET', credentials: 'include', signal: ctrl.signal});
+                                    const txt = await r.text();
+                                    return {status: r.status, json: JSON.parse(txt)};
+                                } catch (e) {
+                                    return {status: 0, error: String(e)};
+                                } finally {
+                                    clearTimeout(tid);
+                                }
+                            }""",
+                            [cid, SHOP_ID],
+                        )
+                    except Exception as exc:
+                        res = {"status": 0, "error": str(exc)[:100]}
+                    j = (res or {}).get("json") or {}
+                    code = j.get("code", -1)
+                    if res.get("status") != 200 or code != 0:
+                        err_streak += 1
+                        print(f"  [WARN] @{h} cid={cid} status={res.get('status')} code={code} err={res.get('error', j.get('message'))}", flush=True)
+                        if err_streak >= 2 or "Unexpected end of JSON" in str(res.get("error") or ""):
+                            print("  [STOP] TikTok official contact view quota/rate window reached; stopping politely and saving progress.", flush=True)
+                            break
+                        page.wait_for_timeout(1500)
+                        continue
+
+                    err_streak = 0
+                    checked += 1
+                    c_list = j.get("contact_info") or []
+                    bk_zalo = ""
+                    bk_wa = ""
+                    bk_email = ""
+                    for item in c_list:
+                        fld = int(item.get("field") or 0)
+                        val = str(item.get("value") or "").strip()
+                        if not val:
+                            continue
+                        if fld in (32, 22):  # Official Zalo field
+                            norm = _normalize_vn_phone(val)
+                            bk_zalo = norm or val
+                        elif fld in (1, 3):  # Official WhatsApp / Phone field
+                            norm = _normalize_vn_phone(val)
+                            bk_wa = norm or val
+                        elif fld in (2, 4):  # Official Email field
+                            bk_email = val.lower()
+
+                    if bk_zalo:
+                        zalo_hits += 1
+                    if bk_wa:
+                        wa_hits += 1
+                    if bk_email:
+                        email_hits += 1
+
+                    # Merge cleanly with existing public bio contacts and label source transparently
+                    had_bio_zalo = bool(old_zp) and ("公开主页" in (old_cs or "") or not old_cs)
+                    final_zp = old_zp or ""
+                    final_zl = old_zl or ""
+                    final_cs = old_cs or ""
+
+                    if bk_zalo:
+                        # Prefer official backend Zalo (or mark dual-verified if bio also had it)
+                        final_zp = bk_zalo
+                        norm_bk = _normalize_vn_phone(bk_zalo)
+                        final_zl = f"https://zalo.me/{norm_bk}" if norm_bk else (bk_zalo if bk_zalo.startswith("http") else f"https://zalo.me/{bk_zalo}")
+                        final_cs = "后台+主页双核验" if had_bio_zalo else "官方后台Zalo"
+                    elif not final_zp and bk_wa and _normalize_vn_phone(bk_wa):
+                        # Vietnam WhatsApp/Phone 0[35789]xxxxxxxx is usable on Zalo lookup too; tag clearly
+                        norm_wa = _normalize_vn_phone(bk_wa)
+                        final_zp = norm_wa
+                        final_zl = f"https://zalo.me/{norm_wa}"
+                        final_cs = "官方后台手机号(可搜Zalo)"
+
+                    final_wa = bk_wa or old_wa or ""
+                    final_em = bk_email or old_em or ""
+
+                    conn.execute(
+                        """UPDATE creators SET
+                             zalo_phone = ?,
+                             zalo_link = ?,
+                             whatsapp = ?,
+                             email = ?,
+                             contact_source = ?,
+                             backend_checked_at = ?,
+                             updated_at = ?
+                           WHERE handle_lower = ?""",
+                        (final_zp, final_zl, final_wa, final_em, final_cs, now, now, hl),
+                    )
+                    if bk_zalo or bk_wa:
+                        print(f"  [🏦 BACKEND HIT #{idx}] @{h:<24s} | Zalo={bk_zalo or '-'} | WA/Tel={bk_wa or '-'} | Email={bk_email or '-'} | Src={final_cs}", flush=True)
+                    if idx % 10 == 0:
+                        conn.commit()
+                    if idx % 25 == 0:
+                        print(f"  [PROGRESS] {idx}/{len(rows)} checked | bk_Zalo={zalo_hits} | bk_WA={wa_hits} | bk_Email={email_hits}", flush=True)
+                    page.wait_for_timeout(max(180, int(delay_ms)))
+                conn.commit()
+            finally:
+                try:
+                    page.close()
+                except Exception:
+                    pass
+
+    print(f"[BACKEND CONTACTS DONE ✅] checked={checked}/{len(rows)} | bk_Zalo={zalo_hits} | bk_WA={wa_hits} | bk_Email={email_hits}", flush=True)
+    return {"checked": checked, "zalo_hits": zalo_hits, "wa_hits": wa_hits, "email_hits": email_hits}
+
+
 def export_crm_excel(conn: sqlite3.Connection, out_path: Path = EXPORT_XLSX) -> dict:
     """Export formatted 3-sheet Excel Digital Asset Workbook."""
     import openpyxl
@@ -875,8 +1062,9 @@ def export_crm_excel(conn: sqlite3.Connection, out_path: Path = EXPORT_XLSX) -> 
     ws1.title = "已落地Zalo可建联"
     cols1 = [
         ("分级", 8), ("TikTok账号", 22), ("昵称", 20), ("Zalo手机号", 16), ("一键加Zalo链接", 28),
+        ("联系方式来源", 22), ("WhatsApp/后台电话", 18), ("邮箱", 26),
         ("历史GMV(₫)", 16), ("成交件数", 10), ("粉丝数", 12), ("评分", 8), ("履约率%", 10),
-        ("本店阶段", 12), ("来源", 16), ("邮箱", 24), ("Bio外链", 28), ("建联状态", 12), ("主页签名原文", 42),
+        ("本店阶段", 12), ("来源库", 16), ("Bio外链", 26), ("建联状态", 12), ("主页签名原文", 40),
     ]
     for ci, (cname, w) in enumerate(cols1, 1):
         c = ws1.cell(1, ci, cname)
@@ -888,8 +1076,9 @@ def export_crm_excel(conn: sqlite3.Connection, out_path: Path = EXPORT_XLSX) -> 
     ws1.freeze_panes = "A2"
 
     zalo_rows = conn.execute(
-        """SELECT tier, handle, nick, zalo_phone, zalo_link, gmv_vnd, units_sold, followers,
-                  credit_score, fulfillment_rate, sample_stage, source, email, bio_link, zalo_status, bio_text
+        """SELECT tier, handle, nick, zalo_phone, zalo_link, contact_source, whatsapp, email,
+                  gmv_vnd, units_sold, followers, credit_score, fulfillment_rate, sample_stage,
+                  source, bio_link, zalo_status, bio_text
            FROM creators
            WHERE (zalo_phone != '' OR zalo_link != '')
            ORDER BY CASE tier WHEN 'S' THEN 1 WHEN 'A' THEN 2 WHEN 'B' THEN 3 WHEN 'C' THEN 4 ELSE 5 END,
@@ -910,7 +1099,7 @@ def export_crm_excel(conn: sqlite3.Connection, out_path: Path = EXPORT_XLSX) -> 
             elif ci == 5 and val:
                 c.hyperlink = str(val)
                 c.font = link_font
-            elif ci in (6, 7, 8):
+            elif ci in (9, 10, 11):
                 c.number_format = "#,##0"
 
     # Sheet 2: Full KOC CRM Asset Database
@@ -925,8 +1114,9 @@ def export_crm_excel(conn: sqlite3.Connection, out_path: Path = EXPORT_XLSX) -> 
     ws2.freeze_panes = "A2"
 
     all_rows = conn.execute(
-        """SELECT tier, handle, nick, zalo_phone, zalo_link, gmv_vnd, units_sold, followers,
-                  credit_score, fulfillment_rate, sample_stage, source, email, bio_link, zalo_status, bio_text
+        """SELECT tier, handle, nick, zalo_phone, zalo_link, contact_source, whatsapp, email,
+                  gmv_vnd, units_sold, followers, credit_score, fulfillment_rate, sample_stage,
+                  source, bio_link, zalo_status, bio_text
            FROM creators
            ORDER BY CASE WHEN zalo_phone != '' OR zalo_link != '' THEN 0 ELSE 1 END,
                     CASE tier WHEN 'S' THEN 1 WHEN 'A' THEN 2 WHEN 'B' THEN 3 WHEN 'C' THEN 4 ELSE 5 END,
@@ -947,34 +1137,43 @@ def export_crm_excel(conn: sqlite3.Connection, out_path: Path = EXPORT_XLSX) -> 
             elif ci == 5 and val:
                 c.hyperlink = str(val)
                 c.font = link_font
-            elif ci in (6, 7, 8):
+            elif ci in (9, 10, 11):
                 c.number_format = "#,##0"
 
     # Sheet 3: Executive KPI Summary & Safe Zalo Playbook
     ws3 = wb.create_sheet("资产统计与安全建联SOP")
     total_cnt = len(all_rows)
     zalo_cnt = len(zalo_rows)
-    email_cnt = sum(1 for r in all_rows if r[12])
-    biolink_cnt = sum(1 for r in all_rows if r[13])
+    email_cnt = sum(1 for r in all_rows if r[7])
+    wa_cnt = sum(1 for r in all_rows if r[6])
+    biolink_cnt = sum(1 for r in all_rows if r[15])
     s_cnt = sum(1 for r in all_rows if r[0] == "S")
     a_cnt = sum(1 for r in all_rows if r[0] == "A")
     s_zalo = sum(1 for r in zalo_rows if r[0] == "S")
     a_zalo = sum(1 for r in zalo_rows if r[0] == "A")
+    src_bk_zalo = sum(1 for r in zalo_rows if "官方后台Zalo" in (r[5] or ""))
+    src_both = sum(1 for r in zalo_rows if "双核验" in (r[5] or ""))
+    src_bio = sum(1 for r in zalo_rows if "公开主页" in (r[5] or ""))
+    src_bk_tel = sum(1 for r in zalo_rows if "后台手机号" in (r[5] or ""))
 
     stats_rows = [
-        ("Kim Cát 越南达人 Zalo 数字资产库（KOC CRM）实时总览", _now_vn()),
+        ("Kim Cát 越南达人 Zalo 数字资产库（KOC CRM · 公开主页+官方后台双源合并）", _now_vn()),
         ("总沉淀合作达人数", total_cnt),
-        ("已成功提取公开商务 Zalo 号/链接", zalo_cnt),
-        ("其中 S 级大达人（已提取 Zalo / 总计）", f"{s_zalo} / {s_cnt}"),
-        ("其中 A 级高产达人（已提取 Zalo / 总计）", f"{a_zalo} / {a_cnt}"),
-        ("已提取商务邮箱数", email_cnt),
+        ("合并去重已落地 Zalo / 可直连手机号总数", zalo_cnt),
+        ("  ├─ 官方后台授权 Zalo（含与公开主页双核验）", f"{src_bk_zalo + src_both}（其中双核验 {src_both}）"),
+        ("  ├─ 公开主页 Bio 反混淆提取 Zalo", src_bio),
+        ("  └─ 官方后台手机号/WhatsApp（越南号可直接搜 Zalo）", src_bk_tel),
+        ("其中 S 级大达人（已落地 Zalo / 总计）", f"{s_zalo} / {s_cnt}"),
+        ("其中 A 级高产达人（已落地 Zalo / 总计）", f"{a_zalo} / {a_cnt}"),
+        ("已提取商务邮箱总数（后台+公开）", email_cnt),
+        ("已提取 WhatsApp/后台电话总数", wa_cnt),
         ("已提取 Linktree/Bio 外链数", biolink_cnt),
         ("", ""),
         ("【安全建联防封号铁律】", "1) 单个 Zalo 号每日主动加好友上限 <= 12-15 人，且优先从 S/A 级高 GMV 达人开始；"),
         ("【推荐首条越语开场白】", "Chào bạn! Mình là bên kho tổng Kim Cát Tâm Điện (Bình Dương) - đối tác gửi mẫu TikTok Shop. Shop đang có mã mới hoa hồng 15% + bơm Ads GMV Max hỗ trợ view + thưởng nóng khi ra đơn. Gửi bạn kịch bản mẫu quay 20s dễ chốt đơn nhé!"),
         ("【零风控规模化秘诀】", "强烈建议配合平阳仓「随样包裹 VIP KOC 卡片」让达人扫码主动加你的 Zalo，每日可承接 50-100+ 达人零封号！"),
     ]
-    ws3.column_dimensions["A"].width = 38
+    ws3.column_dimensions["A"].width = 44
     ws3.column_dimensions["B"].width = 88
     for ri, (k, v) in enumerate(stats_rows, 1):
         c1 = ws3.cell(ri, 1, k)
@@ -990,17 +1189,22 @@ def export_crm_excel(conn: sqlite3.Connection, out_path: Path = EXPORT_XLSX) -> 
         "updated_at_vn": _now_vn(),
         "total_creators": total_cnt,
         "zalo_extracted": zalo_cnt,
+        "zalo_backend_official": src_bk_zalo + src_both,
+        "zalo_dual_verified": src_both,
+        "zalo_public_bio_only": src_bio,
+        "zalo_backend_phone_fallback": src_bk_tel,
         "s_tier_total": s_cnt,
         "s_tier_with_zalo": s_zalo,
         "a_tier_total": a_cnt,
         "a_tier_with_zalo": a_zalo,
         "email_extracted": email_cnt,
+        "whatsapp_extracted": wa_cnt,
         "biolink_extracted": biolink_cnt,
         "excel_path": str(out_path),
         "db_path": str(DB_PATH),
     }
     SUMMARY_JSON.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"[EXPORT EXCEL ✅] {out_path} | total={total_cnt} | zalo={zalo_cnt} (S={s_zalo}/{s_cnt}, A={a_zalo}/{a_cnt})", flush=True)
+    print(f"[EXPORT EXCEL ✅] {out_path} | total={total_cnt} | zalo={zalo_cnt} (bk={src_bk_zalo+src_both}, bio={src_bio}, tel={src_bk_tel} | S={s_zalo}/{s_cnt}, A={a_zalo}/{a_cnt})", flush=True)
     return summary
 
 
@@ -1037,6 +1241,8 @@ def main():
     ap.add_argument("--import-excel", default="", help="Import an external Excel/CSV creator list")
     ap.add_argument("--source-tag", default="local_shop_top_excel")
     ap.add_argument("--scan-bios", action="store_true", help="Scan public TikTok bios for business Zalo/email/links")
+    ap.add_argument("--fetch-backend-contacts", action="store_true", help="Fetch seller-authorized backend Zalo/WhatsApp/Email via TikTok Affiliate API")
+    ap.add_argument("--delay-ms", type=int, default=350, help="Polite delay between backend contact API calls (ms)")
     ap.add_argument("--reparse-local", action="store_true", help="Re-decode stored bios offline with latest VN obfuscation rules")
     ap.add_argument("--force-rescan", action="store_true")
     ap.add_argument("--limit", type=int, default=600)
@@ -1053,9 +1259,11 @@ def main():
             import_external_excel(conn, Path(args.import_excel), source_tag=args.source_tag)
         if args.scan_bios:
             scan_public_bios(conn, limit=args.limit, workers=args.workers, force=args.force_rescan)
+        if args.fetch_backend_contacts:
+            fetch_backend_contacts(conn, cdp_port=args.cdp_port, limit=args.limit, delay_ms=args.delay_ms, force=args.force_rescan)
         if args.reparse_local:
             reparse_stored_bios(conn)
-        if args.export_excel or not (args.sync_kimcat or args.import_excel or args.scan_bios or args.reparse_local):
+        if args.export_excel or not (args.sync_kimcat or args.import_excel or args.scan_bios or args.fetch_backend_contacts or args.reparse_local):
             summary = export_crm_excel(conn)
             print(json.dumps(summary, ensure_ascii=False, indent=2), flush=True)
     finally:
