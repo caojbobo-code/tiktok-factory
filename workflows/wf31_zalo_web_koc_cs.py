@@ -98,56 +98,106 @@ def _extract_handle_from_text(txt: str) -> str:
     return ""
 
 
+def _build_sku_viral_script(low: str) -> str | None:
+    """Return a proven full-network viral 20s filming framework tailored to the SKU the creator mentions."""
+    if any(k in low for k in ("khăn", "lưới", "rửa bát", "rửa chén", "lau bếp")):
+        return (
+            "🔥 Khung kịch bản 20s Khăn lưới bạc (bên mình đã test chạy Ads ROI 4.5–5.3, hơn 8.000 đơn):\n"
+            "• 0–3s (Hook cận cảnh): Giơ miếng bùi nhùi sắt rỉ / miếng rửa bát cũ bám cặn bẩn -> 'Nhà ai còn dùng cái này chà chảo chống dính là xước hết lớp phủ luôn đó!'\n"
+            "• 4–12s (Demo 1 cảnh liền không cắt vụn): Cầm khăn lưới bạc 2 lớp tạo bọt chà thẳng lên đáy nồi dầu mỡ / chảo chống dính -> xả dưới vòi nước sạch bong, không bám dầu.\n"
+            "• 13–18s (Chứng minh độ bền): Vò mạnh khăn vẫn tơi sạch, phơi khô nhanh không hôi mốc.\n"
+            "• 19–22s (Chốt giỏ cam): '10–20 miếng có mấy chục cành dùng cả nửa năm, mình gắn link kho Bình Dương ngay giỏ góc trái nha!'\n"
+            "Bạn quay xong gửi link clip vào đây, bên mình check ổn là bơm Ads GMV Max kéo view ngay cho bạn nha!"
+        )
+    if any(k in low for k in ("dao", "lông mày", "cạo mặt", "tỉa")):
+        return (
+            "🔥 Khung kịch bản 20s Dao tỉa lông mày 2 đầu (khung viral 7.500+ đơn toàn sàn):\n"
+            "• 0–3s (Hook): Cận cảnh mở nắp 2 đầu (1 đầu dài cạo lông tơ mặt + 1 đầu ngắn tỉa viền chân mày) -> 'Giờ còn ai dùng dao lam dễ rách da để tỉa mày nữa trời!'\n"
+            "• 4–13s (Demo trực tiếp trên mặt/tay): Đưa nhẹ lưỡi macro chống xước đi 1 đường cực êm, zoom gần thấy lông tơ rơi sạch mà da không hề đỏ rát.\n"
+            "• 14–20s (Chốt giỏ cam): Gấp nắp gọn bỏ túi trang điểm -> 'Cả hộp / set 2 cây giá có mười mấy nghìn kho Bình Dương giao nhanh, link mình để góc trái nhé!'\n"
+            "Lên clip xong nhắn link qua đây bên mình ưu tiên bơm Ads GMV Max đẩy đơn giúp bạn luôn!"
+        )
+    if any(k in low for k in ("laptop", "giá đỡ", "chân đế", "tản nhiệt")):
+        return (
+            "🔥 Khung kịch bản 20s Giá đỡ laptop mini vô hình (khung ROI 4.8 bên mình đã chạy nghìn đơn):\n"
+            "• 0–3s (Hook so sánh): Bỏ chiếc giá đỡ cồng kềnh sang 1 bên -> bóc cặp chân đế hợp kim kẽm siêu mỏng 7mm dán thẳng đáy laptop.\n"
+            "• 4–13s (Demo công năng): Bật chân đế 'tách' 1 tiếng cực đã tay -> nghiêng góc công thái học gõ phím đỡ mỏi cổ + thoáng gầm tản nhiệt máy mát rượi.\n"
+            "• 14–20s (Chốt giỏ cam): Gập phẳng lại bỏ vừa túi chống sốc mang đi làm/đi học -> 'Nhỏ mà có võ, mấy chục cành mình gắn ngay giỏ hàng góc trái nha!'\n"
+            "Quay xong nhớ gửi link để bên mình test bơm Ads GMV Max đẩy view cho clip nhé!"
+        )
+    if any(k in low for k in ("bọt biển", "bông rửa mặt", "rửa mặt")):
+        return (
+            "🔥 Khung kịch bản 20s Bông rửa mặt oval có quai cầm (khung top 4.000+ đơn):\n"
+            "• 0–3s (Hook): Ngâm miếng bọt biển vào nước nở phồng siêu mềm + xỏ ngón tay vào quai cầm chắc chắn không tuột.\n"
+            "• 4–13s (Demo tạo bọt): Nhỏ sữa rửa mặt bóp nhẹ tạo bọt bông mịn, lau sạch cánh mũi / tẩy trang cực êm không rát da.\n"
+            "• 14–20s (Chốt giỏ cam): Xả nước vắt khô treo gọn -> 'Combo 2–3 miếng giá kho siêu hời, mình để link chính hãng góc trái nha!'\n"
+            "Bạn lên video xong gửi link qua đây bên mình hỗ trợ bơm Ads GMV Max luôn nhé!"
+        )
+    return None
+
+
 def _classify_and_build_reply(zalo_name: str, msg_text: str) -> tuple[str, str, bool]:
-    """Return (intent, vietnamese_reply, needs_boss_escalation)."""
+    """Return (intent, vietnamese_reply, needs_boss_escalation) using Boss's 7,000–8,000 orders/mo store operator persona."""
     low = (msg_text or "").lower()
 
     # L2 Escalation: Paid booking fee / pricing negotiation / complaints / bank info
     if any(k in low for k in ("booking", "cast", "phí", "báo giá", "triệu", "chuyển khoản", "stk", "ngân hàng", "khiếu nại", "hỏng", "lỗi", "hoàn tiền", "ratecard", "rate card")):
         reply = (
-            f"Dạ chào {zalo_name} ạ! Shop Kim Cát Tâm Điện đã nhận được thông tin trao đổi chi tiết của bạn. "
-            "Mình đang chuyển ngay cho quản lý phụ trách hợp tác KOC kiểm tra và phản hồi bạn sớm nhất trong hôm nay nhé ạ! ❤️"
+            f"Dạ chào {zalo_name} ạ! Mình là bên quản lý vận hành hệ thống kho tổng Bình Dương (Kim Cát Tâm Điện). "
+            "Mình đã nhận thông tin trao đổi chi tiết của bạn — để mình check trực tiếp với sếp duyệt phương án hợp tác & ngân sách tốt nhất rồi báo lại bạn ngay trong hôm nay nhé ạ! ❤️"
         )
         return ("L2_ESCALATE_BOSS", reply, True)
 
     # L1 Video submitted / link shared
     if any(k in low for k in ("vt.tiktok.com", "tiktok.com/", "lên clip", "lên video", "đăng bài", "đã đăng", "xong video", "link video")):
         reply = (
-            "Tuyệt vời quá cảm ơn bạn nhiều nha! 🎉 Team Kim Cát đã ghi nhận link video của bạn rồi ạ. "
-            "Bên mình sẽ kiểm tra tương tác để ưu tiên bơm thêm Ads GMV Max hỗ trợ đẩy view & hoa hồng cho clip của bạn nhé! "
-            "Khi nào muốn nhận thêm mẫu mới (khăn lưới bạc, dao tỉa mày, bọt biển rửa mặt, giá đỡ laptop, mút chà kính) cứ nhắn Shop nha!"
+            "Quá xịn luôn cảm ơn bạn nhiều nha! 🎉 Bên mình đã nhận link video của bạn rồi ạ.\n"
+            "Team vận hành sẽ theo dõi chỉ số tương tác & chuyển đổi để ưu tiên bơm Ads GMV Max hỗ trợ kéo view + đẩy đơn cho clip của bạn nhé!\n"
+            "Sắp tới kho Bình Dương về thêm nhiều mã gia dụng/làm đẹp hot trend, bên mình sẽ ưu tiên gửi mẫu sớm + tặng khung kịch bản viral toàn sàn cho bạn quay trước tiên nha!"
         )
         return ("L1_VIDEO_SUBMITTED", reply, False)
 
-    # L1 Asking for script / filming tips
-    if any(k in low for k in ("kịch bản", "quay", "gợi ý", "mẫu video", "hướng dẫn", "ý tưởng")):
+    # L1 SKU-specific viral script request
+    sku_script = _build_sku_viral_script(low)
+    if sku_script and any(k in low for k in ("kịch bản", "quay", "gợi ý", "mẫu video", "hướng dẫn", "ý tưởng", "khung", "script", "làm sao")):
+        return ("L1_SKU_VIRAL_SCRIPT", sku_script, False)
+
+    # L1 General script / filming tips request
+    if any(k in low for k in ("kịch bản", "quay", "gợi ý", "mẫu video", "hướng dẫn", "ý tưởng", "khung", "script")):
         reply = (
-            "Dạ Shop gửi bạn công thức 3 bước quay 20–30s cực dễ ra đơn đang top chuyển đổi bên mình nha:\n"
-            "1️⃣ 0–3s mở đầu: Quay cận cảnh nỗi đau thật (VD: lưới rửa bát cũ bám cặn / đáy nồi cháy / kính phòng tắm đóng cặn canxi).\n"
-            "2️⃣ 4–18s thực chứng: Quay cận tay test chà sạch 1 lượt + xả nước trôi dầu, tránh cắt cảnh vụn quá nhanh.\n"
-            "3️⃣ 19–25s chốt giỏ cam: Giơ nguyên xấp/combo giá kho Bình Dương giao nhanh 24h!\n"
-            "Bạn đang quay mã sản phẩm nào nhắn tên để Shop gửi kịch bản chi tiết từng giây cho mã đó nha!"
+            "Dạ bên mình chuyên tổng hợp & test sẵn các khung kịch bản viral toàn sàn (từng chạy 7.000–8.000 đơn/tháng) để tặng miễn phí cho các bạn KOC hợp tác đó ạ:\n"
+            "1️⃣ 0–3s mở đầu: Đánh thẳng nỗi đau / so sánh cũ-mới cận cảnh để giữ chân người xem.\n"
+            "2️⃣ 4–15s demo liền mạch: Quay tay thật test công dụng rõ ràng, tránh cắt cảnh quá vụn.\n"
+            "3️⃣ 16–22s chốt giỏ cam: Nhấn mạnh combo giá kho Bình Dương giao nhanh 24h.\n"
+            "Bạn đang muốn quay mã nào (khăn lưới bạc / dao tỉa lông mày / giá đỡ laptop / bông rửa mặt)? Nhắn tên mã để mình gửi đúng khung kịch bản chi tiết từng giây + link sản phẩm cho bạn nhé!"
         )
         return ("L1_SCRIPT_REQUEST", reply, False)
 
-    # L1 Asking for free samples / commission / new products
-    if any(k in low for k in ("mẫu", "sample", "nhận mẫu", "xin mẫu", "hoa hồng", "link sản phẩm", "sản phẩm", "hợp tác", "koc", "affiliate")):
+    # L1 Asking for free samples / commission / links / new products
+    if any(k in low for k in ("mẫu", "sample", "nhận mẫu", "xin mẫu", "hoa hồng", "link", "sản phẩm", "hợp tác", "koc", "affiliate", "ok", "được", "đồng ý", "gửi đi", "cho mình")):
+        if sku_script:
+            reply = (
+                "Dạ tuyệt vời ạ! ❤️ Bên mình duyệt gửi mẫu miễn phí kho Bình Dương + hoa hồng 15% + hỗ trợ bơm Ads GMV Max khi lên clip luôn nhé.\n"
+                "Bạn gửi giúp mình ID kênh TikTok (@...) để bên mình gửi lời mời gắn link & duyệt mẫu ngay hôm nay.\n\n"
+                + sku_script
+            )
+            return ("L1_SAMPLE_AND_SCRIPT", reply, False)
         reply = (
-            "Dạ chào bạn! Rất vui được hợp tác cùng bạn ạ ❤️ Kho tổng Kim Cát Tâm Điện (Bình Dương) hiện có đủ các mã dễ bùng đơn:\n"
-            "• Khăn lưới bạc 2 lớp (20 miếng 34K) — Hoa hồng 15%\n"
-            "• Dao tỉa lông mày 2 đầu có nắp (17K–32K) — Hoa hồng 15%\n"
-            "• Bọt biển rửa mặt oval có quai (14.9K–36.9K) — Hoa hồng 15%\n"
-            "• Giá đỡ laptop mini 7mm (24.9K–42.9K) — Hoa hồng 15%\n"
-            "• Mút nhám 2 mặt tẩy cặn canxi kính nhà tắm (19.9K–46.9K) — Hoa hồng 15%\n"
-            "Bạn cho Shop xin ID kênh TikTok (@...) để team duyệt mẫu miễn phí giao hỏa tốc & ưu tiên bơm Ads GMV Max khi lên video nha!"
+            "Dạ chào bạn! Mình là vận hành bên hệ thống kho tổng Bình Dương — bên mình từng đẩy 7.000–8.000 đơn/tháng các mã Khăn lưới bạc, Dao tỉa lông mày, Giá đỡ laptop, Bông rửa mặt trên TikTok Shop VN, hiện mở rộng thêm shop mới Kim Cát Tâm Điện ạ ❤️\n"
+            "Hợp tác cùng bên mình bạn sẽ có đủ 4 quyền lợi:\n"
+            "1️⃣ Gửi mẫu miễn phí hỏa tốc từ Bình Dương + hoa hồng 15% sẵn giỏ hàng.\n"
+            "2️⃣ Clip lên có tương tác tốt shop tự bỏ ngân sách bơm Ads GMV Max đẩy view & đơn cho bạn.\n"
+            "3️⃣ Bên mình gửi sẵn khung kịch bản viral toàn sàn đã test nghìn đơn cho từng mã để bạn quay cực nhàn.\n"
+            "4️⃣ Ưu tiên gửi sớm toàn bộ các mã hot trend mới về kho trong thời gian tới!\n"
+            "Bạn gửi giúp mình ID TikTok (@...) và mã bạn muốn quay trước để mình gắn link & duyệt mẫu ngay nhé!"
         )
         return ("L1_SAMPLE_INQUIRY", reply, False)
 
-    # Default L1 Warm Welcome & Capture TikTok Handle into CRM
+    # Default L1 Warm Welcome & Capture TikTok Handle into CRM (Boss's 7-8k order store persona)
     reply = (
-        f"Dạ chào {zalo_name} ạ! Cảm ơn bạn đã kết nối Zalo với team KOC Kim Cát Tâm Điện (Kho Bình Dương) ❤️\n"
-        "Bạn cho Shop xin ID kênh TikTok (@...) và mã sản phẩm bạn quan tâm để bên mình lưu hồ sơ KOC VIP, "
-        "ưu tiên duyệt mẫu miễn phí 24h + gửi kịch bản quay dễ chốt đơn + hỗ trợ bơm Ads GMV Max khi lên clip nhé!"
+        f"Dạ chào {zalo_name} ạ! Mình là bên vận hành hệ thống kho tổng Bình Dương (từng chạy 7.000–8.000 đơn/tháng các mã khăn lưới bạc, dao tỉa mày, giá đỡ laptop trên TikTok Shop VN — hiện đang đẩy mạnh shop mới Kim Cát Tâm Điện) ❤️\n"
+        "Mình kết nối Zalo để gửi bạn link gắn giỏ hàng hoa hồng 15%, gửi mẫu miễn phí + chia sẻ khung kịch bản viral toàn sàn và bơm thêm Ads GMV Max hỗ trợ view khi bạn lên video nha!\n"
+        "Bạn cho mình xin ID TikTok (@...) và mã bạn thích quay nhất để bên mình gửi khung kịch bản + ưu tiên duyệt mẫu sớm cho bạn nhé!"
     )
     return ("L1_WELCOME_CAPTURE", reply, False)
 
@@ -296,10 +346,165 @@ def poll_zalo_once(apply_replies: bool = False, cdp_port: int = 9225, max_replie
     }
 
 
+def add_friend_batch(
+    apply_adds: bool = False,
+    max_add: int = 10,
+    cdp_port: int = 9225,
+    daily_hard_cap: int = 12,
+) -> dict:
+    """
+    Safe, strictly daily-capped (`<=12/day`) human-paced Zalo friend-add batch for S/A creators in `koc_zalo_crm.db`.
+    Uses Boss's exact '7,000–8,000 đơn/tháng' warehouse operator greeting; NEVER bypasses QR login or verification.
+    """
+    ensure_zalo_cdp(port=cdp_port)
+    conn = init_db(DB_PATH)
+    today_vn = datetime.now(VN_TZ).strftime("%Y-%m-%d")
+    state = json.loads(STATE_PATH.read_text(encoding="utf-8")) if STATE_PATH.exists() else {}
+    daily_adds: dict = state.setdefault("daily_adds", {})
+    already_today = int(daily_adds.get(today_vn, 0))
+    remaining_quota = max(0, min(max_add, daily_hard_cap - already_today))
+
+    if remaining_quota <= 0:
+        print(f"[WF31 SAFE CAP] 今日 ({today_vn}) 已达防封日上限 ({already_today}/{daily_hard_cap})，自动暂停加好友保护账号！", flush=True)
+        conn.close()
+        return {"ok": True, "added": 0, "reason": "daily_cap_reached", "already_today": already_today}
+
+    # Prioritize Gió Mát proven winners -> Thế Giới S-tier -> Kim Cát S/A tier
+    targets = conn.execute(
+        """SELECT handle_lower, handle, nick, zalo_phone, products_cooperated, source, gmv_vnd
+           FROM creators
+           WHERE length(zalo_phone) >= 9
+             AND (zalo_status IS NULL OR zalo_status IN ('', '未建联', 'extracted_pending_add'))
+           ORDER BY CASE WHEN source LIKE '%giomat%' THEN 0 WHEN source LIKE '%thegioi%' THEN 1 ELSE 2 END,
+                    CASE tier WHEN 'S' THEN 1 WHEN 'A' THEN 2 WHEN 'B' THEN 3 ELSE 4 END,
+                    gmv_vnd DESC
+           LIMIT ?""",
+        (remaining_quota,),
+    ).fetchall()
+
+    if not targets:
+        print("[WF31 ADD BATCH] CRM 中暂无待加好友的新 Zalo 号码。", flush=True)
+        conn.close()
+        return {"ok": True, "added": 0, "targets": 0}
+
+    print(f"[WF31 ADD BATCH] 拟执行 {len(targets)} 位高优先达人加好友 (今日已加 {already_today}/{daily_hard_cap} | apply={apply_adds})", flush=True)
+    added_list: list[dict] = []
+
+    try:
+        with acquire_cdp_lock("WF31_ZALO_ADD", wait_timeout_s=180, port=cdp_port):
+            with sync_playwright() as p:
+                br = p.chromium.connect_over_cdp(f"http://127.0.0.1:{cdp_port}", timeout=20000)
+                ctx = br.contexts[0]
+                page = next((pg for pg in ctx.pages if "chat.zalo.me" in (pg.url or "")), None)
+                if page is None:
+                    page = ctx.new_page()
+                    page.goto(ZALO_URL, wait_until="domcontentloaded", timeout=35000)
+                page.wait_for_timeout(3500)
+
+                body_txt = page.evaluate("() => (document.body.innerText || '').slice(0, 1500)")
+                if any(k in body_txt for k in ("Quét mã QR", "Đăng nhập Zalo", "Log in to Zalo", "QR code", "id.zalo.me")) or "id.zalo.me" in (page.url or ""):
+                    print("[WF31 等待老板扫码] Zalo Web 当前未登录！请先双击桌面图标【Zalo达人客服_扫码登录】完成手机扫码。", flush=True)
+                    return {"ok": False, "login_required": True, "added": 0}
+
+                for idx, (hl, h, nick, phone, prods, src, gmv) in enumerate(targets, 1):
+                    # Zalo friend request greeting max ~150 chars — punchy, high-trust 7-8k order operator hook!
+                    greeting = (
+                        f"Chào {nick or h}! Mình là vận hành kho tổng Bình Dương (shop 7–8 nghìn đơn/tháng). "
+                        "Mời bạn quay clip gắn link HH 15% + bơm Ads GMV Max + tặng khung kịch bản viral & ưu tiên mẫu mới nhé!"
+                    )[:150]
+                    print(f"  [{idx}/{len(targets)}] @{h} | phone={phone} | GMV={gmv:,}₫ | greeting={greeting[:55]}...", flush=True)
+                    if not apply_adds:
+                        continue
+
+                    # Click Zalo Web "Add Friend" icon (`data-id="btn_Main_AddFrd"` or person-plus icon near search bar)
+                    add_btn = page.locator('[data-id="btn_Main_AddFrd"], i.fa-User-Add, [title*="Thêm bạn"], [title*="Add friend"]').first
+                    if add_btn.count() == 0:
+                        print("  [WARN] 未定位到 Zalo 网页端【添加好友】按钮，已停止以防误点（请截图页面供适配）。", flush=True)
+                        break
+                    add_btn.click(force=True)
+                    page.wait_for_timeout(random.randint(1200, 2000))
+
+                    # Fill phone number in modal input
+                    phone_inp = page.locator('[data-id="txt_AddFrd_Phone"], input[placeholder*="Số điện thoại"], input[placeholder*="Phone"]').first
+                    if phone_inp.count() == 0:
+                        page.keyboard.press("Escape")
+                        print("  [WARN] 未定位到手机号输入框，跳过。", flush=True)
+                        break
+                    phone_inp.click(force=True)
+                    phone_inp.fill("")
+                    page.wait_for_timeout(300)
+                    phone_inp.fill(phone)
+                    page.wait_for_timeout(600)
+
+                    # Click Search button
+                    search_btn = page.locator('[data-id="btn_AddFrd_Search"], button:has-text("Tìm kiếm"), button:has-text("Search")').first
+                    if search_btn.count() > 0:
+                        search_btn.click(force=True)
+                    else:
+                        phone_inp.press("Enter")
+                    page.wait_for_timeout(random.randint(2200, 3500))
+
+                    # Click Add Friend (`Kết bạn`) if available
+                    kb_btn = page.locator('[data-id="btn_UserProfile_AddFrd"], button:has-text("Kết bạn"), button:has-text("Add friend")').first
+                    if kb_btn.count() > 0 and kb_btn.is_visible():
+                        kb_btn.click(force=True)
+                        page.wait_for_timeout(random.randint(1200, 2000))
+                        # Fill greeting textarea if present
+                        ta = page.locator('textarea, [data-id="txt_AddFrd_Msg"]').last
+                        if ta.count() > 0 and ta.is_visible():
+                            ta.click(force=True)
+                            ta.fill(greeting)
+                            page.wait_for_timeout(500)
+                        send_req = page.locator('[data-id="btn_AddFrd_SendReq"], button:has-text("Kết bạn"), button:has-text("Send request")').last
+                        if send_req.count() > 0 and send_req.is_visible():
+                            send_req.click(force=True)
+                            page.wait_for_timeout(1500)
+                            already_today += 1
+                            daily_adds[today_vn] = already_today
+                            conn.execute(
+                                "UPDATE creators SET zalo_status='已发好友申请', updated_at=? WHERE handle_lower=?",
+                                (_now_vn(), hl),
+                            )
+                            conn.execute(
+                                "INSERT INTO zalo_interactions (handle_lower, zalo_name, direction, intent, message_text, reply_text, needs_boss, created_at) "
+                                "VALUES (?,?,?,?,?,?,?,?)",
+                                (hl, nick or h, "outbound_friend_req", "ADD_FRIEND_7K_OPERATOR", phone, greeting, 0, _now_vn()),
+                            )
+                            conn.commit()
+                            added_list.append({"handle": h, "phone": phone, "gmv": gmv})
+                            print(f"  [✅ 已发送好友申请] @{h} ({phone}) | 今日累计 {already_today}/{daily_hard_cap}", flush=True)
+                    else:
+                        # Already friend or phone not found on Zalo
+                        modal_txt = page.evaluate("() => (document.body.innerText || '').slice(-600)")
+                        status_tag = "已加好友" if any(k in modal_txt for k in ("Nhắn tin", "Chat", "Gọi điện")) else "Zalo查无此号/隐私限制"
+                        conn.execute(
+                            "UPDATE creators SET zalo_status=?, updated_at=? WHERE handle_lower=?",
+                            (status_tag, _now_vn(), hl),
+                        )
+                        conn.commit()
+                        print(f"  [SKIP] @{h} ({phone}) -> {status_tag}", flush=True)
+
+                    # Close modal cleanly and wait humanized 45-85s anti-ban delay!
+                    page.keyboard.press("Escape")
+                    page.wait_for_timeout(600)
+                    page.keyboard.press("Escape")
+                    if idx < len(targets):
+                        pause_s = random.randint(45, 85)
+                        print(f"  [防封拟人延时] 等待 {pause_s} 秒后处理下一位...", flush=True)
+                        time.sleep(pause_s)
+    finally:
+        conn.close()
+
+    STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"ok": True, "added_count": len(added_list), "today_total": already_today, "added": added_list}
+
+
 def main():
-    ap = argparse.ArgumentParser(description="WF31: Zalo Web KOC Auto-CS Daemon (CDP 9225)")
-    ap.add_argument("--apply", action="store_true", help="Actually send passive Vietnamese auto-replies")
+    ap = argparse.ArgumentParser(description="WF31: Zalo Web KOC Auto-CS & Controlled Friend-Add Daemon (CDP 9225)")
+    ap.add_argument("--apply", action="store_true", help="Actually send passive Vietnamese auto-replies / friend requests")
     ap.add_argument("--loop", action="store_true", help="Run continuous 3-5 min passive polling loop")
+    ap.add_argument("--add-batch", action="store_true", help="Safely add a daily-capped batch (<=12/day) of top S/A Zalo creators")
+    ap.add_argument("--max-add", type=int, default=10, help="Max friend requests this batch (hard capped at 12/day)")
     ap.add_argument("--interval-s", type=int, default=240, help="Base polling interval in seconds (default 240s)")
     ap.add_argument("--cdp-port", type=int, default=9225)
     ap.add_argument("--open-login", action="store_true", help="Only open dedicated Zalo Web CDP 9225 window for QR login")
@@ -308,6 +513,11 @@ def main():
     if args.open_login:
         ensure_zalo_cdp(port=args.cdp_port)
         print("[WF31] Zalo Web 登录窗口已打开 (CDP 9225)，请用手机 Zalo 扫码登录！", flush=True)
+        return
+
+    if args.add_batch:
+        res = add_friend_batch(apply_adds=args.apply, max_add=args.max_add, cdp_port=args.cdp_port)
+        print(json.dumps(res, ensure_ascii=False, indent=2), flush=True)
         return
 
     if not args.loop:
