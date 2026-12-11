@@ -54,38 +54,76 @@ def _detect_chrome() -> str:
     return "chrome"
 
 
-def ensure_zalo_cdp(port: int = 9225) -> None:
+def ensure_zalo_cdp(port: int = 9225, bring_front: bool = False) -> None:
     import urllib.request
+    already_up = False
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=2) as r:
             if r.status == 200:
-                return
+                already_up = True
     except Exception:
         pass
-    PROFILE_DIR.mkdir(parents=True, exist_ok=True)
-    chrome_exe = _detect_chrome()
-    subprocess.Popen(
-        [
+
+    if not already_up:
+        PROFILE_DIR.mkdir(parents=True, exist_ok=True)
+        chrome_exe = _detect_chrome()
+        cmd = [
             chrome_exe,
             f"--remote-debugging-port={port}",
             f"--user-data-dir={PROFILE_DIR}",
             "--no-first-run",
             "--no-default-browser-check",
+            "--new-window",
+            "--window-size=1280,860",
             ZALO_URL,
-        ],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
-    for _ in range(25):
-        time.sleep(0.8)
+        ]
+        # Launch completely detached so Chrome stays open visibly after CLI / .bat finishes
+        flags = 0
+        if sys.platform == "win32":
+            flags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) | getattr(subprocess, "DETACHED_PROCESS", 0)
         try:
-            with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=1.5) as r:
-                if r.status == 200:
-                    print(f"[ZALO CDP {port}] Browser started & ready!", flush=True)
-                    return
+            subprocess.Popen(
+                cmd,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                creationflags=flags | 0x01000000,  # CREATE_BREAKAWAY_FROM_JOB
+                close_fds=True,
+            )
         except Exception:
-            pass
-    raise RuntimeError(f"Failed to start Zalo Chrome on CDP {port}")
+            subprocess.Popen(
+                cmd,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                creationflags=flags,
+                close_fds=True,
+            )
+        for _ in range(30):
+            time.sleep(0.7)
+            try:
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=1.5) as r:
+                    if r.status == 200:
+                        print(f"[ZALO CDP {port}] Browser started & ready!", flush=True)
+                        already_up = True
+                        break
+            except Exception:
+                pass
+        if not already_up:
+            raise RuntimeError(f"Failed to start Zalo Chrome on CDP {port}")
+
+    if bring_front:
+        try:
+            with sync_playwright() as p:
+                br = p.chromium.connect_over_cdp(f"http://127.0.0.1:{port}", timeout=12000)
+                ctx = br.contexts[0]
+                page = next((pg for pg in ctx.pages if "zalo.me" in (pg.url or "")), None)
+                if page is None:
+                    page = ctx.new_page()
+                    page.goto(ZALO_URL, wait_until="domcontentloaded", timeout=35000)
+                page.bring_to_front()
+                page.wait_for_timeout(1500)
+                print(f"[ZALO CDP {port}] Active tab ready: {page.url}", flush=True)
+        except Exception as exc:
+            print(f"[ZALO CDP {port}] Tab check warning: {exc}", flush=True)
 
 
 def _extract_handle_from_text(txt: str) -> str:
@@ -532,7 +570,7 @@ def main():
     args = ap.parse_args()
 
     if args.open_login:
-        ensure_zalo_cdp(port=args.cdp_port)
+        ensure_zalo_cdp(port=args.cdp_port, bring_front=True)
         print("[WF31] Zalo Web 登录窗口已打开 (CDP 9225)，请用手机 Zalo 扫码登录！", flush=True)
         return
 
