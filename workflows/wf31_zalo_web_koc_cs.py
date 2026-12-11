@@ -142,7 +142,7 @@ def _build_sku_viral_script(low: str) -> str | None:
         return (
             "🔥 Khung kịch bản 20s Khăn lưới bạc (bên mình đã test chạy Ads ROI 4.5–5.3, hơn 8.000 đơn):\n"
             "• 0–3s (Hook cận cảnh): Giơ miếng bùi nhùi sắt rỉ / miếng rửa bát cũ bám cặn bẩn -> 'Nhà ai còn dùng cái này chà chảo chống dính là xước hết lớp phủ luôn đó!'\n"
-            "• 4–12s (Demo 1 cảnh liền không cắt vụn): Cầm khăn lưới bạc 2 lớp tạo bọt chà thẳng lên đáy nồi dầu mỡ / chảo chống dính -> xả dưới vòi nước sạch bong, không bám dầu.\n"
+            "• 4–12s (Demo 1 cảnh liền không cắt vụn): Cầm khăn lưới bạc dệt mịn tạo bọt chà thẳng lên đáy nồi dầu mỡ / chảo chống dính -> xả dưới vòi nước sạch bong, không bám dầu.\n"
             "• 13–18s (Chứng minh độ bền): Vò mạnh khăn vẫn tơi sạch, phơi khô nhanh không hôi mốc.\n"
             "• 19–22s (Chốt giỏ cam): '10–20 miếng có mấy chục cành dùng cả nửa năm, mình gắn link kho Bình Dương ngay giỏ góc trái nha!'\n"
             "Bạn quay xong gửi link clip vào đây, bên mình check ổn là bơm Ads GMV Max kéo view ngay cho bạn nha!"
@@ -495,16 +495,16 @@ def add_friend_batch(
                     phone_inp.fill(phone)
                     page.wait_for_timeout(600)
 
-                    # Click Search button
-                    search_btn = page.locator('[data-id="btn_AddFrd_Search"], button:has-text("Tìm kiếm"), button:has-text("Search")').first
-                    if search_btn.count() > 0:
+                    # Submit phone search via Enter or Zalo Web 2026 Search div-button
+                    search_btn = page.locator('[data-id="btn_AddFrd_Search"], [data-translate-inner="STR_SEARCH"], .z--btn--v2:has-text("Tìm kiếm")').first
+                    if search_btn.count() > 0 and search_btn.is_visible():
                         search_btn.click(force=True)
                     else:
                         phone_inp.press("Enter")
                     page.wait_for_timeout(random.randint(2200, 3500))
 
-                    # Click Add Friend (`Kết bạn`) if available
-                    kb_btn = page.locator('[data-id="btn_UserProfile_AddFrd"], button:has-text("Kết bạn"), button:has-text("Add friend")').first
+                    # Click Add Friend (`Kết bạn` — Zalo Web 2026 uses <div data-translate-inner="STR_PROFILE_ADD_FRIEND">)
+                    kb_btn = page.locator('[data-translate-inner="STR_PROFILE_ADD_FRIEND"], [data-id="btn_UserProfile_AddFrd"], .z--btn--v2:has-text("Kết bạn"), button:has-text("Add friend")').first
                     if kb_btn.count() > 0 and kb_btn.is_visible():
                         kb_btn.click(force=True)
                         page.wait_for_timeout(random.randint(1200, 2000))
@@ -514,7 +514,7 @@ def add_friend_batch(
                             ta.click(force=True)
                             ta.fill(greeting)
                             page.wait_for_timeout(500)
-                        send_req = page.locator('[data-id="btn_AddFrd_SendReq"], button:has-text("Kết bạn"), button:has-text("Send request")').last
+                        send_req = page.locator('[data-id="btn_AddFrd_SendReq"], .z--btn--v2:has-text("Kết bạn"), [data-translate-inner="STR_PROFILE_ADD_FRIEND"], .z--btn--v2:has-text("Gửi yêu cầu"), button:has-text("Send request")').last
                         if send_req.count() > 0 and send_req.is_visible():
                             send_req.click(force=True)
                             page.wait_for_timeout(1500)
@@ -533,9 +533,14 @@ def add_friend_batch(
                             added_list.append({"handle": h, "phone": phone, "gmv": gmv})
                             print(f"  [✅ 已发送好友申请] @{h} ({phone}) | 今日累计 {already_today}/{daily_hard_cap}", flush=True)
                     else:
-                        # Already friend or phone not found on Zalo
+                        # Already friend (has 'Gọi điện' or 'Thu hồi lời mời') or phone not found / privacy restricted
                         modal_txt = page.evaluate("() => (document.body.innerText || '').slice(-600)")
-                        status_tag = "已加好友" if any(k in modal_txt for k in ("Nhắn tin", "Chat", "Gọi điện")) else "Zalo查无此号/隐私限制"
+                        if "Thu hồi lời mời" in modal_txt or "Đã gửi lời mời" in modal_txt:
+                            status_tag = "已发好友申请"
+                        elif any(k in modal_txt for k in ("Gọi điện", "Đã là bạn bè")):
+                            status_tag = "已加好友"
+                        else:
+                            status_tag = "Zalo查无此号/隐私限制"
                         conn.execute(
                             "UPDATE creators SET zalo_status=?, updated_at=? WHERE handle_lower=?",
                             (status_tag, _now_vn(), hl),
