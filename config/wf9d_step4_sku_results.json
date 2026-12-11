@@ -1,0 +1,363 @@
+[
+  {
+    "pid": "1738967422904927630",
+    "name": "洗脸扑",
+    "renamed": [
+      "already:3 miếng: xanh + vàng + tím - Nên mua"
+    ],
+    "added": [
+      "already:3 miếng (Dự phòng)"
+    ],
+    "updated_rows": [
+      {
+        "row": "1 miếng xanh lá  \t \t ₫",
+        "stock": null,
+        "price": 34000
+      },
+      {
+        "row": "1 miếng vàng  \t \t ₫",
+        "stock": null,
+        "price": 34000
+      },
+      {
+        "row": "2 miếng: xanh + vàng  \t \t ₫",
+        "stock": null,
+        "price": 58000
+      },
+      {
+        "row": "3 miếng: xanh + vàng + tím - Nên mua  \t \t ₫",
+        "stock": null,
+        "price": 78000
+      },
+      {
+        "row": "3 miếng (Dự phòng)  \t \t ₫",
+        "stock": 0,
+        "price": 90000
+      }
+    ],
+    "saved": true,
+    "verified_rows": [
+      {
+        "idx": 0,
+        "label": "1 miếng xanh lá ₫",
+        "stock": "983",
+        "price": "34.000",
+        "sku": "",
+        "price_disabled": false
+      },
+      {
+        "idx": 1,
+        "label": "1 miếng vàng ₫",
+        "stock": "995",
+        "price": "34.000",
+        "sku": "",
+        "price_disabled": false
+      },
+      {
+        "idx": 2,
+        "label": "2 miếng: xanh + vàng ₫",
+        "stock": "989",
+        "price": "58.000",
+        "sku": "",
+        "price_disabled": false
+      },
+      {
+        "idx": 3,
+        "label": "3 miếng: xanh + vàng + tím - Nên mua ₫",
+        "stock": "966",
+        "price": "78.000",
+        "sku": "",
+        "price_disabled": false
+      },
+      {
+        "idx": 4,
+        "label": "3 miếng (Dự phòng) ₫",
+        "stock": "0",
+        "price": "90.000",
+        "sku": "KC-SP-3DP",
+        "price_disabled": false
+      }
+    ]
+  },
+  {
+    "pid": "1738967337902704014",
+    "name": "笔记本支架",
+    "renamed": [
+      "already:2 Đôi Màu Bạc - Nên mua"
+    ],
+    "added": [
+      "already:2 Đôi (Dự phòng)"
+    ],
+    "updated_rows": [
+      {
+        "row": "1 Đôi Màu Bạc  \t \t ₫",
+        "stock": null,
+        "price": 74000
+      },
+      {
+        "row": "1 Đôi Màu Đen  \t \t ₫",
+        "stock": null,
+        "price": 74000
+      },
+      {
+        "row": "1 đôi màu bạc, 1 đôi màu đen  \t \t ₫",
+        "stock": null,
+        "price": 118000
+      },
+      {
+        "row": "2 Đôi Màu Đen  \t \t ₫",
+        "stock": null,
+        "price": 118000
+      },
+      {
+        "row": "2 Đôi Màu Bạc - Nên mua  \t \t ₫",
+        "stock": null,
+        "price": 118000
+      },
+      {
+        "row": "2 Đôi (Dự phòng)  \t \t ₫",
+        "stock": 0,
+        "price": 138000
+      }
+    ],
+    "saved": true,
+    "verified_rows": [
+      {
+        "idx": 0,
+        "label": "1 Đôi Màu Bạc ₫",
+        "stock": "989",
+        "price": "74.000",
+        "sku": "",
+        "price_disabled": false
+      },
+      {
+        "idx": 1,
+        "label": "1 Đôi Màu Đen ₫",
+        "stock": "995",
+        "price": "74.000",
+        "sku": "",
+        "price_disabled": false
+      },
+      {
+        "idx": 2,
+        "label": "1 đôi màu bạc, 1 đôi màu đen ₫",
+        "stock": "996",
+        "price": "118.000",
+        "sku": "",
+        "price_disabled": false
+      },
+      {
+        "idx": 3,
+        "label": "2 Đôi Màu Đen ₫",
+        "stock": "1000",
+        "price": "118.000",
+        "sku": "",
+        "price_disabled": false
+      },
+      {
+        "idx": 4,
+        "label": "2 Đôi Màu Bạc - Nên mua ₫",
+        "stock": "999",
+        "price": "118.000",
+        "sku": "",
+        "price_disabled": false
+      },
+      {
+        "idx": 5,
+        "label": "2 Đôi (Dự phòng) ₫",
+        "stock": "0",
+        "price": "138.000",
+        "sku": "KC-LS-2DP",
+        "price_disabled": false
+      }
+    ]
+  },
+  {
+    "pid": "1739046218178463118",
+    "name": "浴室魔力擦 V4",
+    "renamed": [
+      "Combo 2 miếng -> Combo 2 miếng - Nên mua"
+    ],
+    "added": [
+      "Bộ 3 miếng (Dự phòng)"
+    ],
+    "updated_rows": [
+      {
+        "row": "Gói 1 miếng  \t \t ₫",
+        "stock": null,
+        "price": 44000
+      },
+      {
+        "row": "Combo 2 miếng - Nên mua  \t \t ₫",
+        "stock": null,
+        "price": 74000
+      },
+      {
+        "row": "Bộ 3 miếng  \t \t ₫",
+        "stock": null,
+        "price": 98000
+      },
+      {
+        "row": "Bộ 3 miếng (Dự phòng)  \t \t ₫",
+        "stock": 0,
+        "price": 114000
+      }
+    ],
+    "saved": true,
+    "verified_rows": [
+      {
+        "idx": 0,
+        "label": "Gói 1 miếng ₫",
+        "stock": "2998",
+        "price": "44.000",
+        "sku": "KC-ME-1",
+        "price_disabled": false
+      },
+      {
+        "idx": 1,
+        "label": "Combo 2 miếng ₫",
+        "stock": "2999",
+        "price": "74.000",
+        "sku": "KC-ME-2",
+        "price_disabled": false
+      },
+      {
+        "idx": 2,
+        "label": "Bộ 3 miếng ₫",
+        "stock": "2995",
+        "price": "98.000",
+        "sku": "KC-ME-3",
+        "price_disabled": false
+      }
+    ]
+  },
+  {
+    "pid": "1738679748299097486",
+    "name": "银丝洗碗布",
+    "renamed": [
+      "combo 50 miếng khăn rửa chén -> combo 50 miếng khăn rửa chén - Nên mua"
+    ],
+    "added": [
+      "combo 20 miếng (Dự phòng)",
+      "combo 50 miếng (Dự phòng)"
+    ],
+    "updated_rows": [
+      {
+        "row": "combo 5 miếng khăn rửa chén  \t \t ₫ \t 50%",
+        "stock": 0,
+        "price": null
+      },
+      {
+        "row": "combo 20 miếng (Dự phòng)  \t \t ₫ \t --",
+        "stock": 0,
+        "price": 78000
+      },
+      {
+        "row": "combo 50 miếng (Dự phòng)  \t \t ₫ \t --",
+        "stock": 0,
+        "price": 150000
+      }
+    ],
+    "saved": true,
+    "verified_rows": [
+      {
+        "idx": 0,
+        "label": "combo 10 miếng khăn rửa chén ₫ 50%",
+        "stock": "693",
+        "price": "50.000",
+        "sku": "H10",
+        "price_disabled": false
+      },
+      {
+        "idx": 1,
+        "label": "combo 20 miếng khăn rửa chén ₫ 50%",
+        "stock": "971",
+        "price": "68.000",
+        "sku": "H20",
+        "price_disabled": false
+      },
+      {
+        "idx": 2,
+        "label": "combo 50 miếng khăn rửa chén ₫ 50%",
+        "stock": "987",
+        "price": "130.000",
+        "sku": "H50",
+        "price_disabled": false
+      },
+      {
+        "idx": 3,
+        "label": "combo 5 miếng khăn rửa chén ₫ 50%",
+        "stock": "0",
+        "price": "26.000",
+        "sku": "H5",
+        "price_disabled": false
+      }
+    ]
+  },
+  {
+    "pid": "1738703397814371726",
+    "name": "双头修眉刀",
+    "renamed": [
+      "1 màu hông + 1 màu xanh -> 1 màu hông + 1 màu xanh - Nên mua"
+    ],
+    "added": [
+      "2 cây (Dự phòng)",
+      "Combo 3 cây - Nên mua"
+    ],
+    "updated_rows": [
+      {
+        "row": "2 cây (Dự phòng)  \t \t ₫ \t --",
+        "stock": 0,
+        "price": 74000
+      },
+      {
+        "row": "Combo 3 cây - Nên mua  \t \t ₫ \t --",
+        "stock": 0,
+        "price": 96000
+      }
+    ],
+    "saved": true,
+    "verified_rows": [
+      {
+        "idx": 0,
+        "label": "1 cây dao tỉa lông mày màu hồng ₫ 50%",
+        "stock": "904",
+        "price": "34.000",
+        "sku": "DTLM 1H",
+        "price_disabled": false
+      },
+      {
+        "idx": 1,
+        "label": "2 cây dao tỉa lông mày màu hồng ₫ 50%",
+        "stock": "896",
+        "price": "64.000",
+        "sku": "DTLM 2H",
+        "price_disabled": false
+      },
+      {
+        "idx": 2,
+        "label": "1 cây dao tỉa lông mày màu tím ₫ 50%",
+        "stock": "377",
+        "price": "34.000",
+        "sku": "DTLM 1T",
+        "price_disabled": false
+      },
+      {
+        "idx": 3,
+        "label": "2 cây dao tỉa lông mày màu tím ₫ 50%",
+        "stock": "459",
+        "price": "64.000",
+        "sku": "DTLM 2T",
+        "price_disabled": false
+      },
+      {
+        "idx": 4,
+        "label": "1 màu hông + 1 màu xanh ₫ 50%",
+        "stock": "403",
+        "price": "64.000",
+        "sku": "DTLM 1H+1T",
+        "price_disabled": false
+      }
+    ]
+  }
+]

@@ -29,22 +29,22 @@ SKU_PROMO_CARDS: dict[str, dict] = {
     "oval_face_sponge_vn": {
         "badge": "DEAL SKINCARE · FREESHIP",
         "title": "Bọt Biển Rửa Mặt Có Quai Cầm",
-        "price_line1": "1 MIẾNG: 14.900đ",
-        "price_line2": "2 MIẾNG: 26.9K  |  3 MIẾNG: 36.9K",
+        "price_line1": "1 MIẾNG: 17.000đ (-50%)",
+        "price_line2": "2 MIẾNG: 29K  |  3 MIẾNG: 39K",
         "cta": "BẤM GIỎ HÀNG MUA NGAY >>",
     },
     "laptop_stand_mini_vn": {
         "badge": "DEAL OFFICE · FREESHIP",
         "title": "Giá Đỡ Laptop Mini 7mm Gập Gọn",
-        "price_line1": "1 ĐÔI: 24.900đ",
-        "price_line2": "2 ĐÔI: 42.9K  |  3 ĐÔI: 59.9K",
+        "price_line1": "1 ĐÔI: 37.000đ (-50%)",
+        "price_line2": "COMBO 2 ĐÔI: 59K (NÊN MUA)",
         "cta": "BẤM GIỎ HÀNG MUA NGAY >>",
     },
     "bathroom_magic_eraser_vn": {
         "badge": "DEAL NHÀ TẮM · FREESHIP",
         "title": "Mút Nhám 2 Mặt Tẩy Cặn Canxi Kính",
-        "price_line1": "1 MIẾNG: 19.900đ",
-        "price_line2": "2 MIẾNG: 34.9K  |  3 MIẾNG: 46.9K",
+        "price_line1": "1 MIẾNG: 22.000đ (-50%)",
+        "price_line2": "2 MIẾNG: 37K  |  3 MIẾNG: 49K",
         "cta": "BẤM GIỎ HÀNG CHỐT COMBO >>",
     },
 }
@@ -237,7 +237,7 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
     ],
 
     # =========================================================================
-    # 2. OVAL FACE SPONGE (椭圆手带洗脸扑 · 1 Miếng 14.9K / 2=26.9K / 3=36.9K)
+    # 2. OVAL FACE SPONGE (椭圆手带洗脸扑 · 1 Miếng 17K / 2=29K / 3=39K)
     # =========================================================================
     "oval_face_sponge_vn": [
         {
@@ -267,7 +267,7 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
                 "快用这块椭圆蜂窝洗脸扑，沾水瞬间变软揉出3倍绵密泡沫。",
                 "鼻翼下巴每个死角都能温和深层洗净，洗完脸透亮清爽极了。",
                 "自带同色防滑手带套手指超稳，满手泡沫也绝不滑落。",
-                "1片才14.9K，三色3片组合只要36.9K。点购物车马上入手姐妹们！",
+                "1片才17K，三色3片组合只要39K。点购物车马上入手姐妹们！",
             ],
         },
         {
@@ -297,7 +297,7 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
                 "蜂窝气孔结构3秒打泡，温和按摩洗脸绝不摩擦拉扯皮肤。",
                 "洗走灰尘油脂和泥膜快一倍，洗完皮肤依然水润不紧绷。",
                 "高回弹揉捏不变形不掉渣，洗完冲水拧干秒速干爽。",
-                "超亲民1片14.9K，2片只要26.9K。赶紧点购物车拍下别等涨价！",
+                "超亲民1片17K，2片只要29K。赶紧点购物车拍下别等涨价！",
             ],
         },
         {
@@ -327,7 +327,7 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
                 "这款椭圆洗脸扑自带同色防滑手带，两指一穿稳稳抓牢。",
                 "敷完泥膜或卸妆后轻擦几下就干干净净，一点也不疼脸。",
                 "牛油果绿、柠檬黄、香芋紫三色超好看，用完直接挂浴室晾干。",
-                "直接拍三色3片装只要36.9K，勤换洗脸扑皮肤更干净哦姐妹们！",
+                "直接拍三色3片装只要39K，勤换洗脸扑皮肤更干净哦姐妹们！",
             ],
         },
         {
@@ -357,7 +357,7 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
                 "姐妹们换这款蜂窝洗脸扑吧，冲完水一拧干透得飞快。",
                 "柔软细腻孔隙呵护肌肤，深层去T区油光超级舒服完全不刺激。",
                 "椭圆造型贴合脸部轮廓，配防滑手带清洗无死角。",
-                "1片只要14.9K，2片组合26.9K。点购物车马上给脸蛋升级吧！",
+                "1片只要17K，2片组合29K。点购物车马上给脸蛋升级吧！",
             ],
         },
         {
@@ -387,17 +387,17 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
                 "一沾水瞬间吸水膨软，滑在脸颊上轻柔得像云朵一样舒服。",
                 "用力捏拉立刻回弹不变形，绝不像劣质海绵那样掉渣开裂。",
                 "同色手带缝制牢固，日常洁面或卸防晒泥膜都超给力。",
-                "平阳仓现货速发，仅14.9K起。快点购物车拍3片装最划算姐妹们！",
+                "平阳仓现货速发，仅17K起。快点购物车拍3片装最划算姐妹们！",
             ],
         },
         {
             "id": "S06_VALUE_3COLOR",
             "archetype": "S06_VALUE_3COLOR",
             "psychology_engine": "P6_VALUE_BOMB",
-            "hook_zh": "1片14.9K / 2片26.9K / 3色组合仅36.9K！算下来12K一片超值囤货",
-            "tag_text": "COMBO 3 MÀU 36.9K",
+            "hook_zh": "1片17K / 2片29K / 3色组合仅39K！算下来12K一片超值囤货",
+            "tag_text": "COMBO 3 MÀU 39K",
             "tag_color": (225, 29, 72),
-            "hook_line1": "1 MIẾNG 14.9K · 3 MIẾNG CHỈ 36.9K!",
+            "hook_line1": "1 MIẾNG 17K · 3 MIẾNG CHỈ 39K!",
             "hook_line2": "TÍNH RA CÓ 12K/MIẾNG XÀI CẢ QUÝ",
             "hook_style": "price_bomb",
             "prefer_hook_keywords": ["04", "05", "closeup"],
@@ -413,17 +413,17 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
                 ("05_cta_final", "Một miếng mười bốn phẩy chín cành, ba miếng chỉ ba mươi sáu phẩy chín cành freeship. Bấm giỏ hàng góc trái kẻo tăng giá nha mấy chị!"),
             ],
             "beats_zh": [
-                "正在找带手带洗脸扑的姐妹，直接锁死36.9K三色3片组合！",
+                "正在找带手带洗脸扑的姐妹，直接锁死39K三色3片组合！",
                 "算下来才12K多一片，软糯Q弹起泡巨多，毛孔洗得超干净。",
                 "绿黄紫三色齐活——1片洁面、1片卸泥膜、1片备用刚刚好。",
                 "手带稳抓不滑落，一拧速干清爽不发霉。",
-                "1片14.9K，3片只要36.9K还包邮。点左下角购物车别等涨价哦！",
+                "1片17K，3片只要39K还包邮。点左下角购物车别等涨价哦！",
             ],
         },
     ],
 
     # =========================================================================
-    # 3. MINI LAPTOP STAND (7mm隐形折叠支架 · 1 Đôi 24.9K / 2=42.9K / 3=59.9K)
+    # 3. MINI LAPTOP STAND (7mm隐形折叠支架 · 1 Đôi 37K / 2=59K / 3=59K)
     #    Strictly 13-17s high-velocity pulse pacing per rulepack_electronics_desk!
     # =========================================================================
     "laptop_stand_mini_vn": [
@@ -454,7 +454,7 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
                 "电脑背面贴这对迷你折叠支脚，1秒展开就是舒服黄金仰角。",
                 "打字手腕瞬间轻松，底部架空散热风扇也不狂转了。",
                 "合上薄到只有7mm，塞进内胆包完全不鼓包。",
-                "1对只要24.9K，2对组合42.9K。赶紧点购物车下单！",
+                "1对只要37K，2对组合59K。赶紧点购物车下单！",
             ],
         },
         {
@@ -484,7 +484,7 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
                 "去咖啡馆或教室随手一掰立刻架高，秒得黄金输入视角。",
                 "底部防滑硅胶死死吸住桌面，大力敲键盘稳稳不晃。",
                 "强力背胶贴牢不掉，银黑双色百搭各种轻薄本。",
-                "1对24.9K，2对只要42.9K。点左下角购物车立刻抢！",
+                "1对37K，2对只要59K。点左下角购物车立刻抢！",
             ],
         },
         {
@@ -514,7 +514,7 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
                 "底面贴上这对折叠小支脚，瞬间架空底部空气流通降温。",
                 "既让电脑运行流畅护电池，又抬高视线缓解肩颈酸痛。",
                 "用完秒折贴平机身，塞背包通勤上学零负担。",
-                "1对仅24.9K，3对只要59.9K。点购物车给电脑降温吧！",
+                "1对仅37K，3对只要59K。点购物车给电脑降温吧！",
             ],
         },
         {
@@ -544,7 +544,7 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
                 "稳固三角折叠结构配底部硅胶防滑垫，牢牢抓紧桌面。",
                 "赶工狂敲键盘依然稳如泰山，手腕支撑超级舒服。",
                 "折叠平贴仅7mm，13到16寸笔记本全都能用。",
-                "特惠价1对24.9K，2对组合42.9K。赶紧点购物车拍下！",
+                "特惠价1对37K，2对组合59K。赶紧点购物车拍下！",
             ],
         },
         {
@@ -574,17 +574,17 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
                 "换这对直接贴机底的迷你折叠支架，开电脑1秒掰开就能用。",
                 "桌面瞬间极简高级，打字省力又透气散热。",
                 "质感银和磨砂黑双色可选，百搭所有笔记本电脑。",
-                "1对才24.9K，拉同事拼2对42.9K巨划算，快点购物车！",
+                "1对才37K，拉同事拼2对59K巨划算，快点购物车！",
             ],
         },
         {
             "id": "L06_VALUE_2PAIR",
             "archetype": "L06_VALUE_2PAIR",
             "psychology_engine": "P6_VALUE_BOMB",
-            "hook_zh": "1对24.9K / 2对42.9K / 3对仅59.9K（不到20K/对）！笔记本+键盘一起安排",
+            "hook_zh": "1对37K / 2对59K / 3对仅59K（不到20K/对）！笔记本+键盘一起安排",
             "tag_text": "COMBO 2-3 ĐÔI SIÊU HỜI",
             "tag_color": (225, 29, 72),
-            "hook_line1": "1 ĐÔI 24.9K · 3 ĐÔI CHỈ 59.9K!",
+            "hook_line1": "1 ĐÔI 37K · 3 ĐÔI CHỈ 59K!",
             "hook_line2": "CHƯA TỚI 20K/ĐÔI · DÁN LAPTOP & BÀN PHÍM",
             "hook_style": "price_bomb",
             "prefer_hook_keywords": ["04", "05", "closeup"],
@@ -600,16 +600,16 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
                 ("05_cta_final", "Hàng sẵn kho Bình Dương giao nhanh, bấm giỏ hàng góc trái mua liền kẻo về giá gốc tiếc lắm nha!"),
             ],
             "beats_zh": [
-                "上班族学生党神价福利：7mm隐形笔记本支架1对只要24.9K！",
+                "上班族学生党神价福利：7mm隐形笔记本支架1对只要37K！",
                 "1秒展开护颈椎，底部架空全天流畅散热。",
-                "直接拍3对装才59.9K——算下来不到20K一对！",
+                "直接拍3对装才59K——算下来不到20K一对！",
                 "贴笔记本、无线键盘、平板全都超利落，银黑双色质感拉满。",
                 "平阳仓现货速发，点左下角购物车赶紧拍不然恢复原价可惜哦！",
             ],
         },
     ],
     # =========================================================================
-    # 4. BATHROOM MAGIC ERASER V4 (浴室玻璃水垢魔力擦 · 2灰砂面+青绿海绵芯 · 1块19.9K / 2块34.9K / 3块46.9K)
+    # 4. BATHROOM MAGIC ERASER V4 (浴室玻璃水垢魔力擦 · 2灰砂面+青绿海绵芯 · 1块22K / 2块37K / 3块49K)
     # =========================================================================
     "bathroom_magic_eraser_vn": [
         {
@@ -639,7 +639,7 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
                 "快用这块青绿海绵芯双面金刚砂魔力擦，只要沾冷水轻擦几下就行！",
                 "看那层发白钙垢瞬间干干净净，玻璃透亮如镜而且完全不刮花。",
                 "两面细砂层可换面超耐用，青绿高弹海绵握着扎实还不用化学剂。",
-                "1块只要19.9K，2块装34.9K，3块装仅46.9K，姐妹们赶紧点购物车抢！",
+                "1块只要22K，2块装37K，3块装仅49K，姐妹们赶紧点购物车抢！",
             ],
         },
         {
@@ -669,7 +669,7 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
                 "把这块双面细砂魔力擦直接沾清水，顺着龙头轻轻一擦看奇迹发生。",
                 "短短3秒顽固钙垢全消失，不锈钢龙头亮得直接能照镜子！",
                 "玻璃隔断、镜子、洗手盆和水龙头全能擦，零化学刺鼻味不伤手。",
-                "平阳仓现货1块19.9K，3块装只要46.9K巨划算，点购物车马上拍！",
+                "平阳仓现货1块22K，3块装只要49K巨划算，点购物车马上拍！",
             ],
         },
         {
@@ -699,7 +699,7 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
                 "有娃家庭快换这块纯物理沾水魔力擦，只要打湿清水就能把垢擦净。",
                 "淋浴玻璃、镜子和洗手台全恢复透亮，浴室干干净净零刺鼻味。",
                 "双面灰砂搭配加厚青绿海绵芯，顺手护手，用完冲净晾干超耐用。",
-                "1块19.9K，3块装只要46.9K，浴室厨房各放一块最省钱，点购物车！",
+                "1块22K，3块装只要49K，浴室厨房各放一块最省钱，点购物车！",
             ],
         },
         {
@@ -729,7 +729,7 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
                 "中间青绿高弹海绵握持扎实，发力刷水龙头和玻璃水垢特别贴合。",
                 "刷完冷水一冲污渍全走，玻璃和不锈钢焕然一新像刚装好。",
                 "两面交替使用寿命翻倍，浴室玻璃、镜子、水槽一块全搞定。",
-                "1块才19.9K，2块装34.9K正包邮特价，姐妹们点购物车快抢！",
+                "1块才22K，2块装37K正包邮特价，姐妹们点购物车快抢！",
             ],
         },
         {
@@ -759,17 +759,17 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
                 "拿这块浴室魔力擦沾清水轻擦几下，积年白垢立刻干干净净。",
                 "不用累得胳膊酸，整个浴室透亮得像五星级酒店一样舒服！",
                 "小巧好抓握，双面细砂不伤玻璃、镜面、瓷砖和不锈钢。",
-                "直接入3块装只要46.9K，算下来才15K多一块，点购物车马上囤！",
+                "直接入3块装只要49K，算下来才15K多一块，点购物车马上囤！",
             ],
         },
         {
             "id": "M06_VALUE_3PACK_COMBO",
             "archetype": "M06_VALUE_3PACK_COMBO",
             "psychology_engine": "P6_VALUE_BOMB",
-            "hook_zh": "1块19.9K / 2块34.9K / 3块46.9K（仅15.6K/块）！比买一瓶化学除垢剂省3倍",
-            "tag_text": "BỘ 3 MIẾNG CHỈ 46.9K",
+            "hook_zh": "1块22K / 2块37K / 3块49K（仅15.6K/块）！比买一瓶化学除垢剂省3倍",
+            "tag_text": "BỘ 3 MIẾNG CHỈ 49K",
             "tag_color": (225, 29, 72),
-            "hook_line1": "1 MIẾNG 19.9K · BỘ 3 CHỈ 46.9K!",
+            "hook_line1": "1 MIẾNG 22K · BỘ 3 CHỈ 49K!",
             "hook_line2": "CHỈ 15.6K/MIẾNG · CHÀ SẠCH KÍNH & VÒI SEN",
             "hook_style": "price_bomb",
             "prefer_hook_keywords": ["muse", "04", "05", "faucet"],
@@ -785,9 +785,9 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
                 ("05_cta_final", "Bấm ngay giỏ hàng góc trái chọn combo hai hoặc ba miếng kẻo hết ưu đãi nha mấy chị ơi!"),
             ],
             "beats_zh": [
-                "姐妹们别花上百K买刺鼻除垢剂了，双面除水垢魔力擦1块才19.9K！",
+                "姐妹们别花上百K买刺鼻除垢剂了，双面除水垢魔力擦1块才22K！",
                 "只要沾清水直擦浴室玻璃和不锈钢水龙头，发白水垢瞬间全消。",
-                "直接拍3块装只要46.9K——算下来不到16K一块，省钱用一整年！",
+                "直接拍3块装只要49K——算下来不到16K一块，省钱用一整年！",
                 "双面耐磨灰砂+青绿弹性海绵芯，平阳仓现货全国速发。",
                 "姐妹们快点左下角购物车拍2块或3块装，不然优惠结束太可惜！",
             ],
@@ -859,14 +859,14 @@ SKU_CAPTION_POOLS: dict[str, dict] = {
                 ("Độ đàn hồi cực đỉnh không cứng rát mặt, rửa mặt mỗi ngày mê xỉu luôn mấy chị ơi!", "高回弹完全不磨脸，每天洗脸都超享受姐妹们！"),
             ],
             "S06_VALUE_3COLOR": [
-                ("1 miếng 14.9K, combo 3 màu xanh vàng tím chỉ 36.9K (12K/miếng) — chốt ngay mấy bà ơi!", "1片14.9K，绿黄紫3色组合才36.9K（12K/片）——姐妹们速拍！"),
-                ("Quá hời: 36.9K được hẳn 3 miếng bọt biển rửa mặt có quai thay mới quanh quý luôn nha!", "巨划算：36.9K拿3片带手带洗脸扑，勤换一整季！"),
+                ("1 miếng 17K, combo 3 màu xanh vàng tím chỉ 39K (12K/miếng) — chốt ngay mấy bà ơi!", "1片17K，绿黄紫3色组合才39K（12K/片）——姐妹们速拍！"),
+                ("Quá hời: 39K được hẳn 3 miếng bọt biển rửa mặt có quai thay mới quanh quý luôn nha!", "巨划算：39K拿3片带手带洗脸扑，勤换一整季！"),
             ],
         },
         "closers": [
             ("Bấm giỏ hàng góc trái chốt combo 2-3 miếng liền nha!", "点左下角购物车拍2-3片装最省！"),
             ("Sẵn kho Bình Dương giao nhanh, đặt ngay kẻo tăng giá!", "平阳仓现货速发，快下单别等涨价！"),
-            ("Chỉ từ 14.9K, combo 3 miếng 36.9K freeship đó mấy chị!", "只要14.9K起，3片36.9K包邮哦姐妹们！"),
+            ("Chỉ từ 17K, combo 3 miếng 39K freeship đó mấy chị!", "只要17K起，3片39K包邮哦姐妹们！"),
         ],
         "tags": [
             "#botbienruamat #skincare #lamsachda",
@@ -879,7 +879,7 @@ SKU_CAPTION_POOLS: dict[str, dict] = {
         "openers": {
             "L01_NECK_PAIN_FIX": [
                 ("Cúi gõ laptop đau mỏi cổ vai gáy? Gắn cặp giá đỡ mini 7mm nâng góc chuẩn trong 1 giây!", "低头敲电脑肩颈酸痛？贴这对7mm迷你支架1秒架高黄金仰角！"),
-                ("Dân văn phòng sinh viên cứu cổ vai gáy chỉ với 24.9K: chân đế laptop mini gập gọn cực êm tay!", "上班族学生党花24.9K拯救颈椎：迷你折叠笔记本支架太香了！"),
+                ("Dân văn phòng sinh viên cứu cổ vai gáy chỉ với 37K: chân đế laptop mini gập gọn cực êm tay!", "上班族学生党花37K拯救颈椎：迷你折叠笔记本支架太香了！"),
             ],
             "L02_7MM_INVISIBLE": [
                 ("Mỏng chỉ 7mm gập gọn tàng hình sau laptop! Đút túi chống sốc 0 cộm, cần là bật ngay 1 giây", "合上薄至7mm隐形贴机！塞内胆包零凸起，1秒掰开即用"),
@@ -898,7 +898,7 @@ SKU_CAPTION_POOLS: dict[str, dict] = {
                 ("Góc setup tối giản tinh tế hẳn khi đổi sang cặp chân đỡ laptop mini dán sẵn bạc đen này!", "换成银黑贴机迷你支架，极简办公桌面质感瞬间拉满！"),
             ],
             "L06_VALUE_2PAIR": [
-                ("1 đôi 24.9K, combo 2 đôi 42.9K, 3 đôi chỉ 59.9K (<20K/đôi) — dán laptop & bàn phím cực đỉnh!", "1对24.9K、2对42.9K、3对仅59.9K（<20K/对）——笔记本键盘一起安排！"),
+                ("1 đôi 37K, combo 2 đôi 59K, 3 đôi chỉ 59K (<20K/đôi) — dán laptop & bàn phím cực đỉnh!", "1对37K、2对59K、3对仅59K（<20K/对）——笔记本键盘一起安排！"),
                 ("Deal hời dân văn phòng: chưa tới 20K một đôi chân đỡ laptop mini gập gọn 7mm khi mua combo!", "办公神价：拍组合不到20K一对7mm隐形折叠笔记本支架！"),
             ],
         },
@@ -926,7 +926,7 @@ SKU_CAPTION_POOLS: dict[str, dict] = {
             ],
             "M03_NO_CHEMICAL_SAFE": [
                 ("Nhà có trẻ nhỏ bỏ ngay hóa chất tẩy cặn mùi hắc đi mấy chị! Mút nhám nước sạch tinh 0 hại tay", "有娃家庭快停用呛鼻除垢剂！沾水物理魔力擦干净又不伤手"),
-                ("Tẩy sạch cặn canxi vách kính 0 hóa chất 0 mùi nồng chỉ với 19.9K — cực an toàn cho da tay!", "19.9K实现零化学零异味物理除水垢，超级温和护手！"),
+                ("Tẩy sạch cặn canxi vách kính 0 hóa chất 0 mùi nồng chỉ với 22K — cực an toàn cho da tay!", "22K实现零化学零异味物理除水垢，超级温和护手！"),
             ],
             "M04_DUAL_SIDE_CORE": [
                 ("Không phải loại mút trắng dễ rã đâu mấy bà: 2 mặt nhám xám + lõi xốp xanh chà cực đã siêu bền!", "绝非易碎白海绵：双面灰金刚砂+青绿弹性芯刷着带劲超耐用！"),
@@ -937,14 +937,14 @@ SKU_CAPTION_POOLS: dict[str, dict] = {
                 ("Cuối tuần dọn nhà tắm nhàn tênh: chà bay vết ố canxi lâu năm trên kính và vòi sen cực nhẹ tay!", "周末清浴室太轻松：积年玻璃水垢花洒白渍轻轻一擦全消！"),
             ],
             "M06_VALUE_3PACK_COMBO": [
-                ("1 miếng 19.9K, combo 2 miếng 34.9K, bộ 3 miếng chỉ 46.9K (<16K/miếng) — chốt liền mấy bà ơi!", "1块19.9K、2块34.9K、3块装才46.9K（<16K/块）姐妹们速拍！"),
-                ("Rẻ hơn chai tẩy hóa chất gấp 3 lần: 46.9K được hẳn 3 miếng mút nhám 2 mặt dùng cả năm luôn nha!", "比化学除垢剂省3倍：46.9K直接带走3块双面魔力擦用一整年！"),
+                ("1 miếng 22K, combo 2 miếng 37K, bộ 3 miếng chỉ 49K (<16K/miếng) — chốt liền mấy bà ơi!", "1块22K、2块37K、3块装才49K（<16K/块）姐妹们速拍！"),
+                ("Rẻ hơn chai tẩy hóa chất gấp 3 lần: 49K được hẳn 3 miếng mút nhám 2 mặt dùng cả năm luôn nha!", "比化学除垢剂省3倍：49K直接带走3块双面魔力擦用一整年！"),
             ],
         },
         "closers": [
             ("Bấm giỏ hàng góc trái chốt bộ 2-3 miếng cho hời nha!", "点左下角购物车拍2-3块装最省钱！"),
             ("Sẵn kho Bình Dương giao nhanh, đặt ngay kẻo tăng giá!", "平阳仓现货速发，快下单别等涨价！"),
-            ("Chỉ 19.9K/miếng · bộ 3 miếng 46.9K freeship đó mấy chị!", "仅19.9K/块·3块装46.9K包邮哦姐妹们！"),
+            ("Chỉ 22K/miếng · bộ 3 miếng 49K freeship đó mấy chị!", "仅22K/块·3块装49K包邮哦姐妹们！"),
         ],
         "tags": [
             "#taycancanxi #donnhatam #vesinhkinh",

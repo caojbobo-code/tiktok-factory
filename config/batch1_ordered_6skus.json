@@ -14,7 +14,7 @@
       "supplier": "义乌市质选日用品厂",
       "url_1688": "https://detail.1688.com/offer/1045146557501.html",
       "qty": 600,
-      "goods_rmb": 1020.00,
+      "goods_rmb": 1020.0,
       "dom_ship_rmb": 33.94,
       "paid_total_rmb": 1053.94,
       "real_unit_rmb": 1.757,
@@ -24,8 +24,50 @@
       "visual_lock": "纯白色鹅蛋型ABS背壳 + 蚀刻纳米玻璃磨面，透明OPP袋单装（无彩盒、无LOGO）",
       "role": "主力利润王牌 (ROAS 4.77 / 本土次日达秒杀跨境24.2K运费)",
       "launch_skus": [
-        {"label": "1 Cái (Trắng)", "units": 1, "price_vnd": 59000},
-        {"label": "Combo 2 Cái (Tiết kiệm)", "units": 2, "price_vnd": 99000}
+        {
+          "label": "1 Cái (Trắng)",
+          "units": 1,
+          "price_vnd": 59000
+        },
+        {
+          "label": "Combo 2 Cái (Tiết kiệm)",
+          "units": 2,
+          "price_vnd": 99000
+        }
+      ],
+      "giomat_sku_ladder": [
+        {
+          "label": "1 Cái (Trắng)",
+          "units": 1,
+          "original_price_vnd": 128000,
+          "sale_price_vnd": 64000,
+          "stock_init": 500,
+          "tier_type": "active_50pct_off_vxp_protected"
+        },
+        {
+          "label": "1 Cái (Trắng) (K2)",
+          "units": 1,
+          "original_price_vnd": 140000,
+          "sale_price_vnd": 70000,
+          "stock_init": 0,
+          "tier_type": "reserve_campaign_high_stock0"
+        },
+        {
+          "label": "Combo 2 Cái (Tiết kiệm) - Nên mua",
+          "units": 2,
+          "original_price_vnd": 214000,
+          "sale_price_vnd": 107000,
+          "stock_init": 500,
+          "tier_type": "active_50pct_off_vxp_protected"
+        },
+        {
+          "label": "Combo 2 Cái (Tiết kiệm) (K2)",
+          "units": 2,
+          "original_price_vnd": 234000,
+          "sale_price_vnd": 117000,
+          "stock_init": 0,
+          "tier_type": "reserve_campaign_high_stock0"
+        }
       ]
     },
     {
@@ -35,8 +77,12 @@
       "supplier": "东莞市舒可海绵制品有限公司",
       "url_1688": "https://detail.1688.com/offer/1051300187394.html",
       "qty": 300,
-      "qty_split": {"red": 100, "lemon_yellow": 100, "green": 100},
-      "goods_rmb": 720.00,
+      "qty_split": {
+        "red": 100,
+        "lemon_yellow": 100,
+        "green": 100
+      },
+      "goods_rmb": 720.0,
       "dom_ship_rmb": 12.61,
       "paid_total_rmb": 732.61,
       "real_unit_rmb": 2.442,
@@ -46,9 +92,71 @@
       "visual_lock": "⚠️实物更正：水滴形纯色红/柠黄/绿光滑防水PU皮面 + 黑色松紧手带 + 透明OPP袋装（无笑脸印花、无SPEBE彩袋！）",
       "role": "稳利现金牛 (全越南仅~10家本土店，ELLE HA单寡头卖69K-155K)",
       "launch_skus": [
-        {"label": "1 Cái (Vàng/Đỏ/Xanh)", "units": 1, "price_vnd": 59000},
-        {"label": "Combo 2 Cái (2 Màu)", "units": 2, "price_vnd": 99000},
-        {"label": "Set 3 Màu (Đủ 3 Màu)", "units": 3, "price_vnd": 139000}
+        {
+          "label": "1 Cái (Vàng/Đỏ/Xanh)",
+          "units": 1,
+          "price_vnd": 59000
+        },
+        {
+          "label": "Combo 2 Cái (2 Màu)",
+          "units": 2,
+          "price_vnd": 99000
+        },
+        {
+          "label": "Set 3 Màu (Đủ 3 Màu)",
+          "units": 3,
+          "price_vnd": 139000
+        }
+      ],
+      "giomat_sku_ladder": [
+        {
+          "label": "1 Cái (Vàng/Đỏ/Xanh)",
+          "units": 1,
+          "original_price_vnd": 128000,
+          "sale_price_vnd": 64000,
+          "stock_init": 500,
+          "tier_type": "active_50pct_off_vxp_protected"
+        },
+        {
+          "label": "1 Cái (Vàng/Đỏ/Xanh) (K2)",
+          "units": 1,
+          "original_price_vnd": 140000,
+          "sale_price_vnd": 70000,
+          "stock_init": 0,
+          "tier_type": "reserve_campaign_high_stock0"
+        },
+        {
+          "label": "Combo 2 Cái (2 Màu)",
+          "units": 2,
+          "original_price_vnd": 214000,
+          "sale_price_vnd": 107000,
+          "stock_init": 500,
+          "tier_type": "active_50pct_off_vxp_protected"
+        },
+        {
+          "label": "Combo 2 Cái (2 Màu) (K2)",
+          "units": 2,
+          "original_price_vnd": 234000,
+          "sale_price_vnd": 117000,
+          "stock_init": 0,
+          "tier_type": "reserve_campaign_high_stock0"
+        },
+        {
+          "label": "Set 3 Màu (Đủ 3 Màu) - Nên mua",
+          "units": 3,
+          "original_price_vnd": 300000,
+          "sale_price_vnd": 150000,
+          "stock_init": 500,
+          "tier_type": "active_50pct_off_vxp_protected"
+        },
+        {
+          "label": "Set 3 Màu (Đủ 3 Màu) (K2)",
+          "units": 3,
+          "original_price_vnd": 328000,
+          "sale_price_vnd": 164000,
+          "stock_init": 0,
+          "tier_type": "reserve_campaign_high_stock0"
+        }
       ]
     },
     {
@@ -58,9 +166,9 @@
       "supplier": "义乌市粤维美妆用具有限公司",
       "url_1688": "https://detail.1688.com/offer/1010955966632.html",
       "qty": 800,
-      "goods_rmb": 1080.00,
-      "dom_ship_rmb": 37.50,
-      "paid_total_rmb": 1117.50,
+      "goods_rmb": 1080.0,
+      "dom_ship_rmb": 37.5,
+      "paid_total_rmb": 1117.5,
       "real_unit_rmb": 1.397,
       "weight_g": 45,
       "vol_cm3": 520,
@@ -68,9 +176,71 @@
       "visual_lock": "半透明烟熏灰弧形实体背板 + 黑色高低错落双层圆头齿 + 独立盒装（无LOGO）",
       "role": "大盘冲量引擎 (~1,952单/天！禁单把拼18.7K，必主推2把装59K-69K + 0%自产视频)",
       "launch_skus": [
-        {"label": "1 Cây (Hộp riêng)", "units": 1, "price_vnd": 39000},
-        {"label": "Combo 2 Cây (Chủ lực)", "units": 2, "price_vnd": 65000},
-        {"label": "Bộ 3 Cây (Gia đình)", "units": 3, "price_vnd": 89000}
+        {
+          "label": "1 Cây (Hộp riêng)",
+          "units": 1,
+          "price_vnd": 39000
+        },
+        {
+          "label": "Combo 2 Cây (Chủ lực)",
+          "units": 2,
+          "price_vnd": 65000
+        },
+        {
+          "label": "Bộ 3 Cây (Gia đình)",
+          "units": 3,
+          "price_vnd": 89000
+        }
+      ],
+      "giomat_sku_ladder": [
+        {
+          "label": "1 Cây (Hộp riêng)",
+          "units": 1,
+          "original_price_vnd": 84000,
+          "sale_price_vnd": 42000,
+          "stock_init": 500,
+          "tier_type": "active_50pct_off_vxp_protected"
+        },
+        {
+          "label": "1 Cây (Hộp riêng) (K2)",
+          "units": 1,
+          "original_price_vnd": 92000,
+          "sale_price_vnd": 46000,
+          "stock_init": 0,
+          "tier_type": "reserve_campaign_high_stock0"
+        },
+        {
+          "label": "Combo 2 Cây (Chủ lực)",
+          "units": 2,
+          "original_price_vnd": 140000,
+          "sale_price_vnd": 70000,
+          "stock_init": 500,
+          "tier_type": "active_50pct_off_vxp_protected"
+        },
+        {
+          "label": "Combo 2 Cây (Chủ lực) (K2)",
+          "units": 2,
+          "original_price_vnd": 154000,
+          "sale_price_vnd": 77000,
+          "stock_init": 0,
+          "tier_type": "reserve_campaign_high_stock0"
+        },
+        {
+          "label": "Bộ 3 Cây (Gia đình) - Nên mua",
+          "units": 3,
+          "original_price_vnd": 192000,
+          "sale_price_vnd": 96000,
+          "stock_init": 500,
+          "tier_type": "active_50pct_off_vxp_protected"
+        },
+        {
+          "label": "Bộ 3 Cây (Gia đình) (K2)",
+          "units": 3,
+          "original_price_vnd": 210000,
+          "sale_price_vnd": 105000,
+          "stock_init": 0,
+          "tier_type": "reserve_campaign_high_stock0"
+        }
       ]
     },
     {
@@ -80,7 +250,7 @@
       "supplier": "潮州市家加旺五金有限公司",
       "url_1688": "https://detail.1688.com/offer/617780374043.html",
       "qty": 400,
-      "goods_rmb": 512.00,
+      "goods_rmb": 512.0,
       "dom_ship_rmb": 28.65,
       "paid_total_rmb": 540.65,
       "real_unit_rmb": 1.352,
@@ -90,8 +260,50 @@
       "visual_lock": "全不锈钢本色一体宽口Y字叉头 + 扁平颈 + 中空外扩圆弧框柄 (12.7×5.3cm，无KICHIN标)",
       "role": "成本大降翻身黑马 (实付仅¥1.352！2把装59K-69K暴利，避开28K单把低价泥潭)",
       "launch_skus": [
-        {"label": "1 Chiếc (Inox dày)", "units": 1, "price_vnd": 39000},
-        {"label": "Combo 2 Chiếc (Chủ lực)", "units": 2, "price_vnd": 65000}
+        {
+          "label": "1 Chiếc (Inox dày)",
+          "units": 1,
+          "price_vnd": 39000
+        },
+        {
+          "label": "Combo 2 Chiếc (Chủ lực)",
+          "units": 2,
+          "price_vnd": 65000
+        }
+      ],
+      "giomat_sku_ladder": [
+        {
+          "label": "1 Chiếc (Inox dày)",
+          "units": 1,
+          "original_price_vnd": 84000,
+          "sale_price_vnd": 42000,
+          "stock_init": 500,
+          "tier_type": "active_50pct_off_vxp_protected"
+        },
+        {
+          "label": "1 Chiếc (Inox dày) (K2)",
+          "units": 1,
+          "original_price_vnd": 92000,
+          "sale_price_vnd": 46000,
+          "stock_init": 0,
+          "tier_type": "reserve_campaign_high_stock0"
+        },
+        {
+          "label": "Combo 2 Chiếc (Chủ lực) - Nên mua",
+          "units": 2,
+          "original_price_vnd": 140000,
+          "sale_price_vnd": 70000,
+          "stock_init": 500,
+          "tier_type": "active_50pct_off_vxp_protected"
+        },
+        {
+          "label": "Combo 2 Chiếc (Chủ lực) (K2)",
+          "units": 2,
+          "original_price_vnd": 154000,
+          "sale_price_vnd": 77000,
+          "stock_init": 0,
+          "tier_type": "reserve_campaign_high_stock0"
+        }
       ]
     },
     {
@@ -101,7 +313,7 @@
       "supplier": "义乌市承安塑料制品有限公司",
       "url_1688": "https://detail.1688.com/offer/1041524893498.html",
       "qty": 1000,
-      "goods_rmb": 360.00,
+      "goods_rmb": 360.0,
       "dom_ship_rmb": 43.57,
       "paid_total_rmb": 403.57,
       "real_unit_rmb": 0.404,
@@ -111,9 +323,71 @@
       "visual_lock": "⚠️实物更正：浅绿海绵芯 + 白色双面微米抛光层长方板（与在售灰黑金刚砂魔力擦外观不同，须独立新图/独立SKU，严禁混发！）",
       "role": "极低成本暴利巨盘 (实付仅¥0.404/片！大盘7,345单/天，主推3片/5片装吃透利润)",
       "launch_skus": [
-        {"label": "Combo 2 Miếng", "units": 2, "price_vnd": 29000},
-        {"label": "Bộ 3 Miếng (Chủ lực)", "units": 3, "price_vnd": 39000},
-        {"label": "Bộ 5 Miếng (Siêu hời)", "units": 5, "price_vnd": 59000}
+        {
+          "label": "Combo 2 Miếng",
+          "units": 2,
+          "price_vnd": 29000
+        },
+        {
+          "label": "Bộ 3 Miếng (Chủ lực)",
+          "units": 3,
+          "price_vnd": 39000
+        },
+        {
+          "label": "Bộ 5 Miếng (Siêu hời)",
+          "units": 5,
+          "price_vnd": 59000
+        }
+      ],
+      "giomat_sku_ladder": [
+        {
+          "label": "Combo 2 Miếng",
+          "units": 2,
+          "original_price_vnd": 62000,
+          "sale_price_vnd": 31000,
+          "stock_init": 500,
+          "tier_type": "active_50pct_off_vxp_protected"
+        },
+        {
+          "label": "Combo 2 Miếng (K2)",
+          "units": 2,
+          "original_price_vnd": 68000,
+          "sale_price_vnd": 34000,
+          "stock_init": 0,
+          "tier_type": "reserve_campaign_high_stock0"
+        },
+        {
+          "label": "Bộ 3 Miếng (Chủ lực)",
+          "units": 3,
+          "original_price_vnd": 84000,
+          "sale_price_vnd": 42000,
+          "stock_init": 500,
+          "tier_type": "active_50pct_off_vxp_protected"
+        },
+        {
+          "label": "Bộ 3 Miếng (Chủ lực) (K2)",
+          "units": 3,
+          "original_price_vnd": 92000,
+          "sale_price_vnd": 46000,
+          "stock_init": 0,
+          "tier_type": "reserve_campaign_high_stock0"
+        },
+        {
+          "label": "Bộ 5 Miếng (Siêu hời) - Nên mua",
+          "units": 5,
+          "original_price_vnd": 128000,
+          "sale_price_vnd": 64000,
+          "stock_init": 500,
+          "tier_type": "active_50pct_off_vxp_protected"
+        },
+        {
+          "label": "Bộ 5 Miếng (Siêu hời) (K2)",
+          "units": 5,
+          "original_price_vnd": 140000,
+          "sale_price_vnd": 70000,
+          "stock_init": 0,
+          "tier_type": "reserve_campaign_high_stock0"
+        }
       ]
     },
     {
@@ -123,9 +397,9 @@
       "supplier": "义乌市定旺日用百货有限公司",
       "url_1688": "https://detail.1688.com/offer/948284639889.html",
       "qty": 2000,
-      "goods_rmb": 320.00,
-      "dom_ship_rmb": 41.50,
-      "paid_total_rmb": 361.50,
+      "goods_rmb": 320.0,
+      "dom_ship_rmb": 41.5,
+      "paid_total_rmb": 361.5,
       "real_unit_rmb": 0.181,
       "weight_g": 20,
       "vol_cm3": 78,
@@ -133,10 +407,86 @@
       "visual_lock": "23cm纯黑弧形长柄(方挂孔) + 银色金属夹条 + 9cm斜角硬毛刷",
       "role": "全店捆绑加价购+大规格清仓神器 (本土10支装地板34.8K，禁单投小规格，主攻15/20支大扫除装 + 洗碗布/魔力擦+15K加价购5支!)",
       "launch_skus": [
-        {"label": "Combo 10 Cây", "units": 10, "price_vnd": 39000},
-        {"label": "Bộ 15 Cây (Chủ lực)", "units": 15, "price_vnd": 55000},
-        {"label": "Bộ 20 Cây (Tổng vệ sinh)", "units": 20, "price_vnd": 69000}
+        {
+          "label": "Combo 10 Cây",
+          "units": 10,
+          "price_vnd": 39000
+        },
+        {
+          "label": "Bộ 15 Cây (Chủ lực)",
+          "units": 15,
+          "price_vnd": 55000
+        },
+        {
+          "label": "Bộ 20 Cây (Tổng vệ sinh)",
+          "units": 20,
+          "price_vnd": 69000
+        }
+      ],
+      "giomat_sku_ladder": [
+        {
+          "label": "Combo 10 Cây",
+          "units": 10,
+          "original_price_vnd": 84000,
+          "sale_price_vnd": 42000,
+          "stock_init": 500,
+          "tier_type": "active_50pct_off_vxp_protected"
+        },
+        {
+          "label": "Combo 10 Cây (K2)",
+          "units": 10,
+          "original_price_vnd": 92000,
+          "sale_price_vnd": 46000,
+          "stock_init": 0,
+          "tier_type": "reserve_campaign_high_stock0"
+        },
+        {
+          "label": "Bộ 15 Cây (Chủ lực)",
+          "units": 15,
+          "original_price_vnd": 118000,
+          "sale_price_vnd": 59000,
+          "stock_init": 500,
+          "tier_type": "active_50pct_off_vxp_protected"
+        },
+        {
+          "label": "Bộ 15 Cây (Chủ lực) (K2)",
+          "units": 15,
+          "original_price_vnd": 130000,
+          "sale_price_vnd": 65000,
+          "stock_init": 0,
+          "tier_type": "reserve_campaign_high_stock0"
+        },
+        {
+          "label": "Bộ 20 Cây (Tổng vệ sinh) - Nên mua",
+          "units": 20,
+          "original_price_vnd": 150000,
+          "sale_price_vnd": 75000,
+          "stock_init": 500,
+          "tier_type": "active_50pct_off_vxp_protected"
+        },
+        {
+          "label": "Bộ 20 Cây (Tổng vệ sinh) (K2)",
+          "units": 20,
+          "original_price_vnd": 162000,
+          "sale_price_vnd": 81000,
+          "stock_init": 0,
+          "tier_type": "reserve_campaign_high_stock0"
+        }
       ]
     }
-  ]
+  ],
+  "pricing_architecture": {
+    "rule": "Gió Mát 7K-Order Mark-Up & Reserve-SKU Architecture (Boss Approved 2026-12-11)",
+    "original_price_multiplier": 2.0,
+    "permanent_discount_pct": 50,
+    "voucher_xtra_buffer_pct": 6.5,
+    "reserve_high_sku_markup": 1.12,
+    "hero_sku_suffix": " - Nên mua",
+    "promo_stack": [
+      "商品折扣 -50% (限购20, 1年期)",
+      "全店多买多折 2件95折/3件9折",
+      "全店2%评价优惠券 (60天)",
+      "Voucher Xtra / 升级版超级优惠券 (原价2.2×+预留高价SKU保护商家实收不变!)"
+    ]
+  }
 }

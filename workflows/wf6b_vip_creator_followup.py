@@ -29,7 +29,7 @@ VIP_MSG_TEMPLATE = (
     "Chào anh/chị {name} ạ ❤️ Shop Kim Cát Tâm Điện (kho 5.000m² Bình Dương) rất ấn tượng với video ra đơn vừa rồi của kênh!\n"
     "🌟 Shop mở riêng GÓI VIP cho kênh:\n"
     "• Hoa hồng VIP {comm}% (ưu đãi riêng cao hơn mặt bằng chung) + Tặng MẪU MIỄN PHÍ hỏa tốc 24h cả 4 mã chủ lực "
-    "(Khăn lưới bạc 2 lớp, Dao tỉa lông mày 2 đầu, Bọt biển rửa mặt oval, Giá đỡ laptop 7mm).\n"
+    "(Khăn lưới bạc dày dặn, Dao tỉa lông mày 2 đầu, Bọt biển rửa mặt oval, Giá đỡ laptop 7mm).\n"
     "• Rất mong anh/chị quay thêm 2–3 video góc quay mới (test chảo cháy không xước / xả nước trôi dầu 3s / mở combo 20 miếng) — "
     "Shop cam kết bơm thẳng ngân sách Ads GMV Max 500.000₫/ngày vào clip mới của kênh để nhân đôi đơn & hoa hồng!"
 )

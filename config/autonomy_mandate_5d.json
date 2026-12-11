@@ -158,5 +158,13 @@
   "fastmoss_pro_configured": true,
   "incoming_batch1_prepped_skus": 5,
   "incoming_batch1_shotbank_clips": 66,
-  "standalone_pool_total": 93
+  "standalone_pool_total": 93,
+  "actions_log": [
+    {
+      "ts": "2026-12-11 21:30 VN",
+      "actor": "Window B (Gió Mát 7K-Order Store Upgrade + GMV Max Guard)",
+      "action": "实盘落地 Gió Mát 五大体系：VXP 0.75% + 2%评价券 + 5品关免费样留买返≥3 + 5品2x标高预留0库存SKU + 全链路价格同步",
+      "detail": "1) 报名 Voucher Xtra Plus (ID 7579956988134737681，新人减免仅0.75%/50M₫封顶，审核中)；2) 上线全店2%无门槛评价券(60天)；3) 5/5核心品公开合作全部关闭免费样保留买返≥3单；4) 5/5在售品全部落地2x标高+- Nên mua+0库存预留高价SKU且洗碗布H5库存清0；5) 同步 sku_costs/profit_targets/batch1_6skus/wf17_sku_packs/3类目审片规则包并Hub #278通知窗口A；6) GMV Max余额3,228,749₫、洗碗布基础ROI 2.03(17单)；7) 3品-50%常驻折扣12个在售SKU已批量导入成功，点同意并发布时触发1次滑块验证码已按红线停手汇报老板。"
+    }
+  ]
 }
