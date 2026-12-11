@@ -76,4 +76,6 @@ config/koc_zalo_crm.db*
 config/zalo_web_profile*/
 config/wf31_zalo_cs_ledger.json
 config/giomat_top_creators_*.csv
+config/thegioi_sa227_creators*.csv
 tri_agent_hub/shared_files/KimCat_越南达人Zalo数字资产库_KOC_CRM_*.xlsx
+tri_agent_hub/shared_files/ThếGiới_227重点达人_Zalo补全版_*.xlsx
