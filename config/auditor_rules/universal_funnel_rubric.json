@@ -74,5 +74,15 @@
     "INJECT_FOMO_PRICE_CTA",
     "REWRITE_VN_NATIVE_SLANG",
     "REGENERATE_UNIQUE_CAPTION"
-  ]
+  ],
+  "giomat_7k_empirical_benchmarks": {
+    "source": "Gió Mát Liệu Lượng 2026-11-11 live audit (26,880 orders/7d @ ROI 4.20; Dishcloth 4,580 orders/7d @ ROI 4.48, 4,876 VND CPA, 36,695 pool -> 46 winners = 0.15% hit rate, 0 active manual boosts)",
+    "winner_play_2s_pct_min": 75.0,
+    "winner_play_6s_pct_min": 70.0,
+    "winner_ctr_pct_min": 2.5,
+    "winner_cvr_pct_min": 15.0,
+    "product_card_cvr_benchmark_pct": 21.56,
+    "product_card_ctr_benchmark_pct": 3.01,
+    "max_longterm_manual_boosts": 0
+  }
 }

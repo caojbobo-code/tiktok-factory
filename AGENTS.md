@@ -35,6 +35,7 @@
 - `knowledge_base/03_好差复盘铁律.md`：L0 一票否决红线（禁硬广分屏/禁底部大白卡/禁 <3.5s 碎切/禁过期价/禁图文矛盾）
 - `knowledge_base/04_提示词与5槽镜头蓝图.md`：V3.0 全屏原生 5 槽长镜标准与渲染前机械自检 CSV 规范
 - `knowledge_base/05_投放止损与毛利红线SOP.md`：单条止损/加注红线与在售实时价格锚点
+- `knowledge_base/06_7000单老店起店与放量铁律.md`：7,000–8,000 单老店 `Gió Mát` 实盘拆解与 6 大放量支柱（同步全局技能 `tiktok-vn-7k-shop-scaling`）
 
 ## 双 Antigravity 窗口防冲突权责切分（老板全权授权 · 严禁互相踩脚）
 本工作区当前并行运行两个自主操盘窗口，分工硬隔离记录在 `config/agent_ownership_charter.json`，两窗口共用 `workflows/cdp_lock.py` 浏览器锁与 `config/ops_change_log.json` / `config/autonomy_mandate_5d.json` 共享台账：
