@@ -495,12 +495,8 @@ def add_friend_batch(
                     phone_inp.fill(phone)
                     page.wait_for_timeout(600)
 
-                    # Submit phone search via Enter or Zalo Web 2026 Search div-button
-                    search_btn = page.locator('[data-id="btn_AddFrd_Search"], [data-translate-inner="STR_SEARCH"], .z--btn--v2:has-text("Tìm kiếm")').first
-                    if search_btn.count() > 0 and search_btn.is_visible():
-                        search_btn.click(force=True)
-                    else:
-                        phone_inp.press("Enter")
+                    # Submit phone search cleanly via Enter (verified on Zalo Web 2026: opens Thông tin tài khoản modal)
+                    phone_inp.press("Enter")
                     page.wait_for_timeout(random.randint(2200, 3500))
 
                     # Click Add Friend (`Kết bạn` — Zalo Web 2026 uses <div data-translate-inner="STR_PROFILE_ADD_FRIEND">)
@@ -514,7 +510,7 @@ def add_friend_batch(
                             ta.click(force=True)
                             ta.fill(greeting)
                             page.wait_for_timeout(500)
-                        send_req = page.locator('[data-id="btn_AddFrd_SendReq"], .z--btn--v2:has-text("Kết bạn"), [data-translate-inner="STR_PROFILE_ADD_FRIEND"], .z--btn--v2:has-text("Gửi yêu cầu"), button:has-text("Send request")').last
+                        send_req = page.locator('[data-id="btn_AddFrd_SendReq"], .z--btn--v2.btn-primary:has-text("Kết bạn"), .z--btn--v2:has-text("Kết bạn"), [data-translate-inner="STR_PROFILE_ADD_FRIEND"], .z--btn--v2:has-text("Gửi yêu cầu")').last
                         if send_req.count() > 0 and send_req.is_visible():
                             send_req.click(force=True)
                             page.wait_for_timeout(1500)
