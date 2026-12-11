@@ -75,4 +75,5 @@ config/licensed_vn_voices/
 config/koc_zalo_crm.db*
 config/zalo_web_profile*/
 config/wf31_zalo_cs_ledger.json
+config/giomat_top_creators_*.csv
 tri_agent_hub/shared_files/KimCat_越南达人Zalo数字资产库_KOC_CRM_*.xlsx

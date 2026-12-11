@@ -687,18 +687,20 @@ def _deobfuscate_vn_bio_digits(text: str) -> str:
         # 1) Standalone Vietnamese digit words
         for pat, rep in _VN_DIGIT_WORD_RULES:
             ln = re.sub(pat, rep, ln, flags=re.I)
-        # 2) Jammed digit-adjacent Vietnamese words (e.g. `o3hai7hai88o74`, `081năm.283năm.81`, `6 bảy2`, `Không7chín`)
+        # 2) Jammed digit-adjacent Vietnamese words (e.g. `o3hai7hai88o74`, `081năm.283năm.81`, `6 bảy2`, `Không7chín`, `Ochín8/9O6/211O`)
         ln_low = ln.lower()
-        if any(k in ln_low for k in ("zl", "zalo", "zép", "zep", "job", "work", "lh", "liên", "lien", "cv", "book", "☎️", "📞", "📲")) or re.search(r"\d", ln):
-            # Replace O/o right next to digits (e.g. `o3...88o74`)
-            ln = re.sub(r"(?<=[\s:.,\-/])[Oo](?=[35789])", "0", ln)
-            ln = re.sub(r"(?<=\d)[Oo](?=\d)", "0", ln)
+        if any(k in ln_low for k in ("zl", "zalo", "zép", "zep", "dép", "dep", "job", "work", "lh", "liên", "lien", "cv", "book", "☎️", "📞", "📲")) or re.search(r"\d", ln):
             for _ in range(2):
                 for w, d in _VN_JAMMED_DIGIT_WORDS:
-                    # Only replace when immediately adjacent to a digit (left or right)
-                    ln = re.sub(rf"(?<=\d){w}", d, ln, flags=re.I)
+                    # Only replace when immediately adjacent to a digit OR after leading O/o/@ (e.g. `Ochín8`)
+                    ln = re.sub(rf"(?<=[\dOo@]){w}", d, ln, flags=re.I)
                     ln = re.sub(rf"{w}(?=\d)", d, ln, flags=re.I)
-        # 3) Leading symbol disguises (`@326-581-572`, `*398603842`, `O987.654.321`)
+            # Replace O/o adjacent to digits or right before VN mobile prefix (handles `o 817.5o7.278`, `9O6/211O`, `O98`)
+            ln = re.sub(r"(?<=[\s:.,\-/])[Oo](?=[\s.\-_]*[35789])", "0", ln)
+            ln = re.sub(r"(?<=\d)[Oo](?=\d)", "0", ln)
+            ln = re.sub(r"(?<=\d)[Oo](?![A-Za-zÀ-ỹ])", "0", ln)
+            ln = re.sub(r"(?<![A-Za-zÀ-ỹ])[Oo](?=\d)", "0", ln)
+        # 3) Leading symbol disguises (`@326-581-572`, `*398603842`, `.916865579`, `O987.654.321`)
         ln = re.sub(
             r"[@*Oo][\s.\-_/,❤️✨🌟⭐💕💗💓💖🔥🌸💫]*(?=[35789])",
             "0",
@@ -736,8 +738,8 @@ def _extract_contacts_from_bio(bio: str, bio_link: str = "") -> dict:
             if zalo_phone:
                 break
 
-    # 2b. Fallback: 9-digit VN mobile suffix missing leading `0` when bio has explicit contact cue (`liên hệ`, `lh`, `job`, `cv`, `zl`, `zalo`, `work`)
-    if not zalo_phone and re.search(r"(liên hệ|lien he|for\s*work|job|zalo|\bzl\b|zép lào|zep lao|\blh\b|\bcv\b|☎️|📞|📲)", combined_raw, re.I):
+    # 2b. Fallback: 9-digit VN mobile suffix missing leading `0` when bio has explicit contact cue (`liên hệ`, `lh`, `job`, `cv`, `zl`, `zalo`, `work`, `dép`)
+    if not zalo_phone and re.search(r"(liên hệ|lien he|for\s*work|job|zalo|\bzl\b|zép lào|zep lao|dép|\blh\b|\bcv\b|☎️|📞|📲|📩)", combined_raw, re.I):
         for line in combined.splitlines():
             for m in re.finditer(rf"(?<!\d)(?:3|5|7|8|9){sep}\d(?:{sep}\d){{7}}(?!\d)", line):
                 cand = _normalize_vn_phone("0" + m.group(0))
@@ -1102,7 +1104,50 @@ def export_crm_excel(conn: sqlite3.Connection, out_path: Path = EXPORT_XLSX) -> 
             elif ci in (9, 10, 11):
                 c.number_format = "#,##0"
 
-    # Sheet 2: Full KOC CRM Asset Database
+    # Sheet 2: Dedicated VIP Sheet for Old-Store (Gió Mát) Proven Top-Selling Creators
+    giomat_rows = conn.execute(
+        """SELECT tier, handle, nick, zalo_phone, zalo_link, contact_source, whatsapp, email,
+                  gmv_vnd, units_sold, followers, products_cooperated, sample_stage,
+                  bio_link, zalo_status, bio_text
+           FROM creators
+           WHERE source LIKE '%giomat%'
+           ORDER BY CASE WHEN zalo_phone != '' OR zalo_link != '' THEN 0 ELSE 1 END,
+                    gmv_vnd DESC, units_sold DESC"""
+    ).fetchall()
+    if giomat_rows:
+        ws_gm = wb.create_sheet("老店GióMát爆单大达人")
+        cols_gm = [
+            ("分级", 8), ("TikTok账号", 22), ("昵称", 20), ("Zalo手机号", 16), ("一键加Zalo链接", 28),
+            ("联系方式来源", 24), ("WhatsApp/后台电话", 18), ("邮箱", 26),
+            ("老店归因GMV(₫)", 16), ("老店成交件数", 12), ("粉丝数", 12), ("曾爆单商品", 28), ("合作状态", 16),
+            ("Bio外链", 26), ("建联状态", 12), ("主页签名/线索原文", 44),
+        ]
+        for ci, (cname, w) in enumerate(cols_gm, 1):
+            c = ws_gm.cell(1, ci, cname)
+            c.fill = hdr_fill
+            c.font = hdr_font
+            c.alignment = Alignment(horizontal="center", vertical="center")
+            c.border = border
+            ws_gm.column_dimensions[openpyxl.utils.get_column_letter(ci)].width = w
+        ws_gm.freeze_panes = "A2"
+        for ri, row in enumerate(giomat_rows, 2):
+            for ci, val in enumerate(row, 1):
+                c = ws_gm.cell(ri, ci, val)
+                c.font = cell_font
+                c.border = border
+                if ci == 1 and val in tier_fills:
+                    c.fill = tier_fills[val]
+                    c.alignment = Alignment(horizontal="center")
+                elif ci == 2 and val:
+                    c.hyperlink = f"https://www.tiktok.com/@{val}"
+                    c.font = link_font
+                elif ci == 5 and val:
+                    c.hyperlink = str(val)
+                    c.font = link_font
+                elif ci in (9, 10, 11):
+                    c.number_format = "#,##0"
+
+    # Sheet 3: Full KOC CRM Asset Database
     ws2 = wb.create_sheet("全量合作达人总库")
     for ci, (cname, w) in enumerate(cols1, 1):
         c = ws2.cell(1, ci, cname)
