@@ -86,6 +86,16 @@ NOISE_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Reject bulky plugged-in appliances / heavy multi-kg cookware unsuitable for light-cargo VN air/land TikTok scaling
+HEAVY_APPLIANCE_RE = re.compile(
+    r"(nồi\s*hấp|nồi\s*nấu\s*chậm|nồi\s*áp\s*suất|nồi\s*chiên\s*không\s*dầu|nồi\s*cơm\s*điện|"
+    r"máy\s*hút\s*bụi|máy\s*giặt|máy\s*lọc\s*không\s*khí|máy\s*ép\s*chậm|máy\s*làm\s*sữa\s*hạt|"
+    r"bếp\s*từ|bếp\s*hồng\s*ngoại|lò\s*vi\s*sóng|lò\s*nướng|tủ\s*lạnh|quạt\s*điều\s*hòa|ghế\s*massage|"
+    r"máy\s*rửa\s*bát|máy\s*sấy\s*quần\s*áo|tủ\s*quần\s*áo\s*lắp\s*ghép|"
+    r"蒸汽锅|慢炖锅|吸尘器|空气炸锅|电磁炉|微波炉|破壁机|洗碗机|按摩椅)",
+    re.IGNORECASE,
+)
+
 CATEGORIES = [
     "厨房清洁",
     "卫浴除垢",
@@ -476,6 +486,8 @@ def _parse_meta_standalone_ad(ad: dict, cat_hint: str = "", wave_slot: str = "")
     if not caption:
         return None
     if NOISE_RE.search(caption + " " + page_name):
+        return None
+    if HEAVY_APPLIANCE_RE.search(caption + " " + title_raw + " " + page_name):
         return None
 
     collation = max(1, int(ad.get("collation_count") or 1))

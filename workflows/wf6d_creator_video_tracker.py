@@ -32,6 +32,40 @@ IM_URL = f"https://seller-vn.tiktok.com/affiliate/im?shop_region=VN&shop_id={SHO
 PIPELINE_PATH = ROOT / "config" / "creator_video_pipeline.json"
 LEDGER_PATH = ROOT / "config" / "wf6_followup_ledger.json"
 OPS_LOG_PATH = ROOT / "config" / "ops_change_log.json"
+WHITELIST_PATH = ROOT / "config" / "creator_boost_whitelist.json"
+
+PID_TO_SKU_META: dict[str, dict] = {
+    "1738679748299097486": {
+        "sku": "dishcloth_zero_vn",
+        "campaign_match": "商品 GMV Max_单品_洗碗布",
+        "campaign_id": "1883883987255362",
+        "campaign_name": "商品 GMV Max_单品_洗碗布_ROI2.3_500K",
+    },
+    "1738703397814371726": {
+        "sku": "eyebrow_razor_fulltest",
+        "campaign_match": "商品 GMV Max_单品_修眉刀",
+        "campaign_id": "",
+        "campaign_name": "商品 GMV Max_单品_修眉刀",
+    },
+    "1738967422904927630": {
+        "sku": "oval_face_sponge_vn",
+        "campaign_match": "商品 GMV Max_单品_洗脸扑",
+        "campaign_id": "",
+        "campaign_name": "商品 GMV Max_单品_洗脸扑",
+    },
+    "1738967337902704014": {
+        "sku": "laptop_stand_mini_vn",
+        "campaign_match": "商品 GMV Max_单品_笔记本支架",
+        "campaign_id": "",
+        "campaign_name": "商品 GMV Max_单品_笔记本支架",
+    },
+    "1739046218178463118": {
+        "sku": "bathroom_magic_eraser_vn",
+        "campaign_match": "商品 GMV Max_单品_浴室魔力擦",
+        "campaign_id": "",
+        "campaign_name": "商品 GMV Max_单品_浴室魔力擦_ROI2.4_100K",
+    },
+}
 
 SKU_HOOK_TIPS: dict[str, tuple[str, str]] = {
     "1738679748299097486": (
@@ -56,7 +90,13 @@ SKU_HOOK_TIPS: dict[str, tuple[str, str]] = {
         "Giá đỡ laptop mini siêu mỏng 7mm",
         "0-2s (Móc câu giữ chân): dán gọn sau đáy máy mỏng chỉ 7mm tàng hình, gẩy 1 cái bật góc nghiêng 15° gõ phím hết mỏi cổ tay; "
         "3-10s (Chứng minh niềm tin): test ấn lực mạnh lên bàn phím vẫn cực chắc chắn + kê thoáng đáy tản nhiệt mát máy; "
-        "11-18s (Chốt đơn): chốt deal combo 2 đôi 43.9K siêu tiết kiệm (dùng cho cả laptop lẫn bàn phím/iPad) trong giỏ cam!",
+        "11-18s (Chốt đơn): chốt deal combo 2 đôi 42.9K siêu tiết kiệm (dùng cho cả laptop lẫn bàn phím/iPad) trong giỏ cam!",
+    ),
+    "1739046218178463118": (
+        "Miếng mút nhám 2 mặt tẩy cặn canxi kính nhà tắm",
+        "0-2s (Móc câu giữ chân): cận cảnh vòi sen inox & vách kính nhà tắm đóng cặn canxi trắng xóa — chỉ cần nhúng nước lạnh chà 3 giây sáng bóng như gương KHÔNG cần hóa chất hôi nồng; "
+        "3-10s (Chứng minh niềm tin): soi rõ thiết kế 2 mặt nhám xám + lõi xốp xanh đàn hồi cầm cực chắc tay, chà sạch cặn vôi không làm xước kính; "
+        "11-18s (Chốt đơn): deal kho Bình Dương 1 miếng 19.9K, combo 2 miếng 34.9K, bộ 3 miếng 46.9K bấm giỏ hàng cam ngay!",
     ),
 }
 
@@ -260,8 +300,8 @@ def _click_sample_tab(page, tab_label: str) -> bool:
 
 
 def _fetch_tab_groups(page, tab_label: str, captured: list[tuple[str, dict, dict]]) -> list[dict]:
-    """Click a non-approval tab (`已发货` or `处理中`) and paginate its group list."""
-    expected_tab_code = {"已发货": 30, "处理中": 40}.get(tab_label)
+    """Click a non-approval tab (`已发货`, `处理中`, or `已完成`) and paginate its group list."""
+    expected_tab_code = {"已发货": 30, "处理中": 40, "已完成": 100}.get(tab_label)
     before_len = len(captured)
     _click_sample_tab(page, tab_label)
     # Pump Playwright's event loop with wait_for_timeout (NOT time.sleep!) so response listeners fire reliably!
@@ -763,9 +803,370 @@ def _send_im_message_by_handle(page, handle: str, msg_text: str, creator_oec_id:
     return True
 
 
-def run_wf6d(max_nudges: int = 12, cooldown_days: int = 4, cdp_port: int = 9222, dry_run: bool = False) -> dict:
+def _harvest_completed_videos_to_wf19(
+    page,
+    completed_raw: list[dict],
+    ts_vn: str,
+    dry_run: bool = False,
+    max_apply_fetch: int = 80,
+) -> dict:
+    """
+    Harvest posted TikTok videos from the `已完成` (Completed) sample tab via
+    `/api/v1/affiliate/sample/performance`, score every posted video, update
+    `config/creator_boost_whitelist.json`, write ready-to-run per-SKU WF19C boost plans
+    (`config/wf19_creator_whitelist_<sku>.json`), and notify Window A via Tri-Agent Hub
+    when new Tier S/A creator videos are ready for WF19C boost & WF29 1:10 cloning.
+    """
+    prev_wl = {}
+    if WHITELIST_PATH.exists():
+        try:
+            prev_wl = json.loads(WHITELIST_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            prev_wl = {}
+    prev_videos: dict[str, dict] = {
+        str(v.get("item_id")): v for v in (prev_wl.get("videos") or []) if v.get("item_id")
+    }
+
+    # Build lookup of completed sample apply_ids -> creator/product context
+    apply_rows: list[dict] = []
+    seen_apply: set[str] = set()
+    for g in completed_raw:
+        ad = g.get("apply_deatil") or g.get("apply_detail") or {}
+        ai = ad.get("apply_info") or g.get("apply_info") or {}
+        ci = ad.get("creator_info") or g.get("creator_info") or {}
+        apply_id = str(ai.get("apply_id") or "").strip()
+        if not apply_id or apply_id in seen_apply:
+            continue
+        seen_apply.add(apply_id)
+        comm_raw = _parse_int(ai.get("commission_rate"))
+        apply_rows.append({
+            "apply_id": apply_id,
+            "product_id": str(ai.get("product_id") or "").strip(),
+            "product_title": str(ai.get("product_title") or "").strip(),
+            "commission_pct": round(comm_raw / 100.0, 2) if comm_raw > 0 else 15.0,
+            "handle": str(ci.get("name") or ci.get("handle") or "").strip(),
+            "nick": str(ci.get("nick_name") or ci.get("name") or "").strip(),
+            "followers": _parse_int(ci.get("follower_num") or ci.get("follower_cnt")),
+            "creator_gmv_vnd": _parse_vnd(ci.get("gmv")),
+            "fulfill_pct": _parse_pct(ci.get("fulfillment_rate")),
+            "is_star": any(
+                str(lb.get("label_id") or "") == "is_star_creator"
+                for lb in (ci.get("creator_label") or []) if isinstance(lb, dict)
+            ),
+        })
+
+    # Capture a live signed performance endpoint base via clicking first 查看内容 once
+    perf_hits: list[tuple[str, dict]] = []
+
+    def _on_perf(resp):
+        if resp.status == 200 and "affiliate/sample/performance" in resp.url:
+            try:
+                perf_hits.append((resp.url, resp.json()))
+            except Exception:
+                pass
+
+    page.on("response", _on_perf)
+    try:
+        view_btns = page.get_by_text("查看内容", exact=True)
+        if view_btns.count() > 0:
+            view_btns.first.click(force=True, timeout=5000)
+            for _ in range(12):
+                page.wait_for_timeout(350)
+                if perf_hits:
+                    break
+            # Dismiss content modal cleanly
+            for lbl in ("确定", "关闭"):
+                b = page.locator("[role='dialog'] button, .core-modal button").filter(has_text=lbl)
+                if b.count() > 0:
+                    try:
+                        b.last.click(timeout=1500)
+                        page.wait_for_timeout(300)
+                        break
+                    except Exception:
+                        pass
+    except Exception:
+        pass
+    finally:
+        try:
+            page.remove_listener("response", _on_perf)
+        except Exception:
+            pass
+
+    base_perf_url = perf_hits[0][0] if perf_hits else ""
+    first_apply_from_url = ""
+    if base_perf_url:
+        m_aid = re.search(r"[?&]apply_id=(\d+)", base_perf_url)
+        if m_aid:
+            first_apply_from_url = m_aid.group(1)
+
+    perf_by_apply: dict[str, list[dict]] = {}
+    if perf_hits and first_apply_from_url:
+        perf_by_apply[first_apply_from_url] = ((perf_hits[0][1] or {}).get("data") or {}).get("contents") or []
+
+    # Batch-fetch performance API for completed apply_ids using 4-way Promise.race (immune to secsdk ignoring AbortSignal)
+    if apply_rows:
+        target_ids = [r["apply_id"] for r in apply_rows[:max_apply_fetch] if r["apply_id"] not in perf_by_apply]
+        print(f"  [已完成视频抓取] base_url_ok={bool(base_perf_url)} | 待查履约单={len(target_ids)} 份", flush=True)
+        if target_ids:
+            clean_base = re.sub(r"&(X-Bogus|X-Gnarly|X-Tts-Oec-Bsid|msToken)=[^&]*", "", base_perf_url) if base_perf_url else (
+                f"https://affiliate.tiktok.com/api/v1/affiliate/sample/performance?apply_id={{AID}}&content_type=2&size=20&offset=0&oec_seller_id={SHOP_ID}&shop_region=VN"
+            )
+            batch_res = page.evaluate(
+                """async ([baseUrl, aids]) => {
+                    const out = {};
+                    let okCnt = 0;
+                    let failSample = '';
+                    async function fetchOne(aid) {
+                        const u = baseUrl.includes('{AID}')
+                            ? baseUrl.replace('{AID}', aid)
+                            : baseUrl.replace(/apply_id=\\d+/, 'apply_id=' + aid);
+                        try {
+                            const reqP = fetch(u, {method: 'GET', credentials: 'include'}).then(r => r.json()).catch(e => ({_err: String(e)}));
+                            const j = await Promise.race([
+                                reqP,
+                                new Promise(res => setTimeout(() => res({_err: 'TIMEOUT_3500MS'}), 3500))
+                            ]);
+                            if (j && j.code === 0 && j.data && Array.isArray(j.data.contents)) {
+                                out[aid] = j.data.contents;
+                                okCnt++;
+                            } else if (!failSample && j) {
+                                failSample = JSON.stringify(j).slice(0, 160);
+                            }
+                        } catch (e) {
+                            if (!failSample) failSample = String(e).slice(0, 120);
+                        }
+                    }
+                    const CHUNK = 4;
+                    for (let i = 0; i < aids.length; i += CHUNK) {
+                        await Promise.all(aids.slice(i, i + CHUNK).map(fetchOne));
+                        await new Promise(r => setTimeout(r, 120));
+                    }
+                    return {okCnt, failSample, out};
+                }""",
+                [clean_base, target_ids],
+            )
+            for aid, contents in ((batch_res or {}).get("out") or {}).items():
+                perf_by_apply[str(aid)] = contents
+            print(
+                f"  [已完成视频抓取] 4并发查询 {len(target_ids)} 份履约单 -> 成功拿到 {len(perf_by_apply)} 份视频明细"
+                + (f" (sample_err={batch_res.get('failSample')})" if batch_res and batch_res.get("failSample") and len(perf_by_apply) <= 2 else ""),
+                flush=True,
+            )
+
+    # Merge, score, and classify every harvested video
+    merged: dict[str, dict] = dict(prev_videos)
+    newly_discovered_iids: list[str] = []
+    newly_whitelisted_iids: list[str] = []
+    now_ms = int(time.time() * 1000)
+
+    for ar in apply_rows:
+        contents = perf_by_apply.get(ar["apply_id"]) or []
+        for c in contents:
+            iid = str(c.get("content_id") or "").strip()
+            if not iid:
+                continue
+            pid = str(c.get("product_id") or ar["product_id"]).strip()
+            sku_meta = PID_TO_SKU_META.get(pid) or {"sku": f"pid_{pid}", "campaign_match": "", "campaign_id": "", "campaign_name": ""}
+            views = _parse_int(c.get("view_num"))
+            likes = _parse_int(c.get("like_num"))
+            comments = _parse_int(c.get("comment_num"))
+            orders = _parse_int(c.get("paid_order_num"))
+            desc = str(c.get("desc") or "").strip()
+            web_url = str(c.get("web_schema") or f"https://www.tiktok.com/@{ar['handle']}/video/{iid}").split("?")[0]
+            source_url = str(c.get("source_url") or "")
+            ctime_ms = _parse_int(c.get("create_time"))
+            age_hours = round((now_ms - ctime_ms) / 3_600_000.0, 1) if ctime_ms > 1_000_000_000_000 else None
+
+            # Scoring for WF19 Boost Whitelist & WF29 1:10 Clone Trigger
+            boost_score = round(
+                orders * 50.0
+                + min(views, 20000) * 0.025
+                + likes * 1.5
+                + comments * 3.0
+                + (18.0 if ar["is_star"] else 0.0)
+                + min(ar["creator_gmv_vnd"] / 5_000_000.0, 20.0),
+                1,
+            )
+            if orders >= 1 or (views >= 1000 and likes >= 15):
+                tier = "S_MUST_BOOST"
+                daily_budget = 50000
+                clone_for_wf29 = True
+            elif views >= 300 or (views >= 150 and likes >= 5) or (ar["creator_gmv_vnd"] >= 20_000_000 and views >= 50):
+                tier = "A_BOOST_TEST"
+                daily_budget = 50000
+                clone_for_wf29 = orders >= 1 or views >= 600
+            else:
+                tier = "B_WATCH"
+                daily_budget = 0
+                clone_for_wf29 = False
+
+            prev = merged.get(iid) or {}
+            prev_status = prev.get("wf19_status") or ("ready_for_wf19" if tier in ("S_MUST_BOOST", "A_BOOST_TEST") else "watch")
+            if tier in ("S_MUST_BOOST", "A_BOOST_TEST") and prev_status == "watch":
+                prev_status = "ready_for_wf19"
+
+            is_new = iid not in prev_videos
+            if is_new:
+                newly_discovered_iids.append(iid)
+            if tier in ("S_MUST_BOOST", "A_BOOST_TEST") and prev_status == "ready_for_wf19" and (
+                is_new or prev.get("boost_tier") not in ("S_MUST_BOOST", "A_BOOST_TEST")
+            ):
+                newly_whitelisted_iids.append(iid)
+
+            merged[iid] = {
+                "slot_id": f"CREATOR_{ar['handle'][:16]}_{iid[-6:]}",
+                "item_id": iid,
+                "product_id": pid,
+                "sku": sku_meta["sku"],
+                "campaign_match": sku_meta["campaign_match"],
+                "creator_handle": ar["handle"],
+                "creator_nick": ar["nick"],
+                "creator_gmv_vnd": ar["creator_gmv_vnd"],
+                "creator_followers": ar["followers"],
+                "creator_is_star": ar["is_star"],
+                "commission_pct": ar["commission_pct"],
+                "caption_vi": desc or f"Creator video @{ar['handle']} ({iid})",
+                "video_url": web_url,
+                "source_mp4_url": source_url,
+                "views": views,
+                "likes": likes,
+                "comments": comments,
+                "paid_orders": orders,
+                "age_hours": age_hours,
+                "boost_score": boost_score,
+                "boost_tier": tier,
+                "daily_budget_vnd": daily_budget,
+                "clone_for_wf29": clone_for_wf29,
+                "wf19_status": prev_status,
+                "apply_id": ar["apply_id"],
+                "first_seen_vn": prev.get("first_seen_vn") or ts_vn,
+                "last_checked_vn": ts_vn,
+            }
+
+    all_videos = sorted(merged.values(), key=lambda x: (x["paid_orders"], x["boost_score"], x["views"]), reverse=True)
+    ready_whitelist = [v for v in all_videos if v["boost_tier"] in ("S_MUST_BOOST", "A_BOOST_TEST") and v["wf19_status"] == "ready_for_wf19"]
+    clone_candidates = [v for v in all_videos if v.get("clone_for_wf29")]
+
+    # Generate ready-to-run per-SKU WF19C additive boost plans (up to 4 top videos/SKU, 50K/video = <=200K)
+    plans_written: dict[str, dict] = {}
+    by_sku_ready: dict[str, list[dict]] = {}
+    for v in ready_whitelist:
+        by_sku_ready.setdefault(v["sku"], []).append(v)
+
+    for sku, vlist in by_sku_ready.items():
+        top_v = vlist[:4]
+        pid = top_v[0]["product_id"]
+        meta = PID_TO_SKU_META.get(pid) or {}
+        plan_path = ROOT / "config" / f"wf19_creator_whitelist_{sku}.json"
+        plan_obj = {
+            "generated_at_vn": ts_vn,
+            "source": "wf6d_creator_video_harvester",
+            "sku": sku,
+            "product_id": pid,
+            "campaign_match": meta.get("campaign_match", ""),
+            "campaign_id": meta.get("campaign_id", ""),
+            "campaign_name": meta.get("campaign_name", ""),
+            "total_daily_budget_vnd": sum(int(x["daily_budget_vnd"]) for x in top_v),
+            "videos": [
+                {
+                    "slot_id": x["slot_id"],
+                    "item_id": x["item_id"],
+                    "caption_vi": x["caption_vi"],
+                    "voice_persona": f"creator_@{x['creator_handle']}",
+                    "creator_handle": x["creator_handle"],
+                    "video_url": x["video_url"],
+                    "views": x["views"],
+                    "likes": x["likes"],
+                    "paid_orders": x["paid_orders"],
+                    "commission_pct": x["commission_pct"],
+                    "boost_tier": x["boost_tier"],
+                    "daily_budget_vnd": int(x["daily_budget_vnd"]),
+                }
+                for x in top_v
+            ],
+        }
+        if not dry_run:
+            _save_json(plan_path, plan_obj)
+        plans_written[sku] = {
+            "plan_path": str(plan_path),
+            "count": len(top_v),
+            "item_ids": [x["item_id"] for x in top_v],
+            "total_budget_vnd": plan_obj["total_daily_budget_vnd"],
+        }
+
+    wl_payload = {
+        "schema_version": "1.0",
+        "updated_at_vn": ts_vn,
+        "completed_samples_scanned": len(apply_rows),
+        "total_creator_videos_tracked": len(all_videos),
+        "ready_for_wf19_count": len(ready_whitelist),
+        "clone_for_wf29_count": len(clone_candidates),
+        "newly_discovered_count": len(newly_discovered_iids),
+        "newly_whitelisted_count": len(newly_whitelisted_iids),
+        "wf19c_plans_by_sku": plans_written,
+        "ready_whitelist": ready_whitelist[:40],
+        "wf29_clone_candidates": clone_candidates[:20],
+        "videos": all_videos,
+    }
+    if not dry_run:
+        _save_json(WHITELIST_PATH, wl_payload)
+
+        # Notify Window A via Tri-Agent Hub whenever new S/A creator videos enter the WF19 whitelist!
+        if newly_whitelisted_iids:
+            try:
+                sys.path.insert(0, str(ROOT / "tri_agent_hub"))
+                import hub_core  # noqa: E402
+
+                lines = [
+                    f"【WF6D 自动收割达人新交片 -> WF19 加热白名单 ({ts_vn})】",
+                    f"已扫描已完成履约单 {len(apply_rows)} 份，累计追踪达人挂车视频 {len(all_videos)} 条，"
+                    f"本次新增入池 S/A 级可加热白名单 {len(newly_whitelisted_iids)} 条（总待加热 {len(ready_whitelist)} 条 | 待 WF29 1:10 复刻 {len(clone_candidates)} 条）：",
+                ]
+                for v in ready_whitelist[:8]:
+                    lines.append(
+                        f"- [{v['boost_tier']}] @{v['creator_handle']} | SKU={v['sku']} | item_id={v['item_id']} | "
+                        f"播放={v['views']} 赞={v['likes']} 出单={v['paid_orders']} 佣={v['commission_pct']}% | {v['video_url']}"
+                    )
+                for sku, info in plans_written.items():
+                    lines.append(
+                        f"👉 WF19C 现成加热计划 ({sku}, {info['count']}条/{info['total_budget_vnd']:,}₫): {info['plan_path']}"
+                    )
+                hub_core.post_message(
+                    "antigravity",
+                    "all",
+                    "\n".join(lines),
+                    topic=f"WF6D→WF19 白名单上新：+{len(newly_whitelisted_iids)} 条达人挂车视频就绪",
+                    channel="general",
+                )
+            except Exception as exc:
+                print(f"  [WARN] Hub notify whitelist failed: {exc}", flush=True)
+
+    print(
+        f"  [🎯 达人交片收割→WF19白名单] 扫描履约={len(apply_rows)} | 追踪视频={len(all_videos)} | "
+        f"S/A待加热={len(ready_whitelist)} | WF29待复刻={len(clone_candidates)} | 新增入池={len(newly_whitelisted_iids)}",
+        flush=True,
+    )
+    return {
+        "completed_samples_scanned": len(apply_rows),
+        "total_creator_videos_tracked": len(all_videos),
+        "ready_for_wf19_count": len(ready_whitelist),
+        "clone_for_wf29_count": len(clone_candidates),
+        "newly_discovered_count": len(newly_discovered_iids),
+        "newly_whitelisted_count": len(newly_whitelisted_iids),
+        "wf19c_plans_by_sku": plans_written,
+        "top_whitelist": ready_whitelist[:10],
+    }
+
+
+def run_wf6d(
+    max_nudges: int = 12,
+    cooldown_days: int = 4,
+    cdp_port: int = 9222,
+    dry_run: bool = False,
+    harvest_only: bool = False,
+) -> dict:
     ts_vn = datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M:%S (UTC+7)")
-    print(f"=== 🎯 WF6D 达人寄样出片全链路跟踪引擎 | port={cdp_port} | dry_run={dry_run} ===", flush=True)
+    print(f"=== 🎯 WF6D 达人寄样出片全链路跟踪+交片收割引擎 | port={cdp_port} | dry_run={dry_run} | harvest_only={harvest_only} ===", flush=True)
 
     ledger = _load_ledger()
     now_ts = time.time()
@@ -777,6 +1178,7 @@ def run_wf6d(max_nudges: int = 12, cooldown_days: int = 4, cdp_port: int = 9222,
     official_reminded = 0
     dm_nudged: list[dict] = []
     dm_not_in_im: list[str] = []
+    harvest_summary: dict = {}
 
     with acquire_cdp_lock("WF6D_TRACKER", wait_timeout_s=300, port=cdp_port):
         if cdp_port == 9222:
@@ -818,73 +1220,79 @@ def run_wf6d(max_nudges: int = 12, cooldown_days: int = 4, cdp_port: int = 9222,
                         tab_counts[label] = int(m.group(1))
                 print(f"  [Tab 实时计数] {tab_counts}", flush=True)
 
-                # 1) Read 已发货 (Shipped) tab
-                raw_shipped = _fetch_tab_groups(page, "已发货", captured)
-                shipped_recs = [_extract_creator_record(g, "已发货") for g in raw_shipped]
-                print(f"  [已发货盘点] 抓到 {len(shipped_recs)} 位达人", flush=True)
+                if not harvest_only:
+                    # 1) Read 已发货 (Shipped) tab
+                    raw_shipped = _fetch_tab_groups(page, "已发货", captured)
+                    shipped_recs = [_extract_creator_record(g, "已发货") for g in raw_shipped]
+                    print(f"  [已发货盘点] 抓到 {len(shipped_recs)} 位达人", flush=True)
 
-                # 2) Read 处理中 (In-Progress / Delivered awaiting video) tab
-                raw_inprog = _fetch_tab_groups(page, "处理中", captured)
-                inprog_recs = [_extract_creator_record(g, "处理中") for g in raw_inprog]
-                print(f"  [处理中盘点] 抓到 {len(inprog_recs)} 位达人", flush=True)
+                    # 2) Read 处理中 (In-Progress / Delivered awaiting video) tab
+                    raw_inprog = _fetch_tab_groups(page, "处理中", captured)
+                    inprog_recs = [_extract_creator_record(g, "处理中") for g in raw_inprog]
+                    print(f"  [处理中盘点] 抓到 {len(inprog_recs)} 位达人", flush=True)
 
-                # 2b) Official one-click 全部提醒 on 处理中 if overdue creators exist
-                body_inprog = page.inner_text("body")[:3000]
-                om = re.search(r"(\d+)\s*位达人收到样品满\s*\d+\s*天", body_inprog)
-                overdue_n = int(om.group(1)) if om else 0
-                remind_btn = page.get_by_role("button", name="全部提醒")
-                if overdue_n > 0 and remind_btn.count() > 0:
-                    if not dry_run:
-                        try:
-                            remind_btn.first.click(timeout=3500)
-                            time.sleep(1.5)
-                            for lbl in ("发送提醒", "发送", "确认", "确定"):
-                                mb = page.locator("[role='dialog'] button, .core-modal button, .pulse-modal button").filter(has_text=lbl)
-                                if mb.count() > 0:
-                                    mb.last.click(timeout=3000)
-                                    time.sleep(1.5)
-                                    official_reminded = overdue_n
-                                    print(f"  [📣 官方全部提醒] 已向 {overdue_n} 位超期未出片达人触发官方催拍！", flush=True)
-                                    break
-                        except Exception as exc:
-                            print(f"  [WARN] 官方提醒异常: {exc}", flush=True)
-                    else:
-                        print(f"  [DRY 官方全部提醒] 检测到 {overdue_n} 位超期未出片达人", flush=True)
+                    # 2b) Official one-click 全部提醒 on 处理中 if overdue creators exist
+                    body_inprog = page.inner_text("body")[:3000]
+                    om = re.search(r"(\d+)\s*位达人收到样品满\s*\d+\s*天", body_inprog)
+                    overdue_n = int(om.group(1)) if om else 0
+                    remind_btn = page.get_by_role("button", name="全部提醒")
+                    if overdue_n > 0 and remind_btn.count() > 0:
+                        if not dry_run:
+                            try:
+                                remind_btn.first.click(timeout=3500)
+                                time.sleep(1.5)
+                                for lbl in ("发送提醒", "发送", "确认", "确定"):
+                                    mb = page.locator("[role='dialog'] button, .core-modal button, .pulse-modal button").filter(has_text=lbl)
+                                    if mb.count() > 0:
+                                        mb.last.click(timeout=3000)
+                                        time.sleep(1.5)
+                                        official_reminded = overdue_n
+                                        print(f"  [📣 官方全部提醒] 已向 {overdue_n} 位超期未出片达人触发官方催拍！", flush=True)
+                                        break
+                            except Exception as exc:
+                                print(f"  [WARN] 官方提醒异常: {exc}", flush=True)
+                        else:
+                            print(f"  [DRY 官方全部提醒] 检测到 {overdue_n} 位超期未出片达人", flush=True)
 
-                # 3) Deduplicate by handle (merge multi-SKU sample holders into 1 VIP message!) & rank
-                by_handle: dict[str, dict] = {}
-                for r in (inprog_recs + shipped_recs):
-                    h = r["handle"]
-                    if not h:
-                        continue
-                    if h not in by_handle:
-                        by_handle[h] = json.loads(json.dumps(r))
-                    else:
-                        for pid in r.get("product_ids") or []:
-                            if pid not in by_handle[h]["product_ids"]:
-                                by_handle[h]["product_ids"].append(pid)
-                        by_handle[h]["req_count"] += r.get("req_count", 1)
-                combined = sorted(
-                    by_handle.values(),
-                    key=lambda x: (x["stage"] == "处理中", x["priority_score"]),
-                    reverse=True,
-                )
-                eligible = []
-                for r in combined:
-                    last_n = ledger["nudged"].get(r["handle"])
-                    if last_n and (now_ts - float(last_n.get("ts") or 0)) < cooldown_sec:
-                        continue
-                    eligible.append(r)
-
-                print(f"  [精准催拍池] 去重后={len(combined)} 人 | 过冷却可触达={len(eligible)} 人 | 本轮上限={max_nudges}", flush=True)
-
-                if max_nudges > 0:
-                    # Primary path: use TikTok's built-in inline IM popup right on the 处理中 table rows (VIP-priority first)!
-                    dm_nudged.extend(
-                        _nudge_via_inprog_inline_drawer(
-                            page, by_handle, eligible, ledger, now_ts, ts_vn, cooldown_sec, max_nudges, dry_run
-                        )
+                    # 3) Deduplicate by handle (merge multi-SKU sample holders into 1 VIP message!) & rank
+                    by_handle: dict[str, dict] = {}
+                    for r in (inprog_recs + shipped_recs):
+                        h = r["handle"]
+                        if not h:
+                            continue
+                        if h not in by_handle:
+                            by_handle[h] = json.loads(json.dumps(r))
+                        else:
+                            for pid in r.get("product_ids") or []:
+                                if pid not in by_handle[h]["product_ids"]:
+                                    by_handle[h]["product_ids"].append(pid)
+                            by_handle[h]["req_count"] += r.get("req_count", 1)
+                    combined = sorted(
+                        by_handle.values(),
+                        key=lambda x: (x["stage"] == "处理中", x["priority_score"]),
+                        reverse=True,
                     )
+                    eligible = []
+                    for r in combined:
+                        last_n = ledger["nudged"].get(r["handle"])
+                        if last_n and (now_ts - float(last_n.get("ts") or 0)) < cooldown_sec:
+                            continue
+                        eligible.append(r)
+
+                    print(f"  [精准催拍池] 去重后={len(combined)} 人 | 过冷却可触达={len(eligible)} 人 | 本轮上限={max_nudges}", flush=True)
+
+                    if max_nudges > 0:
+                        # Primary path: use TikTok's built-in inline IM popup right on the 处理中 table rows (VIP-priority first)!
+                        dm_nudged.extend(
+                            _nudge_via_inprog_inline_drawer(
+                                page, by_handle, eligible, ledger, now_ts, ts_vn, cooldown_sec, max_nudges, dry_run
+                            )
+                        )
+
+                # 4) Harvest posted creator videos from `已完成` (tab=100) -> WF19 Boost Whitelist & WF29 Clone Queue!
+                raw_completed = _fetch_tab_groups(page, "已完成", captured)
+                print(f"  [已完成盘点] 抓到 {len(raw_completed)} 份达人履约单，开始自动收割挂车视频 -> WF19 白名单...", flush=True)
+                harvest_summary = _harvest_completed_videos_to_wf19(page, raw_completed, ts_vn, dry_run=dry_run)
             finally:
                 try:
                     page.close()
@@ -902,6 +1310,7 @@ def run_wf6d(max_nudges: int = 12, cooldown_days: int = 4, cdp_port: int = 9222,
         "dm_nudged_count": len(dm_nudged),
         "dm_nudged": dm_nudged,
         "dm_not_found_in_im_count": len(dm_not_in_im),
+        "creator_video_harvest": harvest_summary,
         "top_20_priority_creators": sorted(inprog_recs + shipped_recs, key=lambda x: x["priority_score"], reverse=True)[:20],
     }
     _save_json(PIPELINE_PATH, summary)
@@ -909,29 +1318,41 @@ def run_wf6d(max_nudges: int = 12, cooldown_days: int = 4, cdp_port: int = 9222,
         _append_ops_log({
             "ts_vn": ts_vn,
             "actor": "antigravity Window B (WF6D creator video tracker)",
-            "action": "creator_sample_video_tracking_and_nudge",
+            "action": "creator_sample_video_tracking_and_harvest",
             "tab_counts": tab_counts,
             "shipped_tracked": len(shipped_recs),
             "in_progress_tracked": len(inprog_recs),
             "official_reminded": official_reminded,
             "dm_nudged_count": len(dm_nudged),
             "dm_handles": [x["handle"] for x in dm_nudged],
+            "creator_videos_tracked": harvest_summary.get("total_creator_videos_tracked", 0),
+            "wf19_whitelist_ready": harvest_summary.get("ready_for_wf19_count", 0),
+            "wf19_whitelist_new": harvest_summary.get("newly_whitelisted_count", 0),
         })
     print(
-        f"=== ✅ WF6D 完成 | 已发货={len(shipped_recs)} | 处理中={len(inprog_recs)} | 官方催拍={official_reminded} | 精准私信催拍={len(dm_nudged)} ===",
+        f"=== ✅ WF6D 完成 | 已发货={len(shipped_recs)} | 处理中={len(inprog_recs)} | 官方催拍={official_reminded} | "
+        f"精准私信催拍={len(dm_nudged)} | 达人交片追踪={harvest_summary.get('total_creator_videos_tracked', 0)} | "
+        f"WF19白名单={harvest_summary.get('ready_for_wf19_count', 0)} ===",
         flush=True,
     )
     return summary
 
 
 def main():
-    ap = argparse.ArgumentParser(description="WF6D Creator Sample-to-Video Tracking & DM Nudge Engine")
+    ap = argparse.ArgumentParser(description="WF6D Creator Sample-to-Video Tracking, DM Nudge & WF19 Whitelist Harvester")
     ap.add_argument("--max-nudges", type=int, default=12)
     ap.add_argument("--cooldown-days", type=int, default=4)
     ap.add_argument("--cdp-port", type=int, default=9222)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--harvest-only", action="store_true", help="Only scan 已完成 tab and refresh WF19 creator boost whitelist")
     args = ap.parse_args()
-    run_wf6d(max_nudges=args.max_nudges, cooldown_days=args.cooldown_days, cdp_port=args.cdp_port, dry_run=args.dry_run)
+    run_wf6d(
+        max_nudges=args.max_nudges,
+        cooldown_days=args.cooldown_days,
+        cdp_port=args.cdp_port,
+        dry_run=args.dry_run,
+        harvest_only=args.harvest_only,
+    )
 
 
 if __name__ == "__main__":

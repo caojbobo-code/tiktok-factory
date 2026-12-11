@@ -598,12 +598,13 @@ def run_patrol_tick(
                         actions.append(f"dry_run_would_refill_{gb}({it['key']})")
                     break
         elif g_info["state"] in ("stale", "waiting_offline") and gb_open:
-            # Ensure top priority ticket exists in dispatch_queue & send rate-limited nudge (max once / 2h)
+            # Ensure top priority ticket exists in dispatch_queue; quiet offline spam to once / 12h
             top_t = sorted(gb_open, key=lambda x: (0 if x.get("priority") == "high" else 1, 0 if x["status"] == "todo" else 1, x["id"]))[0]
             if not dry_run:
                 tp = _write_dispatch_ticket(gb, top_t["id"], top_t["title"], top_t.get("spec") or "")
                 prev_nudge = float(last_nudges.get(gb) or 0)
-                if (now - prev_nudge) >= nudge_cooldown_sec:
+                eff_cooldown = max(nudge_cooldown_sec, 43200) if not g_info.get("online") else nudge_cooldown_sec
+                if (now - prev_nudge) >= eff_cooldown:
                     core.post_message(
                         "antigravity",
                         gb,

@@ -153,21 +153,96 @@ def _frame_stats(mp4: Path, t_sec: float) -> tuple[float, float, np.ndarray | No
 
 
 def _passes_visual_qc(clip_mp4: Path) -> tuple[bool, float]:
-    """Reject blank/black/white/static cuts before injecting into shot_bank."""
+    """Reject blank/black/white/static/letterboxed/heavy-caption-card cuts before injecting into shot_bank."""
     if not clip_mp4.exists() or clip_mp4.stat().st_size < 45_000:
         return False, 0.0
     m1, s1, a1 = _frame_stats(clip_mp4, 0.25)
     m2, s2, a2 = _frame_stats(clip_mp4, 1.45)
     if a1 is None or a2 is None:
         return False, 0.0
-    if m1 < 32 or m1 > 225 or s1 < 28:
+    if m1 < 32 or m1 > 225 or s1 < 28 or s2 < 26:
+        return False, 0.0
+    # Reject solid top/bottom letterbox bars or static giant ad banners (top/bottom 14% near-uniform black/white)
+    h = a1.shape[0]
+    band = max(10, int(h * 0.14))
+    top_std, bot_std = float(a1[:band, :].std()), float(a1[-band:, :].std())
+    top_mean, bot_mean = float(a1[:band, :].mean()), float(a1[-band:, :].mean())
+    if (top_std < 8.0 and (top_mean < 22 or top_mean > 238)) and (bot_std < 8.0 and (bot_mean < 22 or bot_mean > 238)):
+        return False, 0.0
+    # Reject flat graphic slide / giant white card covering bottom 25% of frame
+    bot25 = a1[int(h * 0.75):, :]
+    if float(bot25.mean()) > 232 and float(bot25.std()) < 22:
         return False, 0.0
     if a1.shape != a2.shape:
         return True, 10.0
     motion = float(np.abs(a2 - a1).mean())
-    if motion < 4.5:
+    if motion < 4.8:
+        return False, motion
+    # Reject clips with heavy static watermark/caption banner occupying >45% of top/bottom with zero pixel change
+    diff_top = float(np.abs(a2[:band, :] - a1[:band, :]).mean())
+    diff_mid = float(np.abs(a2[band:-band, :] - a1[band:-band, :]).mean())
+    if diff_mid < 4.0 and diff_top < 1.5:
         return False, motion
     return True, round(motion, 2)
+
+
+def _vlm_screen_raw_source(raw_mp4: Path, sku_dir: Path, name_zh: str) -> tuple[bool, str]:
+    """Screen 3 keyframes of a scraped source video with Gemini Vision BEFORE slicing into shot_bank.
+    Rejects off-topic ads (e.g. sugarcane machine / tea packing / unrelated product) and phone/Zalo watermarks.
+    """
+    try:
+        dur = _probe_duration(raw_mp4)
+        if dur < 7.5:
+            return False, "duration<7.5s"
+        cfg_p = ROOT_DIR / "config" / "ai_vision.json"
+        if not cfg_p.exists():
+            return True, "no_ai_vision_cfg"
+        cfg = json.loads(cfg_p.read_text(encoding="utf-8"))
+        import importlib.util as _ilu
+        _sp = _ilu.spec_from_file_location("wf24_slicer", ROOT_DIR / "engine" / "01d_ai_smart_slicer.py")
+        _sm = _ilu.module_from_spec(_sp)
+        _sp.loader.exec_module(_sm)
+
+        thumbs: list[Image.Image] = []
+        for frac in (0.15, 0.48, 0.78):
+            t = max(0.3, min(dur - 0.5, dur * frac))
+            tmp = raw_mp4.with_suffix(f".vlm_{int(frac*100)}.jpg")
+            subprocess.run(
+                [FFMPEG, "-y", "-ss", f"{t:.2f}", "-i", str(raw_mp4), "-frames:v", "1", "-vf", "scale=360:-2", "-q:v", "4", str(tmp)],
+                capture_output=True, timeout=15, creationflags=_NOWIN,
+            )
+            if tmp.exists():
+                thumbs.append(Image.open(tmp).convert("RGB"))
+                tmp.unlink(missing_ok=True)
+        if not thumbs:
+            return False, "no_frames"
+        cw = sum(im.width for im in thumbs)
+        ch = max(im.height for im in thumbs)
+        sheet = Image.new("RGB", (cw, ch))
+        x = 0
+        for im in thumbs:
+            sheet.paste(im, (x, 0))
+            x += im.width
+
+        imgs = []
+        id_png = sku_dir / "product_identity.png"
+        if id_png.exists():
+            imgs.append(_sm.img_to_b64(Image.open(id_png).convert("RGB"), 320, 80))
+        imgs.append(_sm.img_to_b64(sheet, 960, 80))
+        prompt = (
+            f"Target SKU: {name_zh} ({sku_dir.name}). "
+            f"{'Image 1 is our target product; Image 2' if id_png.exists() else 'Image 1'} shows 3 keyframes from a scraped Vietnam video ad.\n"
+            "Strictly judge KEEP or REJECT:\n"
+            "- REJECT if off-topic/unrelated product (food, drinks, clothing, unrelated machines/tools, chemical spray bottle when target is sponge/cloth), "
+            "OR contains visible phone number / Zalo hotline / big third-party shop logo watermark / heavy burned-in full-screen ad banners.\n"
+            "- KEEP ONLY if genuinely demonstrating the target product category or exact cleaning/use pain-point with clean usable footage.\n"
+            'Reply ONLY JSON: {"verdict":"KEEP or REJECT","reason_zh":"15字内原因"}'
+        )
+        res, _ = _sm._call_vlm_json(prompt, imgs, cfg)
+        v = str((res or {}).get("verdict") or "KEEP").upper()
+        return (v == "KEEP"), str((res or {}).get("reason_zh") or "")
+    except Exception as exc:
+        return True, f"vlm_skip:{exc}"
 
 
 def _slice_video_into_bank(raw_mp4: Path, sku_dir: Path, tag: str) -> int:
@@ -288,6 +363,12 @@ def replenish_sku(sku: str, max_new_videos: int = 5) -> dict:
         ok = raw_mp4.exists() or _download_raw(c.get("video_stream_url") or "", c.get("source_url") or "", raw_mp4)
         if not ok:
             continue
+        vlm_ok, vlm_reason = _vlm_screen_raw_source(raw_mp4, sku_dir, prof["name_zh"])
+        if not vlm_ok:
+            seen.add(eid)
+            print(f"[WF24][{sku}] REJECTED off-topic/watermark source {safe_id}: {vlm_reason}", flush=True)
+            raw_mp4.unlink(missing_ok=True)
+            continue
         n_add = _slice_video_into_bank(raw_mp4, sku_dir, safe_id)
         seen.add(eid)
         if n_add > 0:
@@ -310,7 +391,10 @@ def replenish_sku(sku: str, max_new_videos: int = 5) -> dict:
 
 def main():
     ap = argparse.ArgumentParser(description="WF24 Fresh Multi-Angle Shot-Bank Auto-Replenisher")
-    ap.add_argument("--skus", default="eyebrow_razor_fulltest,oval_face_sponge_vn,laptop_stand_mini_vn,dishcloth_zero_vn")
+    ap.add_argument(
+        "--skus",
+        default="bathroom_magic_eraser_vn,eyebrow_razor_fulltest,oval_face_sponge_vn,laptop_stand_mini_vn,dishcloth_zero_vn",
+    )
     ap.add_argument("--max-videos", type=int, default=4, help="Max new source videos per SKU")
     args = ap.parse_args()
 

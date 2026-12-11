@@ -152,7 +152,8 @@ def main():
     last_wf6 = 0.0
     last_wf7 = 0.0
     last_disk_clean = 0.0
-    restarts = {"web8788": 0, "hub8799": 0, "wf4": 0, "wf3": 0, "wf7": 0, "wf10": 0}
+    last_9224_heal = 0.0
+    restarts = {"web8788": 0, "hub8799": 0, "wf4": 0, "wf3": 0, "wf7": 0, "wf10": 0, "cdp9224": 0}
     print(f"[WF0 7x24 3-Lane Watchdog] Started PID={os.getpid()}", flush=True)
 
     while True:
@@ -315,6 +316,13 @@ def main():
                             restarts["wf3"] += 1
                             actions.append("started_wf3_7x24_9223")
                             wf3_running = True
+
+                # ── LANE D (Cross-Border jackcao Chrome 9224): Isolated Auto-Heal (NEVER syncs local cookies!) ─
+                if not http_ok("http://127.0.0.1:9224/json/version", timeout=2) and (now - last_9224_heal) >= 300:
+                    if ensure_cdp_browser(port=9224, sync_from_port=None):
+                        restarts["cdp9224"] += 1
+                        actions.append("healed_cdp_9224_jackcao")
+                    last_9224_heal = now
             except Exception as exc:
                 actions.append(f"hub_check_err:{exc}")
 
@@ -331,6 +339,7 @@ def main():
             "wf6_running_9223": wf6_running,
             "wf7_running_4080": wf7_running,
             "wf10_running_patrol": wf10_running,
+            "cdp9224_jackcao_up": http_ok("http://127.0.0.1:9224/json/version", timeout=2),
             "ai_hooks_total": ai_hooks_total,
             "queue_pending_total": pending_total,
             "disk_free_gb": d_cur["free_gb"],

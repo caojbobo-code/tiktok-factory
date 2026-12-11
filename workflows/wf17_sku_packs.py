@@ -40,6 +40,13 @@ SKU_PROMO_CARDS: dict[str, dict] = {
         "price_line2": "2 ĐÔI: 42.9K  |  3 ĐÔI: 59.9K",
         "cta": "BẤM GIỎ HÀNG MUA NGAY >>",
     },
+    "bathroom_magic_eraser_vn": {
+        "badge": "DEAL NHÀ TẮM · FREESHIP",
+        "title": "Mút Nhám 2 Mặt Tẩy Cặn Canxi Kính",
+        "price_line1": "1 MIẾNG: 19.900đ",
+        "price_line2": "2 MIẾNG: 34.9K  |  3 MIẾNG: 46.9K",
+        "cta": "BẤM GIỎ HÀNG CHỐT COMBO >>",
+    },
 }
 
 SKU_HOOK_PACKS: dict[str, list[dict]] = {
@@ -601,6 +608,191 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
             ],
         },
     ],
+    # =========================================================================
+    # 4. BATHROOM MAGIC ERASER V4 (浴室玻璃水垢魔力擦 · 2灰砂面+青绿海绵芯 · 1块19.9K / 2块34.9K / 3块46.9K)
+    # =========================================================================
+    "bathroom_magic_eraser_vn": [
+        {
+            "id": "M01_SHOWER_GLASS_FOG",
+            "archetype": "M01_SHOWER_GLASS_FOG",
+            "psychology_engine": "P1_PAIN",
+            "hook_zh": "浴室玻璃蒙满白色水垢像毛玻璃？沾冷水轻擦3秒秒变透明镜面！",
+            "tag_text": "TẨY CẶN CANXI KÍNH",
+            "tag_color": (13, 148, 136),
+            "hook_line1": "KÍNH NHÀ TẮM MỜ ĐỤC CẶN CANXI?",
+            "hook_line2": "NHÚNG NƯỚC CHÀ 3 GIÂY SÁNG NHƯ GƯƠNG!",
+            "hook_style": "alert_red",
+            "prefer_hook_keywords": ["shower", "glass", "limescale", "01", "dirty"],
+            "hook_slot_fallback": "01_hook_pain",
+            "voice": "vi-VN-HoaiMyNeural",
+            "rate": "+15%",
+            "pitch": "+2Hz",
+            "beats": [
+                ("01_hook_pain", "Vách kính nhà tắm đóng mảng cặn canxi trắng đục chà nước lau kính mãi không ra đúng không mấy bà?"),
+                ("02_action_demo", "Dùng ngay miếng mút nhám hai mặt lõi xốp xanh này đi, chỉ cần nhúng nước lạnh chà nhẹ vài đường thôi!"),
+                ("03_proof_result", "Nhìn vết ố vôi mờ đục bay sạch trong tích tắc, mặt kính trong veo sáng loáng mà không hề trầy xước."),
+                ("04_product_closeup", "Thiết kế hai mặt nhám xám mịn đổi chiều siêu bền, lõi xốp xanh đàn hồi cầm cực chắc tay không cần hóa chất."),
+                ("05_cta_final", "Một miếng chỉ mười chín phẩy chín cành, chốt combo hai miếng ba mươi tư phẩy chín cành hoặc bộ ba miếng bốn mươi sáu phẩy chín cành bấm giỏ hàng ngay nha mấy bà!"),
+            ],
+            "beats_zh": [
+                "浴室玻璃结满白花花的水垢怎么擦都擦不掉对吧姐妹们？",
+                "快用这块青绿海绵芯双面金刚砂魔力擦，只要沾冷水轻擦几下就行！",
+                "看那层发白钙垢瞬间干干净净，玻璃透亮如镜而且完全不刮花。",
+                "两面细砂层可换面超耐用，青绿高弹海绵握着扎实还不用化学剂。",
+                "1块只要19.9K，2块装34.9K，3块装仅46.9K，姐妹们赶紧点购物车抢！",
+            ],
+        },
+        {
+            "id": "M02_FAUCET_MIRROR_SHINE",
+            "archetype": "M02_FAUCET_MIRROR_SHINE",
+            "psychology_engine": "P4_PAYOFF",
+            "hook_zh": "水龙头发白水渍强迫症必看！纯物理蘸水一擦立现不锈钢镜面反光",
+            "tag_text": "VÒI SEN SÁNG BÓNG",
+            "tag_color": (217, 119, 6),
+            "hook_line1": "VÒI SEN INOX Ố TRẮNG CẶN VÔI?",
+            "hook_line2": "CHỈ CẦN NƯỚC LẠNH — CHÀ LÀ SÁNG GƯƠNG!",
+            "hook_style": "gold_fire",
+            "prefer_hook_keywords": ["faucet", "muse", "02", "demo"],
+            "hook_slot_fallback": "02_action_demo",
+            "voice": "vi-VN-NamMinhNeural",
+            "rate": "+15%",
+            "pitch": "+1Hz",
+            "beats": [
+                ("02_action_demo", "Nhìn vòi sen inox bám đầy vệt trắng cặn vôi xỉn màu là thấy ngứa mắt liền đúng không mọi người!"),
+                ("02_action_demo", "Thấm ướt miếng mút nhám hai mặt này với nước thường rồi chà nhẹ dọc thân vòi xem phép màu xảy ra nè."),
+                ("03_proof_result", "Đúng ba giây lớp cặn canxi cứng đầu biến mất sạch sẽ, vòi inox sáng bóng soi gương được luôn!"),
+                ("04_product_closeup", "Dùng được cho cả vách kính, gương soi, chậu rửa mặt lẫn vòi bếp, không mùi hóa chất hại da tay."),
+                ("05_cta_final", "Kho Bình Dương sẵn hàng chỉ mười chín phẩy chín cành một miếng, combo ba miếng chỉ bốn mươi sáu phẩy chín cành cực hời bấm giỏ hàng chốt ngay!"),
+            ],
+            "beats_zh": [
+                "不锈钢水龙头挂满发白水垢看着特别难受对吧！",
+                "把这块双面细砂魔力擦直接沾清水，顺着龙头轻轻一擦看奇迹发生。",
+                "短短3秒顽固钙垢全消失，不锈钢龙头亮得直接能照镜子！",
+                "玻璃隔断、镜子、洗手盆和水龙头全能擦，零化学刺鼻味不伤手。",
+                "平阳仓现货1块19.9K，3块装只要46.9K巨划算，点购物车马上拍！",
+            ],
+        },
+        {
+            "id": "M03_NO_CHEMICAL_SAFE",
+            "archetype": "M03_NO_CHEMICAL_SAFE",
+            "psychology_engine": "P2_FEAR",
+            "hook_zh": "别再吸刺鼻酸性除垢剂伤肺伤手！纯物理沾水除垢有娃家庭必备",
+            "tag_text": "0 HÓA CHẤT HẠI TAY",
+            "tag_color": (220, 38, 38),
+            "hook_line1": "ĐỪNG XỊT HÓA CHẤT TẨY CẶN HÔI NỒNG!",
+            "hook_line2": "NHÀ CÓ BÉ NHỎ CHUYỂN NGAY MÚT NHÁM NƯỚC",
+            "hook_style": "alert_red",
+            "prefer_hook_keywords": ["01", "shower", "muse", "glass"],
+            "hook_slot_fallback": "01_hook_pain",
+            "voice": "vi-VN-HoaiMyNeural",
+            "rate": "+15%",
+            "pitch": "+2Hz",
+            "beats": [
+                ("01_hook_pain", "Mỗi lần dọn nhà tắm xịt dung dịch tẩy cặn vừa nồng sặc mùi axit vừa rát tay sợ lắm mấy chị ơi!"),
+                ("02_action_demo", "Nhà có trẻ nhỏ đổi sang miếng mút nhám tẩy canxi vật lý này đi, chỉ cần làm ướt nước lạnh là chà sạch tinh."),
+                ("03_proof_result", "Vết ố kính phòng tắm, gương mờ và lavabo trắng sáng trở lại mà phòng tắm vẫn thoáng mát không mùi hắc."),
+                ("04_product_closeup", "Hai mặt nhám xám kết hợp lõi xốp xanh dày dặn êm tay, rửa sạch vắt khô treo gọn dùng bền lâu."),
+                ("05_cta_final", "Chỉ mười chín phẩy chín cành một miếng, lấy bộ ba miếng bốn mươi sáu phẩy chín cành chia phòng tắm và bếp cực tiết kiệm. Bấm giỏ hàng mua liền nha!"),
+            ],
+            "beats_zh": [
+                "每次刷浴室喷酸性除垢剂又呛鼻又烧手，姐妹们真的太受罪了！",
+                "有娃家庭快换这块纯物理沾水魔力擦，只要打湿清水就能把垢擦净。",
+                "淋浴玻璃、镜子和洗手台全恢复透亮，浴室干干净净零刺鼻味。",
+                "双面灰砂搭配加厚青绿海绵芯，顺手护手，用完冲净晾干超耐用。",
+                "1块19.9K，3块装只要46.9K，浴室厨房各放一块最省钱，点购物车！",
+            ],
+        },
+        {
+            "id": "M04_DUAL_SIDE_CORE",
+            "archetype": "M04_DUAL_SIDE_CORE",
+            "psychology_engine": "P5_PROOF",
+            "hook_zh": "不是一捏就烂的便宜单面海绵！双面细金刚砂+高弹青绿芯耐用翻倍",
+            "tag_text": "2 MẶT NHÁM · LÕI XANH",
+            "tag_color": (37, 99, 235),
+            "hook_line1": "2 MẶT NHÁM XÁM + LÕI XỐP XANH!",
+            "hook_line2": "KHÔNG RÃ MỦN · ĐỔI MẶT CHÀ SIÊU BỀN",
+            "hook_style": "emerald_proof",
+            "prefer_hook_keywords": ["muse", "04", "02", "closeup"],
+            "hook_slot_fallback": "04_product_closeup",
+            "voice": "vi-VN-HoaiMyNeural",
+            "rate": "+16%",
+            "pitch": "+2Hz",
+            "beats": [
+                ("04_product_closeup", "Khác hẳn mấy miếng mút trắng bở bục chà hai cái là nát, em này có tận hai mặt nhám xám siêu bền nha mấy bà!"),
+                ("02_action_demo", "Bên trong là lõi xốp xanh đàn hồi cầm vừa tay, chà mạnh lên vết ố canxi trên vòi sen và vách kính cực bám lực."),
+                ("03_proof_result", "Chà xong xả nhẹ nước lạnh là lớp cặn trôi sạch, kính và inox sáng bóng như mới lắp."),
+                ("04_product_closeup", "Đổi mặt xài được gấp đôi thời gian, tiện lợi cho cả phòng tắm, bồn rửa bát và gương soi."),
+                ("05_cta_final", "Giá siêu mềm mười chín phẩy chín cành một miếng, combo hai miếng ba mươi tư phẩy chín cành đang freeship. Bấm giỏ hàng chốt liền kẻo hết deal nha!"),
+            ],
+            "beats_zh": [
+                "完全不同于一擦就掉渣烂掉的白海绵，这款拥有双面高密度细灰砂层！",
+                "中间青绿高弹海绵握持扎实，发力刷水龙头和玻璃水垢特别贴合。",
+                "刷完冷水一冲污渍全走，玻璃和不锈钢焕然一新像刚装好。",
+                "两面交替使用寿命翻倍，浴室玻璃、镜子、水槽一块全搞定。",
+                "1块才19.9K，2块装34.9K正包邮特价，姐妹们点购物车快抢！",
+            ],
+        },
+        {
+            "id": "M05_BEFORE_TET_CLEAN",
+            "archetype": "M05_BEFORE_TET_CLEAN",
+            "psychology_engine": "P3_ITCH",
+            "hook_zh": "租房退房/大扫除救星！10分钟把发黄旧浴室玻璃刷出酒店级透亮感",
+            "tag_text": "DỌN NHÀ SIÊU NHÀN",
+            "tag_color": (16, 185, 129),
+            "hook_line1": "DỌN NHÀ TẮM SÁNG NHƯ KHÁCH SẠN!",
+            "hook_line2": "CHỈ 10 PHÚT BAY SẠCH Ố KÍNH LÂU NĂM",
+            "hook_style": "emerald_proof",
+            "prefer_hook_keywords": ["03", "shower", "muse", "proof"],
+            "hook_slot_fallback": "03_proof_result",
+            "voice": "vi-VN-NamMinhNeural",
+            "rate": "+16%",
+            "pitch": "+1Hz",
+            "beats": [
+                ("01_hook_pain", "Cuối tuần dọn nhà tắm ngán nhất là chà vách kính mờ đục và vòi inox đầy vệt nước bám lâu ngày đúng không?"),
+                ("02_action_demo", "Cầm ngay miếng mút nhám tẩy cặn canxi này nhúng nước, quẹt nhẹ vài lượt là lớp ố trắng bong sạch liền."),
+                ("03_proof_result", "Không cần kỳ cọ mỏi rã tay, cả phòng tắm sáng trong sạch sẽ nhìn như khách sạn năm sao luôn!"),
+                ("04_product_closeup", "Nhỏ gọn dễ cầm, hai mặt nhám mịn an toàn cho kính, gương, gạch men và inox."),
+                ("05_cta_final", "Sắm sẵn bộ ba miếng chỉ bốn mươi sáu phẩy chín cành tính ra hơn mười lăm cành một miếng quá rẻ. Nhấn giỏ hàng đặt ngay nhé!"),
+            ],
+            "beats_zh": [
+                "周末大扫除最头疼的就是发白模糊的淋浴玻璃和水渍龙头对吧？",
+                "拿这块浴室魔力擦沾清水轻擦几下，积年白垢立刻干干净净。",
+                "不用累得胳膊酸，整个浴室透亮得像五星级酒店一样舒服！",
+                "小巧好抓握，双面细砂不伤玻璃、镜面、瓷砖和不锈钢。",
+                "直接入3块装只要46.9K，算下来才15K多一块，点购物车马上囤！",
+            ],
+        },
+        {
+            "id": "M06_VALUE_3PACK_COMBO",
+            "archetype": "M06_VALUE_3PACK_COMBO",
+            "psychology_engine": "P6_VALUE_BOMB",
+            "hook_zh": "1块19.9K / 2块34.9K / 3块46.9K（仅15.6K/块）！比买一瓶化学除垢剂省3倍",
+            "tag_text": "BỘ 3 MIẾNG CHỈ 46.9K",
+            "tag_color": (225, 29, 72),
+            "hook_line1": "1 MIẾNG 19.9K · BỘ 3 CHỈ 46.9K!",
+            "hook_line2": "CHỈ 15.6K/MIẾNG · CHÀ SẠCH KÍNH & VÒI SEN",
+            "hook_style": "price_bomb",
+            "prefer_hook_keywords": ["muse", "04", "05", "faucet"],
+            "hook_slot_fallback": "02_action_demo",
+            "voice": "vi-VN-HoaiMyNeural",
+            "rate": "+17%",
+            "pitch": "+2Hz",
+            "beats": [
+                ("02_action_demo", "Khỏi tốn cả trăm cành mua chai tẩy cặn hóa chất mùi hắc nữa mấy bà, mút nhám hai mặt chỉ mười chín phẩy chín cành thôi!"),
+                ("02_action_demo", "Chỉ cần nhúng nước lạnh chà thẳng lên vách kính phòng tắm và vòi sen inox là bay sạch cặn canxi trắng đục."),
+                ("03_proof_result", "Chốt luôn bộ ba miếng chỉ bốn mươi sáu phẩy chín cành — tính ra chưa tới mười sáu cành một miếng dùng cả năm!"),
+                ("04_product_closeup", "Hai mặt nhám xám bền bỉ cùng lõi xốp xanh chắc tay, sẵn kho Bình Dương giao hỏa tốc toàn quốc."),
+                ("05_cta_final", "Bấm ngay giỏ hàng góc trái chọn combo hai hoặc ba miếng kẻo hết ưu đãi nha mấy chị ơi!"),
+            ],
+            "beats_zh": [
+                "姐妹们别花上百K买刺鼻除垢剂了，双面除水垢魔力擦1块才19.9K！",
+                "只要沾清水直擦浴室玻璃和不锈钢水龙头，发白水垢瞬间全消。",
+                "直接拍3块装只要46.9K——算下来不到16K一块，省钱用一整年！",
+                "双面耐磨灰砂+青绿弹性海绵芯，平阳仓现货全国速发。",
+                "姐妹们快点左下角购物车拍2块或3块装，不然优惠结束太可惜！",
+            ],
+        },
+    ],
 }
 
 # Dedicated 1-to-1 unique bilingual caption blocks for the 3 additional SKUs
@@ -722,6 +914,45 @@ SKU_CAPTION_POOLS: dict[str, dict] = {
             "#tannhietlaptop #sinhvien #chotdon",
         ],
     },
+    "bathroom_magic_eraser_vn": {
+        "openers": {
+            "M01_SHOWER_GLASS_FOG": [
+                ("Vách kính nhà tắm mờ đục cặn canxi? Nhúng nước chà 3 giây bằng mút nhám 2 mặt sáng như gương!", "浴室玻璃发白全是水垢？双面魔力擦沾水刷3秒亮如镜面！"),
+                ("Kính phòng tắm đóng vôi trắng xóa lau mãi không sạch thì chốt ngay mút nhám lõi xanh này mấy bà!", "淋浴房玻璃白垢怎么擦都不净？姐妹们速入青绿芯双面魔力擦！"),
+            ],
+            "M02_FAUCET_MIRROR_SHINE": [
+                ("Test chà vòi sen inox ố trắng cặn vôi chỉ bằng nước lạnh — 3 giây sáng bóng soi gương luôn!", "实测仅用冷水刷发白花洒龙头——3秒锃亮直接能照镜子！"),
+                ("Vòi nước inox xỉn màu gặp mút nhám 2 mặt tẩy canxi là sáng loáng như mới lắp nè mấy chị ơi!", "发暗水龙头遇上双面除水垢魔力擦秒变全新亮闪闪！"),
+            ],
+            "M03_NO_CHEMICAL_SAFE": [
+                ("Nhà có trẻ nhỏ bỏ ngay hóa chất tẩy cặn mùi hắc đi mấy chị! Mút nhám nước sạch tinh 0 hại tay", "有娃家庭快停用呛鼻除垢剂！沾水物理魔力擦干净又不伤手"),
+                ("Tẩy sạch cặn canxi vách kính 0 hóa chất 0 mùi nồng chỉ với 19.9K — cực an toàn cho da tay!", "19.9K实现零化学零异味物理除水垢，超级温和护手！"),
+            ],
+            "M04_DUAL_SIDE_CORE": [
+                ("Không phải loại mút trắng dễ rã đâu mấy bà: 2 mặt nhám xám + lõi xốp xanh chà cực đã siêu bền!", "绝非易碎白海绵：双面灰金刚砂+青绿弹性芯刷着带劲超耐用！"),
+                ("Đổi 2 mặt nhám dùng bền gấp đôi, chà sạch cặn vôi kính nhà tắm, gương và lavabo trong tích tắc!", "双面换着用寿命翻倍，玻璃镜子洗手台水垢一擦全净！"),
+            ],
+            "M05_BEFORE_TET_CLEAN": [
+                ("Bí kíp dọn phòng tắm sáng trong như khách sạn chỉ trong 10 phút với miếng mút nhám tẩy cặn!", "10分钟把浴室擦出五星级酒店透亮感的秘诀就是这块除垢魔力擦！"),
+                ("Cuối tuần dọn nhà tắm nhàn tênh: chà bay vết ố canxi lâu năm trên kính và vòi sen cực nhẹ tay!", "周末清浴室太轻松：积年玻璃水垢花洒白渍轻轻一擦全消！"),
+            ],
+            "M06_VALUE_3PACK_COMBO": [
+                ("1 miếng 19.9K, combo 2 miếng 34.9K, bộ 3 miếng chỉ 46.9K (<16K/miếng) — chốt liền mấy bà ơi!", "1块19.9K、2块34.9K、3块装才46.9K（<16K/块）姐妹们速拍！"),
+                ("Rẻ hơn chai tẩy hóa chất gấp 3 lần: 46.9K được hẳn 3 miếng mút nhám 2 mặt dùng cả năm luôn nha!", "比化学除垢剂省3倍：46.9K直接带走3块双面魔力擦用一整年！"),
+            ],
+        },
+        "closers": [
+            ("Bấm giỏ hàng góc trái chốt bộ 2-3 miếng cho hời nha!", "点左下角购物车拍2-3块装最省钱！"),
+            ("Sẵn kho Bình Dương giao nhanh, đặt ngay kẻo tăng giá!", "平阳仓现货速发，快下单别等涨价！"),
+            ("Chỉ 19.9K/miếng · bộ 3 miếng 46.9K freeship đó mấy chị!", "仅19.9K/块·3块装46.9K包邮哦姐妹们！"),
+        ],
+        "tags": [
+            "#taycancanxi #donnhatam #vesinhkinh",
+            "#mutnhamtaycanxi #giadungthongminh #sandeal",
+            "#tayokinhtam #meovatgiadinh #tiktokshop",
+            "#donnhacua #reviewgiadung #chotdon",
+        ],
+    },
 }
 
 
@@ -734,6 +965,8 @@ def resolve_sku_pack(sku_key: str) -> tuple[str, list[dict], dict]:
         k = "oval_face_sponge_vn"
     elif "laptop" in s or "stand" in s:
         k = "laptop_stand_mini_vn"
+    elif "magic" in s or "eraser" in s or "bathroom" in s:
+        k = "bathroom_magic_eraser_vn"
     else:
         k = "dishcloth_zero_vn"
     return k, SKU_HOOK_PACKS.get(k, []), SKU_PROMO_CARDS.get(k, SKU_PROMO_CARDS["dishcloth_zero_vn"])

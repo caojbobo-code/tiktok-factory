@@ -312,6 +312,43 @@ def main():
     raw = scrape()
     pnl = build_pnl(raw)
     OUT_JSON.write_text(json.dumps(pnl, ensure_ascii=False, indent=2), encoding="utf-8")
+    # Low ad-balance watchdog (<500K VND -> persist alert state + 4h rate-limited Hub strong alert)
+    try:
+        bal = ((pnl.get("context") or {}).get("ads_dashboard") or {}).get("balance")
+        if bal is not None:
+            bal_vnd = int(round(float(bal)))
+            alert_p = ROOT / "config" / "ad_balance_alert_state.json"
+            prev = json.loads(alert_p.read_text(encoding="utf-8")) if alert_p.exists() else {}
+            last_alert_ts = float(prev.get("last_alert_ts") or 0)
+            is_low = bal_vnd < 500_000
+            now_ts = time.time()
+            if is_low and (now_ts - last_alert_ts) >= 14400:
+                sys.path.insert(0, str(ROOT / "tri_agent_hub"))
+                import hub_core  # noqa: E402
+                hub_core.post_message(
+                    "antigravity",
+                    "all",
+                    f"🚨 [WF13 广告余额低水位告警] Kim Cát Tâm Điện 可用余额仅剩 {bal_vnd:,}₫ (< 500,000₫ 预警线)，请尽快充值防大促断粮！",
+                    topic="🚨 广告余额低于50万₫强告警",
+                    channel="general",
+                )
+                last_alert_ts = now_ts
+            alert_p.write_text(
+                json.dumps(
+                    {
+                        "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+                        "ad_balance_vnd": bal_vnd,
+                        "low_balance_threshold_vnd": 500_000,
+                        "low_balance_alert": is_low,
+                        "last_alert_ts": last_alert_ts,
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+    except Exception:
+        pass
     print(write_md(pnl))
     if "--no-share" not in sys.argv:
         subprocess.run([sys.executable, str(ROOT / "tri_agent_hub" / "hub_cli.py"), "share", "--name", f"Daily P&L {pnl['date']}",

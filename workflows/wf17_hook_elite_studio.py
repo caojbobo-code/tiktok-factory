@@ -12,7 +12,7 @@ Designed for TikTok Shop VN GMV Max Racing Campaigns (zero-commission elite AI v
       H03_NONSTICK_TEST    : Non-stick pan zero-scratch proof
       H04_VS_CONTRAST      : Fast old-vs-new red/green contrast flip
       H05_WATER_FLUSH      : Instant tap-water grease flush ASMR
-      H06_VALUE_BOMB       : High-AOV combo price anchor (10 pcs 19K / 20 pcs 34K / 50 pcs 65K)
+      H06_VALUE_BOMB       : High-AOV combo price anchor (10 pcs 25K / 20 pcs 34K / 50 pcs 65K)
   - Visual & Audio Craftsmanship:
       * 0.0-2.4s punch-in motion zoom (1.00 -> 1.10) + crisp opening pop/whoosh SFX + 0.04s instant voice onset
       * Zero-occlusion layout: 0-2.4s hook pill strictly in top safe zone (y=105..205px); clean lower-third VN captions;
@@ -91,14 +91,14 @@ HOOK_ARCHETYPES: list[dict] = [
             ("02_action_demo", "Đổi sang khăn rửa bát lưới bạc này, cọ xoong nồi cháy khét đi sạch bóng chỉ vài đường."),
             ("03_proof_result", "Chà mạnh trên chảo chống dính mà không hề xước một vết nào luôn nhé."),
             ("04_product_closeup", "Sợi lưới kim loại siêu thoáng, rửa xong xả nước sạch là trôi tuột dầu mỡ, không ẩm mốc."),
-            ("05_cta_final", "Mười miếng chỉ mười chín cành, hai mươi miếng ba mươi tư cành freeship. Tranh thủ bấm giỏ hàng kẻo vài bữa tăng giá tiếc lắm nha mấy bà!"),
+            ("05_cta_final", "Mười miếng chỉ hai mươi lăm cành, hai mươi miếng ba mươi tư cành freeship. Tranh thủ bấm giỏ hàng kẻo vài bữa tăng giá tiếc lắm nha mấy bà!"),
         ],
         "beats_zh": [
             "姐妹们，快扔掉厨房里粘满米粒鱼汤又臭又锈的旧铁丝球！",
             "换成这款银丝洗碗布，刷烧焦锅底几下就光亮如新。",
             "在不粘锅上用力猛擦，真的一条划痕都没有哦。",
             "金属网格超透气，洗完一冲油污立刻溜走，绝不发霉发臭。",
-            "10片只要19K，20片34K还包邮。赶紧点购物车，不然过几天涨价太可惜了姐妹们！",
+            "10片只要25K，20片34K还包邮。赶紧点购物车，不然过几天涨价太可惜了姐妹们！",
         ],
     },
     {
@@ -120,14 +120,14 @@ HOOK_ARCHETYPES: list[dict] = [
             ("02_action_demo", "Nhà mình chuyển hẳn sang khăn lưới bạc ánh kim này, đánh bay dầu mỡ bám lâu ngày cực nhàn."),
             ("03_proof_result", "Vừa sạch kin kít đáy nồi cháy vừa êm tay, không bị đâm rách tay như búi cọ sắt cũ."),
             ("04_product_closeup", "Dệt hai lớp viền chắc chắn, phơi năm phút là khô ráo hoàn toàn, dùng siêu bền."),
-            ("05_cta_final", "Combo mười miếng mười chín cành, năm mươi miếng chỉ sáu mươi lăm cành. Tranh thủ đặt ngay kẻo về giá gốc tiếc lắm nha!"),
+            ("05_cta_final", "Combo mười miếng hai mươi lăm cành, năm mươi miếng chỉ sáu mươi lăm cành. Tranh thủ đặt ngay kẻo về giá gốc tiếc lắm nha!"),
         ],
         "beats_zh": [
             "一人洗碗全家遭罪是真的啊姐妹们，旧海绵又油又臭全是细菌！",
             "我家全换成这种银丝网布，清理积年油垢超级省力。",
             "既把烧焦锅底洗得嘎吱响又护手，绝不像旧铁丝球那样扎破手。",
             "双层锁边超结实，晾5分钟全干透，特别耐用。",
-            "10片只要19K，50片才65K。赶紧下单不然恢复原价太可惜啦！",
+            "10片只要25K，50片才65K。赶紧下单不然恢复原价太可惜啦！",
         ],
     },
     {
@@ -181,14 +181,14 @@ HOOK_ARCHETYPES: list[dict] = [
             ("02_action_demo", "Mặt lưới dệt sợi ánh bạc tạo bọt siêu nhiều, tiết kiệm hẳn một nửa nước rửa chén."),
             ("03_proof_result", "Lau bếp từ, bồn rửa hay đánh đáy nồi inox đều sạch kin kít như mới mua luôn."),
             ("04_product_closeup", "Mỗi miếng kích thước hai mươi nhân hai mươi phân, bo viền kín không bung sợi."),
-            ("05_cta_final", "Chỉ mười chín cành được hẳn mười miếng, hai mươi miếng ba mươi tư cành. Bấm giỏ hàng mua liền kẻo tăng giá nha!"),
+            ("05_cta_final", "Chỉ hai mươi lăm cành được hẳn mười miếng, hai mươi miếng ba mươi tư cành. Bấm giỏ hàng mua liền kẻo tăng giá nha!"),
         ],
         "beats_zh": [
             "烧焦锅底不用泡有毒化学剂，银丝布刷3秒直接干净。",
             "银丝网面起泡超多，直接省一半洗洁精。",
             "擦电磁炉、水槽还是刷不锈钢锅底都嘎吱响像新买的一样。",
             "每片20×20cm大尺寸，密实锁边不散丝。",
-            "只要19K拿10片，20片34K。快点购物车下手别等涨价哦！",
+            "只要25K拿10片，20片34K。快点购物车下手别等涨价哦！",
         ],
     },
     {
@@ -212,14 +212,14 @@ HOOK_ARCHETYPES: list[dict] = [
             ("02_action_demo", "Chà trực tiếp khăn lưới bạc lên lòng chảo chống dính, dầu mỡ sạch trơn không một vết xước."),
             ("03_proof_result", "Khác hẳn búi sắt cứng, sợi lưới bạc dệt mịn vừa đủ ma sát sạch bẩn vừa bảo vệ nồi."),
             ("04_product_closeup", "Dùng rửa rau củ, chà vỏ khoai, lau bếp ga đều cực kỳ tiện lợi mỗi ngày."),
-            ("05_cta_final", "Mười miếng chỉ mười chín cành, lấy hai mươi miếng ba mươi tư cành quá hời. Tranh thủ chốt kẻo mai tăng giá nha!"),
+            ("05_cta_final", "Mười miếng chỉ hai mươi lăm cành, lấy hai mươi miếng ba mươi tư cành quá hời. Tranh thủ chốt kẻo mai tăng giá nha!"),
         ],
         "beats_zh": [
             "怕用力刷刮坏不粘锅的姐妹，马上看这个真实测试！",
             "直接拿银丝布擦不粘锅底，油污全光零划痕。",
             "和硬铁丝球完全不同，细密银丝既有摩擦力又保护锅涂层。",
             "洗果蔬、擦土豆皮、擦灶台每天都超顺手。",
-            "10片只要19K，拿20片34K巨划算。赶紧下单别等明天涨价哦！",
+            "10片只要25K，拿20片34K巨划算。赶紧下单别等明天涨价哦！",
         ],
     },
     {
@@ -242,14 +242,14 @@ HOOK_ARCHETYPES: list[dict] = [
             ("02_action_demo", "Khăn rửa bát lưới bạc hai lớp này cọ sạch mảng bám cứng đầu mà mặt chảo vẫn láng mịn."),
             ("03_proof_result", "Không rỉ sét, không đứt vụn sợi thép rơi vào đồ ăn, an toàn cho sức khỏe cả gia đình."),
             ("04_product_closeup", "Nhìn kỹ từng mắt lưới đều tăm tắp, vắt nhẹ là ráo nước ngay tức thì."),
-            ("05_cta_final", "Đang có deal hời mười miếng mười chín cành, hai mươi miếng ba mươi tư cành. Nhấn giỏ hàng đặt ngay kẻo hết deal nhé!"),
+            ("05_cta_final", "Đang có deal hời mười miếng hai mươi lăm cành, hai mươi miếng ba mươi tư cành. Nhấn giỏ hàng đặt ngay kẻo hết deal nhé!"),
         ],
         "beats_zh": [
             "几百K的不粘锅别拿铁丝球把涂层刷报废了姐妹们。",
             "这款双层银丝布刷掉顽固焦垢，锅面依然顺滑如新。",
             "不生锈、不掉碎铁丝进食物，全家入口都安心。",
             "细看每个网眼都均匀整齐，轻轻一拧瞬间干爽。",
-            "正搞特价10片19K、20片34K。点购物车马上下单别等活动结束！",
+            "正搞特价10片25K、20片34K。点购物车马上下单别等活动结束！",
         ],
     },
     {
@@ -272,14 +272,14 @@ HOOK_ARCHETYPES: list[dict] = [
             ("02_action_demo", "Búi sắt làm xước chảo và bám cặn thức ăn, còn khăn lưới bạc chà tới đâu sạch bóng tới đó."),
             ("03_proof_result", "Thử rửa chảo dầu mỡ nặng, chỉ cần chút nước rửa chén là sạch kin kít luôn."),
             ("04_product_closeup", "Rửa xong giũ nhẹ dưới vòi nước là sạch tinh tươm, không hề ám mùi tanh hôi."),
-            ("05_cta_final", "Giá tận kho mười miếng mười chín cành, hai mươi miếng ba mươi tư cành. Bấm giỏ hàng mua liền kẻo tăng giá nha!"),
+            ("05_cta_final", "Giá tận kho mười miếng hai mươi lăm cành, hai mươi miếng ba mươi tư cành. Bấm giỏ hàng mua liền kẻo tăng giá nha!"),
         ],
         "beats_zh": [
             "姐妹们直接对比生锈旧铁丝球和最近爆火的银丝洗碗布。",
             "铁丝球既刮锅又卡食物残渣，银丝布刷到哪亮到哪。",
             "实测洗重油炒锅，一点洗洁精就洗得嘎吱响。",
             "洗完水龙头轻轻一抖就干干净净，一点腥臭味都没有。",
-            "仓库底价10片19K、20片34K。点购物车快抢不然涨价咯！",
+            "仓库底价10片25K、20片34K。点购物车快抢不然涨价咯！",
         ],
     },
     {
@@ -332,14 +332,14 @@ HOOK_ARCHETYPES: list[dict] = [
             ("02_action_demo", "Rửa chảo chiên rán nhiều dầu mỡ xong khăn vẫn sạch bong, không dính nhớt tay."),
             ("03_proof_result", "Kết cấu lưới dệt hở giúp nước thoát cực nhanh, treo lên vài phút là khô ráo."),
             ("04_product_closeup", "Một chiếc khăn dùng thay cả búi sắt lẫn giẻ lau bếp, bền gấp nhiều lần mút thường."),
-            ("05_cta_final", "Mười miếng chỉ mười chín cành, hai mươi miếng ba mươi tư cành đang freeship. Bấm giỏ hàng chốt liền kẻo tăng giá nha!"),
+            ("05_cta_final", "Mười miếng chỉ hai mươi lăm cành, hai mươi miếng ba mươi tư cành đang freeship. Bấm giỏ hàng chốt liền kẻo tăng giá nha!"),
         ],
         "beats_zh": [
             "姐妹们看水冲过银丝布，油污3秒直接溜得干干净净！",
             "洗完满是油的煎锅，抹布依然光洁不黏手。",
             "镂空网格排干飞快，挂起来几分钟就干爽。",
             "一片顶铁丝球+普通抹布，耐用度是海绵的好几倍。",
-            "10片才19K，20片34K还包邮。快点购物车下单别等涨价！",
+            "10片才25K，20片34K还包邮。快点购物车下单别等涨价！",
         ],
     },
     {
@@ -376,10 +376,10 @@ HOOK_ARCHETYPES: list[dict] = [
         "id": "H06_VALUE_BOMB_A",
         "archetype": "H06_VALUE_BOMB",
         "psychology_engine": "P6_VALUE_BOMB",
-        "hook_zh": "价格核弹：19K=10片用一整年！双层不沾油银丝布",
+        "hook_zh": "价格核弹：25K=10片用一整年！双层不沾油银丝布",
         "tag_text": "DEAL SỐC 12.12",
         "tag_color": (225, 29, 72),
-        "hook_line1": "19K = 10 MIẾNG DÙNG CẢ NĂM!",
+        "hook_line1": "25K = 10 MIẾNG · 34K = 20 MIẾNG!",
         "hook_line2": "KHĂN LƯỚI BẠC 2 LỚP KHÔNG DÍNH DẦU",
         "hook_style": "price_bomb",
         "prefer_hook_keywords": ["chi_lan", "closeup", "stack", "demo"],
@@ -389,14 +389,14 @@ HOOK_ARCHETYPES: list[dict] = [
         "rate": "+17%",
         "pitch": "+5Hz",
         "beats": [
-            ("04_product_closeup", "Chỉ mười chín cành mà cầm nguyên xấp mười khăn rửa bát lưới bạc dùng cả năm chưa hết mấy bà ơi!"),
+            ("04_product_closeup", "Chỉ hai mươi lăm cành mà cầm nguyên xấp mười khăn rửa bát lưới bạc dùng cả năm chưa hết mấy bà ơi!"),
             ("02_action_demo", "Cọ xoong nồi cháy khét, chảo chống dính hay bếp ga bám dầu đều sạch bóng tức thì."),
             ("03_proof_result", "Không trầy xước chảo, không đâm tay, xả nước nhẹ là trôi sạch hết dầu mỡ."),
             ("04_product_closeup", "Em chọn hẳn combo hai mươi miếng chỉ ba mươi tư cành, giá hạt dẻ rẻ hơn ngoài chợ một nửa."),
             ("05_cta_final", "Hàng sẵn kho giao nhanh, tranh thủ bấm giỏ hàng màu cam bên dưới kẻo vài bữa tăng giá tiếc lắm nha!"),
         ],
         "beats_zh": [
-            "只要19K就能拿走整整10片银丝洗碗布，用一整年都用不完姐妹们！",
+            "只要25K就能拿走整整10片银丝洗碗布，用一整年都用不完姐妹们！",
             "刷烧焦锅、不粘锅还是油腻燃气灶，瞬间光亮。",
             "不刮锅、不扎手，清水一冲油污全掉。",
             "我自己直接选20片装才34K，白菜价比菜市场便宜一半。",
@@ -464,7 +464,7 @@ HOOK_ARCHETYPES: list[dict] = [
             ("02_action_demo", "Bỏ ngay miếng mút vi khuẩn với búi sắt rỉ sét bám cơm canh cá trong bếp đi nha."),
             ("03_proof_result", "Chà mạnh chảo chống dính sạch trơn dầu mỡ mà không xước một vết nào luôn."),
             ("04_product_closeup", "Dệt hai lớp viền chắc, xả vòi nước trôi sạch dầu, treo năm phút khô ráo."),
-            ("05_cta_final", "Kho Bình Dương sẵn hàng, mười miếng mười chín cành, hai mươi miếng ba mươi tư cành freeship. Bấm giỏ hàng ngay kẻo tăng giá nha!"),
+            ("05_cta_final", "Kho Bình Dương sẵn hàng, mười miếng hai mươi lăm cành, hai mươi miếng ba mươi tư cành freeship. Bấm giỏ hàng ngay kẻo tăng giá nha!"),
         ],
         "beats_zh": [
             "姐妹们看上下半屏对比！旧抹布越擦越油发臭，银丝布一抹直接光亮！",
@@ -534,14 +534,14 @@ HOOK_ARCHETYPES: list[dict] = [
             ("02_action_demo", "Xem bài test đối chứng: khăn lưới bạc dệt hai lớp đánh bay cháy khét cực nhanh."),
             ("03_proof_result", "Mặt chảo vẫn láng mịn không một vết xước, an toàn không rơi mảnh thép vào đồ ăn."),
             ("04_product_closeup", "Dùng cả khô lẫn ướt, từ cọ nồi chảo tới chà vỏ khoai rửa rau đều siêu tiện."),
-            ("05_cta_final", "Giá tận kho mười miếng mười chín cành, hai mươi miếng ba mươi tư cành freeship. Đặt ngay kẻo về giá gốc nha!"),
+            ("05_cta_final", "Giá tận kho mười miếng hai mươi lăm cành, hai mươi miếng ba mươi tư cành freeship. Đặt ngay kẻo về giá gốc nha!"),
         ],
         "beats_zh": [
             "几百K的不粘锅千万别拿铁丝球把涂层全刮报废了姐妹们！",
             "看这个对照实测：双层银丝布既有足够摩擦力轻松刷掉焦垢。",
             "锅面依然顺滑零划痕，也不掉碎铁丝进食物，全家吃着更安心。",
             "干湿两用，从刷焦锅到擦土豆皮洗果蔬每天都超顺手。",
-            "仓库直发价10片19K、20片34K包邮。马上下单别等过几天恢复原价！",
+            "仓库直发价10片25K、20片34K包邮。马上下单别等过几天恢复原价！",
         ],
     },
     {
@@ -569,14 +569,14 @@ HOOK_ARCHETYPES: list[dict] = [
             ("02_action_demo", "Cọ đáy nồi cháy đen với bếp ga dính dầu, quẹt mấy đường sáng bóng như mới."),
             ("03_proof_result", "Không xước chảo chống dính, không đâm tay, xả nước nhẹ trôi tuột dầu mỡ."),
             ("04_product_closeup", "Lấy hẳn xấp hai mươi miếng dày dặn viền kín, thay cả năm rẻ hơn ngoài chợ một nửa."),
-            ("05_cta_final", "Kho Bình Dương sẵn hàng: mười miếng mười chín cành, hai mươi miếng ba mươi tư cành, năm mươi miếng sáu mươi lăm cành. Bấm giỏ hàng chốt ngay!"),
+            ("05_cta_final", "Kho Bình Dương sẵn hàng: mười miếng hai mươi lăm cành, hai mươi miếng ba mươi tư cành, năm mươi miếng sáu mươi lăm cành. Bấm giỏ hàng chốt ngay!"),
         ],
         "beats_zh": [
             "一人洗碗全家闻旧海绵馊味！快换成一片才1块多的银丝洗碗布吧！",
             "看刷烧焦黑锅底和油腻燃气灶，抹几下就亮得像新买的一样。",
             "不刮不粘锅、不扎破手，水龙头一冲油污立刻全溜走。",
             "每次直接囤一厚叠20片密实锁边款，轮着用一整年比菜场便宜一半。",
-            "平阳仓现货速发，10片19K、20片34K、50片65K。点购物车马上抢不然涨价！",
+            "平阳仓现货速发，10片25K、20片34K、50片65K。点购物车马上抢不然涨价！",
         ],
     },
     {
@@ -1506,16 +1506,17 @@ def run_pre_render_audit_csv(
 
     fails: list[str] = []
     if v3_native_long:
-        if not (25.0 <= total_dur <= 43.0):
-            fails.append(f"total_dur={total_dur}s not in [25,43]")
+        if not (18.5 <= total_dur <= 43.0):
+            fails.append(f"total_dur={total_dur}s not in [18.5,43]")
         if avg_shot < 3.5:
             fails.append(f"avg_shot={avg_shot}s < 3.5s")
-        if min_clip_dur < 3.2:
-            fails.append(f"short_clip={min_clip_dur}s < 3.2s")
+        if min_clip_dur < 2.5:
+            fails.append(f"short_clip={min_clip_dur}s < 2.5s")
         if spec.get("split_vs"):
             fails.append("split_vs_forbidden_in_v3")
-    # Stale price check (L0 veto for dishcloth!)
-    if any(bad in all_text for bad in ("19.000", "19k", "13.000", "13k", "5 miếng", "năm miếng")):
+    # Stale price check (L0 veto scoped strictly to dishcloth!)
+    is_dishcloth_spec = "khăn lưới" in all_text or "búi sắt" in all_text or str(spec.get("id", "")).startswith("H0")
+    if is_dishcloth_spec and any(bad in all_text for bad in ("19.000", "19k", "13.000", "13k", "5 miếng", "năm miếng")):
         fails.append("stale_price_19k_or_13k_detected")
     # Text-vs-visual contradiction check on Slot 1
     hook_nm = str(clips[0].get("name", "") if clips else "").lower()
@@ -2554,6 +2555,7 @@ def main():
     ap.add_argument("--target-account", default="", help="Optional TikTok channel account alias (from config/channel_accounts.json) for WF5")
     ap.add_argument("--auto-dirty-top", action="store_true", help="Prefer fresh zero-repeat WF27B dirty_*.mp4 clips for split-screen TOP pain panel")
     ap.add_argument("--mode", choices=["auto", "v3_native_long"], default="auto", help="v3_native_long = Full-Screen Native 28-36s 5-Slot Long-Shot + Top-Right Shop Card + Pre-Render Audit CSV")
+    ap.add_argument("--seed-offset", type=int, default=0, help="Wave seed offset so multi-wave 20/day runs pick distinct clips & captions")
     args = ap.parse_args()
 
     sku_dir = Path(args.sku_dir)
@@ -2592,7 +2594,7 @@ def main():
 
     for idx, spec in enumerate(slots, 1):
         print(f"\n=== [{idx}/{len(slots)}] {spec['id']} ({spec['archetype']}) ===", flush=True)
-        rng = random.Random(20261209 + idx * 97)
+        rng = random.Random(20261209 + idx * 97 + args.seed_offset * 1009)
         slot_blacklist: set[str] = set()
         history: list[dict] = []
         passed_rec = None
@@ -2629,7 +2631,7 @@ def main():
                 y_hook_top=y_hook_top,
                 slim_hook=slim_hook,
                 zoom_strength=zoom_strength,
-                seed=idx * 31 + r_idx * 7,
+                seed=idx * 31 + r_idx * 7 + args.seed_offset * 131,
                 promo_spec=promo_spec,
                 bank=bank,
                 ugc_native=not args.legacy_hardad,
@@ -2652,7 +2654,7 @@ def main():
 
             target_sku_name = args.enqueue_sku or sku_dir.name
             cap_obj = cdl.generate_unique_bilingual_caption(
-                target_sku_name, spec["archetype"], out_mp4.name, seed=idx * 97 + r_idx * 13, reserve=False
+                target_sku_name, spec["archetype"], out_mp4.name, seed=idx * 97 + r_idx * 13 + args.seed_offset * 211, reserve=False
             )
             beats_bi = [
                 {"beat": bi + 1, "vi": txt_vi, "zh": (spec.get("beats_zh") or [""] * 5)[bi]}

@@ -326,6 +326,32 @@ def run_l2_director_vlm(
     script_vi = meta.get("script_vi") or ""
     archetype = meta.get("archetype") or "GENERAL"
 
+    is_dishcloth = "dishcloth" in sku.lower()
+    if is_dishcloth:
+        av_veto = (
+            "- AUDIO_VISUAL_MISMATCH: Script/subtitle mentions dirty red mesh scrubber ('miếng lưới đỏ'), rusty steel wool ('búi sắt gỉ'), moldy sponge, or burnt pot ('chảo cháy khét'), yet frames #1-#6 NEVER show any dirty/rusty/burnt object (only clean bowl foaming)!\n"
+            "- CLEAN_BOWL_REPEAT_NO_GREASE: More than half of frames #1-#12 repeat the same clean-bowl soap-rubbing action without real grease/burnt cleaning contrast or closing action variety (e.g., ending repeats opening soap-pour).\n"
+        )
+        d2_desc = "2. D2_bridge_4s (0-15, pass>=13): Frames #3-#6. Real dirty/burnt->clean physical proof visible? DEDUCT (<=10) if scrubbing already-clean bowls/pots!\n"
+        d3_desc = "3. D3_retention_psych (0-15, pass>=13): Frames #5-#10. Distinct visual progression (pain -> real grease wipe -> real faucet water stream rinse -> thick stack)? DEDUCT (<=9) if repetitive foaming or blurry low-res middle clips!\n"
+        d4_desc = "4. D4_ctr_desire (0-15, pass>=13): Genuine visual desire (real thick 20-piece bundle stack held in hands for multipacks, sparkling clean reveal, clean timed price anchor).\n"
+        d5_desc = (
+            f"5. D5_cvr_close (0-20, pass>=17): Objection-killer proof + thick bundle/stack visual in #9-#12 + timed top-right native card (1.2-3.8s & final 4s only, zero 1/3 bottom white card) + exact live price ({active_price_str}). "
+            f"SCORE <=12 if #9-#12 repeats opening soap-pour or lacks visible thick bundle stack when claiming '20 miếng'!\n"
+        )
+    else:
+        av_veto = (
+            "- AUDIO_VISUAL_MISMATCH: Spoken hook/demo claims a specific pain point or product action that is completely unrelated to what frames #1-#6 show (e.g., wrong product category or static blank shot).\n"
+            "- THIRD_PARTY_WATERMARK_OR_PHONE: Visible competitor phone number, Zalo hotline, or baked-in foreign/competitor shop logo watermark.\n"
+        )
+        d2_desc = "2. D2_bridge_4s (0-15, pass>=13): Frames #3-#6. Clear real-world product demonstration matching Image 1's exact appearance & spoken benefit? DEDUCT (<=10) if blurry, off-topic, or wrong product!\n"
+        d3_desc = "3. D3_retention_psych (0-15, pass>=13): Frames #5-#10. Smooth progression from pain/hook -> hands-on demo -> before/after result -> product closeup without jarring filler.\n"
+        d4_desc = "4. D4_ctr_desire (0-15, pass>=13): Genuine visual desire matching Image 1 (clear result contrast, tactile closeup of product material/structure, clean timed price anchor).\n"
+        d5_desc = (
+            f"5. D5_cvr_close (0-20, pass>=17): Objection-killer proof + product/combo clarity in #9-#12 + timed top-right native card (1.2-3.8s & final 4s only, zero 1/3 bottom white card) + EXACT live price ({active_price_str}). "
+            f"Note: ONLY check prices against ({active_price_str}); do NOT confuse this SKU with other products!\n"
+        )
+
     prompt = (
         f"You are a RUTHLESS TikTok Shop Vietnam Paid-Ad Content Director & GMV Max Funnel Auditor (V2.5 Strict).\n"
         f"Image 1 is our OFFICIAL HERO PRODUCT ({sku} | Category: {rulepack.get('name_zh', category)}).\n"
@@ -335,21 +361,19 @@ def run_l2_director_vlm(
         f"- Publish Caption (VN): {caption_vi}\n"
         f"- Spoken Script (VN): {script_vi[:900]}\n"
         f"- Active Live Shop Prices: {active_price_str} | DISABLED/FORBIDDEN combos: {disabled_str}\n\n"
-        f"PROVEN VIETNAM WINNING PATTERNS (FastMoss + Live 75-order/40%-CVR Winners):\n{patterns_str}\n\n"
+        f"PROVEN VIETNAM WINNING PATTERNS (FastMoss + Live Shop Winners):\n{patterns_str}\n\n"
         f"CATEGORY & LEARNED PENALTIES:\n{penalties_str}\n{learned_str}\n{boss_str}\n\n"
         f"STRICT L0 HARD VETO RULES (ANY violation = add code to l0_vetoes, cap total<=70!):\n"
-        f"- AUDIO_VISUAL_MISMATCH: Script/subtitle mentions dirty red mesh scrubber ('miếng lưới đỏ'), rusty steel wool ('búi sắt gỉ'), moldy sponge, or burnt pot ('chảo cháy khét'), yet frames #1-#6 NEVER show any dirty/rusty/burnt object (only clean bowl foaming)!\n"
-        f"- CLEAN_BOWL_REPEAT_NO_GREASE: More than half of frames #1-#12 repeat the same clean-bowl soap-rubbing action without real grease/burnt cleaning contrast or closing action variety (e.g., ending repeats opening soap-pour).\n"
+        f"{av_veto}"
         f"- PERSISTENT_CORNER_CARD_OCCLUSION: Top-right product card stays permanently frozen across middle frames #5-#10 (instead of brief pop-in 1.2-3.8s + final 4s) OR blocks hands/product.\n"
         f"- WRONG_PRODUCT, FOREIGN_BAKED_TEXT, FACE_OR_ACTION_OCCLUSION, PHONE_BORDER_OR_PIP, PRICE_MISMATCH, HARD_AD_SPLIT_OR_WHITE_CARD.\n\n"
         f"AUDIT STRICTLY ON 6 FUNNEL AXES (TOTAL 100 PTS — BE HARSH, DO NOT INFLATE SCORES!):\n"
         f"1. D1_hook_2s (0-25, pass>=22): Frames #1-#4 (0-4.2s). High scroll-stop tension AND visual match to spoken hook? "
-        f"DEDUCT HEAVILY (<=16) if #1 is dull OR spoken pain object (red mesh / rusty wool / dirt) is missing from #1-#4!\n"
-        f"2. D2_bridge_4s (0-15, pass>=13): Frames #3-#6. Real dirty/burnt->clean physical proof visible? DEDUCT (<=10) if scrubbing already-clean bowls/pots!\n"
-        f"3. D3_retention_psych (0-15, pass>=13): Frames #5-#10. Distinct visual progression (pain -> real grease wipe -> real faucet water stream rinse -> thick stack)? DEDUCT (<=9) if repetitive foaming or blurry low-res middle clips!\n"
-        f"4. D4_ctr_desire (0-15, pass>=13): Genuine visual desire (real thick 20-piece bundle stack held in hands for multipacks, sparkling clean reveal, clean timed price anchor).\n"
-        f"5. D5_cvr_close (0-20, pass>=17): Objection-killer proof + thick bundle/stack visual in #9-#12 + timed top-right native card (1.2-3.8s & final 4s only, zero 1/3 bottom white card) + exact live price ({active_price_str}). "
-        f"SCORE <=12 if #9-#12 repeats opening soap-pour or lacks visible thick bundle stack when claiming '20 miếng'!\n"
+        f"DEDUCT HEAVILY (<=16) if #1 is dull or off-topic!\n"
+        f"{d2_desc}"
+        f"{d3_desc}"
+        f"{d4_desc}"
+        f"{d5_desc}"
         f"6. D6_vn_native (0-10, pass>=8): Natural Vietnamese colloquialism, zero garbled diacritics/tofu boxes □, zero foreign baked-in text.\n\n"
         f"SURGICAL FIXES: If NOT S-grade (total<92 or any core axis below pass or l0_vetoes non-empty), output concrete machine actions in `diagnoses` using ONLY action codes from: "
         f"[SWAP_HOOK_CLIP_HIGH_MOTION, BLACKLIST_DIRTY_CLIP, CAP_HOOK_DURATION_2_4S, SLIM_RAISE_HOOK_BANNER, BOOST_HOOK_ZOOM, FIX_FINAL_PROMO_CARD, INJECT_FOMO_PRICE_CTA, REWRITE_VN_NATIVE_SLANG].\n\n"

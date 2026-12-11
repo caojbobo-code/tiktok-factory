@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "updated_at_vn": "2026-12-11 12:45:00 VN",
+  "mode": "balanced_5sku_20_each",
+  "reset_timezone": "UTC+7 (Vietnam Midnight)",
+  "total_daily_target": 100,
+  "wave_slots_per_sku": 6,
+  "quality_gate": {
+    "min_07b_score": 85,
+    "require_pre_render_audit_csv": true,
+    "require_unique_caption_30d": true,
+    "require_1fps_batch_contact_sheet": true
+  },
+  "per_sku_daily_quota": {
+    "bathroom_magic_eraser_vn": {
+      "product_id": "1739046218178463118",
+      "name_zh": "浴室玻璃水垢魔力擦 V4",
+      "daily_quota": 20,
+      "priority": 1,
+      "reason": "GMV Max 100K/天计划已生效但0视频0消耗，首要破冰"
+    },
+    "oval_face_sponge_vn": {
+      "product_id": "1738967422904927630",
+      "name_zh": "椭圆带手带洗脸扑",
+      "daily_quota": 20,
+      "priority": 2,
+      "reason": "高毛利美妆黑马，已补24条真拍+Muse首镜，48h待上新"
+    },
+    "laptop_stand_mini_vn": {
+      "product_id": "1738967337902704014",
+      "name_zh": "7mm迷你折叠笔记本支架",
+      "daily_quota": 20,
+      "priority": 3,
+      "reason": "今日实跑ROI 2.93 + V4无遮挡主图刚过审，放量黄金窗口"
+    },
+    "eyebrow_razor_fulltest": {
+      "product_id": "1738703397814371726",
+      "name_zh": "淡紫色双头修眉刀",
+      "daily_quota": 20,
+      "priority": 4,
+      "reason": "高频美妆引流品，已补24条真拍新镜"
+    },
+    "dishcloth_zero_vn": {
+      "product_id": "1738679748299097486",
+      "name_zh": "银丝不沾油洗碗布",
+      "daily_quota": 20,
+      "priority": 5,
+      "reason": "主力现金流单品，补齐25K/34K/65K无错价新变体"
+    }
+  }
+}

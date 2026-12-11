@@ -1,0 +1,32 @@
+{
+  "category": "bathroom_cleaning",
+  "name_zh": "卫浴玻璃/水龙头除垢清洁类（浴室玻璃水垢魔力擦 V4）",
+  "mapped_skus": ["bathroom_magic_eraser_vn", "bathroom_magic_eraser_v4"],
+  "live_sku_prices": {
+    "bathroom_magic_eraser_vn": {
+      "active_combos": "1 MIẾNG 19.9K (19.900đ) · 2 MIẾNG 34.9K (HERO) · 3 MIẾNG 46.9K",
+      "disabled_combos": [],
+      "hero_combo": "2 MIẾNG 34.9K / 3 MIẾNG 46.9K"
+    }
+  },
+  "priority_psychology_engines": ["P1_PAIN", "P4_PAYOFF", "P2_FEAR", "P5_PROOF", "P6_VALUE_BOMB"],
+  "ideal_duration_s": [19, 36],
+  "min_avg_shot_s": 3.5,
+  "fastmoss_and_shop_winning_patterns_zh": [
+    "前2秒全屏原生强痛点：蒙白发雾的淋浴房玻璃水垢 / 发白不锈钢花洒水龙头近景，零硬广分屏",
+    "纯物理蘸清水擦拭过程（无刺鼻化学剂）→ 3秒擦出透明镜面/亮面反光的前后强对比",
+    "清晰展示本体特征：两面灰色金刚砂磨砂层 + 中间青绿色高弹海绵芯，换面耐用不掉渣",
+    "右上角原生小卡片仅在 1.2-3.8s 与最后 4s 轻盈出现，精准对齐实价 19.9K / 2块34.9K / 3块46.9K"
+  ],
+  "mandatory_objection_killers_zh": [
+    "只需沾清水即可除钙垢，零刺鼻酸味不伤手",
+    "双面灰金刚砂 + 青绿海绵芯，不刮花玻璃与不锈钢",
+    "1块19.9K、3块仅46.9K，比一瓶化学除垢剂省3倍"
+  ],
+  "category_specific_penalties_zh": [
+    "严禁出现竞品电话号码/Zalo水印或第三方店铺贴片",
+    "严禁画面出现非本品（如普通纯白魔力海绵、洗碗钢丝布、插电电动刷）冒充双面灰砂+青绿芯本体",
+    "严禁右上角卡片在视频中段持续常驻遮挡擦拭手部动作，仅允许 1.2-3.8s 与尾帧 4s 展示",
+    "严禁标错实价，必须严格匹配 19.9K / 34.9K / 46.9K 越南现行售价"
+  ]
+}

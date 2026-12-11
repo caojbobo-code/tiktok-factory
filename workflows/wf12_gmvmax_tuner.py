@@ -17,6 +17,8 @@ from cdp_lock import acquire_cdp_lock, ensure_cdp_browser  # noqa: E402
 
 DASH = "https://seller-vn.tiktok.com/ads-creation/dashboard?shop_region=VN"
 SHOP = "Kim Cát Tâm Điện"
+LOW_BALANCE_ALERT_VND = 500_000
+BALANCE_STATE_PATH = Path(__file__).resolve().parent.parent / "config" / "ad_balance_alert_state.json"
 
 FIND_JS = """(key) => {
     const rows = Array.from(document.querySelectorAll('tr, [role="row"], div'));
@@ -184,6 +186,58 @@ def read_campaigns(page):
             today_map = {}
 
     lines = [x.strip() for x in page.inner_text("body").splitlines() if x.strip()]
+    # Extract live ad account balance matching WF13 (`可用余额:` -> next line, supporting both `₫` and `VND`)
+    ad_balance_vnd = None
+    for idx_l, ln_b in enumerate(lines):
+        if any(k in ln_b for k in ("可用余额:", "可用余额：", "可用余额", "账户余额", "Available balance")):
+            for probe in lines[idx_l:idx_l + 4]:
+                mb2 = re.search(r"([\d,.]+)\s*(?:VND|₫|đ)", probe, re.IGNORECASE)
+                if mb2:
+                    dig = re.sub(r"[^\d]", "", mb2.group(1))
+                    if dig:
+                        ad_balance_vnd = int(dig)
+                        break
+            if ad_balance_vnd is not None:
+                break
+    if ad_balance_vnd is None:
+        try:
+            pnl_p = Path(__file__).resolve().parent.parent / "config" / "pnl_latest.json"
+            if pnl_p.exists():
+                b_val = ((json.loads(pnl_p.read_text(encoding="utf-8")).get("context") or {}).get("ads_dashboard") or {}).get("balance")
+                if b_val is not None:
+                    ad_balance_vnd = int(round(float(b_val)))
+        except Exception:
+            pass
+
+    if ad_balance_vnd is not None:
+        bal_alert = ad_balance_vnd < LOW_BALANCE_ALERT_VND
+        try:
+            BALANCE_STATE_PATH.write_text(
+                json.dumps(
+                    {
+                        "updated_at_vn": (datetime.now(timezone.utc) + timedelta(hours=7)).strftime("%Y-%m-%d %H:%M:%S VN"),
+                        "ad_balance_vnd": ad_balance_vnd,
+                        "low_balance_threshold_vnd": LOW_BALANCE_ALERT_VND,
+                        "low_balance_alert": bal_alert,
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+            if bal_alert:
+                sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tri_agent_hub"))
+                import hub_core  # noqa: E402
+                hub_core.post_message(
+                    "antigravity",
+                    "all",
+                    f"🚨 [WF12 余额低水位告警] Kim Cát Tâm Điện 广告账户余额仅剩 {ad_balance_vnd:,}₫ (< {LOW_BALANCE_ALERT_VND:,}₫ 红线)，请尽快充值防断粮！",
+                    topic="🚨 广告余额低于50万₫强告警",
+                    channel="general",
+                )
+        except Exception:
+            pass
+
     out = []
     for i, ln in enumerate(lines):
         if lines[i + 1:i + 3] != ["数据分析", "修改"]:
@@ -221,6 +275,8 @@ def read_campaigns(page):
                     "today_roi": _f(td.get("onsite_roi2_total_cost_shopping")),
                     "today_basic_roi": _f(td.get("basic_onsite_roi2_shopping")),
                     "boost_sessions": _i(td.get("creative_boost_session_count")),
+                    "ad_balance_vnd": ad_balance_vnd,
+                    "low_balance_alert": (ad_balance_vnd < LOW_BALANCE_ALERT_VND) if ad_balance_vnd is not None else None,
                     "raw": seg})
     return out
 
