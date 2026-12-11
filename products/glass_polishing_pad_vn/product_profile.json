@@ -1,0 +1,24 @@
+{
+  "sku_slug": "glass_polishing_pad_vn",
+  "batch_code": "#01B",
+  "shop": "Kim Cát Tâm Điện",
+  "status": "IN_TRANSIT_PREP",
+  "ordered_qty": 1000,
+  "real_unit_cost_rmb": 0.404,
+  "weight_g": 15,
+  "vol_cm3": 100,
+  "category_fee_pct": 19.0,
+  "product_name_zh": "玻璃/浴室双面除水垢抛光板 (白-绿-白三层)",
+  "product_name_vi": "Miếng Mút 2 Mặt Đánh Bóng Tẩy Cặn Canxi Kính Nhà Tắm Vòi Inox Bể Cá Không Cần Hóa Chất",
+  "visual_identity_lock": "Rectangular 3-layer polishing pad: light mint-green sponge core sandwiched between TWO WHITE micro-polishing abrasive surfaces (DISTINCT from existing dark-grey emery pad — MUST list with dedicated white-green-white photos, NEVER mix-ship!).",
+  "benchmark_pid": "1737446289758061936",
+  "target_skus": [
+    {"sku_name": "Combo 2 Miếng", "units": 2, "price_vnd": 29000, "be_roi_7pct": 2.15, "be_roi_0pct": 1.87},
+    {"sku_name": "Bộ 3 Miếng (Chủ lực)", "units": 3, "price_vnd": 39000, "be_roi_7pct": 2.06, "be_roi_0pct": 1.80},
+    {"sku_name": "Bộ 5 Miếng (Siêu hời)", "units": 5, "price_vnd": 59000, "be_roi_7pct": 1.97, "be_roi_0pct": 1.73}
+  ],
+  "wf24_search_keywords": [
+    "miếng chà cặn canxi kính nhà tắm",
+    "mút đánh bóng kính tẩy ố cặn canxi"
+  ]
+}

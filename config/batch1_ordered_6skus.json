@@ -1,0 +1,142 @@
+{
+  "batch_id": "20261211_batch1_6skus",
+  "ordered_dates": "2026-12-09 to 2026-12-11",
+  "eta_days": 20,
+  "eta_date_est": "2026-12-31",
+  "destination": "胡志明/平阳仓 (Kim Cát Tâm Điện)",
+  "total_units": 5100,
+  "total_paid_rmb": 4209.77,
+  "items": [
+    {
+      "code": "#N8",
+      "sku_slug": "nano_hair_remover_vn",
+      "name": "纳米玻璃无痛物理脱毛器 (白色OPP袋装)",
+      "supplier": "义乌市质选日用品厂",
+      "url_1688": "https://detail.1688.com/offer/1045146557501.html",
+      "qty": 600,
+      "goods_rmb": 1020.00,
+      "dom_ship_rmb": 33.94,
+      "paid_total_rmb": 1053.94,
+      "real_unit_rmb": 1.757,
+      "weight_g": 66,
+      "vol_cm3": 160,
+      "cat_fee_pct": 21.8,
+      "visual_lock": "纯白色鹅蛋型ABS背壳 + 蚀刻纳米玻璃磨面，透明OPP袋单装（无彩盒、无LOGO）",
+      "role": "主力利润王牌 (ROAS 4.77 / 本土次日达秒杀跨境24.2K运费)",
+      "launch_skus": [
+        {"label": "1 Cái (Trắng)", "units": 1, "price_vnd": 59000},
+        {"label": "Combo 2 Cái (Tiết kiệm)", "units": 2, "price_vnd": 99000}
+      ]
+    },
+    {
+      "code": "#04",
+      "sku_slug": "pu_lotion_puff_vn",
+      "name": "超大号身体乳/防晒防水PU涂抹扑 (红/黄/绿纯色OPP装)",
+      "supplier": "东莞市舒可海绵制品有限公司",
+      "url_1688": "https://detail.1688.com/offer/1051300187394.html",
+      "qty": 300,
+      "qty_split": {"red": 100, "lemon_yellow": 100, "green": 100},
+      "goods_rmb": 720.00,
+      "dom_ship_rmb": 12.61,
+      "paid_total_rmb": 732.61,
+      "real_unit_rmb": 2.442,
+      "weight_g": 25,
+      "vol_cm3": 220,
+      "cat_fee_pct": 21.8,
+      "visual_lock": "⚠️实物更正：水滴形纯色红/柠黄/绿光滑防水PU皮面 + 黑色松紧手带 + 透明OPP袋装（无笑脸印花、无SPEBE彩袋！）",
+      "role": "稳利现金牛 (全越南仅~10家本土店，ELLE HA单寡头卖69K-155K)",
+      "launch_skus": [
+        {"label": "1 Cái (Vàng/Đỏ/Xanh)", "units": 1, "price_vnd": 59000},
+        {"label": "Combo 2 Cái (2 Màu)", "units": 2, "price_vnd": 99000},
+        {"label": "Set 3 Màu (Đủ 3 Màu)", "units": 3, "price_vnd": 139000}
+      ]
+    },
+    {
+      "code": "#06",
+      "sku_slug": "volume_comb_grey_vn",
+      "name": "双层分层高颅顶魔力梳 (透灰色盒装)",
+      "supplier": "义乌市粤维美妆用具有限公司",
+      "url_1688": "https://detail.1688.com/offer/1010955966632.html",
+      "qty": 800,
+      "goods_rmb": 1080.00,
+      "dom_ship_rmb": 37.50,
+      "paid_total_rmb": 1117.50,
+      "real_unit_rmb": 1.397,
+      "weight_g": 45,
+      "vol_cm3": 520,
+      "cat_fee_pct": 21.8,
+      "visual_lock": "半透明烟熏灰弧形实体背板 + 黑色高低错落双层圆头齿 + 独立盒装（无LOGO）",
+      "role": "大盘冲量引擎 (~1,952单/天！禁单把拼18.7K，必主推2把装59K-69K + 0%自产视频)",
+      "launch_skus": [
+        {"label": "1 Cây (Hộp riêng)", "units": 1, "price_vnd": 39000},
+        {"label": "Combo 2 Cây (Chủ lực)", "units": 2, "price_vnd": 65000},
+        {"label": "Bộ 3 Cây (Gia đình)", "units": 3, "price_vnd": 89000}
+      ]
+    },
+    {
+      "code": "#07",
+      "sku_slug": "stainless_peeler_vn",
+      "name": "加厚一体不锈钢宽边Y字削皮刀 (本色)",
+      "supplier": "潮州市家加旺五金有限公司",
+      "url_1688": "https://detail.1688.com/offer/617780374043.html",
+      "qty": 400,
+      "goods_rmb": 512.00,
+      "dom_ship_rmb": 28.65,
+      "paid_total_rmb": 540.65,
+      "real_unit_rmb": 1.352,
+      "weight_g": 65,
+      "vol_cm3": 240,
+      "cat_fee_pct": 19.0,
+      "visual_lock": "全不锈钢本色一体宽口Y字叉头 + 扁平颈 + 中空外扩圆弧框柄 (12.7×5.3cm，无KICHIN标)",
+      "role": "成本大降翻身黑马 (实付仅¥1.352！2把装59K-69K暴利，避开28K单把低价泥潭)",
+      "launch_skus": [
+        {"label": "1 Chiếc (Inox dày)", "units": 1, "price_vnd": 39000},
+        {"label": "Combo 2 Chiếc (Chủ lực)", "units": 2, "price_vnd": 65000}
+      ]
+    },
+    {
+      "code": "#01B",
+      "sku_slug": "glass_polishing_pad_vn",
+      "name": "玻璃/浴室双面除水垢抛光板 (白-绿-白三层)",
+      "supplier": "义乌市承安塑料制品有限公司",
+      "url_1688": "https://detail.1688.com/offer/1041524893498.html",
+      "qty": 1000,
+      "goods_rmb": 360.00,
+      "dom_ship_rmb": 43.57,
+      "paid_total_rmb": 403.57,
+      "real_unit_rmb": 0.404,
+      "weight_g": 15,
+      "vol_cm3": 100,
+      "cat_fee_pct": 19.0,
+      "visual_lock": "⚠️实物更正：浅绿海绵芯 + 白色双面微米抛光层长方板（与在售灰黑金刚砂魔力擦外观不同，须独立新图/独立SKU，严禁混发！）",
+      "role": "极低成本暴利巨盘 (实付仅¥0.404/片！大盘7,345单/天，主推3片/5片装吃透利润)",
+      "launch_skus": [
+        {"label": "Combo 2 Miếng", "units": 2, "price_vnd": 29000},
+        {"label": "Bộ 3 Miếng (Chủ lực)", "units": 3, "price_vnd": 39000},
+        {"label": "Bộ 5 Miếng (Siêu hời)", "units": 5, "price_vnd": 59000}
+      ]
+    },
+    {
+      "code": "#14",
+      "sku_slug": "crevice_brush_black_vn",
+      "name": "黑色合金夹条斜角硬毛缝隙清洁刷",
+      "supplier": "义乌市定旺日用百货有限公司",
+      "url_1688": "https://detail.1688.com/offer/948284639889.html",
+      "qty": 2000,
+      "goods_rmb": 320.00,
+      "dom_ship_rmb": 41.50,
+      "paid_total_rmb": 361.50,
+      "real_unit_rmb": 0.181,
+      "weight_g": 20,
+      "vol_cm3": 78,
+      "cat_fee_pct": 19.0,
+      "visual_lock": "23cm纯黑弧形长柄(方挂孔) + 银色金属夹条 + 9cm斜角硬毛刷",
+      "role": "全店捆绑加价购+大规格清仓神器 (本土10支装地板34.8K，禁单投小规格，主攻15/20支大扫除装 + 洗碗布/魔力擦+15K加价购5支!)",
+      "launch_skus": [
+        {"label": "Combo 10 Cây", "units": 10, "price_vnd": 39000},
+        {"label": "Bộ 15 Cây (Chủ lực)", "units": 15, "price_vnd": 55000},
+        {"label": "Bộ 20 Cây (Tổng vệ sinh)", "units": 20, "price_vnd": 69000}
+      ]
+    }
+  ]
+}

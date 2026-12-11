@@ -1,0 +1,29 @@
+{
+  "sku_slug": "nano_hair_remover_vn",
+  "batch_code": "#N8",
+  "shop": "Kim Cát Tâm Điện",
+  "status": "IN_TRANSIT_PREP",
+  "ordered_qty": 600,
+  "real_unit_cost_rmb": 1.757,
+  "weight_g": 66,
+  "vol_cm3": 160,
+  "category_fee_pct": 21.8,
+  "product_name_zh": "纳米玻璃无痛物理脱毛器 (纯白OPP袋装)",
+  "product_name_vi": "Dụng Cụ Tẩy Lông Nano Thủy Tinh Không Đau Tẩy Tế Bào Chết Mịn Da Toàn Thân (Trắng)",
+  "visual_identity_lock": "Pure matte-white ergonomic oval/egg-shaped ABS shell with etched frosted nano-crystal glass rubbing pad on underside, clear OPP bag (no logo, no color box, no electronics).",
+  "benchmark_pid": "1737477312996214557",
+  "target_skus": [
+    {"sku_name": "1 Cái (Trắng)", "units": 1, "price_vnd": 59000, "be_roi_7pct": 1.98, "be_roi_0pct": 1.74},
+    {"sku_name": "Combo 2 Cái (Tiết kiệm)", "units": 2, "price_vnd": 99000, "be_roi_7pct": 1.97, "be_roi_0pct": 1.73}
+  ],
+  "core_hooks_vi": [
+    "Cạo lông chân hay bị rát, mọc lại cứng đơ? Chà nhẹ 30 giây sạch mịn không đau!",
+    "Đừng dùng dao cạo nữa! Miếng tẩy lông nano thủy tinh không đau, da mịn tức thì!",
+    "Test thật trên tay nhiều lông: xoay tròn nhẹ 10 giây sạch trơn không kích ứng!"
+  ],
+  "wf24_search_keywords": [
+    "dụng cụ tẩy lông nano",
+    "máy tẩy lông nano không đau",
+    "crystal hair eraser painless"
+  ]
+}
