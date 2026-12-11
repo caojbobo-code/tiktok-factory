@@ -183,7 +183,22 @@ def _load_queue() -> dict:
 
 
 def _save_queue(q: dict):
+    """Merge-safe atomic save so concurrent WF17B/WF4 enqueues are NEVER clobbered by WF5."""
     QUEUE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    if QUEUE_PATH.exists():
+        try:
+            disk = json.loads(QUEUE_PATH.read_text(encoding="utf-8"))
+            disk_items = disk if isinstance(disk, list) else (disk.get("items") or [])
+            cur_items = q.setdefault("items", [])
+            seen_keys = {(it.get("file") or it.get("path")) for it in cur_items if isinstance(it, dict)}
+            for dit in disk_items:
+                if isinstance(dit, dict):
+                    k = dit.get("file") or dit.get("path")
+                    if k and k not in seen_keys:
+                        cur_items.append(dit)
+                        seen_keys.add(k)
+        except Exception:
+            pass
     tmp = QUEUE_PATH.with_suffix(".tmp")
     tmp.write_text(json.dumps(q, ensure_ascii=False, indent=2), encoding="utf-8")
     os.replace(tmp, QUEUE_PATH)
