@@ -73,10 +73,13 @@ def _parse_int(raw) -> int:
 
 
 def evaluate_creator(ci: dict) -> tuple[str, str]:
-    """Strict WF14-aligned Sample Approval & Rejection Policy (100% matched to Boss's Dashboard):
-      - Hard Freeloader Gate: actual fulfillment_rate < 50% -> REJECT (unless star / GMV >= 100M₫)
-      - APPROVE iff star == 1 OR GMV >= 5,000,000₫ OR units >= 50 OR sample_score >= 70
-      - Otherwise REJECT (protects sample budget from unproven / low-score accounts)
+    """Strict Anti-Bleed Sample Approval & Rejection Policy (V2 · 2026-12-11 Aligned with -¥6.06/sample real shipping audit & Gió Mát L066):
+      - Mega Star / >=100M₫ GMV -> instant APPROVE
+      - Hard Freeloader Gate: actual fulfillment_rate < 50% -> REJECT
+      - Real 30d Sales Proof Required (plugs old `score>=70` 0-sales leak!):
+          * APPROVE if GMV >= 5,000,000₫ OR units >= 50
+          * APPROVE if score >= 75 AND (units >= 10 OR GMV >= 1,000,000₫) AND (fulfill is None or fulfill >= 60%)
+          * Otherwise REJECT (route unproven / 0-sales creators to Open Collab non-sample showcase)
     """
     score = _parse_int(ci.get("credit_score_overall"))
     fulfill = _parse_pct(ci.get("fulfillment_rate"))
@@ -94,19 +97,19 @@ def evaluate_creator(ci: dict) -> tuple[str, str]:
     if fulfill is not None and fulfill < 50.0:
         return "reject", f"low_fulfillment ({fulfill:.1f}% < 50%)"
 
-    # 3) Strict WF14 qualification gate: score >= 70 OR GMV >= 5M₫ OR units >= 50
+    # 3) Strict V2 anti-bleed gate: MUST have real 30d sales/GMV proof (no 0-sales freebies costing -¥6.06 shipping!)
     reasons = []
-    if score >= 70:
-        reasons.append(f"score>={70} ({score})")
     if gmv >= 5_000_000:
         reasons.append(f"gmv>=5M₫ ({gmv:,}₫)")
     if units >= 50:
         reasons.append(f"units>=50 ({units})")
+    if score >= 75 and (units >= 10 or gmv >= 1_000_000) and (fulfill is None or fulfill >= 60.0):
+        reasons.append(f"score>=75+sales ({score}, units={units}, gmv={gmv:,}₫)")
     if reasons:
         return "approve", "qualified: " + ", ".join(reasons)
 
-    # 4) Everything below strict threshold -> REJECT
-    return "reject", f"unproven (score={score}, gmv={gmv:,}₫, units={units}, views={views}, fulfill={fulfill}, fans={followers})"
+    # 4) Everything below strict threshold (including score>=70 with 0 sales) -> REJECT
+    return "reject", f"unproven_or_zero_sales (score={score}, gmv={gmv:,}₫, units={units}, views={views}, fulfill={fulfill}, fans={followers})"
 
 
 def _dismiss_onboarding_modal(page) -> None:
