@@ -2622,27 +2622,34 @@ def main():
             )
             save_clip_usage(sku_dir, clip_usage_map)
             t0 = time.time()
-            meta = render_elite_video(
-                spec,
-                clips,
-                identity_png,
-                out_mp4,
-                round_idx=r_idx,
-                y_hook_top=y_hook_top,
-                slim_hook=slim_hook,
-                zoom_strength=zoom_strength,
-                seed=idx * 31 + r_idx * 7 + args.seed_offset * 131,
-                promo_spec=promo_spec,
-                bank=bank,
-                ugc_native=not args.legacy_hardad,
-                voice_engine=args.voice_engine,
-                persona_id=args.persona,
-                sku_name=canon_sku,
-                auto_dirty_top=args.auto_dirty_top,
-                used_dirty_tops=used_dirty_tops,
-                v3_native_long=v3_mode or bool(spec.get("v3_native_long")),
-                audit_csv_path=audit_csv_path,
-            )
+            try:
+                meta = render_elite_video(
+                    spec,
+                    clips,
+                    identity_png,
+                    out_mp4,
+                    round_idx=r_idx,
+                    y_hook_top=y_hook_top,
+                    slim_hook=slim_hook,
+                    zoom_strength=zoom_strength,
+                    seed=idx * 31 + r_idx * 7 + args.seed_offset * 131,
+                    promo_spec=promo_spec,
+                    bank=bank,
+                    ugc_native=not args.legacy_hardad,
+                    voice_engine=args.voice_engine,
+                    persona_id=args.persona,
+                    sku_name=canon_sku,
+                    auto_dirty_top=args.auto_dirty_top,
+                    used_dirty_tops=used_dirty_tops,
+                    v3_native_long=v3_mode or bool(spec.get("v3_native_long")),
+                    audit_csv_path=audit_csv_path,
+                )
+            except RuntimeError as _pre_err:
+                print(f"  [R{r_idx} PRE-AUDIT SKIP/RETRY] {_pre_err}", flush=True)
+                for _cpath in clips.values():
+                    if _cpath:
+                        slot_blacklist.add(Path(_cpath).name)
+                continue
             render_sec = round(time.time() - t0, 1)
 
             # V2 6-Axis Funnel Director Audit (8 keyframes + bilingual script + 30-day caption dedup!)
