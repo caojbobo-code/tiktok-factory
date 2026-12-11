@@ -20,7 +20,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "workflows"))
-from cdp_lock import acquire_cdp_lock
+from cdp_lock import acquire_cdp_lock, ensure_cdp_browser
 
 EVIDENCE_DIR = Path(r"C:\Users\Administrator\.gemini\antigravity\brain\79917fde-25ef-4bfe-b842-a1bf75f9e863\wf9_evidence")
 
@@ -33,13 +33,14 @@ def update_product_v3(
     cdp_port: int = 9222,
     global_selling: bool = False,
     upload_sku_images: bool = True,
+    main_only: bool = False,
 ) -> dict:
     main_imgs = sorted((kit_dir / "images").glob("main_*.png"))
     detail_imgs = sorted((kit_dir / "detail_images").glob("detail_*.png"))
     sku_imgs = sorted((kit_dir / "sku_images").glob("sku_*.png")) if (kit_dir / "sku_images").exists() else []
     if len(main_imgs) < 5:
         raise FileNotFoundError(f"Expected 5 V3 main images in {kit_dir / 'images'}, got {len(main_imgs)}")
-    if len(detail_imgs) < 4:
+    if not main_only and len(detail_imgs) < 4:
         raise FileNotFoundError(f"Expected 4 V3 detail images in {kit_dir / 'detail_images'}, got {len(detail_imgs)}")
 
     copy_path = kit_dir / "detail_copy_vi.txt"
@@ -49,6 +50,8 @@ def update_product_v3(
 
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
     with acquire_cdp_lock(f"wf9_update_{product_id}", wait_timeout_s=180, port=cdp_port):
+        if int(cdp_port) == 9222:
+            ensure_cdp_browser(port=9222, sync_from_port=9223)
         with sync_playwright() as p:
             browser = p.chromium.connect_over_cdp(f"http://127.0.0.1:{int(cdp_port)}")
             ctx = browser.contexts[0]
@@ -85,36 +88,45 @@ def update_product_v3(
                     main_input.set_input_files(str(mp))
                     print(f"    + Main #{idx}: {mp.name}", flush=True)
                     page.wait_for_timeout(2600)
-                page.wait_for_timeout(3000)
+                # Wait until ALL uploaded main images finish processing (no loading spinner!) before clicking 更新
+                t_mwait = time.time()
+                while time.time() - t_mwait < 30.0:
+                    ready_cnt = page.locator("svg[data-id^='product.widget.main_image.'][data-id$='.delete']").count()
+                    if ready_cnt >= len(main_imgs):
+                        print(f"  [Main Upload Settled ✅] {ready_cnt}/{len(main_imgs)} main images fully uploaded.", flush=True)
+                        break
+                    page.wait_for_timeout(1200)
+                page.wait_for_timeout(2000)
 
                 # ── STEP 3: Replace Description Text & Upload 4 V3 Vertical Detail Infographics ──
-                pm = page.locator(".ProseMirror").first
-                pm.scroll_into_view_if_needed()
-                page.wait_for_timeout(600)
-                if update_copy and detail_text:
-                    pm.click(force=True)
-                    page.keyboard.press("Control+a")
-                    page.wait_for_timeout(250)
-                    page.keyboard.press("Backspace")
-                    page.wait_for_timeout(450)
-                    for line in detail_text.splitlines():
-                        if line.strip():
-                            page.keyboard.insert_text(line)
-                        page.keyboard.press("Enter")
-                    page.wait_for_timeout(800)
-
-                # Upload 4 V3 Detail Images into ProseMirror via exact accept="image/*" input!
-                desc_input = page.locator("input[type='file'][accept='image/*']").first
-                print(f"  [Detail Upload] Uploading {len(detail_imgs)} V3 detail infographics...", flush=True)
-                for idx, dp in enumerate(detail_imgs, 1):
-                    desc_input.set_input_files(str(dp))
-                    print(f"    + Detail #{idx}: {dp.name}", flush=True)
-                    page.wait_for_timeout(3400)
-                page.wait_for_timeout(3000)
-
-                # ── STEP 3B: Replace/Upload V3 SKU Variant Images (supports BOTH empty & existing old-1688 SKU slots!) ──
                 sku_uploaded_cnt = 0
-                if upload_sku_images and sku_imgs:
+                if not main_only:
+                    pm = page.locator(".ProseMirror").first
+                    pm.scroll_into_view_if_needed()
+                    page.wait_for_timeout(600)
+                    if update_copy and detail_text:
+                        pm.click(force=True)
+                        page.keyboard.press("Control+a")
+                        page.wait_for_timeout(250)
+                        page.keyboard.press("Backspace")
+                        page.wait_for_timeout(450)
+                        for line in detail_text.splitlines():
+                            if line.strip():
+                                page.keyboard.insert_text(line)
+                            page.keyboard.press("Enter")
+                        page.wait_for_timeout(800)
+
+                    # Upload 4 V3 Detail Images into ProseMirror via exact accept="image/*" input!
+                    desc_input = page.locator("input[type='file'][accept='image/*']").first
+                    print(f"  [Detail Upload] Uploading {len(detail_imgs)} V3 detail infographics...", flush=True)
+                    for idx, dp in enumerate(detail_imgs, 1):
+                        desc_input.set_input_files(str(dp))
+                        print(f"    + Detail #{idx}: {dp.name}", flush=True)
+                        page.wait_for_timeout(3400)
+                    page.wait_for_timeout(3000)
+
+                    # ── STEP 3B: Replace/Upload V3 SKU Variant Images (supports BOTH empty & existing old-1688 SKU slots!) ──
+                if not main_only and upload_sku_images and sku_imgs:
                     sku_slots = page.locator("[data-id^='product.publish.sale_property.value.image.']")
                     slot_cnt = sku_slots.count()
                     if slot_cnt > 0:
@@ -239,6 +251,7 @@ if __name__ == "__main__":
     ap.add_argument("--cdp-port", type=int, default=9222)
     ap.add_argument("--global-selling", action="store_true")
     ap.add_argument("--no-sku-images", action="store_true")
+    ap.add_argument("--main-only", action="store_true", help="Replace ONLY the 5 main images (leave detail images, copy & SKUs 100% untouched)")
     args = ap.parse_args()
     res = update_product_v3(
         args.product_id,
@@ -247,5 +260,6 @@ if __name__ == "__main__":
         cdp_port=args.cdp_port,
         global_selling=args.global_selling,
         upload_sku_images=(not args.no_sku_images),
+        main_only=args.main_only,
     )
     print(json.dumps(res, ensure_ascii=False, indent=2))
