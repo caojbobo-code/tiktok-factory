@@ -1,0 +1,13 @@
+{
+  "updated_at_vn": "2026-12-11 14:46:42 (UTC+7)",
+  "total_creators": 389,
+  "zalo_extracted": 80,
+  "s_tier_total": 57,
+  "s_tier_with_zalo": 14,
+  "a_tier_total": 163,
+  "a_tier_with_zalo": 36,
+  "email_extracted": 6,
+  "biolink_extracted": 10,
+  "excel_path": "D:\\tk视频工作站\\tri_agent_hub\\shared_files\\KimCat_越南达人Zalo数字资产库_KOC_CRM_latest.xlsx",
+  "db_path": "D:\\tk视频工作站\\config\\koc_zalo_crm.db"
+}

@@ -72,3 +72,7 @@ elite_race2/
 config/tiktok_comment_profile*/
 config/comment_ops_ledger.json
 config/licensed_vn_voices/
+config/koc_zalo_crm.db*
+config/zalo_web_profile*/
+config/wf31_zalo_cs_ledger.json
+tri_agent_hub/shared_files/KimCat_越南达人Zalo数字资产库_KOC_CRM_*.xlsx
