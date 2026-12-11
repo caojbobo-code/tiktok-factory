@@ -1555,29 +1555,29 @@ def render_caption_pill_png(text: str, out_png: Path, y_center: int = 975, ugc_n
     """
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
-    # Word wrap into max 2 crisp lines (~30 chars/line)
+    # Word wrap into max 3 crisp centered lines (~32 chars/line, ZERO edge clipping!)
     words = text.strip().split()
     lines: list[str] = []
     cur = ""
     for w in words:
         cand = f"{cur} {w}".strip()
-        if len(cand) <= 32 or not cur:
+        if len(cand) <= 34 or not cur:
             cur = cand
         else:
             lines.append(cur)
             cur = w
     if cur:
         lines.append(cur)
-    if len(lines) > 2:
-        # Merge into 2 balanced lines
-        mid = len(words) // 2
-        lines = [" ".join(words[:mid]), " ".join(words[mid:])]
+    if len(lines) > 3:
+        n = len(words)
+        c1, c2 = n // 3, (2 * n) // 3
+        lines = [" ".join(words[:c1]), " ".join(words[c1:c2]), " ".join(words[c2:])]
 
-    max_w = W - 120
-    base_sz = 30 if ugc_native else 27
+    max_w = W - 96
+    base_sz = 29 if ugc_native else 26
     f = load_vn_font(base_sz, bold=True)
     for ln in lines:
-        f_try = fit_font_to_width(draw, ln, max_w, base_sz, 21, bold=True)
+        f_try = fit_font_to_width(draw, ln, max_w, base_sz, 17, bold=True)
         if f_try.size < f.size:
             f = f_try
 

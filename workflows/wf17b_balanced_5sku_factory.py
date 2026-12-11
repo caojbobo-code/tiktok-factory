@@ -116,16 +116,19 @@ def pick_skus_for_wave(quota_cfg: dict, today_counts: dict[str, dict], skus_over
     return [(sku, done, q) for _, _, sku, done, q in cands[:max_skus]]
 
 
-def ensure_shot_bank_ready(sku: str, min_total_clips: int = 15) -> int:
+def ensure_shot_bank_ready(sku: str, min_total_clips: int = 8) -> int:
     sb = ROOT / "products" / sku / "shot_bank"
     total = sum(len(list((sb / s).glob("*.mp4"))) for s in ("01_hook_pain", "02_action_demo", "03_proof_result", "04_product_closeup", "05_ending_packshot") if (sb / s).exists())
     if total < min_total_clips:
-        print(f"[WF17B] {sku} shot_bank thin ({total} < {min_total_clips}), running WF24 auto-replenish...", flush=True)
-        subprocess.run(
-            [sys.executable, "-u", str(ROOT / "workflows" / "wf24_shot_bank_replenisher.py"), "--skus", sku, "--max-videos", "4"],
-            cwd=str(ROOT),
-            timeout=240,
-        )
+        print(f"[WF17B] {sku} shot_bank thin ({total} < {min_total_clips}), running WF24 auto-replenish (max 150s)...", flush=True)
+        try:
+            subprocess.run(
+                [sys.executable, "-u", str(ROOT / "workflows" / "wf24_shot_bank_replenisher.py"), "--skus", sku, "--max-videos", "3"],
+                cwd=str(ROOT),
+                timeout=150,
+            )
+        except subprocess.TimeoutExpired:
+            print(f"[WF17B][WARN] WF24 timed out for {sku}; proceeding with existing {total} clean clips.", flush=True)
         total = sum(len(list((sb / s).glob("*.mp4"))) for s in ("01_hook_pain", "02_action_demo", "03_proof_result", "04_product_closeup", "05_ending_packshot") if (sb / s).exists())
     return total
 

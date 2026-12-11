@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "generation": 3,
-  "updated_at": "2026-12-09 21:45:25",
+  "generation": 5,
+  "updated_at": "2026-12-10 21:45:32",
   "proven_playbooks": [
     {
       "id": "PB01",
@@ -108,7 +108,7 @@
       "target": "24h 内全店实跑 ROI 回升至 ≥2.10，单日广告净亏压缩 ≥60%",
       "status": "running",
       "started_at": "2026-12-09 07:12:59",
-      "last_check": "2026-12-09 21:45:25 实盘 ROI=0.78 / 订单=9（持续观察24h效果）"
+      "last_check": "2026-12-10 21:45:32 实盘 ROI=0.78 / 订单=9（持续观察24h效果）"
     },
     {
       "id": "EXP-02",
@@ -127,7 +127,7 @@
       "target": "全自动生成开箱即用的 COD 独立站 HTML 样板页与 Shopee 妙手导入 CSV，接上账号 5 分钟即可上线",
       "status": "won",
       "started_at": "2026-12-09 07:12:59",
-      "result": "已自动产出 24 款 Shopee 防退货上架包 + 3 套越南独立站 COD 样板单页！"
+      "result": "已自动产出 27 款 Shopee 防退货上架包 + 3 套越南独立站 COD 样板单页！"
     },
     {
       "id": "EXP-04",
@@ -149,40 +149,40 @@
     }
   ],
   "deliverables": {
-    "three_channel_matrix_skus": 25,
-    "shopee_kit_skus": 24,
+    "three_channel_matrix_skus": 28,
+    "shopee_kit_skus": 27,
     "shopee_kit_csv_url": "/api/media/shared?path=shopee_vn_ready_kit/shopee_vn_whitelist_bulk_upload.csv",
     "three_channel_md_url": "/api/media/shared?path=shopee_vn_ready_kit/三渠道利润对比与Shopee防退货上架包_latest.md",
     "cod_landing_pages": [
       {
-        "slug": "cod_proto_1_muasamthongminhvip_site.html",
-        "domain_ref": "muasamthongminhvip.site",
-        "category": "卫浴除垢",
-        "title_zh": "🚫 不要再擦洗了！马桶刷比你想象的更脏😱 👉 只需一喷，神奇泡沫就会自膨胀，深入每一个脏缝隙——",
+        "slug": "cod_proto_1_tongkho1_shop.html",
+        "domain_ref": "tongkho1.shop",
+        "category": "厨房清洁",
+        "title_zh": "仅限令人震惊的销售👉 #99k/2 区。银色绝缘铝箔厨房箔 ✅尺寸：60cm x 2M 💥纸张背",
+        "price_vnd": 99000,
+        "running_days": 610,
+        "preview_url": "/api/media/shared?path=standalone_cod_pages/cod_proto_1_tongkho1_shop.html",
+        "local_path": "D:\\tk视频工作站\\tri_agent_hub\\shared_files\\standalone_cod_pages\\cod_proto_1_tongkho1_shop.html"
+      },
+      {
+        "slug": "cod_proto_2_sale_ilizabag_com.html",
+        "domain_ref": "sale.ilizabag.com",
+        "category": "五金修补",
+        "title_zh": "超轻斜挎包，多隔层，全天佩戴舒适 防水面料，顺滑拉链，方便工作、外出、去寺庙或旅行，都很方便 包",
         "price_vnd": 199000,
-        "running_days": 428,
-        "preview_url": "/api/media/shared?path=standalone_cod_pages/cod_proto_1_muasamthongminhvip_site.html",
-        "local_path": "D:\\tk视频工作站\\tri_agent_hub\\shared_files\\standalone_cod_pages\\cod_proto_1_muasamthongminhvip_site.html"
+        "running_days": 598,
+        "preview_url": "/api/media/shared?path=standalone_cod_pages/cod_proto_2_sale_ilizabag_com.html",
+        "local_path": "D:\\tk视频工作站\\tri_agent_hub\\shared_files\\standalone_cod_pages\\cod_proto_2_sale_ilizabag_com.html"
       },
       {
-        "slug": "cod_proto_2_smarthomejapan_store.html",
-        "domain_ref": "smarthomejapan.store",
-        "category": "汽车生活",
-        "title_zh": "✅ 高品质 2 向拖把 ✅ 雨刷 - 扫描多个位置 - 多功能厕所雨刷、汽车雨刷、玻璃雨刷 既可",
-        "price_vnd": 189000,
-        "running_days": 420,
-        "preview_url": "/api/media/shared?path=standalone_cod_pages/cod_proto_2_smarthomejapan_store.html",
-        "local_path": "D:\\tk视频工作站\\tri_agent_hub\\shared_files\\standalone_cod_pages\\cod_proto_2_smarthomejapan_store.html"
-      },
-      {
-        "slug": "cod_proto_3_smarthomejapan_store.html",
-        "domain_ref": "smarthomejapan.store",
-        "category": "香氛除味",
-        "title_zh": "⭐️ 厕所清洁棒 - 绿色泡泡清洁 ✅ 产品信息： * 厕所清洁 - 橡皮擦片有助于去除厕所中的",
-        "price_vnd": 190000,
-        "running_days": 400,
-        "preview_url": "/api/media/shared?path=standalone_cod_pages/cod_proto_3_smarthomejapan_store.html",
-        "local_path": "D:\\tk视频工作站\\tri_agent_hub\\shared_files\\standalone_cod_pages\\cod_proto_3_smarthomejapan_store.html"
+        "slug": "cod_proto_3_sale_ilizabag_com.html",
+        "domain_ref": "sale.ilizabag.com",
+        "category": "五金修补",
+        "title_zh": "真诚地热爱夏天喜欢穿包的女性，这款超轻斜挎包拥有多个隔层，将帮助女性舒适地穿着一整天。防水面料，",
+        "price_vnd": 199000,
+        "running_days": 598,
+        "preview_url": "/api/media/shared?path=standalone_cod_pages/cod_proto_3_sale_ilizabag_com.html",
+        "local_path": "D:\\tk视频工作站\\tri_agent_hub\\shared_files\\standalone_cod_pages\\cod_proto_3_sale_ilizabag_com.html"
       }
     ],
     "auto_dispatched_tasks": []
@@ -211,6 +211,22 @@
       "notes": [
         "已自动产出 24 款 Shopee 防退货上架包 + 3 套越南独立站 COD 样板单页！"
       ]
+    },
+    {
+      "gen": 4,
+      "ts": "2026-12-10 09:45:32",
+      "summary": "Gen 4 自主进化完成：重算 28 SKU 三渠道利润矩阵、生成 27 款 Shopee 防退货上架包、产出 3 套可直接部署的越南独立站 COD 样板单页",
+      "notes": [
+        "已自动产出 27 款 Shopee 防退货上架包 + 3 套越南独立站 COD 样板单页！"
+      ]
+    },
+    {
+      "gen": 5,
+      "ts": "2026-12-10 21:45:32",
+      "summary": "Gen 5 自主进化完成：重算 28 SKU 三渠道利润矩阵、生成 27 款 Shopee 防退货上架包、产出 3 套可直接部署的越南独立站 COD 样板单页",
+      "notes": [
+        "已自动产出 27 款 Shopee 防退货上架包 + 3 套越南独立站 COD 样板单页！"
+      ]
     }
   ],
   "north_star": {
@@ -228,16 +244,16 @@
     "products": "WF22 每日6h独立站深挖 + FastMoss专业版交叉核价",
     "shots": "WF24 每日自动补血多角度实拍切片 + WF17 LRU跨视频防复用"
   },
-  "rd_last_scanned_at": "2026-12-09 15:21:49",
+  "rd_last_scanned_at": "2026-12-10 15:20:55",
   "rd_github_top": [
     {
       "source": "GitHub",
-      "topic": "AI短视频自动化剪辑",
-      "name": "ArcReel/ArcReel",
-      "stars": 7456,
-      "updated": "2026-12-09",
-      "desc": "AI Agent 驱动的开源可自部署视频工作台：将小说与剧本转为角色、场景、道具资产、分镜、视频和剪映草稿，支持跨镜头一致性、多供应商与费用追踪 | Self-hosted AI video workspace for stories, storyboards and short-form video producti",
-      "url": "https://github.com/ArcReel/ArcReel"
+      "topic": "AI带货UGC生成",
+      "name": "ZeroLu/awesome-seedance",
+      "stars": 2918,
+      "updated": "2026-12-10",
+      "desc": "The ultimate collection of high-fidelity Seedance 2.0 prompts and Seedance AI resources. Discover Seedance 2.0 how to use for cinematic film, anime, UGC, social",
+      "url": "https://github.com/ZeroLu/awesome-seedance"
     },
     {
       "source": "GitHub",
@@ -256,6 +272,15 @@
       "updated": "2026-12-07",
       "desc": "AI-powered video production pipeline that scrapes e-commerce products, generates short-form review videos with voiceover and subtitles, and publishes them to Yo",
       "url": "https://github.com/stkzlv/ContentEngineAI"
+    },
+    {
+      "source": "GitHub",
+      "topic": "ComfyUI商品/一致性视频",
+      "name": "BuffMcBigHuge/Comfiest",
+      "stars": 11,
+      "updated": "2026-12-01",
+      "desc": "A local-first, open-weights production suite for ComfyUI. Your agent runs image, video, speech, and music workflows on your own GPU.",
+      "url": "https://github.com/BuffMcBigHuge/Comfiest"
     },
     {
       "source": "GitHub",
@@ -278,11 +303,20 @@
     {
       "source": "GitHub",
       "topic": "AI短视频自动化剪辑",
-      "name": "guillempuche/shorts-studio",
+      "name": "tylkokcr/ShortPulse",
       "stars": 3,
-      "updated": "2026-11-29",
-      "desc": "Turn audio into vertical short videos with AI images, word-timed captions and FFmpeg: a CLI and MCP server for Reels, TikTok and YouTube Shorts.",
-      "url": "https://github.com/guillempuche/shorts-studio"
+      "updated": "2026-12-09",
+      "desc": "Open-source local AI agent that turns a topic into a ready-to-post vertical short-form video (TikTok/Reels/Shorts) — Ollama scripting, local Piper voiceover in ",
+      "url": "https://github.com/tylkokcr/ShortPulse"
+    },
+    {
+      "source": "GitHub",
+      "topic": "ComfyUI商品/一致性视频",
+      "name": "AIBOB1199/ComfyUI-H3-LongForge-NodePack",
+      "stars": 2,
+      "updated": "2026-12-10",
+      "desc": "ComfyUI node pack for multi-scene MiniMax H3 video workflows (FL2VA / REF2VA).",
+      "url": "https://github.com/AIBOB1199/ComfyUI-H3-LongForge-NodePack"
     },
     {
       "source": "GitHub",
@@ -295,12 +329,12 @@
     },
     {
       "source": "GitHub",
-      "topic": "ComfyUI商品/一致性视频",
-      "name": "axior/ComfyUI-DOGMA-Nodes",
-      "stars": 1,
-      "updated": "2026-11-12",
-      "desc": "Custom ComfyUI nodes for DOGMA AI video workflows.",
-      "url": "https://github.com/axior/ComfyUI-DOGMA-Nodes"
+      "topic": "AI带货UGC生成",
+      "name": "zhengzhentao86/zhentao-product-video-prompt-writer",
+      "stars": 2,
+      "updated": "2026-12-10",
+      "desc": "商品视频提示词、AI 带货视频、Seedance 提示词、TikTok 商品视频｜把商品卖点写成镜头。从商品图、产品卖点或粗稿出发，写带货视频提示词，约束镜头动作和商品一致性。 郑镇涛 · Write product video prompts with consistent packaging and visible",
+      "url": "https://github.com/zhengzhentao86/zhentao-product-video-prompt-writer"
     },
     {
       "source": "GitHub",
@@ -319,24 +353,6 @@
       "updated": "2026-12-09",
       "desc": "Local AI video editor for Sony a6400 footage: picks the good parts, cuts a short diary-style video, and shows every cut on a review board. ffmpeg, Whisper, Remo",
       "url": "https://github.com/juw12/sunting"
-    },
-    {
-      "source": "GitHub",
-      "topic": "AI短视频自动化剪辑",
-      "name": "VoHoang07/tool_scan_video_tiktok",
-      "stars": 0,
-      "updated": "2026-11-13",
-      "desc": "Automated Python pipeline & scheduler for sourcing, splitting, localizing, AI-dubbing, and publishing short-form videos across 10 TikTok channels",
-      "url": "https://github.com/VoHoang07/tool_scan_video_tiktok"
-    },
-    {
-      "source": "GitHub",
-      "topic": "ComfyUI商品/一致性视频",
-      "name": "faresmohamed260/renderlab",
-      "stars": 0,
-      "updated": "2026-12-02",
-      "desc": "Production AI media workspace for durable image/video generation, editing, animation, and ComfyUI workflow orchestration.",
-      "url": "https://github.com/faresmohamed260/renderlab"
     }
   ],
   "rd_youtube_top": [
@@ -344,7 +360,7 @@
       "source": "YouTube",
       "topic": "AI UGC带货视频自动化",
       "name": "Create Realistic AI UGC Ads from Viral Videos with Sora 2... (Topview's NEW UGC AI Agent)",
-      "views": 311729,
+      "views": 311765,
       "channel": "Jonny Shapland",
       "url": "https://www.youtube.com/watch?v=k-PuwUlplyw"
     },
@@ -352,7 +368,7 @@
       "source": "YouTube",
       "topic": "AI出海独立站自动化工作流",
       "name": "2026 AI電商從0到1教學｜選品+建站+投放，最後實操驗證能不能出單",
-      "views": 165048,
+      "views": 165336,
       "channel": "马尔科Mark",
       "url": "https://www.youtube.com/watch?v=x6s3TT8niik"
     },
@@ -360,7 +376,7 @@
       "source": "YouTube",
       "topic": "AI UGC带货视频自动化",
       "name": "This Is The Only Way To Make Realistic AI UGC (New Method)",
-      "views": 155755,
+      "views": 156570,
       "channel": "Ads with Cami",
       "url": "https://www.youtube.com/watch?v=6zeremfeank"
     },
@@ -368,7 +384,7 @@
       "source": "YouTube",
       "topic": "AI UGC带货视频自动化",
       "name": "How to Make Viral AI UGC Ads in 2026 (Full Workflow)",
-      "views": 139832,
+      "views": 139970,
       "channel": "ElevenLabs",
       "url": "https://www.youtube.com/watch?v=_H01wcSCEko"
     },
@@ -376,49 +392,49 @@
       "source": "YouTube",
       "topic": "AI UGC带货视频自动化",
       "name": "How to Make Viral AI UGC for TikTok Ads (Step by Step)",
-      "views": 120142,
+      "views": 120235,
       "channel": "Youri van Hofwegen",
       "url": "https://www.youtube.com/watch?v=JOWcBEIk94U"
     },
     {
       "source": "YouTube",
+      "topic": "ComfyUI电商产品视频一致性",
+      "name": "From $0 to $4m with just 2 people (ComfyUI Crash-course for E-commerce)",
+      "views": 72498,
+      "channel": "AI Jason",
+      "url": "https://www.youtube.com/watch?v=uywkK9owKkY"
+    },
+    {
+      "source": "YouTube",
+      "topic": "ComfyUI电商产品视频一致性",
+      "name": "Flux 3 Klein in ComfyUI | Generate, Edit & Combine Images (Ep39)",
+      "views": 53665,
+      "channel": "pixaroma",
+      "url": "https://www.youtube.com/watch?v=ntxxhO9H3bY"
+    },
+    {
+      "source": "YouTube",
+      "topic": "AI UGC带货视频自动化",
+      "name": "This 10 sec TikTok made $40k... I made it in 5 mins with AI",
+      "views": 27858,
+      "channel": "TWITCH",
+      "url": "https://www.youtube.com/watch?v=zKj5Co2aUgc"
+    },
+    {
+      "source": "YouTube",
       "topic": "AI出海独立站自动化工作流",
       "name": "用 AI 把跨境电商产品图片做成 YouTube / TikTok 广告视频｜完整实战教程",
-      "views": 6060,
+      "views": 6073,
       "channel": "和有风一起学习跨境电商",
       "url": "https://www.youtube.com/watch?v=oLuCkj0KWCk"
     },
     {
       "source": "YouTube",
-      "topic": "AI UGC带货视频自动化",
-      "name": "How to Create TikTok Shop Shoppable Videos Using FREE AI Tools (Step-by-Step)",
-      "views": 3430,
-      "channel": "Pholars Empire",
-      "url": "https://www.youtube.com/watch?v=wKFelN_TTj0"
-    },
-    {
-      "source": "YouTube",
-      "topic": "AI出海独立站自动化工作流",
-      "name": "跨境卖家怎样用 AI Agent？Codex 选品、调研与 5 项自动化工作｜SCT 一期 W1 P1",
-      "views": 2307,
-      "channel": "SCT出海-Scott",
-      "url": "https://www.youtube.com/watch?v=81FK6mi63ew"
-    },
-    {
-      "source": "YouTube",
-      "topic": "AI出海独立站自动化工作流",
-      "name": "用 AI Agent 做跨境选品：Codex 分析 Amazon 差评、Reddit 与趋势｜SCT 一期 W1 P2",
-      "views": 1081,
-      "channel": "SCT出海-Scott",
-      "url": "https://www.youtube.com/watch?v=w4sYRnnpPRU"
-    },
-    {
-      "source": "YouTube",
-      "topic": "AI出海独立站自动化工作流",
-      "name": "选品别只看数据平台：10分钟挖出5000条真实需求",
-      "views": 841,
-      "channel": "SCT出海-Scott",
-      "url": "https://www.youtube.com/watch?v=yPmSasUvWOQ"
+      "topic": "ComfyUI电商产品视频一致性",
+      "name": "ComfyUI for Advertising: Product Photography to Hero Video (GPT Image + Seedance)",
+      "views": 5825,
+      "channel": "ComfyUI",
+      "url": "https://www.youtube.com/watch?v=GvjTfr3DK7s"
     }
   ],
   "rd_inspirations": [
