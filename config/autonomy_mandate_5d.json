@@ -10,10 +10,10 @@
   "recharge_pool_rmb": 3000,
   "max_loss_rmb": 2000,
   "min_roi_floor": 2.0,
-  "cumulative_spend_vnd": 1268188,
-  "cumulative_gmv_vnd": 1214969,
-  "cumulative_net_pnl_rmb": -310.0,
-  "ad_balance_vnd": 551494,
+  "cumulative_spend_vnd": 3601618,
+  "cumulative_gmv_vnd": 6081844,
+  "cumulative_net_pnl_rmb": -324.0,
+  "ad_balance_vnd": 3361159,
   "roi_guard_interventions": 8,
   "shops_under_autonomy": [
     {
@@ -130,6 +130,12 @@
       "actor": "antigravity Window A (WF9B + WF12B + WF3 Guardrail)",
       "action": "全新铺齐4条「0视频·0达人·纯商品卡高ROI(2.6)」测试新链并全开GMV Max",
       "detail": "4/4新链过审在售且SKU名/平阳仓编码/促销折后实价全对齐：洗碗布1739070178410464654(H10/20/50实付25K/34K/65K,H5=0)、修眉刀1739070183256524174(DTLM实付17K/32K)、洗脸扑1739070187082581390(14.9K-36.9K)、电脑支架1739069969059120526(24.9K-42.9K)；均已写入WF3禁发达人硬熔断并开跑4条ROI2.6/100K纯商品卡GMV Max计划。"
+    },
+    {
+      "ts": "2026-12-11 14:18 VN",
+      "actor": "Window B 财务审计 + 选品Excel化 (687笔全量真实结算单)",
+      "action": "完成12月1-11日全量后台真实结算盈亏审计 + 校准类目费率 + 蓝海日报永久切换3-Sheet Excel",
+      "detail": "1) 拉取并核验全量687笔后台结算单(226已结算+461待结算)及10笔transaction/detail明细：实测平台+税费率=家居19.0%/美妆21.8%/洗护16.5%/3C支架15.5%，固定硬扣3,000₫+平阳打包1,200₫，确认广告7%/达人15%不叠加；2) 揪出最大隐形失血点：免费寄样送达3-4天后后台实扣运费均价-23,825₫(¥6.06/单)，12月1-11日已扣62笔共-1,477,180₫(-¥375.9)，已发Hub #266告警窗口A收紧WF6C批样门槛；3) 真实净盈亏：近5天(12/07-12/11)实亏-¥324.0(距-¥2,000红线余¥1,676)，12月至今(12/01-12/11)实亏-¥731.3；4) 校准sku_costs.json与profit_targets.json并生成3-Sheet实时公式Excel日报(每日蓝海找品日报_20261211.xlsx，永久cron task-11092切Excel)，代入实扣后锁定4款真赚钱必发品(#N1/#N3/#N8/#N6)与2款淘汰品(#N9/#N10)。"
     }
   ],
   "evolution_generation": 5,
