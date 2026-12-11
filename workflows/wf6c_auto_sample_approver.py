@@ -329,8 +329,8 @@ def main():
                                 const cb = cbs[i];
                                 const r = cb.getBoundingClientRect();
                                 const cbY = r.y + window.scrollY + r.height / 2;
-                                // Skip top filter checkboxes & table header select-all checkbox (header is at y ~ 595, rows start > 620)
-                                if (r.x > 330 || cbY < 625) continue;
+                                // Skip disabled (already 待处理订单), top filter checkboxes & table header select-all checkbox
+                                if (cb.disabled || r.x > 330 || cbY < 625) continue;
                                 let bestH = '', bestDy = 9999;
                                 for (const hy of handleYs) {
                                     const dy = Math.abs(hy.y - cbY);
