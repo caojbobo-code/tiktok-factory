@@ -1,0 +1,172 @@
+{
+  "product_card_only_ids": [
+    "1739069969059120526",
+    "1739070178410464654",
+    "1739070183256524174",
+    "1739070187082581390"
+  ],
+  "listings": {
+    "pc_v4_laptop_stand": {
+      "slug": "pc_v4_laptop_stand",
+      "source_product_id": "1738967337902704014",
+      "new_product_id": "1739069969059120526",
+      "title_vi": "Chân Đế Kê Laptop Tản Nhiệt Mini Hợp Kim Gấp Gọn 7mm Dán Vô Hình, Giá Đỡ Nâng Góc Laptop MacBook Bàn Phím 1 Hoặc 2 Đôi",
+      "skus_aligned": [
+        {
+          "sku": "1 Đôi Màu Bạc",
+          "seller_sku": "",
+          "price_vnd": 24900,
+          "stock": 500
+        },
+        {
+          "sku": "1 Đôi Màu Đen",
+          "seller_sku": "",
+          "price_vnd": 24900,
+          "stock": 500
+        },
+        {
+          "sku": "1 đôi màu bạc, 1 đôi màu đen",
+          "seller_sku": "",
+          "price_vnd": 42900,
+          "stock": 500
+        },
+          "seller_sku": "",
+          "price_vnd": 42900,
+          "stock": 500
+        },
+        {
+          "sku": "2 Đôi Màu Bạc",
+          "seller_sku": "",
+          "price_vnd": 42900,
+          "stock": 500
+        }
+      ],
+      "product_card_only": true,
+      "no_affiliate_samples": true,
+      "no_videos": true,
+      "target_gmvmax_roi": 2.6,
+      "daily_budget_vnd": 100000,
+      "published_at_vn": "2026-12-11 13:13:31 (UTC+7)"
+    },
+    "pc_v4_dishcloth": {
+      "slug": "pc_v4_dishcloth",
+      "source_product_id": "1738679748299097486",
+      "new_product_id": "1739070178410464654",
+      "title_vi": "Khăn Rửa Bát Lưới Bạc Không Dính Dầu Mỡ 2 Lớp Dày Dặn, Giẻ Lau Cọ Nồi Chảo Chống Dính 0 Xước, Combo 10 20 50 Miếng",
+      "skus_aligned": [
+        {
+          "sku": "combo 10 miếng khăn rửa chén",
+          "seller_sku": "H10",
+          "price_vnd": 25000,
+          "stock": 500
+        },
+        {
+          "sku": "combo 20 miếng khăn rửa chén",
+          "seller_sku": "H20",
+          "price_vnd": 34000,
+          "stock": 500
+        },
+        {
+          "sku": "combo 50 miếng khăn rửa chén",
+          "seller_sku": "H50",
+          "price_vnd": 65000,
+          "stock": 500
+        },
+        {
+          "sku": "combo 5 miếng khăn rửa chén  \t \t ₫ \t %",
+          "stock": 0,
+          "price": "unchanged_zeroed",
+          "seller_sku": "H5"
+        }
+      ],
+      "product_card_only": true,
+      "no_affiliate_samples": true,
+      "no_videos": true,
+      "target_gmvmax_roi": 2.6,
+      "daily_budget_vnd": 100000,
+      "published_at_vn": "2026-12-11 13:19:24 (UTC+7)"
+    },
+    "pc_v4_eyebrow_razor": {
+      "slug": "pc_v4_eyebrow_razor",
+      "source_product_id": "1738703397814371726",
+      "new_product_id": "1739070183256524174",
+      "title_vi": "Dao Cạo Lông Mày 2 Đầu Lưới Bảo Vệ An Toàn, Dao Tỉa Chân Mày Cạo Lông Mặt Lông Tơ Có Nắp Đậy, 1 Hoặc 2 Cây Hồng Tím",
+      "skus_aligned": [
+        {
+          "sku": "1 cây dao tỉa lông mày màu hồng",
+          "seller_sku": "DTLM 1H",
+          "price_vnd": 17000,
+          "stock": 500
+        },
+        {
+          "sku": "2 cây dao tỉa lông mày màu hồng",
+          "seller_sku": "DTLM 2H",
+          "price_vnd": 32000,
+          "stock": 500
+        },
+        {
+          "sku": "1 cây dao tỉa lông mày màu tím",
+          "seller_sku": "DTLM 1T",
+          "price_vnd": 17000,
+          "stock": 500
+        },
+        {
+          "sku": "2 cây dao tỉa lông mày màu tím",
+          "seller_sku": "DTLM 2T",
+          "price_vnd": 32000,
+          "stock": 500
+        },
+        {
+          "sku": "1 màu hông + 1 màu xanh",
+          "seller_sku": "DTLM 1H+1T",
+          "price_vnd": 32000,
+          "stock": 500
+        }
+      ],
+      "product_card_only": true,
+      "no_affiliate_samples": true,
+      "no_videos": true,
+      "target_gmvmax_roi": 2.6,
+      "daily_budget_vnd": 100000,
+      "published_at_vn": "2026-12-11 13:20:35 (UTC+7)"
+    },
+    "pc_v4_face_sponge": {
+      "slug": "pc_v4_face_sponge",
+      "source_product_id": "1738967422904927630",
+      "new_product_id": "1739070187082581390",
+      "title_vi": "Bọt Biển Rửa Mặt Tẩy Trang Dáng Oval Có Quai Cầm Tay, Mút Xốp Rửa Mặt Tạo Bọt Mịn Làm Sạch Sâu Lỗ Chân Lông 1/2/3 Miếng",
+      "skus_aligned": [
+        {
+          "sku": "1 miếng xanh lá",
+          "seller_sku": "",
+          "price_vnd": 14900,
+          "stock": 500
+        },
+        {
+          "sku": "1 miếng vàng",
+          "seller_sku": "",
+          "price_vnd": 14900,
+          "stock": 500
+        },
+        {
+          "sku": "2 miếng: xanh + vàng",
+          "seller_sku": "",
+          "price_vnd": 26900,
+          "stock": 500
+        },
+        {
+          "sku": "3 miếng: xanh + vàng + tím",
+          "seller_sku": "",
+          "price_vnd": 36900,
+          "stock": 500
+        }
+      ],
+      "product_card_only": true,
+      "no_affiliate_samples": true,
+      "no_videos": true,
+      "target_gmvmax_roi": 2.6,
+      "daily_budget_vnd": 100000,
+      "published_at_vn": "2026-12-11 13:21:38 (UTC+7)"
+    }
+  }
+}

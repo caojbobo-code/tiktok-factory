@@ -1239,6 +1239,17 @@ def main():
     ap.add_argument("--sleep-between-waves", type=int, default=1200, help="Seconds to pause between waves in --loop-forever mode")
     args = ap.parse_args()
     pids = [x.strip() for x in args.products.split(",") if x.strip()]
+    # Hard guardrail: NEVER send affiliate outreach or free samples to pure Product-Card-Only test links!
+    pc_cfg = ROOT / "config" / "product_card_only_test.json"
+    if pc_cfg.exists():
+        try:
+            pc_excl = set(str(x) for x in (json.loads(pc_cfg.read_text(encoding="utf-8")).get("product_card_only_ids") or []))
+            blocked = [x for x in pids if x in pc_excl]
+            if blocked:
+                print(f"[WF3 GUARDRAIL] 自动屏蔽纯商品卡测试链接（禁发达人寄样）: {blocked}", flush=True)
+                pids = [x for x in pids if x not in pc_excl]
+        except Exception:
+            pass
     cats = [x.strip() for x in args.categories.split(",") if x.strip()] or None
     wave_idx = 1
     while True:
