@@ -1,48 +1,37 @@
 {
-  "schema_version": "1.0",
-  "established_at_vn": "2026-12-10 09:38:00 (UTC+7)",
+  "schema_version": "2.0",
+  "mode": "SINGLE_MASTER_WINDOW",
+  "merged_at_vn": "2026-12-11 22:03:00 (UTC+7)",
   "approved_by": "boss",
-  "shared_browser_mutex": "workflows/cdp_lock.py (OS lockfile on CDP 9222 / 9223 / 9224)",
+  "shared_browser_mutex": "workflows/cdp_lock.py (OS lockfile on CDP 9222 / 9223 / 9224 / 9225)",
   "shared_audit_ledger": [
     "config/ops_change_log.json",
     "config/autonomy_mandate_5d.json"
   ],
-  "windows": {
-    "window_a": {
-      "conversation_id": "c5855756-f643-4ae3-ae20-fd58a601c400",
-      "title": "窗口A · 视频裂变×创意加热操盘×达人寄样审批",
-      "exclusive_write_authority": [
-        "Creative Boost per-video stop-loss / scaling / additive boost (`WF19`, `WF19B`)",
-        "V2.3/V2.4 Strong-Contrast Split-Screen & Native-UGC 1:5 winner fission (`WF17`, `WF20`, `WF5`)",
-        "Affiliate Free Sample Request triage, approval & rejection (`WF6C` on `affiliate/sample/sample-request`)",
-        "Official-account comment pinning & negative-comment moderation (`WF21`)"
-      ],
-      "do_not_touch": [
-        "GMV Max campaign-level target ROI / campaign ON-OFF switches / campaign base budget (`WF12` -> owned by Window B)",
-        "SKU listing price / inventory edits (`WF9` -> owned by Window B)",
-        "jackcao cross-border outreach & WF22/WF23/WF24/WF25 nightly evolution (`owned by Window B`)"
-      ]
-    },
-    "window_b": {
+  "master_window": {
+    "conversation_id": "c5855756-f643-4ae3-ae20-fd58a601c400",
+    "title": "统一单窗口总控 · 全店GMVMax×定价促销×视频裂变×寄样审批×客服评分×Zalo私域×选品财务",
+    "authority": [
+      "Full GMV Max campaign-level ROI>=2.0 guard, budgets & Product-Card V4 links (`WF12`, `WF12B`)",
+      "Creative Boost per-video stop-loss / scaling / zero-bleed discipline (`WF19`, `WF19B`, `WF19C`)",
+      "SKU pricing, stock-flip ladders, Voucher Xtra / 4-layer promo stack & listings (`WF9`, `WF9B`, `WF9D`)",
+      "Affiliate Free Sample V2 anti-bleed approval (`WF6C`), video harvest & cross-SKU invite (`WF6D`), 24h outreach (`WF3`/`WF3B`)",
+      "0% commission real-footage video fission & silent GMV Max upload (`WF17B`, `WF29`, `WF5`, `WF21`)",
+      "Compliant Buyer CS 12h response rate & review guard (`WF28`)",
+      "3-Shop KOC Zalo Digital Asset CRM & Zalo Web Auto-CS (`WF30`, `WF31`)",
+      "Daily P&L finance audit (`WF13`), shop health (`WF14`), Batch-1 6-SKU prep & scouting (`WF22`-`WF26`)"
+    ]
+  },
+  "retired_windows": {
+    "former_window_b": {
       "conversation_id": "79917fde-25ef-4bfe-b842-a1bf75f9e863",
-      "title": "窗口B · 全店GMVMax守卫×定价P&L×选品进化",
-      "exclusive_write_authority": [
-        "GMV Max campaign-level ROI>=2.0 guard & base campaign budget tuning (`WF12`)",
-        "SKU pricing / decoy AOV / stock maintenance (`WF9`) & daily P&L (`WF13`)",
-        "Shop health patrol (`WF14` read-only) & jackcao cross-border outreach (`WF3B`)",
-        "Nightly product scouting (`WF22`), shot-bank replenishing (`WF24`), R&D evolution (`WF23`, `WF25`)"
-      ],
-      "do_not_touch": [
-        "Creative Boost per-video delete / scale / add sessions inside `修改创意作品加热` (`owned by Window A`)",
-        "Affiliate Free Sample approve/reject clicks on `affiliate/sample/sample-request` (`owned by Window A`)",
-        "Official-account comment moderation (`WF21` -> owned by Window A)"
-      ]
+      "status": "MERGED_STAND_DOWN",
+      "note": "Merged into master_window c5855756-f643-4ae3-ae20-fd58a601c400 per Boss instruction on 2026-12-11 22:02 VN. Do NOT run any mutations or crons from this retired window."
     }
   },
   "coordination_protocol": [
     "Every live mutation MUST append a timestamped record to `config/ops_change_log.json` and `config/autonomy_mandate_5d.json`.",
-    "Before mutating ads, pricing, or samples, read `config/agent_ownership_charter.json` and verify ownership.",
-    "Always acquire `cdp_lock` before touching Chrome CDP 9222/9223/9224 so browser tabs never collide.",
-    "Always pull/rebase before `git push origin main` to avoid branch divergence between Window A and Window B."
+    "Always acquire `cdp_lock` before touching Chrome CDP 9222/9223/9224/9225.",
+    "Always pull/rebase before `git push origin main`."
   ]
 }

@@ -37,10 +37,10 @@
 - `knowledge_base/05_投放止损与毛利红线SOP.md`：单条止损/加注红线与在售实时价格锚点
 - `knowledge_base/06_7000单老店起店与放量铁律.md`：7,000–8,000 单老店 `Gió Mát` 实盘拆解与 6 大放量支柱（同步全局技能 `tiktok-vn-7k-shop-scaling`）
 
-## 双 Antigravity 窗口防冲突权责切分（老板全权授权 · 严禁互相踩脚）
-本工作区当前并行运行两个自主操盘窗口，分工硬隔离记录在 `config/agent_ownership_charter.json`，两窗口共用 `workflows/cdp_lock.py` 浏览器锁与 `config/ops_change_log.json` / `config/autonomy_mandate_5d.json` 共享台账：
-- **窗口 A (`c5855756-f643-4ae3-ae20-fd58a601c400` · 视频裂变×创意加热操盘×达人寄样审批)**：独占 **创意作品加热单条视频级止损/加注/新增 (`WF19`/`WF19B`)**、**V2.3/V2.4 真分屏 1:5 裂变 (`WF17`/`WF20`/`WF5`)**、**达人免费寄样审批 (`WF6C`)**、**官方号置顶与控评 (`WF21`)**。严禁擅改主计划级 ROI 地板/总开关或 SKU 定价。
-- **窗口 B (`79917fde-25ef-4bfe-b842-a1bf75f9e863` · 全店GMVMax守卫×定价P&L×选品进化)**：独占 **全店 GMV Max 主计划级 ROI≥2.0 守卫与基础预算 (`WF12`)**、**SKU 诱饵定价/库存维护 (`WF9`)**、**财务日报 (`WF13`)**、**跨境店 `jackcao` (`WF3B`)**、**独立站选品与镜头库补血 (`WF22`/`WF23`/`WF24`/`WF25`)**。严禁擅动 `修改创意作品加热` 单条会话或达人寄样审批按钮。
-- **代码推送防冲突**：两窗口 `git push origin main` 前如遇远端更新，必须先 `git pull --rebase origin main` 再推送。
+## 统一单窗口全权总控（老板 2026-12-11 拍板合并 · 消除双窗口割裂）
+老板已正式拍板将原双窗口合并为 **单一主总控窗口**，权责记录在 `config/agent_ownership_charter.json`：
+- **唯一总控窗口 (`c5855756-f643-4ae3-ae20-fd58a601c400`)**：统一统筹全店 **GMV Max 主计划 ROI 守卫与预算 (`WF12`)**、**SKU 定价/库存/促销栈 (`WF9`/`WF9D`)**、**创意作品加热 (`WF19`/`WF19B`)**、**0 佣金视频裂变与上传 (`WF17B`/`WF29`/`WF5`)**、**达人免费寄样 V2 严审 (`WF6C`) 与交片收割 (`WF6D`)**、**合规买家客服与差评守卫 (`WF28`)**、**Zalo 达人私域 CRM 与自动客服 (`WF30`/`WF31`)**、**财务日报 (`WF13`)**、**跨境店 `jackcao` (`WF3B`)** 及 **在途新品与选品进化 (`WF22`–`WF26`)**。
+- **原窗口 B (`79917fde-25ef-4bfe-b842-a1bf75f9e863`)**：已归档停用 (`MERGED_STAND_DOWN`)，不再执行任何后台写操作或定时任务。
+- **浏览器与代码规范**：仍统一使用 `workflows/cdp_lock.py` 浏览器锁与 `config/ops_change_log.json` 台账；`git push origin main` 前先 `git pull --rebase origin main`。
 
 
