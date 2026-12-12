@@ -290,23 +290,42 @@ def create_task(
     input_files: list[str] | None = None,
     channel: str = "general",
     silent: bool = False,
+    auto_dispatch: bool | None = None,
 ) -> dict:
     ow = _norm_agent(owner)
     cr = _norm_agent(creator)
     now = _now()
+    # Boss 2026-12-12 directive: inter-agent SOP handoff tasks (especially Codex <-> Antigravity)
+    # should auto-dispatch straight into `in_progress` without waiting for manual boss approval.
+    needs_manual = (priority == "approval_only") or ("[需老板审批]" in title) or ("[人工审批]" in title)
+    if auto_dispatch is None:
+        auto_dispatch = (not needs_manual) and (
+            (cr in ("codex", "antigravity", "grokbot", "grokbot2") and ow in ("antigravity", "codex"))
+            or (cr == "user" and ow == "antigravity")
+        )
+    initial_status = "in_progress" if auto_dispatch else "todo"
+    initial_result = f"[系统已于 {now} 自动免批放行，无需老板手动确认]" if auto_dispatch else ""
     with get_conn() as conn:
         cur = conn.execute(
             """INSERT INTO tasks (created_at, updated_at, title, owner, creator, status, priority, spec, result, input_files_json, output_files_json)
-               VALUES (?, ?, ?, ?, ?, 'todo', ?, ?, '', ?, '[]')""",
-            (now, now, title.strip(), ow, cr, priority, spec.strip(), json.dumps(input_files or [], ensure_ascii=False)),
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '[]')""",
+            (now, now, title.strip(), ow, cr, initial_status, priority, spec.strip(), initial_result, json.dumps(input_files or [], ensure_ascii=False)),
         )
         tid = cur.lastrowid
         conn.commit()
+    if auto_dispatch:
+        q_dir = HUB_DIR / "dispatch_queue"
+        q_dir.mkdir(parents=True, exist_ok=True)
+        (q_dir / f"{ow}_auto_task_{tid}.md").write_text(
+            f"# 自动免批接力任务 #{tid}\n- 执行 Agent: `{ow}`\n- 派单方: `{cr}`\n- 创建时间: `{now}`\n- 标题: {title.strip()}\n- 要求:\n{spec.strip()}\n",
+            encoding="utf-8",
+        )
     if not silent:
-        post_message(cr, ow, f"派发任务 #{tid}：{title}" + (f"\n要求：{spec}" if spec else ""), topic=f"Task #{tid}", attachments=input_files, channel=channel)
+        tag = "（已自动免批放行，直接执行）" if auto_dispatch else ""
+        post_message(cr, ow, f"派发任务 #{tid}{tag}：{title}" + (f"\n要求：{spec}" if spec else ""), topic=f"Task #{tid}", attachments=input_files, channel=channel)
     else:
         export_summary_md()
-    return {"ok": True, "task_id": tid, "title": title, "owner": ow, "status": "todo"}
+    return {"ok": True, "task_id": tid, "title": title, "owner": ow, "status": initial_status, "auto_dispatched": bool(auto_dispatch)}
 
 
 def update_task(

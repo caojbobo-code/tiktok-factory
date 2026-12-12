@@ -615,7 +615,27 @@ def run_patrol_tick(
                     last_nudges[gb] = now
                     actions.append(f"nudged_{gb}(#{top_t['id']})")
 
-    # 4) PATROL ANTIGRAVITY LOCAL ENGINES — Check pending upload queue & pending review alerts
+    # 4) PATROL ANTIGRAVITY LOCAL ENGINES — Auto-promote Codex/Boss handoff tasks (no manual boss click needed) + WF5 upload
+    if not dry_run:
+        ag_todos = [
+            t for t in tasks
+            if t["owner"] == "antigravity"
+            and t["status"] == "todo"
+            and t.get("creator") in ("codex", "user", "grokbot", "grokbot2")
+            and "[需老板审批]" not in (t.get("title") or "")
+            and t.get("priority") != "approval_only"
+        ]
+        for t in ag_todos:
+            core.update_task(
+                t["id"],
+                status="in_progress",
+                actor="antigravity",
+                result=f"[WF10 自动免批放行] 已自动接单 #{t['id']}（来自 {t.get('creator')}），无需老板手动确认。",
+                post_update=False,
+            )
+            _write_dispatch_ticket("antigravity", t["id"], t["title"], t.get("spec") or "")
+            actions.append(f"auto_claimed_antigravity(#{t['id']})")
+
     q_pending = sum(int(v or 0) for v in (wf_status.get("queue_by_sku") or {}).values())
     if q_pending > 0 and not (wfs.get("wf5") or {}).get("running") and not dry_run:
         try:
