@@ -388,22 +388,29 @@ def main():
                     return checked
 
                 def _click_floating_bar_btn(label: str) -> bool:
-                    # Floating batch pill sits at bottom center (y > 820, x 450..1150)
+                    # Multilingual match (ZH / EN / VN) for floating bottom action bar
+                    aliases = (
+                        ["同意", "批准", "approve", "approve all", "phê duyệt", "duyệt", "chấp nhận"]
+                        if label in ("同意", "approve")
+                        else ["拒绝", "reject", "reject all", "từ chối"]
+                    )
                     pt = page.evaluate(
-                        """(lbl) => {
+                        """(aliases) => {
+                            const aset = new Set(aliases.map(s => s.toLowerCase()));
                             const hits = [];
                             for (const el of document.querySelectorAll('button, [role="button"]')) {
-                                const t = (el.innerText || '').trim();
-                                if (t === lbl) {
+                                const t = (el.innerText || '').trim().toLowerCase();
+                                if (aset.has(t)) {
                                     const r = el.getBoundingClientRect();
-                                    if (r.width > 20 && r.height > 18 && r.y > 780 && r.x > 400 && r.x < 1200) {
-                                        hits.push({x: r.x + r.width / 2, y: r.y + r.height / 2});
+                                    if (r.width > 20 && r.height > 18 && r.y > 400 && r.x > 300 && r.x < 1350 && !el.disabled) {
+                                        hits.push({x: r.x + r.width / 2, y: r.y + r.height / 2, y_top: r.y, t});
                                     }
                                 }
                             }
+                            hits.sort((a, b) => a.y_top - b.y_top);
                             return hits.length ? hits[hits.length - 1] : null;
                         }""",
-                        label,
+                        aliases,
                     )
                     if not pt:
                         return False
@@ -424,22 +431,22 @@ def main():
                         return True
                     page.screenshot(path=str(ROOT / "config" / (f"_wf6c_{'reject' if is_reject else 'approve'}_modal.png")))
                     if is_reject:
-                        # "请选择原因" is an <input placeholder="请选择原因"> inside the modal, NOT innerText!
+                        # Multilingual reject reason selector (ZH / EN / VN)
                         sel_pt = page.evaluate(
                             """() => {
                                 const ms = Array.from(document.querySelectorAll('[role="dialog"], [class*="modal"]'))
                                     .filter(e => { const r = e.getBoundingClientRect(); return r.width > 200 && r.height > 120; });
                                 const top = ms[ms.length - 1] || document;
-                                const inp = top.querySelector('input[placeholder*="原因"], [class*="select-view"], [class*="select"], [role="combobox"]');
+                                const inp = top.querySelector('input[placeholder*="原因"], input[placeholder*="reason" i], input[placeholder*="select" i], input[placeholder*="lý do" i], [class*="select-view"], [class*="select"], [role="combobox"]');
                                 if (inp) {
                                     const r = inp.getBoundingClientRect();
                                     if (r.width > 80 && r.height > 18) {
                                         return {x: r.x + r.width / 2, y: r.y + r.height / 2, bottom: r.bottom, left: r.left, right: r.right};
                                     }
                                 }
-                                // Fallback: locate "原因" label inside modal and click 34px below it
                                 for (const el of top.querySelectorAll('*')) {
-                                    if (el.children.length === 0 && (el.innerText || '').trim() === '原因') {
+                                    const tx = (el.innerText || '').trim().toLowerCase();
+                                    if (el.children.length === 0 && (tx === '原因' || tx === 'reason' || tx === 'reason *' || tx === 'lý do')) {
                                         const r = el.getBoundingClientRect();
                                         return {x: r.left + 160, y: r.bottom + 26, bottom: r.bottom + 44, left: r.left, right: r.left + 480};
                                     }
@@ -452,7 +459,6 @@ def main():
                             page.mouse.click(sel_pt["x"], sel_pt["y"])
                             page.wait_for_timeout(1000)
                             page.screenshot(path=str(ROOT / "config" / "_wf6c_reject_dropdown_open.png"))
-                            # Find visible option inside the popped select menu (below sel_pt.bottom!)
                             opt_pt = page.evaluate(
                                 """(sp) => {
                                     const hits = [];
@@ -460,8 +466,9 @@ def main():
                                         if (el.children.length > 2) continue;
                                         const r = el.getBoundingClientRect();
                                         const t = (el.innerText || '').trim();
-                                        if (r.x >= sp.left - 30 && r.x <= sp.right + 30 && r.y >= sp.bottom - 5 && r.y <= sp.bottom + 360 && r.width >= 100 && r.height >= 22 && r.height <= 64 && t.length >= 2 && t.length <= 80) {
-                                            if (!t.includes('请选择原因') && t !== '取消' && t !== '拒绝') {
+                                        const tl = t.toLowerCase();
+                                        if (r.x >= sp.left - 30 && r.x <= sp.right + 80 && r.y >= sp.bottom - 5 && r.y <= sp.bottom + 420 && r.width >= 100 && r.height >= 22 && r.height <= 72 && t.length >= 2 && t.length <= 120) {
+                                            if (!t.includes('请选择原因') && !tl.includes('select a reason') && !tl.includes('select reason') && !['取消','拒绝','cancel','reject','confirm','ok'].includes(tl)) {
                                                 hits.push({t, x: r.x + r.width / 2, y: r.y + r.height / 2});
                                             }
                                         }
@@ -471,7 +478,10 @@ def main():
                                 sel_pt,
                             )
                             if opt_pt:
-                                pick = next((o for o in opt_pt if any(k in o["t"] for k in ("履约", "不匹配", "不符合", "达人", "推广", "其他"))), opt_pt[0])
+                                pick = next(
+                                    (o for o in opt_pt if any(k in o["t"].lower() for k in ("履约", "不匹配", "不符合", "达人", "推广", "其他", "mismatch", "criteria", "not fit", "not meet", "low", "other", "không phù hợp", "khác"))),
+                                    opt_pt[0],
+                                )
                                 print(f"  -> Selecting reject reason '{pick['t']}' at ({pick['x']:.0f}, {pick['y']:.0f})", flush=True)
                                 page.mouse.click(pick["x"], pick["y"])
                             else:
@@ -479,19 +489,21 @@ def main():
                                 page.wait_for_timeout(200)
                                 page.keyboard.press("Enter")
                             page.wait_for_timeout(700)
-                    # Click confirm button inside modal
+                    # Click confirm button inside modal (ZH / EN / VN)
                     clicked_ok = page.evaluate(
                         """(isRej) => {
                             const ms = Array.from(document.querySelectorAll('[role="dialog"], [class*="modal"]'))
                                 .filter(e => { const r = e.getBoundingClientRect(); return r.width > 200 && r.height > 120; });
                             const top = ms[ms.length - 1];
                             if (!top) return false;
-                            const labels = isRej ? ['拒绝', '确认拒绝', '确认', '确定', '提交'] : ['确定', '确认', '同意', '批准', '继续'];
+                            const labels = isRej
+                                ? ['拒绝', '确认拒绝', '确认', '确定', '提交', 'reject', 'confirm', 'submit', 'ok', 'từ chối', 'xác nhận']
+                                : ['确定', '确认', '同意', '批准', '继续', 'approve', 'confirm', 'submit', 'continue', 'ok', 'xác nhận', 'phê duyệt'];
                             const btns = Array.from(top.querySelectorAll('button, [role="button"]'));
                             for (const lbl of labels) {
                                 for (let i = btns.length - 1; i >= 0; i--) {
                                     const b = btns[i];
-                                    const t = (b.innerText || '').trim();
+                                    const t = (b.innerText || '').trim().toLowerCase();
                                     const r = b.getBoundingClientRect();
                                     if (t === lbl && r.width > 20 && r.height > 15 && !b.disabled) {
                                         b.click();
@@ -549,9 +561,15 @@ def main():
                                 total_server_approved += scnt
                                 _handle_confirm_or_reject_modal(is_reject=False)
                                 print(f"  -> Server group/action: success_count={scnt}, failed_count={fcnt} (cumulative_approved_reqs={total_server_approved})", flush=True)
-                                approved_handles.extend(picked_a)
-                                did_action = True
-                                need_reload_before_reject = True
+                                if scnt > 0:
+                                    approved_handles.extend(picked_a)
+                                    did_action = True
+                                    need_reload_before_reject = True
+                                else:
+                                    print(f"  [WARN] Approve failed on server (likely 剩余0个样品 or expired): {picked_a} -> switching to reject phase.", flush=True)
+                                    approve_done = True
+                                    need_reload_before_reject = True
+                                    did_action = True
                                 page.wait_for_timeout(1500)
                             else:
                                 print("  [WARN] Floating 同意 button not found (switching to reject phase after reload).", flush=True)
@@ -606,10 +624,10 @@ def main():
                 page.wait_for_timeout(800)
                 page.screenshot(path=str(ROOT / "config" / "_wf6c_after_reload.png"))
                 body_after = page.inner_text("body")
-                m_pend = re.search(r"待审核\s*(\d+)", body_after)
-                m_ship = re.search(r"待发货\s*(\d+)", body_after)
-                m_sent = re.search(r"已发货\s*(\d+)", body_after)
-                m_proc = re.search(r"处理中\s*(\d+)", body_after)
+                m_pend = re.search(r"(?:待审核|To Review|Chờ duyệt)\s*(\d+)", body_after, re.I)
+                m_ship = re.search(r"(?:待发货|Ready to Ship|Chờ vận chuyển)\s*(\d+)", body_after, re.I)
+                m_sent = re.search(r"(?:已发货|Shipped|Đã vận chuyển)\s*(\d+)", body_after, re.I)
+                m_proc = re.search(r"(?:处理中|In-progress|Đang xử lý)\s*(\d+)", body_after, re.I)
                 after_tabs = {
                     "待审核": int(m_pend.group(1)) if m_pend else None,
                     "待发货": int(m_ship.group(1)) if m_ship else None,

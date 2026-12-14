@@ -1778,10 +1778,16 @@ def select_clips_for_variant(
         else:
             pool_slots += ["02_action_demo", "03_proof_result", "04_product_closeup"]
 
+        def _is_ai_generated(clip_obj: dict) -> bool:
+            nm = str(clip_obj.get("name") or "").lower()
+            return bool(clip_obj.get("is_ai_hook")) or nm.startswith("ai_hook_") or "muse_" in nm
+
         cands: list[dict] = []
         for ps in pool_slots:
             for c in bank.get(ps, []):
                 if c["name"] in blacklisted_names or c["name"] in used_in_this_video:
+                    continue
+                if v3_native_long and _is_ai_generated(c):
                     continue
                 if b_idx == 0 and c["motion"] < 6.5:
                     continue
@@ -1792,16 +1798,20 @@ def select_clips_for_variant(
                 break
 
         if not cands:
-            # Relax motion threshold only if completely exhausted
+            # Relax motion threshold only if completely exhausted (still strictly real-footage in v3_native_long!)
             for ps in ["02_action_demo", "03_proof_result", "04_product_closeup", "01_hook_pain"]:
                 for c in bank.get(ps, []):
                     if c["name"] not in blacklisted_names and c["name"] not in used_in_this_video:
+                        if v3_native_long and _is_ai_generated(c):
+                            continue
                         if not v3_native_long or float(c.get("dur") or 0.0) >= 3.2:
                             cands.append(c)
         if not cands:
             for ps in ["02_action_demo", "03_proof_result", "04_product_closeup", "01_hook_pain"]:
                 for c in bank.get(ps, []):
                     if c["name"] not in blacklisted_names and c["name"] not in used_in_this_video:
+                        if v3_native_long and _is_ai_generated(c):
+                            continue
                         cands.append(c)
 
         if b_idx == 0:
@@ -1821,7 +1831,7 @@ def select_clips_for_variant(
             def _hook_score(c):
                 u_cnt = int(usage.get(c["name"], 0))
                 kw_bonus = (14.0 if u_cnt == 0 else 4.0) if any(k.lower() in c["name"].lower() for k in kws) else 0.0
-                ai_bonus = 8.0 if (c["is_ai_hook"] and round_idx == 1 and u_cnt == 0) else 0.0
+                ai_bonus = 0.0 if v3_native_long else (8.0 if (c["is_ai_hook"] and round_idx == 1 and u_cnt == 0) else 0.0)
                 reuse_penalty = u_cnt * 24.0
                 return kw_bonus + ai_bonus - reuse_penalty + c["motion"] * (1.8 + 0.5 * round_idx) + c["std"] * 0.35 + rng.uniform(0, 8)
             cands.sort(key=_hook_score, reverse=True)

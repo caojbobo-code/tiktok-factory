@@ -34,7 +34,7 @@ PROFILE_DIR = ROOT / "config/seller_browser_profile"
 LEDGER_PATH = ROOT / "config/outreach_ledger.json"
 DAILY_QUOTA_PATH = ROOT / "config/outreach_daily_quota.json"
 SHOP_ID = "7494953502464379278"
-DEFAULT_CORE4_PRODUCTS = "1739046218178463118,1738967422904927630,1738703397814371726,1738967337902704014,1738679748299097486"
+DEFAULT_CORE4_PRODUCTS = "1738703397814371726,1738967337902704014,1738967422904927630,1738679748299097486"
 FIND_CREATORS_URL = f"https://seller-vn.tiktok.com/affiliate/creator?shop_region=VN&shop_id={SHOP_ID}"
 
 # Per-SKU exact Seller Center VN categories (verified live 27 VN categories, SOP v5.0 4-stage progressive expansion:
@@ -52,7 +52,7 @@ SORT_OPTIONS_VI = [
 SINGLE_SKU_PROFILES: dict[str, dict] = {
     "1738679748299097486": {
         "slug": "Dishcloth",
-        "title_hook": "🔥[15%+Ads500K] Khăn Lưới Bạc",
+        "title_hook": "🔥[12%+Ads500K] Khăn Lưới Bạc",
         "name_zh": "不沾油加厚钢丝洗碗巾",
         "primary_categories": ["厨具", "家居用品"],
         "related_categories": ["母婴用品", "家用电器", "家纺布艺", "家居装修", "食品饮料"],
@@ -60,9 +60,9 @@ SINGLE_SKU_PROFILES: dict[str, dict] = {
         "koc_keywords": ["giadung", "bep", "taphoa", "review", "donnha", "noitro", "meovat", "sandeal", "unbox", "muasam", "nhacua", "chotdon"],
         "message_vi": (
             "Chào bạn! Mình rất ấn tượng với phong cách review cực có tâm và sức hút kênh của bạn nên rất mong mời bạn làm KOC hợp tác dài hạn (nhận mẫu mới MIỄN PHÍ quanh năm) cùng Kim Cát Tâm Điện – kho tổng 5.000m² chuẩn chất lượng tại Bình Dương!\n"
-            "🌟 Mã HOT bếp đang bùng đơn: Khăn Rửa Bát Lưới Bạc Không Dính Dầu Mỡ (10/20 miếng chỉ 19.9k-29.9k, cực dễ chốt).\n"
+            "🌟 Mã HOT bếp đang bùng đơn: Khăn Rửa Bát Lưới Bạc 1 Lớp Không Dính Dầu Mỡ (10 miếng 19k / 20 miếng 34k / 50 miếng 65k, cực dễ chốt).\n"
             "💎 Quyền lợi dành riêng cho bạn:\n"
-            "• Hoa hồng cao 15% + Tặng MẪU MIỄN PHÍ giao nhanh 24h.\n"
+            "• Hoa hồng 12% + Tặng MẪU MIỄN PHÍ giao nhanh 24h (lên đơn tốt mở riêng 15-18%).\n"
             "• Shop cam kết bơm ngân sách Ads GMV Max 500.000₫/ngày trực tiếp vào video ngắn của bạn khi lên clip đẹp, giúp kênh tăng view mạnh & nhân đôi hoa hồng!\n"
             "Bấm nhận mẫu làm 1 video ngắn 15-25s test lau dầu mỡ nhé, Shop hỗ trợ kịch bản tận tình!"
         ),
@@ -895,6 +895,10 @@ def run_outreach(
                 already = int(prod_rec.get("total_invited", 0))
                 rem_prod = quota_each if (per_product_count > 0 or run_count > 0) else max(0, target_count - already)
                 dq_info = dq_map.get(pid) if isinstance(dq_map, dict) else None
+                eff_commission_pct = int((dq_info or {}).get("commission_pct") or commission_pct)
+                if dq_info and "daily_quota" in dq_info and int(dq_info.get("daily_quota") or 0) <= 0:
+                    print(f"\n  ⏸️ [0配额暂停] {prof['name_zh']} ({pid}) 当前日配额=0（{dq_info.get('reason','暂停')}），自动把高阶达人额度留给盈利主品！", flush=True)
+                    continue
                 if dq_info and int(dq_info.get("daily_quota") or 0) > 0:
                     daily_cap = int(dq_info["daily_quota"])
                     wave_cap = int(dq_cfg.get("wave_per_sku") or 100)
@@ -904,9 +908,9 @@ def run_outreach(
                     if daily_rem <= 0:
                         print(f"\n  ✅ [24h分品配额] {prof['name_zh']} ({pid}) 今日已完成 {today_sent}/{daily_cap} 人，自动让出额度给未满品！", flush=True)
                         continue
-                    print(f"\n================ 🎯 单品独立建联：{prof['name_zh']} ({pid}) | 本波={rem_prod}人 (今日已发 {today_sent}/{daily_cap} | 累计={already}) ================", flush=True)
+                    print(f"\n================ 🎯 单品独立建联：{prof['name_zh']} ({pid}) | 佣金={eff_commission_pct}% | 本波={rem_prod}人 (今日已发 {today_sent}/{daily_cap} | 累计={already}) ================", flush=True)
                 else:
-                    print(f"\n================ 🎯 单品独立建联：{prof['name_zh']} ({pid}) | 目标={rem_prod}人 (每计划满编{batch_size}人 | 4级扩池+6排序轮换) ================", flush=True)
+                    print(f"\n================ 🎯 单品独立建联：{prof['name_zh']} ({pid}) | 佣金={eff_commission_pct}% | 目标={rem_prod}人 (每计划满编{batch_size}人 | 4级扩池+6排序轮换) ================", flush=True)
                 if rem_prod <= 0:
                     print(f"  ✅ {prof['name_zh']} 已达成累计目标 ({already}/{target_count})，跳过。", flush=True)
                     continue
@@ -1063,8 +1067,8 @@ def run_outreach(
                         )
                         print(f"  ✓ 专属话术：{last_message_sent.splitlines()[0][:85]}...", flush=True)
 
-                        # 5) Add ONLY THIS ONE PRODUCT + set commission
-                        _add_single_product_and_commission(page, pid, commission_pct)
+                        # 5) Add ONLY THIS ONE PRODUCT + set per-SKU tiered commission
+                        _add_single_product_and_commission(page, pid, eff_commission_pct)
 
                         # 6) Click 发送 via DOM .click() (immune to Seller Assistant floating sidebar)
                         send_btn = page.get_by_role("button", name="发送", exact=True).last
@@ -1170,7 +1174,7 @@ def run_outreach(
                             "content_format": fmt_val,
                             "count": sent_cnt,
                             "overlap_removed": overlap_removed,
-                            "commission_pct": commission_pct,
+                            "commission_pct": eff_commission_pct,
                             "zalo": last_zalo,
                             "message": last_message_sent,
                             "sample_handles": handles[:10],

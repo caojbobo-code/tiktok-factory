@@ -19,6 +19,7 @@ Runs permanently via Windows Task Scheduler (`TKFactory_7x24_Watchdog`) OUTSIDE 
 from __future__ import annotations
 
 import ctypes
+from datetime import datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
@@ -33,11 +34,15 @@ import silent_win  # noqa: F401 - prevent flashing black CMD windows on Windows
 from cdp_lock import ensure_cdp_browser
 import disk_janitor
 import wf7_ai_hook_generator as wf7_mod
+import wf31_zalo_web_koc_cs as wf31_mod
 
 STATE_FILE = ROOT / "config/wf0_watchdog_state.json"
+CRON_LEDGER_FILE = ROOT / "config/wf0_cron_ledger.json"
+ALERTS_FILE = ROOT / "config/wf0_alerts.json"
 LOG_FILE = ROOT / "config/logs/wf0_watchdog.log"
-CORE4_SKUS = "bathroom_magic_eraser_vn,oval_face_sponge_vn,dishcloth_zero_vn,laptop_stand_mini_vn,eyebrow_razor_fulltest"
-CORE4_PIDS = "1739046218178463118,1738967422904927630,1738703397814371726,1738967337902704014,1738679748299097486"
+VN_TZ = timezone(timedelta(hours=7))
+CORE4_SKUS = "eyebrow_razor_fulltest,laptop_stand_mini_vn,oval_face_sponge_vn,dishcloth_zero_vn,bathroom_magic_eraser_vn"
+CORE4_PIDS = "1738703397814371726,1738967337902704014,1738967422904927630,1738679748299097486"
 
 ES_CONTINUOUS = 0x80000000
 ES_SYSTEM_REQUIRED = 0x00000001
@@ -241,6 +246,69 @@ def save_state(st: dict):
     os.replace(tmp, STATE_FILE)
 
 
+def _load_cron_ledger() -> dict:
+    if CRON_LEDGER_FILE.exists():
+        try:
+            d = json.loads(CRON_LEDGER_FILE.read_text(encoding="utf-8"))
+            if isinstance(d, dict):
+                return d
+        except Exception:
+            pass
+    return {}
+
+
+def _save_cron_ledger(d: dict) -> None:
+    CRON_LEDGER_FILE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = CRON_LEDGER_FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp, CRON_LEDGER_FILE)
+
+
+def _run_zero_token_crons(py: str) -> list[str]:
+    """Execute all deterministic scheduled workflows locally at ZERO LLM token cost (Vietnam Time UTC+7).
+    Each job runs at most once per scheduled window and spawns detached so WF0's 15s web guard never stalls.
+    """
+    now_vn = datetime.now(VN_TZ)
+    day_vn = now_vn.strftime("%Y-%m-%d")
+    cur_min = now_vn.hour * 60 + now_vn.minute
+    ledger = _load_cron_ledger()
+    triggered: list[str] = []
+
+    # (job_id, [(hour_vn, min_vn), ...], window_mins, cmd_args, script_pattern_to_avoid_dup)
+    jobs: list[tuple[str, list[tuple[int, int]], int, list[str], str]] = [
+        ("wf28_cs_guard", [(h, 20) for h in range(0, 24, 2)], 12, [py, "-u", str(ROOT / "workflows/wf28_compliant_cs_and_review_guard.py"), "--apply"], r"wf28_compliant_cs_and_review_guard\.py"),
+        ("wf12_roi_read", [(h, 30) for h in range(0, 24, 3)], 12, [py, "-u", str(ROOT / "workflows/wf12_gmvmax_tuner.py"), "--read"], r"wf12_gmvmax_tuner\.py"),
+        ("wf13_daily_pnl", [(8, 30)], 15, [py, "-u", str(ROOT / "workflows/wf13_daily_pnl.py")], r"wf13_daily_pnl\.py"),
+        ("wf6c_sample_review", [(9, 0), (12, 0), (15, 25)], 12, [py, "-u", str(ROOT / "workflows/wf6c_auto_sample_approver.py"), "--apply", "--cdp-port", "9222"], r"wf6c_auto_sample_approver\.py"),
+        ("wf6_aff_inbox", [(11, 0), (16, 0)], 12, [py, "-u", str(ROOT / "workflows/wf6_affiliate_inbox_and_followup.py"), "--cdp-port", "9222"], r"wf6_affiliate_inbox_and_followup\.py"),
+        ("wf6d_video_harvest", [(11, 30), (19, 30)], 12, [py, "-u", str(ROOT / "workflows/wf6d_creator_video_tracker.py")], r"wf6d_creator_video_tracker\.py"),
+        ("wf31_zalo_add_batch", [(10, 15), (14, 30)], 12, [py, "-u", str(ROOT / "workflows/wf31_zalo_web_koc_cs.py"), "--add-batch", "--max-add", "5", "--apply"], r"wf31_zalo_web_koc_cs\.py.*--add-batch"),
+        ("wf3b_jackcao", [(10, 0), (16, 0)], 12, [py, "-u", str(ROOT / "workflows/wf3b_jackcao_outreach.py"), "--cdp-port", "9224"], r"wf3b_jackcao_outreach\.py"),
+        ("wf22_scout", [(9, 45), (11, 45), (13, 45), (15, 45), (17, 45)], 12, [py, "-u", str(ROOT / "workflows/wf22_standalone_cod_scout.py"), "--wave", "auto"], r"wf22_standalone_cod_scout\.py"),
+    ]
+
+    dirty = False
+    for job_id, slots, win_m, cmd, dup_pat in jobs:
+        for sh, sm in slots:
+            slot_min = sh * 60 + sm
+            if 0 <= (cur_min - slot_min) < win_m:
+                slot_key = f"{day_vn}_{sh:02d}{sm:02d}"
+                if ledger.get(job_id) == slot_key:
+                    continue
+                if _has_running_python_cmd(dup_pat):
+                    ledger[job_id] = slot_key
+                    dirty = True
+                    continue
+                spawn_detached(cmd, f"cron_{job_id}.log")
+                ledger[job_id] = slot_key
+                dirty = True
+                triggered.append(f"0tok_cron:{job_id}@{sh:02d}:{sm:02d}VN")
+                break
+    if dirty:
+        _save_cron_ledger(ledger)
+    return triggered
+
+
 def heal_orphan_profile_chrome() -> list[int]:
     """Kill orphaned Playwright Chrome processes locking config/seller_browser_profile
     when no WF5/WF8/WF9 task is active and CDP 9222 is down. Never touches _affiliate (9223) or _jackcao (9224).
@@ -344,26 +412,45 @@ def main():
                         hub_up = True
                         break
 
-            # ── ZALO KOC AUTO-CS GUARD (every 60s when CDP 9225 is logged in) ─
-            if (now - last_wf31_check) >= 60:
+            # ── ZALO KOC REAL-TIME 5s AUTO-CS & PERMANENT 9225 RESIDENT GUARD ─
+            if (now - last_wf31_check) >= 45:
                 last_wf31_check = now
+                if not http_ok("http://127.0.0.1:9225/json/version", timeout=2.0):
+                    try:
+                        wf31_mod.ensure_zalo_cdp(port=9225, bring_front=False)
+                        actions.append("healed_cdp_9225_zalo")
+                    except Exception as exc:
+                        actions.append(f"cdp9225_heal_err:{exc}")
                 if http_ok("http://127.0.0.1:9225/json/version", timeout=2.0):
                     wf31_running = _has_running_python_cmd(r"wf31_zalo_web_koc_cs\.py.*--loop")
                     if not wf31_running:
                         spawn_detached(
-                            [py, "-u", str(ROOT / "workflows/wf31_zalo_web_koc_cs.py"), "--apply", "--loop", "--interval-s", "240"],
+                            [py, "-u", str(ROOT / "workflows/wf31_zalo_web_koc_cs.py"), "--apply", "--loop", "--interval-s", "5"],
                             "wf31_zalo_cs.log",
                         )
                         restarts["wf31"] += 1
-                        actions.append("restarted_wf31_zalo_cs")
+                        actions.append("restarted_wf31_zalo_realtime_5s")
                         wf31_running = True
                 else:
                     wf31_running = False
 
-            # ── HEAVY WORKFLOW LANES (every 60s) ──────────────────────────────
+            # ── HEAVY WORKFLOW LANES + PERMANENT 4-BROWSER GUARD + 0-TOKEN CRONS (every 60s) ─
             if hub_up and (now - last_heavy_lane) >= 60:
                 last_heavy_lane = now
                 try:
+                    # 0) Keep Seller Center Chrome CDP 9222 PERMANENTLY RESIDENT in background (never close!)
+                    if not http_ok("http://127.0.0.1:9222/json/version", timeout=2.0):
+                        healed_pids = heal_orphan_profile_chrome()
+                        if healed_pids:
+                            actions.append(f"healed_orphan_chrome_9222(pids={healed_pids})")
+                        if ensure_cdp_browser(port=9222, sync_from_port=9223):
+                            actions.append("healed_cdp_9222_seller")
+
+                    # 0b) Execute 0-Token local Python scheduled workflows (WF28/WF12/WF13/WF6C/WF6/WF6D/WF31-add/WF3B/WF22)
+                    cron_hits = _run_zero_token_crons(py)
+                    if cron_hits:
+                        actions.extend(cron_hits)
+
                     st = http_json("http://127.0.0.1:8799/api/workflows/status")
                     wfs = st.get("workflows") or {}
                     wf3_running = bool((wfs.get("wf3") or {}).get("running"))
@@ -516,6 +603,8 @@ def main():
                 "wf6_running_9223": wf6_running,
                 "wf7_running_4080": wf7_running,
                 "wf10_running_patrol": wf10_running,
+                "cdp9222_seller_up": http_ok("http://127.0.0.1:9222/json/version", timeout=2),
+                "cdp9223_affiliate_up": http_ok("http://127.0.0.1:9223/json/version", timeout=2),
                 "cdp9224_jackcao_up": http_ok("http://127.0.0.1:9224/json/version", timeout=2),
                 "cdp9225_zalo_up": http_ok("http://127.0.0.1:9225/json/version", timeout=2),
                 "ai_hooks_total": ai_hooks_total,

@@ -41,9 +41,7 @@ PERSONA_ROTATION = [
     "vn_saigon_mom",
     "vn_saigon_bestie",
     "vn_hanoi_reviewer",
-    "vn_genz_beauty",
     "vn_husband_tester",
-    "vn_warehouse_boss",
 ]
 
 
@@ -249,7 +247,7 @@ def main():
     ap.add_argument("--max-skus", type=int, default=2, help="Max SKUs to render per wave")
     ap.add_argument("--slots-per-sku", type=int, default=6, help="Slots per SKU per wave")
     ap.add_argument("--max-rounds", type=int, default=2, help="Max auto-iteration rounds per slot")
-    ap.add_argument("--voice-engine", choices=["ugc", "edge"], default="edge", help="edge=fast zero-quota VN neural voice, ugc=Gemini voice bank")
+    ap.add_argument("--voice-engine", choices=["ugc", "edge"], default="ugc", help="ugc=Boss's 4 original Gemini VN voices (default), edge=fast zero-quota fallback")
     ap.add_argument("--mode", choices=["auto", "v3_native_long"], default="v3_native_long")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()

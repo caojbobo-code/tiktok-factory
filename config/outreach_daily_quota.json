@@ -1,43 +1,48 @@
 {
-  "updated_at": "2026-12-10 22:32 VN",
-  "mode": "balanced_24h_per_sku",
-  "total_daily_target": 2050,
+  "updated_at": "2026-12-14 20:08 CST",
+  "mode": "winner_focus_20261214",
+  "total_daily_target": 1900,
   "wave_per_sku": 100,
   "per_product_daily_quota": {
-    "1739046218178463118": {
-      "slug": "bathroom_magic_eraser_vn",
-      "name_zh": "浴室玻璃水垢魔力擦 V4",
-      "daily_quota": 500,
-      "priority": 1,
-      "reason": "新品刚上架需急速铺达人破冷启动"
-    },
-    "1738967422904927630": {
-      "slug": "oval_face_sponge_vn",
-      "name_zh": "椭圆带手带洗脸扑",
-      "daily_quota": 450,
-      "priority": 2,
-      "reason": "今日ROI 2.29全店黑马，加大达人放量"
-    },
     "1738703397814371726": {
       "slug": "eyebrow_razor_fulltest",
       "name_zh": "淡紫色双头修眉刀",
-      "daily_quota": 400,
-      "priority": 3,
-      "reason": "补足美妆达人视频池"
+      "daily_quota": 600,
+      "commission_pct": 16,
+      "priority": 1,
+      "reason": "12/14 实盘 ROI 2.20 全店第一盈利主品，集中 32% 达人火力放大"
     },
     "1738967337902704014": {
       "slug": "laptop_stand_mini_vn",
       "name_zh": "7mm迷你折叠笔记本支架",
-      "daily_quota": 400,
-      "priority": 4,
-      "reason": "补足办公/学生高客单组合视频"
+      "daily_quota": 550,
+      "commission_pct": 16,
+      "priority": 2,
+      "reason": "高客单+纯商品卡 ROI 126.92 / 主链 1.68，重点扩办公/学生达人池"
+    },
+    "1738967422904927630": {
+      "slug": "oval_face_sponge_vn",
+      "name_zh": "椭圆带手带洗脸扑",
+      "daily_quota": 500,
+      "commission_pct": 15,
+      "priority": 3,
+      "reason": "稳定正 ROI 1.64，继续补足美妆护肤达人实拍池"
     },
     "1738679748299097486": {
       "slug": "dishcloth_zero_vn",
       "name_zh": "不沾油加厚钢丝洗碗巾",
-      "daily_quota": 300,
-      "priority": 5,
-      "reason": "已有5463达人+316份在途样，守盘保周建联额度"
+      "daily_quota": 250,
+      "commission_pct": 12,
+      "priority": 4,
+      "reason": "已有 5,463+ 达人且 19K 低客单薄利，降佣至 12% 守盘保利润"
+    },
+    "1739046218178463118": {
+      "slug": "bathroom_magic_eraser_vn",
+      "name_zh": "浴室玻璃水垢魔力擦 V4",
+      "daily_quota": 0,
+      "commission_pct": 15,
+      "priority": 9,
+      "reason": "暂停邀约：当前实盘 ROI 0.00 且公开合作样品余量=0，避免浪费每周高阶达人额度"
     }
   }
 }

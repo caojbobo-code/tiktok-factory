@@ -131,8 +131,9 @@ def parse_home(t: str) -> dict:
 
 def parse_ads(t: str) -> dict:
     L = [x.strip() for x in t.splitlines() if x.strip()]
-    m = re.search(r"(\d{4}-\d{2}-\d{2})\s*-\s*(\d{4}-\d{2}-\d{2})", t)
-    return {"range": m.group(0) if m else None, "cost": after(L, "成本"), "sku_orders": after(L, "SKU 订单数"),
+    m = re.search(r"(\d{4}[-/]\d{2}[-/]\d{2})\s*-\s*(\d{4}[-/]\d{2}[-/]\d{2})", t)
+    rng = m.group(0).replace("/", "-") if m else None
+    return {"range": rng, "cost": after(L, "成本"), "sku_orders": after(L, "SKU 订单数"),
             "revenue": after(L, "总收入"), "roi": after(L, "ROI"), "balance": after(L, "可用余额:")}
 
 
@@ -157,18 +158,57 @@ def _walk_series(obj, found: list):
             _walk_series(v, found)
 
 
+def _merge_chart_daily(daily: dict, payload: dict, kind: str) -> None:
+    """Extract exact per-day series from TikTok Ads `post_overview_stat` / `post_shop_overview_stat` JSON."""
+    chart = ((payload or {}).get("data") or {}).get("chart") or {}
+    cats = chart.get("categories") or []
+    series = chart.get("series") or []
+    if not cats or not series:
+        return
+    smap = {str(s.get("name") or ""): (s.get("data") or []) for s in series if isinstance(s, dict)}
+    for idx, dt in enumerate(cats):
+        ds = str(dt or "").strip()
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", ds):
+            continue
+        rec = daily.setdefault(ds, {})
+        def _val(key: str):
+            arr = smap.get(key)
+            if not arr or idx >= len(arr):
+                return None
+            return num(str(arr[idx]))
+        if kind == "ads":
+            c = _val("stats_total_cost")
+            rev = _val("onsite_roi2_shopping_value")
+            ords = _val("onsite_roi2_shopping_sku")
+            roi = _val("onsite_roi2_total_cost_shopping")
+            if c is not None:
+                rec["cost"] = c
+            if rev is not None:
+                rec["revenue"] = rev
+            if ords is not None:
+                rec["ad_orders"] = ords
+            if roi is not None:
+                rec["roi"] = roi
+        elif kind == "shop":
+            sgmv = _val("overall_onsite_shopping_value")
+            sord = _val("overall_onsite_order_count")
+            if sgmv is not None:
+                rec["shop_gmv"] = sgmv
+            if sord is not None:
+                rec["shop_orders"] = sord
+
+
 def scrape() -> dict:
-    from playwright.sync_api import sync_playwright
-    """Each page fetched in its own short-lived subprocess (the 9223 Chrome host occasionally
-    terminates long-lived CDP clients); retried up to 3x, then parsed from the saved text."""
+    """Each page fetched in its own short-lived subprocess; retried up to 3x, then parsed from saved text + XHR JSON."""
     DEBUG_DIR.mkdir(parents=True, exist_ok=True)
     parsers = {"compass": parse_compass, "home": parse_home, "ads": parse_ads, "aff": parse_aff}
     res: dict = {}
+    t_start = time.time()
     for key in URLS:
         f = DEBUG_DIR / f"{key}.txt"
         t0 = time.time()
         for attempt in range(3):
-            subprocess.run([sys.executable, str(Path(__file__)), "--one", key], check=False, timeout=900)
+            subprocess.run([sys.executable, str(Path(__file__)), "--one", key], check=False, timeout=180)
             if f.exists() and f.stat().st_mtime >= t0:
                 break
             print(f"[wf13] {key} attempt {attempt + 1} produced no data, retrying", flush=True)
@@ -176,25 +216,60 @@ def scrape() -> dict:
             res[key] = parsers[key](f.read_text(encoding="utf-8"))
         else:
             res[key] = {"error": "fetch failed after 3 attempts"}
-    res["ads_daily"] = {}
+    daily_p = DEBUG_DIR / "ads_daily.json"
+    if daily_p.exists() and daily_p.stat().st_mtime >= t_start - 5:
+        try:
+            res["ads_daily"] = json.loads(daily_p.read_text(encoding="utf-8"))
+        except Exception:
+            res["ads_daily"] = {}
+    else:
+        res["ads_daily"] = {}
     return res
 
 
 def fetch_one(key: str) -> None:
-    """Strictly read-only fetch in an isolated tab on CDP 9223 (never mutates DOM or collides with WF3)."""
+    """Strictly read-only fetch in an isolated tab (prefers CDP 9222, falls back to 9223)."""
     from playwright.sync_api import sync_playwright
+    from cdp_lock import cdp_is_up
     url = URLS[key]
+    port = 9222 if cdp_is_up(9222, timeout=1.5) else 9223
+    daily_captured: dict = {}
     with sync_playwright() as p:
-        browser = p.chromium.connect_over_cdp("http://127.0.0.1:9223", timeout=10000)
+        browser = p.chromium.connect_over_cdp(f"http://127.0.0.1:{port}", timeout=12000)
         ctx = browser.contexts[0]
         page = ctx.new_page()
 
-        print(f"[wf13] -> {key}", flush=True)
+        if key == "ads":
+            def _on_resp(resp):
+                u = resp.url
+                if "post_overview_stat" in u:
+                    try:
+                        _merge_chart_daily(daily_captured, resp.json(), "ads")
+                    except Exception:
+                        pass
+                elif "post_shop_overview_stat" in u:
+                    try:
+                        _merge_chart_daily(daily_captured, resp.json(), "shop")
+                    except Exception:
+                        pass
+            page.on("response", _on_resp)
+
+        print(f"[wf13] -> {key} (CDP {port})", flush=True)
         try:
             page.goto(url, wait_until="domcontentloaded", timeout=45000)
             time.sleep(10)
             txt = page.inner_text("body")
-            (DEBUG_DIR / f"{key}.txt").write_text(page.url + "\n" + txt, encoding="utf-8")
+            extra_hdr = ""
+            if key == "ads":
+                try:
+                    inps = page.evaluate("() => Array.from(document.querySelectorAll('input')).map(i => (i.value||'').trim()).filter(v => /^20\\d\\d[-/]\\d\\d[-/]\\d\\d$/.test(v))")
+                    if len(inps) >= 2:
+                        extra_hdr = f"{inps[0]} - {inps[1]}\n"
+                except Exception:
+                    pass
+                if daily_captured:
+                    (DEBUG_DIR / "ads_daily.json").write_text(json.dumps(daily_captured, ensure_ascii=False, indent=2), encoding="utf-8")
+            (DEBUG_DIR / f"{key}.txt").write_text(page.url + "\n" + extra_hdr + txt, encoding="utf-8")
         finally:
             try:
                 page.close()
@@ -243,19 +318,29 @@ def build_pnl(raw: dict) -> dict:
     gmv = c.get("gmv")
     orders = c.get("orders")
     notes = []
-    # daily ad cost: prefer XHR series for compass date, else pro-rate the dashboard range
+    # daily ad cost: prefer exact XHR daily series (`post_overview_stat`), else pro-rate dashboard range
     daily = raw.get("ads_daily", {})
     ad_cost = ad_rev = None
-    if yday in daily:
-        ad_cost, ad_rev = daily[yday]["cost"], daily[yday]["revenue"]
-        notes.append("ad cost from dashboard daily series")
+    day_rec = daily.get(report_date) or daily.get(yday)
+    if day_rec and day_rec.get("cost") is not None:
+        ad_cost = round(float(day_rec["cost"]))
+        ad_rev = round(float(day_rec["revenue"])) if day_rec.get("revenue") is not None else None
+        notes.append(f"ad cost EXACT from post_overview_stat daily series ({report_date})")
+        # If Compass missed or showed partial count while shop_overview_stat has full closed day, reconcile cleanly
+        if day_rec.get("shop_gmv") is not None and (gmv is None or (day_rec.get("shop_orders") and (orders or 0) < float(day_rec["shop_orders"]) * 0.6)):
+            notes.append(f"shop GMV/orders reconciled from post_shop_overview_stat ({report_date}: {day_rec.get('shop_orders')} orders / {day_rec.get('shop_gmv'):,.0f}₫ vs compass {orders}/{gmv})")
+            gmv = float(day_rec["shop_gmv"])
+            orders = float(day_rec["shop_orders"]) if day_rec.get("shop_orders") is not None else orders
     elif ads.get("cost") and ads.get("range"):
-        a, b = ads["range"].replace(" ", "").split("-20")[0], "20" + ads["range"].replace(" ", "").split("-20")[1]
-        ndays = (date.fromisoformat(b) - date.fromisoformat(a)).days + 1
-        ad_cost = round(ads["cost"] / ndays)
-        ad_rev = round(ads["revenue"] / ndays) if ads.get("revenue") else None
-        notes.append(f"ad cost = dashboard {ads['range']} total {ads['cost']:,.0f} / {ndays} days (pro-rated average, not exact day)")
-    ad_roi = round(ad_rev / ad_cost, 2) if ad_cost and ad_rev else ads.get("roi")
+        parts = re.findall(r"\d{4}-\d{2}-\d{2}", ads["range"])
+        if len(parts) >= 2:
+            ndays = max(1, (date.fromisoformat(parts[1]) - date.fromisoformat(parts[0])).days + 1)
+            ad_cost = round(ads["cost"] / ndays)
+            ad_rev = round(ads["revenue"] / ndays) if ads.get("revenue") else None
+            notes.append(f"ad cost = dashboard {ads['range']} total {ads['cost']:,.0f} / {ndays} days (pro-rated fallback)")
+    ad_roi = round(ad_rev / ad_cost, 2) if ad_cost and ad_rev else (day_rec.get("roi") if isinstance(day_rec, dict) and day_rec.get("roi") is not None else ads.get("roi"))
+    today_iso = date.today().isoformat()
+    today_live = daily.get(today_iso) or {}
     # affiliate commission: compass affiliate-attributed video GMV × avg comm rate from 7d ratio
     aff_rate = (aff.get("aff_comm_7d") / aff["aff_gmv_7d"]) if aff.get("aff_comm_7d") and aff.get("aff_gmv_7d") else 0.10
     aff_gmv_day = c.get("affiliate_video_gmv") or 0
@@ -279,7 +364,7 @@ def build_pnl(raw: dict) -> dict:
             "platform_fee": platform_fee, "cogs_est": cogs, "net_profit_est": net,
             "net_profit_is_pre_cogs": cogs is None, "notes": notes,
             "context": {"home_7d": raw.get("home"), "ads_dashboard": ads, "affiliate_7d": aff,
-                        "ads_daily": daily}}
+                        "ads_daily": daily, "today_live": today_live}}
 
 
 def write_md(p: dict) -> str:

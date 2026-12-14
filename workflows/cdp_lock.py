@@ -159,10 +159,16 @@ def ensure_cdp_browser(
         "--window-size=1440,920",
         *urls,
     ]
-    kwargs: dict = {}
+    kwargs: dict = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL, "stdin": subprocess.DEVNULL, "close_fds": True}
     if os.name == "nt":
-        kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS
-    subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **kwargs)
+        base_flags = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS
+        breakaway = getattr(subprocess, "CREATE_BREAKAWAY_FROM_JOB", 0x01000000)
+        try:
+            subprocess.Popen(cmd, creationflags=(base_flags | breakaway), **kwargs)
+        except OSError:
+            subprocess.Popen(cmd, creationflags=base_flags, **kwargs)
+    else:
+        subprocess.Popen(cmd, start_new_session=True, **kwargs)
     for _ in range(25):
         if cdp_is_up(port, timeout=1.5):
             break

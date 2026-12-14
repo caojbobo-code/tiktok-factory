@@ -127,12 +127,22 @@ def ensure_zalo_cdp(port: int = 9225, bring_front: bool = False) -> None:
 
 
 def _extract_handle_from_text(txt: str) -> str:
-    m = re.search(r"tiktok\.com/@([A-Za-z0-9._]{2,32})", txt or "", re.I)
+    raw = txt or ""
+    m = re.search(r"tiktok\.com/@([A-Za-z0-9._]{2,32})", raw, re.I)
     if m:
-        return m.group(1)
-    m2 = re.search(r"@([A-Za-z0-9._]{3,30})", txt or "")
+        return m.group(1).strip(".")
+    m2 = re.search(r"@([A-Za-z0-9._]{3,30})", raw)
     if m2:
-        return m2.group(1)
+        return m2.group(1).strip(".")
+    # Also catch Vietnamese KOC style: "Id taphoathu28", "ID: abc.123", "kênh xyz_99"
+    stop = {"cua", "minh", "nha", "ne", "em", "anh", "chi", "shop", "link", "ap", "aff", "tiktok", "giup", "voi", "cho", "la", "id", "kenh", "ban"}
+    for pat in (
+        r"\b(?:id|id\s*kênh|id\s*tiktok|kênh|acc)\s*[:=\-]?\s*@?([A-Za-z][A-Za-z0-9._]{2,29})\b",
+    ):
+        for m3 in re.finditer(pat, raw, re.I):
+            cand = m3.group(1).strip(".")
+            if cand.lower() not in stop and (any(ch.isdigit() for ch in cand) or "_" in cand or "." in cand or len(cand) >= 6):
+                return cand
     return ""
 
 
@@ -174,9 +184,15 @@ def _build_sku_viral_script(low: str) -> str | None:
     return None
 
 
-def _classify_and_build_reply(zalo_name: str, msg_text: str) -> tuple[str, str, bool]:
-    """Return (intent, vietnamese_reply, needs_boss_escalation) using Boss's 7,000–8,000 orders/mo store operator persona."""
+def _classify_and_build_reply(
+    zalo_name: str,
+    msg_text: str,
+    already_sent_intro: bool = False,
+    extracted_handle: str = "",
+) -> tuple[str, str, bool]:
+    """Return (intent, vietnamese_reply, needs_boss_escalation) with multi-turn awareness (never repeats canned intro!)."""
     low = (msg_text or "").lower()
+    handle_clean = (extracted_handle or "").lstrip("@").strip()
 
     # L2 Smart Cost-Aware Negotiation: Booking / Cast fee -> autonomously counter with performance bonus + VIP 18-20% commission + Ads boost!
     if any(k in low for k in ("booking", "cast", "phí", "báo giá", "ratecard", "rate card")):
@@ -198,12 +214,13 @@ def _classify_and_build_reply(zalo_name: str, msg_text: str) -> tuple[str, str, 
         )
         return ("L2_ESCALATE_URGENT", reply, True)
 
-    # L1 High-commission negotiation -> autonomously offer VIP 18% targeted commission for 48h fast turnaround!
+    # L1 High-commission negotiation -> autonomously offer VIP 18% targeted commission!
     if any(k in low for k in ("tăng hoa hồng", "hoa hồng cao", "18%", "20%", "chiết khấu", "ưu đãi")):
+        h_note = f" cho kênh @{handle_clean}" if handle_clean else ""
         reply = (
-            "Dạ hoàn toàn được luôn bạn nhé! ❤️ Với các bạn KOC chủ lực quay bài bản, bên mình duyệt ngay link đích danh hoa hồng 18% (lên đơn tốt mở tiếp 20%) "
+            f"Dạ hoàn toàn được luôn {zalo_name} nhé! ❤️ Bên mình duyệt ngay link đích danh hoa hồng 18%{h_note} (lên đơn tốt mở tiếp 20%) "
             "+ gửi mẫu miễn phí kho Bình Dương + bơm Ads GMV Max kéo view trực tiếp cho clip!\n"
-            "Bạn gửi mình ID kênh TikTok (@...) và chọn mã muốn chạy trước (khăn lưới bạc / dao tỉa mày / giá đỡ laptop / bông rửa mặt) để mình mở link hoa hồng VIP cho bạn ngay nha!"
+            "Bạn thích quay mã nào trước (Dao tỉa lông mày / Giá đỡ laptop mini / Bông rửa mặt oval / Khăn lưới bạc) để mình gửi đúng khung kịch bản 20s nghìn đơn cho bạn luôn nha!"
         )
         return ("L1_VIP_COMMISSION_APPROVED", reply, False)
 
@@ -216,9 +233,25 @@ def _classify_and_build_reply(zalo_name: str, msg_text: str) -> tuple[str, str, 
         )
         return ("L1_VIDEO_SUBMITTED", reply, False)
 
-    # L1 SKU-specific viral script request
+    # L1 Creator just provided their TikTok Handle or asked for affiliate link (Turn 2+!) -> NEVER repeat the 4-bullet intro!
     sku_script = _build_sku_viral_script(low)
-    if sku_script and any(k in low for k in ("kịch bản", "quay", "gợi ý", "mẫu video", "hướng dẫn", "ý tưởng", "khung", "script", "làm sao")):
+    if handle_clean or (already_sent_intro and any(k in low for k in ("gửi link", "link ap", "link aff", "link sp", "gắn link", "lời mời", "xin link"))):
+        if handle_clean:
+            base = (
+                f"Dạ cảm ơn {zalo_name} nhiều nha! ❤️ Mình đã nhận được ID kênh @{handle_clean} rồi ạ.\n"
+                f"Bên mình đang gửi ngay lời mời hợp tác đích danh (hoa hồng VIP 15–18% + mở duyệt mẫu miễn phí hỏa tốc kho Bình Dương) thẳng vào mục Tiếp thị liên kết trên TikTok cho kênh @{handle_clean} nhé!\n"
+                "Bạn chọn giúp mình 1–2 mã bạn thích quay trước (Dao tỉa lông mày 2 đầu / Giá đỡ laptop mini / Bông rửa mặt oval / Khăn lưới bạc) để bên mình ưu tiên duyệt mẫu ngay + gửi sẵn khung kịch bản 20s nghìn đơn cho bạn quay cực nhàn nha! ✨"
+            )
+            if sku_script:
+                base += "\n\n" + sku_script
+            return ("L1_HANDLE_CAPTURED_SEND_INVITE", base, False)
+        reply = (
+            f"Dạ {zalo_name} gửi giúp mình ID kênh TikTok (@...) của bạn để bên mình bắn lời mời gắn giỏ hàng hoa hồng VIP 15–18% + duyệt mẫu miễn phí thẳng vào app TikTok cho bạn ngay nha! ❤️"
+        )
+        return ("L1_ASK_HANDLE_FOR_LINK", reply, False)
+
+    # L1 SKU-specific viral script request OR creator picked a product in Turn 2!
+    if sku_script and (already_sent_intro or any(k in low for k in ("kịch bản", "quay", "gợi ý", "mẫu video", "hướng dẫn", "ý tưởng", "khung", "script", "làm sao", "mã này", "lấy", "chọn"))):
         return ("L1_SKU_VIRAL_SCRIPT", sku_script, False)
 
     # L1 General script / filming tips request
@@ -228,12 +261,19 @@ def _classify_and_build_reply(zalo_name: str, msg_text: str) -> tuple[str, str, 
             "1️⃣ 0–3s mở đầu: Đánh thẳng nỗi đau / so sánh cũ-mới cận cảnh để giữ chân người xem.\n"
             "2️⃣ 4–15s demo liền mạch: Quay tay thật test công dụng rõ ràng, tránh cắt cảnh quá vụn.\n"
             "3️⃣ 16–22s chốt giỏ cam: Nhấn mạnh combo giá kho Bình Dương giao nhanh 24h.\n"
-            "Bạn đang muốn quay mã nào (khăn lưới bạc / dao tỉa lông mày / giá đỡ laptop / bông rửa mặt)? Nhắn tên mã để mình gửi đúng khung kịch bản chi tiết từng giây + mở link hoa hồng 15–18% cho bạn nhé!"
+            "Bạn đang muốn quay mã nào (dao tỉa lông mày / giá đỡ laptop / bông rửa mặt / khăn lưới bạc)? Nhắn tên mã để mình gửi đúng khung kịch bản chi tiết từng giây + mở link hoa hồng 15–18% cho bạn nhé!"
         )
         return ("L1_SCRIPT_REQUEST", reply, False)
 
-    # L1 Asking for free samples / commission / links / new products / accepting friend
-    if any(k in low for k in ("mẫu", "sample", "nhận mẫu", "xin mẫu", "hoa hồng", "link", "sản phẩm", "hợp tác", "koc", "affiliate", "ok", "được", "đồng ý", "gửi đi", "cho mình", "ib", "inbox", "chào", "hi", "hello", "dạ", "vâng")):
+    # L1 Follow-up when intro was ALREADY sent (avoid repeating wall-of-text intro!)
+    if already_sent_intro:
+        reply = (
+            f"Dạ vâng {zalo_name} ơi! ❤️ Bạn cứ nhắn mình ID kênh TikTok (@...) hoặc tên mã bạn muốn nhận mẫu (Dao tỉa mày / Giá đỡ laptop / Bông rửa mặt / Khăn lưới bạc), bên mình mở link hoa hồng 15–18% & duyệt mẫu hỏa tốc kho Bình Dương ngay cho bạn nhé!"
+        )
+        return ("L1_FOLLOWUP_CONCISE", reply, False)
+
+    # L1 Asking for free samples / commission / links / new products / accepting friend / Sticker
+    if any(k in low for k in ("mẫu", "sample", "nhận mẫu", "xin mẫu", "hoa hồng", "link", "sản phẩm", "hợp tác", "koc", "affiliate", "ok", "được", "đồng ý", "gửi đi", "cho mình", "ib", "inbox", "chào", "hi", "hello", "dạ", "vâng", "sticker")):
         if sku_script:
             reply = (
                 "Dạ tuyệt vời ạ! ❤️ Bên mình duyệt gửi mẫu miễn phí kho Bình Dương + hoa hồng 15–18% + hỗ trợ bơm Ads GMV Max khi lên clip luôn nhé.\n"
@@ -242,7 +282,7 @@ def _classify_and_build_reply(zalo_name: str, msg_text: str) -> tuple[str, str, 
             )
             return ("L1_SAMPLE_AND_SCRIPT", reply, False)
         reply = (
-            "Dạ chào bạn! Mình là bên quản lý vận hành hệ thống kho tổng Bình Dương — bên mình hiện đang đẩy hơn 10.000 đơn/ngày trên TikTok Shop VN các mã Khăn lưới bạc, Dao tỉa lông mày, Giá đỡ laptop, Bông rửa mặt, nay mở rộng thêm shop mới Kim Cát Tâm Điện ạ ❤️\n"
+            "Dạ chào bạn! Mình là bên quản lý vận hành hệ thống kho tổng Bình Dương — bên mình hiện đang đẩy hơn 10.000 đơn/ngày trên TikTok Shop VN các mã Dao tỉa lông mày, Giá đỡ laptop, Bông rửa mặt, Khăn lưới bạc, nay mở rộng thêm shop mới Kim Cát Tâm Điện ạ ❤️\n"
             "Hợp tác cùng team mình bạn có đủ 4 quyền lợi:\n"
             "1️⃣ Gửi mẫu miễn phí hỏa tốc kho Bình Dương + hoa hồng 15–18% sẵn giỏ hàng.\n"
             "2️⃣ Clip lên ổn shop tự bỏ ngân sách bơm Ads GMV Max kéo view & đơn cho bạn.\n"
@@ -252,9 +292,9 @@ def _classify_and_build_reply(zalo_name: str, msg_text: str) -> tuple[str, str, 
         )
         return ("L1_SAMPLE_INQUIRY", reply, False)
 
-    # Default L1 Warm Welcome & Capture TikTok Handle into CRM (Boss's 10,000+ orders/day operator persona)
+    # Default L1 Warm Welcome & Capture TikTok Handle into CRM
     reply = (
-        f"Dạ chào {zalo_name} ạ! Mình là quản lý vận hành bên hệ thống kho tổng Bình Dương (hiện đang chạy hơn 10.000 đơn/ngày các mã khăn lưới bạc, dao tỉa mày, giá đỡ laptop trên TikTok Shop VN — mở rộng thêm shop mới Kim Cát Tâm Điện) ❤️\n"
+        f"Dạ chào {zalo_name} ạ! Mình là quản lý vận hành bên hệ thống kho tổng Bình Dương (hiện đang chạy hơn 10.000 đơn/ngày các mã dao tỉa mày, giá đỡ laptop, khăn lưới bạc trên TikTok Shop VN — mở rộng thêm shop mới Kim Cát Tâm Điện) ❤️\n"
         "Mình kết nối Zalo để gửi bạn link gắn giỏ hàng hoa hồng 15–18%, duyệt mẫu miễn phí + tặng khung kịch bản viral toàn sàn và bơm Ads GMV Max kéo view khi bạn lên video nha!\n"
         "Bạn cho mình xin ID TikTok (@...) và mã bạn muốn quay trước để bên mình gửi khung kịch bản + ưu tiên gửi mẫu sớm cho bạn nhé!"
     )
@@ -280,129 +320,357 @@ def _alert_boss_hub(zalo_name: str, msg_text: str, handle: str = "") -> None:
         pass
 
 
+SKIP_ZALO_TITLES = {"my documents", "cloud của tôi", "truyền file", "zalo", "media box", "thông báo", "zalo pay", "zalopay", "oa"}
+
+
+def _save_state_atomic(state: dict) -> None:
+    tmp = STATE_PATH.with_suffix(".tmp")
+    tmp.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(STATE_PATH)
+
+
+def _read_open_chat_state(page) -> dict:
+    """Read active open chat title + ordered real message bubbles (excluding date dividers / status labels)."""
+    return page.evaluate("""() => {
+        const hdr = document.querySelector('.header-title, [data-id="lbl_ChatTitle"], .chat-header .truncate, #header .title');
+        const name = hdr ? (hdr.innerText || '').replace(/\\s+/g, ' ').trim() : '';
+        const nodes = Array.from(document.querySelectorAll('.chat-message, .message-view__scroll__inner .msg-item, [data-id^="div_LastReceivedMsg"], [data-id^="div_LastSentMsg"]'));
+        const items = [];
+        const seen = new Set();
+        const isMeta = (s) => {
+            const low = s.toLowerCase();
+            if (!s) return true;
+            if (/^\\d{1,2}:\\d{2}(\\s+(hôm nay|hôm qua|today|yesterday))?$/i.test(s)) return true;
+            if (/^(hôm nay|hôm qua|đã xem|đã nhận|đã gửi|sent|seen|delivered)$/i.test(s)) return true;
+            if (/^\\d{1,2}\\/\\d{1,2}(\\/\\d{2,4})?$/.test(s)) return true;
+            return false;
+        };
+        for (const el of nodes.slice(-24)) {
+            const cls = (el.className || '') + ' ' + ((el.parentElement && el.parentElement.className) || '');
+            const isMe = /\\bme\\b/.test(cls) || !!(el.closest && el.closest('.me'));
+            // Prefer inner text bubble; strip trailing HH:MM timestamp
+            let raw = (el.innerText || '').replace(/\\r/g, '\\n').trim();
+            const lines = raw.split('\\n').map(x => x.trim()).filter(x => x && !isMeta(x));
+            let txt = lines.join(' ').replace(/\\s+/g, ' ').trim();
+            if (!txt) {
+                if (el.querySelector('img, canvas, [class*="sticker"]')) txt = '[Sticker]';
+                else continue;
+            }
+            const key = (isMe ? 'M:' : 'T:') + txt.slice(0, 120);
+            if (seen.has(key) && items.length && items[items.length - 1].k === key) continue;
+            seen.add(key);
+            items.push({isMe, t: txt.slice(0, 350), k: key});
+        }
+        return {name, recent: items.slice(-14)};
+    }""")
+
+
+def _inspect_and_reply_open_chat(
+    page,
+    conn: sqlite3.Connection,
+    state: dict,
+    apply_replies: bool,
+    replied_now: list[dict],
+    escalated_now: list[dict],
+    proactive_now: list[dict],
+    fallback_preview: str = "",
+) -> bool:
+    """Inspect the currently open Zalo conversation; if the creator spoke last (even without a red unread badge!), reply immediately."""
+    replied_fps: dict = state.setdefault("replied_fingerprints", {})
+    proactive_greeted: dict = state.setdefault("proactive_greeted", {})
+
+    chat_info = _read_open_chat_state(page)
+    zalo_name = (chat_info.get("name") or (fallback_preview.split(" ")[0] if fallback_preview else "")).strip()
+    if not zalo_name or zalo_name.lower() in SKIP_ZALO_TITLES:
+        return False
+
+    recent = chat_info.get("recent") or []
+    # Filter out system card lines when checking who spoke last
+    sys_pat = re.compile(r"(trở thành bạn bè|say hello|gửi lời chào|đồng ý kết bạn|became friends|nhấn để gửi lời chào)", re.I)
+    real_msgs = [m for m in recent if not sys_pat.search(m.get("t") or "")]
+    me_msgs = [m for m in real_msgs if m.get("isMe")]
+    already_sent_intro = any(len(m.get("t") or "") >= 60 for m in me_msgs)
+
+    # Case 1: Newly accepted friend with ZERO messages from us yet (only system card or empty)
+    if not real_msgs and not me_msgs:
+        zkey = zalo_name.lower()
+        if zkey in proactive_greeted:
+            return False
+        has_friend_card = any(sys_pat.search(m.get("t") or "") for m in recent) or bool(sys_pat.search(fallback_preview or ""))
+        if not has_friend_card:
+            return False
+        icebreaker = (
+            f"Cảm ơn {zalo_name} đã kết bạn ạ! ❤️ Mình bên vận hành kho tổng Bình Dương (hệ thống đang đẩy >10.000 đơn/ngày trên TikTok Shop VN, mở rộng thêm shop mới Kim Cát Tâm Điện).\n"
+            "Mình gửi bạn 4 quyền lợi KOC chủ lực bên mình:\n"
+            "1️⃣ Duyệt mẫu MIỄN PHÍ hỏa tốc kho Bình Dương + hoa hồng 15–18% (Dao tỉa lông mày, Giá đỡ laptop mini, Bông rửa mặt oval, Khăn lưới bạc);\n"
+            "2️⃣ Clip quay lên đẹp shop tự bơm ngân sách Ads GMV Max 300K–500K₫/ngày kéo view & đơn cho kênh bạn;\n"
+            "3️⃣ Tặng sẵn khung kịch bản viral 20s bên mình đã test nghìn đơn để bạn quay cực nhàn;\n"
+            "4️⃣ Ưu tiên gửi mẫu sớm 20+ mã gia dụng/làm đẹp hot mới về kho!\n"
+            "Bạn nhắn giúp mình ID kênh TikTok (@...) và mã bạn thích quay trước để mình mở link VIP + gửi kịch bản chi tiết ngay nha!"
+        )
+        print(f"  [PROACTIVE ICEBREAKER] Newly accepted friend: {zalo_name}", flush=True)
+        if apply_replies:
+            inp = page.locator("#richInput, div[contenteditable='true'][data-id*='input'], div[contenteditable='true']").last
+            if inp.count() > 0 and inp.is_visible():
+                time.sleep(random.uniform(1.4, 2.6))
+                inp.click(force=True)
+                page.wait_for_timeout(200)
+                page.keyboard.insert_text(icebreaker)
+                page.wait_for_timeout(350)
+                page.keyboard.press("Enter")
+                page.wait_for_timeout(900)
+                proactive_greeted[zkey] = _now_vn()
+                conn.execute(
+                    "UPDATE creators SET zalo_status='已加好友', updated_at=? WHERE lower(nick)=? OR lower(handle)=?",
+                    (_now_vn(), zkey, zkey),
+                )
+                conn.execute(
+                    "INSERT INTO zalo_interactions (handle_lower, zalo_name, direction, intent, message_text, reply_text, needs_boss, created_at) "
+                    "VALUES (?,?,?,?,?,?,?,?)",
+                    ("", zalo_name, "outbound_icebreaker", "L1_ACCEPTED_FRIEND_ICEBREAKER", fallback_preview[:300], icebreaker[:800], 0, _now_vn()),
+                )
+                conn.commit()
+                proactive_now.append({"zalo_name": zalo_name, "preview": fallback_preview[:80]})
+                _save_state_atomic(state)
+                print(f"  [✅ ZALO ICEBREAKER SENT] {zalo_name}", flush=True)
+                return True
+        return False
+
+    # Case 2: If our own message is already the last real message, nothing to reply!
+    if not real_msgs or real_msgs[-1].get("isMe"):
+        return False
+
+    # Merge all consecutive trailing inbound messages from the creator (e.g. "Gửi link ap giúp mình" + "Id taphoathu28")!
+    trailing_in: list[str] = []
+    for m in reversed(real_msgs):
+        if m.get("isMe"):
+            break
+        trailing_in.append(m["t"])
+    trailing_in.reverse()
+    combined_msg = " | ".join(trailing_in).strip()
+    if not combined_msg:
+        return False
+
+    fp = f"{zalo_name}::{combined_msg[:120]}"
+    if fp in replied_fps:
+        return False
+
+    all_in_txt = " ".join(m["t"] for m in real_msgs if not m.get("isMe"))
+    handle = _extract_handle_from_text(combined_msg) or _extract_handle_from_text(all_in_txt + " " + zalo_name)
+    if handle:
+        upsert_creator(
+            conn,
+            {
+                "handle": handle,
+                "nick": zalo_name,
+                "source": "zalo_inbound",
+                "zalo_status": "已报ID待发链",
+                "notes": f"Zalo实时沟通捕获ID: {combined_msg[:120]}",
+            },
+        )
+        conn.commit()
+
+    intent, reply_txt, needs_boss = _classify_and_build_reply(
+        zalo_name,
+        combined_msg,
+        already_sent_intro=already_sent_intro,
+        extracted_handle=handle,
+    )
+    print(f"  [⚡ INSTANT INBOUND] {zalo_name} (handle=@{handle or '?'}) | intent={intent} | msg={combined_msg[:80]}", flush=True)
+
+    if apply_replies:
+        inp = page.locator("#richInput, div[contenteditable='true'][data-id*='input'], div[contenteditable='true']").last
+        if inp.count() > 0 and inp.is_visible():
+            time.sleep(random.uniform(1.3, 2.5))  # Natural 1.3–2.5s instant human reply rhythm!
+            inp.click(force=True)
+            page.wait_for_timeout(200)
+            page.keyboard.insert_text(reply_txt)
+            page.wait_for_timeout(350)
+            page.keyboard.press("Enter")
+            page.wait_for_timeout(900)
+            replied_fps[fp] = _now_vn()
+            conn.execute(
+                "INSERT INTO zalo_interactions (handle_lower, zalo_name, direction, intent, message_text, reply_text, needs_boss, created_at) "
+                "VALUES (?,?,?,?,?,?,?,?)",
+                (handle.lower(), zalo_name, "inbound+auto_reply", intent, combined_msg[:500], reply_txt[:800], int(needs_boss), _now_vn()),
+            )
+            conn.commit()
+            replied_now.append({"zalo_name": zalo_name, "handle": handle, "intent": intent, "msg": combined_msg[:100]})
+            _save_state_atomic(state)
+            if needs_boss:
+                escalated_now.append({"zalo_name": zalo_name, "handle": handle, "msg": combined_msg[:160]})
+                _alert_boss_hub(zalo_name, combined_msg, handle)
+            elif handle:
+                try:
+                    subprocess.run(
+                        [
+                            sys.executable,
+                            str(ROOT / "tri_agent_hub" / "hub_cli.py"),
+                            "post",
+                            "--from", "antigravity",
+                            "--to", "all",
+                            "--topic", f"[Zalo 达人已报ID求链] {zalo_name} (@{handle})",
+                            "--content", f"Zalo 达人 [{zalo_name}] 刚秒回并报出 TikTok ID: @{handle}，原话：{combined_msg[:200]}。WF31 已秒回稳住并引导选品，请优先给 @{handle} 发定向邀约！",
+                        ],
+                        timeout=12,
+                        check=False,
+                    )
+                except Exception:
+                    pass
+            print(f"  [✅ ZALO 秒回完成] {zalo_name} (@{handle or '?'}) -> {intent}", flush=True)
+            return True
+    return False
+
+
+def _scan_zalo_page_tick(
+    page,
+    conn: sqlite3.Connection,
+    state: dict,
+    apply_replies: bool = False,
+    max_replies: int = 8,
+    quiet_if_empty: bool = False,
+) -> dict:
+    """Single lightweight scan tick on an already-open Zalo Web page (active chat + sidebar unread + unreplied previews)."""
+    replied_now: list[dict] = []
+    escalated_now: list[dict] = []
+    proactive_now: list[dict] = []
+
+    body_txt = page.evaluate("() => (document.body.innerText || '').slice(0, 1500)")
+    if any(k in body_txt for k in ("Quét mã QR", "Đăng nhập Zalo", "Log in to Zalo", "QR code", "id.zalo.me")) or "id.zalo.me" in (page.url or ""):
+        print("[WF31 等待老板扫码] Zalo Web 当前未登录！请双击 d:\\tk视频工作站\\一键登录Zalo网页端_供KOC自动客服复用.bat 用手机 Zalo 扫码登录一次（绝不绕过登录/验证）。", flush=True)
+        return {"ok": False, "login_required": True, "replied_count": 0, "proactive_count": 0, "escalated_count": 0}
+
+    # STEP A: Check CURRENTLY OPEN chat pane immediately (catches replies even when red badge was cleared!)
+    _inspect_and_reply_open_chat(page, conn, state, apply_replies, replied_now, escalated_now, proactive_now)
+
+    # STEP B: Scan left sidebar for unread threads + top unreplied threads (not starting with Bạn:/You:)
+    scan_res = page.evaluate("""() => {
+        const candidates = [];
+        const convs = document.querySelectorAll('.msg-item, [id^="conv-item"], [data-id="div_Conv_Item"]');
+        let idx = 0;
+        for (const el of convs) {
+            const r = el.getBoundingClientRect();
+            if (r.width < 120 || r.height < 40 || r.x > 420 || r.y < 80 || r.y > 900) continue;
+            const t = (el.innerText || '').replace(/\\s+/g, ' ').trim();
+            if (!t) continue;
+            const low = t.toLowerCase();
+            if (low.includes('my documents') || low.includes('cloud của tôi') || low.includes('truyền file')) continue;
+            const isSelected = (el.className || '').includes('selected') || (el.className || '').includes('active');
+            const hasUnread = !!(el.querySelector('.unread-count, .conv-unread-cnt, [class*="unread"], .fa-num-unread, .badge-unread'));
+            const lastByMe = low.includes('bạn:') || low.includes('you:');
+            if (hasUnread || (!isSelected && !lastByMe && idx < 6)) {
+                candidates.push({x: r.x + r.width / 2, y: r.y + r.height / 2, preview: t.slice(0, 150), hasUnread});
+            }
+            idx++;
+        }
+        return candidates.slice(0, 10);
+    }""")
+    checked_sidebar_fps: dict = state.setdefault("sidebar_checked_previews", {})
+    pending_cands = []
+    for c in (scan_res or []):
+        prev_key = c["preview"][:100]
+        if c["hasUnread"] or (prev_key not in checked_sidebar_fps):
+            pending_cands.append(c)
+
+    if (not quiet_if_empty) or pending_cands or replied_now or proactive_now:
+        print(
+            f"[WF31 ZALO TICK {_now_vn()}] active_replied={len(replied_now)} | sidebar_cands={len(pending_cands)} | apply={apply_replies}",
+            flush=True,
+        )
+
+    for c in pending_cands[:max_replies]:
+        page.mouse.click(c["x"], c["y"])
+        page.wait_for_timeout(900)
+        _inspect_and_reply_open_chat(
+            page, conn, state, apply_replies, replied_now, escalated_now, proactive_now, fallback_preview=c["preview"]
+        )
+        checked_sidebar_fps[c["preview"][:100]] = _now_vn()
+        # Keep sidebar_checked_previews bounded
+        if len(checked_sidebar_fps) > 120:
+            for old_k in list(checked_sidebar_fps.keys())[:40]:
+                checked_sidebar_fps.pop(old_k, None)
+        _save_state_atomic(state)
+
+    return {
+        "ok": True,
+        "login_required": False,
+        "replied_count": len(replied_now),
+        "proactive_count": len(proactive_now),
+        "escalated_count": len(escalated_now),
+        "replied": replied_now,
+        "proactive": proactive_now,
+        "escalated": escalated_now,
+    }
+
+
 def poll_zalo_once(apply_replies: bool = False, cdp_port: int = 9225, max_replies: int = 8) -> dict:
-    """Inspect Zalo Web unread threads and passively reply to inbound creator messages."""
+    """Single-shot Zalo Web poll & instant reply (acquires CDP 9225 lock cleanly)."""
     ensure_zalo_cdp(port=cdp_port)
     conn = init_db(DB_PATH)
     state = json.loads(STATE_PATH.read_text(encoding="utf-8")) if STATE_PATH.exists() else {"replied_fingerprints": {}}
-    replied_fps: dict = state.setdefault("replied_fingerprints", {})
-
-    replied_now: list[dict] = []
-    escalated_now: list[dict] = []
-    login_required = False
-
     try:
         with acquire_cdp_lock("WF31_ZALO_CS", wait_timeout_s=120, port=cdp_port):
             with sync_playwright() as p:
                 br = p.chromium.connect_over_cdp(f"http://127.0.0.1:{cdp_port}", timeout=20000)
                 ctx = br.contexts[0]
-                page = None
-                for pg in ctx.pages:
-                    if "chat.zalo.me" in (pg.url or ""):
-                        page = pg
-                        break
+                page = next((pg for pg in ctx.pages if "chat.zalo.me" in (pg.url or "")), None)
                 if page is None:
                     page = ctx.new_page()
                     page.goto(ZALO_URL, wait_until="domcontentloaded", timeout=35000)
-                page.wait_for_timeout(3500)
-
-                body_txt = page.evaluate("() => (document.body.innerText || '').slice(0, 1500)")
-                if any(k in body_txt for k in ("Quét mã QR", "Đăng nhập Zalo", "Log in to Zalo", "QR code", "id.zalo.me")) or "id.zalo.me" in (page.url or ""):
-                    login_required = True
-                    print("[WF31 等待老板扫码] Zalo Web 当前未登录！请双击 d:\\tk视频工作站\\一键登录Zalo网页端_供KOC自动客服复用.bat 用手机 Zalo 扫码登录一次（绝不绕过登录/验证）。", flush=True)
-                    return {"ok": False, "login_required": True, "replied": 0}
-
-                # Scan left sidebar for unread conversation badges (red unread pills in x < 420)
-                unread_items = page.evaluate("""() => {
-                    const hits = [];
-                    const convs = document.querySelectorAll('.msg-item, [id^="conv-item"], [data-id="div_Conv_Item"]');
-                    for (const el of convs) {
-                        const r = el.getBoundingClientRect();
-                        if (r.width < 120 || r.height < 40 || r.x > 420 || r.y < 80 || r.y > 900) continue;
-                        const hasUnread = !!(el.querySelector('.unread-count, .conv-unread-cnt, [class*="unread"], .fa-num-unread, .badge-unread'));
-                        if (!hasUnread) continue;
-                        const t = (el.innerText || '').replace(/\\s+/g, ' ').trim();
-                        if (t) hits.push({x: r.x + r.width / 2, y: r.y + r.height / 2, preview: t.slice(0, 120)});
-                    }
-                    return hits.slice(0, 12);
-                }""")
-                print(f"[WF31 ZALO POLL {_now_vn()}] unread_threads={len(unread_items)} | apply={apply_replies}", flush=True)
-
-                for item in unread_items[:max_replies]:
-                    page.mouse.click(item["x"], item["y"])
-                    page.wait_for_timeout(random.randint(1800, 3000))
-
-                    # Read conversation title (Zalo name) and latest inbound message bubble
-                    chat_info = page.evaluate("""() => {
-                        const hdr = document.querySelector('.header-title, [data-id="lbl_ChatTitle"], .chat-header .truncate');
-                        const name = hdr ? (hdr.innerText || '').trim() : '';
-                        const bubbles = Array.from(document.querySelectorAll('.chat-message, [data-id*="msg"], .card--text'));
-                        const recent = [];
-                        for (const b of bubbles.slice(-8)) {
-                            const t = (b.innerText || '').replace(/\\s+/g, ' ').trim();
-                            const isMe = (b.className || '').includes('me') || !!(b.closest('.me'));
-                            if (t) recent.push({isMe, t: t.slice(0, 300)});
-                        }
-                        return {name, recent};
-                    }""")
-                    zalo_name = chat_info.get("name") or item["preview"].split(" ")[0]
-                    inbound = [m["t"] for m in (chat_info.get("recent") or []) if not m["isMe"]]
-                    last_msg = inbound[-1] if inbound else item["preview"]
-                    fp = f"{zalo_name}::{last_msg[:80]}"
-                    if fp in replied_fps:
-                        continue
-
-                    handle = _extract_handle_from_text(" ".join(inbound[-4:]) + " " + zalo_name)
-                    if handle:
-                        upsert_creator(
-                            conn,
-                            {
-                                "handle": handle,
-                                "nick": zalo_name,
-                                "source": "zalo_inbound",
-                                "zalo_status": "已加好友",
-                                "notes": f"Zalo来信自动建档: {last_msg[:100]}",
-                            },
-                        )
-                        conn.commit()
-
-                    intent, reply_txt, needs_boss = _classify_and_build_reply(zalo_name, last_msg)
-                    print(f"  [INBOUND] {zalo_name} (handle=@{handle or '?'}) | intent={intent} | msg={last_msg[:60]}", flush=True)
-
-                    if apply_replies:
-                        inp = page.locator("#richInput, div[contenteditable='true'][data-id*='input'], div[contenteditable='true']").last
-                        if inp.count() > 0 and inp.is_visible():
-                            time.sleep(random.uniform(2.2, 4.8))  # Humanized anti-ban delay!
-                            inp.click(force=True)
-                            page.wait_for_timeout(300)
-                            page.keyboard.insert_text(reply_txt)
-                            page.wait_for_timeout(500)
-                            page.keyboard.press("Enter")
-                            page.wait_for_timeout(1200)
-                            replied_fps[fp] = _now_vn()
-                            conn.execute(
-                                "INSERT INTO zalo_interactions (handle_lower, zalo_name, direction, intent, message_text, reply_text, needs_boss, created_at) "
-                                "VALUES (?,?,?,?,?,?,?,?)",
-                                (handle.lower(), zalo_name, "inbound+auto_reply", intent, last_msg[:500], reply_txt[:800], int(needs_boss), _now_vn()),
-                            )
-                            conn.commit()
-                            replied_now.append({"zalo_name": zalo_name, "handle": handle, "intent": intent, "msg": last_msg[:80]})
-                            if needs_boss:
-                                escalated_now.append({"zalo_name": zalo_name, "handle": handle, "msg": last_msg[:160]})
-                                _alert_boss_hub(zalo_name, last_msg, handle)
-                            print(f"  [✅ ZALO AUTO-REPLIED] {zalo_name} -> {intent}", flush=True)
+                    page.wait_for_timeout(3000)
+                else:
+                    page.wait_for_timeout(800)
+                res = _scan_zalo_page_tick(page, conn, state, apply_replies=apply_replies, max_replies=max_replies, quiet_if_empty=False)
+                _save_state_atomic(state)
+                return res
     finally:
         conn.close()
 
-    STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
-    return {
-        "ok": True,
-        "login_required": login_required,
-        "replied_count": len(replied_now),
-        "escalated_count": len(escalated_now),
-        "replied": replied_now,
-        "escalated": escalated_now,
-    }
+
+def run_realtime_loop(apply_replies: bool = True, cdp_port: int = 9225, interval_s: int = 5) -> None:
+    """TRUE 5-second persistent real-time Zalo KOC auto-responder (秒回即时沟通).
+    Holds a lightweight persistent CDP connection and yields automatically whenever WF31_ZALO_ADD runs!
+    """
+    from cdp_lock import lock_path_for_port
+    lock_file = lock_path_for_port(cdp_port)
+    print(f"=== ⚡ WF31 Zalo Web KOC 秒回实时客服常驻启动 | apply={apply_replies} | interval={interval_s}s | CDP={cdp_port} ===", flush=True)
+    last_hb = 0.0
+    while True:
+        try:
+            # Yield cleanly if an add-batch job holds CDP 9225 lock
+            if lock_file.exists():
+                time.sleep(3)
+                continue
+            ensure_zalo_cdp(port=cdp_port)
+            conn = init_db(DB_PATH)
+            try:
+                with sync_playwright() as p:
+                    br = p.chromium.connect_over_cdp(f"http://127.0.0.1:{cdp_port}", timeout=20000)
+                    ctx = br.contexts[0]
+                    page = next((pg for pg in ctx.pages if "chat.zalo.me" in (pg.url or "")), None)
+                    if page is None:
+                        page = ctx.new_page()
+                        page.goto(ZALO_URL, wait_until="domcontentloaded", timeout=35000)
+                        page.wait_for_timeout(3000)
+                    while True:
+                        if lock_file.exists():
+                            print("[WF31 REALTIME] 检测到加人任务持锁，礼让 5s...", flush=True)
+                            break
+                        state = json.loads(STATE_PATH.read_text(encoding="utf-8")) if STATE_PATH.exists() else {"replied_fingerprints": {}}
+                        res = _scan_zalo_page_tick(page, conn, state, apply_replies=apply_replies, max_replies=8, quiet_if_empty=True)
+                        now = time.time()
+                        if res.get("login_required"):
+                            time.sleep(30)
+                        else:
+                            if now - last_hb >= 600:
+                                print(f"[WF31 REALTIME HEARTBEAT {_now_vn()}] 在线监听中 (每 {interval_s}s 毫秒级检测)...", flush=True)
+                                last_hb = now
+                            time.sleep(max(3, interval_s))
+            finally:
+                conn.close()
+        except Exception as exc:
+            print(f"[WF31 REALTIME WARN] reconnect in 8s: {exc}", flush=True)
+            time.sleep(8)
 
 
 def add_friend_batch(
@@ -428,15 +696,16 @@ def add_friend_batch(
         conn.close()
         return {"ok": True, "added": 0, "reason": "daily_cap_reached", "already_today": already_today}
 
-    # Prioritize Gió Mát proven winners -> Thế Giới S-tier -> Kim Cát S/A tier
+    # Prioritize highest 30d GMV S-tier creators FIRST across proven winner sources -> Kim Cát S/A tier!
     targets = conn.execute(
         """SELECT handle_lower, handle, nick, zalo_phone, products_cooperated, source, gmv_vnd
            FROM creators
            WHERE length(zalo_phone) >= 9
              AND (zalo_status IS NULL OR zalo_status IN ('', '未建联', 'extracted_pending_add'))
-           ORDER BY CASE WHEN source LIKE '%giomat%' THEN 0 WHEN source LIKE '%thegioi%' THEN 1 ELSE 2 END,
-                    CASE tier WHEN 'S' THEN 1 WHEN 'A' THEN 2 WHEN 'B' THEN 3 ELSE 4 END,
-                    gmv_vnd DESC
+           ORDER BY CASE WHEN gmv_vnd >= 50000000 THEN 0 WHEN gmv_vnd >= 10000000 THEN 1 ELSE 2 END,
+                    gmv_vnd DESC,
+                    CASE WHEN source LIKE '%giomat%' THEN 0 WHEN source LIKE '%thegioi%' THEN 1 ELSE 2 END,
+                    CASE tier WHEN 'S' THEN 1 WHEN 'A' THEN 2 WHEN 'B' THEN 3 ELSE 4 END
            LIMIT ?""",
         (remaining_quota,),
     ).fetchall()
@@ -565,7 +834,7 @@ def main():
     ap.add_argument("--loop", action="store_true", help="Run continuous 3-5 min passive polling loop")
     ap.add_argument("--add-batch", action="store_true", help="Safely add a daily-capped batch (<=12/day) of top S/A Zalo creators")
     ap.add_argument("--max-add", type=int, default=10, help="Max friend requests this batch (hard capped at 12/day)")
-    ap.add_argument("--interval-s", type=int, default=240, help="Base polling interval in seconds (default 240s)")
+    ap.add_argument("--interval-s", type=int, default=5, help="Polling interval in seconds (default 5s real-time instant reply)")
     ap.add_argument("--cdp-port", type=int, default=9225)
     ap.add_argument("--open-login", action="store_true", help="Only open dedicated Zalo Web CDP 9225 window for QR login")
     args = ap.parse_args()
@@ -585,13 +854,17 @@ def main():
         print(json.dumps(res, ensure_ascii=False, indent=2), flush=True)
         return
 
+    if args.interval_s <= 30:
+        run_realtime_loop(apply_replies=args.apply, cdp_port=args.cdp_port, interval_s=max(3, args.interval_s))
+        return
+
     print(f"=== 💬 WF31 Zalo Web KOC 自动客服常驻启动 | apply={args.apply} | CDP={args.cdp_port} ===", flush=True)
     while True:
         try:
             poll_zalo_once(apply_replies=args.apply, cdp_port=args.cdp_port)
         except Exception as exc:
             print(f"[WF31 WARN] poll error: {exc}", flush=True)
-        sleep_s = max(120, args.interval_s + random.randint(-30, 45))
+        sleep_s = max(30, args.interval_s + random.randint(-10, 15))
         time.sleep(sleep_s)
 
 

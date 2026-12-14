@@ -14,10 +14,10 @@ from __future__ import annotations
 SKU_PROMO_CARDS: dict[str, dict] = {
     "dishcloth_zero_vn": {
         "badge": "DEAL HOT · FREESHIP",
-        "title": "Khăn Lưới Bạc Không Dính Dầu",
-        "price_line1": "20 MIẾNG: 34.000đ (BÁN CHẠY)",
-        "price_line2": "10 MIẾNG: 25K  |  50 MIẾNG: 65K",
-        "cta": "BẤM GIỎ HÀNG CHỐT 20 MIẾNG >>",
+        "title": "Khăn Lưới Bạc 1 Lớp Không Dính Dầu",
+        "price_line1": "10 MIẾNG: 19K  |  20 MIẾNG: 34K",
+        "price_line2": "50 MIẾNG: 65K (NÊN MUA)",
+        "cta": "BẤM GIỎ HÀNG CHỐT COMBO >>",
     },
     "eyebrow_razor_fulltest": {
         "badge": "DEAL ĐẸP · FREESHIP",
