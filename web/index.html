@@ -1558,8 +1558,30 @@ function formatTerminalLogs(lines) {
 let wasRunning = false;
 let wasRenderRunning = false;
 let liveTickCount = 0;
+let _pollTaskBusy = false;
+let _pollTaskFails = 0;
 async function pollTask() {
-  const t = await fetch("/api/task").then(r => r.json());
+  if (_pollTaskBusy) return;
+  _pollTaskBusy = true;
+  let t;
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), 6000);
+  try {
+    const resp = await fetch("/api/task", { signal: ctrl.signal });
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    t = await resp.json();
+    _pollTaskFails = 0;
+  } catch (e) {
+    _pollTaskFails++;
+    if (_pollTaskFails >= 3) {
+      const pill = document.getElementById("heroTaskPill");
+      if (pill) pill.textContent = "🔄 服务重连中（WF0 守护 15s 自动拉起）...";
+    }
+    return;
+  } finally {
+    clearTimeout(tid);
+    _pollTaskBusy = false;
+  }
   const rt = t.render_task || { running: false, progress: { current: 0, total: 0, pct: 0, detail: "" } };
   const dot = document.getElementById("heroDot");
   const pill = document.getElementById("heroTaskPill");

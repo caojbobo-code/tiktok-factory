@@ -28,6 +28,38 @@ import time
 from urllib.parse import parse_qs, unquote, urlparse
 import zipfile
 
+_SERVER_STARTED_AT = time.time()
+_CLIENT_DISCONNECT_WINERRORS = {10053, 10054, 10038, 10058, 10057}
+
+
+def _is_client_disconnect(exc: BaseException) -> bool:
+    if isinstance(exc, (ConnectionAbortedError, ConnectionResetError, BrokenPipeError, TimeoutError, socket.timeout)):
+        return True
+    if isinstance(exc, OSError) and getattr(exc, "winerror", None) in _CLIENT_DISCONNECT_WINERRORS:
+        return True
+    return False
+
+
+class HardenedThreadingHTTPServer(ThreadingHTTPServer):
+    """Windows-hardened HTTP/1.1 ThreadingHTTPServer with exclusive port binding."""
+    allow_reuse_address = False
+    daemon_threads = True
+    request_queue_size = 64
+
+    def server_bind(self):
+        if os.name == "nt" and hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            try:
+                self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            except Exception:
+                pass
+        super().server_bind()
+
+    def handle_error(self, request, client_address):
+        _, exc, _ = sys.exc_info()
+        if exc is not None and _is_client_disconnect(exc):
+            return
+        super().handle_error(request, client_address)
+
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT / "workflows") not in sys.path:
     sys.path.insert(0, str(ROOT / "workflows"))
@@ -845,8 +877,33 @@ def get_sku_status(sku_id: str) -> dict:
 
 
 class FactoryHandler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def setup(self):
+        super().setup()
+        try:
+            self.request.settimeout(30.0)
+        except Exception:
+            pass
+
+    def handle(self):
+        try:
+            super().handle()
+        except Exception as exc:
+            if not _is_client_disconnect(exc):
+                raise
+
     def log_message(self, fmt, *args):
         pass
+
+    def _safe_write(self, data: bytes):
+        try:
+            self.wfile.write(data)
+        except Exception as exc:
+            if _is_client_disconnect(exc):
+                self.close_connection = True
+                return
+            raise
 
     def _send_json(self, obj, status: int = 200):
         body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
@@ -855,7 +912,7 @@ class FactoryHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(body)
+        self._safe_write(body)
 
     def _read_json(self) -> dict:
         n = int(self.headers.get("Content-Length", "0"))
@@ -876,12 +933,35 @@ class FactoryHandler(BaseHTTPRequestHandler):
         if download:
             self.send_header("Content-Disposition", f'attachment; filename="{fpath.name}"')
         self.end_headers()
-        self.wfile.write(data)
+        self._safe_write(data)
 
     def do_GET(self):
+        try:
+            self._do_GET_impl()
+        except Exception as exc:
+            if _is_client_disconnect(exc):
+                self.close_connection = True
+                return
+            print(f"[WEB8788 GET ERR] {self.path}: {exc}", flush=True)
+            self.close_connection = True
+            try:
+                self._send_json({"ok": False, "error": str(exc)}, 500)
+            except Exception:
+                pass
+
+    def _do_GET_impl(self):
         parsed = urlparse(self.path)
         path = parsed.path
         qs = parse_qs(parsed.query)
+
+        if path == "/api/health":
+            self._send_json({
+                "ok": True,
+                "service": "tiktok_factory_webui",
+                "pid": os.getpid(),
+                "uptime_s": round(time.time() - _SERVER_STARTED_AT, 1),
+            })
+            return
 
         if path in ("/", "/index.html"):
             self._serve_file(WEB_DIR / "index.html")
@@ -1012,11 +1092,25 @@ class FactoryHandler(BaseHTTPRequestHandler):
             self.send_header("Content-Disposition", f'attachment; filename="{sku_id}_outputs.zip"')
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
-            self.wfile.write(data)
+            self._safe_write(data)
             return
         self.send_error(404, "Not found")
 
     def do_POST(self):
+        try:
+            self._do_POST_impl()
+        except Exception as exc:
+            if _is_client_disconnect(exc):
+                self.close_connection = True
+                return
+            print(f"[WEB8788 POST ERR] {self.path}: {exc}", flush=True)
+            self.close_connection = True
+            try:
+                self._send_json({"ok": False, "error": str(exc)}, 500)
+            except Exception:
+                pass
+
+    def _do_POST_impl(self):
         parsed = urlparse(self.path)
         path = parsed.path
         body = self._read_json()
@@ -1407,12 +1501,16 @@ class FactoryHandler(BaseHTTPRequestHandler):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--host", default="0.0.0.0")
     ap.add_argument("--port", type=int, default=8788)
     args = ap.parse_args()
     _reattach_existing_tasks()
-    srv = ThreadingHTTPServer((args.host, args.port), FactoryHandler)
-    print(f"TikTok Factory AI Command Center listening on http://127.0.0.1:{args.port} (LAN: http://<本机IP>:{args.port})", flush=True)
+    try:
+        srv = HardenedThreadingHTTPServer((args.host, args.port), FactoryHandler)
+    except OSError as exc:
+        print(f"TikTok Factory WebUI port {args.host}:{args.port} already in use ({exc}); exiting duplicate cleanly.", flush=True)
+        return
+    print(f"TikTok Factory AI Command Center listening on http://127.0.0.1:{args.port} (bind={args.host}, PID={os.getpid()})", flush=True)
     srv.serve_forever()
 
 

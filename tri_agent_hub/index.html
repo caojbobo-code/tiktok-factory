@@ -1700,8 +1700,54 @@ function renderScout(d) {
   }).join("") || `<div style="color:var(--dim);padding:30px">选品官正在从 FastMoss 专业版拉取最新热榜...</div>`;
 }
 
+const _sfInFlight = new Set();
+let _hubConsecFail = 0;
+function _setHubConnBanner(offline) {
+  let el = document.getElementById("hubConnToast");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "hubConnToast";
+    el.style.cssText = "position:fixed;bottom:16px;right:18px;z-index:9999;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700;backdrop-filter:blur(8px);display:none;box-shadow:0 8px 24px rgba(0,0,0,.45)";
+    document.body.appendChild(el);
+  }
+  if (offline) {
+    el.style.display = "block";
+    el.style.background = "rgba(245,158,11,.92)";
+    el.style.color = "#111827";
+    el.textContent = "🔄 看板服务重连中（WF0 守护 15 秒内自动拉起，无需刷新）...";
+  } else {
+    el.style.display = "none";
+  }
+}
+async function _runSingleFlight(key, fn) {
+  if (_sfInFlight.has(key)) return;
+  _sfInFlight.add(key);
+  try { await fn(); } catch (e) { console.warn("poll err:", key, e); }
+  finally { _sfInFlight.delete(key); }
+}
+async function _fetchJsonTimeout(url, timeoutMs = 10000) {
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const r = await fetch(url, { signal: ctrl.signal });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return await r.json();
+  } finally {
+    clearTimeout(tid);
+  }
+}
+
 async function refresh(forceScroll) {
-  const d = await fetch("/api/overview?channel=general").then(r => r.json());
+  let d;
+  try {
+    d = await _fetchJsonTimeout("/api/overview?channel=general", 10000);
+    _hubConsecFail = 0;
+    _setHubConnBanner(false);
+  } catch (e) {
+    _hubConsecFail++;
+    if (_hubConsecFail >= 3) _setHubConnBanner(true);
+    return;
+  }
   latestData = d;
   renderKanban(d);
   renderScout(d);
@@ -3772,22 +3818,22 @@ async function decideApproval(id, decision) {
   if (!r.ok) alert("操作失败: " + (r.error || ""));
   refreshApprovals();
 }
-setInterval(() => { if (currentView === "live") refreshLive(); }, 2000);
-setInterval(() => { if (currentView === "live") refreshLiveFrame(); }, 5000);
+setInterval(() => { if (currentView === "live") _runSingleFlight("live", refreshLive); }, 2500);
+setInterval(() => { if (currentView === "live") _runSingleFlight("frame", refreshLiveFrame); }, 5000);
 setInterval(() => {
-  if (["kanban", "chat", "workflows", "scout"].includes(currentView)) refresh(false);
-  if (currentView === "workflows") refreshWorkflows();
-  if (["kanban", "workflows"].includes(currentView)) refreshPatrol();
-}, 3000);
+  if (["kanban", "chat", "workflows", "scout"].includes(currentView)) _runSingleFlight("overview", () => refresh(false));
+  if (currentView === "workflows") _runSingleFlight("workflows", refreshWorkflows);
+  if (["kanban", "workflows"].includes(currentView)) _runSingleFlight("patrol", refreshPatrol);
+}, 3500);
 setInterval(() => {
-  if (currentView === "cockpit") refreshCockpit();
-  if (currentView === "live") refreshPnl();
-  if (currentView === "ops") refreshOps();
-  if (currentView === "affiliate") refreshAffiliate();
-  if (currentView === "scout-pool") refreshScoutPool();
-  if (currentView === "approvals") refreshApprovals();
+  if (currentView === "cockpit") _runSingleFlight("cockpit", refreshCockpit);
+  if (currentView === "live") _runSingleFlight("pnl", refreshPnl);
+  if (currentView === "ops") _runSingleFlight("ops", refreshOps);
+  if (currentView === "affiliate") _runSingleFlight("affiliate", refreshAffiliate);
+  if (currentView === "scout-pool") _runSingleFlight("scoutPool", refreshScoutPool);
+  if (currentView === "approvals") _runSingleFlight("approvals", refreshApprovals);
 }, 15000);
-setInterval(() => { if (currentView === "workflows") { refreshDisk(); refreshBrowsers(); } }, 30000);
+setInterval(() => { if (currentView === "workflows") { _runSingleFlight("disk", refreshDisk); _runSingleFlight("browsers", refreshBrowsers); } }, 30000);
 
 let audLabCache = null;
 let audLabFilter = "all";
@@ -4596,20 +4642,30 @@ async function standaloneAction(id, action, btn) {
   }
 }
 
-// Initial boot
-refresh(true);
-refreshCockpit();
-refreshAutonomyBanner();
-refreshLive();
-refreshPnl();
-refreshAuditorLab();
-refreshWorkflows();
-refreshPatrol();
-refreshApprovals();
-refreshScoutPool();
-refreshStandaloneOverview();
-refreshVocOverview();
-setTimeout(() => { refreshOps(); refreshAffiliate(); refreshDisk(); refreshAiHooks(); refreshBrowsers(); }, 500);
+// Initial boot (staggered so Chrome's 6-connection pool never saturates)
+_runSingleFlight("overview", () => refresh(true));
+_runSingleFlight("cockpit", refreshCockpit);
+_runSingleFlight("autonomy", refreshAutonomyBanner);
+_runSingleFlight("workflows", refreshWorkflows);
+setTimeout(() => {
+  _runSingleFlight("live", refreshLive);
+  _runSingleFlight("pnl", refreshPnl);
+  _runSingleFlight("patrol", refreshPatrol);
+  _runSingleFlight("approvals", refreshApprovals);
+}, 350);
+setTimeout(() => {
+  _runSingleFlight("auditorLab", refreshAuditorLab);
+  _runSingleFlight("scoutPool", refreshScoutPool);
+  _runSingleFlight("standalone", refreshStandaloneOverview);
+  _runSingleFlight("voc", refreshVocOverview);
+}, 800);
+setTimeout(() => {
+  _runSingleFlight("ops", refreshOps);
+  _runSingleFlight("affiliate", refreshAffiliate);
+  _runSingleFlight("disk", refreshDisk);
+  _runSingleFlight("aiHooks", refreshAiHooks);
+  _runSingleFlight("browsers", refreshBrowsers);
+}, 1300);
 </script>
 </body>
 </html>

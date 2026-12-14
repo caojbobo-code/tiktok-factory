@@ -35,12 +35,52 @@ import disk_janitor
 import wf7_ai_hook_generator as wf7_mod
 
 STATE_FILE = ROOT / "config/wf0_watchdog_state.json"
+LOG_FILE = ROOT / "config/logs/wf0_watchdog.log"
 CORE4_SKUS = "bathroom_magic_eraser_vn,oval_face_sponge_vn,dishcloth_zero_vn,laptop_stand_mini_vn,eyebrow_razor_fulltest"
 CORE4_PIDS = "1739046218178463118,1738967422904927630,1738703397814371726,1738967337902704014,1738679748299097486"
 
 ES_CONTINUOUS = 0x80000000
 ES_SYSTEM_REQUIRED = 0x00000001
 ES_DISPLAY_REQUIRED = 0x00000002
+_MUTEX_HANDLE = None
+
+
+def _log(msg: str):
+    line = f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] {msg}"
+    try:
+        print(line, flush=True)
+    except Exception:
+        pass
+    try:
+        LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
+        if LOG_FILE.exists() and LOG_FILE.stat().st_size > 2 * 1024 * 1024:
+            tail = LOG_FILE.read_text(encoding="utf-8", errors="replace").splitlines()[-400:]
+            LOG_FILE.write_text("\n".join(tail) + "\n", encoding="utf-8")
+        with open(LOG_FILE, "a", encoding="utf-8", errors="replace") as f:
+            f.write(line + "\n")
+    except Exception:
+        pass
+
+
+def _acquire_singleton_mutex() -> bool:
+    """Use a Win32 Named Mutex so duplicate WF0 launches exit cleanly without killing the live watchdog."""
+    global _MUTEX_HANDLE
+    if os.name != "nt":
+        return True
+    try:
+        k32 = ctypes.windll.kernel32
+        k32.SetLastError(0)
+        h = k32.CreateMutexW(None, False, "Local\\TKFactory_WF0_Watchdog_Singleton")
+        err = k32.GetLastError()
+        if not h:
+            return True
+        if err == 183:  # ERROR_ALREADY_EXISTS
+            k32.CloseHandle(h)
+            return False
+        _MUTEX_HANDLE = h
+        return True
+    except Exception:
+        return True
 
 
 def keep_windows_awake() -> bool:
@@ -59,6 +99,19 @@ def keep_windows_awake() -> bool:
 def _pid_alive(pid: int) -> bool:
     if pid <= 0 or pid == os.getpid():
         return False
+    if os.name == "nt":
+        # CRITICAL: Never call os.kill(pid, 0) on Windows — it calls TerminateProcess(pid, 0) and KILLS the process!
+        try:
+            k32 = ctypes.windll.kernel32
+            h = k32.OpenProcess(0x1000, False, int(pid))  # PROCESS_QUERY_LIMITED_INFORMATION
+            if not h:
+                return k32.GetLastError() == 5
+            code = ctypes.c_ulong(0)
+            ok = k32.GetExitCodeProcess(h, ctypes.byref(code))
+            k32.CloseHandle(h)
+            return bool(ok) and code.value == 259  # STILL_ACTIVE
+        except Exception:
+            return False
     try:
         os.kill(pid, 0)
         return True
@@ -68,12 +121,22 @@ def _pid_alive(pid: int) -> bool:
         return False
 
 
-def http_ok(url: str, timeout: int = 5) -> bool:
+def http_ok(url: str, timeout: float = 3.0) -> bool:
     try:
         with urllib.request.urlopen(url, timeout=timeout) as r:
             return r.status == 200
     except Exception:
         return False
+
+
+def http_ok_retry(urls: list[str], attempts: int = 2, timeout: float = 3.0, gap_s: float = 1.0) -> bool:
+    for i in range(max(1, attempts)):
+        for u in urls:
+            if http_ok(u, timeout=timeout):
+                return True
+        if i + 1 < attempts:
+            time.sleep(gap_s)
+    return False
 
 
 def http_json(url: str, payload: dict | None = None, timeout: int = 12) -> dict:
@@ -87,16 +150,95 @@ def http_json(url: str, payload: dict | None = None, timeout: int = 12) -> dict:
 def spawn_detached(cmd: list[str], log_name: str):
     log_dir = ROOT / "config/logs"
     log_dir.mkdir(parents=True, exist_ok=True)
-    lf = open(log_dir / log_name, "a", encoding="utf-8", errors="replace")
-    kwargs: dict = {"cwd": str(ROOT), "stdin": subprocess.DEVNULL, "stdout": lf, "stderr": subprocess.STDOUT}
-    if os.name == "nt":
-        kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP | getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
-    subprocess.Popen(cmd, **kwargs)
+    log_path = log_dir / log_name
+    try:
+        if log_path.exists() and log_path.stat().st_size > 5 * 1024 * 1024:
+            tail = log_path.read_text(encoding="utf-8", errors="replace").splitlines()[-500:]
+            log_path.write_text("\n".join(tail) + "\n", encoding="utf-8")
+    except Exception:
+        pass
+    env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1", PYTHONUNBUFFERED="1")
+    lf = open(log_path, "a", encoding="utf-8", errors="replace")
+    try:
+        kwargs: dict = {
+            "cwd": str(ROOT),
+            "stdin": subprocess.DEVNULL,
+            "stdout": lf,
+            "stderr": subprocess.STDOUT,
+            "env": env,
+            "close_fds": True,
+        }
+        if os.name == "nt":
+            base_flags = (
+                subprocess.CREATE_NEW_PROCESS_GROUP
+                | getattr(subprocess, "DETACHED_PROCESS", 0x00000008)
+                | getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+            )
+            breakaway = getattr(subprocess, "CREATE_BREAKAWAY_FROM_JOB", 0x01000000)
+            try:
+                subprocess.Popen(cmd, creationflags=(base_flags | breakaway), **kwargs)
+            except OSError:
+                subprocess.Popen(cmd, creationflags=base_flags, **kwargs)
+        else:
+            subprocess.Popen(cmd, start_new_session=True, **kwargs)
+    finally:
+        lf.close()
+
+
+def _kill_hung_port_listener(port: int, script_hint: str) -> list[int]:
+    """Terminate ONLY unresponsive python listeners still holding `port` matching `script_hint`."""
+    if os.name != "nt":
+        return []
+    ps = (
+        f"$pids = Get-NetTCPConnection -LocalPort {int(port)} -State Listen -ErrorAction SilentlyContinue "
+        "| Select-Object -ExpandProperty OwningProcess -Unique; "
+        "$out = @(); "
+        "foreach ($p in $pids) { "
+        "  $proc = Get-CimInstance Win32_Process -Filter \"ProcessId=$p\" -ErrorAction SilentlyContinue; "
+        f"  if ($proc -and $proc.Name -match '^python' -and $proc.CommandLine -match '{script_hint}') {{ $out += [int]$p }} "
+        "}; "
+        "$out | ConvertTo-Json -Compress"
+    )
+    killed: list[int] = []
+    try:
+        kw = {"capture_output": True, "text": True, "timeout": 8, "creationflags": getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)}
+        res = subprocess.run(["powershell", "-NoProfile", "-Command", ps], **kw)
+        raw = (res.stdout or "").strip()
+        if not raw:
+            return []
+        pids = json.loads(raw)
+        if isinstance(pids, int):
+            pids = [pids]
+        for pid in pids:
+            pid_i = int(pid)
+            if pid_i > 0 and pid_i != os.getpid():
+                subprocess.run(["taskkill", "/PID", str(pid_i), "/F"], **kw)
+                killed.append(pid_i)
+    except Exception:
+        pass
+    return killed
+
+
+def _has_running_python_cmd(pattern: str) -> bool:
+    if os.name != "nt":
+        return False
+    ps = (
+        "Get-CimInstance Win32_Process -Filter \"Name like 'python%'\" | "
+        f"Where-Object {{ $_.CommandLine -match '{pattern}' }} | Select-Object -First 1 -ExpandProperty ProcessId"
+    )
+    try:
+        kw = {"capture_output": True, "text": True, "timeout": 8, "creationflags": getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)}
+        res = subprocess.run(["powershell", "-NoProfile", "-Command", ps], **kw)
+        return bool((res.stdout or "").strip())
+    except Exception:
+        return False
 
 
 def save_state(st: dict):
     STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
-    STATE_FILE.write_text(json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp = STATE_FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp, STATE_FILE)
 
 
 def heal_orphan_profile_chrome() -> list[int]:
@@ -137,219 +279,257 @@ def heal_orphan_profile_chrome() -> list[int]:
 
 
 def main():
+    if not _acquire_singleton_mutex():
+        _log("[WF0] Singleton mutex already held by live watchdog; exiting duplicate cleanly.")
+        return
     if STATE_FILE.exists():
         try:
             old = json.loads(STATE_FILE.read_text(encoding="utf-8"))
             old_pid = int(old.get("pid") or 0)
             if _pid_alive(old_pid):
-                print(f"[WF0] Already running as PID={old_pid}; exiting duplicate.", flush=True)
+                _log(f"[WF0] Already running as PID={old_pid}; exiting duplicate cleanly.")
                 return
         except Exception:
             pass
 
     py = silent_win.console_python()
+    last_heavy_lane = 0.0
     last_wf5 = 0.0
     last_wf6 = 0.0
     last_wf7 = 0.0
+    last_wf31_check = 0.0
     last_disk_clean = 0.0
     last_9224_heal = 0.0
-    restarts = {"web8788": 0, "hub8799": 0, "wf4": 0, "wf3": 0, "wf7": 0, "wf10": 0, "cdp9224": 0}
-    print(f"[WF0 7x24 3-Lane Watchdog] Started PID={os.getpid()}", flush=True)
+    restarts = {"web8788": 0, "hub8799": 0, "wf31": 0, "wf4": 0, "wf3": 0, "wf7": 0, "wf10": 0, "cdp9224": 0}
+    wf4_running = wf3_running = wf5_running = wf6_running = wf7_running = wf10_running = wf31_running = False
+    pending_total = 0
+    ai_hooks_total = 0
+    _log(f"[WF0 7x24 Hardened Watchdog] Started PID={os.getpid()} (15s web guard / 60s full lane)")
 
     while True:
-        awake_ok = keep_windows_awake()
-        now = time.time()
-        ts = time.strftime("%Y-%m-%d %H:%M:%S")
-        actions: list[str] = []
+        try:
+            awake_ok = keep_windows_awake()
+            now = time.time()
+            ts = time.strftime("%Y-%m-%d %H:%M:%S")
+            actions: list[str] = []
 
-        # ── LANE A: WebUI :8788 & Hub :8799 ───────────────────────────────────
-        web_up = http_ok("http://127.0.0.1:8788/")
-        if not web_up:
-            spawn_detached([py, "-u", str(ROOT / "web/app.py"), "--host", "127.0.0.1", "--port", "8788"], "web8788.log")
-            restarts["web8788"] += 1
-            actions.append("restarted_web8788")
-            time.sleep(3)
-            web_up = http_ok("http://127.0.0.1:8788/")
+            # ── LANE A (FAST 15s GUARD): WebUI :8788 & Hub :8799 ──────────────
+            web_up = http_ok_retry(["http://127.0.0.1:8788/api/health", "http://127.0.0.1:8788/"], attempts=2, timeout=3.0, gap_s=1.0)
+            if not web_up:
+                killed = _kill_hung_port_listener(8788, r"web[\\/]app\.py")
+                if killed:
+                    actions.append(f"killed_hung_web8788({killed})")
+                    time.sleep(0.6)
+                spawn_detached([py, "-u", str(ROOT / "web/app.py"), "--host", "0.0.0.0", "--port", "8788"], "web8788.log")
+                restarts["web8788"] += 1
+                actions.append("restarted_web8788")
+                for _ in range(12):
+                    time.sleep(0.5)
+                    if http_ok("http://127.0.0.1:8788/api/health", timeout=2.0):
+                        web_up = True
+                        break
 
-        hub_up = http_ok("http://127.0.0.1:8799/api/workflows/status")
-        if not hub_up:
-            spawn_detached([py, "-u", str(ROOT / "tri_agent_hub/hub_web.py"), "--host", "127.0.0.1", "--port", "8799"], "hub8799.log")
-            restarts["hub8799"] += 1
-            actions.append("restarted_hub8799")
-            time.sleep(3)
-            hub_up = http_ok("http://127.0.0.1:8799/api/workflows/status")
+            hub_up = http_ok_retry(["http://127.0.0.1:8799/api/health", "http://127.0.0.1:8799/api/workflows/status"], attempts=2, timeout=3.0, gap_s=1.0)
+            if not hub_up:
+                killed = _kill_hung_port_listener(8799, r"tri_agent_hub[\\/]hub_web\.py")
+                if killed:
+                    actions.append(f"killed_hung_hub8799({killed})")
+                    time.sleep(0.6)
+                spawn_detached([py, "-u", str(ROOT / "tri_agent_hub/hub_web.py"), "--host", "127.0.0.1", "--port", "8799"], "hub8799.log")
+                restarts["hub8799"] += 1
+                actions.append("restarted_hub8799")
+                for _ in range(14):
+                    time.sleep(0.5)
+                    if http_ok("http://127.0.0.1:8799/api/health", timeout=2.0):
+                        hub_up = True
+                        break
 
-        wf4_running = wf3_running = wf5_running = wf6_running = wf7_running = wf10_running = False
-        pending_total = 0
-        ai_hooks_total = 0
-
-        if hub_up:
-            try:
-                st = http_json("http://127.0.0.1:8799/api/workflows/status")
-                wfs = st.get("workflows") or {}
-                wf3_running = bool((wfs.get("wf3") or {}).get("running"))
-                wf4_running = bool((wfs.get("wf4") or {}).get("running"))
-                wf5_running = bool((wfs.get("wf5") or {}).get("running"))
-                wf6_running = bool((wfs.get("wf6") or {}).get("running"))
-                wf7_running = bool((wfs.get("wf7") or {}).get("running"))
-                wf8_running = bool((wfs.get("wf8") or {}).get("running"))
-                wf9_running = bool((wfs.get("wf9") or {}).get("running"))
-                wf10_running = bool((wfs.get("wf10") or {}).get("running"))
-                qmap = st.get("queue_by_sku") or {}
-                pending_total = sum(int(v or 0) for v in qmap.values())
-                ai_map = st.get("ai_hooks_by_sku") or {}
-                ai_hooks_total = sum(int(v or 0) for v in ai_map.values())
-
-                # ── LANE A (GPU 4080): WF4 blind 500-video bulk loop PAUSED per Boss directive (2026-12-08) ─
-                # Switch from blind 500-video dilution to curated WF17 0-2s Hook Fission (top 10-15/week)!
-                auto_restart_wf4 = (ROOT / "config" / "wf4_enable_bulk_loop.flag").exists()
-                if auto_restart_wf4 and not wf4_running:
-                    res = http_json(
-                        "http://127.0.0.1:8799/api/workflows/run",
-                        {
-                            "wf_id": "wf4",
-                            "skus": CORE4_SKUS,
-                            "target_per_sku": 500,
-                            "batch_render": 10,
-                            "ai_hook_target": 0,
-                            "sleep": 45,
-                        },
-                    )
-                    if res.get("ok"):
-                        restarts["wf4"] += 1
-                        actions.append("restarted_wf4")
-                        wf4_running = True
-
-                # ── LANE A (Agent Patrol): Keep WF10 Auto-Dispatch Patrol alive 7x24 ─
-                if not wf10_running:
-                    res = http_json(
-                        "http://127.0.0.1:8799/api/workflows/run",
-                        {
-                            "wf_id": "wf10",
-                            "interval": 180,
-                            "max_codex_per_day": 6,
-                            "stale_hours": 8.0,
-                        },
-                    )
-                    if res.get("ok"):
-                        restarts["wf10"] += 1
-                        actions.append("started_wf10_patrol")
-                        wf10_running = True
-
-                # Fill only truly eligible unrendered AI original hooks (never retry quarantined collage scenes!)
-                wf7_eligible = sum(wf7_mod.count_eligible_missing(s) for s in CORE4_SKUS.split(","))
-                if not wf7_running and wf7_eligible > 0 and (now - last_wf7) >= 300:
-                    res = http_json(
-                        "http://127.0.0.1:8799/api/workflows/run",
-                        {"wf_id": "wf7", "skus": CORE4_SKUS, "next_missing": 1},
-                    )
-                    if res.get("ok"):
-                        last_wf7 = now
-                        restarts["wf7"] += 1
-                        actions.append(f"started_wf7_hk0(eligible={wf7_eligible})")
-                        wf7_running = True
-
-                # ── DISK JANITOR: Daily scheduled cleanup + <50GB auto deep clean ─
-                d_stat = disk_janitor._drive_stats(ROOT)
-                need_urgent_clean = d_stat["free_gb"] < disk_janitor.WARN_FREE_GB and (now - last_disk_clean) >= 3600
-                need_daily_clean = (now - last_disk_clean) >= 86400
-                if need_urgent_clean or need_daily_clean:
-                    c_res = disk_janitor.run_cleanup(
-                        dry_run=False,
-                        keep_samples=5,
-                        upload_grace_hours=0 if need_urgent_clean else 24,
-                        reject_days=0 if need_urgent_clean else 3,
-                        include_delisted=True,
-                        include_sliced_raw=True,
-                        raw_days=1 if need_urgent_clean else 7,
-                    )
-                    last_disk_clean = now
-                    if c_res.get("freed_mb", 0) > 1.0 or need_urgent_clean:
-                        actions.append(f"disk_clean({c_res['freed_gb']}GB_freed,free={c_res['drive_after']['free_gb']}GB)")
-
-                # ── LANE B (Chrome 9222): Drain WF5 Creative Upload Queue ─────
-                cdp9222_busy = wf5_running or wf8_running or wf9_running
-                if not cdp9222_busy and not http_ok("http://127.0.0.1:9222/json/version", timeout=2):
-                    healed_pids = heal_orphan_profile_chrome()
-                    if healed_pids:
-                        actions.append(f"healed_orphan_chrome_9222(pids={healed_pids})")
-                if not cdp9222_busy and pending_total > 0 and (now - last_wf5) >= 900:
-                    res = http_json(
-                        "http://127.0.0.1:8799/api/workflows/run",
-                        {"wf_id": "wf5", "skus": CORE4_SKUS, "batch_size": 10, "max_per_sku": 20, "include_razor": True},
-                    )
-                    if res.get("ok"):
-                        last_wf5 = now
-                        actions.append(f"started_wf5_9222(pending={pending_total})")
-                        wf5_running = True
-
-                # ── LANE C (Dedicated Chrome 9223): 7x24 Affiliate Outreach + Inbox ─
-                if ensure_cdp_browser(port=9223, sync_from_port=9222):
-                    # Periodically run WF6 inbox triage every 90 min (when WF3 isn't holding 9223)
-                    if not wf3_running and not wf6_running and (now - last_wf6) >= 5400:
-                        res = http_json(
-                            "http://127.0.0.1:8799/api/workflows/run",
-                            {"wf_id": "wf6", "max_replies": 20, "max_nudges": 10, "cdp_port": 9223},
+            # ── ZALO KOC AUTO-CS GUARD (every 60s when CDP 9225 is logged in) ─
+            if (now - last_wf31_check) >= 60:
+                last_wf31_check = now
+                if http_ok("http://127.0.0.1:9225/json/version", timeout=2.0):
+                    wf31_running = _has_running_python_cmd(r"wf31_zalo_web_koc_cs\.py.*--loop")
+                    if not wf31_running:
+                        spawn_detached(
+                            [py, "-u", str(ROOT / "workflows/wf31_zalo_web_koc_cs.py"), "--apply", "--loop", "--interval-s", "240"],
+                            "wf31_zalo_cs.log",
                         )
-                        if res.get("ok"):
-                            last_wf6 = now
-                            actions.append("started_wf6_9223")
-                            wf6_running = True
-                    # Keep 7x24 WF3 running nonstop on dedicated Chrome 9223!
-                    elif not wf3_running and not wf6_running:
+                        restarts["wf31"] += 1
+                        actions.append("restarted_wf31_zalo_cs")
+                        wf31_running = True
+                else:
+                    wf31_running = False
+
+            # ── HEAVY WORKFLOW LANES (every 60s) ──────────────────────────────
+            if hub_up and (now - last_heavy_lane) >= 60:
+                last_heavy_lane = now
+                try:
+                    st = http_json("http://127.0.0.1:8799/api/workflows/status")
+                    wfs = st.get("workflows") or {}
+                    wf3_running = bool((wfs.get("wf3") or {}).get("running"))
+                    wf4_running = bool((wfs.get("wf4") or {}).get("running"))
+                    wf5_running = bool((wfs.get("wf5") or {}).get("running"))
+                    wf6_running = bool((wfs.get("wf6") or {}).get("running"))
+                    wf7_running = bool((wfs.get("wf7") or {}).get("running"))
+                    wf8_running = bool((wfs.get("wf8") or {}).get("running"))
+                    wf9_running = bool((wfs.get("wf9") or {}).get("running"))
+                    wf10_running = bool((wfs.get("wf10") or {}).get("running"))
+                    qmap = st.get("queue_by_sku") or {}
+                    pending_total = sum(int(v or 0) for v in qmap.values())
+                    ai_map = st.get("ai_hooks_by_sku") or {}
+                    ai_hooks_total = sum(int(v or 0) for v in ai_map.values())
+
+                    # ── LANE A (GPU 4080): WF4 blind 500-video bulk loop PAUSED per Boss directive (2026-12-08) ─
+                    auto_restart_wf4 = (ROOT / "config" / "wf4_enable_bulk_loop.flag").exists()
+                    if auto_restart_wf4 and not wf4_running:
                         res = http_json(
                             "http://127.0.0.1:8799/api/workflows/run",
                             {
-                                "wf_id": "wf3",
-                                "products": CORE4_PIDS,
-                                "commission": 15,
-                                "target": 20000,
-                                "per_product": 100,
-                                "batch_size": 50,
-                                "wave_prefix": "Auto24h",
-                                "cdp_port": 9223,
-                                "loop_forever": True,
-                                "sleep_between_waves": 900,
+                                "wf_id": "wf4",
+                                "skus": CORE4_SKUS,
+                                "target_per_sku": 500,
+                                "batch_render": 10,
+                                "ai_hook_target": 0,
+                                "sleep": 45,
                             },
                         )
                         if res.get("ok"):
-                            restarts["wf3"] += 1
-                            actions.append("started_wf3_7x24_9223")
-                            wf3_running = True
+                            restarts["wf4"] += 1
+                            actions.append("restarted_wf4")
+                            wf4_running = True
 
-                # ── LANE D (Cross-Border jackcao Chrome 9224): Isolated Auto-Heal (NEVER syncs local cookies!) ─
-                if not http_ok("http://127.0.0.1:9224/json/version", timeout=2) and (now - last_9224_heal) >= 300:
-                    if ensure_cdp_browser(port=9224, sync_from_port=None):
-                        restarts["cdp9224"] += 1
-                        actions.append("healed_cdp_9224_jackcao")
-                    last_9224_heal = now
-            except Exception as exc:
-                actions.append(f"hub_check_err:{exc}")
+                    # ── LANE A (Agent Patrol): Keep WF10 Auto-Dispatch Patrol alive 7x24 ─
+                    if not wf10_running:
+                        res = http_json(
+                            "http://127.0.0.1:8799/api/workflows/run",
+                            {
+                                "wf_id": "wf10",
+                                "interval": 180,
+                                "max_codex_per_day": 6,
+                                "stale_hours": 8.0,
+                            },
+                        )
+                        if res.get("ok"):
+                            restarts["wf10"] += 1
+                            actions.append("started_wf10_patrol")
+                            wf10_running = True
 
-        d_cur = disk_janitor._drive_stats(ROOT)
-        save_state({
-            "pid": os.getpid(),
-            "updated_at": ts,
-            "windows_awake_lock": awake_ok,
-            "web8788_up": web_up,
-            "hub8799_up": hub_up,
-            "wf3_running_9223": wf3_running,
-            "wf4_running_gpu": wf4_running,
-            "wf5_running_9222": wf5_running,
-            "wf6_running_9223": wf6_running,
-            "wf7_running_4080": wf7_running,
-            "wf10_running_patrol": wf10_running,
-            "cdp9224_jackcao_up": http_ok("http://127.0.0.1:9224/json/version", timeout=2),
-            "ai_hooks_total": ai_hooks_total,
-            "queue_pending_total": pending_total,
-            "disk_free_gb": d_cur["free_gb"],
-            "disk_level": d_cur["level"],
-            "restarts": restarts,
-            "last_actions": actions,
-        })
-        if actions:
-            print(f"[WF0 {ts}] {actions} | awake={awake_ok} | ai_hooks={ai_hooks_total}/20 | pending={pending_total}", flush=True)
-        time.sleep(50)
+                    # Fill only truly eligible unrendered AI original hooks
+                    wf7_eligible = sum(wf7_mod.count_eligible_missing(s) for s in CORE4_SKUS.split(","))
+                    if not wf7_running and wf7_eligible > 0 and (now - last_wf7) >= 300:
+                        res = http_json(
+                            "http://127.0.0.1:8799/api/workflows/run",
+                            {"wf_id": "wf7", "skus": CORE4_SKUS, "next_missing": 1},
+                        )
+                        if res.get("ok"):
+                            last_wf7 = now
+                            restarts["wf7"] += 1
+                            actions.append(f"started_wf7_hk0(eligible={wf7_eligible})")
+                            wf7_running = True
+
+                    # ── DISK JANITOR: Daily scheduled cleanup + <50GB auto deep clean ─
+                    d_stat = disk_janitor._drive_stats(ROOT)
+                    need_urgent_clean = d_stat["free_gb"] < disk_janitor.WARN_FREE_GB and (now - last_disk_clean) >= 3600
+                    need_daily_clean = (now - last_disk_clean) >= 86400
+                    if need_urgent_clean or need_daily_clean:
+                        c_res = disk_janitor.run_cleanup(
+                            dry_run=False,
+                            keep_samples=5,
+                            upload_grace_hours=0 if need_urgent_clean else 24,
+                            reject_days=0 if need_urgent_clean else 3,
+                            include_delisted=True,
+                            include_sliced_raw=True,
+                            raw_days=1 if need_urgent_clean else 7,
+                        )
+                        last_disk_clean = now
+                        if c_res.get("freed_mb", 0) > 1.0 or need_urgent_clean:
+                            actions.append(f"disk_clean({c_res['freed_gb']}GB_freed,free={c_res['drive_after']['free_gb']}GB)")
+
+                    # ── LANE B (Chrome 9222): Drain WF5 Creative Upload Queue ─────
+                    cdp9222_busy = wf5_running or wf8_running or wf9_running
+                    if not cdp9222_busy and not http_ok("http://127.0.0.1:9222/json/version", timeout=2):
+                        healed_pids = heal_orphan_profile_chrome()
+                        if healed_pids:
+                            actions.append(f"healed_orphan_chrome_9222(pids={healed_pids})")
+                    if not cdp9222_busy and pending_total > 0 and (now - last_wf5) >= 900:
+                        res = http_json(
+                            "http://127.0.0.1:8799/api/workflows/run",
+                            {"wf_id": "wf5", "skus": CORE4_SKUS, "batch_size": 10, "max_per_sku": 20, "include_razor": True},
+                        )
+                        if res.get("ok"):
+                            last_wf5 = now
+                            actions.append(f"started_wf5_9222(pending={pending_total})")
+                            wf5_running = True
+
+                    # ── LANE C (Dedicated Chrome 9223): 7x24 Affiliate Outreach + Inbox ─
+                    if ensure_cdp_browser(port=9223, sync_from_port=9222):
+                        if not wf3_running and not wf6_running and (now - last_wf6) >= 5400:
+                            res = http_json(
+                                "http://127.0.0.1:8799/api/workflows/run",
+                                {"wf_id": "wf6", "max_replies": 20, "max_nudges": 10, "cdp_port": 9223},
+                            )
+                            if res.get("ok"):
+                                last_wf6 = now
+                                actions.append("started_wf6_9223")
+                                wf6_running = True
+                        elif not wf3_running and not wf6_running:
+                            res = http_json(
+                                "http://127.0.0.1:8799/api/workflows/run",
+                                {
+                                    "wf_id": "wf3",
+                                    "products": CORE4_PIDS,
+                                    "commission": 15,
+                                    "target": 20000,
+                                    "per_product": 100,
+                                    "batch_size": 50,
+                                    "wave_prefix": "Auto24h",
+                                    "cdp_port": 9223,
+                                    "loop_forever": True,
+                                    "sleep_between_waves": 900,
+                                },
+                            )
+                            if res.get("ok"):
+                                restarts["wf3"] += 1
+                                actions.append("started_wf3_7x24_9223")
+                                wf3_running = True
+
+                    # ── LANE D (Cross-Border jackcao Chrome 9224): Isolated Auto-Heal ─
+                    if not http_ok("http://127.0.0.1:9224/json/version", timeout=2) and (now - last_9224_heal) >= 300:
+                        if ensure_cdp_browser(port=9224, sync_from_port=None):
+                            restarts["cdp9224"] += 1
+                            actions.append("healed_cdp_9224_jackcao")
+                        last_9224_heal = now
+                except Exception as exc:
+                    actions.append(f"hub_check_err:{exc}")
+
+            d_cur = disk_janitor._drive_stats(ROOT)
+            save_state({
+                "pid": os.getpid(),
+                "updated_at": ts,
+                "windows_awake_lock": awake_ok,
+                "web8788_up": web_up,
+                "hub8799_up": hub_up,
+                "wf31_zalo_cs_running": wf31_running,
+                "wf3_running_9223": wf3_running,
+                "wf4_running_gpu": wf4_running,
+                "wf5_running_9222": wf5_running,
+                "wf6_running_9223": wf6_running,
+                "wf7_running_4080": wf7_running,
+                "wf10_running_patrol": wf10_running,
+                "cdp9224_jackcao_up": http_ok("http://127.0.0.1:9224/json/version", timeout=2),
+                "cdp9225_zalo_up": http_ok("http://127.0.0.1:9225/json/version", timeout=2),
+                "ai_hooks_total": ai_hooks_total,
+                "queue_pending_total": pending_total,
+                "disk_free_gb": d_cur["free_gb"],
+                "disk_level": d_cur["level"],
+                "restarts": restarts,
+                "last_actions": actions,
+            })
+            if actions:
+                _log(f"{actions} | web8788={web_up} | hub8799={hub_up} | wf31={wf31_running} | pending={pending_total}")
+        except Exception as exc:
+            _log(f"[WF0 LOOP ERR] {exc}")
+        time.sleep(15)
 
 
 if __name__ == "__main__":

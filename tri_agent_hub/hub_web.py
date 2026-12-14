@@ -9,11 +9,56 @@ import json
 import os
 from pathlib import Path
 import re
+import socket
 import subprocess
 import sys
 import threading
 import time
+import traceback
 from urllib.parse import parse_qs, urlparse
+
+_SERVER_STARTED_AT = time.time()
+_CLIENT_DISCONNECT_WINERRORS = {10053, 10054, 10038, 10058, 10057}
+
+
+def _is_client_disconnect(exc: BaseException) -> bool:
+    if isinstance(exc, (ConnectionAbortedError, ConnectionResetError, BrokenPipeError, TimeoutError, socket.timeout)):
+        return True
+    if isinstance(exc, OSError) and getattr(exc, "winerror", None) in _CLIENT_DISCONNECT_WINERRORS:
+        return True
+    return False
+
+
+def _fast_tcp_open(port: int, timeout: float = 0.25) -> bool:
+    try:
+        with socket.create_connection(("127.0.0.1", int(port)), timeout=timeout):
+            return True
+    except Exception:
+        return False
+
+
+class HardenedThreadingHTTPServer(ThreadingHTTPServer):
+    """Windows-hardened HTTP/1.1 ThreadingHTTPServer:
+    - SO_EXCLUSIVEADDRUSE on Windows prevents duplicate processes hijacking port 8799.
+    - Quietly swallows normal browser abort/disconnect noise (WinError 10053/10054).
+    """
+    allow_reuse_address = False
+    daemon_threads = True
+    request_queue_size = 64
+
+    def server_bind(self):
+        if os.name == "nt" and hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            try:
+                self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            except Exception:
+                pass
+        super().server_bind()
+
+    def handle_error(self, request, client_address):
+        _, exc, _ = sys.exc_info()
+        if exc is not None and _is_client_disconnect(exc):
+            return
+        super().handle_error(request, client_address)
 
 HUB_DIR = Path(__file__).resolve().parent
 ROOT_DIR = HUB_DIR.parent
@@ -1443,8 +1488,33 @@ def _approvals_decide(aid, decision: str) -> dict:
 
 
 class HubHandler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def setup(self):
+        super().setup()
+        try:
+            self.request.settimeout(30.0)
+        except Exception:
+            pass
+
+    def handle(self):
+        try:
+            super().handle()
+        except Exception as exc:
+            if not _is_client_disconnect(exc):
+                raise
+
     def log_message(self, fmt, *args):
         pass
+
+    def _safe_write(self, data: bytes):
+        try:
+            self.wfile.write(data)
+        except Exception as exc:
+            if _is_client_disconnect(exc):
+                self.close_connection = True
+                return
+            raise
 
     def _send_json(self, obj, status: int = 200):
         body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
@@ -1454,7 +1524,7 @@ class HubHandler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(body)
+        self._safe_write(body)
 
     def _read_json(self) -> dict:
         n = int(self.headers.get("Content-Length", "0"))
@@ -1468,6 +1538,7 @@ class HubHandler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Content-Length", "0")
         self.end_headers()
 
     def _send_media_file(self, file_path: Path):
@@ -1515,7 +1586,9 @@ class HubHandler(BaseHTTPRequestHandler):
                         chunk = f.read(min(65536, rem))
                         if not chunk:
                             break
-                        self.wfile.write(chunk)
+                        self._safe_write(chunk)
+                        if self.close_connection:
+                            return
                         rem -= len(chunk)
                 return
             except Exception:
@@ -1531,20 +1604,46 @@ class HubHandler(BaseHTTPRequestHandler):
                 chunk = f.read(65536)
                 if not chunk:
                     break
-                self.wfile.write(chunk)
+                self._safe_write(chunk)
+                if self.close_connection:
+                    return
 
     def do_GET(self):
+        try:
+            self._do_GET_impl()
+        except Exception as exc:
+            if _is_client_disconnect(exc):
+                self.close_connection = True
+                return
+            print(f"[HUB GET ERR] {self.path}: {exc}", flush=True)
+            self.close_connection = True
+            try:
+                self._send_json({"ok": False, "error": str(exc)}, 500)
+            except Exception:
+                pass
+
+    def _do_GET_impl(self):
         parsed = urlparse(self.path)
         path = parsed.path
         qs = parse_qs(parsed.query)
+
+        if path == "/api/health":
+            self._send_json({
+                "ok": True,
+                "service": "tri_agent_hub",
+                "pid": os.getpid(),
+                "uptime_s": round(time.time() - _SERVER_STARTED_AT, 1),
+            })
+            return
 
         if path in ("/", "/index.html"):
             html = (HUB_DIR / "index.html").read_bytes()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
             self.send_header("Content-Length", str(len(html)))
             self.end_headers()
-            self.wfile.write(html)
+            self._safe_write(html)
             return
         if path == "/api/overview":
             ch = (qs.get("channel") or ["general"])[0]
@@ -1571,7 +1670,7 @@ class HubHandler(BaseHTTPRequestHandler):
             self._send_json(_wf_status())
             return
         if path == "/api/disk/status":
-            self._send_json(disk_janitor.get_disk_report(keep_samples=5))
+            self._send_json(_cached("disk_report", 20.0, lambda: disk_janitor.get_disk_report(keep_samples=5)))
             return
         if path == "/api/ai_hooks":
             self._send_json(_list_ai_hooks_gallery())
@@ -1580,17 +1679,19 @@ class HubHandler(BaseHTTPRequestHandler):
             self._send_json(wf10_mod.get_patrol_status())
             return
         if path == "/api/browsers/status":
-            self._send_json({
+            self._send_json(_cached("browsers_status", 6.0, lambda: {
                 "ok": True,
                 "ports": {
-                    "9222": {"label": "本土店传片/活动 (Kim Cát)", "up": cdp_lock.cdp_is_up(9222, timeout=1.2)},
-                    "9223": {"label": "本土店7×24达人建联 (WF3)", "up": cdp_lock.cdp_is_up(9223, timeout=1.2)},
-                    "9224": {"label": "跨境店零库存测品专窗 (jackcao+妙手ERP)", "up": cdp_lock.cdp_is_up(9224, timeout=1.2)},
+                    "9222": {"label": "本土店传片/活动 (Kim Cát)", "up": _fast_tcp_open(9222)},
+                    "9223": {"label": "本土店7×24达人建联 (WF3)", "up": _fast_tcp_open(9223)},
+                    "9224": {"label": "跨境店零库存测品专窗 (jackcao+妙手ERP)", "up": _fast_tcp_open(9224)},
+                    "9225": {"label": "Zalo 达人私域客服专窗 (WF31)", "up": _fast_tcp_open(9225)},
                 },
-            })
+            }))
             return
         if path == "/favicon.ico":
             self.send_response(204)
+            self.send_header("Content-Length", "0")
             self.end_headers()
             return
         if path == "/api/video/live":
@@ -1606,7 +1707,7 @@ class HubHandler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
-            self.wfile.write(data)
+            self._safe_write(data)
             return
         if path == "/api/media/video":
             fp = _safe_product_path((qs.get("path") or [""])[0])
@@ -1743,13 +1844,28 @@ class HubHandler(BaseHTTPRequestHandler):
             self.send_error(400, "Invalid media path")
             return
         if path == "/api/evolution/run":
-            res = wf23_mod.run_evolution_cycle(dispatch_agents=bool(body.get("dispatch_agents", True)))
+            disp = (qs.get("dispatch_agents") or ["1"])[0] != "0"
+            res = wf23_mod.run_evolution_cycle(dispatch_agents=disp)
             self._send_json(res)
             return
 
         self.send_error(404, "Not found")
 
     def do_POST(self):
+        try:
+            self._do_POST_impl()
+        except Exception as exc:
+            if _is_client_disconnect(exc):
+                self.close_connection = True
+                return
+            print(f"[HUB POST ERR] {self.path}: {exc}", flush=True)
+            self.close_connection = True
+            try:
+                self._send_json({"ok": False, "error": str(exc)}, 500)
+            except Exception:
+                pass
+
+    def _do_POST_impl(self):
         parsed = urlparse(self.path)
         path = parsed.path
         body = self._read_json()
@@ -2343,9 +2459,13 @@ def main():
     ap.add_argument("--port", type=int, default=8799)
     args = ap.parse_args()
     core.get_conn().close()
+    try:
+        srv = HardenedThreadingHTTPServer((args.host, args.port), HubHandler)
+    except OSError as exc:
+        print(f"Tri-Bot Hub port {args.host}:{args.port} already in use ({exc}); exiting duplicate cleanly.", flush=True)
+        return
     threading.Thread(target=_cockpit_auto_sync_daemon, daemon=True).start()
-    srv = ThreadingHTTPServer((args.host, args.port), HubHandler)
-    print(f"Tri-Bot Group Chat Hub listening on http://{args.host}:{args.port} (MCP HTTP: http://{args.host}:{args.port}/mcp)", flush=True)
+    print(f"Tri-Bot Group Chat Hub listening on http://{args.host}:{args.port} (MCP HTTP: http://{args.host}:{args.port}/mcp) [PID={os.getpid()}]", flush=True)
     srv.serve_forever()
 
 
