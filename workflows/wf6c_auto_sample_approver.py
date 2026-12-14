@@ -39,6 +39,44 @@ SAMPLE_URL = f"https://affiliate.tiktok.com/affiliate/sample/sample-request?shop
 OPS_LOG_PATH = ROOT / "config" / "ops_change_log.json"
 REPORT_PATH = ROOT / "config" / "wf6c_sample_approval_latest.json"
 IN_TRANSIT_CFG_PATH = ROOT / "config" / "in_transit_preorder_skus.json"
+DAILY_CAP_LEDGER_PATH = ROOT / "config" / "wf6c_daily_budget_ledger.json"
+
+
+def _vn_today_str() -> str:
+    return datetime.now(VN_TZ).strftime("%Y-%m-%d")
+
+
+def _load_daily_cap_ledger() -> dict:
+    if DAILY_CAP_LEDGER_PATH.exists():
+        try:
+            d = json.loads(DAILY_CAP_LEDGER_PATH.read_text(encoding="utf-8"))
+            if isinstance(d, dict):
+                return d
+        except Exception:
+            pass
+    return {"by_day": {}}
+
+
+def _get_today_approved_count(ledger: dict) -> int:
+    day = _vn_today_str()
+    rec = (ledger.get("by_day") or {}).get(day) or {}
+    return int(rec.get("approved_creators") or 0)
+
+
+def _record_today_approved(ledger: dict, handles: list[str], server_reqs: int) -> None:
+    if not handles and server_reqs <= 0:
+        return
+    day = _vn_today_str()
+    by_day = ledger.setdefault("by_day", {})
+    rec = by_day.setdefault(day, {"approved_creators": 0, "approved_reqs": 0, "handles": []})
+    existing = set(rec.get("handles") or [])
+    new_h = [h for h in handles if h not in existing]
+    rec["handles"] = list(rec.get("handles") or []) + new_h
+    rec["approved_creators"] = len(rec["handles"])
+    rec["approved_reqs"] = int(rec.get("approved_reqs") or 0) + int(server_reqs)
+    rec["updated_at_vn"] = datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M:%S (UTC+7)")
+    DAILY_CAP_LEDGER_PATH.parent.mkdir(parents=True, exist_ok=True)
+    DAILY_CAP_LEDGER_PATH.write_text(json.dumps(ledger, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def _load_in_transit_hold_rules() -> tuple[set[str], list[str]]:
@@ -113,13 +151,14 @@ def _parse_int(raw) -> int:
 
 
 def evaluate_creator(ci: dict) -> tuple[str, str]:
-    """Strict Anti-Bleed Sample Approval & Rejection Policy (V2 · 2026-12-11 Aligned with -¥6.06/sample real shipping audit & Gió Mát L066):
-      - Mega Star / >=100M₫ GMV -> instant APPROVE
-      - Hard Freeloader Gate: actual fulfillment_rate < 50% -> REJECT
-      - Real 30d Sales Proof Required (plugs old `score>=70` 0-sales leak!):
-          * APPROVE if GMV >= 5,000,000₫ OR units >= 50
-          * APPROVE if score >= 75 AND (units >= 10 OR GMV >= 1,000,000₫) AND (fulfill is None or fulfill >= 60%)
-          * Otherwise REJECT (route unproven / 0-sales creators to Open Collab non-sample showcase)
+    """Strict Anti-Bleed Sample Approval & Rejection Policy (V3 · 2026-12-15 Cash-Flow Defense):
+      - Hard Freeloader Gate: actual fulfillment_rate < 80% (except mega >=100M₫ GMV) -> REJECT
+      - Strict High-ROI Qualification (paired with <=5 creators/day cash-flow cap!):
+          * Mega >= 100M₫ GMV -> instant APPROVE
+          * Star creator (`is_star_creator == 1`) AND (`fulfill` is None or `fulfill >= 80%`) -> APPROVE
+          * 30d GMV >= 10,000,000₫ AND (`fulfill` is None or `fulfill >= 80%`) -> APPROVE
+          * 30d Units >= 50 AND (`fulfill` is None or `fulfill >= 80%`) -> APPROVE
+          * Otherwise REJECT (route to Open Collab 0-sample + 7% Shop Ads Commission showcase!)
     """
     score = _parse_int(ci.get("credit_score_overall"))
     fulfill = _parse_pct(ci.get("fulfillment_rate"))
@@ -129,27 +168,27 @@ def evaluate_creator(ci: dict) -> tuple[str, str]:
     star = int(ci.get("is_star_creator") or 0)
     followers = _parse_int(ci.get("follower_num"))
 
-    # 1) Mega star / >=100M GMV instant approve
-    if star == 1 or gmv >= 100_000_000:
-        return "approve", f"S-tier star/high-GMV (GMV={gmv:,}₫, units={units})"
+    # 1) Mega >=100M GMV instant approve
+    if gmv >= 100_000_000:
+        return "approve", f"S-tier mega-GMV (GMV={gmv:,}₫, units={units}, ful={fulfill})"
 
-    # 2) Hard freeloader gate: actual fulfillment_rate < 50% -> REJECT
-    if fulfill is not None and fulfill < 50.0:
-        return "reject", f"low_fulfillment ({fulfill:.1f}% < 50%)"
+    # 2) Hard freeloader gate: actual fulfillment_rate < 80% -> REJECT (eliminates sample-shipping bleed!)
+    if fulfill is not None and fulfill < 80.0:
+        return "reject", f"low_fulfillment ({fulfill:.1f}% < 80%)"
 
-    # 3) Strict V2 anti-bleed gate: MUST have real 30d sales/GMV proof (no 0-sales freebies costing -¥6.06 shipping!)
+    # 3) Strict V3 cash-flow defense gate: top proven converters only (max <=5/day cap enforced in main!)
     reasons = []
-    if gmv >= 5_000_000:
-        reasons.append(f"gmv>=5M₫ ({gmv:,}₫)")
+    if star == 1:
+        reasons.append(f"star_creator (GMV={gmv:,}₫, ful={fulfill})")
+    if gmv >= 10_000_000:
+        reasons.append(f"gmv>=10M₫ ({gmv:,}₫)")
     if units >= 50:
         reasons.append(f"units>=50 ({units})")
-    if score >= 75 and (units >= 10 or gmv >= 1_000_000) and (fulfill is None or fulfill >= 60.0):
-        reasons.append(f"score>=75+sales ({score}, units={units}, gmv={gmv:,}₫)")
     if reasons:
-        return "approve", "qualified: " + ", ".join(reasons)
+        return "approve", "qualified_v3: " + ", ".join(reasons)
 
-    # 4) Everything below strict threshold (including score>=70 with 0 sales) -> REJECT
-    return "reject", f"unproven_or_zero_sales (score={score}, gmv={gmv:,}₫, units={units}, views={views}, fulfill={fulfill}, fans={followers})"
+    # 4) Everything below strict V3 bar -> REJECT (route to 0-sample 7% Shop Ads Commission bulk auth!)
+    return "reject", f"below_v3_bar (score={score}, gmv={gmv:,}₫, units={units}, views={views}, fulfill={fulfill}, fans={followers})"
 
 
 def _dismiss_onboarding_modal(page) -> None:
@@ -169,7 +208,8 @@ def main():
     ap = argparse.ArgumentParser(description="WF6C: Autonomous Affiliate Sample Request Approver")
     ap.add_argument("--apply", action="store_true", help="Actually click Approve/Reject on live requests (default dry-run)")
     ap.add_argument("--reject-only", action="store_true", help="Only execute Reject pass (skip Approve pass)")
-    ap.add_argument("--max-approve", type=int, default=120, help="Max sample requests to approve per run")
+    ap.add_argument("--max-approve", type=int, default=5, help="Max sample requests to approve per run (cash-flow cap)")
+    ap.add_argument("--max-daily-approvals", type=int, default=5, help="Persistent VN-day hard cap on approved creators (protects cash flow)")
     ap.add_argument("--max-reject", type=int, default=120, help="Max sample requests to reject per run")
     ap.add_argument("--cdp-port", type=int, default=9222)
     args = ap.parse_args()
@@ -296,12 +336,27 @@ def main():
                         "reason": reason,
                     })
 
-                approves = [x for x in plan if x["decision"] == "approve"]
+                # Enforce persistent VN-day cash-flow cap (<= max_daily_approvals creators/day, ranking top GMV/units first!)
+                cap_ledger = _load_daily_cap_ledger()
+                already_today = _get_today_approved_count(cap_ledger)
+                daily_rem = max(0, int(args.max_daily_approvals) - already_today)
+                eff_max_approve = min(int(args.max_approve), daily_rem)
+
+                raw_approves = [x for x in plan if x["decision"] == "approve"]
+                raw_approves.sort(key=lambda r: (r["star"], r["gmv"], r["units"], r["score"]), reverse=True)
+                approves = raw_approves[:eff_max_approve]
+                held_daily_cap = raw_approves[eff_max_approve:]
+                for x in held_daily_cap:
+                    x["decision"] = "hold_daily_cap"
+                    x["reason"] = f"HOLD_DAILY_CAP (today={already_today}/{args.max_daily_approvals}) — 留待明日额度 | 原判定: {x['reason']}"
+
                 holds = [x for x in plan if x["decision"] == "hold_in_transit"]
                 rejects = [x for x in plan if x["decision"] == "reject"]
                 print(
                     f"[WF6C PLAN] total_groups={len(plan)} (api={total_groups_api}) | "
+                    f"DAILY_CAP={already_today}/{args.max_daily_approvals} (rem={daily_rem}) | "
                     f"APPROVE={len(approves)} ({sum(x['req_cnt'] for x in approves)} reqs) | "
+                    f"HOLD_DAILY_CAP={len(held_daily_cap)} | "
                     f"HOLD_IN_TRANSIT={len(holds)} ({sum(x['req_cnt'] for x in holds)} reqs) | "
                     f"REJECT={len(rejects)} ({sum(x['req_cnt'] for x in rejects)} reqs)",
                     flush=True,
@@ -598,8 +653,8 @@ def main():
 
                     did_action = False
                     rem_app = approve_set - set(approved_handles)
-                    if not approve_done and rem_app and len(approved_handles) < args.max_approve:
-                        batch_lim = min(5, args.max_approve - len(approved_handles))
+                    if not approve_done and rem_app and len(approved_handles) < eff_max_approve:
+                        batch_lim = min(5, eff_max_approve - len(approved_handles))
                         picked_a = _check_handles_on_page(rem_app, batch_lim)
                         if picked_a:
                             prev_n = len(action_apis)
@@ -689,11 +744,18 @@ def main():
                     flush=True,
                 )
 
+                # Persist today's approved creators into daily cash-flow cap ledger!
+                _record_today_approved(cap_ledger, approved_handles, total_server_approved)
+                today_total_after = _get_today_approved_count(cap_ledger)
+
                 summary_out = {
                     "ts_vn": datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M:%S (UTC+7)"),
                     "mode": "live_apply",
+                    "daily_cap_limit": int(args.max_daily_approvals),
+                    "daily_approved_after": today_total_after,
                     "total_groups_scanned": len(plan),
                     "approved_creators_count": len(approved_handles),
+                    "held_daily_cap_count": len(held_daily_cap),
                     "rejected_creators_count": len(rejected_handles),
                     "tabs_after_reload": after_tabs,
                     "approved_handles": approved_handles,

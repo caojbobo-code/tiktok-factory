@@ -52,87 +52,96 @@ SORT_OPTIONS_VI = [
 SINGLE_SKU_PROFILES: dict[str, dict] = {
     "1738679748299097486": {
         "slug": "Dishcloth",
-        "title_hook": "🔥[12%+Ads500K] Khăn Lưới Bạc",
+        "title_hook": "🔥[Ads7%+15%] Khăn Lưới Bạc",
         "name_zh": "不沾油加厚钢丝洗碗巾",
+        "free_sample": False,
+        "shop_ads_comm_pct": 7,
         "primary_categories": ["厨具", "家居用品"],
         "related_categories": ["母婴用品", "家用电器", "家纺布艺", "家居装修", "食品饮料"],
         "broad_categories": ["家具", "工具及五金", "宠物用品", "健康保健", "女装和内衣", "美妆个护"],
-        "koc_keywords": ["giadung", "bep", "taphoa", "review", "donnha", "noitro", "meovat", "sandeal", "unbox", "muasam", "nhacua", "chotdon"],
+        "koc_keywords": ["khăn lưới rửa chén", "miếng rửa chén", "giẻ rửa bát", "giadung", "bep", "taphoa", "review", "donnha", "noitro", "meovat", "sandeal", "unbox", "nhacua", "chotdon"],
         "message_vi": (
-            "Chào bạn! Mình rất ấn tượng với phong cách review cực có tâm và sức hút kênh của bạn nên rất mong mời bạn làm KOC hợp tác dài hạn (nhận mẫu mới MIỄN PHÍ quanh năm) cùng Kim Cát Tâm Điện – kho tổng 5.000m² chuẩn chất lượng tại Bình Dương!\n"
-            "🌟 Mã HOT bếp đang bùng đơn: Khăn Rửa Bát Lưới Bạc 1 Lớp Không Dính Dầu Mỡ (10 miếng 19k / 20 miếng 34k / 50 miếng 65k, cực dễ chốt).\n"
-            "💎 Quyền lợi dành riêng cho bạn:\n"
-            "• Hoa hồng 12% + Tặng MẪU MIỄN PHÍ giao nhanh 24h (lên đơn tốt mở riêng 15-18%).\n"
-            "• Shop cam kết bơm ngân sách Ads GMV Max 500.000₫/ngày trực tiếp vào video ngắn của bạn khi lên clip đẹp, giúp kênh tăng view mạnh & nhân đôi hoa hồng!\n"
-            "Bấm nhận mẫu làm 1 video ngắn 15-25s test lau dầu mỡ nhé, Shop hỗ trợ kịch bản tận tình!"
+            "Chào bạn! Mời hợp tác mã Khăn Lưới Bạc Rửa Chén Kim Cát (kho Bình Dương)!\n"
+            "⚡ KHÔNG CẦN CHỜ MẪU — có sẵn hàng/clip cũ chỉ cần gắn link & bật Ủy quyền hàng loạt Ads:\n"
+            "• Hoa hồng Ads GMV Max 7% (+2% cao hơn mặt bằng 5%!) + hoa hồng chuẩn 15%.\n"
+            "• Giá dễ chốt 19K/10 miếng, 34K/20 miếng + Freeship Voucher Xtra!\n"
+            "• Shop bơm Ads GMV Max 500K₫/ngày thẳng vào clip giúp bạn nổ đơn ngay!\n"
+            "Bấm chấp nhận gắn link & bật ủy quyền Ads nha ❤️"
         ),
     },
     "1738703397814371726": {
         "slug": "EyebrowRazor",
-        "title_hook": "🔥[15%+Ads500K] Dao Tỉa Lông Mày",
+        "title_hook": "🔥[Ads7%+16%] Dao Tỉa Lông Mày",
         "name_zh": "淡紫色双头带梳修眉刀",
+        "free_sample": False,
+        "shop_ads_comm_pct": 7,
         "primary_categories": ["美妆个护"],
         "related_categories": ["女装和内衣", "时尚配饰", "箱包", "珠宝配饰和衍生品", "鞋靴"],
         "broad_categories": ["健康保健", "母婴用品", "家居用品", "食品饮料", "家纺布艺", "运动与户外"],
-        "koc_keywords": ["makeup", "lamdep", "skincare", "beauty", "review", "mypham", "sandeal", "taphoa", "xinh", "chotdon", "unbox", "gocsacdep"],
+        "koc_keywords": ["dao tỉa lông mày", "tỉa chân mày", "cạo lông mặt", "tỉa lông mày", "makeup", "lamdep", "skincare", "beauty", "review", "mypham", "sandeal", "taphoa", "xinh", "chotdon"],
         "message_vi": (
-            "Chào bạn! Team mình theo dõi thấy kênh của bạn chia sẻ nội dung làm đẹp rất duyên và được chị em tin tưởng, rất muốn mời bạn trở thành KOC đối tác dài hạn (được ưu tiên nhận MẪU MIỄN PHÍ mọi mã mới) của Kim Cát Tâm Điện – kho 5.000m² Bình Dương!\n"
-            "🌟 Sản phẩm dễ ra đơn nhất tuần: Dao Tỉa Lông Mày 2 Đầu Kèm Lược Chải an toàn, gọn nhẹ (giá dùng thử 17k-32k, khách chốt cực nhanh).\n"
-            "💎 Đặc quyền hợp tác:\n"
-            "• Hoa hồng 15% + Gửi MẪU MIỄN PHÍ tận nhà.\n"
-            "• Shop chi ngân sách Ads GMV Max 500.000₫/ngày đẩy view cho video ngắn quay cận cảnh tốt – bạn vừa tăng follow vừa nhận hoa hồng đều!\n"
-            "Quay 15-20s tỉa gọn lông mày siêu dễ làm, bấm nhận mẫu cùng Shop bùng đơn tháng 12 nhé!"
+            "Chào bạn! Mời hợp tác mã Dao Tỉa Lông Mày 2 Đầu Kim Cát (kho Bình Dương)!\n"
+            "⚡ KHÔNG CẦN CHỜ MẪU — có sẵn mẫu/clip tương tự chỉ cần gắn link & bật Ủy quyền hàng loạt Ads:\n"
+            "• Hoa hồng Ads GMV Max 7% (+2% cao hơn shop lớn 5%!) + hoa hồng chuẩn 16%.\n"
+            "• Giá dễ chốt 17K/1 cây, 32K/2 cây + Freeship Voucher Xtra!\n"
+            "• Shop bơm Ads GMV Max 400K₫/ngày trực tiếp vào clip kéo view & nổ đơn ngay!\n"
+            "Bấm chấp nhận gắn link & bật ủy quyền Ads nha ❤️"
         ),
     },
     "1738967422904927630": {
         "slug": "FaceSponge",
-        "title_hook": "🔥[15%+Ads300K] Bọt Biển Oval",
+        "title_hook": "🔥[Ads7%+15%] Bọt Biển Oval",
         "name_zh": "椭圆带手带洗脸扑",
+        "free_sample": False,
+        "shop_ads_comm_pct": 7,
         "primary_categories": ["美妆个护"],
         "related_categories": ["女装和内衣", "时尚配饰", "箱包", "家居用品", "母婴用品", "健康保健"],
         "broad_categories": ["鞋靴", "珠宝配饰和衍生品", "家纺布艺", "厨具", "食品饮料", "家用电器"],
-        "koc_keywords": ["skincare", "ruamat", "lamdep", "beauty", "review", "mevabe", "mypham", "decor", "taphoa", "sandeal", "giadung", "chotdon"],
+        "koc_keywords": ["bọt biển rửa mặt", "mút rửa mặt", "skincare", "ruamat", "lamdep", "beauty", "review", "mevabe", "mypham", "taphoa", "sandeal", "chotdon"],
         "message_vi": (
-            "Chào bạn! Mình rất thích gu thẩm mỹ và cách quay clip tự nhiên của kênh bạn, trân trọng mời bạn làm đối tác KOC dài hạn (tặng mẫu mới MIỄN PHÍ liên tục) cùng Shop Kim Cát Tâm Điện – kho 5.000m² Bình Dương, hàng tuyển kiểm định kỹ từng lô!\n"
-            "🌟 Mã skincare siêu xinh: Bọt Biển Rửa Mặt Dáng Oval Có Quai Cầm 3 màu (14.9k / combo 3 miếng 36.9k cực dễ mua kèm).\n"
-            "💎 Quyền lợi đặc biệt:\n"
-            "• Hoa hồng cao 15% + Tặng MẪU MIỄN PHÍ giao hỏa tốc.\n"
-            "• Shop bơm ngân sách Ads GMV Max 300.000₫/ngày vào các video ngắn tạo bọt rửa mặt rõ nét, kéo traffic và đơn hàng khủng cho kênh bạn!\n"
-            "Bấm chấp nhận & nhận mẫu lên clip 15s cùng Shop ngay nhé!"
+            "Chào bạn! Mời hợp tác mã Bọt Biển Rửa Mặt Oval Có Quai Cầm Kim Cát (kho Bình Dương)!\n"
+            "⚡ KHÔNG CẦN CHỜ MẪU — có sẵn mẫu/clip skincare chỉ cần gắn link & bật Ủy quyền hàng loạt Ads:\n"
+            "• Hoa hồng Ads GMV Max 7% (+2% cao hơn mặt bằng 5%!) + hoa hồng chuẩn 15%.\n"
+            "• Giá 17K/1 miếng, 29K/2 miếng, 39K/3 miếng + Freeship Voucher Xtra cực dễ chốt!\n"
+            "• Shop bơm Ads GMV Max 250K₫/ngày vào clip giúp bùng view & đơn ngay!\n"
+            "Bấm chấp nhận gắn link & bật ủy quyền Ads nha ❤️"
         ),
     },
     "1738967337902704014": {
         "slug": "LaptopStand",
-        "title_hook": "🔥[15%+Ads300K] Giá Đỡ Laptop",
+        "title_hook": "🔥[Ads7%+16%] Giá Đỡ Laptop",
         "name_zh": "7mm迷你折叠笔记本支架",
+        "free_sample": False,
+        "shop_ads_comm_pct": 7,
         "primary_categories": ["电脑和办公设备", "手机和电子产品"],
         "related_categories": ["家居用品", "家具", "箱包", "家用电器", "工具及五金"],
         "broad_categories": ["家居装修", "运动与户外", "男装与男士内衣", "玩具和爱好", "汽车和摩托车相关", "厨具"],
-        "koc_keywords": ["setup", "laptop", "decor", "congnghe", "phukien", "sinhvien", "vanphong", "review", "tech", "banhoc", "giadung", "unbox"],
+        "koc_keywords": ["giá đỡ laptop", "setup", "laptop", "decor", "congnghe", "phukien", "sinhvien", "vanphong", "review", "tech", "banhoc", "unbox"],
         "message_vi": (
-            "Chào bạn! Rất ấn tượng với chất lượng video và tệp người xem năng động trên kênh của bạn, Kim Cát Tâm Điện (kho tổng 5.000m² Bình Dương) trân trọng mời bạn làm KOC đối tác dài hạn, nhận MẪU MIỄN PHÍ các mã phụ kiện trend mới nhất!\n"
-            "🌟 Phụ kiện công nghệ bán chạy: Giá Đỡ Laptop Mini Gấp Gọn 7mm 2 mức nâng 8°/13° tản nhiệt cực tốt (24.9k / combo 2 đôi 43.9k).\n"
-            "💎 Quyền lợi dành cho bạn:\n"
-            "• Hoa hồng cao 15% + Gửi MẪU MIỄN PHÍ.\n"
-            "• Shop có quỹ Ads GMV Max 300.000₫/ngày chạy thẳng vào video ngắn setup bàn học/bàn làm việc của bạn giúp nổ đơn & tăng đề xuất cực mạnh!\n"
-            "Nhận mẫu quay nhanh 15-25s góc dán đáy laptop rất dễ viral, đồng hành cùng Shop nhé!"
+            "Chào bạn! Mời hợp tác mã Giá Đỡ Laptop Mini Gấp Gọn 7mm Kim Cát (kho Bình Dương)!\n"
+            "⚡ KHÔNG CẦN CHỜ MẪU — có sẵn mẫu/clip setup chỉ cần gắn link & bật Ủy quyền hàng loạt Ads:\n"
+            "• Hoa hồng Ads GMV Max 7% (+2% cao hơn mặt bằng 5%!) + hoa hồng chuẩn 16%.\n"
+            "• Giá dễ chốt 37K/1 đôi, 59K/2 đôi + Freeship Voucher Xtra!\n"
+            "• Shop bơm thẳng Ads GMV Max 300K₫/ngày vào clip của bạn để kéo view & đơn mạnh!\n"
+            "Bấm chấp nhận gắn link & bật ủy quyền Ads nha ❤️"
         ),
     },
     "1739046218178463118": {
         "slug": "MagicEraser",
-        "title_hook": "🔥[15%+Ads300K] Mút Tẩy Cặn Kính",
+        "title_hook": "🔥[Ads7%+15%] Mút Tẩy Cặn Kính",
         "name_zh": "浴室玻璃水垢魔力擦 (Gió Mát同款双面灰砂+绿芯)",
+        "free_sample": True,
+        "shop_ads_comm_pct": 7,
         "primary_categories": ["家居用品", "厨具"],
         "related_categories": ["家居装修", "工具及五金", "母婴用品", "家用电器", "家纺布艺"],
         "broad_categories": ["家具", "美妆个护", "健康保健", "宠物用品", "女装和内衣", "食品饮料"],
-        "koc_keywords": ["giadung", "donnha", "nhatam", "meovat", "vesinh", "review", "noitro", "sandeal", "taphoa", "nhacua", "unbox", "chotdon"],
+        "koc_keywords": ["mút tẩy cặn", "lau kính", "giadung", "donnha", "nhatam", "meovat", "vesinh", "review", "noitro", "sandeal", "taphoa", "nhacua", "chotdon"],
         "message_vi": (
-            "Chào bạn! Mình rất thích các clip chia sẻ mẹo vặt & dọn nhà cực cuốn trên kênh của bạn, trân trọng mời bạn làm KOC đối tác dài hạn (tặng MẪU MIỄN PHÍ mọi mã hot mới về) cùng Kim Cát Tâm Điện – kho tổng 5.000m² tại Bình Dương!\n"
-            "🌟 Mã mới siêu hot dễ lên xu hướng: Miếng Mút Nhám Hai Mặt Lõi Xốp Xanh tẩy cặn canxi vách kính phòng tắm & vòi sen inox chỉ cần nước sạch (22k / combo 2 miếng 37k / bộ 3 miếng 49k).\n"
-            "💎 Quyền lợi dành riêng cho bạn:\n"
-            "• Hoa hồng cao 15% + Tặng MẪU MIỄN PHÍ giao hỏa tốc 24h.\n"
-            "• Shop cam kết bơm quỹ Ads GMV Max 300.000₫/ngày trực tiếp vào các video ngắn 15-20s quay cảnh trước/sau chà sạch kính mờ & vòi inox cực mãn nhãn!\n"
-            "Bấm nhận mẫu quay nhanh 1 clip test chà kính bùng view cùng Shop ngay nhé!"
+            "Chào bạn! Mời hợp tác mã mới siêu hot Mút Nhám Hai Mặt Tẩy Cặn Kính Nhà Tắm Kim Cát (sẵn kho Bình Dương)!\n"
+            "🌟 Chỉ cần nước sạch chà bay vết ố kính & vòi inox (22K / 2 miếng 37K / 3 miếng 49K + Freeship Voucher Xtra).\n"
+            "• Hoa hồng Ads GMV Max 7% (+2% cao hơn mặt bằng 5%!) + hoa hồng chuẩn 15% + Tặng MẪU MIỄN PHÍ.\n"
+            "• Shop bơm Ads GMV Max 300K₫/ngày thẳng vào clip trước/sau chà kính giúp bùng đơn!\n"
+            "Bấm chấp nhận lên clip cùng Shop nha ❤️"
         ),
     },
     "1739046797641680270": {
@@ -684,8 +693,69 @@ def _select_short_video_format(page) -> str:
     return "默认"
 
 
-def _add_single_product_and_commission(page, product_id: str, commission_pct: int):
-    """Attach EXACTLY ONE product to this invitation plan and fill its commission rate."""
+def _set_free_sample_toggle(page, enable_free_sample: bool) -> bool:
+    """Set Section 3 (`设置免费样品` -> `提供免费样品`) strictly ON or OFF and verify aria-checked."""
+    def _has_sample_switch() -> bool:
+        return bool(
+            page.evaluate(
+                """() => {
+                    for (const sw of document.querySelectorAll('button[role="switch"], [role="switch"]')) {
+                        const r = sw.getBoundingClientRect();
+                        const box = (sw.closest('div')?.parentElement?.innerText || '');
+                        if (r.width > 10 && r.height > 10 && box.includes('提供免费样品')) return true;
+                    }
+                    return false;
+                }"""
+            )
+        )
+
+    if not _has_sample_switch():
+        try:
+            sec3 = page.get_by_text("设置免费样品", exact=True).first
+            if sec3.count() > 0:
+                sec3.scroll_into_view_if_needed(timeout=3000)
+                sec3.click(force=True, timeout=3000)
+                time.sleep(0.9)
+        except Exception:
+            pass
+    want = "true" if enable_free_sample else "false"
+    action = page.evaluate(
+        """(wantStr) => {
+            for (const sw of document.querySelectorAll('button[role="switch"], [role="switch"]')) {
+                const box = (sw.closest('div')?.parentElement?.innerText || '');
+                if (box.includes('提供免费样品')) {
+                    if (sw.getAttribute('aria-checked') !== wantStr) {
+                        sw.click();
+                        return 'toggled_to_' + wantStr;
+                    }
+                    return 'already_' + wantStr;
+                }
+            }
+            return 'not_found';
+        }""",
+        want,
+    )
+    time.sleep(0.6)
+    verified = bool(
+        page.evaluate(
+            """(wantStr) => {
+                for (const sw of document.querySelectorAll('button[role="switch"], [role="switch"]')) {
+                    const box = (sw.closest('div')?.parentElement?.innerText || '');
+                    if (box.includes('提供免费样品')) {
+                        return sw.getAttribute('aria-checked') === wantStr;
+                    }
+                }
+                return false;
+            }""",
+            want,
+        )
+    )
+    print(f"  ✓ 免费样品开关 ({'ON' if enable_free_sample else 'OFF 零寄样'}): action={action} | verified={verified}", flush=True)
+    return verified
+
+
+def _add_single_product_and_commission(page, product_id: str, commission_pct: int, shop_ads_comm_pct: int = 7):
+    """Attach EXACTLY ONE product to this invitation plan, set Standard Commission AND toggle ON Shop Ads Commission (`shop_ads_comm_pct`%)."""
     add_prod_btn = page.locator("button:has-text('添加商品')").first
     if not add_prod_btn.is_visible():
         sec_hdr = page.get_by_text("选择商品", exact=True).first
@@ -697,17 +767,27 @@ def _add_single_product_and_commission(page, product_id: str, commission_pct: in
     add_prod_btn.wait_for(state="visible", timeout=12000)
     add_prod_btn.scroll_into_view_if_needed()
     add_prod_btn.click(force=True, timeout=5000)
-    time.sleep(1.5)
+    time.sleep(2.0)
 
     drawer = page.locator("[role='dialog'], .arco-drawer, body > div").last
-    sbox = drawer.locator("input[placeholder*='商品'], input[placeholder*='ID'], input[placeholder*='搜索']").first
-    if sbox.count() > 0:
-        sbox.fill("")
-        sbox.fill(product_id)
-        sbox.press("Enter")
-        time.sleep(1.5)
-    row = drawer.locator(f"tr:has-text('{product_id}')").first
+    row = page.locator(f"tr:has-text('{product_id}')").first
     if row.count() == 0:
+        page.evaluate(
+            """() => {
+                for (const d of document.querySelectorAll('div')) {
+                    if (d.scrollHeight > d.clientHeight + 80 && d.getBoundingClientRect().x > 400) d.scrollTop = 700;
+                }
+            }"""
+        )
+        time.sleep(0.8)
+        row = page.locator(f"tr:has-text('{product_id}')").first
+    if row.count() == 0:
+        sbox = drawer.locator("input[placeholder*='商品'], input[placeholder*='ID'], input[placeholder*='搜索']").first
+        if sbox.count() > 0:
+            sbox.fill("")
+            sbox.fill(product_id)
+            sbox.press("Enter")
+            time.sleep(1.5)
         page.locator(f"tr:has-text('{product_id}')").first.wait_for(state="visible", timeout=12000)
         row = page.locator(f"tr:has-text('{product_id}')").first
     cb = row.locator("input[type='checkbox']").first
@@ -720,31 +800,55 @@ def _add_single_product_and_commission(page, product_id: str, commission_pct: in
             cb.check(force=True, timeout=4000)
     print(f"  ✓ 已勾选单品 ID：{product_id}", flush=True)
 
-    confirm_add = drawer.locator("button:has-text('添加'), button:has-text('确定'), button:has-text('确认')").last
-    confirm_add.click(force=True, timeout=5000)
-    time.sleep(2.0)
-
-    comm_inputs = page.locator(
-        "table input:not([type='checkbox']):not([type='radio']):not([type='search']), "
-        "input[placeholder*='佣金'], input[placeholder*='80'], input[placeholder*='1.00']"
+    page.evaluate(
+        """() => {
+            const btns = Array.from(document.querySelectorAll('button')).filter(b => (b.innerText||'').trim() === '添加' && !b.disabled);
+            if (btns.length) btns[btns.length - 1].click();
+        }"""
     )
-    filled = 0
-    for i in range(comm_inputs.count()):
-        inp = comm_inputs.nth(i)
-        try:
-            if not inp.is_visible():
-                continue
-            ph = (inp.get_attribute("placeholder") or "").lower()
-            if any(bad in ph for bad in ("搜索", "名称", "日期", "zalo", "phone", "email", "whats")):
-                continue
-            inp.scroll_into_view_if_needed(timeout=2000)
-            inp.click(force=True, timeout=2000)
-            inp.fill(str(commission_pct))
-            inp.press("Tab")
-            filled += 1
-        except Exception:
-            continue
-    print(f"  ✓ 已设置单品佣金率：{commission_pct}%（填入 {filled} 处）", flush=True)
+    time.sleep(2.2)
+
+    prod_row = page.locator(f"tr:has(input[value='{product_id}'])").last
+    if prod_row.count() == 0:
+        prod_row = page.locator("tbody tr").filter(has=page.locator("input[placeholder*='1.00']")).last
+    prod_row.scroll_into_view_if_needed(timeout=4000)
+
+    # 1) Standard commission
+    std_inp = prod_row.locator("input[placeholder*='1.00'], input[placeholder*='80']").first
+    std_inp.wait_for(state="visible", timeout=8000)
+    std_inp.click(force=True, timeout=2000)
+    std_inp.fill(str(commission_pct))
+    std_inp.press("Tab")
+    time.sleep(0.4)
+
+    # 2) Toggle ON 店铺广告佣金 & set to shop_ads_comm_pct (7% = +2% over 本土店A 5%!)
+    ads_sw_ok = False
+    ads_val = ""
+    if shop_ads_comm_pct > 0:
+        ads_sw = prod_row.locator("button[role='switch'], [role='switch']").first
+        if ads_sw.count() > 0:
+            if ads_sw.get_attribute("aria-checked") != "true":
+                ads_sw.click(force=True, timeout=3000)
+                time.sleep(0.9)
+            ads_sw_ok = ads_sw.get_attribute("aria-checked") == "true"
+            page.evaluate(
+                """() => {
+                    for (const d of document.querySelectorAll('div')) {
+                        if (d.scrollWidth > d.clientWidth + 20 && d.querySelector('table')) d.scrollLeft = d.scrollWidth;
+                    }
+                }"""
+            )
+            time.sleep(0.5)
+            all_inps = prod_row.locator("input[placeholder*='1.00'], input[placeholder*='80'], input[type='text']")
+            if all_inps.count() >= 2:
+                ads_inp = all_inps.nth(1)
+                ads_inp.scroll_into_view_if_needed(timeout=2000)
+                ads_inp.click(force=True, timeout=2000)
+                ads_inp.fill(str(shop_ads_comm_pct))
+                ads_inp.press("Tab")
+                time.sleep(0.4)
+                ads_val = ads_inp.input_value()
+    print(f"  ✓ 单品佣金：标准={commission_pct}% | 店铺广告佣金开关={ads_sw_ok} | 店铺广告佣金={ads_val or shop_ads_comm_pct}%", flush=True)
 
 
 def _prune_stale_tabs(ctx, keep_page) -> int:
@@ -1084,8 +1188,13 @@ def run_outreach(
                         )
                         print(f"  ✓ 专属话术：{last_message_sent.splitlines()[0][:85]}...", flush=True)
 
-                        # 5) Add ONLY THIS ONE PRODUCT + set per-SKU tiered commission
-                        _add_single_product_and_commission(page, pid, eff_commission_pct)
+                        # 5) Add ONLY THIS ONE PRODUCT + set per-SKU tiered standard commission & Shop Ads Commission (7% = +2% over 本土店A 5%!)
+                        eff_ads_comm_pct = int(prof.get("shop_ads_comm_pct", 7))
+                        allow_free_sample = bool(prof.get("free_sample", False))
+                        _add_single_product_and_commission(page, pid, eff_commission_pct, shop_ads_comm_pct=eff_ads_comm_pct)
+
+                        # 5b) Set Free Sample toggle strictly OFF for legacy 4 SKUs (0 sample shipping bleed!), ON only for warehouse-ready new product (Magic Eraser V4)
+                        _set_free_sample_toggle(page, enable_free_sample=allow_free_sample)
 
                         # 6) Click 发送 via DOM .click() (immune to Seller Assistant floating sidebar)
                         send_btn = page.get_by_role("button", name="发送", exact=True).last
@@ -1192,6 +1301,8 @@ def run_outreach(
                             "count": sent_cnt,
                             "overlap_removed": overlap_removed,
                             "commission_pct": eff_commission_pct,
+                            "shop_ads_commission_pct": eff_ads_comm_pct,
+                            "free_sample": allow_free_sample,
                             "zalo": last_zalo,
                             "message": last_message_sent,
                             "sample_handles": handles[:10],
@@ -1206,7 +1317,7 @@ def run_outreach(
 
                         print(
                             f"[PROGRESS {prof['name_zh']} {sent_this_prod}/{rem_prod} | 全局累计 {ledger['total_invited']}] "
-                            f"✅ 单品计划 {inv_name} (ID={inv_id or 'OK'} | 有效期={exp_val} | {fmt_val}) 已发送！",
+                            f"✅ 单品计划 {inv_name} (ID={inv_id or 'OK'} | 有效期={exp_val} | {fmt_val} | 佣金={eff_commission_pct}%/Ads={eff_ads_comm_pct}% | 样品={'ON' if allow_free_sample else 'OFF'}) 已发送！",
                             flush=True,
                         )
                         batch_no += 1

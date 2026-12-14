@@ -183,9 +183,9 @@ def fetch_exploration_status_map(
                     v2 = str(r.get("item_delivery_status_v2") or "").strip()
                     # Empirically verified against live TikTok Shop VN GMV Max UI DOM (2026-12-14):
                     #   - item_delivery_status == "3" -> 已探索 (表现出色 / 表现稳定 / 表现欠佳) -> AUTO TURN OFF MANUAL BOOST!
-                    #   - item_delivery_status == "1" -> 探索中 (still exploring) -> KEEP MANUAL BOOST RUNNING!
+                    #   - item_delivery_status in ("1", "2") -> 探索中 (still exploring) -> KEEP MANUAL BOOST RUNNING!
                     is_explored = (st == "3") or (cat == "3")
-                    label = "已探索" if is_explored else ("探索中" if st == "1" else f"status_{st or 'unknown'}")
+                    label = "已探索" if is_explored else ("探索中" if st in ("1", "2") else f"status_{st or 'unknown'}")
                     out[iid] = {
                         "explored": is_explored,
                         "label": label,

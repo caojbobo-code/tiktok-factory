@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-14 23:01 CST",
-  "mode": "winner_focus_plus_magic_eraser_20261214",
+  "updated_at": "2026-12-15 00:56 CST",
+  "mode": "zero_sample_7pct_ads_comm_plus_magic_eraser_20261215",
   "total_daily_target": 2150,
   "wave_per_sku": 100,
   "per_product_daily_quota": {
@@ -9,6 +9,8 @@
       "name_zh": "浴室玻璃水垢魔力擦 V4 (越南仓现货 · 可直接寄样)",
       "daily_quota": 350,
       "commission_pct": 15,
+      "shop_ads_commission_pct": 7,
+      "free_sample": true,
       "priority": 1,
       "reason": "老板确认越南仓已有现货且可直接寄样，高毛利(BE 1.97-2.06)，优先吃第二层级高阶达人额度"
     },
@@ -17,32 +19,40 @@
       "name_zh": "淡紫色双头修眉刀",
       "daily_quota": 550,
       "commission_pct": 16,
+      "shop_ads_commission_pct": 7,
+      "free_sample": false,
       "priority": 2,
-      "reason": "12/14 实盘 ROI 2.20 全店第一盈利主品，集中达人火力放大"
+      "reason": "12/14 实盘 ROI 2.20 全店第一盈利主品，切零寄样+7%投流佣金(+2%高于本土店A)+同款关键词全速抢量"
     },
     "1738967337902704014": {
       "slug": "laptop_stand_mini_vn",
       "name_zh": "7mm迷你折叠笔记本支架",
       "daily_quota": 500,
       "commission_pct": 16,
+      "shop_ads_commission_pct": 7,
+      "free_sample": false,
       "priority": 3,
-      "reason": "高客单+纯商品卡 ROI 111+ / 主链 1.48，重点扩办公/学生达人池"
+      "reason": "高客单+纯商品卡 ROI 111+ / 主链 1.48，切零寄样+7%投流佣金扩办公/学生达人池"
     },
     "1738967422904927630": {
       "slug": "oval_face_sponge_vn",
       "name_zh": "椭圆带手带洗脸扑",
       "daily_quota": 500,
       "commission_pct": 15,
+      "shop_ads_commission_pct": 7,
+      "free_sample": false,
       "priority": 4,
-      "reason": "稳定正 ROI，继续补足美妆护肤达人实拍池"
+      "reason": "稳定正 ROI，切零寄样+7%投流佣金补足美妆护肤达人批量授权池"
     },
     "1738679748299097486": {
       "slug": "dishcloth_zero_vn",
-      "name_zh": "不沾油加厚钢丝洗碗巾",
-      "daily_quota": 250,
-      "commission_pct": 12,
+      "name_zh": "不沾油加厚钢丝洗碗巾 (零寄样+7%投流佣金)",
+      "daily_quota": 350,
+      "commission_pct": 15,
+      "shop_ads_commission_pct": 7,
+      "free_sample": false,
       "priority": 5,
-      "reason": "已有 6,152+ 达人且 19K 低客单薄利，降佣至 12% 守盘保利润"
+      "reason": "老板拍板切零寄样+7%店铺广告佣金(+2%高于本土店A)+批量授权投流，彻底免除30.3K寄样运费"
     },
     "1739046797641680270": {
       "slug": "crevice_brush_kimcat_v3",
