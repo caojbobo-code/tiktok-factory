@@ -386,6 +386,19 @@ def _submit_exact_handle_batch(
     c_inp = page.locator("input[placeholder*='搜索达人用户名']").first
     c_inp.wait_for(state="visible", timeout=12000)
 
+    def _read_total_rows() -> int:
+        try:
+            return int(
+                page.evaluate(
+                    """() => {
+                        const m = (document.body.innerText || '').match(/总行数[：:]\\s*(\\d+)/);
+                        return m ? parseInt(m[1], 10) : -1;
+                    }"""
+                )
+            )
+        except Exception:
+            return -1
+
     import random
     for h_i, h in enumerate(handles, 1):
         # Immediate human-safety check: if a verification modal is visible, STOP immediately (never fight CAPTCHA!)
@@ -395,39 +408,59 @@ def _submit_exact_handle_batch(
             res["captcha_paused"] = True
             break
         try:
+            before_cnt = _read_total_rows()
             c_inp.scroll_into_view_if_needed()
             c_inp.click(force=True)
             page.keyboard.press("Control+A")
             page.keyboard.press("Backspace")
             c_inp.fill(h)
-            page.wait_for_timeout(int(random.uniform(2100, 3100)))
-            # Click exact matching enabled dropdown item containing @handle!
-            clicked = page.evaluate(
-                """(handle) => {
+            page.wait_for_timeout(int(random.uniform(1800, 2600)))
+            inp_box = c_inp.bounding_box() or {"x": 100, "y": 200, "width": 400, "height": 40}
+            # Locate the visible dropdown row directly below the search input!
+            # Note: TikTok renders '@' and username in separate spans (`@\nhandle`), so strip ALL whitespace when matching!
+            pt = page.evaluate(
+                """([handle, ix, iy, ih]) => {
                     const low = handle.toLowerCase();
-                    const els = Array.from(document.querySelectorAll('div, li, span')).filter(el => {
+                    const cands = [];
+                    for (const el of document.querySelectorAll('div, li')) {
                         const r = el.getBoundingClientRect();
-                        if (r.width < 60 || r.height < 16 || r.height > 90 || r.y < 100) return false;
-                        if (el.closest('[aria-disabled="true"], .core-select-option-disabled, .disabled')) return false;
-                        const t = (el.innerText || '').trim().toLowerCase();
-                        return (t === '@' + low || t.startsWith('@' + low + '\\n') || t.includes('@' + low + ' ')) && t.length < 120;
-                    });
-                    if (!els.length) return false;
-                    const target = els[els.length - 1];
-                    target.click();
-                    return true;
+                        if (r.width < 120 || r.height < 28 || r.height > 95) continue;
+                        if (r.y < iy + ih - 4 || r.y > iy + ih + 280) continue;
+                        if (Math.abs(r.x - ix) > 120) continue;
+                        if (el.closest('[aria-disabled="true"], .core-select-option-disabled, .disabled')) continue;
+                        const compact = (el.innerText || '').replace(/\\s+/g, '').toLowerCase();
+                        if (compact.includes('@' + low) && compact.length < 120) {
+                            cands.push({x: r.x + Math.min(r.width * 0.4, 140), y: r.y + r.height / 2, area: r.width * r.height});
+                        }
+                    }
+                    if (!cands.length) return null;
+                    // Pick the tightest (smallest area) clickable row container!
+                    cands.sort((a, b) => a.area - b.area);
+                    return cands[0];
                 }""",
-                h,
+                [h, inp_box["x"], inp_box["y"], inp_box["height"]],
             )
-            if clicked:
-                res["added_handles"].append(h)
-                page.wait_for_timeout(int(random.uniform(550, 950)))
+            if pt:
+                page.mouse.click(pt["x"], pt["y"])
+                page.wait_for_timeout(int(random.uniform(650, 1050)))
+                after_cnt = _read_total_rows()
+                if after_cnt > before_cnt:
+                    res["added_handles"].append(h)
+                else:
+                    # Fallback: try pressing ArrowDown + Enter if mouse click hit non-interactive child
+                    page.mouse.click(pt["x"] + 25, pt["y"])
+                    page.wait_for_timeout(600)
+                    after_cnt2 = _read_total_rows()
+                    if after_cnt2 > before_cnt:
+                        res["added_handles"].append(h)
+                    else:
+                        res["skipped_handles"].append(h)
             else:
                 res["skipped_handles"].append(h)
         except Exception:
             res["skipped_handles"].append(h)
-        if h_i % 10 == 0 or h_i == len(handles):
-            print(f"    ...拟人慢速进度 {h_i}/{len(handles)} | 已添加={len(res['added_handles'])}", flush=True)
+        if h_i % 5 == 0 or h_i == len(handles):
+            print(f"    ...拟人慢速进度 {h_i}/{len(handles)} | 实测入表(总行数)={_read_total_rows()} | 已添加={len(res['added_handles'])}", flush=True)
 
     print(f"  ✓ 已添加达人 {len(res['added_handles'])}/{len(handles)} 位 (跳过/不可邀={len(res['skipped_handles'])})", flush=True)
     if not res["added_handles"]:
