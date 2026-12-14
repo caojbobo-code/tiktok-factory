@@ -3,8 +3,8 @@
   "name_zh": "厨卫清洁类（洗碗布 / 缝隙刷 / 除垢魔力擦 / 清洁剂）",
   "mapped_skus": ["dishcloth_zero_vn", "dishcloth_race2_vn", "crevice_brush_set_v3", "bathroom_magic_eraser_v3", "silicone_drain_core_v3", "sink_strainer_mesh_v3"],
   "live_sku_prices": {
-    "dishcloth_zero_vn": {"active_combos": "10 MIẾNG 25K · 20 MIẾNG 34K (HERO) · 50 MIẾNG 65K", "disabled_combos": ["5 miếng", "13k", "13.000"], "hero_combo": "20 MIẾNG 34K"},
-    "dishcloth_race2_vn": {"active_combos": "10 MIẾNG 25K · 20 MIẾNG 34K (HERO) · 50 MIẾNG 65K", "disabled_combos": ["5 miếng", "13k", "13.000"], "hero_combo": "20 MIẾNG 34K"}
+    "dishcloth_zero_vn": {"active_combos": "10 MIẾNG 19K · 20 MIẾNG 34K · 50 MIẾNG 65K (NÊN MUA)", "disabled_combos": ["5 miếng", "13k", "13.000", "25k", "25.000"], "hero_combo": "50 MIẾNG 65K"},
+    "dishcloth_race2_vn": {"active_combos": "10 MIẾNG 19K · 20 MIẾNG 34K · 50 MIẾNG 65K (NÊN MUA)", "disabled_combos": ["5 miếng", "13k", "13.000", "25k", "25.000"], "hero_combo": "50 MIẾNG 65K"}
   },
   "priority_psychology_engines": ["P2_FEAR", "P5_CONTRAST", "P4_PAYOFF", "P6_VALUE_BOMB", "P7_PROOF_FOMO"],
   "ideal_duration_s": [26, 45],
@@ -25,7 +25,7 @@
     "严禁上下强行腰斩VS分屏线 + 顶部厚重黑底黄字硬广横幅 + 底部遮屏1/3大白广告卡（实盘6/6条全部0单！）",
     "严禁均镜<2.2s的14-16刀碎切素材拼盘，更严禁『红标写❌旧海绵/钢丝球却配自家银丝布画面』的图文自相矛盾",
     "严禁出现静态空水龙头、白屏起手、或拿本来就干净的新布冲水假装去油",
-    "严禁在已关闭 5 片装(H5=0)与涨价后提及『5 miếng / 13K』或过时『10 miếng / 19K』错价，必须严格对齐10片25K / 20片34K / 50片65K",
+    "严禁在已关闭 5 片装(H5=0)后提及『5 miếng / 13K』或旧版错价『10 miếng / 25K』，必须严格对齐实时在售价 10片19K / 20片34K / 50片65K (Nên mua)",
     "严禁使用干瘪翻译腔（如仅说『sản phẩm rất tốt』），必须用越南主妇地道口语"
   ]
 }
