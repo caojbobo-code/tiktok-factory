@@ -689,9 +689,15 @@ def parse_experience_score_page(body_text: str) -> dict[str, Any]:
     m_cancel30 = re.search(r"30\s*天商责取消率\s*\n?\s*([\d.]+)%", txt)
     if m_cancel30:
         out["seller_fault_cancel_30d_pct"] = round(float(m_cancel30.group(1)), 2)
-    m_resp = re.search(r"12\s*小时响应率\s*\n?\s*([\d.]+)%", txt)
+    m_resp = re.search(r"(?:30\s*天\s*)?12\s*小时响应率\s*\n?\s*([\d.]+)%", txt)
     if m_resp:
         out["response_rate_12h_pct"] = round(float(m_resp.group(1)), 2)
+    m_fast = re.search(r"30\s*天快速发货率\s*\n?\s*([\d.]+)%", txt)
+    if m_fast:
+        out["fast_dispatch_rate_30d_pct"] = round(float(m_fast.group(1)), 2)
+    m_badrate = re.search(r"60\s*天差评率\s*\n?\s*([\d.]+)%", txt)
+    if m_badrate:
+        out["bad_review_rate_60d_pct"] = round(float(m_badrate.group(1)), 2)
     return out
 
 
@@ -1106,8 +1112,13 @@ def _scrape_live_cdp(cdp_port: int = 9223, timeout_ms: int = 25000) -> dict[str,
 
             # 5) Shop Experience Score (Read-Only, gets live shop rating X.X / 5)
             try:
-                _safe_goto(EXPERIENCE_SCORE_URL, wait_s=5.5)
-                exp_body = page.inner_text("body")
+                _safe_goto(EXPERIENCE_SCORE_URL, wait_s=5.0)
+                exp_body = ""
+                for _ in range(14):
+                    exp_body = page.inner_text("body")
+                    if "/ 5" in exp_body or "商品满意度" in exp_body or "30 天商责取消率" in exp_body:
+                        break
+                    time.sleep(0.8)
                 out["experience_score"] = parse_experience_score_page(exp_body)
             except Exception as exc:
                 out["errors"].append(f"experience_score_scrape: {exc}")
@@ -1203,32 +1214,43 @@ def run_funnel_and_health(
         **funnel_core,
     }
 
+    prev_health = _read_json(health_out_path, {})
+    prev_m = (prev_health.get("metrics") or {}) if isinstance(prev_health, dict) else {}
+
+    def _pick(*vals):
+        for v in vals:
+            if v is not None:
+                return v
+        return None
+
     combined_health_metrics: dict[str, Any] = {
-        "to_ship_count": sh.get("to_ship_count") if sh.get("to_ship_count") is not None else oh.get("to_ship_orders_found"),
+        "to_ship_count": _pick(sh.get("to_ship_count"), oh.get("to_ship_orders_found"), prev_m.get("to_ship_count")),
         "ship_within_24h_count": oh.get("ship_within_24h_count"),
         "auto_cancel_24h_count": oh.get("auto_cancel_24h_count"),
         "next_day_order_rows": oh.get("next_day_order_rows"),
         "unshipped_over_20h_count": oh.get("unshipped_over_20h_count"),
         "unshipped_next_day_or_20h_count": oh.get("unshipped_next_day_or_20h_count"),
         "prep_overdue_count": oh.get("prep_overdue_count"),
-        "pending_returns_count": sh.get("pending_returns_count"),
+        "pending_returns_count": _pick(sh.get("pending_returns_count"), prev_m.get("pending_returns_count")),
         "return_refund_requested_count": oh.get("return_refund_requested_count"),
         "logistics_issues_count": oh.get("logistics_issues_count"),
-        "bad_reviews_count": sh.get("bad_reviews_count"),
-        "unread_buyer_messages": sh.get("unread_buyer_messages"),
-        "shop_health_status": sh.get("shop_health_status"),
-        "seller_fault_cancel_rate_pct": sh.get("seller_fault_cancel_rate_pct"),
-        "seller_fault_cancel_30d_pct": exp.get("seller_fault_cancel_30d_pct"),
-        "shop_rating": exp.get("shop_rating") if exp.get("shop_rating") is not None else sh.get("shop_rating"),
-        "product_satisfaction_score": exp.get("product_satisfaction_score"),
-        "fulfillment_score": exp.get("fulfillment_score"),
-        "customer_service_score": exp.get("customer_service_score"),
-        "response_rate_12h_pct": exp.get("response_rate_12h_pct"),
-        "low_stock_count": sh.get("low_stock_count"),
-        "rejected_products_count": sh.get("rejected_products_count"),
-        "shop_7d_gmv_vnd": sh.get("shop_7d_gmv_vnd"),
-        "shop_7d_customers": sh.get("shop_7d_customers"),
-        "shop_7d_sku_orders": sh.get("shop_7d_sku_orders"),
+        "bad_reviews_count": _pick(sh.get("bad_reviews_count"), prev_m.get("bad_reviews_count")),
+        "unread_buyer_messages": _pick(sh.get("unread_buyer_messages"), prev_m.get("unread_buyer_messages")),
+        "shop_health_status": _pick(sh.get("shop_health_status"), prev_m.get("shop_health_status")),
+        "seller_fault_cancel_rate_pct": _pick(sh.get("seller_fault_cancel_rate_pct"), exp.get("seller_fault_cancel_30d_pct"), prev_m.get("seller_fault_cancel_rate_pct")),
+        "seller_fault_cancel_30d_pct": _pick(exp.get("seller_fault_cancel_30d_pct"), prev_m.get("seller_fault_cancel_30d_pct")),
+        "shop_rating": _pick(exp.get("shop_rating"), sh.get("shop_rating"), prev_m.get("shop_rating")),
+        "product_satisfaction_score": _pick(exp.get("product_satisfaction_score"), prev_m.get("product_satisfaction_score")),
+        "fulfillment_score": _pick(exp.get("fulfillment_score"), prev_m.get("fulfillment_score")),
+        "customer_service_score": _pick(exp.get("customer_service_score"), prev_m.get("customer_service_score")),
+        "response_rate_12h_pct": _pick(exp.get("response_rate_12h_pct"), prev_m.get("response_rate_12h_pct")),
+        "fast_dispatch_rate_30d_pct": _pick(exp.get("fast_dispatch_rate_30d_pct"), prev_m.get("fast_dispatch_rate_30d_pct")),
+        "bad_review_rate_60d_pct": _pick(exp.get("bad_review_rate_60d_pct"), prev_m.get("bad_review_rate_60d_pct")),
+        "low_stock_count": _pick(sh.get("low_stock_count"), prev_m.get("low_stock_count")),
+        "rejected_products_count": _pick(sh.get("rejected_products_count"), prev_m.get("rejected_products_count")),
+        "shop_7d_gmv_vnd": _pick(sh.get("shop_7d_gmv_vnd"), prev_m.get("shop_7d_gmv_vnd")),
+        "shop_7d_customers": _pick(sh.get("shop_7d_customers"), prev_m.get("shop_7d_customers")),
+        "shop_7d_sku_orders": _pick(sh.get("shop_7d_sku_orders"), prev_m.get("shop_7d_sku_orders")),
     }
 
     alert_eval = evaluate_health_alerts(combined_health_metrics)

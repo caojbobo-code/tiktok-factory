@@ -435,10 +435,18 @@ def _cockpit_sync_worker(reason: str):
     sub_env["PYTHONUTF8"] = "1"
     sub_env["PYTHONIOENCODING"] = "utf-8"
     steps = [
-        ("wf13_pnl", [py, "-u", str(WF_DIR / "wf13_daily_pnl.py")], 180),
+        ("wf13_pnl", [py, "-u", str(WF_DIR / "wf13_daily_pnl.py"), "--no-share"], 180),
         ("wf14_health", [py, "-u", str(WF_DIR / "wf14_affiliate_funnel_and_health.py")], 180),
         ("profit_engine", [py, "-u", str(WF_DIR / "profit_engine.py")], 45),
+        ("wf15_jackcao", [py, "-u", str(WF_DIR / "wf15_product_scoring_and_funnel.py"), "--top", "15"], 90),
     ]
+    # Also refresh WF18 daily ops plan on manual sync or when older than 2 hours
+    try:
+        plan_stale = (not DAILY_OPS_PLAN_FILE.exists()) or ((time.time() - DAILY_OPS_PLAN_FILE.stat().st_mtime) > 7200)
+        if reason == "manual" or plan_stale:
+            steps.append(("wf18_plan", [py, "-u", str(WF_DIR / "wf18_daily_ops_planner.py")], 180))
+    except Exception:
+        pass
     results = []
     ok_cnt = 0
     for name, cmd, timeout_s in steps:
@@ -1057,8 +1065,16 @@ def _cockpit_data() -> dict:
 
     qstat = _queue_status_counts()
     wf4_skus = wf4.get("skus") if isinstance(wf4.get("skus"), dict) else {}
-    approved_total = sum(int((v or {}).get("approved") or 0) for v in wf4_skus.values() if isinstance(v, dict))
-    target_total = sum(int((v or {}).get("target") or 500) for v in wf4_skus.values() if isinstance(v, dict))
+    uploaded_cnt = int(qstat.get("uploaded", 0))
+    queued_cnt = int(qstat.get("ready_to_upload", 0)) + int(qstat.get("pending", 0))
+    approved_total = max(
+        uploaded_cnt,
+        sum(int((v or {}).get("approved") or 0) for v in wf4_skus.values() if isinstance(v, dict)),
+    )
+    target_total = max(
+        2000,
+        sum(int((v or {}).get("target") or 500) for v in wf4_skus.values() if isinstance(v, dict)),
+    )
 
     rising = _read_json_file(RISING_BLACKHORSE_FILE, {})
     if not isinstance(rising, dict):
@@ -1085,8 +1101,8 @@ def _cockpit_data() -> dict:
         "rising": rising,
         "telemetry_sync": _get_cockpit_sync_state(),
         "videos_summary": {
-            "uploaded_count": int(qstat.get("uploaded", 0)),
-            "queued_count": int(qstat.get("ready_to_upload", 0)),
+            "uploaded_count": uploaded_cnt,
+            "queued_count": queued_cnt,
             "approved_total": approved_total,
             "target_total": target_total,
         },
@@ -1815,7 +1831,11 @@ class HubHandler(BaseHTTPRequestHandler):
             )
             return
         if path == "/api/autonomy/status":
-            mandate = _read_json_file(ROOT_DIR / "config" / "autonomy_mandate_5d.json", {}) or {}
+            mandate = dict(_read_json_file(ROOT_DIR / "config" / "autonomy_mandate_5d.json", {}) or {})
+            pnl_live = _read_json_file(PNL_FILE, {}) or {}
+            ads_dash = ((pnl_live.get("context") or {}).get("ads_dashboard") or {}) if isinstance(pnl_live, dict) else {}
+            if ads_dash.get("balance") is not None:
+                mandate["ad_balance_vnd"] = round(float(ads_dash["balance"]))
             gr = _read_json_file(GUARDRAILS_FILE, {}) or {}
             cl = _read_json_file(OPS_CHANGELOG_FILE, []) or []
             recent = cl[-8:][::-1] if isinstance(cl, list) else []

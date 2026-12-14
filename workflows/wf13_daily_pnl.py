@@ -340,7 +340,29 @@ def build_pnl(raw: dict) -> dict:
             notes.append(f"ad cost = dashboard {ads['range']} total {ads['cost']:,.0f} / {ndays} days (pro-rated fallback)")
     ad_roi = round(ad_rev / ad_cost, 2) if ad_cost and ad_rev else (day_rec.get("roi") if isinstance(day_rec, dict) and day_rec.get("roi") is not None else ads.get("roi"))
     today_iso = date.today().isoformat()
-    today_live = daily.get(today_iso) or {}
+    today_live = dict(daily.get(today_iso) or {})
+    today_live["date"] = today_iso
+    if today_live.get("shop_gmv") is None:
+        if c.get("gmv") is not None and (c.get("gmv") != gmv or report_date == today_iso):
+            today_live["shop_gmv"] = float(c["gmv"])
+            today_live["shop_orders"] = float(c["orders"]) if c.get("orders") is not None else today_live.get("ad_orders")
+        elif today_live.get("revenue") is not None:
+            today_live["shop_gmv"] = float(today_live["revenue"])
+            today_live["shop_orders"] = today_live.get("ad_orders")
+    if today_live.get("shop_gmv") and today_live.get("shop_orders"):
+        today_live["aov"] = round(float(today_live["shop_gmv"]) / max(1.0, float(today_live["shop_orders"])))
+    if not gmv and OUT_JSON.exists():
+        try:
+            prev_pnl = json.loads(OUT_JSON.read_text(encoding="utf-8"))
+            if isinstance(prev_pnl, dict) and prev_pnl.get("gmv"):
+                gmv = prev_pnl.get("gmv")
+                orders = prev_pnl.get("orders")
+                ad_cost = ad_cost if ad_cost is not None else prev_pnl.get("ad_cost")
+                ad_rev = ad_rev if ad_rev is not None else prev_pnl.get("ad_revenue")
+                ad_roi = ad_roi if ad_roi is not None else prev_pnl.get("ad_roi")
+                notes.append("preserved last valid closed-day GMV/orders after transient empty scrape")
+        except Exception:
+            pass
     # affiliate commission: compass affiliate-attributed video GMV × avg comm rate from 7d ratio
     aff_rate = (aff.get("aff_comm_7d") / aff["aff_gmv_7d"]) if aff.get("aff_comm_7d") and aff.get("aff_gmv_7d") else 0.10
     aff_gmv_day = c.get("affiliate_video_gmv") or 0

@@ -390,6 +390,424 @@
     .wf16-img-modal.show { display: flex; }
     .wf16-img-modal-in { background: var(--card); border: 1px solid var(--border-hi); border-radius: 12px; padding: 12px; max-width: 94vw; max-height: 94vh; display: flex; flex-direction: column; gap: 8px; }
     .wf16-img-modal-in img { max-width: 88vw; max-height: 80vh; object-fit: contain; border-radius: 8px; background: #05070e; }
+
+    /* =====================================================================
+       APPLE HIG DESIGN SYSTEM (macOS Sequoia / iOS 18 Bento Aesthetic)
+       Default: Apple Clean Light Mode | Toggleable: Apple Dark Mode
+       ===================================================================== */
+    :root {
+      --bg: #f5f5f7;
+      --side: rgba(247, 247, 250, 0.86);
+      --card: #ffffff;
+      --card2: #f5f5f7;
+      --border: rgba(0, 0, 0, 0.075);
+      --border-hi: rgba(0, 0, 0, 0.13);
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --dim: #86868b;
+      --agy: #007aff;
+      --codex: #34c759;
+      --grok: #ff9500;
+      --grok2: #ff6b00;
+      --pink: #ff2d55;
+      --blue: #007aff;
+      --red: #ff3b30;
+      --apple-blue: #007aff;
+      --apple-green: #28a745;
+      --apple-orange: #e07a00;
+      --apple-red: #d70015;
+      --apple-purple: #6e56cf;
+      --apple-shadow: 0 1px 2px rgba(0,0,0,0.03), 0 8px 24px rgba(0,0,0,0.038);
+      --apple-shadow-hover: 0 4px 14px rgba(0,0,0,0.06), 0 12px 30px rgba(0,0,0,0.05);
+      --apple-glass: rgba(255, 255, 255, 0.78);
+      --apple-seg-bg: rgba(118, 118, 128, 0.12);
+      --apple-seg-active: #ffffff;
+      --apple-input-bg: #f5f5f7;
+    }
+    [data-theme="dark"] {
+      --bg: #000000;
+      --side: rgba(24, 24, 27, 0.86);
+      --card: #1c1c1e;
+      --card2: #2c2c2e;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-hi: rgba(255, 255, 255, 0.17);
+      --text: #f5f5f7;
+      --muted: #a1a1a6;
+      --dim: #7c7c82;
+      --agy: #0a84ff;
+      --codex: #30d158;
+      --grok: #ff9f0a;
+      --grok2: #ff9f0a;
+      --pink: #ff375f;
+      --blue: #0a84ff;
+      --red: #ff453a;
+      --apple-blue: #0a84ff;
+      --apple-green: #30d158;
+      --apple-orange: #ff9f0a;
+      --apple-red: #ff453a;
+      --apple-purple: #bf5af2;
+      --apple-shadow: 0 2px 10px rgba(0,0,0,0.36);
+      --apple-shadow-hover: 0 6px 24px rgba(0,0,0,0.48);
+      --apple-glass: rgba(28, 28, 30, 0.78);
+      --apple-seg-bg: rgba(118, 118, 128, 0.24);
+      --apple-seg-active: #3a3a3c;
+      --apple-input-bg: #2c2c2e;
+    }
+
+    html, body {
+      background: var(--bg) !important;
+      color: var(--text) !important;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif !important;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      letter-spacing: -0.008em;
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(128, 128, 136, 0.28); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(128, 128, 136, 0.46); }
+
+    /* Clean 2-column layout; Right drawer hidden by default & opens as macOS slide-over */
+    .app {
+      grid-template-columns: 236px minmax(0, 1fr) !important;
+      position: relative;
+    }
+    .right-drawer {
+      position: fixed !important;
+      top: 56px;
+      right: 0;
+      bottom: 0;
+      width: 340px;
+      z-index: 420;
+      background: var(--side) !important;
+      backdrop-filter: saturate(180%) blur(24px);
+      -webkit-backdrop-filter: saturate(180%) blur(24px);
+      border-left: 1px solid var(--border) !important;
+      box-shadow: -16px 0 40px rgba(0, 0, 0, 0.12);
+      transform: translateX(105%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex !important;
+    }
+    .right-drawer.open { transform: translateX(0); }
+
+    /* Frosted macOS Sidebar */
+    .sidebar {
+      background: var(--side) !important;
+      backdrop-filter: saturate(180%) blur(24px);
+      -webkit-backdrop-filter: saturate(180%) blur(24px);
+      border-right: 1px solid var(--border) !important;
+      padding: 16px 12px !important;
+      gap: 14px !important;
+    }
+    .brand { padding: 4px 6px 8px !important; }
+    .brand-logo {
+      width: 34px; height: 34px; border-radius: 10px !important;
+      background: linear-gradient(145deg, #1d1d1f, #3a3a3c) !important;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.14) !important;
+      font-size: 16px;
+    }
+    [data-theme="dark"] .brand-logo {
+      background: linear-gradient(145deg, #0a84ff, #5e5ce6) !important;
+    }
+    .brand-title { font-size: 14.5px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
+    .brand-sub { font-size: 11px; color: var(--dim); }
+    .nav-label {
+      font-size: 11px !important; font-weight: 600 !important; color: var(--dim) !important;
+      text-transform: none !important; letter-spacing: 0.01em !important; padding: 0 8px !important; margin-bottom: 4px !important;
+    }
+    .nav-tabs { gap: 2px !important; }
+    .ntab {
+      padding: 8px 10px !important;
+      border-radius: 10px !important;
+      border: none !important;
+      color: var(--text) !important;
+      font-weight: 500 !important;
+      font-size: 13px !important;
+      opacity: 0.84;
+    }
+    .ntab:hover { background: rgba(118, 118, 128, 0.1) !important; opacity: 1; color: var(--text) !important; }
+    .ntab.active {
+      background: rgba(0, 122, 255, 0.12) !important;
+      color: var(--apple-blue) !important;
+      font-weight: 600 !important;
+      opacity: 1;
+    }
+    [data-theme="dark"] .ntab.active {
+      background: rgba(10, 132, 255, 0.2) !important;
+      color: #64b5ff !important;
+    }
+    .sm-pill {
+      font-size: 10.5px !important; font-weight: 600 !important;
+      padding: 2px 7px !important; border-radius: 999px !important;
+      font-variant-numeric: tabular-nums;
+    }
+    .sm-ok { background: rgba(52, 199, 89, 0.14) !important; color: var(--apple-green) !important; }
+    .sm-todo { background: rgba(255, 149, 0, 0.14) !important; color: var(--apple-orange) !important; }
+    .sm-run { background: rgba(0, 122, 255, 0.13) !important; color: var(--apple-blue) !important; }
+
+    /* Collapsible sidebar group */
+    .side-more-toggle {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      background: transparent; border: none; color: var(--dim);
+      font-size: 11.5px; font-weight: 600; padding: 6px 8px; border-radius: 8px; cursor: pointer;
+    }
+    .side-more-toggle:hover { background: rgba(118,118,128,0.09); color: var(--text); }
+    .side-more-body { display: none; flex-direction: column; gap: 10px; margin-top: 4px; }
+    .side-more-body.open { display: flex; }
+    .bot-row { background: var(--card) !important; border: 1px solid var(--border) !important; border-radius: 11px !important; padding: 7px 9px !important; }
+    .side-btn { background: var(--card) !important; border: 1px solid var(--border) !important; border-radius: 10px !important; color: var(--text) !important; font-weight: 500 !important; }
+    .side-btn:hover { background: var(--card2) !important; }
+
+    /* Apple Frosted Topbar */
+    .topbar {
+      height: 56px !important;
+      padding: 0 24px !important;
+      background: var(--apple-glass) !important;
+      backdrop-filter: saturate(180%) blur(20px) !important;
+      -webkit-backdrop-filter: saturate(180%) blur(20px) !important;
+      border-bottom: 1px solid var(--border) !important;
+      z-index: 120;
+    }
+    .tb-title { font-size: 16px !important; font-weight: 700 !important; letter-spacing: -0.02em; color: var(--text); }
+    .tb-sub { font-size: 12px !important; color: var(--muted) !important; }
+    .tb-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; position: relative; }
+
+    /* Apple Segmented Control */
+    .ap-seg {
+      display: inline-flex; align-items: center; padding: 2px; border-radius: 9px;
+      background: var(--apple-seg-bg); gap: 2px;
+    }
+    .ap-seg button {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 7px; cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .ap-seg button.active {
+      background: var(--apple-seg-active); color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Apple Pills & Buttons */
+    .ap-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 12px; border-radius: 999px;
+      border: 1px solid var(--border-hi); background: var(--card); color: var(--text);
+      font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .ap-btn:hover { background: var(--card2); border-color: var(--border-hi); }
+    .ap-btn.primary {
+      background: var(--apple-blue); border-color: transparent; color: #ffffff !important;
+      box-shadow: 0 2px 8px rgba(0, 122, 255, 0.25);
+    }
+    .ap-btn.primary:hover { filter: brightness(1.06); }
+    .ap-btn.active { background: rgba(0, 122, 255, 0.12); border-color: rgba(0, 122, 255, 0.35); color: var(--apple-blue); }
+    .ap-btn:disabled { opacity: 0.55; cursor: wait; }
+
+    /* Visibility Popover ("隐藏/显示模块") */
+    .ap-pop {
+      display: none; position: absolute; top: 44px; right: 0; width: 246px; z-index: 500;
+      background: var(--card); border: 1px solid var(--border-hi); border-radius: 16px;
+      padding: 12px 14px; box-shadow: 0 14px 40px rgba(0,0,0,0.16);
+      flex-direction: column; gap: 8px;
+    }
+    .ap-pop.open { display: flex; }
+    .ap-pop-h { font-size: 12px; font-weight: 700; color: var(--text); display: flex; justify-content: space-between; align-items: center; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .ap-pop-row { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; color: var(--text); cursor: pointer; padding: 3px 0; }
+    .ap-pop-row input[type="checkbox"] { accent-color: var(--apple-blue); width: 15px; height: 15px; cursor: pointer; }
+
+    /* Main Workspace Canvas */
+    .pane {
+      padding: 20px 26px 32px !important;
+      gap: 16px !important;
+      max-width: 1460px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Apple Bento Cards */
+    .mc-card, .lv-card, .wf-card, .scard, .voc-card, .voc-side, .voc-toolbar, .rsec {
+      background: var(--card) !important;
+      border: 1px solid var(--border) !important;
+      border-radius: 18px !important;
+      box-shadow: var(--apple-shadow);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .mc-card { padding: 18px 20px !important; gap: 12px !important; border-top-width: 1px !important; }
+    .mc-title { font-size: 15px !important; font-weight: 700 !important; color: var(--text) !important; letter-spacing: -0.015em; }
+    .mc-sub { font-size: 12px !important; color: var(--muted) !important; }
+
+    /* Apple Sync Strip */
+    .ap-sync-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px 16px; box-shadow: var(--apple-shadow);
+    }
+    .ap-dot { width: 8px; height: 8px; border-radius: 50%; background: #34c759; display: inline-block; flex-shrink: 0; }
+    .ap-dot.syncing { background: #007aff; animation: lvpulse 1.1s infinite; }
+    .ap-dot.err { background: #ff3b30; }
+
+    /* Apple Hero KPI Grid (4 big calm Bento cards) */
+    .ap-kpi-hero { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 1220px) { .ap-kpi-hero { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 680px) { .ap-kpi-hero { grid-template-columns: 1fr; } }
+    .ap-kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 18px 20px; box-shadow: var(--apple-shadow);
+      display: flex; flex-direction: column; gap: 6px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .ap-kpi:hover { transform: translateY(-1px); box-shadow: var(--apple-shadow-hover); }
+    .ap-kpi-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .ap-kpi-lbl { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+    .ap-kpi-val {
+      font-size: 26px; font-weight: 700; color: var(--text);
+      letter-spacing: -0.03em; line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+    .ap-kpi-live {
+      font-size: 12px; color: var(--text); font-weight: 500;
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .ap-kpi-sub { font-size: 11.5px; color: var(--dim); line-height: 1.45; font-variant-numeric: tabular-nums; }
+
+    /* Compact Secondary 4-Stat Strip */
+    .ap-mini-strip {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+    }
+    @media (max-width: 1100px) { .ap-mini-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .ap-mini-tile {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      box-shadow: var(--apple-shadow); cursor: pointer; transition: background 0.15s ease;
+    }
+    .ap-mini-tile:hover { background: var(--card2); }
+    .ap-mini-lbl { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+    .ap-mini-val { font-size: 17px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+
+    /* Apple Soft Tinted Badges */
+    .mc-badge {
+      padding: 3px 9px !important; border-radius: 999px !important;
+      font-size: 11px !important; font-weight: 600 !important; border: none !important;
+      font-variant-numeric: tabular-nums;
+    }
+    .mc-b-ok { background: rgba(52, 199, 89, 0.14) !important; color: var(--apple-green) !important; }
+    .mc-b-warn { background: rgba(255, 149, 0, 0.14) !important; color: var(--apple-orange) !important; }
+    .mc-b-bad { background: rgba(255, 59, 48, 0.14) !important; color: var(--apple-red) !important; }
+    .mc-b-info { background: rgba(0, 122, 255, 0.12) !important; color: var(--apple-blue) !important; }
+    .mc-b-purp { background: rgba(110, 86, 207, 0.13) !important; color: var(--apple-purple) !important; }
+    .mc-b-dim { background: rgba(118, 118, 128, 0.13) !important; color: var(--muted) !important; }
+
+    /* Apple Progress Bars */
+    .lv-bar { height: 7px !important; background: var(--apple-seg-bg) !important; border: none !important; border-radius: 999px !important; }
+    .lv-bar > div { background: var(--apple-blue) !important; border-radius: 999px !important; }
+
+    /* Apple Disclosures / Accordions (Hide noisy details cleanly) */
+    details.ap-details {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 4px;
+    }
+    details.ap-details > summary {
+      list-style: none; cursor: pointer; font-size: 12px; font-weight: 600; color: var(--apple-blue);
+      display: inline-flex; align-items: center; gap: 5px; user-select: none;
+      padding: 4px 10px; border-radius: 999px; background: rgba(0, 122, 255, 0.08);
+    }
+    details.ap-details > summary::-webkit-details-marker { display: none; }
+    details.ap-details > summary:hover { background: rgba(0, 122, 255, 0.14); }
+    details.ap-details[open] > summary { margin-bottom: 10px; }
+
+    /* Compact Apple Alerts */
+    .mc-alert {
+      border-radius: 12px !important; padding: 11px 14px !important;
+      border: 1px solid var(--border) !important; border-left: 3.5px solid var(--apple-blue) !important;
+      background: var(--card2) !important;
+    }
+    .mc-alert.critical { border-left-color: var(--apple-red) !important; background: rgba(255, 59, 48, 0.07) !important; }
+    .mc-alert.high, .mc-alert.medium { border-left-color: var(--apple-orange) !important; background: rgba(255, 149, 0, 0.08) !important; }
+    .mc-alert.low { border-left-color: var(--apple-blue) !important; background: rgba(0, 122, 255, 0.06) !important; }
+
+    /* Clean buttons & inputs across all tabs */
+    .btn-sm {
+      padding: 6px 11px !important; border-radius: 9px !important;
+      border: 1px solid var(--border-hi) !important; background: var(--card) !important;
+      color: var(--text) !important; font-size: 12px !important; font-weight: 600 !important;
+      transition: all 0.15s ease;
+    }
+    .btn-sm:hover { background: var(--card2) !important; border-color: var(--apple-blue) !important; color: var(--apple-blue) !important; }
+    .btn-approve {
+      border-radius: 10px !important;
+      background: var(--apple-blue) !important;
+      box-shadow: 0 2px 8px rgba(0, 122, 255, 0.24) !important;
+      font-weight: 600 !important;
+    }
+    .mc-tbl-wrap { border-color: var(--border) !important; border-radius: 14px !important; background: var(--card); }
+    .mc-tbl th { background: var(--card2) !important; color: var(--muted) !important; border-bottom-color: var(--border) !important; font-size: 11.5px; }
+    .mc-tbl td { border-bottom-color: var(--border) !important; color: var(--text); }
+    .mc-tbl tbody tr:hover { background: rgba(0, 122, 255, 0.04) !important; }
+    .mc-num { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif !important; font-variant-numeric: tabular-nums; font-weight: 600 !important; }
+    .mc-fbtn { background: var(--card) !important; border-color: var(--border-hi) !important; color: var(--muted) !important; border-radius: 999px !important; }
+    .mc-fbtn.active { background: var(--apple-blue) !important; border-color: transparent !important; color: #ffffff !important; }
+    .mc-search, .rsec textarea, .rsec input, .rsec select, .wf-form input, .wf-form select, .mc-faq-row input, .voc-tb-row input, .voc-tb-row select, .voc-add-box input, .voc-add-box select {
+      background: var(--apple-input-bg) !important;
+      border: 1px solid var(--border-hi) !important;
+      color: var(--text) !important;
+      border-radius: 10px !important;
+    }
+    .kcol { background: var(--card2) !important; border-color: var(--border) !important; border-radius: 16px !important; }
+    .kcard { background: var(--card) !important; border-color: var(--border) !important; border-radius: 12px !important; }
+    .kcard-title, .wf-title, .voc-title-zh, .wf16-sec-title { color: var(--text) !important; }
+    .kcard-res, .wf-log, .wf16-prompt-box { background: #141416 !important; color: #e5e5ea !important; border-color: var(--border) !important; }
+
+    /* Light-mode legibility guard for legacy inline white/light-pastel text inside secondary tabs */
+    :root:not([data-theme="dark"]) .pane [style*="color:#fff"],
+    :root:not([data-theme="dark"]) .pane [style*="color: #fff"],
+    :root:not([data-theme="dark"]) .pane [style*="color:#f1f5f9"],
+    :root:not([data-theme="dark"]) .pane [style*="color:#e2e8f0"],
+    :root:not([data-theme="dark"]) .pane [style*="color:#f8fafc"],
+    :root:not([data-theme="dark"]) .pane [style*="color:#d1fae5"],
+    :root:not([data-theme="dark"]) .pane [style*="color:#e9d5ff"],
+    :root:not([data-theme="dark"]) .pane [style*="color:#f3e8ff"],
+    :root:not([data-theme="dark"]) .pane [style*="color:#fed7aa"] {
+      color: var(--text) !important;
+    }
+    :root:not([data-theme="dark"]) .pane [style*="color:#93c5fd"],
+    :root:not([data-theme="dark"]) .pane [style*="color:#d8b4fe"] {
+      color: var(--apple-blue) !important;
+    }
+    :root:not([data-theme="dark"]) .pane [style*="color:#34d399"],
+    :root:not([data-theme="dark"]) .pane [style*="color:#6ee7b7"],
+    :root:not([data-theme="dark"]) .pane [style*="color:#a7f3d0"] {
+      color: var(--apple-green) !important;
+    }
+    :root:not([data-theme="dark"]) .pane [style*="color:#fbbf24"],
+    :root:not([data-theme="dark"]) .pane [style*="color:#fcd34d"],
+    :root:not([data-theme="dark"]) .pane [style*="color:#fdba74"] {
+      color: var(--apple-orange) !important;
+    }
+    :root:not([data-theme="dark"]) .pane [style*="color:#f87171"],
+    :root:not([data-theme="dark"]) .pane [style*="color:#fca5a5"] {
+      color: var(--apple-red) !important;
+    }
+    :root:not([data-theme="dark"]) .pane [style*="background:rgba(10,13,22"],
+    :root:not([data-theme="dark"]) .pane [style*="background:#0a0d16"],
+    :root:not([data-theme="dark"]) .pane [style*="background:#0a0f1c"],
+    :root:not([data-theme="dark"]) .pane [style*="background:#10182b"] {
+      background: var(--card2) !important;
+    }
+    :root:not([data-theme="dark"]) .mc-reply-vi { background: rgba(52, 199, 89, 0.08) !important; color: #166534 !important; border-color: rgba(52, 199, 89, 0.3) !important; }
+    :root:not([data-theme="dark"]) .mc-kpi { background: var(--card) !important; border-top-width: 1px !important; box-shadow: var(--apple-shadow); }
+    :root:not([data-theme="dark"]) .mc-kpi-val { color: var(--text) !important; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif !important; font-variant-numeric: tabular-nums; }
+    :root:not([data-theme="dark"]) .bubble { background: var(--card) !important; color: var(--text) !important; border-color: var(--border) !important; }
+    :root:not([data-theme="dark"]) .msg.mine .bubble { background: rgba(0, 122, 255, 0.12) !important; border-color: rgba(0, 122, 255, 0.25) !important; }
+    :root:not([data-theme="dark"]) .composer { background: var(--card) !important; border-color: var(--border-hi) !important; }
+    :root:not([data-theme="dark"]) .composer textarea { color: var(--text) !important; }
+    :root:not([data-theme="dark"]) .send-btn { background: var(--apple-blue) !important; color: #fff !important; }
+
+    /* Hideable module utility */
+    .ap-hidden { display: none !important; }
+    body.ap-minimal .ap-full-only { display: none !important; }
   </style>
 </head>
 <body>
@@ -398,66 +816,71 @@
   <!-- LEFT SIDEBAR -->
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-logo">⚡</div>
+      <div class="brand-logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/></svg></div>
       <div>
-        <div class="brand-title">Tri-Bot 指挥中枢</div>
-        <div class="brand-sub">六大战略面板 · 全自动增长引擎</div>
+        <div class="brand-title">经营驾驶舱</div>
+        <div class="brand-sub">Kim Cát · jackcao 双店中枢</div>
       </div>
     </div>
 
     <div>
-      <div class="nav-label">🎯 六大战略指挥台</div>
+      <div class="nav-label">核心经营</div>
       <div class="nav-tabs">
-        <button class="ntab active" id="nav-cockpit" onclick="switchView('cockpit')"><span>🧭 作战驾驶舱</span><span class="sm-pill sm-todo" id="nav-cockpit-cnt">加载中</span></button>
-        <button class="ntab" id="nav-live" onclick="switchView('live')"><span>🎬 视频工厂直播间</span><span class="sm-pill sm-ok" id="nav-live-cnt">—</span></button>
-        <button class="ntab" id="nav-ops" onclick="switchView('ops')"><span>🏪 店铺运营</span><span class="sm-pill sm-todo" id="nav-ops-cnt">健康检查</span></button>
-        <button class="ntab" id="nav-affiliate" onclick="switchView('affiliate')"><span>🤝 达人中心</span><span class="sm-pill sm-run" id="nav-aff-cnt">漏斗</span></button>
-        <button class="ntab" id="nav-scout-pool" onclick="switchView('scout-pool')"><span>🎯 选品池</span><span class="sm-pill sm-ok" id="nav-pool-cnt">36品</span></button>
-        <button class="ntab" id="nav-voc" onclick="switchView('voc')"><span>🌐 独立站池 · 蓝海雷达</span><span class="sm-pill sm-run" id="nav-voc-cnt">0品</span></button>
-        <button class="ntab" id="nav-approvals" onclick="switchView('approvals')"><span>🛡️ 审批中心</span><span class="sm-pill sm-todo" id="nav-appr-cnt">0待审</span></button>
+        <button class="ntab active" id="nav-cockpit" onclick="switchView('cockpit')"><span>经营总览</span><span class="sm-pill sm-ok" id="nav-cockpit-cnt">同步中</span></button>
+        <button class="ntab" id="nav-ops" onclick="switchView('ops')"><span>店铺运营</span><span class="sm-pill sm-ok" id="nav-ops-cnt">健康</span></button>
+        <button class="ntab" id="nav-affiliate" onclick="switchView('affiliate')"><span>达人中心</span><span class="sm-pill sm-run" id="nav-aff-cnt">正常</span></button>
+        <button class="ntab" id="nav-scout-pool" onclick="switchView('scout-pool')"><span>选品池</span><span class="sm-pill sm-ok" id="nav-pool-cnt">36品</span></button>
+        <button class="ntab" id="nav-voc" onclick="switchView('voc')"><span>独立站雷达</span><span class="sm-pill sm-run" id="nav-voc-cnt">0品</span></button>
+        <button class="ntab" id="nav-approvals" onclick="switchView('approvals')"><span>审批中心</span><span class="sm-pill sm-todo" id="nav-appr-cnt">0待审</span></button>
       </div>
     </div>
 
-    <div>
-      <div class="nav-label">🤖 团队协作与引擎</div>
-      <div class="nav-tabs">
-        <button class="ntab" id="nav-kanban" onclick="switchView('kanban')"><span>📊 可视化任务看板</span><span class="sm-pill sm-todo" id="nav-todo-cnt">0待批</span></button>
-        <button class="ntab" id="nav-workflows" onclick="switchView('workflows')"><span>⚙️ 自动化工作流中心</span><span class="sm-pill sm-ok" id="nav-wf-cnt">9引擎</span></button>
-        <button class="ntab" id="nav-scout" onclick="switchView('scout')"><span>🔍 SCOUT 雷达</span><span class="sm-pill sm-ok" id="nav-scout-cnt">0品</span></button>
-        <button class="ntab" id="nav-chat" onclick="switchView('chat')"><span>💬 四方协作群聊</span><span style="font-size:11px">#总指挥群</span></button>
-      </div>
-    </div>
+    <div style="border-top:1px solid var(--border);padding-top:10px">
+      <button class="side-more-toggle" id="sideMoreBtn" onclick="toggleSidebarMore()">
+        <span>更多工具与系统</span>
+        <span id="sideMoreArrow">▸</span>
+      </button>
+      <div class="side-more-body" id="sideMoreBody">
+        <div class="nav-tabs">
+          <button class="ntab" id="nav-live" onclick="switchView('live')"><span>视频工厂直播</span><span class="sm-pill sm-ok" id="nav-live-cnt">—</span></button>
+          <button class="ntab" id="nav-kanban" onclick="switchView('kanban')"><span>任务看板</span><span class="sm-pill sm-todo" id="nav-todo-cnt">0待批</span></button>
+          <button class="ntab" id="nav-workflows" onclick="switchView('workflows')"><span>自动化工作流</span><span class="sm-pill sm-ok" id="nav-wf-cnt">9引擎</span></button>
+          <button class="ntab" id="nav-scout" onclick="switchView('scout')"><span>SCOUT 雷达</span><span class="sm-pill sm-ok" id="nav-scout-cnt">0品</span></button>
+          <button class="ntab" id="nav-chat" onclick="switchView('chat')"><span>团队协作群聊</span><span style="font-size:11px;color:var(--dim)">#总群</span></button>
+        </div>
 
-    <div>
-      <div class="nav-label">点击筛选 Agent 泳道</div>
-      <div class="bot-list">
-        <div class="bot-row" style="--c:var(--agy)" onclick="toggleAgentFilter('antigravity')">
-          <div class="av" style="--c:var(--agy)">A</div>
-          <div class="bot-meta"><div class="bot-name">Antigravity</div><div class="bot-role">总调度 · 选品/混剪/直传</div></div>
-          <span class="sm-pill sm-ok" id="sb-antigravity">在线</span>
+        <div>
+          <div class="nav-label">Agent 状态</div>
+          <div class="bot-list">
+            <div class="bot-row" style="--c:var(--agy)" onclick="toggleAgentFilter('antigravity')">
+              <div class="av" style="--c:var(--agy)">A</div>
+              <div class="bot-meta"><div class="bot-name">Antigravity</div><div class="bot-role">总调度 · 全店运营</div></div>
+              <span class="sm-pill sm-ok" id="sb-antigravity">在线</span>
+            </div>
+            <div class="bot-row" style="--c:var(--codex)" onclick="toggleAgentFilter('codex')">
+              <div class="av" style="--c:var(--codex)">C</div>
+              <div class="bot-meta"><div class="bot-name">Codex</div><div class="bot-role">主图 / 文案 / 质检</div></div>
+              <span class="sm-pill sm-ok" id="sb-codex">待命</span>
+            </div>
+            <div class="bot-row" style="--c:var(--grok)" onclick="toggleAgentFilter('grokbot')">
+              <div class="av" style="--c:var(--grok)">G1</div>
+              <div class="bot-meta"><div class="bot-name">GrokBot #1</div><div class="bot-role">本土建联 + 上架</div></div>
+              <span class="sm-pill sm-todo" id="sb-grokbot">0待干</span>
+            </div>
+            <div class="bot-row" style="--c:var(--grok2)" onclick="toggleAgentFilter('grokbot2')">
+              <div class="av" style="--c:var(--grok2)">G2</div>
+              <div class="bot-meta"><div class="bot-name">GrokBot #2</div><div class="bot-role">跨境测品</div></div>
+              <span class="sm-pill sm-todo" id="sb-grokbot2">0待干</span>
+            </div>
+          </div>
         </div>
-        <div class="bot-row" style="--c:var(--codex)" onclick="toggleAgentFilter('codex')">
-          <div class="av" style="--c:var(--codex)">C</div>
-          <div class="bot-meta"><div class="bot-name">ChatGPT · Codex</div><div class="bot-role">主图提示词/详情/SKU包</div></div>
-          <span class="sm-pill sm-ok" id="sb-codex">待命</span>
-        </div>
-        <div class="bot-row" style="--c:var(--grok)" onclick="toggleAgentFilter('grokbot')">
-          <div class="av" style="--c:var(--grok)">G1</div>
-          <div class="bot-meta"><div class="bot-name">GrokBot #1</div><div class="bot-role">本土建联 + 对齐上架</div></div>
-          <span class="sm-pill sm-todo" id="sb-grokbot">0待干</span>
-        </div>
-        <div class="bot-row" style="--c:var(--grok2)" onclick="toggleAgentFilter('grokbot2')">
-          <div class="av" style="--c:var(--grok2)">G2</div>
-          <div class="bot-meta"><div class="bot-name">GrokBot #2 ($30)</div><div class="bot-role">跨境测品 / 2号店</div></div>
-          <span class="sm-pill sm-todo" id="sb-grokbot2">0待干</span>
+
+        <div class="side-foot" style="padding-top:6px">
+          <button class="side-btn" onclick="copySyncBrief('grokbot')">复制同步口令 · GrokBot #1</button>
+          <button class="side-btn" onclick="copySyncBrief('grokbot2')">复制同步口令 · GrokBot #2</button>
+          <a class="side-btn" href="http://127.0.0.1:8788" target="_blank">打开视频工坊 (:8788) ↗</a>
         </div>
       </div>
-    </div>
-
-    <div class="side-foot">
-      <button class="side-btn" onclick="copySyncBrief('grokbot')">📥 复制同步口令 → GrokBot #1</button>
-      <button class="side-btn" onclick="copySyncBrief('grokbot2')">📥 复制同步口令 → GrokBot #2</button>
-      <a class="side-btn" href="http://127.0.0.1:8788" target="_blank">🎬 打开 AI 出海指挥台 (:8788)</a>
     </div>
   </aside>
 
@@ -465,81 +888,119 @@
   <main class="main-col">
     <div class="topbar">
       <div class="tb-left">
-        <span class="tb-title" id="headTitle">🧭 作战驾驶舱 · 双店全局指挥台</span>
-        <span class="tb-sub" id="headSub">实时汇总 Kim Cát 本土主力店 + jackcao 跨境测品店 · 经营 KPI · 履约告警 · 大促倒计时</span>
+        <span class="tb-title" id="headTitle">经营总览</span>
+        <span class="tb-sub" id="headSub" style="display:none">实时汇总 Kim Cát 本土主力店 + jackcao 跨境测品店</span>
       </div>
-      <div class="typing-pill" id="typingPill">● <span id="typingText">Codex 执行中...</span></div>
+      <div class="tb-actions">
+        <div class="typing-pill" id="typingPill">● <span id="typingText">执行中...</span></div>
+        <div class="ap-seg" title="切换极简或完整视图">
+          <button id="apModeMin" class="active" onclick="setCockpitDensity('minimal')">极简</button>
+          <button id="apModeFull" onclick="setCockpitDensity('full')">完整</button>
+        </div>
+        <button class="ap-btn" id="apVisBtn" onclick="toggleVisMenu(event)">显示项 ▾</button>
+        <div class="ap-pop" id="apVisPop" onclick="event.stopPropagation()">
+          <div class="ap-pop-h">
+            <span>自定义显示模块</span>
+            <button style="border:none;background:transparent;color:var(--apple-blue);font-size:11.5px;font-weight:600;cursor:pointer" onclick="resetCockpitVisibility()">恢复默认</button>
+          </div>
+          <label class="ap-pop-row"><span>辅助指标条（达人/视频/履约）</span><input type="checkbox" data-mod="mini" onchange="toggleCockpitMod('mini', this.checked)" /></label>
+          <label class="ap-pop-row"><span>双店进度卡片</span><input type="checkbox" data-mod="stores" onchange="toggleCockpitMod('stores', this.checked)" /></label>
+          <label class="ap-pop-row"><span>每日复盘与行动清单</span><input type="checkbox" data-mod="daily" onchange="toggleCockpitMod('daily', this.checked)" /></label>
+          <label class="ap-pop-row"><span>告警与风险提醒</span><input type="checkbox" data-mod="alerts" onchange="toggleCockpitMod('alerts', this.checked)" /></label>
+          <label class="ap-pop-row"><span>全权托管状态与日志</span><input type="checkbox" data-mod="autonomy" onchange="toggleCockpitMod('autonomy', this.checked)" /></label>
+          <label class="ap-pop-row"><span>大促日历与参数改动留痕</span><input type="checkbox" data-mod="promo" onchange="toggleCockpitMod('promo', this.checked)" /></label>
+        </div>
+        <button class="ap-btn" id="apDrawerBtn" onclick="toggleRightDrawer()" title="展开或隐藏快捷派单与共享记忆">派单</button>
+        <button class="ap-btn" id="apThemeBtn" onclick="toggleAppleTheme()" title="切换浅色 / 深色外观">🌙</button>
+      </div>
     </div>
 
     <!-- PANEL 1: MISSION COCKPIT -->
     <section class="pane active" id="panel-cockpit">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:var(--card);border:1px solid rgba(59,130,246,.35);border-radius:12px;padding:9px 14px" id="ckSyncBar">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px">
-          <span class="sm-pill sm-ok" id="ckSyncBadge">🟢 自动实时同步</span>
-          <span style="color:#e2e8f0;font-weight:700" id="ckSyncTime">数据更新时间：读取中...</span>
-          <span style="color:var(--muted)" id="ckSyncNext"></span>
+      <!-- Sleek Apple Sync Bar -->
+      <div class="ap-sync-bar" id="ckSyncBar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px">
+          <span class="ap-dot" id="ckSyncDot"></span>
+          <span style="font-weight:600;color:var(--text)" id="ckSyncTime">数据同步中...</span>
+          <span class="mc-badge mc-b-dim" id="ckSyncBadge" style="display:none">自动同步</span>
+          <span style="color:var(--dim);font-size:11.5px" id="ckSyncNext"></span>
         </div>
-        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
-          <label style="font-size:11.5px;color:var(--muted)">自动抓取频率:</label>
-          <select id="ckSyncInterval" onchange="setCockpitSyncInterval(this.value)" style="background:var(--card2);color:#e2e8f0;border:1px solid var(--border);border-radius:7px;padding:4px 8px;font-size:12px;cursor:pointer">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <select id="ckSyncInterval" onchange="setCockpitSyncInterval(this.value)" class="ap-btn" style="padding:5px 10px;border-radius:999px">
             <option value="10">每 10 分钟</option>
             <option value="15">每 15 分钟</option>
-            <option value="30" selected>每 30 分钟 (推荐)</option>
+            <option value="30" selected>每 30 分钟</option>
             <option value="60">每 60 分钟</option>
           </select>
-          <button class="btn-sm" id="ckRefreshLiveBtn" style="border-color:rgba(59,130,246,.6);color:#93c5fd;padding:5px 11px" onclick="triggerCockpitLiveRefresh()">🔄 立即拉取最新店铺数据</button>
+          <button class="ap-btn primary" id="ckRefreshLiveBtn" onclick="triggerCockpitLiveRefresh()">同步最新数据</button>
         </div>
       </div>
-      <div class="mc-card" id="ckAutonomyBanner" style="border-color:rgba(16,185,129,.5);background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(168,85,247,.12))">
+
+      <!-- Hero 4-Card Apple KPI Bento -->
+      <div class="ap-kpi-hero" id="ckKpiGrid"></div>
+
+      <!-- Compact Secondary 4-Stat Strip -->
+      <div class="ap-mini-strip" id="ckMiniStrip" data-ck-mod="mini"></div>
+
+      <!-- Dual Store Bento Cards -->
+      <div class="mc-grid2" id="ckStores" data-ck-mod="stores"></div>
+
+      <!-- Compact Daily Plan & Actions -->
+      <div class="mc-card" id="ckDailyPlanCard" data-ck-mod="daily">
         <div class="mc-head">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <div class="mc-title" style="font-size:14.5px">👑 老板 30 秒极简总控 · 5 天全权自主冲刺模式</div>
-            <span class="mc-badge mc-b-ok" id="ckAutoModeBadge">🟢 7×24 全权托管中 (Day 1/5)</span>
-            <span class="mc-badge mc-b-warn" id="ckAutoRoiBadge">🛡️ 广告 ROI 红线 ≥ 2.0 (禁1.5/1.6空烧)</span>
-            <span class="mc-badge mc-b-purp" id="ckAutoLossBadge">💰 预算池 ¥3,000 · 最大止损 ¥2,000</span>
+            <div class="mc-title" id="ckDailyPlanTitle">每日复盘与行动清单</div>
+            <span class="mc-badge mc-b-info" id="ckDailyPlanDate">同步中</span>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button class="btn-sm" style="background:rgba(16,185,129,.22);border-color:#10b981;color:#a7f3d0;font-weight:700" onclick="triggerEvolutionCycle(this)">🧠 跑一轮自进化</button>
-            <button class="btn-sm" style="background:rgba(168,85,247,.25);border-color:var(--agy);color:#f3e8ff;font-weight:700" onclick="switchView('voc');vocSwitchMode('standalone')">🌐 看独立站选品池 →</button>
+            <button class="ap-btn" id="ckDailyPlanBtn" onclick="triggerDailyOpsPlan()">重算计划</button>
+            <button class="ap-btn" onclick="switchView('approvals')">待审批队列</button>
           </div>
         </div>
-        <div id="ckAutoTrace" class="mc-sub" style="color:#d1fae5;line-height:1.55">正在同步双店自主决策流水与独立站 6h 巡航状态...</div>
-        <div id="ckEvoDeliverables" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"></div>
+        <div id="ckDailyPlanBody" style="display:flex;flex-direction:column;gap:10px;font-size:12.5px"></div>
       </div>
-      <div class="mc-kpi-grid" id="ckKpiGrid"></div>
-      <div class="mc-card" id="ckDailyPlanCard" style="border-color:rgba(168,85,247,.42);background:linear-gradient(180deg,rgba(168,85,247,.08),var(--card))">
-        <div class="mc-head">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <div class="mc-title" id="ckDailyPlanTitle">📅 每日运营复盘与今日计划 (Day —)</div>
-            <span class="mc-badge mc-b-purp" id="ckDailyPlanDate">加载中...</span>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button class="btn-sm" id="ckDailyPlanBtn" style="border-color:rgba(168,85,247,.6);color:#e9d5ff;padding:4px 10px" onclick="triggerDailyOpsPlan()">🔄 重算今日运营计划</button>
-            <button class="btn-sm" style="border-color:rgba(245,158,11,.55);color:#fcd34d;padding:4px 10px" onclick="switchView('approvals')">🔒 去待审批队列 →</button>
-          </div>
-        </div>
-        <div id="ckDailyPlanBody" style="display:flex;flex-direction:column;gap:8px;font-size:12px"></div>
-      </div>
-      <div class="mc-grid2" id="ckStores"></div>
-      <div class="mc-grid2">
-        <div class="mc-card">
+
+      <!-- Compact Alerts + Collapsible Promo/Changelog -->
+      <div class="mc-grid2" id="ckBottomGrid">
+        <div class="mc-card" id="ckAlertsCard" data-ck-mod="alerts">
           <div class="mc-head">
-            <div class="mc-title">🚨 实时履约与经营告警流</div>
+            <div class="mc-title">风险与告警</div>
             <span class="mc-badge mc-b-dim" id="ckAlertBadge">检测中</span>
           </div>
           <div id="ckAlertsList" style="display:flex;flex-direction:column;gap:8px"></div>
         </div>
-        <div class="mc-card">
+        <div class="mc-card" id="ckPromoCard" data-ck-mod="promo">
           <div class="mc-head">
-            <div class="mc-title">🗓️ 越南大促倒计时 &amp; 模板状态</div>
-            <span class="mc-badge mc-b-purp" id="ckHolidayBadge">—</span>
+            <div class="mc-title">大促倒计时与改动记录</div>
+            <span class="mc-badge mc-b-info" id="ckHolidayBadge">—</span>
           </div>
           <div class="mc-promo-row" id="ckPromoPills"></div>
-          <div style="border-top:1px solid var(--border);padding-top:8px">
-            <div class="mc-sub" style="font-weight:700;margin-bottom:4px">🧾 最近资金/参数改动留痕 (Top 10)</div>
+          <details class="ap-details">
+            <summary>查看最近参数改动留痕 ▾</summary>
             <div id="ckChangeLog"></div>
+          </details>
+        </div>
+      </div>
+
+      <!-- Compact Autonomy Status (Collapsed details by default; hideable) -->
+      <div class="mc-card" id="ckAutonomyBanner" data-ck-mod="autonomy">
+        <div class="mc-head">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <div class="mc-title">全权自主托管</div>
+            <span class="mc-badge mc-b-ok" id="ckAutoModeBadge">7×24 托管中</span>
+            <span class="mc-badge mc-b-warn" id="ckAutoRoiBadge">ROI ≥ 2.0</span>
+            <span class="mc-badge mc-b-dim" id="ckAutoLossBadge">预算池 ¥3,000</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="ap-btn" onclick="triggerEvolutionCycle(this)">运行自进化</button>
+            <button class="ap-btn" onclick="switchView('voc');vocSwitchMode('standalone')">独立站池 ↗</button>
           </div>
         </div>
+        <details class="ap-details" id="ckAutoDetails">
+          <summary>展开托管决策日志与产出物 ▾</summary>
+          <div id="ckAutoTrace" class="mc-sub" style="line-height:1.65;margin-bottom:8px">正在同步决策流水...</div>
+          <div id="ckEvoDeliverables" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"></div>
+        </details>
       </div>
     </section>
 
@@ -1482,20 +1943,23 @@ function switchView(v) {
     document.getElementById(ids.pane)?.classList.toggle("active", k === v);
   });
   const titles = {
-    cockpit:      ["🧭 作战驾驶舱 · 双店全局指挥台", "实时汇总 Kim Cát 本土主力店 + jackcao 跨境测品店 · 经营 KPI · 履约告警 · 大促倒计时"],
-    live:         ["🎬 视频工厂直播间", "RTX 4080 NVENC 实时渲染 · 策略/去重/A/B回流监控 · GPU 仪表 · 流水线泳道 · 成片墙"],
-    ops:          ["🏪 店铺运营中心", "保本 ROI 利润核算 · 履约健康监控 · 大促作战日历 · 资金改动留痕"],
-    affiliate:    ["🤝 达人中心", "6 层全链路转化漏斗 · 待审申样智能推荐 · 越南语买家智能客服草稿箱"],
-    "scout-pool": ["🎯 选品池与测品赛马榜", "jackcao 5 天零库存赛马 · 36 品六维评分卡 · 6 周越南春节备货日历"],
-    voc:          ["🌐 独立站选品池 · 跨平台蓝海雷达 (WF22 + WF21)", "每日 6 小时自动深挖越南 COD 独立站爆品（8大分类 · 独立站价 vs TK价 · 投放天数 · 盈利反推）+ FB/IG/Shorts 视频库"],
-    approvals:    ["🛡️ 审批中心 & 风控护栏", "自动放行规则 · 高风险改价/佣金/库存审批队列 · 最近执行留痕"],
-    kanban:       ["📊 可视化总调度任务看板", "点卡片上的「✅ 老板一键批准并派发」即刻放行执行，无需切回聊天框"],
-    workflows:    ["⚙️ 自动化工作流中心", "1. 对标主图详情 · 2. 自动上架 · 3. 达人全新池建联 · 4. 24h 自驱视频厂（一键启停）"],
-    scout:        ["🔍 选品官 SCOUT 爆款雷达", "FastMoss 越南专业版 + Gió Mát DNA 实时评分 · 一键拍板发越南仓或跨境测品"],
-    chat:         ["💬 四方协作群聊 (#总指挥群)", "所有批准记录、交接报告与 @Codex 自动回复实时同步于此"],
+    cockpit:      ["经营总览", "双店核心指标与实时动态"],
+    live:         ["视频工厂", "实时渲染与成片质检"],
+    ops:          ["店铺运营", "利润核算、履约健康与大促日历"],
+    affiliate:    ["达人中心", "转化漏斗、申样审核与越语客服"],
+    "scout-pool": ["选品池", "jackcao 测品赛马与六维评分"],
+    voc:          ["独立站雷达", "越南 COD 独立站爆品监测"],
+    approvals:    ["审批中心", "高风险操作审批与护栏留痕"],
+    kanban:       ["任务看板", "团队待办与审批派发"],
+    workflows:    ["自动化工作流", "核心后台引擎启停与日志"],
+    scout:        ["SCOUT 雷达", "FastMoss 实时选品评分"],
+    chat:         ["团队群聊", "协作消息与自动同步"],
   };
   document.getElementById("headTitle").textContent = titles[v][0];
   document.getElementById("headSub").textContent = titles[v][1];
+  const isCk = v === "cockpit";
+  document.getElementById("apVisBtn")?.classList.toggle("ap-hidden", !isCk);
+  document.querySelector(".ap-seg")?.classList.toggle("ap-hidden", !isCk);
   if (v === "cockpit") { refreshCockpit(); }
   if (v === "live") { refreshLive(); refreshLiveFrame(); refreshPnl(); refreshAuditorLab(); }
   if (v === "ops") { refreshOps(); }
@@ -2207,26 +2671,33 @@ async function refreshCockpit() {
       affNav.textContent = sp > 0 ? `${sp}待审` : "正常";
     }
 
-    // Telemetry auto-sync status bar
+    // Telemetry auto-sync status bar (Apple clean)
     const ts = d.telemetry_sync || {};
+    const dot = document.getElementById("ckSyncDot");
     const sb = document.getElementById("ckSyncBadge");
     const st = document.getElementById("ckSyncTime");
     const sn = document.getElementById("ckSyncNext");
     const si = document.getElementById("ckSyncInterval");
     const sbtn = document.getElementById("ckRefreshLiveBtn");
+    if (dot) {
+      dot.className = "ap-dot" + (ts.running ? " syncing" : (ts.last_status === "error" ? " err" : ""));
+    }
     if (sb) {
-      sb.className = ts.running ? "sm-pill sm-run" : (ts.last_status === "error" ? "sm-pill sm-todo" : "sm-pill sm-ok");
-      sb.textContent = ts.running ? "🔄 正在抓取实时数据..." : `🟢 每 ${ts.interval_min || 30} 分钟自动同步`;
+      sb.className = ts.running ? "mc-badge mc-b-info" : (ts.last_status === "error" ? "mc-badge mc-b-bad" : "mc-badge mc-b-ok");
+      sb.textContent = ts.running ? "同步中" : "已同步";
     }
     if (st) {
-      const upd = ts.last_sync_at || pnl.generated || ha.updated_at || "未同步";
-      st.textContent = `最新数据时间：${upd.replace("T", " ")}`;
+      const cands = [ts.last_sync_at, pnl.generated, ha.updated_at].filter(Boolean).map(x => String(x).replace("T", " ").slice(0, 19));
+      cands.sort();
+      const updRaw = cands.length ? cands[cands.length - 1] : "";
+      const updShort = updRaw ? updRaw.slice(5, 16) : "未同步";
+      st.textContent = ts.running ? "正在同步实时店铺数据..." : `数据已同步 · ${updShort}`;
+      st.title = ts.last_detail || "";
     }
     if (sn) {
       const remMin = Math.ceil(Number(ts.next_sync_in_sec || 0) / 60);
-      sn.textContent = ts.running
-        ? (ts.last_detail || "抓取中...")
-        : `· 下次自动刷新约 ${remMin} 分钟后 (${ts.next_sync_at || "—"}) ${ts.last_detail ? "· " + ts.last_detail : ""}`;
+      sn.textContent = ts.running ? "" : `下次自动刷新 ${remMin} 分钟后`;
+      sn.title = ts.last_detail || "";
     }
     if (si && ts.interval_min) {
       const targetV = String(ts.interval_min);
@@ -2234,208 +2705,295 @@ async function refreshCockpit() {
     }
     if (sbtn) {
       sbtn.disabled = !!ts.running;
-      sbtn.textContent = ts.running ? "⏳ 抓取店铺后台中..." : "🔄 立即拉取最新店铺数据";
+      sbtn.textContent = ts.running ? "同步中..." : "同步最新数据";
     }
 
-    // 8 KPI cards
+    // Core Hero 4 Apple Bento KPI Cards (Yesterday reconciled + Today Live side-by-side)
     const orders = Number(pnl.orders || 0);
     const aov = Number(pnl.aov || 0);
-    const adsDash = ((pnl.context || {}).ads_dashboard) || {};
+    const pnlCtx = pnl.context || {};
+    const adsDash = pnlCtx.ads_dashboard || {};
+    const todayLive = pnlCtx.today_live || {};
     const liveAdCost = pnl.ad_cost != null ? pnl.ad_cost : adsDash.cost;
     const liveAdRev = pnl.ad_revenue != null ? pnl.ad_revenue : adsDash.revenue;
     const liveAdRoi = pnl.ad_roi != null ? pnl.ad_roi : adsDash.roi;
     const hasLiveAd = liveAdCost != null || liveAdRoi != null;
-    const adVal = hasLiveAd
-      ? `${liveAdCost != null ? fmtVnd(liveAdCost) : "—"} / ROI ${liveAdRoi ?? "—"}`
-      : (base.roi ? `ROI ${base.roi}` : "待采集");
-    const adSub = hasLiveAd
-      ? `广告成交 ${fmtVnd(liveAdRev)}${adsDash.balance != null ? ` · 余额 ${fmtVnd(adsDash.balance)}` : ""}`
-      : (base.spend_vnd ? `基线花费 ${fmtVnd(base.spend_vnd)} · 实时广告待刷新` : "广告罗盘待刷新");
-    const sps = hm.shop_rating != null ? `${hm.shop_rating} / 5.0` : "—";
+    const todayGmv = todayLive.shop_gmv != null ? todayLive.shop_gmv : todayLive.revenue;
+    const todayOrders = todayLive.shop_orders != null ? todayLive.shop_orders : todayLive.ad_orders;
+    const spsVal = hm.shop_rating != null ? `${Number(hm.shop_rating).toFixed(1)} / 5.0` : "—";
+    const netNum = pnl.net_profit_est != null ? Number(pnl.net_profit_est) : null;
+    const netColor = netNum == null ? "var(--text)" : (netNum >= 0 ? "var(--apple-green)" : "var(--apple-red)");
+    const gmv7dShort = hm.shop_7d_gmv_vnd ? `${(Number(hm.shop_7d_gmv_vnd) / 1e6).toFixed(2)}M₫` : "—";
 
     document.getElementById("ckKpiGrid").innerHTML = `
-      <div class="mc-kpi" style="--kc:#a855f7">
-        <div class="mc-kpi-lbl"><span>💰 今日 GMV</span><span class="mc-badge mc-b-purp">${esc(pnl.date || "最新")}</span></div>
-        <div class="mc-kpi-val">${fmtVnd(pnl.gmv)}</div>
-        <div class="mc-kpi-sub">近7日总 GMV <b>${fmtVnd(hm.shop_7d_gmv_vnd)}</b></div>
+      <div class="ap-kpi">
+        <div class="ap-kpi-top">
+          <span class="ap-kpi-lbl">店铺 GMV</span>
+          <span class="mc-badge mc-b-info">${esc((pnl.date || "昨日").slice(5))}</span>
+        </div>
+        <div class="ap-kpi-val">${fmtVnd(pnl.gmv)}</div>
+        <div class="ap-kpi-live">
+          <span style="color:var(--muted)">今日实时</span>
+          <b>${todayGmv != null ? fmtVnd(todayGmv) : "—"}</b>
+        </div>
+        <div class="ap-kpi-sub">近 7 日总 GMV ${esc(gmv7dShort)} · ${fmtNum(hm.shop_7d_sku_orders)} 单</div>
       </div>
-      <div class="mc-kpi" style="--kc:#3b82f6">
-        <div class="mc-kpi-lbl"><span>📦 今日订单数</span><span class="mc-badge mc-b-info">百单 ${Math.min(100, Math.round(orders))}%</span></div>
-        <div class="mc-kpi-val">${fmtNum(orders)} 单</div>
-        <div class="mc-kpi-sub">近7日 ${fmtNum(hm.shop_7d_sku_orders)} 单 · ${fmtNum(hm.shop_7d_customers)} 客户</div>
+
+      <div class="ap-kpi">
+        <div class="ap-kpi-top">
+          <span class="ap-kpi-lbl">订单与客单价</span>
+          <span class="mc-badge ${orders >= 50 ? "mc-b-ok" : "mc-b-info"}">百单 ${Math.min(100, Math.round(orders))}%</span>
+        </div>
+        <div class="ap-kpi-val">${fmtNum(orders)} <span style="font-size:15px;font-weight:600;color:var(--muted)">单</span></div>
+        <div class="ap-kpi-live">
+          <span style="color:var(--muted)">今日实时</span>
+          <b>${todayOrders != null ? fmtNum(todayOrders) + " 单" : "—"}</b>
+          <span style="color:var(--dim)">·</span>
+          <span style="color:var(--muted)">AOV ${fmtVnd(aov)}</span>
+        </div>
+        <div class="ap-kpi-sub">约 ¥${aov ? (aov / 3930).toFixed(2) : "—"} / 单 · 7 日 ${fmtNum(hm.shop_7d_customers)} 客户</div>
       </div>
-      <div class="mc-kpi" style="--kc:#06b6d4">
-        <div class="mc-kpi-lbl"><span>🏷️ 客单价 AOV</span></div>
-        <div class="mc-kpi-val">${fmtVnd(aov)}</div>
-        <div class="mc-kpi-sub">约 ¥${aov ? (aov / 3930).toFixed(2) : "—"} / 单（3,930₫/¥）</div>
+
+      <div class="ap-kpi">
+        <div class="ap-kpi-top">
+          <span class="ap-kpi-lbl">广告投放 / ROI</span>
+          <span class="mc-badge ${Number(liveAdRoi || 0) >= 2.0 ? "mc-b-ok" : "mc-b-warn"}">ROI ${liveAdRoi ?? "—"}</span>
+        </div>
+        <div class="ap-kpi-val">${liveAdCost != null ? fmtVnd(liveAdCost) : "—"}</div>
+        <div class="ap-kpi-live">
+          <span style="color:var(--muted)">今日消耗</span>
+          <b>${todayLive.cost != null ? fmtVnd(todayLive.cost) : "—"}</b>
+          <span style="color:var(--dim)">·</span>
+          <span style="color:${Number(todayLive.roi || 0) >= 2.0 ? "var(--apple-green)" : "var(--apple-orange)"}">ROI ${todayLive.roi ?? "—"}</span>
+        </div>
+        <div class="ap-kpi-sub">广告成交 ${fmtVnd(liveAdRev)}${adsDash.balance != null ? ` · 余额 ${fmtVnd(adsDash.balance)}` : ""}</div>
       </div>
-      <div class="mc-kpi" style="--kc:#f59e0b">
-        <div class="mc-kpi-lbl"><span>📣 广告费 / ROI</span><span class="mc-badge ${hasLiveAd ? "mc-b-ok" : "mc-b-warn"}">${hasLiveAd ? "实时" : "基线"}</span></div>
-        <div class="mc-kpi-val">${esc(adVal)}</div>
-        <div class="mc-kpi-sub">${esc(adSub)}</div>
-      </div>
-      <div class="mc-kpi" style="--kc:#10b981">
-        <div class="mc-kpi-lbl"><span>📈 估测毛利 / 净利</span>${pnl.net_profit_is_pre_cogs ? '<span class="mc-badge mc-b-warn">未含COGS</span>' : '<span class="mc-badge mc-b-ok">净利</span>'}</div>
-        <div class="mc-kpi-val">${fmtVnd(pnl.net_profit_est)}</div>
-        <div class="mc-kpi-sub">平台费 ${fmtVnd(pnl.platform_fee)} · 达人佣 ${fmtVnd(pnl.affiliate_comm)}</div>
-      </div>
-      <div class="mc-kpi" style="--kc:${(hm.shop_rating || 0) >= 4.3 ? "#10b981" : "#ef4444"}">
-        <div class="mc-kpi-lbl"><span>⭐ 店铺评分 SPS</span><span class="mc-badge ${critCnt > 0 ? "mc-b-bad" : "mc-b-ok"}">${esc(hm.shop_health_status || "监控中")}</span></div>
-        <div class="mc-kpi-val">${esc(sps)}</div>
-        <div class="mc-kpi-sub">商品 ${hm.product_satisfaction_score ?? "—"} · 履约 ${hm.fulfillment_score ?? "—"} · 客服 ${hm.customer_service_score ?? "—"}</div>
-      </div>
-      <div class="mc-kpi" style="--kc:#ec4899">
-        <div class="mc-kpi-lbl"><span>🤝 累计建联达人</span><span class="mc-badge mc-b-purp">${fmtNum(out.batches)} 波</span></div>
-        <div class="mc-kpi-val">${fmtNum(out.total_invited)}</div>
-        <div class="mc-kpi-sub">7日达人单 <b>${fmtNum(aff7.units_7d)}</b> · GMV ${esc(aff7.gmv_7d_formatted || "—")}</div>
-      </div>
-      <div class="mc-kpi" style="--kc:#8b5cf6">
-        <div class="mc-kpi-lbl"><span>🎬 已上传视频数</span><span class="mc-badge mc-b-info">待传 ${fmtNum(vids.queued_count)}</span></div>
-        <div class="mc-kpi-val">${fmtNum(vids.uploaded_count)}+</div>
-        <div class="mc-kpi-sub">4大主力过审 ${fmtNum(vids.approved_total)}/${fmtNum(vids.target_total)} · 素材源 ${fmtNum(vs.total_raw_sources)}</div>
+
+      <div class="ap-kpi">
+        <div class="ap-kpi-top">
+          <span class="ap-kpi-lbl">预估净利与评分</span>
+          <span class="mc-badge ${(hm.shop_rating || 0) >= 4.3 ? "mc-b-ok" : "mc-b-warn"}">SPS ${esc(spsVal)}</span>
+        </div>
+        <div class="ap-kpi-val" style="color:${netColor}">${fmtVnd(pnl.net_profit_est)}</div>
+        <div class="ap-kpi-live">
+          <span style="color:var(--muted)">商品 ${hm.product_satisfaction_score ?? "—"}</span>
+          <span style="color:var(--dim)">·</span>
+          <span style="color:var(--muted)">履约 ${hm.fulfillment_score ?? "—"}</span>
+          <span style="color:var(--dim)">·</span>
+          <span style="color:${(hm.customer_service_score || 5) < 3.5 ? "var(--apple-red)" : "var(--muted)"}">客服 ${hm.customer_service_score ?? "—"}</span>
+        </div>
+        <div class="ap-kpi-sub">平台费 ${fmtVnd(pnl.platform_fee)} · 成本 ${fmtVnd(pnl.cogs_est)}</div>
       </div>
     `;
 
-    // Two Store Status Cards
+    // Compact Secondary 4-Stat Strip
+    const miniStrip = document.getElementById("ckMiniStrip");
+    if (miniStrip) {
+      const cancelRateVal = hm.seller_fault_cancel_rate_pct != null ? Number(hm.seller_fault_cancel_rate_pct).toFixed(2) + "%" : "—";
+      const aff7Gmv = aff7.gmv_7d_vnd ? `${(Number(aff7.gmv_7d_vnd) / 1e6).toFixed(2)}M₫` : (aff7.gmv_7d_formatted || "—");
+      miniStrip.innerHTML = `
+        <div class="ap-mini-tile" onclick="switchView('affiliate')">
+          <div>
+            <div class="ap-mini-lbl">累计建联达人</div>
+            <div class="ap-mini-val">${fmtNum(out.total_invited)}</div>
+          </div>
+          <div style="text-align:right">
+            <span class="mc-badge mc-b-ok">7日 ${fmtNum(aff7.units_7d)} 单</span>
+            <div class="mc-sub" style="margin-top:3px">GMV ${esc(aff7Gmv)}</div>
+          </div>
+        </div>
+        <div class="ap-mini-tile" onclick="switchView('live')">
+          <div>
+            <div class="ap-mini-lbl">已上传短视频</div>
+            <div class="ap-mini-val">${fmtNum(vids.uploaded_count)}+</div>
+          </div>
+          <div style="text-align:right">
+            <span class="mc-badge mc-b-info">待传 ${fmtNum(vids.queued_count)}</span>
+            <div class="mc-sub" style="margin-top:3px">目标 ${fmtNum(vids.target_total)}</div>
+          </div>
+        </div>
+        <div class="ap-mini-tile" onclick="switchView('ops')">
+          <div>
+            <div class="ap-mini-lbl">履约与取消率</div>
+            <div class="ap-mini-val" style="color:${Number(hm.seller_fault_cancel_rate_pct || 0) > 2 ? "var(--apple-red)" : "var(--text)"}">${cancelRateVal}</div>
+          </div>
+          <div style="text-align:right">
+            <span class="mc-badge ${(hm.to_ship_count || 0) > 0 ? "mc-b-warn" : "mc-b-ok"}">待发 ${hm.to_ship_count ?? 0} 单</span>
+            <div class="mc-sub" style="margin-top:3px">12h 客服 ${hm.response_rate_12h_pct ?? "—"}%</div>
+          </div>
+        </div>
+        <div class="ap-mini-tile" onclick="switchView('approvals')">
+          <div>
+            <div class="ap-mini-lbl">待处理事项</div>
+            <div class="ap-mini-val">${fmtNum(((d.approvals || {}).pending_count || 0) + ((aff.pending_samples || {}).total || 0))}</div>
+          </div>
+          <div style="text-align:right">
+            <span class="mc-badge mc-b-purp">审批 ${(d.approvals || {}).pending_count ?? 0}</span>
+            <div class="mc-sub" style="margin-top:3px">申样 ${(aff.pending_samples || {}).total ?? 0} 条</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Two Store Status Cards (Clean Apple Bento)
     const sprintPct = Math.min(100, Math.round((orders / 100) * 100));
-    const cancelRate = Number(hm.seller_fault_cancel_rate_pct || 0);
+    const cancelRate = hm.seller_fault_cancel_rate_pct != null ? Number(hm.seller_fault_cancel_rate_pct) : 0;
     const jcSkus = jc.skus || [];
     const jcDaysAvg = jcSkus.length ? Math.max(...jcSkus.map(s => Number(s.day_number || 1))) : 1;
-    const jcPct = Math.min(100, Math.round((jcDaysAvg / 5) * 100));
+    const jcPct = Math.min(100, Math.round((Math.min(5, jcDaysAvg) / 5) * 100));
 
     document.getElementById("ckStores").innerHTML = `
-      <div class="mc-card" style="border-top:3px solid #a855f7">
+      <div class="mc-card">
         <div class="mc-head">
           <div>
-            <div class="mc-title">🇻🇳 Kim Cát Tâm Điện · 本土主力店</div>
-            <div class="mc-sub">平阳 5,000㎡ 本地仓 · 核心 4 大爆品 · 100-Order Sprint</div>
+            <div class="mc-title">Kim Cát Tâm Điện · 本土主力店</div>
+            <div class="mc-sub">平阳本地仓 · 核心爆品日百单冲刺</div>
           </div>
-          <span class="mc-badge ${cancelRate > 2 ? "mc-b-bad" : "mc-b-ok"}">取消率 ${cancelRate.toFixed(2)}%</span>
+          <span class="mc-badge ${cancelRate > 2 ? "mc-b-bad" : "mc-b-ok"}">取消率 ${hm.seller_fault_cancel_rate_pct != null ? cancelRate.toFixed(2) + "%" : "—"}</span>
         </div>
         <div>
-          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
-            <span>🔥 日百单冲刺进度 (100-Order Sprint)</span>
-            <b class="mc-num" style="color:#d8b4fe">${fmtNum(orders)} / 100 单 (${sprintPct}%)</b>
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px">
+            <span style="color:var(--muted)">日百单进度（昨日全天）</span>
+            <b class="mc-num" style="color:var(--text)">${fmtNum(orders)} / 100 单 (${sprintPct}%)</b>
           </div>
           <div class="lv-bar"><div style="width:${sprintPct}%"></div></div>
         </div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px">
+          <div style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 10px">
+            <div class="mc-sub" style="font-size:11px">昨日全天 · ${esc((pnl.date || "").slice(5))}</div>
+            <div class="mc-num" style="font-size:13.5px;color:var(--text);margin-top:2px">${fmtVnd(pnl.gmv)} · ${fmtNum(orders)}单</div>
+          </div>
+          <div style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 10px">
+            <div class="mc-sub" style="font-size:11px">今日实时 · ${esc((todayLive.date || "").slice(5))}</div>
+            <div class="mc-num" style="font-size:13.5px;color:var(--text);margin-top:2px">${todayGmv != null ? fmtVnd(todayGmv) : "—"} · ${todayOrders != null ? fmtNum(todayOrders) + "单" : "—"}</div>
+          </div>
+          <div style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 10px">
+            <div class="mc-sub" style="font-size:11px">店铺体验分 SPS</div>
+            <div class="mc-num" style="font-size:13.5px;color:${(hm.shop_rating || 0) >= 4.3 ? "var(--apple-green)" : "var(--apple-orange)"};margin-top:2px">${esc(spsVal)}（客服 ${hm.customer_service_score ?? "—"}）</div>
+          </div>
+          <div style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 10px">
+            <div class="mc-sub" style="font-size:11px">广告账户余额</div>
+            <div class="mc-num" style="font-size:13.5px;color:var(--text);margin-top:2px">${adsDash.balance != null ? fmtVnd(adsDash.balance) : "—"}</div>
+          </div>
+        </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <span class="mc-badge mc-b-info">待发货 ${hm.to_ship_count ?? 0}</span>
-          <span class="mc-badge mc-b-ok">超20h未发 ${hm.unshipped_next_day_or_20h_count ?? 0}</span>
           <span class="mc-badge mc-b-ok">差评 ${hm.bad_reviews_count ?? 0}</span>
-          <span class="mc-badge ${(hm.response_rate_12h_pct || 0) < 85 ? "mc-b-warn" : "mc-b-ok"}">12h客服响应 ${hm.response_rate_12h_pct ?? "—"}%</span>
-          <span class="mc-badge mc-b-purp">待审申样 ${(aff.pending_samples || {}).total ?? 0} (建议批${(aff.pending_samples || {}).recommend_approve_count ?? 0})</span>
-          <span class="mc-badge mc-b-dim">待审高风险 ${(d.approvals || {}).pending_count ?? 0}</span>
+          <span class="mc-badge ${(hm.response_rate_12h_pct || 0) < 85 ? "mc-b-warn" : "mc-b-ok"}">12h 客服 ${hm.response_rate_12h_pct ?? "—"}%</span>
+          <span class="mc-badge mc-b-purp">待审申样 ${(aff.pending_samples || {}).total ?? 0}</span>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto">
-          <button class="btn-sm" onclick="switchView('ops')">🏪 店铺运营 &amp; ROI表</button>
-          <button class="btn-sm" onclick="switchView('affiliate')">🤝 达人漏斗 &amp; 越语客服</button>
-          <button class="btn-sm" onclick="switchView('live')">🎬 视频工厂直播间</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px">
+          <button class="ap-btn" onclick="switchView('ops')">店铺运营</button>
+          <button class="ap-btn" onclick="switchView('affiliate')">达人中心</button>
         </div>
       </div>
 
-      <div class="mc-card" style="border-top:3px solid #f59e0b">
+      <div class="mc-card">
         <div class="mc-head">
           <div>
-            <div class="mc-title">🌏 jackcao · 跨境零库存测品店</div>
-            <div class="mc-sub">Shop ID ${esc(jc.shop_id || "—")} · 5 天赛马筛爆款晋级平阳仓</div>
+            <div class="mc-title">jackcao · 跨境测品店</div>
+            <div class="mc-sub">5 天赛马筛爆款 · 更新 ${esc((jc.generated_at || "").slice(5, 16).replace("T", " "))}</div>
           </div>
-          <span class="mc-badge mc-b-warn">${jcs.live_count ?? jcSkus.length} 款在售 · Day ${jcDaysAvg}/5</span>
+          <span class="mc-badge ${jcs.retire_count ? "mc-b-warn" : "mc-b-info"}">${jcs.live_count ?? jcSkus.length} 款在售 · Day ${jcDaysAvg}/5</span>
         </div>
         <div>
-          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
-            <span>🏁 Wave-1 6 款 5 天测品周期进度</span>
-            <b class="mc-num" style="color:#fbbf24">Day ${jcDaysAvg} / 5 · 晋级 ${jcs.promote_count ?? 0} · 淘汰 ${jcs.retire_count ?? 0}</b>
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px">
+            <span style="color:var(--muted)">Wave-1 测品周期</span>
+            <b class="mc-num" style="color:var(--text)">晋级 ${jcs.promote_count ?? 0} · 淘汰 ${jcs.retire_count ?? 0}</b>
           </div>
-          <div class="lv-bar"><div style="width:${jcPct}%;background:linear-gradient(90deg,#f59e0b,#ec4899)"></div></div>
+          <div class="lv-bar"><div style="width:${jcPct}%;background:var(--apple-orange) !important"></div></div>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">
-          ${jcSkus.map(s => `
-            <div style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-size:11px">
-              <div style="font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(s.name_zh)}">${esc((s.name_zh || "").replace(" (Wave-1)", ""))}</div>
-              <div style="display:flex;justify-content:space-between;color:var(--muted);margin-top:2px">
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px">
+          ${jcSkus.map(s => {
+            const isRet = String(s.decision || "").includes("RETIRE");
+            const isPro = String(s.decision || "").includes("PROMOTE");
+            const stClr = isPro ? "var(--apple-green)" : (isRet ? "var(--apple-orange)" : "var(--muted)");
+            const stTxt = isPro ? "晋级" : (isRet ? "待换新" : `${s.orders ?? 0}单`);
+            return `<div style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:7px 10px;font-size:11.5px">
+              <div style="font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(s.name_zh)}">${esc((s.name_zh || "").replace(" (Wave-1)", ""))}</div>
+              <div style="display:flex;justify-content:space-between;color:var(--muted);margin-top:3px">
                 <span>${esc(s.price_text || "—")}</span>
-                <span style="color:#34d399">${s.open_commission_pct ?? 15}%佣 · ${s.orders ?? 0}单</span>
+                <span style="color:${stClr};font-weight:600">${stTxt}</span>
               </div>
-            </div>
-          `).join("") || '<div class="mc-sub">暂无在测 SKU</div>'}
+            </div>`;
+          }).join("") || '<div class="mc-sub">暂无在测 SKU</div>'}
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto">
-          <span class="mc-sub">晋级线：5天内 ≥3单 / 加购≥3% / 分享≥2</span>
-          <button class="btn-sm" onclick="switchView('scout-pool')">🎯 进入 36 品选品池 →</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:4px">
+          <span class="mc-sub">晋级线：5天 ≥3单 / 加购 ≥3%</span>
+          <button class="ap-btn" onclick="switchView('scout-pool')">选品池 ↗</button>
         </div>
       </div>
     `;
 
-    // Alerts stream (+ WF16 Surging Blackhorse Alerts)
+    // Alerts stream (Clean Apple priority view; hide blackhorse spam inside disclosure)
     const alerts = hg.alerts || [];
     const advisories = hg.advisories || [];
     const rising = d.rising || {};
     const topBh = rising.top_blackhorses || [];
     const badgeEl = document.getElementById("ckAlertBadge");
     if (badgeEl) {
-      badgeEl.className = "mc-badge " + (critCnt > 0 ? "mc-b-bad" : (advisories.length || topBh.length ? "mc-b-warn" : "mc-b-ok"));
+      badgeEl.className = "mc-badge " + (critCnt > 0 ? "mc-b-bad" : (alertCnt > 0 || advisories.length ? "mc-b-warn" : "mc-b-ok"));
       badgeEl.textContent = critCnt > 0
-        ? `🚨 ${critCnt} CRITICAL · 🔥 ${topBh.length} 黑马`
-        : (topBh.length ? `🔥 ${topBh.length} 增速黑马 · ${advisories.length} 提醒` : (advisories.length ? `⚠️ ${advisories.length} 条提醒` : "✅ 全部绿灯"));
+        ? `${critCnt} 项高危`
+        : (alertCnt > 0 ? `${alertCnt} 项注意` : (advisories.length ? `${advisories.length} 条提醒` : "一切正常"));
     }
-    const bhAlertHtml = topBh.length ? `<div class="mc-alert high" style="border-left-color:#fb923c;background:linear-gradient(135deg,rgba(249,115,22,.16),rgba(168,85,247,.12))">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-        <div style="font-weight:800;font-size:12.5px;color:#fed7aa">🔥 选品黑马增速预警 · 捕获 ${topBh.length} 款蓝海加速品</div>
-        <button class="btn-sm" style="border-color:rgba(251,146,60,.6);color:#fdba74;padding:3px 9px" onclick="jumpToBlackhorseFilter()">🔥 仅看黑马增速 →</button>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:5px;margin-top:4px">
-        ${topBh.slice(0, 3).map(b => `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(10,13,22,.55);border:1px solid rgba(251,146,60,.25);border-radius:8px;padding:5px 8px;cursor:pointer" onclick="jumpToBlackhorseSku('${esc(b.pid)}')">
-            <div style="min-width:0;flex:1">
-              <div style="font-size:11.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">#${b.blackhorse_rank ?? ""} ${esc(b.name_zh)}</div>
-              <div class="mc-sub" style="font-size:10.5px">日均 ${Number(b.daily_velocity || 0).toFixed(1)} 单 · 视频 ${fmtNum(b.video_count)} · ${esc((b.blackhorse_reasons || []).join(" · "))}</div>
-            </div>
-            <span class="wf16-bh-badge">🔥 黑马 ${Number(b.accel_ratio || 0).toFixed(2)}x</span>
-          </div>
-        `).join("")}
-      </div>
-    </div>` : "";
-    const alertHtml = [
+    const primaryAlertsHtml = [
       ...alerts.map(a => {
         const sev = (a.severity || "critical").toLowerCase();
-        const isCancel = a.code === "seller_fault_cancellation_rate";
-        const headline = isCancel ? `🚨 CRITICAL · 商家过错取消率 ${Number(a.value || 0).toFixed(2)}% (红线 ${a.threshold || "≤2.0%"})` : `🚨 ${String(a.severity || "ALERT").toUpperCase()} · ${a.code}`;
+        const headline = a.code === "seller_fault_cancellation_rate"
+          ? `商责取消率偏高 · ${Number(a.value || 0).toFixed(2)}%（红线 ≤2.0%）`
+          : (a.code === "shop_rating_low"
+              ? `店铺评分 SPS ${Number(a.value || 0).toFixed(1)}（安全线 ≥4.3）`
+              : `${a.code}`);
         return `<div class="mc-alert ${sev}">
-          <div style="font-weight:800;font-size:12.5px;color:${sev === "critical" ? "#fca5a5" : "#fde68a"}">${esc(headline)}</div>
-          <div class="mc-sub" style="color:#e2e8f0">${esc(a.message || "")}</div>
-        </div>`;
-      }),
-      bhAlertHtml,
-      ...advisories.map(a => {
-        const sev = (a.severity || "low").toLowerCase();
-        return `<div class="mc-alert ${sev}">
-          <div style="font-weight:700;font-size:12px;color:${sev === "medium" ? "#fcd34d" : "#93c5fd"}">${sev === "medium" ? "⚠️ 建议关注" : "ℹ️ 运行提示"} · ${esc(a.code || "")}</div>
+          <div style="font-weight:700;font-size:13px;color:${sev === "critical" ? "var(--apple-red)" : "var(--apple-orange)"}">${esc(headline)}</div>
           <div class="mc-sub">${esc(a.message || "")}</div>
         </div>`;
       }),
-    ].filter(Boolean).join("") || `<div class="mc-badge mc-b-ok" style="padding:10px">✅ 当前无严重经营告警</div>`;
-    document.getElementById("ckAlertsList").innerHTML = alertHtml;
+      ...advisories.map(a => {
+        const sev = (a.severity || "low").toLowerCase();
+        return `<div class="mc-alert ${sev}">
+          <div style="font-weight:600;font-size:12.5px;color:var(--text)">${a.code === "cs_12h_response_rate_below_target" ? `12h 客服响应率 ${a.value}%（目标 ≥85%）` : esc(a.code || "提醒")}</div>
+          <div class="mc-sub">${esc(a.message || "")}</div>
+        </div>`;
+      }),
+    ].join("");
+    const bhDetailsHtml = topBh.length ? `
+      <details class="ap-details">
+        <summary>选品黑马机会（${topBh.length} 款）▾</summary>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          ${topBh.slice(0, 3).map(b => `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:7px 10px;cursor:pointer" onclick="jumpToBlackhorseSku('${esc(b.pid)}')">
+              <div style="min-width:0;flex:1">
+                <div style="font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(b.name_zh)}</div>
+                <div class="mc-sub" style="font-size:11px">日均 ${Number(b.daily_velocity || 0).toFixed(1)} 单 · 视频 ${fmtNum(b.video_count)}</div>
+              </div>
+              <span class="mc-badge mc-b-warn">${Number(b.accel_ratio || 0).toFixed(2)}x</span>
+            </div>
+          `).join("")}
+        </div>
+      </details>` : "";
+    document.getElementById("ckAlertsList").innerHTML = (primaryAlertsHtml || `<div class="mc-badge mc-b-ok" style="padding:10px 14px">当前无经营风险告警</div>`) + bhDetailsHtml;
 
-    // Promo calendar pills & active holiday template
+    // Promo calendar pills (only upcoming/active)
     const hol = vs.active_holiday || {};
     const hb = document.getElementById("ckHolidayBadge");
-    if (hb) hb.textContent = hol.badge_text ? `🎬 ${hol.badge_text}` : (hol.name || "默认模板");
+    if (hb) hb.textContent = hol.badge_text ? hol.badge_text : (hol.name || "常规期");
 
-    const promos = ha.promo_calendar || [];
+    const promos = (ha.promo_calendar || []).filter(p => p.status !== "completed");
     document.getElementById("ckPromoPills").innerHTML = promos.map(p => {
       const isHot = p.status === "active_or_imminent" || p.in_prep_window;
-      const shortName = p.id === "12.12_sale" ? "🔥 12.12 年终大促" : (p.id === "christmas_2026" ? "🎄 圣诞礼盒季" : (p.id === "vn_tet_2027" ? "🏮 越南春节 Tết" : p.name));
-      const dLeft = p.days_until_event != null ? `D-${p.days_until_event} 天` : "";
-      const stTxt = p.status === "active_or_imminent" ? "进行中/临近" : (p.in_prep_window ? "备战窗口开启" : "即将启动");
-      return `<div class="mc-promo-pill ${p.status === "active_or_imminent" ? "hot" : ""}">
+      const shortName = p.id === "christmas_2026" ? "圣诞礼盒季" : (p.id === "vn_tet_2027" ? "越南春节 Tết" : p.name);
+      const dLeft = p.days_until_event != null ? `D-${p.days_until_event}` : "";
+      const stTxt = p.status === "active_or_imminent" ? "临近" : (p.in_prep_window ? "备战中" : "预告");
+      return `<div class="mc-promo-pill" style="background:var(--card2);border:1px solid var(--border);border-radius:12px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
-          <b style="font-size:12px">${esc(shortName)}</b>
-          <span class="mc-badge ${p.status === "active_or_imminent" ? "mc-b-bad" : (isHot ? "mc-b-warn" : "mc-b-info")}">${esc(dLeft)}</span>
+          <b style="font-size:12.5px;color:var(--text)">${esc(shortName)}</b>
+          <span class="mc-badge ${isHot ? "mc-b-warn" : "mc-b-info"}">${esc(dLeft)}</span>
         </div>
         <div class="mc-sub">${esc(p.event_date || "")} · ${esc(stTxt)}</div>
       </div>`;
-    }).join("") || '<div class="mc-sub">暂无大促日历数据</div>';
+    }).join("") || '<div class="mc-sub">暂无近期大促</div>';
 
     document.getElementById("ckChangeLog").innerHTML = renderChangeLogList(d.change_log || []);
     renderDailyOpsPlanCard(d.daily_ops_plan || null);
@@ -2448,67 +3006,86 @@ function renderDailyOpsPlanCard(plan) {
   const bodyEl = document.getElementById("ckDailyPlanBody");
   if (!bodyEl) return;
   if (!plan) {
-    if (titleEl) titleEl.textContent = "📅 每日运营复盘与今日计划 (WF18)";
+    if (titleEl) titleEl.textContent = "每日复盘与行动清单";
     if (dateEl) dateEl.textContent = "未生成";
-    bodyEl.innerHTML = `<div class="mc-sub">尚未生成今日计划，点击右上角「🔄 重算今日运营计划」即可自动拉取昨日+今日全链路数据并输出行动方案。</div>`;
+    bodyEl.innerHTML = `<div class="mc-sub">尚未生成今日计划，点击右上角「重算计划」即可同步。</div>`;
     return;
   }
   const yr = plan.yesterday_review || {};
   const td = plan.today_snapshot || {};
   const tt = plan.tomorrow_targets || {};
-  if (titleEl) titleEl.textContent = `📅 每日运营复盘与今日行动计划 · Day ${plan.day_number ?? "—"}`;
-  if (dateEl) dateEl.textContent = `${plan.vn_date || ""} · 更新 ${plan.vn_time || ""}`;
+  if (titleEl) titleEl.textContent = `每日复盘与行动 · Day ${plan.day_number ?? "—"}`;
+  if (dateEl) dateEl.textContent = `${plan.vn_date || ""} · ${String(plan.vn_time || "").slice(-8)}`;
 
   const diags = (plan.diagnoses || []).slice(0, 5);
   const p0 = plan.actions_p0 || [];
   const p1 = plan.actions_p1 || [];
   const modePill = m => m === "NEED_BOSS_APPROVAL"
-    ? `<span class="mc-badge mc-b-warn">🔒 需老板确认</span>`
-    : (m === "AUTO" ? `<span class="mc-badge mc-b-ok">🤖 AI自动</span>` : `<span class="mc-badge mc-b-info">📦 仓配/人工</span>`);
+    ? `<span class="mc-badge mc-b-warn">需确认</span>`
+    : (m === "AUTO" ? `<span class="mc-badge mc-b-ok">自动</span>` : `<span class="mc-badge mc-b-info">仓配/人工</span>`);
+
+  const topActions = (p0.length ? p0 : p1).slice(0, 3);
+  const moreActions = [...p0, ...p1].slice(topActions.length);
 
   bodyEl.innerHTML = `
-    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
-      <div style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:7px 10px">
-        <div class="mc-sub">昨日 Day ${Math.max(1,(plan.day_number||2)-1)} 全天</div>
-        <div style="font-weight:800;color:#fff;margin-top:2px">${fmtNum(yr.orders)} 单 · ${fmtVnd(yr.gmv_vnd)}</div>
-        <div class="mc-sub">广告花 ${fmtVnd(yr.ad_cost_vnd)} · ROI ${yr.ad_roi ?? "—"}</div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px">
+      <div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 12px">
+        <div class="mc-sub">昨日 Day ${Math.max(1,(plan.day_number||2)-1)}</div>
+        <div class="mc-num" style="font-size:14.5px;color:var(--text);margin-top:3px">${fmtNum(yr.orders)} 单 · ${fmtVnd(yr.gmv_vnd)}</div>
+        <div class="mc-sub">广告 ${fmtVnd(yr.ad_cost_vnd)} · ROI ${yr.ad_roi ?? "—"}</div>
       </div>
-      <div style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:7px 10px">
+      <div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 12px">
         <div class="mc-sub">今日 Day ${plan.day_number ?? "—"} 实时</div>
-        <div style="font-weight:800;color:#fbbf24;margin-top:2px">${fmtNum(td.orders)} 单 · ${fmtVnd(td.gmv_vnd)}</div>
+        <div class="mc-num" style="font-size:14.5px;color:var(--apple-orange);margin-top:3px">${fmtNum(td.orders)} 单 · ${fmtVnd(td.gmv_vnd)}</div>
         <div class="mc-sub">推算全天 ~${fmtNum(td.projected_full_day_orders)} 单 · AOV ${fmtVnd(td.aov_vnd)}</div>
       </div>
-      <div style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:7px 10px">
-        <div class="mc-sub">今日 GMV Max</div>
-        <div style="font-weight:800;color:${Number(td.ad_roi||0) >= 2.2 ? "#34d399" : "#f87171"};margin-top:2px">花 ${fmtVnd(td.ad_cost_vnd)} · ROI ${td.ad_roi ?? "—"}</div>
+      <div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 12px">
+        <div class="mc-sub">今日广告</div>
+        <div class="mc-num" style="font-size:14.5px;color:${Number(td.ad_roi||0) >= 2.0 ? "var(--apple-green)" : "var(--apple-red)"};margin-top:3px">${fmtVnd(td.ad_cost_vnd)} · ROI ${td.ad_roi ?? "—"}</div>
         <div class="mc-sub">CPA ${fmtVnd(td.ad_cpa_vnd)} · 余额 ${fmtVnd(td.ad_balance_vnd)}</div>
       </div>
-      <div style="background:var(--card2);border:1px solid rgba(52,211,153,.35);border-radius:8px;padding:7px 10px">
-        <div class="mc-sub">明日 Day ${tt.target_day ?? "—"} 验收目标</div>
-        <div style="font-weight:800;color:#34d399;margin-top:2px">≥${fmtNum(tt.orders_min)} 单 · AOV ≥${fmtVnd(tt.aov_vnd_min)}</div>
+      <div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 12px">
+        <div class="mc-sub">明日 Day ${tt.target_day ?? "—"} 目标</div>
+        <div class="mc-num" style="font-size:14.5px;color:var(--apple-green);margin-top:3px">≥${fmtNum(tt.orders_min)} 单 · AOV ≥${fmtVnd(tt.aov_vnd_min)}</div>
         <div class="mc-sub">ROI ≥${tt.gmvmax_roi_min ?? "—"} · 新邀 ≥${fmtNum(tt.wf3_daily_new_invites_min)}人</div>
       </div>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
-      <div style="background:rgba(10,13,22,.45);border:1px solid var(--border);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:6px">
-        <div style="font-weight:800;color:#fca5a5">🔍 自动根因诊断 (${diags.length})</div>
-        ${diags.map(x => `<div style="border-left:3px solid ${x.severity === "critical" ? "#ef4444" : (x.severity === "high" ? "#f59e0b" : "#3b82f6")};padding-left:8px">
-          <div style="font-weight:700;color:#f1f5f9">${esc(x.title)}</div>
-          <div class="mc-sub" style="font-size:11px">${esc(x.evidence)}</div>
-        </div>`).join("") || '<div class="mc-sub">今日经营指标全部健康 ✅</div>'}
-      </div>
-      <div style="background:rgba(10,13,22,.45);border:1px solid var(--border);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:6px">
-        <div style="font-weight:800;color:#93c5fd">🎯 今日执行动作清单 (P0 ${p0.length} · P1 ${p1.length})</div>
-        ${[...p0, ...p1].slice(0, 6).map(a => `<div style="display:flex;flex-direction:column;gap:2px;background:var(--card2);border:1px solid var(--border);border-radius:7px;padding:6px 8px">
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-            <span class="mc-badge ${a.priority === "P0" ? "mc-b-bad" : "mc-b-info"}">${esc(a.priority)}</span>
-            ${modePill(a.mode)}
-            <b style="color:#fff">${esc(a.title)}</b>
-          </div>
-          <div class="mc-sub" style="font-size:11px">负责人 ${esc(a.owner)} · 预期：${esc(a.expected_impact)}</div>
-        </div>`).join("")}
-      </div>
+
+    <div style="display:flex;flex-direction:column;gap:7px">
+      <div style="font-size:12px;font-weight:600;color:var(--muted)">今日优先事项（P0 ${p0.length} · P1 ${p1.length}）</div>
+      ${topActions.map(a => `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:9px 12px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:7px;flex:1;min-width:220px">
+          <span class="mc-badge ${a.priority === "P0" ? "mc-b-bad" : "mc-b-info"}">${esc(a.priority)}</span>
+          ${modePill(a.mode)}
+          <span style="font-weight:600;color:var(--text)">${esc(a.title)}</span>
+        </div>
+        <span class="mc-sub">${esc(a.owner)}</span>
+      </div>`).join("") || '<div class="mc-sub">今日无待办事项</div>'}
     </div>
+
+    <details class="ap-details">
+      <summary>展开根因诊断（${diags.length}）与其余建议（${moreActions.length}）▾</summary>
+      <div class="mc-grid2" style="margin-top:4px">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="font-weight:600;font-size:12px;color:var(--muted)">自动根因诊断</div>
+          ${diags.map(x => `<div class="mc-alert ${x.severity === "critical" ? "critical" : (x.severity === "high" ? "high" : "low")}">
+            <div style="font-weight:600;color:var(--text)">${esc(x.title)}</div>
+            <div class="mc-sub">${esc(x.evidence)}</div>
+          </div>`).join("") || '<div class="mc-sub">各项指标正常</div>'}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="font-weight:600;font-size:12px;color:var(--muted)">更多优化建议</div>
+          ${moreActions.map(a => `<div style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 11px;display:flex;flex-direction:column;gap:3px">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span class="mc-badge mc-b-info">${esc(a.priority)}</span>
+              ${modePill(a.mode)}
+              <b style="color:var(--text)">${esc(a.title)}</b>
+            </div>
+            <div class="mc-sub">${esc(a.owner)} · ${esc(a.expected_impact)}</div>
+          </div>`).join("") || '<div class="mc-sub">无更多建议</div>'}
+        </div>
+      </div>
+    </details>
   `;
 }
 
@@ -4641,6 +5218,108 @@ async function standaloneAction(id, action, btn) {
     if (btn) { btn.disabled = false; btn.textContent = old; }
   }
 }
+
+// ===== APPLE HIG UI PREFERENCES (THEME, DENSITY, HIDDEN MODULES, DRAWER) =====
+const AP_DEFAULT_VIS_MINIMAL = { mini: true, stores: true, daily: true, alerts: true, autonomy: false, promo: false };
+const AP_DEFAULT_VIS_FULL = { mini: true, stores: true, daily: true, alerts: true, autonomy: true, promo: true };
+
+function _apLoadVis() {
+  try {
+    const raw = localStorage.getItem("ap_cockpit_vis_v1");
+    if (raw) return { ...AP_DEFAULT_VIS_MINIMAL, ...JSON.parse(raw) };
+  } catch (e) {}
+  return { ...AP_DEFAULT_VIS_MINIMAL };
+}
+function _apSaveVis(v) {
+  try { localStorage.setItem("ap_cockpit_vis_v1", JSON.stringify(v)); } catch (e) {}
+}
+function applyCockpitVisibility() {
+  const vis = _apLoadVis();
+  Object.keys(vis).forEach(k => {
+    document.querySelectorAll(`[data-ck-mod="${k}"]`).forEach(el => el.classList.toggle("ap-hidden", !vis[k]));
+    const cb = document.querySelector(`#apVisPop input[data-mod="${k}"]`);
+    if (cb) cb.checked = !!vis[k];
+  });
+  const bot = document.getElementById("ckBottomGrid");
+  if (bot) {
+    const anyVis = !!vis.alerts || !!vis.promo;
+    bot.classList.toggle("ap-hidden", !anyVis);
+    bot.style.gridTemplateColumns = (vis.alerts && vis.promo) ? "" : "1fr";
+  }
+}
+function toggleCockpitMod(mod, checked) {
+  const vis = _apLoadVis();
+  vis[mod] = !!checked;
+  _apSaveVis(vis);
+  applyCockpitVisibility();
+}
+function setCockpitDensity(mode) {
+  const isFull = mode === "full";
+  document.body.classList.toggle("ap-minimal", !isFull);
+  document.getElementById("apModeMin")?.classList.toggle("active", !isFull);
+  document.getElementById("apModeFull")?.classList.toggle("active", isFull);
+  try { localStorage.setItem("ap_cockpit_density_v1", mode); } catch (e) {}
+  _apSaveVis(isFull ? { ...AP_DEFAULT_VIS_FULL } : { ...AP_DEFAULT_VIS_MINIMAL });
+  applyCockpitVisibility();
+  const autoDet = document.getElementById("ckAutoDetails");
+  if (autoDet) autoDet.open = isFull;
+}
+function resetCockpitVisibility() {
+  setCockpitDensity("minimal");
+}
+function toggleVisMenu(ev) {
+  if (ev) ev.stopPropagation();
+  const pop = document.getElementById("apVisPop");
+  const btn = document.getElementById("apVisBtn");
+  if (!pop) return;
+  const open = !pop.classList.contains("open");
+  pop.classList.toggle("open", open);
+  btn?.classList.toggle("active", open);
+}
+document.addEventListener("click", () => {
+  document.getElementById("apVisPop")?.classList.remove("open");
+  document.getElementById("apVisBtn")?.classList.remove("active");
+});
+function toggleRightDrawer() {
+  const dr = document.querySelector(".right-drawer");
+  const btn = document.getElementById("apDrawerBtn");
+  if (!dr) return;
+  const open = !dr.classList.contains("open");
+  dr.classList.toggle("open", open);
+  btn?.classList.toggle("active", open);
+}
+function toggleSidebarMore() {
+  const body = document.getElementById("sideMoreBody");
+  const arr = document.getElementById("sideMoreArrow");
+  if (!body) return;
+  const open = !body.classList.contains("open");
+  body.classList.toggle("open", open);
+  if (arr) arr.textContent = open ? "▾" : "▸";
+}
+function applyAppleTheme(theme) {
+  const dark = theme === "dark";
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  const btn = document.getElementById("apThemeBtn");
+  if (btn) btn.textContent = dark ? "☀️" : "🌙";
+  try { localStorage.setItem("ap_theme_v1", dark ? "dark" : "light"); } catch (e) {}
+}
+function toggleAppleTheme() {
+  const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  applyAppleTheme(cur === "dark" ? "light" : "dark");
+}
+(function initApplePrefs() {
+  let savedTheme = "light";
+  let savedDensity = "minimal";
+  try {
+    savedTheme = localStorage.getItem("ap_theme_v1") || "light";
+    savedDensity = localStorage.getItem("ap_cockpit_density_v1") || "minimal";
+  } catch (e) {}
+  applyAppleTheme(savedTheme);
+  document.body.classList.toggle("ap-minimal", savedDensity !== "full");
+  document.getElementById("apModeMin")?.classList.toggle("active", savedDensity !== "full");
+  document.getElementById("apModeFull")?.classList.toggle("active", savedDensity === "full");
+  applyCockpitVisibility();
+})();
 
 // Initial boot (staggered so Chrome's 6-connection pool never saturates)
 _runSingleFlight("overview", () => refresh(true));
