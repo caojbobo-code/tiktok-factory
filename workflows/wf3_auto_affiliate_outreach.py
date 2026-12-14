@@ -135,6 +135,23 @@ SINGLE_SKU_PROFILES: dict[str, dict] = {
             "Bấm nhận mẫu quay nhanh 1 clip test chà kính bùng view cùng Shop ngay nhé!"
         ),
     },
+    "1739046797641680270": {
+        "slug": "CreviceBrush",
+        "title_hook": "🔥[16%+Ads300K] Cọ Khe Nhà Tắm",
+        "name_zh": "黑色合金浴室长条缝隙刷 (23cm硬毛)",
+        "primary_categories": ["家居用品", "厨具"],
+        "related_categories": ["家居装修", "工具及五金", "母婴用品", "家用电器", "家纺布艺"],
+        "broad_categories": ["家具", "宠物用品", "健康保健", "女装和内衣", "美妆个护", "食品饮料"],
+        "koc_keywords": ["giadung", "donnha", "nhatam", "meovat", "vesinh", "bep", "review", "noitro", "sandeal", "taphoa", "nhacua", "chotdon"],
+        "message_vi": (
+            "Chào bạn! Mình rất ấn tượng với các clip dọn nhà & review gia dụng thực tế trên kênh của bạn, trân trọng mời bạn hợp tác KOC dài hạn cùng Kim Cát Tâm Điện – kho tổng 5.000m² tại Bình Dương!\n"
+            "🌟 Mã mới siêu hot vừa về sẵn kho Bình Dương: Bàn Chải Cọ Khe Hở Lông Cứng 23cm Kẹp Kim Loại Màu Đen chà sạch rãnh cửa sổ, chân vòi nước & ron gạch cực mãn nhãn (Combo 3 cây 24.9k / Combo 5 cây 35.9k / Combo 10 cây 49.9k cực dễ chốt).\n"
+            "💎 Quyền lợi dành riêng cho bạn:\n"
+            "• Hoa hồng cao 16% + Gửi MẪU MIỄN PHÍ giao hỏa tốc 24h từ kho Bình Dương.\n"
+            "• Shop cam kết bơm quỹ Ads GMV Max 300.000₫/ngày trực tiếp vào video ngắn 15-20s quay cảnh cọ sạch khe đen bẩn giúp clip bạn bùng view & hoa hồng!\n"
+            "Bấm nhận mẫu quay 1 clip chà khe siêu đã mắt cùng Shop nhé!"
+        ),
+    },
 }
 
 

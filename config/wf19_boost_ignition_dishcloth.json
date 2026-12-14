@@ -1,0 +1,41 @@
+{
+  "plan_name": "2026-12-14 Real-Creator 50K Ignition - Dishcloth",
+  "action_tag": "creator_50k_ignition_dishcloth",
+  "render_mode": "real_creator_whitelist_50k_ignition",
+  "campaign_id": "1883883987255362",
+  "campaign_match": "商品 GMV Max_单品_洗碗布",
+  "campaign_name": "商品 GMV Max_单品_洗碗布_ROI2.3_500K",
+  "product_id": "1738679748299097486",
+  "videos": [
+    {
+      "slot_id": "CREATOR_linhlan_store_866567",
+      "item_id": "7716186862032866567",
+      "creator_handle": "linhlan_store",
+      "voice_persona": "real_creator",
+      "caption_vi": "Lứoi cước rửa chén#linhlanstore #cuocruachen",
+      "daily_budget_vnd": 50000,
+      "organic_views": 2099,
+      "organic_paid_orders": 3
+    },
+    {
+      "slot_id": "CREATOR_ngn.xy.knh1_719573",
+      "item_id": "7715396760897719573",
+      "creator_handle": "ngn.xy.knh1",
+      "voice_persona": "real_creator",
+      "caption_vi": "Lưới rửa chén #anvatmetiger #viral #xuhuong",
+      "daily_budget_vnd": 50000,
+      "organic_views": 584,
+      "organic_paid_orders": 1
+    },
+    {
+      "slot_id": "CREATOR_phuongvo85_332114",
+      "item_id": "7718198843447332114",
+      "creator_handle": "phuongvo85",
+      "voice_persona": "real_creator",
+      "caption_vi": "Miếng rửa chén kim loại #phuongvo85 #muataitiktokshop",
+      "daily_budget_vnd": 50000,
+      "organic_views": 511,
+      "organic_paid_orders": 1
+    }
+  ]
+}

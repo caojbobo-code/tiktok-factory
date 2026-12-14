@@ -1,0 +1,87 @@
+{
+  "updated_at_vn": "2026-12-14 21:20:00 (UTC+7)",
+  "policy": "Boss 2026-12-14 directive: 浴室缝隙刷 (#14) is ALREADY in Vietnam Bình Dương warehouse -> approve samples & run outreach immediately. The other 5 Batch-1 SKUs are still IN TRANSIT -> may list as 10-day Pre-Order & run affiliate outreach, MUST HOLD (never click Approve) free sample requests in WF6C until warehouse arrival is confirmed!",
+  "in_warehouse_ready": [
+    {
+      "code": "#14",
+      "name_zh": "黑色合金浴室长条缝隙刷",
+      "slug": "crevice_brush_kimcat_v3",
+      "qty_ordered": 2000,
+      "unit_rmb": 0.16,
+      "total_paid_rmb": 361.50,
+      "product_id": "1739046797641680270",
+      "sample_approval_allowed": true,
+      "notes": "Boss confirmed ALREADY IN VIETNAM WAREHOUSE -> draft 1739046797641680270 ready to publish with stock, enable open collab + free sample + WF3 outreach"
+    }
+  ],
+  "in_transit_hold_sample": [
+    {
+      "code": "#04",
+      "name_zh": "PU 身体乳粉扑 (红/柠黄/绿 OPP)",
+      "slug": "pu_lotion_kimcat_v3",
+      "qty_ordered": 300,
+      "unit_rmb": 2.40,
+      "total_paid_rmb": 732.61,
+      "product_id": "1739046736000812430",
+      "keywords_vi": ["mút pu", "thoa kem", "dưỡng thể"]
+    },
+    {
+      "code": "#01B",
+      "name_zh": "鱼缸/玻璃双面除水垢魔力擦抛光板",
+      "slug": "bathroom_magic_eraser_kimcat_v4",
+      "qty_ordered": 1000,
+      "unit_rmb": 0.36,
+      "total_paid_rmb": 403.57,
+      "product_id": "1739046218178463118",
+      "keywords_vi": ["mút nhám", "cặn canxi", "vách kính"]
+    },
+    {
+      "code": "#07",
+      "name_zh": "宽边不锈钢多功能削皮器",
+      "slug": "peeler_y_kimcat_v3",
+      "qty_ordered": 400,
+      "unit_rmb": 1.28,
+      "total_paid_rmb": 540.65,
+      "product_id": "1739046700630050190",
+      "keywords_vi": ["nạo gọt", "bào vỏ", "chữ y"]
+    },
+    {
+      "code": "#N8",
+      "name_zh": "纳米玻璃物理脱毛器 (白色 OPP)",
+      "slug": "nano_hair_remover_kimcat_v3",
+      "qty_ordered": 600,
+      "unit_rmb": 1.70,
+      "total_paid_rmb": 1053.94,
+      "product_id": null,
+      "keywords_vi": ["triệt lông", "tẩy lông", "thủy tinh nano"]
+    },
+    {
+      "code": "#06",
+      "name_zh": "双层魔力梳 (透灰色盒装)",
+      "slug": "volume_comb_kimcat_v3",
+      "qty_ordered": 800,
+      "unit_rmb": 1.35,
+      "total_paid_rmb": 1117.50,
+      "product_id": "1739046694427854222",
+      "keywords_vi": ["lược chải tóc", "tạo phồng", "xám trong mờ"]
+    }
+  ],
+  "hold_sample_product_ids": [
+    "1739046218178463118",
+    "1739046736000812430",
+    "1739046700630050190",
+    "1739046694427854222"
+  ],
+  "hold_sample_keywords_vi": [
+    "mút pu",
+    "thoa kem",
+    "mút nhám",
+    "cặn canxi",
+    "nạo gọt",
+    "bào vỏ",
+    "triệt lông",
+    "tẩy lông",
+    "lược chải tóc",
+    "tạo phồng"
+  ]
+}

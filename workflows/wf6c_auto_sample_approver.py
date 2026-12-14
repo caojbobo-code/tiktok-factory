@@ -38,6 +38,46 @@ SHOP_ID = "7494953502464379278"
 SAMPLE_URL = f"https://affiliate.tiktok.com/affiliate/sample/sample-request?shop_region=VN&shop_id={SHOP_ID}"
 OPS_LOG_PATH = ROOT / "config" / "ops_change_log.json"
 REPORT_PATH = ROOT / "config" / "wf6c_sample_approval_latest.json"
+IN_TRANSIT_CFG_PATH = ROOT / "config" / "in_transit_preorder_skus.json"
+
+
+def _load_in_transit_hold_rules() -> tuple[set[str], list[str]]:
+    """Load product IDs and Vietnamese title keywords that MUST NOT be auto-approved while in transit."""
+    pids: set[str] = set()
+    kws: list[str] = []
+    if not IN_TRANSIT_CFG_PATH.exists():
+        return pids, kws
+    try:
+        cfg = json.loads(IN_TRANSIT_CFG_PATH.read_text(encoding="utf-8"))
+        for pid in (cfg.get("hold_sample_product_ids") or []):
+            if pid:
+                pids.add(str(pid).strip())
+        for item in (cfg.get("in_transit_hold_sample") or []):
+            if item.get("product_id"):
+                pids.add(str(item["product_id"]).strip())
+            for kw in (item.get("keywords_vi") or []):
+                if kw and str(kw).strip().lower() not in kws:
+                    kws.append(str(kw).strip().lower())
+        for kw in (cfg.get("hold_sample_keywords_vi") or []):
+            if kw and str(kw).strip().lower() not in kws:
+                kws.append(str(kw).strip().lower())
+    except Exception:
+        pass
+    return pids, kws
+
+
+def _matches_in_transit_hold(group_obj: dict, hold_pids: set[str], hold_kws: list[str]) -> str | None:
+    """Return matched hold reason if this sample request group references any in-transit SKU."""
+    if not hold_pids and not hold_kws:
+        return None
+    blob = json.dumps(group_obj, ensure_ascii=False).lower()
+    for pid in hold_pids:
+        if pid and pid.lower() in blob:
+            return f"in_transit_hold_pid:{pid}"
+    for kw in hold_kws:
+        if kw and kw in blob:
+            return f"in_transit_hold_kw:{kw}"
+    return None
 
 
 def _parse_vnd(raw) -> int:
@@ -228,12 +268,18 @@ def main():
                     has_more = bool((rj or {}).get("has_more"))
                     pg += 1
 
-                # Classify every pending creator group
+                # Classify every pending creator group (with Boss's strict IN-TRANSIT sample-hold lock!)
+                hold_pids, hold_kws = _load_in_transit_hold_rules()
                 plan = []
                 for g in all_groups:
                     ag = g.get("apply_group") or {}
                     ci = ag.get("creator_info") or {}
                     decision, reason = evaluate_creator(ci)
+                    if decision == "approve":
+                        hold_hit = _matches_in_transit_hold(g, hold_pids, hold_kws)
+                        if hold_hit:
+                            decision = "hold_in_transit"
+                            reason = f"HOLD ({hold_hit}) — 货品在途未到平阳仓，禁止提前点审核！原判定: {reason}"
                     plan.append({
                         "group_id": str(ag.get("group_id") or ""),
                         "handle": str(ci.get("name") or ""),
@@ -251,13 +297,17 @@ def main():
                     })
 
                 approves = [x for x in plan if x["decision"] == "approve"]
+                holds = [x for x in plan if x["decision"] == "hold_in_transit"]
                 rejects = [x for x in plan if x["decision"] == "reject"]
                 print(
                     f"[WF6C PLAN] total_groups={len(plan)} (api={total_groups_api}) | "
                     f"APPROVE={len(approves)} ({sum(x['req_cnt'] for x in approves)} reqs) | "
+                    f"HOLD_IN_TRANSIT={len(holds)} ({sum(x['req_cnt'] for x in holds)} reqs) | "
                     f"REJECT={len(rejects)} ({sum(x['req_cnt'] for x in rejects)} reqs)",
                     flush=True,
                 )
+                for x in holds:
+                    print(f"  [HOLD_IN_TRANSIT] {x['handle']:24s} | gmv={x['gmv']:10,} | {x['reason']}", flush=True)
                 for x in rejects:
                     print(f"  [REJECT] {x['handle']:24s} | sc={x['score']:2d} | ful={str(x['fulfill']):6s} | gmv={x['gmv']:10,} | u={x['units']:3d} | vw={x['views']:4d} | {x['reason']}", flush=True)
                 print(f"  [TOP 10 APPROVES]:", flush=True)

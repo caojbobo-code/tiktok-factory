@@ -1,0 +1,39 @@
+{
+  "test_name": "2026-12-14 Real-Creator 50K Ignition - Eyebrow Razor",
+  "shop_name": "Kim Cát Tâm Điện",
+  "shop_id": "7494953502464379278",
+  "aadvid": "7711302844036775943",
+  "campaign_id": "1883884001001602",
+  "campaign_name": "商品 GMV Max_单品_修眉刀_ROI2.4_500K",
+  "product_id": "1738703397814371726",
+  "render_mode": "real_creator_whitelist_50k_ignition",
+  "total_daily_budget_vnd": 100000,
+  "duration_hours": 24,
+  "started_ts": 1797257932.4,
+  "started_at_vn": "2026-12-14 21:18:52 (UTC+7)",
+  "start_date_vn": "2026-12-14",
+  "boosted_videos": [
+    {
+      "slot_id": "CREATOR_quynhnhu3177_388552",
+      "item_id": "7714642476501388552",
+      "creator_handle": "quynhnhu3177",
+      "voice_persona": "real_creator",
+      "caption_vi": "mua ở đây #xuhuong  #daotiachanmay",
+      "daily_budget_vnd": 50000,
+      "organic_views": 14115,
+      "organic_paid_orders": 18
+    },
+    {
+      "slot_id": "CREATOR_xiuriviu1995_899858",
+      "item_id": "7717670485256899858",
+      "creator_handle": "xiuriviu1995",
+      "voice_persona": "real_creator",
+      "caption_vi": "Quá rẻ luôn ạ! 😍 Chỉ 10K mà có tận 2 dao tỉa lông mày",
+      "daily_budget_vnd": 50000,
+      "organic_views": 1336,
+      "organic_paid_orders": 1
+    }
+  ],
+  "submit_responses": [],
+  "reload_verified": true
+}

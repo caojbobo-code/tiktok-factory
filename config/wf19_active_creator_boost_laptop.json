@@ -1,0 +1,34 @@
+{
+  "test_name": "2026-12-14 Real-Creator 50K Ignition - Laptop Stand",
+  "shop_name": "Kim Cát Tâm Điện",
+  "shop_id": "7494953502464379278",
+  "aadvid": "7711302844036775943",
+  "campaign_id": "1883894489450642",
+  "campaign_name": "商品 GMV Max_单品_笔记本支架_ROI2.2_300K",
+  "product_id": "1738967337902704014",
+  "render_mode": "real_creator_whitelist_50k_ignition",
+  "total_daily_budget_vnd": 50000,
+  "duration_hours": 24,
+  "started_ts": 1797257865.9,
+  "started_at_vn": "2026-12-14 21:17:45 (UTC+7)",
+  "start_date_vn": "2026-12-14",
+  "boosted_videos": [
+    {
+      "slot_id": "CREATOR_shopcuameo9_089170",
+      "item_id": "7717895962731089170",
+      "creator_handle": "shopcuameo9",
+      "voice_persona": "real_creator",
+      "caption_vi": "Giá đỡ laptop mini gập gọn nâng đỡ phía sau đính vào máy tiện sử dụng",
+      "daily_budget_vnd": 50000,
+      "organic_views": 16552,
+      "organic_paid_orders": 6
+    }
+  ],
+  "submit_responses": [
+    {
+      "url": "https://seller-vn.tiktok.com/oec_ads/shopping/v1/session/create?locale=zh&language=zh&oec_seller_id=7494953502464379278&aadvid=7711302844036775943",
+      "body": "{\"code\":0,\"msg\":\"\",\"extra\":null,\"data\":{\"session_id\":1884559585307890}}"
+    }
+  ],
+  "reload_verified": true
+}

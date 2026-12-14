@@ -1,0 +1,21 @@
+{
+  "plan_name": "2026-12-14 Real-Creator 50K Ignition - Laptop Stand",
+  "action_tag": "creator_50k_ignition_laptop_stand",
+  "render_mode": "real_creator_whitelist_50k_ignition",
+  "campaign_id": "1883894489450642",
+  "campaign_match": "商品 GMV Max_单品_笔记本支架",
+  "campaign_name": "商品 GMV Max_单品_笔记本支架_ROI2.2_300K",
+  "product_id": "1738967337902704014",
+  "videos": [
+    {
+      "slot_id": "CREATOR_shopcuameo9_089170",
+      "item_id": "7717895962731089170",
+      "creator_handle": "shopcuameo9",
+      "voice_persona": "real_creator",
+      "caption_vi": "Giá đỡ laptop mini gập gọn nâng đỡ phía sau đính vào máy tiện sử dụng",
+      "daily_budget_vnd": 50000,
+      "organic_views": 16552,
+      "organic_paid_orders": 6
+    }
+  ]
+}

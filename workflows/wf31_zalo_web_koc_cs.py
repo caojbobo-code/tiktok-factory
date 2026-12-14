@@ -26,6 +26,7 @@ import sqlite3
 import subprocess
 import sys
 import time
+import urllib.request
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -35,6 +36,7 @@ from wf30_koc_zalo_crm import DB_PATH, init_db, upsert_creator  # noqa: E402
 
 PROFILE_DIR = ROOT / "config" / "zalo_web_profile"
 STATE_PATH = ROOT / "config" / "wf31_zalo_cs_state.json"
+AI_VISION_CFG_PATH = ROOT / "config" / "ai_vision.json"
 ZALO_URL = "https://chat.zalo.me/"
 VN_TZ = timezone(timedelta(hours=7))
 
@@ -181,6 +183,161 @@ def _build_sku_viral_script(low: str) -> str | None:
             "• 14–20s (Chốt giỏ cam): Xả nước vắt khô treo gọn -> 'Combo 2–3 miếng giá kho siêu hời, mình để link chính hãng góc trái nha!'\n"
             "Bạn lên video xong gửi link qua đây bên mình hỗ trợ bơm Ads GMV Max luôn nhé!"
         )
+    return None
+
+
+def _strip_zalo_reaction_noise(txt: str) -> str:
+    """Remove Zalo Web hover emoji-bar artifacts like `/-strong /-heart :> :o :-(( :-h`."""
+    cleaned = re.sub(r"(?:/-strong|/-heart|:>|:o|:-\(\(|:-h|/-ok|/-thanks)\s*", "", txt or "", flags=re.I)
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
+def _lookup_crm_profile(conn: sqlite3.Connection, zalo_name: str, handle: str = "") -> dict:
+    try:
+        hl = (handle or "").lstrip("@").strip().lower()
+        zn = (zalo_name or "").strip().lower()
+        row = None
+        if hl:
+            row = conn.execute(
+                "SELECT handle, nick, tier, gmv_vnd, followers, products_cooperated, source, zalo_status, notes FROM creators WHERE handle_lower=? LIMIT 1",
+                (hl,),
+            ).fetchone()
+        if not row and zn:
+            row = conn.execute(
+                "SELECT handle, nick, tier, gmv_vnd, followers, products_cooperated, source, zalo_status, notes FROM creators WHERE lower(nick)=? OR lower(handle)=? ORDER BY gmv_vnd DESC LIMIT 1",
+                (zn, zn),
+            ).fetchone()
+        if row:
+            return {
+                "handle": row[0] or "",
+                "nick": row[1] or "",
+                "tier": row[2] or "",
+                "gmv_vnd": int(row[3] or 0),
+                "followers": int(row[4] or 0),
+                "products": row[5] or "",
+                "source": row[6] or "",
+                "status": row[7] or "",
+            }
+    except Exception:
+        pass
+    return {}
+
+
+def _generate_llm_conversational_reply(
+    zalo_name: str,
+    recent_msgs: list[dict],
+    combined_msg: str,
+    extracted_handle: str,
+    already_sent_intro: bool,
+    crm_profile: dict,
+) -> tuple[str, str, bool] | None:
+    """Context-aware, natural Vietnamese conversational AI reply via Gemini (warm friend/operator tone, never robotic)."""
+    try:
+        if not AI_VISION_CFG_PATH.exists():
+            return None
+        cfg = json.loads(AI_VISION_CFG_PATH.read_text(encoding="utf-8"))
+        api_key = str(cfg.get("api_key") or "").strip()
+        model = str(cfg.get("model") or "gemini-3.5-flash-lite").strip()
+        if not api_key:
+            return None
+
+        hist_lines = []
+        for m in recent_msgs[-12:]:
+            role = "Shop (Tôi)" if m.get("isMe") else f"KOC ({zalo_name})"
+            t = _strip_zalo_reaction_noise(m.get("t") or "")
+            if t:
+                hist_lines.append(f"- {role}: {t[:300]}")
+        hist_block = "\n".join(hist_lines) if hist_lines else f"- KOC ({zalo_name}): {combined_msg}"
+
+        crm_note = "Chưa có thông tin kênh trong CRM."
+        if crm_profile:
+            crm_note = (
+                f"Handle: @{crm_profile.get('handle') or '?'} | Tier: {crm_profile.get('tier') or '?'} | "
+                f"GMV 30d: {crm_profile.get('gmv_vnd', 0):,}₫ | Followers: {crm_profile.get('followers', 0):,} | "
+                f"SP từng làm: {crm_profile.get('products') or 'chưa rõ'}"
+            )
+
+        system_prompt = (
+            "Bạn là quản lý vận hành trẻ trung, thân thiện và chân thành của hệ thống kho tổng Bình Dương "
+            "(đang đẩy >10.000 đơn/ngày trên TikTok Shop VN, mở rộng thêm shop mới Kim Cát Tâm Điện).\n"
+            "MỤC TIÊU: Trò chuyện tự nhiên như bạn bè / đối tác thật trên Zalo với KOC TikTok để xây thiện cảm, "
+            "phản hồi ĐÚNG nội dung họ vừa nhắn, rồi khéo léo dẫn dắt tới việc lấy ID TikTok (@...), gắn giỏ hàng, "
+            "nhận mẫu miễn phí, quay video theo khung viral có sẵn và được shop bơm Ads GMV Max.\n\n"
+            "QUY TẮC VÀNG (BẮT BUỘC TUÂN THỦ):\n"
+            "1. NÓI CHUYỆN NHƯ NGƯỜI THẬT, CẤM BẮN FORM DÀI DÒNG KHI KHÔNG CẦN THIẾT:\n"
+            "   - Độ dài lý tưởng: 2–4 câu tự nhiên (tối đa ~450 ký tự trừ khi KOC hỏi xin khung kịch bản chi tiết).\n"
+            "   - Dùng xưng hô tự nhiên ('mình - bạn' hoặc 'bên mình - bạn'), có thể dùng nhẹ 'nha / nè / ạ / ❤️ / 🥰' cho gần gũi.\n"
+            "   - Nếu KOC chỉ gửi Sticker / 'chào bạn' / 'ok' / nói chuyện phiếm -> đáp lại thân thiện, vui vẻ đúng câu họ nói, "
+            "hỏi thăm nhẹ xem kênh họ hay quay mảng gì (gia dụng / làm đẹp / mẹ bỉm...) trước, ĐỪNG nhồi nhét bảng 4 gạch đầu dòng dài ngoằng!\n"
+            "   - Nếu lịch sử đã giới thiệu shop rồi (`already_sent_intro=True`), TUYỆT ĐỐI KHÔNG lặp lại lời giới thiệu kho Bình Dương.\n"
+            "2. ĐÁP ĐÚNG TRỌNG TÂM & THÔNG TIN THẬT CỦA KHO:\n"
+            "   - Hàng CÓ SẴN kho Bình Dương (duyệt mẫu miễn phí hỏa tốc + HH 15–18%): "
+            "Khăn lưới bạc rửa chén 1 lớp (KHÔNG nói 2 lớp!), Dao tỉa lông mày 2 đầu, Giá đỡ laptop mini, "
+            "Bông rửa mặt oval có quai cầm, Bàn chải cọ khe nhà tắm màu đen (mới về kho!).\n"
+            "   - Hàng HOT SẮP VỀ KHO (ưu tiên đặt suất nhận mẫu sớm): Mút PU chống thấm thoa kem dưỡng thể, "
+            "Lược tạo phồng chân tóc 2 tầng, Dao gọt vỏ inox bản rộng, Máy triệt lông thủy tinh nano, Miếng mút nhám chà kính nhà tắm.\n"
+            "   - Quyền lợi thật: Mẫu miễn phí + hoa hồng VIP 15–18% + shop tự bỏ ngân sách bơm Ads GMV Max kéo view/đơn + "
+            "tặng sẵn khung kịch bản 20s viral đã test nghìn đơn.\n"
+            "3. KHI KOC HỎI PHÍ BOOKING / CAST / BÁO GIÁ:\n"
+            "   - Trò chuyện khéo léo, tôn trọng: đề xuất cơ chế thực chiến cực lợi (HH VIP 18–20% + mẫu free + bơm Ads GMV Max + "
+            "thưởng nóng tiền mặt theo mốc 100 đơn +300K / 500 đơn +1.5Tr / 1.000 đơn +3Tr), đồng thời mời họ gửi báo giá + ID kênh để duyệt nhanh; "
+            "đặt `needs_boss: true`.\n"
+            "4. KHI KOC BÁO ID TIKTOK HOẶC XIN LINK:\n"
+            "   - Cảm ơn tự nhiên, xác nhận đã lưu ID @handle để gửi lời mời đích danh HH 15–18% ngay trên TikTok Affiliate, "
+            "hỏi họ thích quay mã nào trước để ưu tiên duyệt mẫu + gửi đúng khung kịch bản 20s.\n"
+            "   - LƯU Ý: Nếu `ID TikTok đã nhận diện` ĐÃ CÓ SẴN (khác 'Chưa có'), TUYỆT ĐỐI KHÔNG hỏi xin lại ID nữa — hãy xác nhận đang gửi thẳng lời mời vào đúng @handle đó luôn!\n"
+            "5. KHI KOC KHIẾU NẠI / HOÀN TIỀN / CHUYỂN KHOẢN / LỖI HÀNG:\n"
+            "   - Trấn an lịch sự, xác nhận xử lý ngay trong hôm nay và đặt `needs_boss: true`.\n\n"
+            "CHỈ TRẢ VỀ JSON HỢP LỆ (không markdown):\n"
+            '{"intent": "SHORT_INTENT_TAG", "reply_vi": "câu trả lời tiếng Việt tự nhiên gửi thẳng cho KOC", "needs_boss": false}'
+        )
+
+        user_prompt = (
+            f"Tên Zalo KOC: {zalo_name}\n"
+            f"ID TikTok đã nhận diện: {('@' + extracted_handle) if extracted_handle else 'Chưa có'}\n"
+            f"Đã từng gửi lời giới thiệu trước đó chưa: {already_sent_intro}\n"
+            f"Hồ sơ CRM: {crm_note}\n\n"
+            f"Lịch sử chat gần nhất:\n{hist_block}\n\n"
+            f"Tin nhắn mới nhất của KOC cần phản hồi ngay: {combined_msg}\n"
+            "Hãy viết phản hồi tiếng Việt tự nhiên, chân thành, đúng ngữ cảnh nhất."
+        )
+
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        payload = {
+            "systemInstruction": {"parts": [{"text": system_prompt}]},
+            "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+            "generationConfig": {
+                "temperature": 0.65,
+                "maxOutputTokens": 450,
+                "responseMimeType": "application/json",
+            },
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json", "User-Agent": "TikTokFactory-WF31/2.0"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=18) as resp:
+            raw = json.loads(resp.read().decode("utf-8"))
+        txt = raw["candidates"][0]["content"]["parts"][0]["text"].strip()
+        # Strip accidental markdown fences if any
+        if txt.startswith("```"):
+            txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", txt, flags=re.S).strip()
+        parsed = json.loads(txt)
+        reply_vi = str(parsed.get("reply_vi") or "").strip()
+        intent = str(parsed.get("intent") or "L1_LLM_CHAT").strip()[:48]
+        needs_boss = bool(parsed.get("needs_boss"))
+        # Safety guardrail: never mention "2 lớp" for dishcloth and keep reply sensible
+        reply_vi = re.sub(r"\b2\s*lớp\b", "1 lớp", reply_vi, flags=re.I)
+        if len(reply_vi) >= 12:
+            # Force needs_boss=True on payment/booking/complaint keywords even if LLM forgot
+            low = (combined_msg or "").lower()
+            if any(k in low for k in ("booking", "cast", "báo giá", "ratecard", "chuyển khoản", "stk", "khiếu nại", "hoàn tiền")):
+                needs_boss = True
+            return (f"LLM_{intent}", reply_vi, needs_boss)
+    except Exception as exc:
+        print(f"  [WF31 LLM WARN] Falling back to template reply: {exc}", flush=True)
     return None
 
 
@@ -400,13 +557,10 @@ def _inspect_and_reply_open_chat(
         if not has_friend_card:
             return False
         icebreaker = (
-            f"Cảm ơn {zalo_name} đã kết bạn ạ! ❤️ Mình bên vận hành kho tổng Bình Dương (hệ thống đang đẩy >10.000 đơn/ngày trên TikTok Shop VN, mở rộng thêm shop mới Kim Cát Tâm Điện).\n"
-            "Mình gửi bạn 4 quyền lợi KOC chủ lực bên mình:\n"
-            "1️⃣ Duyệt mẫu MIỄN PHÍ hỏa tốc kho Bình Dương + hoa hồng 15–18% (Dao tỉa lông mày, Giá đỡ laptop mini, Bông rửa mặt oval, Khăn lưới bạc);\n"
-            "2️⃣ Clip quay lên đẹp shop tự bơm ngân sách Ads GMV Max 300K–500K₫/ngày kéo view & đơn cho kênh bạn;\n"
-            "3️⃣ Tặng sẵn khung kịch bản viral 20s bên mình đã test nghìn đơn để bạn quay cực nhàn;\n"
-            "4️⃣ Ưu tiên gửi mẫu sớm 20+ mã gia dụng/làm đẹp hot mới về kho!\n"
-            "Bạn nhắn giúp mình ID kênh TikTok (@...) và mã bạn thích quay trước để mình mở link VIP + gửi kịch bản chi tiết ngay nha!"
+            f"Cảm ơn {zalo_name} đã kết bạn nha! ❤️ Mình bên vận hành kho tổng Bình Dương "
+            "(hiện đang đẩy >10.000 đơn/ngày trên TikTok Shop VN, mở thêm shop Kim Cát Tâm Điện).\n"
+            "Bên mình có sẵn mẫu free + hoa hồng 15–18% + hỗ trợ bơm Ads GMV Max & gửi sẵn khung kịch bản viral cho KOC quay cực nhàn. "
+            "Dạo này kênh bạn hay quay mảng gia dụng hay làm đẹp để mình chọn đúng mã dễ ra đơn nhất gửi bạn xem trước nha? 🥰"
         )
         print(f"  [PROACTIVE ICEBREAKER] Newly accepted friend: {zalo_name}", flush=True)
         if apply_replies:
@@ -445,7 +599,9 @@ def _inspect_and_reply_open_chat(
     for m in reversed(real_msgs):
         if m.get("isMe"):
             break
-        trailing_in.append(m["t"])
+        cleaned_t = _strip_zalo_reaction_noise(m["t"])
+        if cleaned_t:
+            trailing_in.append(cleaned_t)
     trailing_in.reverse()
     combined_msg = " | ".join(trailing_in).strip()
     if not combined_msg:
@@ -455,7 +611,7 @@ def _inspect_and_reply_open_chat(
     if fp in replied_fps:
         return False
 
-    all_in_txt = " ".join(m["t"] for m in real_msgs if not m.get("isMe"))
+    all_in_txt = " ".join(_strip_zalo_reaction_noise(m["t"]) for m in real_msgs if not m.get("isMe"))
     handle = _extract_handle_from_text(combined_msg) or _extract_handle_from_text(all_in_txt + " " + zalo_name)
     if handle:
         upsert_creator(
@@ -470,12 +626,24 @@ def _inspect_and_reply_open_chat(
         )
         conn.commit()
 
-    intent, reply_txt, needs_boss = _classify_and_build_reply(
-        zalo_name,
-        combined_msg,
-        already_sent_intro=already_sent_intro,
+    crm_profile = _lookup_crm_profile(conn, zalo_name, handle)
+    llm_res = _generate_llm_conversational_reply(
+        zalo_name=zalo_name,
+        recent_msgs=real_msgs,
+        combined_msg=combined_msg,
         extracted_handle=handle,
+        already_sent_intro=already_sent_intro,
+        crm_profile=crm_profile,
     )
+    if llm_res is not None:
+        intent, reply_txt, needs_boss = llm_res
+    else:
+        intent, reply_txt, needs_boss = _classify_and_build_reply(
+            zalo_name,
+            combined_msg,
+            already_sent_intro=already_sent_intro,
+            extracted_handle=handle,
+        )
     print(f"  [⚡ INSTANT INBOUND] {zalo_name} (handle=@{handle or '?'}) | intent={intent} | msg={combined_msg[:80]}", flush=True)
 
     if apply_replies:
