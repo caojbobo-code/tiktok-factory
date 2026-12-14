@@ -128,7 +128,7 @@ SINGLE_SKU_PROFILES: dict[str, dict] = {
         "koc_keywords": ["giadung", "donnha", "nhatam", "meovat", "vesinh", "review", "noitro", "sandeal", "taphoa", "nhacua", "unbox", "chotdon"],
         "message_vi": (
             "Chào bạn! Mình rất thích các clip chia sẻ mẹo vặt & dọn nhà cực cuốn trên kênh của bạn, trân trọng mời bạn làm KOC đối tác dài hạn (tặng MẪU MIỄN PHÍ mọi mã hot mới về) cùng Kim Cát Tâm Điện – kho tổng 5.000m² tại Bình Dương!\n"
-            "🌟 Mã mới siêu hot dễ lên xu hướng: Miếng Mút Nhám Hai Mặt Lõi Xốp Xanh tẩy cặn canxi vách kính phòng tắm & vòi sen inox chỉ cần nước sạch (19.9k / combo 2 miếng 34.9k / bộ 3 miếng 46.9k).\n"
+            "🌟 Mã mới siêu hot dễ lên xu hướng: Miếng Mút Nhám Hai Mặt Lõi Xốp Xanh tẩy cặn canxi vách kính phòng tắm & vòi sen inox chỉ cần nước sạch (22k / combo 2 miếng 37k / bộ 3 miếng 49k).\n"
             "💎 Quyền lợi dành riêng cho bạn:\n"
             "• Hoa hồng cao 15% + Tặng MẪU MIỄN PHÍ giao hỏa tốc 24h.\n"
             "• Shop cam kết bơm quỹ Ads GMV Max 300.000₫/ngày trực tiếp vào các video ngắn 15-20s quay cảnh trước/sau chà sạch kính mờ & vòi inox cực mãn nhãn!\n"

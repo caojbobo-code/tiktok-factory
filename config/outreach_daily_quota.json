@@ -1,16 +1,16 @@
 {
-  "updated_at": "2026-12-14 22:34 CST",
-  "mode": "winner_focus_plus_crevice_brush_20261214",
-  "total_daily_target": 2100,
+  "updated_at": "2026-12-14 23:01 CST",
+  "mode": "winner_focus_plus_magic_eraser_20261214",
+  "total_daily_target": 2150,
   "wave_per_sku": 100,
   "per_product_daily_quota": {
-    "1739046797641680270": {
-      "slug": "crevice_brush_kimcat_v3",
-      "name_zh": "黑色合金浴室长条缝隙刷 (越南仓现货)",
-      "daily_quota": 300,
-      "commission_pct": 16,
+    "1739046218178463118": {
+      "slug": "bathroom_magic_eraser_vn",
+      "name_zh": "浴室玻璃水垢魔力擦 V4 (越南仓现货 · 可直接寄样)",
+      "daily_quota": 350,
+      "commission_pct": 15,
       "priority": 1,
-      "reason": "老板确认越南仓 2,000 支现货刚上架在售(410套库存)，优先吃第二层级高阶达人额度启动寄样与实拍池"
+      "reason": "老板确认越南仓已有现货且可直接寄样，高毛利(BE 1.97-2.06)，优先吃第二层级高阶达人额度"
     },
     "1738703397814371726": {
       "slug": "eyebrow_razor_fulltest",
@@ -44,13 +44,13 @@
       "priority": 5,
       "reason": "已有 6,152+ 达人且 19K 低客单薄利，降佣至 12% 守盘保利润"
     },
-    "1739046218178463118": {
-      "slug": "bathroom_magic_eraser_vn",
-      "name_zh": "浴室玻璃水垢魔力擦 V4",
+    "1739046797641680270": {
+      "slug": "crevice_brush_kimcat_v3",
+      "name_zh": "黑色合金浴室长条缝隙刷 (在途未到仓 · 暂停)",
       "daily_quota": 0,
-      "commission_pct": 15,
+      "commission_pct": 16,
       "priority": 9,
-      "reason": "暂停邀约：当前实盘 ROI 0.00 且公开合作样品余量=0，避免浪费每周高阶达人额度"
+      "reason": "老板确认仍在途未到越南仓，已立即清零库存/下架并暂停邀约与寄样"
     }
   }
 }

@@ -418,7 +418,8 @@ def main():
                 for idx, r in enumerate(rows):
                     iid = str(r.get("item_id") or "")
                     sinfo = r.get("session_info") or {}
-                    st = str(sinfo.get("status") or "")
+                    st_raw = sinfo.get("status")
+                    st = "" if st_raw is None else str(st_raw)
                     if st == "1" or iid not in by_id:
                         by_id[iid] = (idx, r)
                     print(
@@ -436,8 +437,9 @@ def main():
                         print(f"[WF19B SKIP] Delete target {target_iid} not in active sessions.", flush=True)
                         continue
                     idx, r = by_id[target_iid]
-                    st_now = str((r.get("session_info") or {}).get("status") or "")
-                    if st_now and st_now != "1":
+                    st_raw = (r.get("session_info") or {}).get("status")
+                    st_now = "" if st_raw is None else str(st_raw)
+                    if st_now != "1":
                         print(f"[WF19B ALREADY STOPPED ✅] item={target_iid} status={st_now}", flush=True)
                         continue
                     mname = str(r.get("material_name") or "")
@@ -486,8 +488,9 @@ def main():
                         print(f"[WF19B SKIP] Scale target {target_iid} not in active sessions.", flush=True)
                         continue
                     idx, r = by_id[target_iid]
-                    st_now = str((r.get("session_info") or {}).get("status") or "")
-                    if st_now and st_now != "1":
+                    st_raw = (r.get("session_info") or {}).get("status")
+                    st_now = "" if st_raw is None else str(st_raw)
+                    if st_now != "1":
                         print(f"[WF19B ALREADY STOPPED ✅] item={target_iid} status={st_now}", flush=True)
                         continue
                     mname = str(r.get("material_name") or "")
@@ -563,7 +566,8 @@ def main():
                 for idx, r in enumerate(after_rows):
                     iid = str(r.get("item_id") or "")
                     sinfo = r.get("session_info") or {}
-                    st = str(sinfo.get("status") or "")
+                    st_raw = sinfo.get("status")
+                    st = "" if st_raw is None else str(st_raw)
                     if st == "1":
                         active_ids.add(iid)
                     print(

@@ -42,7 +42,7 @@ ALERTS_FILE = ROOT / "config/wf0_alerts.json"
 LOG_FILE = ROOT / "config/logs/wf0_watchdog.log"
 VN_TZ = timezone(timedelta(hours=7))
 CORE4_SKUS = "eyebrow_razor_fulltest,laptop_stand_mini_vn,oval_face_sponge_vn,dishcloth_zero_vn,bathroom_magic_eraser_vn"
-CORE4_PIDS = "1739046797641680270,1738703397814371726,1738967337902704014,1738967422904927630,1738679748299097486"
+CORE4_PIDS = "1739046218178463118,1738703397814371726,1738967337902704014,1738967422904927630,1738679748299097486"
 
 ES_CONTINUOUS = 0x80000000
 ES_SYSTEM_REQUIRED = 0x00000001
@@ -278,7 +278,7 @@ def _run_zero_token_crons(py: str) -> list[str]:
     jobs: list[tuple[str, list[tuple[int, int]], int, list[str], str]] = [
         ("wf28_cs_guard", [(h, 20) for h in range(0, 24, 2)], 12, [py, "-u", str(ROOT / "workflows/wf28_compliant_cs_and_review_guard.py"), "--apply"], r"wf28_compliant_cs_and_review_guard\.py"),
         ("wf12_roi_read", [(h, 30) for h in range(0, 24, 3)], 12, [py, "-u", str(ROOT / "workflows/wf12_gmvmax_tuner.py"), "--read"], r"wf12_gmvmax_tuner\.py"),
-        ("wf19d_boost_guard", [(h, 10) for h in range(0, 24, 3)], 12, [py, "-u", str(ROOT / "workflows/wf19d_creator_boost_guard.py"), "--apply", "--cdp-port", "9222"], r"wf19d_creator_boost_guard\.py"),
+        ("wf19d_boost_guard", [(h, m) for h in range(24) for m in (0, 30)], 12, [py, "-u", str(ROOT / "workflows/wf19d_creator_boost_guard.py"), "--apply", "--cdp-port", "9222"], r"wf19d_creator_boost_guard\.py"),
         ("wf13_daily_pnl", [(8, 30)], 15, [py, "-u", str(ROOT / "workflows/wf13_daily_pnl.py")], r"wf13_daily_pnl\.py"),
         ("wf6c_sample_review", [(9, 0), (12, 0), (15, 25)], 12, [py, "-u", str(ROOT / "workflows/wf6c_auto_sample_approver.py"), "--apply", "--cdp-port", "9222"], r"wf6c_auto_sample_approver\.py"),
         ("wf6_aff_inbox", [(11, 0), (16, 0)], 12, [py, "-u", str(ROOT / "workflows/wf6_affiliate_inbox_and_followup.py"), "--cdp-port", "9222"], r"wf6_affiliate_inbox_and_followup\.py"),

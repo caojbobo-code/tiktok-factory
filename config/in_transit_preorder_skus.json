@@ -1,20 +1,30 @@
 {
-  "updated_at_vn": "2026-12-14 21:20:00 (UTC+7)",
-  "policy": "Boss 2026-12-14 directive: 浴室缝隙刷 (#14) is ALREADY in Vietnam Bình Dương warehouse -> approve samples & run outreach immediately. The other 5 Batch-1 SKUs are still IN TRANSIT -> may list as 10-day Pre-Order & run affiliate outreach, MUST HOLD (never click Approve) free sample requests in WF6C until warehouse arrival is confirmed!",
+  "updated_at_vn": "2026-12-14 22:02:00 (UTC+7)",
+  "policy": "Boss 2026-12-14 exact correction: 浴室玻璃水垢魔力擦 V4 (#01B, ID 1739046218178463118) is ALREADY IN VIETNAM WAREHOUSE -> open free samples, run WF3 outreach & WF6C sample approval immediately! The other 5 Batch-1 SKUs including #14 黑色合金浴室长条缝隙刷 (1739046797641680270) are STILL IN TRANSIT -> NEVER approve free samples in WF6C until warehouse arrival is confirmed!",
   "in_warehouse_ready": [
     {
+      "code": "#01B",
+      "name_zh": "浴室玻璃水垢魔力擦 V4 (9.1x4.1cm 白绿白双面抛光板)",
+      "slug": "bathroom_magic_eraser_kimcat_v4",
+      "qty_ordered": 1000,
+      "unit_rmb": 0.36,
+      "total_paid_rmb": 403.57,
+      "product_id": "1739046218178463118",
+      "sample_approval_allowed": true,
+      "notes": "Boss confirmed ALREADY IN VIETNAM WAREHOUSE -> replenish Open Collab free samples + run WF3 outreach + allow WF6C sample approval!"
+    }
+  ],
+  "in_transit_hold_sample": [
+    {
       "code": "#14",
-      "name_zh": "黑色合金浴室长条缝隙刷",
+      "name_zh": "黑色合金浴室长条缝隙刷 (23cm)",
       "slug": "crevice_brush_kimcat_v3",
       "qty_ordered": 2000,
       "unit_rmb": 0.16,
       "total_paid_rmb": 361.50,
       "product_id": "1739046797641680270",
-      "sample_approval_allowed": true,
-      "notes": "Boss confirmed ALREADY IN VIETNAM WAREHOUSE -> draft 1739046797641680270 ready to publish with stock, enable open collab + free sample + WF3 outreach"
-    }
-  ],
-  "in_transit_hold_sample": [
+      "keywords_vi": ["bàn chải cọ khe", "cọ khe hở", "kẹp kim loại"]
+    },
     {
       "code": "#04",
       "name_zh": "PU 身体乳粉扑 (红/柠黄/绿 OPP)",
@@ -24,16 +34,6 @@
       "total_paid_rmb": 732.61,
       "product_id": "1739046736000812430",
       "keywords_vi": ["mút pu", "thoa kem", "dưỡng thể"]
-    },
-    {
-      "code": "#01B",
-      "name_zh": "鱼缸/玻璃双面除水垢魔力擦抛光板",
-      "slug": "bathroom_magic_eraser_kimcat_v4",
-      "qty_ordered": 1000,
-      "unit_rmb": 0.36,
-      "total_paid_rmb": 403.57,
-      "product_id": "1739046218178463118",
-      "keywords_vi": ["mút nhám", "cặn canxi", "vách kính"]
     },
     {
       "code": "#07",
@@ -67,16 +67,16 @@
     }
   ],
   "hold_sample_product_ids": [
-    "1739046218178463118",
+    "1739046797641680270",
     "1739046736000812430",
     "1739046700630050190",
     "1739046694427854222"
   ],
   "hold_sample_keywords_vi": [
+    "bàn chải cọ khe",
+    "cọ khe hở",
     "mút pu",
     "thoa kem",
-    "mút nhám",
-    "cặn canxi",
     "nạo gọt",
     "bào vỏ",
     "triệt lông",
