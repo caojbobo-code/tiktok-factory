@@ -945,13 +945,13 @@ def run_realtime_loop(apply_replies: bool = True, cdp_port: int = 9225, interval
 
 def add_friend_batch(
     apply_adds: bool = False,
-    max_add: int = 10,
+    max_add: int = 5,
     cdp_port: int = 9225,
-    daily_hard_cap: int = 12,
+    daily_hard_cap: int = 25,
 ) -> dict:
     """
-    Safe, strictly daily-capped (`<=12/day`) human-paced Zalo friend-add batch for S/A creators in `koc_zalo_crm.db`.
-    Uses Boss's exact '7,000–8,000 đơn/tháng' warehouse operator greeting; NEVER bypasses QR login or verification.
+    Safe, strictly daily-capped (`<=25/day`, 5 dispersed waves x 5) human-paced Zalo friend-add batch for S/A creators in `koc_zalo_crm.db`.
+    NEVER bypasses QR login or verification; pauses 55–95s between each request to protect the Zalo account.
     """
     ensure_zalo_cdp(port=cdp_port)
     conn = init_db(DB_PATH)
@@ -1088,7 +1088,7 @@ def add_friend_batch(
                     page.wait_for_timeout(600)
                     page.keyboard.press("Escape")
                     if idx < len(targets):
-                        pause_s = random.randint(45, 85)
+                        pause_s = random.randint(55, 95)
                         print(f"  [防封拟人延时] 等待 {pause_s} 秒后处理下一位...", flush=True)
                         time.sleep(pause_s)
     finally:
@@ -1102,8 +1102,8 @@ def main():
     ap = argparse.ArgumentParser(description="WF31: Zalo Web KOC Auto-CS & Controlled Friend-Add Daemon (CDP 9225)")
     ap.add_argument("--apply", action="store_true", help="Actually send passive Vietnamese auto-replies / friend requests")
     ap.add_argument("--loop", action="store_true", help="Run continuous 3-5 min passive polling loop")
-    ap.add_argument("--add-batch", action="store_true", help="Safely add a daily-capped batch (<=12/day) of top S/A Zalo creators")
-    ap.add_argument("--max-add", type=int, default=10, help="Max friend requests this batch (hard capped at 12/day)")
+    ap.add_argument("--add-batch", action="store_true", help="Safely add a daily-capped batch (<=25/day across 5 waves) of top S/A Zalo creators")
+    ap.add_argument("--max-add", type=int, default=5, help="Max friend requests this batch (daily hard cap 25/day)")
     ap.add_argument("--interval-s", type=int, default=5, help="Polling interval in seconds (default 5s real-time instant reply)")
     ap.add_argument("--cdp-port", type=int, default=9225)
     ap.add_argument("--open-login", action="store_true", help="Only open dedicated Zalo Web CDP 9225 window for QR login")
