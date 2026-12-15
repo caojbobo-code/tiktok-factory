@@ -574,7 +574,7 @@ def main():
                                     "wave_prefix": "Auto24h",
                                     "cdp_port": 9223,
                                     "loop_forever": True,
-                                    "sleep_between_waves": 900,
+                                    "sleep_between_waves": 180,
                                 },
                             )
                             if res.get("ok"):

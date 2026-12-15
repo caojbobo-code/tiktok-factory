@@ -1514,10 +1514,10 @@ def run_pre_render_audit_csv(
             fails.append(f"short_clip={min_clip_dur}s < 2.5s")
         if spec.get("split_vs"):
             fails.append("split_vs_forbidden_in_v3")
-    # Stale price check (L0 veto scoped strictly to dishcloth!)
+    # Stale price check (L0 veto scoped strictly to dishcloth H5 13K/5-pack; 19K is LIVE 10-pack price!)
     is_dishcloth_spec = "khăn lưới" in all_text or "búi sắt" in all_text or str(spec.get("id", "")).startswith("H0")
-    if is_dishcloth_spec and any(bad in all_text for bad in ("19.000", "19k", "13.000", "13k", "5 miếng", "năm miếng")):
-        fails.append("stale_price_19k_or_13k_detected")
+    if is_dishcloth_spec and any(bad in all_text for bad in ("13.000", "13k", "5 miếng", "năm miếng", "2 lớp")):
+        fails.append("stale_price_13k_or_2lop_detected")
     # Text-vs-visual contradiction check on Slot 1
     hook_nm = str(clips[0].get("name", "") if clips else "").lower()
     hook_txt = str(spec["beats"][0][1] if spec.get("beats") else "").lower()
@@ -2656,9 +2656,14 @@ def main():
                 )
             except RuntimeError as _pre_err:
                 print(f"  [R{r_idx} PRE-AUDIT SKIP/RETRY] {_pre_err}", flush=True)
-                for _cpath in clips.values():
-                    if _cpath:
-                        slot_blacklist.add(Path(_cpath).name)
+                _iter_clips = clips.values() if isinstance(clips, dict) else (clips if isinstance(clips, list) else [])
+                for _cpath in _iter_clips:
+                    if isinstance(_cpath, dict):
+                        _nm = _cpath.get("name") or (_cpath.get("path") and Path(_cpath["path"]).name)
+                        if _nm:
+                            slot_blacklist.add(str(_nm))
+                    elif _cpath:
+                        slot_blacklist.add(Path(str(_cpath)).name)
                 continue
             render_sec = round(time.time() - t0, 1)
 

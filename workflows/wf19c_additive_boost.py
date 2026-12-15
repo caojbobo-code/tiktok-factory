@@ -160,7 +160,7 @@ def main():
                 clicked_p = False
                 for pi in range(opts_p.count()):
                     pb = opts_p.nth(pi).bounding_box()
-                    if pb and pb["width"] > 10 and 200 < pb["x"] < 760 and 200 < pb["y"] < 420:
+                    if pb and pb["width"] > 10 and 100 < pb["x"] < 1450 and 100 < pb["y"] < 780:
                         page.mouse.click(pb["x"] + pb["width"] / 2, pb["y"] + pb["height"] / 2)
                         clicked_p = True
                         break
