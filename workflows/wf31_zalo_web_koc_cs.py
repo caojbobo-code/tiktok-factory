@@ -713,6 +713,20 @@ def _inspect_and_reply_open_chat(
             status="pending",
             promised_ads_comm_pct=9,
         )
+        # If the message looks like a shipping address / phone number, automatically register into Daily Offline Sample Dispatch Excel!
+        if any(k in low_msg for k in ("địa chỉ", "phường", "xã ", "quận", "tphcm", "tp.hcm", "hà nội", "đường ", "thôn ", "ấp ")):
+            try:
+                import wf31c_offline_sample_sheet as wf31c  # noqa: E402
+                wf31c.upsert_offline_sample_order(
+                    zalo_name=zalo_name,
+                    handle=handle,
+                    raw_address_text=combined_msg,
+                    status="待老板确认",
+                    note=f"Zalo 自动捕获地址，待老板确认发货 | 原话: {combined_msg[:140]}",
+                )
+                wf31c.export_dispatch_workbook()
+            except Exception as exc:
+                print(f"  [WF31C WARN] Failed to update offline sample sheet: {exc}", flush=True)
 
     crm_profile = _lookup_crm_profile(conn, zalo_name, handle)
     llm_res = _generate_llm_conversational_reply(

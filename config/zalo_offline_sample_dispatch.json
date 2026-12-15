@@ -1,0 +1,22 @@
+{
+  "updated_at_vn": "2026-12-15 13:24:23 (UTC+7)",
+  "orders": [
+    {
+      "order_no": "OS-20261215-001",
+      "date_vn": "2026-12-15",
+      "status": "已批待发货",
+      "zalo_name": "Anh Tú",
+      "handle": "builuuanhtu.vn",
+      "handle_lower": "builuuanhtu.vn",
+      "tier_gmv": "S级 | GMV 75,228,116₫ | 粉 3,870",
+      "products_detail": "不沾油钢丝洗碗布 10片装 ×1 + 7mm迷你折叠笔记本支架 ×1（可选附赠：浴室玻璃水垢魔力擦 V4 ×1 凑单包）",
+      "recipient_name": "Anh Tú",
+      "phone": "0353554873",
+      "address_vi": "Mẫu giáo như ý, 63/5A đường Bà Điểm 5, xã Bà Điểm, TP.HCM",
+      "note": "12/15 老板确认履约：S级家居达人(30天GMV 7,522万₫)，TikTok样品位满走线下寄样；已同步发5大爆品直链至Zalo，发片后开50K探索加热",
+      "tracking_no": "",
+      "created_at_vn": "2026-12-15 13:24:23 (UTC+7)",
+      "updated_at_vn": "2026-12-15 13:24:23 (UTC+7)"
+    }
+  ]
+}
