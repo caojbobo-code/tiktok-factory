@@ -1,0 +1,45 @@
+{
+  "updated_at_vn": "2026-12-15 12:24:29 (UTC+7)",
+  "items": [
+    {
+      "id": "CMT-20261214-taphoathu28",
+      "type": "vip9_invite",
+      "zalo_name": "Trang Thư",
+      "handle": "taphoathu28",
+      "handle_lower": "taphoathu28",
+      "promised_ads_comm_pct": 9,
+      "detail": "12/14 19:14 VN 达人主动回复 'Gửi link ap giúp mình | Id taphoathu28' (S级 47.1M₫ GMV / 30.9K粉 / 竞品thegioi_sa_227)，立刻补发真实 VIP 9% 定向邀请并 Zalo 回执！",
+      "status": "fulfilled_direct_links_zalo",
+      "created_at_vn": "2026-12-14 19:14:57 (UTC+7)",
+      "updated_at_vn": "2026-12-15 12:24:29 (UTC+7)",
+      "fulfilled_at_vn": "2026-12-15 12:32:06 (UTC+7)",
+      "zalo_confirmed_at_vn": "2026-12-15 12:32:06 (UTC+7)"
+    },
+    {
+      "id": "CMT-20261215-builuuanhtu",
+      "type": "vip9_invite",
+      "zalo_name": "Anh Tú",
+      "handle": "builuuanhtu.vn",
+      "handle_lower": "builuuanhtu.vn",
+      "promised_ads_comm_pct": 9,
+      "detail": "12/15 10:38 VN 达人报出 ID builuuanhtu.vn (S级 75.2M₫ GMV / 家居赛道)，立刻补发真实 VIP 9% 定向邀请并 Zalo 回执！",
+      "status": "fulfilled_direct_links_zalo",
+      "created_at_vn": "2026-12-15 10:38:47 (UTC+7)",
+      "updated_at_vn": "2026-12-15 12:24:29 (UTC+7)",
+      "fulfilled_at_vn": "2026-12-15 12:32:06 (UTC+7)",
+      "zalo_confirmed_at_vn": "2026-12-15 12:32:06 (UTC+7)"
+    },
+    {
+      "id": "CMT-20261215-builuuanhtu-offline-sample",
+      "type": "boss_manual_fulfillment",
+      "zalo_name": "Anh Tú",
+      "handle": "builuuanhtu.vn",
+      "handle_lower": "builuuanhtu.vn",
+      "promised_ads_comm_pct": 9,
+      "detail": "【需老板拍板履约】12/15 10:40 VN 旧版WF31在达人表示TikTok样品位满后承诺线下寄洗碗布+笔记本支架。达人(75.2M₫ GMV S级!)已留地址：Mẫu giáo như ý 63/5A đường bà điểm 5 xã bà điểm tphcm | SĐT: 0353554873",
+      "status": "pending_boss_decision",
+      "created_at_vn": "2026-12-15 10:40:28 (UTC+7)",
+      "updated_at_vn": "2026-12-15 12:24:29 (UTC+7)"
+    }
+  ]
+}

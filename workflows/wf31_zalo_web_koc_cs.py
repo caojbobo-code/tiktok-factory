@@ -36,9 +36,73 @@ from wf30_koc_zalo_crm import DB_PATH, init_db, upsert_creator  # noqa: E402
 
 PROFILE_DIR = ROOT / "config" / "zalo_web_profile"
 STATE_PATH = ROOT / "config" / "wf31_zalo_cs_state.json"
+COMMITMENTS_PATH = ROOT / "config" / "zalo_vip_commitments.json"
 AI_VISION_CFG_PATH = ROOT / "config" / "ai_vision.json"
 ZALO_URL = "https://chat.zalo.me/"
 VN_TZ = timezone(timedelta(hours=7))
+
+# Direct Zero-Quota TikTok Shop VN Product Links (ANY Level 0-8 creator can tap -> Add to Showcase immediately!)
+# All 5 SKUs have LIVE Open Collab 15%-16% Standard + 7% Shop Ads Commission (+2% over 本土店A 5%!).
+DIRECT_SHOWCASE_LINKS_VI = (
+    "🔗 Link sản phẩm gắn giỏ trực tiếp trên TikTok (sẵn HH chuẩn 15–16% + **HH Ads GMV Max 7%** cao hơn mặt bằng 5%, không cần chờ duyệt lời mời):\n"
+    "• Khăn lưới bạc 1 lớp (19K/10m · HH 15% + Ads 7%): https://shop.tiktok.com/view/product/1738679748299097486?region=VN\n"
+    "• Dao tỉa lông mày 2 đầu (17K · HH 16% + Ads 7%): https://shop.tiktok.com/view/product/1738703397814371726?region=VN\n"
+    "• Giá đỡ laptop 7mm (37K · HH 16% + Ads 7%): https://shop.tiktok.com/view/product/1738967337902704014?region=VN\n"
+    "• Bông rửa mặt oval (17K · HH 15% + Ads 7%): https://shop.tiktok.com/view/product/1738967422904927630?region=VN\n"
+    "• Mút nhám tẩy cặn kính (22K · HH 15% + Ads 7% · CÓ MẪU FREE): https://shop.tiktok.com/view/product/1739046218178463118?region=VN"
+)
+
+
+def _load_commitments() -> dict:
+    if COMMITMENTS_PATH.exists():
+        try:
+            d = json.loads(COMMITMENTS_PATH.read_text(encoding="utf-8"))
+            if isinstance(d, dict):
+                d.setdefault("items", [])
+                return d
+        except Exception:
+            pass
+    return {"items": []}
+
+
+def _record_commitment(
+    commitment_type: str,
+    zalo_name: str,
+    handle: str = "",
+    detail: str = "",
+    status: str = "pending",
+    promised_ads_comm_pct: int = 9,
+) -> dict:
+    """Persist every promise made to a creator so we 100% honor every single commitment ('说到做到')."""
+    data = _load_commitments()
+    items: list[dict] = data.setdefault("items", [])
+    hl = (handle or "").lstrip("@").strip().lower()
+    zn = (zalo_name or "").strip()
+    now_str = _now_vn()
+    # Deduplicate same (type, handle/zalo_name) if still pending
+    for it in items:
+        if it.get("type") == commitment_type and it.get("status") in ("pending", "queued"):
+            if (hl and it.get("handle_lower") == hl) or (not hl and it.get("zalo_name", "").lower() == zn.lower()):
+                it["detail"] = (detail or it.get("detail") or "")[:400]
+                it["updated_at_vn"] = now_str
+                COMMITMENTS_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+                return it
+    entry = {
+        "id": f"CMT-{int(time.time())}-{len(items)+1}",
+        "type": commitment_type,
+        "zalo_name": zn,
+        "handle": handle.lstrip("@").strip() if handle else "",
+        "handle_lower": hl,
+        "promised_ads_comm_pct": promised_ads_comm_pct,
+        "detail": (detail or "")[:400],
+        "status": status,
+        "created_at_vn": now_str,
+        "updated_at_vn": now_str,
+    }
+    items.append(entry)
+    COMMITMENTS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    COMMITMENTS_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    return entry
 
 
 def _now_vn() -> str:
@@ -129,7 +193,7 @@ def ensure_zalo_cdp(port: int = 9225, bring_front: bool = False) -> None:
 
 
 def _extract_handle_from_text(txt: str) -> str:
-    raw = txt or ""
+    raw = (txt or "").strip()
     m = re.search(r"tiktok\.com/@([A-Za-z0-9._]{2,32})", raw, re.I)
     if m:
         return m.group(1).strip(".")
@@ -137,7 +201,7 @@ def _extract_handle_from_text(txt: str) -> str:
     if m2:
         return m2.group(1).strip(".")
     # Also catch Vietnamese KOC style: "Id taphoathu28", "ID: abc.123", "kênh xyz_99"
-    stop = {"cua", "minh", "nha", "ne", "em", "anh", "chi", "shop", "link", "ap", "aff", "tiktok", "giup", "voi", "cho", "la", "id", "kenh", "ban"}
+    stop = {"cua", "minh", "nha", "ne", "em", "anh", "chi", "shop", "link", "ap", "aff", "tiktok", "giup", "voi", "cho", "la", "id", "kenh", "ban", "ok", "vang", "da"}
     for pat in (
         r"\b(?:id|id\s*kênh|id\s*tiktok|kênh|acc)\s*[:=\-]?\s*@?([A-Za-z][A-Za-z0-9._]{2,29})\b",
     ):
@@ -145,6 +209,13 @@ def _extract_handle_from_text(txt: str) -> str:
             cand = m3.group(1).strip(".")
             if cand.lower() not in stop and (any(ch.isdigit() for ch in cand) or "_" in cand or "." in cand or len(cand) >= 6):
                 return cand
+    # Also catch bare standalone TikTok handle reply like "builuuanhtu.vn" or "taphoathu28"
+    for seg in re.split(r"[\|\n\s]+", raw):
+        cand = seg.strip(".,;:!?()[]\"'")
+        if re.fullmatch(r"[A-Za-z][A-Za-z0-9._]{3,29}", cand) and cand.lower() not in stop:
+            if "." in cand or "_" in cand or any(ch.isdigit() for ch in cand):
+                if not re.search(r"\.(com|net|org|jpg|png|mp4)$", cand, re.I):
+                    return cand
     return ""
 
 
@@ -258,36 +329,26 @@ def _generate_llm_conversational_reply(
             )
 
         system_prompt = (
-            "Bạn là quản lý vận hành trẻ trung, thân thiện và chân thành của hệ thống kho tổng Bình Dương "
-            "(đang đẩy >10.000 đơn/ngày trên TikTok Shop VN, mở rộng thêm shop mới Kim Cát Tâm Điện).\n"
-            "MỤC TIÊU: Trò chuyện tự nhiên như bạn bè / đối tác thật trên Zalo với KOC TikTok để xây thiện cảm, "
-            "phản hồi ĐÚNG nội dung họ vừa nhắn, rồi khéo léo dẫn dắt tới việc lấy ID TikTok (@...), gắn giỏ hàng, "
-            "nhận mẫu miễn phí, quay video theo khung viral có sẵn và được shop bơm Ads GMV Max.\n\n"
-            "QUY TẮC VÀNG (BẮT BUỘC TUÂN THỦ):\n"
-            "1. NÓI CHUYỆN NHƯ NGƯỜI THẬT, CẤM BẮN FORM DÀI DÒNG KHI KHÔNG CẦN THIẾT:\n"
-            "   - Độ dài lý tưởng: 2–4 câu tự nhiên (tối đa ~450 ký tự trừ khi KOC hỏi xin khung kịch bản chi tiết).\n"
-            "   - Dùng xưng hô tự nhiên ('mình - bạn' hoặc 'bên mình - bạn'), có thể dùng nhẹ 'nha / nè / ạ / ❤️ / 🥰' cho gần gũi.\n"
-            "   - Nếu KOC chỉ gửi Sticker / 'chào bạn' / 'ok' / nói chuyện phiếm -> đáp lại thân thiện, vui vẻ đúng câu họ nói, "
-            "hỏi thăm nhẹ xem kênh họ hay quay mảng gì (gia dụng / làm đẹp / mẹ bỉm...) trước, ĐỪNG nhồi nhét bảng 4 gạch đầu dòng dài ngoằng!\n"
-            "   - Nếu lịch sử đã giới thiệu shop rồi (`already_sent_intro=True`), TUYỆT ĐỐI KHÔNG lặp lại lời giới thiệu kho Bình Dương.\n"
-            "2. ĐÁP ĐÚNG TRỌNG TÂM & THÔNG TIN THẬT CỦA KHO:\n"
-            "   - Hàng CÓ SẴN kho Bình Dương (duyệt mẫu miễn phí hỏa tốc + HH 15–18%): "
-            "Khăn lưới bạc rửa chén 1 lớp (KHÔNG nói 2 lớp!), Dao tỉa lông mày 2 đầu, Giá đỡ laptop mini, "
-            "Bông rửa mặt oval có quai cầm, Miếng mút nhám hai mặt 9.1x4.1cm chà cặn canxi kính nhà tắm (mới về kho sẵn mẫu!).\n"
-            "   - Hàng HOT SẮP VỀ KHO (ưu tiên đặt suất nhận mẫu sớm): Bàn chải cọ khe nhà tắm màu đen 23cm, Mút PU chống thấm thoa kem dưỡng thể, "
-            "Lược tạo phồng chân tóc 2 tầng, Dao gọt vỏ inox bản rộng, Máy triệt lông thủy tinh nano.\n"
-            "   - Quyền lợi thật: Mẫu miễn phí + hoa hồng VIP 15–18% + shop tự bỏ ngân sách bơm Ads GMV Max kéo view/đơn + "
-            "tặng sẵn khung kịch bản 20s viral đã test nghìn đơn.\n"
-            "3. KHI KOC HỎI PHÍ BOOKING / CAST / BÁO GIÁ:\n"
-            "   - Trò chuyện khéo léo, tôn trọng: đề xuất cơ chế thực chiến cực lợi (HH VIP 18–20% + mẫu free + bơm Ads GMV Max + "
-            "thưởng nóng tiền mặt theo mốc 100 đơn +300K / 500 đơn +1.5Tr / 1.000 đơn +3Tr), đồng thời mời họ gửi báo giá + ID kênh để duyệt nhanh; "
-            "đặt `needs_boss: true`.\n"
-            "4. KHI KOC BÁO ID TIKTOK HOẶC XIN LINK:\n"
-            "   - Cảm ơn tự nhiên, xác nhận đã lưu ID @handle để gửi lời mời đích danh HH 15–18% ngay trên TikTok Affiliate, "
-            "hỏi họ thích quay mã nào trước để ưu tiên duyệt mẫu + gửi đúng khung kịch bản 20s.\n"
-            "   - LƯU Ý: Nếu `ID TikTok đã nhận diện` ĐÃ CÓ SẴN (khác 'Chưa có'), TUYỆT ĐỐI KHÔNG hỏi xin lại ID nữa — hãy xác nhận đang gửi thẳng lời mời vào đúng @handle đó luôn!\n"
-            "5. KHI KOC KHIẾU NẠI / HOÀN TIỀN / CHUYỂN KHOẢN / LỖI HÀNG:\n"
-            "   - Trấn an lịch sự, xác nhận xử lý ngay trong hôm nay và đặt `needs_boss: true`.\n\n"
+            "Bạn là quản lý vận hành trẻ trung, chân thành và UY TÍN (NÓI LÀ LÀM, tuyệt đối không hứa suông) của hệ thống kho tổng Bình Dương "
+            "(shop Kim Cát Tâm Điện trên TikTok Shop VN).\n"
+            "MỤC TIÊU: Gửi THẲNG LINK SẢN PHẨM TIKTOK SHOP để KOC (dù cấp 3–8 hết hạn mức lời mời đích danh) tự bấm 'Thêm vào trưng bày' gắn giỏ ngay trong 3 giây mà KHÔNG cần chờ lời mời!\n"
+            "LINK TRỰC TIẾP ĐÃ MỞ SẴN HỢP TÁC MỞ (HH chuẩn 15–16% + HH Ads GMV Max 7% cao hơn mặt bằng 5% tới +2%!):\n"
+            "- Khăn lưới bạc 1 lớp: https://shop.tiktok.com/view/product/1738679748299097486?region=VN (19K/10m, HH 15% + Ads 7%)\n"
+            "- Dao tỉa lông mày 2 đầu: https://shop.tiktok.com/view/product/1738703397814371726?region=VN (17K, HH 16% + Ads 7%)\n"
+            "- Giá đỡ laptop 7mm: https://shop.tiktok.com/view/product/1738967337902704014?region=VN (37K, HH 16% + Ads 7%)\n"
+            "- Bông rửa mặt oval: https://shop.tiktok.com/view/product/1738967422904927630?region=VN (17K, HH 15% + Ads 7%)\n"
+            "- Mút nhám tẩy cặn kính (MÃ MỚI CÓ DUYỆT MẪU FREE TRÊN TIKTOK): https://shop.tiktok.com/view/product/1739046218178463118?region=VN (22K, HH 15% + Ads 7%)\n\n"
+            "3 CƠ CHẾ THỰC CHIẾN THẬT 100% (CHỈ HỨA NHỮNG GÌ ĐÃ MỞ SẴN):\n"
+            "  (A) ĐỔI LINK / GẮN CLIP CŨ 1 PHÚT (0 CẦN CHỜ MẪU, 0 CẦN CHỜ LỜI MỜI): Gửi đúng link sản phẩm trên cho KOC tự bấm thêm giỏ hàng (sẵn HH chuẩn 15–16% + **HH Ads 7%** ngay lập tức!) & nhắc bật **Ủy quyền hàng loạt Ads (Ủy quyền GMV Max)** -> Clip lên shop bơm ngay **50K₫ Ads GMV Max** thử nghiệm kéo view; KOC ra đơn tốt được nâng tiếp lời mời VIP Ads **9%**!\n"
+            "  (B) TỰ MUA 1 ĐƠN RA 3 ĐƠN HOÀN GẤP ĐÔI 40.000₫: Với 4 mã cũ nếu KOC chưa có hàng & xin mẫu -> giải thích thật lòng: 4 mã cũ đã tắt gửi mẫu tràn lan để dồn tiền bơm Ads & HH Ads 7%, KOC chỉ cần tự mua 1 đơn 17K–19K (Freeship Voucher Xtra) quay clip, hễ ra đủ 3 đơn nhắn Zalo shop chuyển khoản hoàn ngay GẤP ĐÔI **40.000₫** + bơm 50K₫ Ads!\n"
+            "  (C) MÃ MỚI MÚT NHÁM TẨY CẶN KÍNH (`1739046218178463118`): Có duyệt mẫu miễn phí trên TikTok cho kênh có đơn ổn định.\n\n"
+            "QUY TẮC VÀNG BẮT BUỘC (NÓI LÀ LÀM · CẤM HỨA BỪA):\n"
+            "1. NÓI CHUYỆN TỰ NHIÊN, CHÂN THÀNH 2–4 CÂU (có thể đính kèm 1–5 link sản phẩm đúng mã KOC quan tâm). Không lặp lại lời giới thiệu kho nếu `already_sent_intro=True`.\n"
+            "2. KHI KOC XIN LINK / BÁO ID / HỎI MÃ NÀO: BẮT BUỘC GỬI NGAY LINK SẢN PHẨM TRỰC TIẾP (https://shop.tiktok.com/view/product/...) để họ tự gắn giỏ ngay lập tức (hoặc tìm shop 'Kim Cát Tâm Điện' trong sàn Tiếp thị liên kết) — ĐỪNG bắt họ ngồi chờ lời mời đích danh!\n"
+            "3. CẤM TỰ Ý HỨA GỬI MẪU NGOÀI SÀN VỀ TẬN NHÀ! Nếu KOC gửi địa chỉ nhà riêng / SĐT -> cảm ơn, báo đã chuyển lên quản lý kho xác nhận trong hôm nay (KHÔNG khẳng định sẽ đóng gói gửi liền!), và BẮT BUỘC đặt `needs_boss: true`.\n"
+            "4. CẤM nói 'Khăn 2 lớp' (chỉ là Khăn lưới bạc 1 lớp). CẤM hứa gửi mẫu 5 mã đang về kho.\n"
+            "5. KHI KOC GỬI LINK VIDEO ĐÃ ĐĂNG: Cảm ơn, xác nhận đã lưu link clip vào hàng chờ kích hoạt **50K₫ Ads GMV Max**, nhắc kiểm tra đã bật Ủy quyền hàng loạt Ads chưa.\n"
+            "6. KHI KOC HỎI PHÍ BOOKING / HOÀN TIỀN 40K (ĐỦ 3 ĐƠN) / CHUYỂN KHOẢN / KHIẾU NẠI: Xác nhận chuyển quản lý đối soát & xử lý trong hôm nay, BẮT BUỘC đặt `needs_boss: true`.\n\n"
             "CHỈ TRẢ VỀ JSON HỢP LỆ (không markdown):\n"
             '{"intent": "SHORT_INTENT_TAG", "reply_vi": "câu trả lời tiếng Việt tự nhiên gửi thẳng cho KOC", "needs_boss": false}'
         )
@@ -331,9 +392,15 @@ def _generate_llm_conversational_reply(
         # Safety guardrail: never mention "2 lớp" for dishcloth and keep reply sensible
         reply_vi = re.sub(r"\b2\s*lớp\b", "1 lớp", reply_vi, flags=re.I)
         if len(reply_vi) >= 12:
-            # Force needs_boss=True on payment/booking/complaint keywords even if LLM forgot
+            # Force needs_boss=True on payment/booking/complaint/offline-address keywords even if LLM forgot
             low = (combined_msg or "").lower()
-            if any(k in low for k in ("booking", "cast", "báo giá", "ratecard", "chuyển khoản", "stk", "khiếu nại", "hoàn tiền")):
+            if any(
+                k in low
+                for k in (
+                    "booking", "cast", "báo giá", "ratecard", "chuyển khoản", "stk", "khiếu nại",
+                    "hoàn tiền", "hoàn 40k", "đủ 3 đơn", "địa chỉ", "phường", "xã ", "quận", "tphcm", "tp.hcm", "hà nội", "gửi trực tiếp",
+                )
+            ):
                 needs_boss = True
             return (f"LLM_{intent}", reply_vi, needs_boss)
     except Exception as exc:
@@ -363,49 +430,43 @@ def _classify_and_build_reply(
         )
         return ("L2_SMART_BOOKING_COUNTER", reply, True)
 
-    # L2 Urgent Complaints / Bank / Refunds -> polite hold + escalate Boss
-    if any(k in low for k in ("chuyển khoản", "stk", "ngân hàng", "khiếu nại", "hỏng", "lỗi", "hoàn tiền")):
+    # L2 Urgent Complaints / Bank / Refunds / Offline Home Address / 3-Order 40K Cashback -> polite hold + escalate Boss (NEVER auto-promise offline ship!)
+    if any(k in low for k in ("chuyển khoản", "stk", "ngân hàng", "khiếu nại", "hỏng", "lỗi", "hoàn tiền", "hoàn 40k", "đủ 3 đơn", "địa chỉ", "phường", "xã ", "quận", "tphcm", "tp.hcm", "hà nội", "gửi trực tiếp")):
         reply = (
-            f"Dạ chào {zalo_name} ạ! Mình đã ghi nhận đầy đủ thông tin của bạn rồi. "
-            "Mình xử lý trực tiếp và phản hồi xác nhận cho bạn ngay trong hôm nay, bạn yên tâm nhé ạ! ❤️"
+            f"Dạ cảm ơn {zalo_name} nha! ❤️ Mình đã ghi nhận đầy đủ thông tin của bạn rồi. "
+            "Mình chuyển ngay lên quản lý kho/tài chính đối soát và phản hồi xác nhận cho bạn trong hôm nay, bạn yên tâm nhé ạ!"
         )
-        return ("L2_ESCALATE_URGENT", reply, True)
+        return ("L2_ESCALATE_COMMITMENT", reply, True)
 
-    # L1 High-commission negotiation -> autonomously offer VIP 18% targeted commission!
-    if any(k in low for k in ("tăng hoa hồng", "hoa hồng cao", "18%", "20%", "chiết khấu", "ưu đãi")):
+    # L1 High-commission negotiation -> autonomously offer VIP 9% Shop Ads Commission (+4% over 5%!) + 15-16% std!
+    if any(k in low for k in ("tăng hoa hồng", "hoa hồng cao", "9%", "18%", "20%", "chiết khấu", "ưu đãi")):
         h_note = f" cho kênh @{handle_clean}" if handle_clean else ""
         reply = (
-            f"Dạ hoàn toàn được luôn {zalo_name} nhé! ❤️ Bên mình duyệt ngay link đích danh hoa hồng 18%{h_note} (lên đơn tốt mở tiếp 20%) "
-            "+ gửi mẫu miễn phí kho Bình Dương + bơm Ads GMV Max kéo view trực tiếp cho clip!\n"
-            "Bạn thích quay mã nào trước (Dao tỉa lông mày / Giá đỡ laptop mini / Bông rửa mặt oval / Khăn lưới bạc) để mình gửi đúng khung kịch bản 20s nghìn đơn cho bạn luôn nha!"
+            f"Dạ hoàn toàn được luôn {zalo_name} nhé! ❤️ Bên mình duyệt ngay lời mời VIP đích danh Hoa hồng Ads GMV Max **9%** (gấp gần đôi mặt bằng 5%!) + hoa hồng chuẩn 15–16%{h_note} + bơm ngay 50K₫ Ads thử nghiệm khi lên clip!\n"
+            "Nếu bạn có sẵn mẫu/clip cũ Khăn lưới bạc / Dao tỉa lông mày / Giá đỡ laptop / Bông rửa mặt chỉ cần 1 phút đổi link & bật Ủy quyền hàng loạt Ads nha!"
         )
-        return ("L1_VIP_COMMISSION_APPROVED", reply, False)
+        return ("L1_VIP9_COMMISSION_APPROVED", reply, False)
 
-    # L1 Video submitted / link shared
+    # L1 Video submitted / link shared -> queue real 50K exploration boost!
     if any(k in low for k in ("vt.tiktok.com", "tiktok.com/", "lên clip", "lên video", "đăng bài", "đã đăng", "xong video", "link video")):
         reply = (
-            "Quá xịn luôn cảm ơn bạn nhiều nha! 🎉 Bên mình đã lưu link video của bạn vào danh sách ưu tiên rồi ạ.\n"
-            "Team Ads bên mình sẽ theo dõi chỉ số 2s/6s & chuyển đổi để bơm ngân sách GMV Max kéo view + ra đơn mạnh cho clip của bạn nhé!\n"
-            "Kho Bình Dương sắp về thêm hơn 20 mã gia dụng/làm đẹp cực dễ viral, bên mình sẽ ưu tiên gửi mẫu sớm + tặng sẵn khung kịch bản nghìn đơn toàn sàn cho bạn quay trước tiên nha!"
+            "Quá xịn luôn cảm ơn bạn nhiều nha! 🎉 Bên mình đã ghi nhận link clip vào hàng chờ kích hoạt gói **50K₫ Ads GMV Max** thử nghiệm kéo view rồi ạ!\n"
+            "Bạn kiểm tra giúp mình đã bật **Ủy quyền hàng loạt Ads (Ủy quyền GMV Max)** cho shop Kim Cát chưa nha, bật xong là hệ thống kéo view & đơn liền cho clip của bạn luôn! ❤️"
         )
-        return ("L1_VIDEO_SUBMITTED", reply, False)
+        return ("L1_VIDEO_SUBMITTED_50K_QUEUED", reply, False)
 
-    # L1 Creator just provided their TikTok Handle or asked for affiliate link (Turn 2+!) -> NEVER repeat the 4-bullet intro!
+    # L1 Creator just provided their TikTok Handle or asked for affiliate link -> ALWAYS send direct zero-quota showcase links immediately!
     sku_script = _build_sku_viral_script(low)
     if handle_clean or (already_sent_intro and any(k in low for k in ("gửi link", "link ap", "link aff", "link sp", "gắn link", "lời mời", "xin link"))):
-        if handle_clean:
-            base = (
-                f"Dạ cảm ơn {zalo_name} nhiều nha! ❤️ Mình đã nhận được ID kênh @{handle_clean} rồi ạ.\n"
-                f"Bên mình đang gửi ngay lời mời hợp tác đích danh (hoa hồng VIP 15–18% + mở duyệt mẫu miễn phí hỏa tốc kho Bình Dương) thẳng vào mục Tiếp thị liên kết trên TikTok cho kênh @{handle_clean} nhé!\n"
-                "Bạn chọn giúp mình 1–2 mã bạn thích quay trước (Dao tỉa lông mày 2 đầu / Giá đỡ laptop mini / Bông rửa mặt oval / Khăn lưới bạc) để bên mình ưu tiên duyệt mẫu ngay + gửi sẵn khung kịch bản 20s nghìn đơn cho bạn quay cực nhàn nha! ✨"
-            )
-            if sku_script:
-                base += "\n\n" + sku_script
-            return ("L1_HANDLE_CAPTURED_SEND_INVITE", base, False)
-        reply = (
-            f"Dạ {zalo_name} gửi giúp mình ID kênh TikTok (@...) của bạn để bên mình bắn lời mời gắn giỏ hàng hoa hồng VIP 15–18% + duyệt mẫu miễn phí thẳng vào app TikTok cho bạn ngay nha! ❤️"
+        h_line = f"Mình đã lưu ID @{handle_clean} rồi nha! " if handle_clean else ""
+        base = (
+            f"Dạ cảm ơn {zalo_name} nhiều nha! ❤️ {h_line}Gửi thẳng bạn link sản phẩm để bấm 'Thêm vào trưng bày' gắn giỏ ngay trong 3 giây (hoặc tìm shop Kim Cát Tâm Điện), KHÔNG cần chờ lời mời:\n\n"
+            + DIRECT_SHOWCASE_LINKS_VI
+            + "\n\nBạn chỉ cần gắn link (clip cũ/có sẵn đổi link 1 phút là được) & bật **Ủy quyền hàng loạt Ads**, lên clip nhắn link qua đây shop bơm ngay 50K₫ Ads kéo view (ra đơn tốt mở tiếp VIP Ads 9%) nha! ✨"
         )
-        return ("L1_ASK_HANDLE_FOR_LINK", reply, False)
+        if sku_script:
+            base += "\n\n" + sku_script
+        return ("L1_DIRECT_SHOWCASE_LINKS_SENT", base, False)
 
     # L1 SKU-specific viral script request OR creator picked a product in Turn 2!
     if sku_script and (already_sent_intro or any(k in low for k in ("kịch bản", "quay", "gợi ý", "mẫu video", "hướng dẫn", "ý tưởng", "khung", "script", "làm sao", "mã này", "lấy", "chọn"))):
@@ -433,27 +494,26 @@ def _classify_and_build_reply(
     if any(k in low for k in ("mẫu", "sample", "nhận mẫu", "xin mẫu", "hoa hồng", "link", "sản phẩm", "hợp tác", "koc", "affiliate", "ok", "được", "đồng ý", "gửi đi", "cho mình", "ib", "inbox", "chào", "hi", "hello", "dạ", "vâng", "sticker")):
         if sku_script:
             reply = (
-                "Dạ tuyệt vời ạ! ❤️ Bên mình duyệt gửi mẫu miễn phí kho Bình Dương + hoa hồng 15–18% + hỗ trợ bơm Ads GMV Max khi lên clip luôn nhé.\n"
-                "Bạn gửi giúp mình ID kênh TikTok (@...) để bên mình gửi lời mời gắn link & duyệt mẫu ngay hôm nay.\n\n"
+                "Dạ tuyệt vời ạ! ❤️ Bạn có sẵn mẫu/clip cũ chỉ cần 1 phút gắn link & bật Ủy quyền hàng loạt Ads là nhận ngay **HH Ads VIP 9%** + chuẩn 15–16% + bơm ngay 50K₫ Ads thử nghiệm (chưa có hàng thì tự mua 1 đơn 17K–19K ra đủ 3 đơn shop chuyển khoản Zalo hoàn gấp đôi 40K₫ nha!).\n"
+                "Bạn gửi giúp mình ID TikTok (@...) để hệ thống bắn lời mời VIP 9% ngay nhé!\n\n"
                 + sku_script
             )
-            return ("L1_SAMPLE_AND_SCRIPT", reply, False)
+            return ("L1_VIP9_AND_SCRIPT", reply, False)
         reply = (
-            "Dạ chào bạn! Mình là bên quản lý vận hành hệ thống kho tổng Bình Dương — bên mình hiện đang đẩy hơn 10.000 đơn/ngày trên TikTok Shop VN các mã Dao tỉa lông mày, Giá đỡ laptop, Bông rửa mặt, Khăn lưới bạc, nay mở rộng thêm shop mới Kim Cát Tâm Điện ạ ❤️\n"
-            "Hợp tác cùng team mình bạn có đủ 4 quyền lợi:\n"
-            "1️⃣ Gửi mẫu miễn phí hỏa tốc kho Bình Dương + hoa hồng 15–18% sẵn giỏ hàng.\n"
-            "2️⃣ Clip lên ổn shop tự bỏ ngân sách bơm Ads GMV Max kéo view & đơn cho bạn.\n"
-            "3️⃣ Tặng sẵn khung kịch bản viral toàn sàn bên mình đã lọc & test nghìn đơn để bạn quay cực nhàn.\n"
-            "4️⃣ Ưu tiên gửi mẫu sớm toàn bộ 20+ mã hot trend mới về kho trong thời gian tới!\n"
-            "Bạn gửi giúp mình ID TikTok (@...) và mã bạn thích quay trước để mình gắn link & gửi khung kịch bản chi tiết ngay nhé!"
+            f"Dạ chào {zalo_name} ạ! Mình bên vận hành kho tổng Bình Dương (shop Kim Cát Tâm Điện) ❤️\n"
+            "Mời bạn hợp tác cực nhanh (KHÔNG cần chờ gửi mẫu lâu):\n"
+            "1️⃣ Có sẵn hàng/clip cũ Khăn lưới bạc 1 lớp, Dao tỉa lông mày, Giá đỡ laptop 7mm, Bông rửa mặt -> 1 phút đổi link + bật Ủy quyền Ads nhận ngay **HH Ads VIP 9%** (cao gần gấp đôi mặt bằng 5%!) + chuẩn 15–16%.\n"
+            "2️⃣ Clip vừa lên shop bơm ngay **50K₫ Ads GMV Max** thử nghiệm kéo view!\n"
+            "3️⃣ Chưa có hàng? Bạn tự mua 1 đơn 17K–19K (Freeship Voucher Xtra) quay ra đủ 3 đơn shop hoàn Zalo gấp đôi **40.000₫** tiền mặt (riêng mã mới Mút nhám tẩy cặn kính có duyệt mẫu free trên TikTok).\n"
+            "Bạn cho mình xin ID TikTok (@...) để mình gửi lời mời VIP 9% ngay nha!"
         )
-        return ("L1_SAMPLE_INQUIRY", reply, False)
+        return ("L1_VIP9_INQUIRY", reply, False)
 
     # Default L1 Warm Welcome & Capture TikTok Handle into CRM
     reply = (
-        f"Dạ chào {zalo_name} ạ! Mình là quản lý vận hành bên hệ thống kho tổng Bình Dương (hiện đang chạy hơn 10.000 đơn/ngày các mã dao tỉa mày, giá đỡ laptop, khăn lưới bạc trên TikTok Shop VN — mở rộng thêm shop mới Kim Cát Tâm Điện) ❤️\n"
-        "Mình kết nối Zalo để gửi bạn link gắn giỏ hàng hoa hồng 15–18%, duyệt mẫu miễn phí + tặng khung kịch bản viral toàn sàn và bơm Ads GMV Max kéo view khi bạn lên video nha!\n"
-        "Bạn cho mình xin ID TikTok (@...) và mã bạn muốn quay trước để bên mình gửi khung kịch bản + ưu tiên gửi mẫu sớm cho bạn nhé!"
+        f"Dạ chào {zalo_name} ạ! Mình bên kho tổng Bình Dương (shop Kim Cát Tâm Điện) ❤️\n"
+        "Mời bạn hợp tác 0 cần chờ mẫu: gắn link/đổi link clip cũ các mã hot (Khăn lưới bạc 1 lớp / Dao tỉa lông mày / Giá đỡ laptop / Bông rửa mặt) nhận ngay **HH Ads VIP 9%** (+4% cao hơn mặt bằng 5%) + chuẩn 15–16% + bơm 50K₫ Ads GMV Max (tự mua 1 đơn ra 3 đơn hoàn Zalo gấp đôi 40K₫)!\n"
+        "Bạn cho mình xin ID TikTok (@...) để hệ thống bắn lời mời VIP 9% ngay nhé!"
     )
     return ("L1_WELCOME_CAPTURE", reply, False)
 
@@ -557,10 +617,10 @@ def _inspect_and_reply_open_chat(
         if not has_friend_card:
             return False
         icebreaker = (
-            f"Cảm ơn {zalo_name} đã kết bạn nha! ❤️ Mình bên vận hành kho tổng Bình Dương "
-            "(hiện đang đẩy >10.000 đơn/ngày trên TikTok Shop VN, mở thêm shop Kim Cát Tâm Điện).\n"
-            "Bên mình có sẵn mẫu free + hoa hồng 15–18% + hỗ trợ bơm Ads GMV Max & gửi sẵn khung kịch bản viral cho KOC quay cực nhàn. "
-            "Dạo này kênh bạn hay quay mảng gia dụng hay làm đẹp để mình chọn đúng mã dễ ra đơn nhất gửi bạn xem trước nha? 🥰"
+            f"Cảm ơn {zalo_name} đã kết bạn nha! ❤️ Mình bên kho tổng Bình Dương (shop Kim Cát Tâm Điện).\n"
+            "Mời bạn hợp tác siêu nhanh (0 cần chờ mẫu, 0 cần chờ duyệt lời mời): bấm thẳng link dưới để tự gắn giỏ (sẵn HH chuẩn 15–16% + **HH Ads 7%** cao hơn mặt bằng 5%!), clip cũ đổi link 1 phút & bật Ủy quyền hàng loạt Ads là shop bơm ngay 50K₫ Ads kéo clip (ra đơn tốt mở tiếp VIP Ads 9%):\n"
+            + DIRECT_SHOWCASE_LINKS_VI
+            + "\nChưa có hàng thì tự mua 1 đơn 17K–19K quay ra 3 đơn shop hoàn Zalo gấp đôi 40K₫ nha 🥰"
         )
         print(f"  [PROACTIVE ICEBREAKER] Newly accepted friend: {zalo_name}", flush=True)
         if apply_replies:
@@ -620,11 +680,39 @@ def _inspect_and_reply_open_chat(
                 "handle": handle,
                 "nick": zalo_name,
                 "source": "zalo_inbound",
-                "zalo_status": "已报ID待发链",
+                "zalo_status": "已报ID待发VIP9链",
                 "notes": f"Zalo实时沟通捕获ID: {combined_msg[:120]}",
             },
         )
         conn.commit()
+        _record_commitment(
+            commitment_type="vip9_invite",
+            zalo_name=zalo_name,
+            handle=handle,
+            detail=f"Zalo 达人报出 ID (@{handle})，需立刻发真实 VIP Ads 9% 定向邀请并回执: {combined_msg[:180]}",
+            status="pending",
+            promised_ads_comm_pct=9,
+        )
+
+    low_msg = combined_msg.lower()
+    if any(k in low_msg for k in ("vt.tiktok.com", "tiktok.com/", "đã đăng", "lên clip", "lên video", "xong video", "link video")):
+        _record_commitment(
+            commitment_type="boost_50k_explore",
+            zalo_name=zalo_name,
+            handle=handle,
+            detail=f"达人已提交/上线视频链接，承诺开启 50K₫ 探索加热: {combined_msg[:220]}",
+            status="pending",
+            promised_ads_comm_pct=9,
+        )
+    if any(k in low_msg for k in ("địa chỉ", "phường", "xã ", "quận", "tphcm", "tp.hcm", "hà nội", "gửi trực tiếp", "đủ 3 đơn", "hoàn 40k", "stk", "chuyển khoản")):
+        _record_commitment(
+            commitment_type="boss_manual_fulfillment",
+            zalo_name=zalo_name,
+            handle=handle,
+            detail=f"涉及线下寄样/自购3单返40K现金/转账承诺，需老板确认履约: {combined_msg[:240]}",
+            status="pending",
+            promised_ads_comm_pct=9,
+        )
 
     crm_profile = _lookup_crm_profile(conn, zalo_name, handle)
     llm_res = _generate_llm_conversational_reply(
@@ -864,15 +952,15 @@ def add_friend_batch(
         conn.close()
         return {"ok": True, "added": 0, "reason": "daily_cap_reached", "already_today": already_today}
 
-    # Prioritize highest 30d GMV S-tier creators FIRST across proven winner sources -> Kim Cát S/A tier!
+    # Prioritize our Top Poached Competitor Winners (giomat / thegioi / fastmoss) + highest 30d GMV FIRST!
     targets = conn.execute(
         """SELECT handle_lower, handle, nick, zalo_phone, products_cooperated, source, gmv_vnd
            FROM creators
            WHERE length(zalo_phone) >= 9
              AND (zalo_status IS NULL OR zalo_status IN ('', '未建联', 'extracted_pending_add'))
-           ORDER BY CASE WHEN gmv_vnd >= 50000000 THEN 0 WHEN gmv_vnd >= 10000000 THEN 1 ELSE 2 END,
+           ORDER BY CASE WHEN source LIKE '%giomat%' OR source LIKE '%thegioi%' OR source LIKE '%fastmoss%' OR source LIKE '%poach%' THEN 0 ELSE 1 END,
+                    CASE WHEN gmv_vnd >= 50000000 THEN 0 WHEN gmv_vnd >= 10000000 THEN 1 ELSE 2 END,
                     gmv_vnd DESC,
-                    CASE WHEN source LIKE '%giomat%' THEN 0 WHEN source LIKE '%thegioi%' THEN 1 ELSE 2 END,
                     CASE tier WHEN 'S' THEN 1 WHEN 'A' THEN 2 WHEN 'B' THEN 3 ELSE 4 END
            LIMIT ?""",
         (remaining_quota,),
@@ -903,10 +991,10 @@ def add_friend_batch(
                     return {"ok": False, "login_required": True, "added": 0}
 
                 for idx, (hl, h, nick, phone, prods, src, gmv) in enumerate(targets, 1):
-                    # Zalo friend request greeting max ~150 chars — punchy, high-trust 10,000+ orders/day operator hook!
+                    # Zalo friend request greeting max ~150 chars — Zero-Quota Direct Link + 7% Ads Comm (+2% over 5%) hook!
                     greeting = (
-                        f"Chào {nick or h}! Mình bên vận hành kho tổng Bình Dương (hệ thống >10.000 đơn/ngày). "
-                        "Mời bạn quay clip gắn link HH 15-18% + bơm Ads GMV Max + tặng khung kịch bản viral & ưu tiên mẫu mới!"
+                        f"Chào {nick or h}! Kho Bình Dương (>10K đơn/ngày). Mời kết bạn mình gửi link tự gắn giỏ ngay: "
+                        "HH chuẩn 15-16% + HH Ads 7% (+2% cao hơn mặt bằng) + bơm 50K Ads!"
                     )[:150]
                     print(f"  [{idx}/{len(targets)}] @{h} | phone={phone} | GMV={gmv:,}₫ | greeting={greeting[:55]}...", flush=True)
                     if not apply_adds:
