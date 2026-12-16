@@ -1,0 +1,24 @@
+{
+  "updated_at_vn": "2026-12-16 20:41:06 (UTC+7)",
+  "total_analyzed_in_report": 1092,
+  "by_category": {
+    "01_居家日用清洁": 99,
+    "02_美妆个护工具": 112,
+    "03_厨房家电厨具": 106,
+    "04_家装五金收纳": 115,
+    "05_3C数码办公": 104,
+    "06_服饰鞋包配饰": 112,
+    "07_食品饮料零食": 102,
+    "08_母婴玩具宠物": 114,
+    "09_保健养生个护": 113,
+    "10_综合电商户外": 115
+  },
+  "overall_median_duration_s": 38.95,
+  "overall_median_avg_shot_s": 6.75,
+  "excel_paths": [
+    "E:\\TK_Video_Asset_Center\\08_1000_CrossCat_Corpus\\光宇级_1000条跨类目爆款逐镜实证总表_latest.xlsx",
+    "E:\\TK_Video_Asset_Center\\08_1000_CrossCat_Corpus\\光宇级_1000条跨类目爆款逐镜实证总表_20261216.xlsx",
+    "D:\\tk视频工作站\\tri_agent_hub\\shared_files\\光宇级_1000条跨类目爆款逐镜实证总表_latest.xlsx"
+  ],
+  "sop_md": "D:\\tk视频工作站\\knowledge_base\\09_1000条跨类目爆款实证总纲与批量生产审片SOP.md"
+}
