@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
+import hashlib
 import importlib.util
 import json
 import os
@@ -32,6 +33,7 @@ from pathlib import Path
 import re
 import shutil
 import socket
+import sqlite3
 import subprocess
 import sys
 import threading
@@ -254,7 +256,90 @@ def _search_yt_shorts_global(query: str, max_vids: int, proxy: str) -> list[dict
     return out
 
 
-def _collect_shop_affiliate_candidates(sku: str, limit: int = 80) -> list[dict]:
+BENCH_DIR_MAP: dict[str, str] = {
+    "dishcloth_zero_vn": "01_Kitchen_Dishcloth",
+    "bathroom_magic_eraser_vn": "02_Bathroom_MagicEraser",
+    "eyebrow_razor_fulltest": "03_Beauty_EyebrowRazor",
+    "oval_face_sponge_vn": "04_Beauty_FaceSponge",
+    "laptop_stand_mini_vn": "05_3C_LaptopStand",
+}
+
+CORPUS_CAT_MAP: dict[str, list[str]] = {
+    "bathroom_magic_eraser_vn": ["01_居家日用清洁"],
+    "dishcloth_zero_vn": ["01_居家日用清洁", "03_厨房家电厨具"],
+    "oval_face_sponge_vn": ["02_美妆个护工具"],
+    "laptop_stand_mini_vn": ["05_3C数码办公"],
+}
+
+CODEX_DISHCLOTH_CLEAN_DIRS = [
+    Path(r"D:\CodexProjects\ChatGPT\精选\TK72_20261212\Muse_银丝洗碗布_V08\Muse直出"),
+    Path(r"D:\CodexProjects\ChatGPT\精选\TK72_20261212\Muse_银丝洗碗布_V08\4秒选镜"),
+    Path(r"D:\CodexProjects\ChatGPT\精选\TK72_20261212\抹布素材库\K1_水槽花碗\V08_分镜素材库_1672\02_原始生成"),
+    Path(r"D:\CodexProjects\ChatGPT\精选\TK72_20261212\抹布素材库\K1_水槽花碗\V04_连续换碗\01_换碗素材"),
+    Path(r"D:\CodexProjects\ChatGPT\精选\TK72_20261212\抹布素材库\K1_水槽花碗\V03_多碗快洗三版\02_无声素材"),
+    Path(r"D:\CodexProjects\ChatGPT\精选\TK72_20261212\抹布素材库\K1_水槽花碗\V05_快洗裂变\01_可复用单镜"),
+    Path(r"D:\CodexProjects\ChatGPT\精选\TK72_20261212\抹布素材库\四类镜头裂变_V1\01_已切候选"),
+    Path(r"D:\CodexProjects\ChatGPT\精选\TK72_20261212\红网_B_4s"),
+    Path(r"D:\CodexProjects\ChatGPT\精选\TK72_20261212\交接_新Codex_M2\素材"),
+]
+
+
+def _collect_local_archive_candidates(sku: str) -> list[dict]:
+    """Harvest verified local archives (01_Benchmark_Originals, products/*/raw+aff, Codex MAGI-2, corpus_1000.db)."""
+    out: list[dict] = []
+    # 1) E-drive 01_Benchmark_Originals & products/<sku>/aff_winners + raw_videos (exact product!)
+    exact_dirs: list[Path] = []
+    b_sub = BENCH_DIR_MAP.get(sku)
+    if b_sub:
+        exact_dirs.append(Path(r"E:\TK_Video_Asset_Center\01_Benchmark_Originals") / b_sub)
+    exact_dirs.append(PRODUCTS_DIR / sku / "aff_winners")
+    exact_dirs.append(PRODUCTS_DIR / sku / "raw_videos")
+    if sku == "dishcloth_zero_vn":
+        exact_dirs.extend(CODEX_DISHCLOTH_CLEAN_DIRS)
+
+    for d in exact_dirs:
+        if not d.exists():
+            continue
+        for mp4 in sorted(d.rglob("*.mp4")):
+            if mp4.stat().st_size < 80_000:
+                continue
+            eid = f"arc_{hashlib.md5(str(mp4).encode('utf-8')).hexdigest()[:8]}_{mp4.stem[:20]}"
+            out.append({
+                "platform": "local_exact",
+                "external_id": eid,
+                "local_path": str(mp4),
+                "source_url": "",
+                "title": mp4.stem[:80],
+            })
+
+    # 2) E-drive corpus_1000.db category-matched downloaded MP4s (strict 4080 product-match filter!)
+    db_p = Path(r"E:\TK_Video_Asset_Center\08_1000_CrossCat_Corpus\corpus_1000.db")
+    cats = CORPUS_CAT_MAP.get(sku) or []
+    if db_p.exists() and cats:
+        try:
+            conn = sqlite3.connect(str(db_p))
+            ph = ",".join("?" for _ in cats)
+            rows = conn.execute(
+                f"SELECT video_id, local_mp4, title_caption FROM videos WHERE category IN ({ph}) AND local_mp4 IS NOT NULL AND local_mp4!=''",
+                cats,
+            ).fetchall()
+            conn.close()
+            for vid, lpath, cap in rows:
+                mp = Path(str(lpath))
+                if mp.exists() and mp.stat().st_size >= 100_000:
+                    out.append({
+                        "platform": "corpus_cat",
+                        "external_id": str(vid),
+                        "local_path": str(mp),
+                        "source_url": "",
+                        "title": str(cap or vid)[:80],
+                    })
+        except Exception:
+            pass
+    return out
+
+
+def _collect_shop_affiliate_candidates(sku: str, limit: int = 120) -> list[dict]:
     """Pull real TikTok video IDs from our own GMV Max authorized affiliate funnel cache (sorted by orders/ROI)."""
     cache = ROOT / "config" / "wf27_live_video_funnel_latest.json"
     if not cache.exists():
@@ -354,7 +439,9 @@ def _download_with_proxy(cand: dict, dest: Path, proxy: str) -> bool:
     return False
 
 
-def _screen_and_classify_per_frame_4080(raw_mp4: Path, sku: str, prof: dict, id_png: Path) -> tuple[bool, list[dict], str]:
+def _screen_and_classify_per_frame_4080(
+    raw_mp4: Path, sku: str, prof: dict, id_png: Path, is_exact_affiliate: bool = False
+) -> tuple[bool, list[dict], str]:
     """Screen raw video on local RTX 4080 SUPER Qwen2.5-VL-7B ($0!) & classify EACH of 6 frames into exact shot_bank slot."""
     slicer = _get_slicer()
     dur = wf24._probe_duration(raw_mp4)
@@ -391,11 +478,24 @@ def _screen_and_classify_per_frame_4080(raw_mp4: Path, sku: str, prof: dict, id_
         imgs.append(slicer.img_to_b64(Image.open(id_png).convert("RGB"), 256, 80))
     imgs.append(slicer.img_to_b64(sheet, 720, 80))
 
+    if is_exact_affiliate:
+        rel_rule = (
+            "- relevant (bool): This video is ALREADY a verified real affiliate video of OUR EXACT PRODUCT. "
+            "Set true whenever Image 2 shows real footage of the product itself, macro texture/closeup (04_product_closeup), "
+            "bundle/multi-pack/packaging showcase (05_ending_packshot), dirty/problem hook (01_hook_pain), active demo (02_action_demo), "
+            "or clean result (03_proof_result). Set false ONLY if frames are corrupt/black, pure cartoon/meme, or completely unrelated item.\n"
+        )
+    else:
+        rel_rule = (
+            "- relevant (bool): Does Image 2 show real hands-on cleaning/grooming/product demo OR real product closeup/packshot "
+            "matching our product category (reject pure talking-head, cartoons, unrelated items)?\n"
+        )
+
     prompt = (
         f"You are an RTX 4080 e-commerce shot-bank classifier for: {prof['product_match_en']}.\n"
         f"Image 1 is our target product. Image 2 shows 6 frames indexed 0..5 at timestamps {ts_list}.\n"
         "Judge strictly and classify each usable hands-on frame:\n"
-        "- relevant (bool): Does Image 2 show real hands-on cleaning/grooming/product demo matching our product category (reject pure talking-head, cartoons, unrelated items)?\n"
+        f"{rel_rule}"
         "- frame_slots (array of objects): For EACH visually clean frame (no giant center banner blocking action), output "
         '{"idx": <0-5>, "slot": "<one of 01_hook_pain, 02_action_demo, 03_proof_result, 04_product_closeup, 05_ending_packshot>"}.\n'
         "  Slot guide: 01_hook_pain=dirty/stained/before problem; 02_action_demo=active wiping/foaming/shaving/folding; "
@@ -483,7 +583,7 @@ def _export_master_catalog() -> Path:
     return xlsx_e
 
 
-def harvest_sku(sku: str, max_new_videos: int = 20, target_clips: int = 300, workers: int = 4) -> dict:
+def harvest_sku(sku: str, max_new_videos: int = 20, target_clips: int = 300, workers: int = 4, skip_yt: bool = False) -> dict:
     prof = MULTIREGION_PROFILES.get(sku)
     if not prof:
         return {"ok": False, "error": f"Unknown SKU {sku}"}
@@ -523,47 +623,89 @@ def harvest_sku(sku: str, max_new_videos: int = 20, target_clips: int = 300, wor
             })
 
     # 1) Own shop authorized TikTok affiliate videos (100% exact product!)
-    aff_hits = _collect_shop_affiliate_candidates(sku, limit=max(80, max_new_videos * 2))
+    aff_hits = _collect_shop_affiliate_candidates(sku, limit=max(120, max_new_videos * 2))
     cands.extend(aff_hits)
-    # 2) Global YouTube Shorts across EN/VI/ID/TH/MY/ZH/JP/KR
-    per_q = max(6, int((max_new_videos * 2) / max(1, len(prof["yt_queries"]))))
-    for q in prof["yt_queries"]:
-        cands.extend(_search_yt_shorts_global(q, max_vids=per_q, proxy=proxy))
+    # 1B) Verified local archives (01_Benchmark_Originals + Codex MAGI-2/Muse + corpus_1000.db category MP4s)
+    arc_hits = _collect_local_archive_candidates(sku)
+    cands.extend(arc_hits)
+    # 2) Global YouTube Shorts across EN/VI/ID/TH/MY/ZH/JP/KR (optional, auto-skipped if skip_yt)
+    if not skip_yt:
+        per_q = max(6, int((max_new_videos * 2) / max(1, len(prof["yt_queries"]))))
+        for q in prof["yt_queries"]:
+            cands.extend(_search_yt_shorts_global(q, max_vids=per_q, proxy=proxy))
 
     fresh: list[tuple[str, dict]] = []
     local_seen: set[str] = set()
     for c in cands:
-        eid = c["external_id"] if c["platform"] == "local_raw" else f"{c['platform']}_{c['external_id']}"
+        eid = c["external_id"] if c["platform"] in ("local_raw", "local_exact") else f"{c['platform']}_{c['external_id']}"
         if eid in seen or eid in local_seen:
             continue
         local_seen.add(eid)
         fresh.append((eid, c))
 
-    print(f"  [CANDIDATES] aff={len(aff_hits)} | total_fresh={len(fresh)} (cap={max_new_videos} kept videos)", flush=True)
+    print(f"  [CANDIDATES] aff={len(aff_hits)} | local_arc={len(arc_hits)} | total_fresh={len(fresh)} (cap={max_new_videos} kept videos)", flush=True)
 
     kept_vids = 0
     clips_added = 0
     dl_fail = 0
+    yt_consec_fail = 0
     lock = threading.Lock()
     stop_flag = threading.Event()
 
     def _process_one(item: tuple[str, dict]) -> int:
-        nonlocal kept_vids, clips_added, dl_fail
+        nonlocal kept_vids, clips_added, dl_fail, yt_consec_fail
         if stop_flag.is_set():
             return 0
         eid, c = item
+        if c.get("platform") == "yt_global" and yt_consec_fail >= 5:
+            return 0
         safe_id = re.sub(r"[^A-Za-z0-9_-]", "", eid)[:38]
         if c.get("local_path"):
             raw_mp4 = Path(c["local_path"])
-            ok_dl = raw_mp4.exists() and raw_mp4.stat().st_size >= 100_000
+            ok_dl = raw_mp4.exists() and raw_mp4.stat().st_size >= 80_000
         else:
             raw_mp4 = raw_dir / f"{safe_id}.mp4"
             ok_dl = _download_with_proxy(c, raw_mp4, proxy)
         if not ok_dl:
             with lock:
                 dl_fail += 1
+                if c.get("platform") == "yt_global":
+                    yt_consec_fail += 1
             return 0
-        keep, plan, reason = _screen_and_classify_per_frame_4080(raw_mp4, sku, prof, id_png)
+        if c.get("platform") == "yt_global":
+            with lock:
+                yt_consec_fail = 0
+        # For short 3.4-6.9s clean single-shot clips (e.g. Codex 4s MAGI-2/Muse shots), classify single keyframe directly!
+        is_aff = c.get("platform") in ("tt_aff", "local_raw", "local_exact")
+        dur_probe = wf24._probe_duration(raw_mp4)
+        if is_aff and 3.2 <= dur_probe < 7.0:
+            keep, plan, reason = True, [{"ss": 0.0, "dur": round(min(4.8, dur_probe - 0.05), 2), "slot": "02_action_demo"}], "clean_short_exact_4s"
+            # Let 4080 slot-classify a quick mid-frame if local VLM is up
+            try:
+                tmp_jpg = raw_dir / f"_tmp_{safe_id}.jpg"
+                subprocess.run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{dur_probe*0.45:.2f}", "-i", str(raw_mp4), "-frames:v", "1", "-vf", "scale=360:640:force_original_aspect_ratio=increase,crop=360:640", "-q:v", "4", str(tmp_jpg)], capture_output=True, timeout=10, creationflags=_NOWIN)
+                if tmp_jpg.exists():
+                    slicer = _get_slicer()
+                    im_b64 = slicer.img_to_b64(Image.open(tmp_jpg).convert("RGB"), 480, 80)
+                    tmp_jpg.unlink(missing_ok=True)
+                    p_short = (
+                        f"Classify this single product shot of {prof['product_match_en']} into ONE slot: "
+                        "01_hook_pain (dirty/stained/old), 02_action_demo (wiping/scrubbing/foaming), "
+                        "03_proof_result (sparkling clean/rinse/after), 04_product_closeup (macro texture/product closeup), "
+                        "05_ending_packshot (bundle/stack/multi-pack). Return strict JSON: {\"usable\": true/false, \"slot\": \"...\", \"reason_zh\": \"...\"}"
+                    )
+                    with _VLM_LOCK:
+                        if hasattr(slicer, "is_local_4080_vlm_up") and slicer.is_local_4080_vlm_up():
+                            pr, _ = slicer.call_local_4080_vlm_json(p_short, [im_b64], timeout=30)
+                            if pr.get("usable") is False:
+                                keep, plan, reason = False, [], str(pr.get("reason_zh") or "unusable_4s")
+                            elif str(pr.get("slot") or "") in SLOTS:
+                                plan[0]["slot"] = str(pr["slot"])
+                                reason = str(pr.get("reason_zh") or "4080_4s_ok")
+            except Exception:
+                pass
+        else:
+            keep, plan, reason = _screen_and_classify_per_frame_4080(raw_mp4, sku, prof, id_png, is_exact_affiliate=is_aff)
         if not keep or not plan:
             if not c.get("local_path"):
                 raw_mp4.unlink(missing_ok=True)
@@ -607,11 +749,12 @@ def harvest_sku(sku: str, max_new_videos: int = 20, target_clips: int = 300, wor
                 if kept_vids >= max_new_videos or (cur_total + clips_added) >= target_clips:
                     stop_flag.set()
             else:
-                raw_mp4.unlink(missing_ok=True)
+                if not c.get("local_path"):
+                    raw_mp4.unlink(missing_ok=True)
         return added_here
 
     with ThreadPoolExecutor(max_workers=max(1, min(6, workers))) as ex:
-        futs = [ex.submit(_process_one, it) for it in fresh[: max_new_videos * 5]]
+        futs = [ex.submit(_process_one, it) for it in fresh[: max(len(fresh), max_new_videos * 5)]]
         for fut in as_completed(futs):
             try:
                 fut.result()
@@ -647,11 +790,12 @@ def main() -> int:
     ap.add_argument("--max-videos", type=int, default=20, help="Max kept source videos per SKU per run")
     ap.add_argument("--target-clips", type=int, default=350, help="Target total clean clips per SKU on E-drive")
     ap.add_argument("--workers", type=int, default=4, help="Parallel download+slice workers")
+    ap.add_argument("--skip-yt", action="store_true", help="Skip YouTube Shorts search (zero bot-check fast mode)")
     args = ap.parse_args()
 
     results = []
     for sku in [s.strip() for s in args.skus.split(",") if s.strip()]:
-        results.append(harvest_sku(sku, max_new_videos=args.max_videos, target_clips=args.target_clips, workers=args.workers))
+        results.append(harvest_sku(sku, max_new_videos=args.max_videos, target_clips=args.target_clips, workers=args.workers, skip_yt=args.skip_yt))
     cat_xlsx = _export_master_catalog()
     print(json.dumps({"ok": True, "catalog_excel": str(cat_xlsx), "results": results}, ensure_ascii=False, indent=2), flush=True)
     return 0
