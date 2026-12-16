@@ -16,7 +16,8 @@
       "bathroom_magic_eraser_vn": 2,
       "eyebrow_razor_fulltest": 2
     },
-    "daily_quota_per_lane_per_sku": 1,
+    "daily_quota_per_lane_per_sku": 5,
+    "combined_daily_quota_per_sku": 10,
     "shared_resources": [
       "products/<sku>/shot_bank/",
       "engine/vn_voice_bank.py (Gemini 3.8 native vi-VN)",

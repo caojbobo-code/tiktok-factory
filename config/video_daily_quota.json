@@ -1,10 +1,16 @@
 {
-  "schema_version": "1.0",
-  "updated_at_vn": "2026-12-15 17:00:00 VN",
-  "mode": "engine2_quality_first_5sku_4_each",
+  "schema_version": "2.0",
+  "updated_at_vn": "2026-12-16 23:50:00 VN",
+  "mode": "dual_lane_7d_race_10_per_sku_per_day",
   "reset_timezone": "UTC+7 (Vietnam Midnight)",
-  "total_daily_target": 20,
+  "total_daily_target": 50,
   "wave_slots_per_sku": 2,
+  "race_lane_split": {
+    "lane_a_ag_daily_per_sku": 5,
+    "lane_b_codex_daily_per_sku": 5,
+    "combined_daily_per_sku": 10,
+    "note": "7天赛马期(12/16-12/23)3个主战SKU每品每天10条(赛道A 5条 + 赛道B 5条)；第7天终裁后胜出赛道独占每品10条/天"
+  },
   "quality_gate": {
     "min_07b_score": 85,
     "require_pre_render_audit_csv": true,
@@ -15,37 +21,37 @@
     "bathroom_magic_eraser_vn": {
       "product_id": "1739046218178463118",
       "name_zh": "浴室玻璃水垢魔力擦 V4",
-      "daily_quota": 4,
+      "daily_quota": 10,
       "priority": 1,
-      "reason": "GMV Max 100K/天计划已生效但0视频0消耗，首要破冰"
-    },
-    "oval_face_sponge_vn": {
-      "product_id": "1738967422904927630",
-      "name_zh": "椭圆带手带洗脸扑",
-      "daily_quota": 4,
-      "priority": 2,
-      "reason": "高毛利美妆黑马，已补24条真拍+Muse首镜，48h待上新"
-    },
-    "laptop_stand_mini_vn": {
-      "product_id": "1738967337902704014",
-      "name_zh": "7mm迷你折叠笔记本支架",
-      "daily_quota": 4,
-      "priority": 3,
-      "reason": "今日实跑ROI 2.93 + V4无遮挡主图刚过审，放量黄金窗口"
-    },
-    "eyebrow_razor_fulltest": {
-      "product_id": "1738703397814371726",
-      "name_zh": "淡紫色双头修眉刀",
-      "daily_quota": 4,
-      "priority": 4,
-      "reason": "高频美妆引流品，已补24条真拍新镜"
+      "reason": "7天双轨赛马主战SKU #1 + 高ROI潜力黑马（已用4080+跨站点补血镜头池）"
     },
     "dishcloth_zero_vn": {
       "product_id": "1738679748299097486",
       "name_zh": "银丝不沾油洗碗布",
-      "daily_quota": 4,
+      "daily_quota": 10,
+      "priority": 2,
+      "reason": "7天双轨赛马主战SKU #2 + 现金流基本盘（已并入Codex MAGI-2高写实红网/泡沫/擦锅镜头）"
+    },
+    "eyebrow_razor_fulltest": {
+      "product_id": "1738703397814371726",
+      "name_zh": "淡紫色双头修眉刀",
+      "daily_quota": 10,
+      "priority": 3,
+      "reason": "7天双轨赛马主战SKU #3 + 0佣金爆单主推（新原生甜妹声线+跨站点实拍补血）"
+    },
+    "oval_face_sponge_vn": {
+      "product_id": "1738967422904927630",
+      "name_zh": "椭圆带手带洗脸扑",
+      "daily_quota": 10,
+      "priority": 4,
+      "reason": "高毛利美妆次推品，保持10条/天创意池深度"
+    },
+    "laptop_stand_mini_vn": {
+      "product_id": "1738967337902704014",
+      "name_zh": "7mm迷你折叠笔记本支架",
+      "daily_quota": 10,
       "priority": 5,
-      "reason": "主力现金流单品，补齐25K/34K/65K无错价新变体"
+      "reason": "高客单3C品，配合纯商品卡+视频双飞轮放量"
     }
   }
 }
