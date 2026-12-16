@@ -952,11 +952,12 @@ def _metric_label(r: dict) -> str:
     return f"CTR {ctr:.2f}%" if 0 < ctr <= 15 else "对标样本"
 
 
-def stage_classify_vlm(use_vlm: bool = True, max_vlm_batches: int = 80) -> dict:
-    """Stage 4: Balanced round-robin 10-category batched Gemini Flash-Lite visual classifier + deterministic 100% coverage."""
+def stage_classify_vlm(use_vlm: bool = True, max_vlm_batches: int = 80, reclassify_vlm: bool = False) -> dict:
+    """Stage 4: Balanced 10-category VLM visual classifier (100% full corpus via local RTX 4080 SUPER at $0 when online!)."""
     conn = init_db()
     conn.row_factory = sqlite3.Row
-    raw_rows = [dict(r) for r in conn.execute("SELECT * FROM videos WHERE status='analyzed'").fetchall()]
+    sql_where = "status IN ('analyzed','classified') AND duration_s>0" if reclassify_vlm else "status='analyzed'"
+    raw_rows = [dict(r) for r in conn.execute(f"SELECT * FROM videos WHERE {sql_where}").fetchall()]
     # Interleave top-ranked videos round-robin across ALL 10 categories so every category gets equal VLM depth!
     by_cat = defaultdict(list)
     for r in raw_rows:
@@ -970,7 +971,7 @@ def stage_classify_vlm(use_vlm: bool = True, max_vlm_batches: int = 80) -> dict:
         for c in cats_sorted:
             if i < len(by_cat[c]):
                 rows.append(by_cat[c][i])
-    print(f"[WF27C CLASSIFY] Videos to classify: {len(rows)} across {len(cats_sorted)} categories (use_vlm={use_vlm})", flush=True)
+    print(f"[WF27C CLASSIFY] Videos to classify: {len(rows)} across {len(cats_sorted)} categories (use_vlm={use_vlm}, reclassify={reclassify_vlm})", flush=True)
 
     vlm_ok = 0
     det_ok = 0
@@ -981,54 +982,52 @@ def stage_classify_vlm(use_vlm: bool = True, max_vlm_batches: int = 80) -> dict:
         spec.loader.exec_module(slicer)
         cfg = json.loads((ROOT / "config" / "ai_vision.json").read_text(encoding="utf-8"))
 
-        # Prefer Local RTX 4080 SUPER Qwen2.5-VL-7B ($0, zero rate-limit -> 100% of 1,092 corpus!) when online!
+        # Prefer Local RTX 4080 SUPER Qwen2.5-VL-7B ($0, zero rate-limit, 2-slot parallel, 1 strip/call for 100% accuracy!)
         use_local_4080 = hasattr(slicer, "is_local_4080_vlm_up") and slicer.is_local_4080_vlm_up()
         if use_local_4080:
-            batch_size = 2
-            vlm_target = rows  # 100% FULL CORPUS on RTX 4080 SUPER at $0!
-            print(f"  [WF27C VLM-4080] Local RTX 4080 Qwen2.5-VL-7B ONLINE -> classifying 100% ({len(vlm_target)}) videos at $0!", flush=True)
-        else:
-            batch_size = 4
-            vlm_target = rows[: max_vlm_batches * batch_size]
-        consecutive_errs = 0
-        for b_i in range(0, len(vlm_target), batch_size):
-            batch = vlm_target[b_i : b_i + batch_size]
-            imgs_b64 = []
-            meta_lines = []
-            valid_batch = []
-            for idx, r in enumerate(batch, 1):
+            print(f"  [WF27C VLM-4080] Local RTX 4080 Qwen2.5-VL-7B ONLINE -> classifying 100% ({len(rows)}) videos (2-slot parallel, $0)!", flush=True)
+
+            def _classify_one_4080(r: dict) -> tuple[str, dict | None, str]:
                 sp = Path(str(r.get("strip_jpg") or ""))
                 if not sp.exists():
-                    continue
+                    return r["video_id"], None, "missing_strip"
                 im = Image.open(sp).convert("RGB")
-                imgs_b64.append(slicer.img_to_b64(im, 760 if use_local_4080 else 820, 76))
-                valid_batch.append(r)
-                meta_lines.append(
-                    f"Image {len(valid_batch)} | id={r['video_id']} | cat={r['category']} | dur={r['duration_s']}s shots={r['shot_count']} avg={r['avg_shot_s']}s | audio={r['audio_style']} | hook0_3s={(r['hook_0_3s_text'] or r['title_caption'] or '')[:80]}"
+                b64 = slicer.img_to_b64(im, 760, 76)
+                p_one = (
+                    "You are a TikTok Shop E-Commerce Viral Video Deconstructor (Guangyu methodology).\n"
+                    f"Video metadata: cat={r['category']} | dur={r['duration_s']}s | shots={r['shot_count']} | avg_shot={r['avg_shot_s']}s | audio={r['audio_style']} | hook0_3s={(r['hook_0_3s_text'] or r['title_caption'] or '')[:90]}\n"
+                    "Inspect the attached 6-frame storyboard strip (0.1s to end) and classify strictly into ONE option per axis:\n"
+                    "- framework_code: [PIPEDA痛点实证型, 一镜到底实操型, 评论气泡回复型, 开箱测评种草型, 结果前置反差型, 极端暴力测试型, 价格锚点脉冲型, 场景化种草演示型, 快节奏混剪卡点型]\n"
+                    "- hook_visual_type: [手部动作进行中, 脏旧厌恶冲击, 前后同框反差, 真人破屏口播, 快递开箱撕袋, 原生评论气泡, 结果高光前置, 价格/数字钩子, 平淡空镜]\n"
+                    "- presenter_scene: [纯双手POV(无脸), 真人露脸半身, 上脸/手背活体实测, 单场景居家原生, 门店/货架实拍, 多场景混剪, 棚拍/强AI感]\n"
+                    "- overlay_style: [0贴片纯原生, 原生白条短字, TikTok评论气泡, 右上角原生商品卡, 强促销大字横幅, 厚重上下分屏]\n"
+                    "- visual_proof_type: [痛点解决前后, 暴力实验对比, 连续一镜物理演示, 材质细节微距, 多件份量堆叠, 场景化代入, 无明显实证]\n"
+                    "- cta_close_type: [多件手持囤货锚点, 限时涨价FOMO, 手指左下角小黄车, 价格卖点落版卡, 结果定格展示, 无明确收口]\n"
+                    "- ai_taste_flag: [纯真人实拍, 真人+轻贴片, AI/混剪明显]\n"
+                    'Return ONLY valid JSON: {"framework_code":"...","hook_visual_type":"...","presenter_scene":"...","overlay_style":"...","visual_proof_type":"...","cta_close_type":"...","ai_taste_flag":"...","one_line_formula_zh":"25字内中文爆款公式"}'
                 )
-            if not valid_batch:
-                continue
-            prompt = (
-                "You are a TikTok Shop E-Commerce Viral Video Deconstructor (Guangyu methodology).\n"
-                "Analyze the attached 6-frame storyboard strips (Image 1..N) and classify EACH video strictly using these Chinese closed enums:\n"
-                "- framework_code: [PIPEDA痛点实证型, 一镜到底实操型, 评论气泡回复型, 开箱测评种草型, 结果前置反差型, 极端暴力测试型, 价格锚点脉冲型, 场景化种草演示型, 快节奏混剪卡点型]\n"
-                "- hook_visual_type: [手部动作进行中, 脏旧厌恶冲击, 前后同框反差, 真人破屏口播, 快递开箱撕袋, 原生评论气泡, 结果高光前置, 价格/数字钩子, 平淡空镜]\n"
-                "- presenter_scene: [纯双手POV(无脸), 真人露脸半身, 上脸/手背活体实测, 单场景居家原生, 门店/货架实拍, 多场景混剪, 棚拍/强AI感]\n"
-                "- overlay_style: [0贴片纯原生, 原生白条短字, TikTok评论气泡, 右上角原生商品卡, 强促销大字横幅, 厚重上下分屏]\n"
-                "- visual_proof_type: [痛点解决前后, 暴力实验对比, 连续一镜物理演示, 材质细节微距, 多件份量堆叠, 场景化代入, 无明显实证]\n"
-                "- cta_close_type: [多件手持囤货锚点, 限时涨价FOMO, 手指左下角小黄车, 价格卖点落版卡, 结果定格展示, 无明确收口]\n"
-                "- ai_taste_flag: [纯真人实拍, 真人+轻贴片, AI/混剪明显]\n\n"
-                "VIDEOS:\n" + "\n".join(meta_lines) + "\n\n"
-                'Return ONLY JSON: {"items":[{"video_id":"...","framework_code":"...","hook_visual_type":"...","presenter_scene":"...","overlay_style":"...","visual_proof_type":"...","cta_close_type":"...","ai_taste_flag":"...","one_line_formula_zh":"25字内中文爆款结构总结"}]}'
-            )
-            try:
-                if use_local_4080:
-                    parsed, _u = slicer.call_local_4080_vlm_json(prompt, imgs_b64, timeout=90)
-                else:
-                    parsed, _u = slicer._call_vlm_json(prompt, imgs_b64, cfg, timeout=65)
-                by_id = {str(it.get("video_id") or ""): it for it in (parsed.get("items") or []) if isinstance(it, dict)}
-                for r in valid_batch:
-                    it = by_id.get(r["video_id"]) or _deterministic_tag(r)
+                try:
+                    parsed, _u = slicer.call_local_4080_vlm_json(p_one, [b64], timeout=60)
+                    if isinstance(parsed, dict) and parsed.get("framework_code"):
+                        return r["video_id"], parsed, ""
+                    return r["video_id"], None, "empty_fields"
+                except Exception as exc:
+                    return r["video_id"], None, str(exc)[:80]
+
+            t_v0 = time.time()
+            done_n = 0
+            err_n = 0
+            with ThreadPoolExecutor(max_workers=2) as ex:
+                futs = {ex.submit(_classify_one_4080, r): r for r in rows}
+                for fut in as_completed(futs):
+                    r = futs[fut]
+                    vid, it, err = fut.result()
+                    done_n += 1
+                    if it:
+                        vlm_ok += 1
+                    else:
+                        err_n += 1
+                        it = _deterministic_tag(r)
                     conn.execute(
                         """UPDATE videos SET framework_code=?, hook_visual_type=?, presenter_scene=?, overlay_style=?,
                            visual_proof_type=?, cta_close_type=?, ai_taste_flag=?, one_line_formula_zh=?, status='classified', updated_at=?
@@ -1043,23 +1042,82 @@ def stage_classify_vlm(use_vlm: bool = True, max_vlm_batches: int = 80) -> dict:
                             str(it.get("ai_taste_flag") or "")[:20],
                             str(it.get("one_line_formula_zh") or "")[:120],
                             _now_vn(),
-                            r["video_id"],
+                            vid,
                         ),
                     )
-                    vlm_ok += 1
-                conn.commit()
-                consecutive_errs = 0
-                if (b_i // batch_size + 1) % 10 == 0:
-                    tag_src = "RTX-4080 Qwen2.5-VL-7B" if use_local_4080 else "Gemini Flash-Lite"
-                    print(f"  [WF27C VLM] Classified {vlm_ok}/{len(vlm_target)} via {tag_src}...", flush=True)
-                if not use_local_4080:
+                    if done_n % 25 == 0 or done_n == len(rows):
+                        conn.commit()
+                        rate = done_n / max(0.1, time.time() - t_v0)
+                        print(f"  [WF27C VLM-4080] {done_n}/{len(rows)} | vlm_ok={vlm_ok} err={err_n} | {rate:.2f} vid/s", flush=True)
+            conn.commit()
+        else:
+            batch_size = 4
+            vlm_target = rows[: max_vlm_batches * batch_size]
+            consecutive_errs = 0
+            for b_i in range(0, len(vlm_target), batch_size):
+                batch = vlm_target[b_i : b_i + batch_size]
+                imgs_b64 = []
+                meta_lines = []
+                valid_batch = []
+                for idx, r in enumerate(batch, 1):
+                    sp = Path(str(r.get("strip_jpg") or ""))
+                    if not sp.exists():
+                        continue
+                    im = Image.open(sp).convert("RGB")
+                    imgs_b64.append(slicer.img_to_b64(im, 820, 76))
+                    valid_batch.append(r)
+                    meta_lines.append(
+                        f"Image {len(valid_batch)} | id={r['video_id']} | cat={r['category']} | dur={r['duration_s']}s shots={r['shot_count']} avg={r['avg_shot_s']}s | audio={r['audio_style']} | hook0_3s={(r['hook_0_3s_text'] or r['title_caption'] or '')[:80]}"
+                    )
+                if not valid_batch:
+                    continue
+                prompt = (
+                    "You are a TikTok Shop E-Commerce Viral Video Deconstructor (Guangyu methodology).\n"
+                    "Analyze the attached 6-frame storyboard strips (Image 1..N) and classify EACH video strictly using these Chinese closed enums:\n"
+                    "- framework_code: [PIPEDA痛点实证型, 一镜到底实操型, 评论气泡回复型, 开箱测评种草型, 结果前置反差型, 极端暴力测试型, 价格锚点脉冲型, 场景化种草演示型, 快节奏混剪卡点型]\n"
+                    "- hook_visual_type: [手部动作进行中, 脏旧厌恶冲击, 前后同框反差, 真人破屏口播, 快递开箱撕袋, 原生评论气泡, 结果高光前置, 价格/数字钩子, 平淡空镜]\n"
+                    "- presenter_scene: [纯双手POV(无脸), 真人露脸半身, 上脸/手背活体实测, 单场景居家原生, 门店/货架实拍, 多场景混剪, 棚拍/强AI感]\n"
+                    "- overlay_style: [0贴片纯原生, 原生白条短字, TikTok评论气泡, 右上角原生商品卡, 强促销大字横幅, 厚重上下分屏]\n"
+                    "- visual_proof_type: [痛点解决前后, 暴力实验对比, 连续一镜物理演示, 材质细节微距, 多件份量堆叠, 场景化代入, 无明显实证]\n"
+                    "- cta_close_type: [多件手持囤货锚点, 限时涨价FOMO, 手指左下角小黄车, 价格卖点落版卡, 结果定格展示, 无明确收口]\n"
+                    "- ai_taste_flag: [纯真人实拍, 真人+轻贴片, AI/混剪明显]\n\n"
+                    "VIDEOS:\n" + "\n".join(meta_lines) + "\n\n"
+                    'Return ONLY JSON: {"items":[{"video_id":"...","framework_code":"...","hook_visual_type":"...","presenter_scene":"...","overlay_style":"...","visual_proof_type":"...","cta_close_type":"...","ai_taste_flag":"...","one_line_formula_zh":"25字内中文爆款结构总结"}]}'
+                )
+                try:
+                    parsed, _u = slicer._call_vlm_json(prompt, imgs_b64, cfg, timeout=65)
+                    by_id = {str(it.get("video_id") or ""): it for it in (parsed.get("items") or []) if isinstance(it, dict)}
+                    for r in valid_batch:
+                        it = by_id.get(r["video_id"]) or _deterministic_tag(r)
+                        conn.execute(
+                            """UPDATE videos SET framework_code=?, hook_visual_type=?, presenter_scene=?, overlay_style=?,
+                               visual_proof_type=?, cta_close_type=?, ai_taste_flag=?, one_line_formula_zh=?, status='classified', updated_at=?
+                               WHERE video_id=?""",
+                            (
+                                str(it.get("framework_code") or "")[:30],
+                                str(it.get("hook_visual_type") or "")[:30],
+                                str(it.get("presenter_scene") or "")[:30],
+                                str(it.get("overlay_style") or "")[:30],
+                                str(it.get("visual_proof_type") or "")[:30],
+                                str(it.get("cta_close_type") or "")[:30],
+                                str(it.get("ai_taste_flag") or "")[:20],
+                                str(it.get("one_line_formula_zh") or "")[:120],
+                                _now_vn(),
+                                r["video_id"],
+                            ),
+                        )
+                        vlm_ok += 1
+                    conn.commit()
+                    consecutive_errs = 0
+                    if (b_i // batch_size + 1) % 10 == 0:
+                        print(f"  [WF27C VLM] Classified {vlm_ok}/{len(vlm_target)} via Gemini Flash-Lite...", flush=True)
                     time.sleep(0.35)
-            except Exception as e:
-                consecutive_errs += 1
-                print(f"  [WF27C VLM WARN] batch {b_i}: {str(e)[:90]} (err#{consecutive_errs})", flush=True)
-                if consecutive_errs >= 4:
-                    print("  [WF27C VLM] Stopping VLM early due to rate limit; completing remaining via deterministic engine.", flush=True)
-                    break
+                except Exception as e:
+                    consecutive_errs += 1
+                    print(f"  [WF27C VLM WARN] batch {b_i}: {str(e)[:90]} (err#{consecutive_errs})", flush=True)
+                    if consecutive_errs >= 4:
+                        print("  [WF27C VLM] Stopping VLM early due to rate limit; completing remaining via deterministic engine.", flush=True)
+                        break
 
     # Deterministic backfill for all remaining `status='analyzed'` rows so 100% of corpus is tagged!
     rem = [dict(r) for r in conn.execute("SELECT * FROM videos WHERE status='analyzed'").fetchall()]
@@ -1467,6 +1525,7 @@ def main() -> int:
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--no-vlm", action="store_true")
     ap.add_argument("--no-asr", action="store_true")
+    ap.add_argument("--reclassify-vlm", action="store_true")
     args = ap.parse_args()
 
     if args.stage in ("harvest", "all"):
@@ -1476,7 +1535,7 @@ def main() -> int:
     if args.stage in ("analyze_local", "all"):
         stage_analyze_local(workers=min(8, args.workers), run_asr=not args.no_asr)
     if args.stage in ("classify_vlm", "all"):
-        stage_classify_vlm(use_vlm=not args.no_vlm)
+        stage_classify_vlm(use_vlm=not args.no_vlm, reclassify_vlm=args.reclassify_vlm)
     if args.stage in ("report", "all"):
         stage_report()
     return 0

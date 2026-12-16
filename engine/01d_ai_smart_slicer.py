@@ -298,6 +298,9 @@ def _call_vlm_json_single(prompt: str, images_b64: list[str], cfg: dict, timeout
             "temperature": 0.1,
             "messages": [{"role": "user", "content": content_items}],
         }
+        if cfg.get("provider") == "local_vlm_4080":
+            payload["response_format"] = {"type": "json_object"}
+            payload["max_tokens"] = 512
         req_data = json.dumps(payload).encode("utf-8")
         req_headers = {
             "Content-Type": "application/json",
@@ -360,6 +363,12 @@ def _call_vlm_json_single(prompt: str, images_b64: list[str], cfg: dict, timeout
     try:
         return json.loads(raw_json), usage
     except json.JSONDecodeError:
+        try:
+            obj, _end = json.JSONDecoder().raw_decode(raw_json)
+            if isinstance(obj, dict):
+                return obj, usage
+        except Exception:
+            pass
         repaired = re.sub(r",\s*([}\]])", r"\1", raw_json)
         repaired = re.sub(r'("\s*)\n(\s*")', r'\1,\n\2', repaired)
         return json.loads(repaired), usage
