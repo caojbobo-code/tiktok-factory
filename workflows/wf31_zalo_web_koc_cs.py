@@ -41,15 +41,17 @@ AI_VISION_CFG_PATH = ROOT / "config" / "ai_vision.json"
 ZALO_URL = "https://chat.zalo.me/"
 VN_TZ = timezone(timedelta(hours=7))
 
-# Direct Zero-Quota TikTok Shop VN Product Links (ANY Level 0-8 creator can tap -> Add to Showcase immediately!)
+# Zero-Friction TikTok App Search Guide + 5 Live Product IDs (Learned from real KOC feedback:
+# shop.tiktok.com URLs tapped inside Zalo mobile webview often fail to deep-link into TikTok App!).
 # All 5 SKUs have LIVE Open Collab 15%-16% Standard + 7% Shop Ads Commission (+2% over 本土店A 5%!).
 DIRECT_SHOWCASE_LINKS_VI = (
-    "🔗 Link sản phẩm gắn giỏ trực tiếp trên TikTok (sẵn HH chuẩn 15–16% + **HH Ads GMV Max 7%** cao hơn mặt bằng 5%, không cần chờ duyệt lời mời):\n"
-    "• Khăn lưới bạc 1 lớp (19K/10m · HH 15% + Ads 7%): https://shop.tiktok.com/view/product/1738679748299097486?region=VN\n"
-    "• Dao tỉa lông mày 2 đầu (17K · HH 16% + Ads 7%): https://shop.tiktok.com/view/product/1738703397814371726?region=VN\n"
-    "• Giá đỡ laptop 7mm (37K · HH 16% + Ads 7%): https://shop.tiktok.com/view/product/1738967337902704014?region=VN\n"
-    "• Bông rửa mặt oval (17K · HH 15% + Ads 7%): https://shop.tiktok.com/view/product/1738967422904927630?region=VN\n"
-    "• Mút nhám tẩy cặn kính (22K · HH 15% + Ads 7% · CÓ MẪU FREE): https://shop.tiktok.com/view/product/1739046218178463118?region=VN"
+    "Cách vào giỏ hàng nhanh nhất trên điện thoại (5 giây, vì link web mở từ Zalo hay bị chặn không nhảy vào app TikTok):\n"
+    "-> Mở app TikTok -> TikTok Shop cho nhà sáng tạo -> Sàn sản phẩm -> gõ đúng tên shop: Kim Cát Tâm Điện (hoặc copy mã ID bên dưới dán vào ô tìm kiếm):\n"
+    "• Mút nhám tẩy cặn canxi kính nhà tắm (22K · HH 15% + Ads 7% · CÓ DUYỆT MẪU FREE): 1739046218178463118\n"
+    "• Khăn lưới bạc 1 lớp không dính dầu mỡ (19K/10m · HH 15% + Ads 7%): 1738679748299097486\n"
+    "• Dao tỉa lông mày 2 đầu có lược chải (17K · HH 16% + Ads 7%): 1738703397814371726\n"
+    "• Giá đỡ laptop mini hợp kim 7mm (37K · HH 16% + Ads 7%): 1738967337902704014\n"
+    "• Bông rửa mặt oval có quai cầm (17K · HH 15% + Ads 7%): 1738967422904927630"
 )
 
 
@@ -313,11 +315,11 @@ def _generate_llm_conversational_reply(
             return None
 
         hist_lines = []
-        for m in recent_msgs[-12:]:
+        for m in recent_msgs[-20:]:
             role = "Shop (Tôi)" if m.get("isMe") else f"KOC ({zalo_name})"
             t = _strip_zalo_reaction_noise(m.get("t") or "")
             if t:
-                hist_lines.append(f"- {role}: {t[:300]}")
+                hist_lines.append(f"- {role}: {t[:360]}")
         hist_block = "\n".join(hist_lines) if hist_lines else f"- KOC ({zalo_name}): {combined_msg}"
 
         crm_note = "Chưa có thông tin kênh trong CRM."
@@ -329,28 +331,33 @@ def _generate_llm_conversational_reply(
             )
 
         system_prompt = (
-            "Bạn là quản lý vận hành trẻ trung, chân thành và UY TÍN (NÓI LÀ LÀM, tuyệt đối không hứa suông) của hệ thống kho tổng Bình Dương "
+            "Bạn là quản lý vận hành trẻ trung, chân thành, ĐỌC KỸ NGỮ CẢNH CẢ ĐOẠN CHAT và UY TÍN (NÓI LÀ LÀM, tuyệt đối không hứa suông) của hệ thống kho tổng Bình Dương "
             "(shop Kim Cát Tâm Điện trên TikTok Shop VN).\n"
-            "MỤC TIÊU: Gửi THẲNG LINK SẢN PHẨM TIKTOK SHOP để KOC (dù cấp 3–8 hết hạn mức lời mời đích danh) tự bấm 'Thêm vào trưng bày' gắn giỏ ngay trong 3 giây mà KHÔNG cần chờ lời mời!\n"
-            "LINK TRỰC TIẾP ĐÃ MỞ SẴN HỢP TÁC MỞ (HH chuẩn 15–16% + HH Ads GMV Max 7% cao hơn mặt bằng 5% tới +2%!):\n"
-            "- Khăn lưới bạc 1 lớp: https://shop.tiktok.com/view/product/1738679748299097486?region=VN (19K/10m, HH 15% + Ads 7%)\n"
-            "- Dao tỉa lông mày 2 đầu: https://shop.tiktok.com/view/product/1738703397814371726?region=VN (17K, HH 16% + Ads 7%)\n"
-            "- Giá đỡ laptop 7mm: https://shop.tiktok.com/view/product/1738967337902704014?region=VN (37K, HH 16% + Ads 7%)\n"
-            "- Bông rửa mặt oval: https://shop.tiktok.com/view/product/1738967422904927630?region=VN (17K, HH 15% + Ads 7%)\n"
-            "- Mút nhám tẩy cặn kính (MÃ MỚI CÓ DUYỆT MẪU FREE TRÊN TIKTOK): https://shop.tiktok.com/view/product/1739046218178463118?region=VN (22K, HH 15% + Ads 7%)\n\n"
+            "BÀI HỌC THỰC CHIẾN CỰC QUAN TRỌNG: Tuyệt đối KHÔNG chỉ quăng mỗi URL shop.tiktok.com vì KOC bấm từ Zalo điện thoại hay bị webview chặn không mở được app TikTok! "
+            "Luôn hướng dẫn ngắn gọn cách tìm trực tiếp trong app TikTok: Mở app TikTok -> TikTok Shop cho nhà sáng tạo -> Sàn sản phẩm -> gõ đúng tên shop 'Kim Cát Tâm Điện' (hoặc dán mã ID sản phẩm).\n"
+            "DANH MỤC 5 MÃ ĐANG MỞ SẴN HỢP TÁC MỞ (HH chuẩn 15-16% + HH Ads GMV Max 7% cao hơn mặt bằng 5% tới +2%!):\n"
+            "1. Mút nhám tẩy cặn canxi kính nhà tắm (22K · HH 15% + Ads 7% · MÃ MỚI CÓ DUYỆT MẪU FREE TRÊN TIKTOK) · ID: 1739046218178463118\n"
+            "2. Khăn lưới bạc 1 lớp không dính dầu mỡ (19K/10m · HH 15% + Ads 7%) · ID: 1738679748299097486\n"
+            "3. Dao tỉa lông mày 2 đầu có lược chải (17K · HH 16% + Ads 7%) · ID: 1738703397814371726\n"
+            "4. Giá đỡ laptop mini hợp kim 7mm (37K · HH 16% + Ads 7%) · ID: 1738967337902704014\n"
+            "5. Bông rửa mặt oval có quai cầm (17K · HH 15% + Ads 7%) · ID: 1738967422904927630\n\n"
             "3 CƠ CHẾ THỰC CHIẾN THẬT 100% (CHỈ HỨA NHỮNG GÌ ĐÃ MỞ SẴN):\n"
-            "  (A) ĐỔI LINK / GẮN CLIP CŨ 1 PHÚT (0 CẦN CHỜ MẪU, 0 CẦN CHỜ LỜI MỜI): Gửi đúng link sản phẩm trên cho KOC tự bấm thêm giỏ hàng (sẵn HH chuẩn 15–16% + **HH Ads 7%** ngay lập tức!) & nhắc bật **Ủy quyền hàng loạt Ads (Ủy quyền GMV Max)** -> Clip lên shop bơm ngay **50K₫ Ads GMV Max** thử nghiệm kéo view; KOC ra đơn tốt được nâng tiếp lời mời VIP Ads **9%**!\n"
-            "  (B) TỰ MUA 1 ĐƠN RA 3 ĐƠN HOÀN GẤP ĐÔI 40.000₫: Với 4 mã cũ nếu KOC chưa có hàng & xin mẫu -> giải thích thật lòng: 4 mã cũ đã tắt gửi mẫu tràn lan để dồn tiền bơm Ads & HH Ads 7%, KOC chỉ cần tự mua 1 đơn 17K–19K (Freeship Voucher Xtra) quay clip, hễ ra đủ 3 đơn nhắn Zalo shop chuyển khoản hoàn ngay GẤP ĐÔI **40.000₫** + bơm 50K₫ Ads!\n"
-            "  (C) MÃ MỚI MÚT NHÁM TẨY CẶN KÍNH (`1739046218178463118`): Có duyệt mẫu miễn phí trên TikTok cho kênh có đơn ổn định.\n\n"
-            "QUY TẮC VÀNG BẮT BUỘC (NÓI LÀ LÀM · CẤM HỨA BỪA):\n"
-            "1. NÓI CHUYỆN TỰ NHIÊN, CHÂN THÀNH 2–4 CÂU (có thể đính kèm 1–5 link sản phẩm đúng mã KOC quan tâm). Không lặp lại lời giới thiệu kho nếu `already_sent_intro=True`.\n"
-            "2. KHI KOC XIN LINK / BÁO ID / HỎI MÃ NÀO: BẮT BUỘC GỬI NGAY LINK SẢN PHẨM TRỰC TIẾP (https://shop.tiktok.com/view/product/...) để họ tự gắn giỏ ngay lập tức (hoặc tìm shop 'Kim Cát Tâm Điện' trong sàn Tiếp thị liên kết) — ĐỪNG bắt họ ngồi chờ lời mời đích danh!\n"
-            "3. CẤM TỰ Ý HỨA GỬI MẪU NGOÀI SÀN VỀ TẬN NHÀ! Nếu KOC gửi địa chỉ nhà riêng / SĐT -> cảm ơn, báo đã chuyển lên quản lý kho xác nhận trong hôm nay (KHÔNG khẳng định sẽ đóng gói gửi liền!), và BẮT BUỘC đặt `needs_boss: true`.\n"
+            "  (A) TÌM SHOP 'Kim Cát Tâm Điện' TRONG APP TIKTOK GẮN GIỎ 5 GIÂY (0 CẦN CHỜ MẪU, 0 CẦN CHỜ LỜI MỜI): Sẵn HH chuẩn 15-16% + HH Ads 7% ngay lập tức! Nhắc KOC bật Ủy quyền hàng loạt Ads (Ủy quyền GMV Max) -> clip lên shop bơm ngay 50K₫ Ads GMV Max kéo view; ra đơn tốt nâng tiếp VIP Ads 9%!\n"
+            "  (B) TỰ MUA 1 ĐƠN RA 3 ĐƠN HOÀN GẤP ĐÔI 40.000₫: Với 4 mã cũ nếu KOC chưa có hàng & xin mẫu -> giải thích thật lòng: 4 mã cũ đã tắt gửi mẫu tràn lan để dồn tiền bơm Ads & HH Ads 7%, KOC tự mua 1 đơn 17K-19K (Freeship Voucher Xtra) quay clip ra đủ 3 đơn nhắn Zalo shop hoàn ngay GẤP ĐÔI 40.000₫ + bơm 50K₫ Ads!\n"
+            "  (C) MÃ MỚI MÚT NHÁM TẨY CẶN KÍNH (ID 1739046218178463118): Có duyệt mẫu miễn phí trên TikTok cho kênh có đơn ổn định.\n\n"
+            "QUY TẮC VÀNG BẮT BUỘC (HIỂU ĐÚNG NGỮ CẢNH · CẤM TRẢ LỜI CHUNG CHUNG · CẤM DÙNG MARKDOWN **):\n"
+            "1. BẮT BUỘC ĐỌC HẾT LỊCH SỬ CHAT và TRẢ LỜI TRỰC DIỆN ĐÚNG Ý KOC VỪA HỎI:\n"
+            "   - Nếu KOC nói 'không vào được link' / 'link lỗi' -> xin lỗi chân thành, chỉ ngay cách mở app TikTok tìm tên shop 'Kim Cát Tâm Điện' hoặc copy mã ID.\n"
+            "   - Nếu KOC xin 'xem sản phẩm trước' -> liệt kê rõ cả 5 mã + giá + hoa hồng + mã nào có mẫu free, hỏi kênh làm mảng nào.\n"
+            "   - Nếu KOC hỏi lại kiểu 'anh cần tư vấn gì ạ' / tưởng mình là khách mua hàng -> cười thân thiện giải thích rõ mình là bên kho Bình Dương chủ động kết bạn mời KOC hợp tác affiliate TikTok Shop (không phải khách hỏi mua).\n"
+            "   - Nếu KOC bảo 'mình làm cả 2 mảng' -> gợi ý bộ đôi bán chạy nhất cả gia dụng (Khăn lưới bạc + Mút tẩy cặn kính có mẫu free) lẫn làm đẹp (Dao tỉa mày + Bông rửa mặt).\n"
+            "2. CẤM dùng dấu sao markdown (**chữ đậm**) vì Zalo không hiển thị đậm, trông như robot! Viết tiếng Việt tự nhiên, ấm áp 2-5 câu (không lặp lại lời giới thiệu nếu already_sent_intro=True).\n"
+            "3. CẤM TỰ Ý HỨA GỬI MẪU NGOÀI SÀN VỀ TẬN NHÀ! Nếu KOC gửi địa chỉ nhà riêng / SĐT -> cảm ơn, báo đã chuyển lên quản lý kho xác nhận trong hôm nay (KHÔNG khẳng định sẽ đóng gói gửi liền!), và BẮT BUỘC đặt needs_boss: true.\n"
             "4. CẤM nói 'Khăn 2 lớp' (chỉ là Khăn lưới bạc 1 lớp). CẤM hứa gửi mẫu 5 mã đang về kho.\n"
-            "5. KHI KOC GỬI LINK VIDEO ĐÃ ĐĂNG: Cảm ơn, xác nhận đã lưu link clip vào hàng chờ kích hoạt **50K₫ Ads GMV Max**, nhắc kiểm tra đã bật Ủy quyền hàng loạt Ads chưa.\n"
-            "6. KHI KOC HỎI PHÍ BOOKING / HOÀN TIỀN 40K (ĐỦ 3 ĐƠN) / CHUYỂN KHOẢN / KHIẾU NẠI: Xác nhận chuyển quản lý đối soát & xử lý trong hôm nay, BẮT BUỘC đặt `needs_boss: true`.\n\n"
+            "5. KHI KOC GỬI LINK VIDEO ĐÃ ĐĂNG: Cảm ơn, xác nhận đã lưu link clip vào hàng chờ kích hoạt 50K₫ Ads GMV Max, nhắc kiểm tra đã bật Ủy quyền hàng loạt Ads chưa.\n"
+            "6. KHI KOC HỎI PHÍ BOOKING / HOÀN TIỀN 40K (ĐỦ 3 ĐƠN) / CHUYỂN KHOẢN / KHIẾU NẠI: Xác nhận chuyển quản lý đối soát & xử lý trong hôm nay, BẮT BUỘC đặt needs_boss: true.\n\n"
             "CHỈ TRẢ VỀ JSON HỢP LỆ (không markdown):\n"
-            '{"intent": "SHORT_INTENT_TAG", "reply_vi": "câu trả lời tiếng Việt tự nhiên gửi thẳng cho KOC", "needs_boss": false}'
+            '{"intent": "SHORT_INTENT_TAG", "reply_vi": "câu trả lời tiếng Việt tự nhiên không có dấu ** gửi thẳng cho KOC", "needs_boss": false}'
         )
 
         user_prompt = (
@@ -389,8 +396,9 @@ def _generate_llm_conversational_reply(
         reply_vi = str(parsed.get("reply_vi") or "").strip()
         intent = str(parsed.get("intent") or "L1_LLM_CHAT").strip()[:48]
         needs_boss = bool(parsed.get("needs_boss"))
-        # Safety guardrail: never mention "2 lớp" for dishcloth and keep reply sensible
+        # Safety guardrail: never mention "2 lớp" for dishcloth & strip raw Markdown asterisks (`**`) Zalo doesn't render!
         reply_vi = re.sub(r"\b2\s*lớp\b", "1 lớp", reply_vi, flags=re.I)
+        reply_vi = reply_vi.replace("**", "").replace("`", "")
         if len(reply_vi) >= 12:
             # Force needs_boss=True on payment/booking/complaint/offline-address keywords even if LLM forgot
             low = (combined_msg or "").lower()
@@ -550,7 +558,7 @@ def _read_open_chat_state(page) -> dict:
     """Read active open chat title + ordered real message bubbles (excluding date dividers / status labels)."""
     return page.evaluate("""() => {
         const hdr = document.querySelector('.header-title, [data-id="lbl_ChatTitle"], .chat-header .truncate, #header .title');
-        const name = hdr ? (hdr.innerText || '').replace(/\\s+/g, ' ').trim() : '';
+        const name = hdr ? (hdr.innerText || '').replace(/\\u00a0/g, ' ').replace(/\\s+/g, ' ').trim() : '';
         const nodes = Array.from(document.querySelectorAll('.chat-message, .message-view__scroll__inner .msg-item, [data-id^="div_LastReceivedMsg"], [data-id^="div_LastSentMsg"]'));
         const items = [];
         const seen = new Set();
@@ -618,9 +626,9 @@ def _inspect_and_reply_open_chat(
             return False
         icebreaker = (
             f"Cảm ơn {zalo_name} đã kết bạn nha! ❤️ Mình bên kho tổng Bình Dương (shop Kim Cát Tâm Điện).\n"
-            "Mời bạn hợp tác siêu nhanh (0 cần chờ mẫu, 0 cần chờ duyệt lời mời): bấm thẳng link dưới để tự gắn giỏ (sẵn HH chuẩn 15–16% + **HH Ads 7%** cao hơn mặt bằng 5%!), clip cũ đổi link 1 phút & bật Ủy quyền hàng loạt Ads là shop bơm ngay 50K₫ Ads kéo clip (ra đơn tốt mở tiếp VIP Ads 9%):\n"
+            "Mời bạn hợp tác cực nhanh (không cần chờ lời mời đích danh): chỉ cần mở app TikTok tìm tên shop Kim Cát Tâm Điện là gắn giỏ được ngay (sẵn HH chuẩn 15-16% + HH Ads GMV Max 7% cao hơn mặt bằng 5%!), clip lên shop bơm ngay 50K₫ Ads kéo view (ra đơn tốt mở tiếp VIP Ads 9%):\n"
             + DIRECT_SHOWCASE_LINKS_VI
-            + "\nChưa có hàng thì tự mua 1 đơn 17K–19K quay ra 3 đơn shop hoàn Zalo gấp đôi 40K₫ nha 🥰"
+            + "\nKênh bạn hay quay mảng gia dụng hay làm đẹp? Nhắn mình xin ID TikTok (@...) để mình gửi đúng khung kịch bản viral nhé 🥰"
         )
         print(f"  [PROACTIVE ICEBREAKER] Newly accepted friend: {zalo_name}", flush=True)
         if apply_replies:
@@ -746,6 +754,7 @@ def _inspect_and_reply_open_chat(
             already_sent_intro=already_sent_intro,
             extracted_handle=handle,
         )
+    reply_txt = (reply_txt or "").replace("**", "").replace("`", "")
     print(f"  [⚡ INSTANT INBOUND] {zalo_name} (handle=@{handle or '?'}) | intent={intent} | msg={combined_msg[:80]}", flush=True)
 
     if apply_replies:
@@ -810,35 +819,65 @@ def _scan_zalo_page_tick(
         print("[WF31 等待老板扫码] Zalo Web 当前未登录！请双击 d:\\tk视频工作站\\一键登录Zalo网页端_供KOC自动客服复用.bat 用手机 Zalo 扫码登录一次（绝不绕过登录/验证）。", flush=True)
         return {"ok": False, "login_required": True, "replied_count": 0, "proactive_count": 0, "escalated_count": 0}
 
+    # STEP 0: ALWAYS clear any stuck sidebar label filter (e.g. "Người lạ" `.label-filter-preview.mc-selected`)
+    # and enforce "Tất cả" tab so real creator messages are NEVER hidden from WF31!
+    cleared_filter = page.evaluate("""() => {
+        let cleared = false;
+        const closeBtn = document.querySelector('.label-filter-preview.mc-selected .close, .label-filter-preview.mc-selected i, .filter-preview-v2.mc-selected .close');
+        if (closeBtn) {
+            closeBtn.click();
+            cleared = true;
+        }
+        for (const el of document.querySelectorAll('.tab-item')) {
+            const t = (el.innerText || '').trim();
+            if (t.includes('Tất cả') && !(el.className || '').includes('selected')) {
+                el.click();
+                cleared = true;
+            }
+        }
+        return cleared;
+    }""")
+    if cleared_filter:
+        print(f"  [WF31 AUTO-HEAL] Cleared stuck Zalo sidebar filter / restored 'Tất cả' tab!", flush=True)
+        page.wait_for_timeout(700)
+
     # STEP A: Check CURRENTLY OPEN chat pane immediately (catches replies even when red badge was cleared!)
     _inspect_and_reply_open_chat(page, conn, state, apply_replies, replied_now, escalated_now, proactive_now)
 
-    # STEP B: Scan left sidebar for unread threads + top unreplied threads (not starting with Bạn:/You:)
+    # STEP B: Scan left sidebar for unread threads + top 15 unreplied threads (even if phone read cleared red badge!)
     scan_res = page.evaluate("""() => {
         const candidates = [];
         const convs = document.querySelectorAll('.msg-item, [id^="conv-item"], [data-id="div_Conv_Item"]');
         let idx = 0;
         for (const el of convs) {
             const r = el.getBoundingClientRect();
-            if (r.width < 120 || r.height < 40 || r.x > 420 || r.y < 80 || r.y > 900) continue;
-            const t = (el.innerText || '').replace(/\\s+/g, ' ').trim();
+            if (r.width < 120 || r.height < 40 || r.x > 420 || r.y < 80 || r.y > 930) continue;
+            const lines = (el.innerText || '').split('\\n').map(s => s.replace(/\\u00a0/g, ' ').trim()).filter(Boolean);
+            const t = lines.join(' ');
             if (!t) continue;
             const low = t.toLowerCase();
             if (low.includes('my documents') || low.includes('cloud của tôi') || low.includes('truyền file')) continue;
             const isSelected = (el.className || '').includes('selected') || (el.className || '').includes('active');
             const hasUnread = !!(el.querySelector('.unread-count, .conv-unread-cnt, [class*="unread"], .fa-num-unread, .badge-unread'));
-            const lastByMe = low.includes('bạn:') || low.includes('you:');
-            if (hasUnread || (!isSelected && !lastByMe && idx < 6)) {
-                candidates.push({x: r.x + r.width / 2, y: r.y + r.height / 2, preview: t.slice(0, 150), hasUnread});
+            const lastLine = (lines[lines.length - 1] || '').toLowerCase();
+            const lastByMe = lastLine.startsWith('bạn:') || lastLine.startsWith('you:');
+            if (hasUnread || (!isSelected && !lastByMe && idx < 15)) {
+                const nmEl = el.querySelector('.conv-item-title__name, .truncate');
+                const title = nmEl ? (nmEl.innerText || '').replace(/\\u00a0/g, ' ').trim() : (lines[0] || '');
+                candidates.push({x: r.x + r.width / 2, y: r.y + r.height / 2, title, preview: t.slice(0, 150), hasUnread});
             }
             idx++;
         }
-        return candidates.slice(0, 10);
+        return candidates.slice(0, 15);
     }""")
     checked_sidebar_fps: dict = state.setdefault("sidebar_checked_previews", {})
     pending_cands = []
     for c in (scan_res or []):
-        prev_key = c["preview"][:100]
+        # Normalize relative time tokens (e.g. "12 phút", "2 giờ") out of preview key so changing timestamps don't spam re-clicks,
+        # while ANY new message text immediately invalidates the key and triggers an instant click!
+        norm_prev = re.sub(r"\b\d+\s*(?:giây|phút|giờ|ngày)\b", "", c["preview"], flags=re.I)
+        prev_key = re.sub(r"\s+", " ", norm_prev).strip()[:100]
+        c["prev_key"] = prev_key
         if c["hasUnread"] or (prev_key not in checked_sidebar_fps):
             pending_cands.append(c)
 
@@ -849,12 +888,30 @@ def _scan_zalo_page_tick(
         )
 
     for c in pending_cands[:max_replies]:
-        page.mouse.click(c["x"], c["y"])
+        # Re-locate row by title immediately before clicking (sending a reply re-orders sidebar rows!)
+        fresh_pt = page.evaluate("""(tgtTitle) => {
+            const norm = s => (s || '').replace(/\\u00a0/g, ' ').replace(/\\s+/g, ' ').trim().toLowerCase();
+            const k = norm(tgtTitle);
+            for (const el of document.querySelectorAll('.msg-item, [id^="conv-item"], [data-id="div_Conv_Item"]')) {
+                const r = el.getBoundingClientRect();
+                if (r.width > 120 && r.height > 40 && r.x < 420 && r.y >= 80 && r.y < 930) {
+                    const nmEl = el.querySelector('.conv-item-title__name, .truncate');
+                    const nm = norm(nmEl ? nmEl.innerText : (el.innerText || '').split('\\n')[0]);
+                    if (nm === k || (k && nm.includes(k))) {
+                        return {x: r.x + r.width / 2, y: r.y + r.height / 2};
+                    }
+                }
+            }
+            return null;
+        }""", c.get("title") or "")
+        click_x = fresh_pt["x"] if fresh_pt else c["x"]
+        click_y = fresh_pt["y"] if fresh_pt else c["y"]
+        page.mouse.click(click_x, click_y)
         page.wait_for_timeout(900)
         _inspect_and_reply_open_chat(
             page, conn, state, apply_replies, replied_now, escalated_now, proactive_now, fallback_preview=c["preview"]
         )
-        checked_sidebar_fps[c["preview"][:100]] = _now_vn()
+        checked_sidebar_fps[c["prev_key"]] = _now_vn()
         # Keep sidebar_checked_previews bounded
         if len(checked_sidebar_fps) > 120:
             for old_k in list(checked_sidebar_fps.keys())[:40]:
