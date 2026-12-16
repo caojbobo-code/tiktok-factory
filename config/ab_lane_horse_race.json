@@ -1,0 +1,65 @@
+{
+  "race_id": "RACE_20261216_7D_AG_VS_CODEX",
+  "title": "7天双轨视频产线赛马：Track A (Antigravity) vs Track B (OpenAI Codex)",
+  "started_at_vn": "2026-12-16 22:00:00",
+  "ends_at_vn": "2026-12-23 22:00:00",
+  "duration_days": 7,
+  "status": "ACTIVE",
+  "battleground_skus": [
+    "dishcloth_zero_vn",
+    "bathroom_magic_eraser_vn",
+    "eyebrow_razor_fulltest"
+  ],
+  "fairness_rules": {
+    "wave1_quota_per_lane": {
+      "dishcloth_zero_vn": 2,
+      "bathroom_magic_eraser_vn": 2,
+      "eyebrow_razor_fulltest": 2
+    },
+    "daily_quota_per_lane_per_sku": 1,
+    "shared_resources": [
+      "products/<sku>/shot_bank/",
+      "engine/vn_voice_bank.py (Gemini 3.8 native vi-VN)",
+      "WF5 silent upload into identical GMV Max Auto-Pools (0 manual boost favoritism)"
+    ],
+    "hard_compliance_redlines": [
+      "dishcloth_zero_vn: strictly 1 lớp (never 2 lớp), live prices 10pc=19K / 20pc=34K / 50pc=65K (no 5pc/13K)",
+      "bathroom_magic_eraser_vn: live prices 1pc=22K / 2pc=37K / 3pc=49K (no 19.9K/34.9K/46.9K)",
+      "eyebrow_razor_fulltest: live prices 1pc=17K / 2pc=32K",
+      "Zero forbidden words (100%, vĩnh viễn, tuyệt đối), zero Chinese/Thai baked text"
+    ],
+    "elimination_rule_day7": {
+      "primary_metric": "GMV Max 7d Blended ROI (50%) + Paid Orders (25%) + CTR/CVR Funnel (15%) + Explore Rate (10%)",
+      "min_explored_videos_to_judge": 3,
+      "action_on_loser": "CUT_OFF_LANE (disable loser daily cron in WF0; scale winner to 100% quota)"
+    }
+  },
+  "lanes": {
+    "lane_a_ag": {
+      "owner": "antigravity",
+      "label_zh": "赛道 A · Antigravity 全栈线（WF17 V3原生+E1气泡+4080×Gemini双层审片）",
+      "pipeline_script": "workflows/wf17_hook_elite_studio.py",
+      "auditor_script": "engine/07b_funnel_director_auditor.py",
+      "source_tags": ["wf17_hook_elite_studio_v2", "wf17_ag_lane"],
+      "caption_tag": "#kimcatvn",
+      "status": "ACTIVE",
+      "registered_files": [
+        "elite_m01_shower_glass_fog_r1_20261216_224451.mp4",
+        "elite_m02_faucet_mirror_shine_r1_20261216_224524.mp4",
+        "elite_v30_foam_rednet_mom_r1_20261216_224526.mp4",
+        "elite_v30_nonstick_husband_r1_20261216_225046.mp4",
+        "elite_r02_dual_head_2in1_r1_20261216_224927.mp4"
+      ]
+    },
+    "lane_b_codex": {
+      "owner": "codex",
+      "label_zh": "赛道 B · OpenAI Codex 独立编导剪辑审片线（WF17C Codex自研脚本+剪辑+审片）",
+      "pipeline_script": "workflows/wf17c_codex_lane_factory.py",
+      "auditor_script": "workflows/wf17c_codex_auditor.py",
+      "source_tags": ["wf17c_codex_lane_factory", "codex_lane_v1"],
+      "caption_tag": "#kimcathome",
+      "status": "ACTIVE",
+      "registered_files": []
+    }
+  }
+}

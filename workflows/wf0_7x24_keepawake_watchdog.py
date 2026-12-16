@@ -291,12 +291,14 @@ def _run_zero_token_crons(py: str) -> list[str]:
         ("wf22_scout", [(9, 45), (11, 45), (13, 45), (15, 45), (17, 45)], 12, [py, "-u", str(ROOT / "workflows/wf22_standalone_cod_scout.py"), "--wave", "auto"], r"wf22_standalone_cod_scout\.py"),
         ("wf9g_pc_matrix_audit", [(10, 0)], 12, [py, "-u", str(ROOT / "workflows/wf9g_pc_matrix_gmvmax_auditor.py"), "--cdp-port", "9222"], r"wf9g_pc_matrix_gmvmax_auditor\.py"),
         ("wf17b_daily_video_rd", [(10, 30), (14, 30)], 15, [py, "-u", str(ROOT / "workflows/wf17b_balanced_5sku_factory.py"), "--max-skus", "2", "--slots-per-sku", "2", "--max-rounds", "2", "--voice-engine", "ugc", "--mode", "v3_native_long"], r"wf17b_balanced_5sku_factory\.py"),
+        ("wf17c_codex_lane_daily", [(11, 0), (15, 0)], 15, [py, "-u", str(ROOT / "workflows/wf17c_codex_lane_factory.py"), "--max-per-sku", "1"], r"wf17c_codex_lane_factory\.py"),
         ("wf3d_creator_assets", [(15, 0)], 12, [py, "-u", str(ROOT / "workflows/wf3d_proven_creator_cross_invite.py"), "--export-only"], r"wf3d_proven_creator_cross_invite\.py"),
         ("wf3e_fastmoss_creators", [(15, 15)], 12, [py, "-u", str(ROOT / "workflows/wf3e_fastmoss_creator_asset_builder.py"), "--cdp-port", "9222", "--max-pages", "2"], r"wf3e_fastmoss_creator_asset_builder\.py"),
         ("wf3f_affiliate_zalo", [(10, 15), (15, 35), (19, 0)], 15, [py, "-u", str(ROOT / "workflows/wf3f_affiliate_zalo_harvester.py"), "--cdp-port", "9222", "--max-inspect", "30"], r"wf3f_affiliate_zalo_harvester\.py"),
         ("wf22_daily_excel", [(18, 30)], 12, [py, "-u", str(ROOT / "workflows/wf22_standalone_cod_scout.py"), "--export-excel"], r"wf22_standalone_cod_scout\.py.*--export-excel"),
         ("wf27b_multicat_virals", [(19, 30)], 15, [py, "-u", str(ROOT / "workflows/wf27b_multicat_viral_harvester.py"), "--download-seeds"], r"wf27b_multicat_viral_harvester\.py"),
         ("wf27_video_asset_backfill", [(20, 0)], 15, [py, "-u", str(ROOT / "workflows/wf27_video_asset_iteration_engine.py"), "--pull-live", "--cdp-port", "9222"], r"wf27_video_asset_iteration_engine\.py"),
+        ("wf27d_7d_horse_race", [(20, 15)], 15, [py, "-u", str(ROOT / "workflows/wf27d_ab_lane_horse_race.py"), "--post-hub"], r"wf27d_ab_lane_horse_race\.py"),
         ("wf27c_nightly_4080_vlm", [(2, 30)], 20, [py, "-u", str(ROOT / "workflows/wf27c_1000_crosscat_engine.py"), "--stage", "classify_vlm"], r"wf27c_1000_crosscat_engine\.py"),
         ("wf27c_nightly_4080_report", [(3, 15)], 20, [py, "-u", str(ROOT / "workflows/wf27c_1000_crosscat_engine.py"), "--stage", "report"], r"wf27c_1000_crosscat_engine\.py"),
     ]
@@ -313,6 +315,16 @@ def _run_zero_token_crons(py: str) -> list[str]:
                     ledger[job_id] = slot_key
                     dirty = True
                     continue
+                # Respect 7-day A/B horse-race lane status (auto-cut loser lane cleanly!)
+                if job_id == "wf17c_codex_lane_daily":
+                    if not (ROOT / "workflows/wf17c_codex_lane_factory.py").exists():
+                        continue
+                    try:
+                        rc = json.loads((ROOT / "config/ab_lane_horse_race.json").read_text(encoding="utf-8"))
+                        if ((rc.get("lanes") or {}).get("lane_b_codex") or {}).get("status") != "ACTIVE":
+                            continue
+                    except Exception:
+                        pass
                 spawn_detached(cmd, f"cron_{job_id}.log")
                 ledger[job_id] = slot_key
                 dirty = True
