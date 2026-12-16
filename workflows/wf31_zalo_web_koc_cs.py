@@ -37,6 +37,7 @@ from wf30_koc_zalo_crm import DB_PATH, init_db, upsert_creator  # noqa: E402
 PROFILE_DIR = ROOT / "config" / "zalo_web_profile"
 STATE_PATH = ROOT / "config" / "wf31_zalo_cs_state.json"
 COMMITMENTS_PATH = ROOT / "config" / "zalo_vip_commitments.json"
+CATALOG_POSTER_PATH = ROOT / "tri_agent_hub" / "shared_files" / "koc_5sku_catalog_card_vi.jpg"
 AI_VISION_CFG_PATH = ROOT / "config" / "ai_vision.json"
 ZALO_URL = "https://chat.zalo.me/"
 VN_TZ = timezone(timedelta(hours=7))
@@ -548,6 +549,50 @@ def _alert_boss_hub(zalo_name: str, msg_text: str, handle: str = "") -> None:
 SKIP_ZALO_TITLES = {"my documents", "cloud của tôi", "truyền file", "zalo", "media box", "thông báo", "zalo pay", "zalopay", "oa"}
 
 
+def _send_catalog_poster_once(page, zalo_name: str, state: dict, trigger_text: str = "", force: bool = False) -> bool:
+    """Send our studio 5-SKU Vietnamese KOC Catalog Poster JPG at most ONCE per creator via native Zalo file chooser."""
+    if not CATALOG_POSTER_PATH.exists():
+        return False
+    zkey = (zalo_name or "").replace("\u00a0", " ").strip().lower()
+    if not zkey:
+        return False
+    sent_map: dict = state.setdefault("catalog_poster_sent", {})
+    if zkey in sent_map:
+        return False
+    low = (trigger_text or "").lower()
+    wants_visual = force or any(
+        k in low
+        for k in (
+            "xem trước", "xem sản phẩm", "xem mẫu", "cho xem", "gửi hình", "gửi ảnh", "hình ảnh",
+            "sản phẩm mẫu", "mã nào", "mặt hàng", "gia dụng", "làm đẹp", "2 mảng", "hai mảng", "link sp", "xem thử",
+        )
+    )
+    if not wants_visual:
+        return False
+    try:
+        btn = page.locator('[title="Gửi hình ảnh"], i.fa-Photo_24_Line').first
+        if btn.count() == 0:
+            return False
+        with page.expect_file_chooser(timeout=8000) as fc_info:
+            btn.click(force=True)
+        fc_info.value.set_files(str(CATALOG_POSTER_PATH))
+        page.wait_for_timeout(1800)
+        send_btn = page.locator('[data-id="btn_Send"], [title="Gửi"], .z--btn--v2:has-text("Gửi")').last
+        if send_btn.count() > 0 and send_btn.is_visible():
+            try:
+                send_btn.click(force=True, timeout=2500)
+                page.wait_for_timeout(1200)
+            except Exception:
+                pass
+        sent_map[zkey] = _now_vn()
+        _save_state_atomic(state)
+        print(f"  [🖼️ CATALOG POSTER SENT] {zalo_name} -> {CATALOG_POSTER_PATH.name}", flush=True)
+        return True
+    except Exception as exc:
+        print(f"  [WF31 POSTER WARN] {zalo_name}: {exc}", flush=True)
+        return False
+
+
 def _save_state_atomic(state: dict) -> None:
     tmp = STATE_PATH.with_suffix(".tmp")
     tmp.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -641,6 +686,7 @@ def _inspect_and_reply_open_chat(
                 page.wait_for_timeout(350)
                 page.keyboard.press("Enter")
                 page.wait_for_timeout(900)
+                _send_catalog_poster_once(page, zalo_name, state, force=True)
                 proactive_greeted[zkey] = _now_vn()
                 conn.execute(
                     "UPDATE creators SET zalo_status='已加好友', updated_at=? WHERE lower(nick)=? OR lower(handle)=?",
@@ -767,6 +813,7 @@ def _inspect_and_reply_open_chat(
             page.wait_for_timeout(350)
             page.keyboard.press("Enter")
             page.wait_for_timeout(900)
+            _send_catalog_poster_once(page, zalo_name, state, trigger_text=combined_msg, force=False)
             replied_fps[fp] = _now_vn()
             conn.execute(
                 "INSERT INTO zalo_interactions (handle_lower, zalo_name, direction, intent, message_text, reply_text, needs_boss, created_at) "
