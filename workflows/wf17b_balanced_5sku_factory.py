@@ -37,12 +37,26 @@ QUEUE_PATH = ROOT / "config" / "gmvmax_publish_queue.json"
 STATE_PATH = ROOT / "config" / "wf17b_balanced_factory_state.json"
 
 VN_TZ = timezone(timedelta(hours=7))
+# Locked 2026-12-16 Gemini 3.8 native `vi-VN` SKU-affinity voice routing (zero male-on-beauty mismatch!)
+SKU_PERSONA_POOL: dict[str, list[str]] = {
+    "dishcloth_zero_vn": ["vn_saigon_mom", "vn_saigon_bestie", "vn_hanoi_reviewer", "vn_warehouse_boss"],
+    "dishcloth_race2_vn": ["vn_saigon_mom", "vn_saigon_bestie", "vn_warehouse_boss"],
+    "bathroom_magic_eraser_vn": ["vn_saigon_mom", "vn_saigon_bestie", "vn_hanoi_reviewer"],
+    "eyebrow_razor_fulltest": ["vn_genz_beauty", "vn_saigon_bestie", "vn_hanoi_reviewer"],
+    "oval_face_sponge_vn": ["vn_genz_beauty", "vn_saigon_bestie", "vn_hanoi_reviewer"],
+    "laptop_stand_mini_vn": ["vn_husband_tester", "vn_genz_beauty", "vn_hanoi_reviewer"],
+}
 PERSONA_ROTATION = [
     "vn_saigon_mom",
+    "vn_genz_beauty",
     "vn_saigon_bestie",
-    "vn_hanoi_reviewer",
     "vn_husband_tester",
 ]
+
+
+def _pick_sku_persona(sku: str, seed_idx: int) -> str:
+    pool = SKU_PERSONA_POOL.get(sku) or PERSONA_ROTATION
+    return pool[abs(seed_idx) % len(pool)]
 
 
 def _vn_today() -> str:
@@ -136,7 +150,7 @@ def run_balanced_wave(
     max_skus_per_wave: int = 2,
     slots_per_sku: int = 6,
     max_rounds: int = 2,
-    voice_engine: str = "edge",
+    voice_engine: str = "ugc",
     mode: str = "v3_native_long",
     dry_run: bool = False,
 ) -> dict:
@@ -162,7 +176,7 @@ def run_balanced_wave(
 
     for i, (sku, done_before, daily_q) in enumerate(selected):
         need = min(slots_per_sku, max(1, daily_q - done_before))
-        persona = PERSONA_ROTATION[(wave_idx + i) % len(PERSONA_ROTATION)]
+        persona = _pick_sku_persona(sku, wave_idx + i + done_before)
         seed_off = (wave_idx * 7 + i * 3 + done_before) % 997 + 1
         clips_n = ensure_shot_bank_ready(sku)
         sku_dir = ROOT / "products" / sku

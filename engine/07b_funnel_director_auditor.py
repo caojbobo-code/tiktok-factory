@@ -308,7 +308,7 @@ def run_l0_clip_sync_checks(script_vi: str, clips: list[str] | None) -> list[dic
     return vetoes
 
 
-def run_l1_objective_gate(mp4: Path, approved_dhashes: list[int] | None = None) -> dict:
+def run_l1_objective_gate(mp4: Path, approved_dhashes: list[int] | None = None, category: str = "") -> dict:
     """L1 deterministic CV + audio + timing engineering gate."""
     rubric = _load_json(RULES_DIR / "universal_funnel_rubric.json", {})
     g = rubric.get("l1_objective_gates") or {}
@@ -351,7 +351,9 @@ def run_l1_objective_gate(mp4: Path, approved_dhashes: list[int] | None = None) 
     rhythm = probe_scene_rhythm(mp4, dur)
     avg_shot_s = float(rhythm.get("avg_shot_s") or 0.0)
     shot_cnt = int(rhythm.get("shot_count") or 0)
-    min_avg_shot = float(g.get("min_avg_shot_s", 2.6))
+    # 1,092-video cross-category iron law: kitchen/bathroom cleaning demands >=3.5s continuous proof; beauty/3C >=2.6s
+    default_min_shot = 3.5 if category in ("kitchen_cleaning", "bathroom_cleaning") else float(g.get("min_avg_shot_s", 2.6))
+    min_avg_shot = max(default_min_shot, float(g.get("min_avg_shot_s", 2.6)))
     if avg_shot_s > 0.0 and dur >= 16.0 and avg_shot_s < min_avg_shot:
         fails.append(f"choppy_avg_shot={avg_shot_s:.2f}s<{min_avg_shot:.1f}s(cuts={shot_cnt})")
 
@@ -481,20 +483,26 @@ def run_l2_director_vlm(
             )
             loc_l0 = [str(x) for x in (loc_parsed.get("l0_vetoes") or []) if str(x).strip()]
             loc_usage["local_4080_s"] = loc_dt
-            # Fast $0 reject on RTX 4080 SUPER if clearly below A-grade or L0 veto triggered (or local-only mode)
-            if local_only or loc_l0 or loc_tot < 84:
+            # Fast $0 reject on RTX 4080 SUPER ONLY if clearly below 80 or L0 veto triggered (eliminates 80-83 false-rejects!)
+            if local_only or loc_l0 or loc_tot < 80:
                 loc_usage["audit_tier"] = "local_4080_only" if local_only else "local_4080_screen_reject"
                 parsed, usage = loc_parsed, loc_usage
             else:
-                # Candidate passed 4080 GPU screen (>=84 & 0 L0) -> promote to Cloud Gemini Final Sign-Off!
+                # Candidate passed 4080 GPU screen (>=80 & 0 L0) -> promote to Cloud Gemini Final Sign-Off!
                 try:
                     c_parsed, c_usage = slicer._call_vlm_json(prompt, imgs_b64, cfg, timeout=85)
                     c_usage["audit_tier"] = "dual_4080_screen_to_cloud_final"
                     c_usage["local_4080_screen_score"] = loc_tot
                     c_usage["local_4080_s"] = loc_dt
                     parsed, usage = c_parsed, c_usage
-                except Exception:
-                    loc_usage["audit_tier"] = "local_4080_cloud_fallback"
+                except Exception as cloud_exc:
+                    # Anti-false-pass guard (Codex+AG consensus): never let unverified local fallback rubber-stamp S/A!
+                    loc_usage["audit_tier"] = "local_4080_cloud_fallback_capped"
+                    loc_usage["needs_cloud_verify"] = True
+                    loc_usage["cloud_err"] = str(cloud_exc)[:120]
+                    loc_parsed = dict(loc_parsed)
+                    if loc_tot > 84:
+                        loc_parsed["d5_cvr_close"] = max(0, int(loc_parsed.get("d5_cvr_close") or 0) - (loc_tot - 84))
                     parsed, usage = loc_parsed, loc_usage
         except Exception as e:
             print(f"[07b 4080 Local VLM fallback -> Cloud] {str(e)[:100]}", flush=True)
@@ -603,8 +611,8 @@ def audit_video_v2(
         meta.get("clips") if isinstance(meta.get("clips"), list) else None,
     )
 
-    # L1 objective CV/audio/dHash gate
-    l1 = run_l1_objective_gate(mp4, approved_dhashes=approved_dhashes)
+    # L1 objective CV/audio/dHash gate (category-aware min_avg_shot_s)
+    l1 = run_l1_objective_gate(mp4, approved_dhashes=approved_dhashes, category=category)
 
     # Build 8-frame funnel contact sheet always (even on L1 fail so Boss can inspect why!)
     sb_img, sb_ts, dur = build_8frame_funnel_sheet(mp4, storyboard_jpg)
@@ -626,6 +634,9 @@ def audit_video_v2(
         "archetype": meta.get("archetype") or "",
         "psychology_engine": meta.get("psychology_engine") or "",
         "duration_s": dur,
+        "avg_shot_s": l1.get("avg_shot_s"),
+        "audit_tier": ((l2 or {}).get("usage") or {}).get("audit_tier", "l0_l1_gate_only"),
+        "needs_cloud_verify": bool(((l2 or {}).get("usage") or {}).get("needs_cloud_verify")),
         "storyboard_path": str(storyboard_jpg),
         "storyboard_ts": sb_ts,
         "audited_at": time.strftime("%Y-%m-%d %H:%M:%S"),

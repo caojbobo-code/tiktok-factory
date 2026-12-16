@@ -904,6 +904,7 @@ HOOK_ARCHETYPES: list[dict] = [
         "id": "V30_FOAM_REDNET_MOM",
         "archetype": "H01_BACTERIA_SHOCK",
         "psychology_engine": "P5_V3_NATIVE_FOAM_REDNET_MOM",
+        "comment_bubble_vi": "Khăn lưới bạc này có tạo bọt không hay chà bị trầy chảo chống dính vậy shop?",
         "audience_segment": "传统越南家庭主妇/宝妈 (24/25)",
         "v3_native_long": True,
         "split_vs": False,
@@ -984,7 +985,7 @@ HOOK_ARCHETYPES: list[dict] = [
         "prefer_hook_keywords": ["dp01_burnt_wok", "dp04_greasy_gas_stove", "dp06_range_hood"],
         "prefer_slot2_keywords": ["muse_3lock_20261209_221916", "demo", "pan"],
         "voice": "vi-VN-HoaiMyNeural",
-        "persona_id": "vn_hcm_bestie",
+        "persona_id": "vn_saigon_bestie",
         "rate": "+8%",
         "pitch": "+2Hz",
         "beats": [
@@ -1485,6 +1486,45 @@ def render_top_right_native_shop_card_png(identity_png: Path, out_png: Path, pro
     img.save(out_png)
 
 
+def render_comment_bubble_png(comment_vi: str, out_png: Path, user_handle: str = "@thao_linh96") -> None:
+    """E1 Cross-Category Winning Engine (55.2% of 1,092 viral winners):
+    Authentic Native TikTok Comment Reply Bubble in top-left safe zone (`0.10s-3.40s`, zero action occlusion!).
+    """
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    bx0, by0 = 26, 178
+    bw = 420
+    f_hdr = load_font(17, bold=False)
+    f_txt = load_font(23, bold=True)
+    # Wrap Vietnamese comment cleanly into 2-3 lines inside bubble
+    words = (comment_vi or "").strip().split()
+    lines: list[str] = []
+    cur = ""
+    for w in words:
+        cand = f"{cur} {w}".strip()
+        if draw.textlength(cand, font=f_txt) <= (bw - 38) or not cur:
+            cur = cand
+        else:
+            lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    lines = lines[:3]
+    bh = 48 + len(lines) * 30 + 18
+    # Soft subtle shadow + crisp TikTok white pill bubble
+    draw_rounded_box(draw, [bx0 + 3, by0 + 4, bx0 + bw + 3, by0 + bh + 4], radius=16, fill=(15, 23, 42, 70))
+    draw_rounded_box(draw, [bx0, by0, bx0 + bw, by0 + bh], radius=16, fill=(255, 255, 255, 242), outline=(226, 232, 240, 255), width=2)
+    # Small pink/coral avatar dot + native header line
+    draw.ellipse([bx0 + 14, by0 + 13, bx0 + 38, by0 + 37], fill=(244, 63, 94, 255))
+    draw.text((bx0 + 21, by0 + 15), "T", font=load_font(16, bold=True), fill=(255, 255, 255, 255))
+    draw.text((bx0 + 46, by0 + 16), f"Trả lời bình luận của {user_handle}", font=f_hdr, fill=(100, 116, 139, 255))
+    y_t = by0 + 46
+    for ln in lines:
+        draw.text((bx0 + 18, y_t), ln, font=f_txt, fill=(15, 23, 42, 255))
+        y_t += 30
+    img.save(out_png)
+
+
 def run_pre_render_audit_csv(
     spec: dict,
     clips: list[dict],
@@ -1505,11 +1545,16 @@ def run_pre_render_audit_csv(
     ]).lower()
 
     fails: list[str] = []
+    is_beauty_spec = str(spec.get("id", "")).startswith(("R0", "S0")) or any(
+        k in all_text for k in ("lông mày", "dao tỉa", "bọt biển", "rửa mặt")
+    )
     if v3_native_long:
-        if not (18.5 <= total_dur <= 43.0):
-            fails.append(f"total_dur={total_dur}s not in [18.5,43]")
-        if avg_shot < 3.5:
-            fails.append(f"avg_shot={avg_shot}s < 3.5s")
+        min_dur = 16.0 if is_beauty_spec else 18.5
+        min_avg = 3.0 if is_beauty_spec else 3.5
+        if not (min_dur <= total_dur <= 43.0):
+            fails.append(f"total_dur={total_dur}s not in [{min_dur},43]")
+        if avg_shot < min_avg:
+            fails.append(f"avg_shot={avg_shot}s < {min_avg}s")
         if min_clip_dur < 2.5:
             fails.append(f"short_clip={min_clip_dur}s < 2.5s")
         if spec.get("split_vs"):
@@ -1839,23 +1884,35 @@ def select_clips_for_variant(
             hook_group = _clip_source_group(pick["name"])
             hook_mean = float(pick.get("mean") or 128.0)
         else:
-            # V2.3 Native-UGC Scene Coherence + Strict LRU Anti-Reuse (prevent repeating same B-roll clips!)
+            # V2.3/V3.0 Native-UGC Scene Coherence (1092-video anti-stitching!) + Mandatory Visual Evidence Match
+            all_script_lo = " ".join(t for _, t in (spec.get("beats") or [])).lower()
+            req_evidence_kws: list[str] = []
+            if b_idx in (0, 1):
+                if any(k in all_script_lo for k in ("chảo cháy", "dầu ớt", "chảo chống dính")):
+                    req_evidence_kws.extend(["burnt", "nonstick", "chili", "221916", "222522", "dp01", "dp05"])
+                if any(k in all_script_lo for k in ("miếng lưới đỏ", "lưới đỏ")):
+                    req_evidence_kws.extend(["red_net", "dp13", "redmesh", "080509"])
             min_u = min((int(usage.get(c["name"], 0)) for c in cands), default=0)
-            fresh_cands = [c for c in cands if int(usage.get(c["name"], 0)) <= min_u + 1]
+            fresh_cands = [
+                c for c in cands
+                if int(usage.get(c["name"], 0)) <= min_u + 1
+                or (req_evidence_kws and any(k in c["name"].lower() for k in req_evidence_kws))
+            ]
             if fresh_cands:
                 cands = fresh_cands
             def _body_score(c):
                 u_cnt = int(usage.get(c["name"], 0))
-                same_src = 10.0 if (hook_group and _clip_source_group(c["name"]) == hook_group) else 0.0
+                same_src = (26.0 if v3_native_long else 10.0) if (hook_group and _clip_source_group(c["name"]) == hook_group) else 0.0
                 light_diff = abs(float(c.get("mean") or 128.0) - hook_mean)
-                light_bonus = max(0.0, 8.0 - light_diff * 0.16)
-                reuse_penalty = u_cnt * 22.0
+                light_bonus = max(0.0, 10.0 - light_diff * 0.16)
+                reuse_penalty = u_cnt * 20.0
                 dur_bonus = min(14.0, float(c.get("dur") or 0.0) * 2.2) if v3_native_long else 0.0
                 s2_kws = spec.get("prefer_slot2_keywords") or []
                 s2_bonus = 18.0 if (v3_native_long and b_idx == 1 and any(k.lower() in c["name"].lower() for k in s2_kws)) else 0.0
-                return same_src + light_bonus + dur_bonus + s2_bonus - reuse_penalty + float(c.get("motion") or 0.0) * 0.8 + rng.uniform(0, 7.5)
+                ev_bonus = 48.0 if (req_evidence_kws and any(k in c["name"].lower() for k in req_evidence_kws)) else 0.0
+                return same_src + light_bonus + dur_bonus + s2_bonus + ev_bonus - reuse_penalty + float(c.get("motion") or 0.0) * 0.8 + rng.uniform(0, 6.0)
             cands.sort(key=_body_score, reverse=True)
-            top_k = cands[: min(5, len(cands))]
+            top_k = cands[: min(3 if req_evidence_kws else 5, len(cands))]
             pick = rng.choice(top_k)
 
         chosen.append(pick)
@@ -2225,7 +2282,7 @@ def render_elite_video(
         mix_labels.append("[bgm]")
         af_chains.append(
             f"{''.join(mix_labels)}amix=inputs={len(mix_labels)}:duration=longest:normalize=0,"
-            f"atrim=0:{total_dur:.3f},alimiter=limit=0.92[aout]"
+            f"atrim=0:{total_dur:.3f},loudnorm=I=-14:TP=-1.5:LRA=7,alimiter=limit=0.92[aout]"
         )
         full_audio = work / "full_audio.m4a"
         subprocess.run(
@@ -2248,6 +2305,11 @@ def render_elite_video(
         if spec.get("split_vs") and not is_v3:
             split_ov_png = work / "ov_split_vs.png"
             render_split_vs_overlay_png(spec, split_ov_png)
+
+        bubble_png = None
+        if is_v3 and str(spec.get("comment_bubble_vi") or "").strip():
+            bubble_png = work / "ov_comment_bubble.png"
+            render_comment_bubble_png(str(spec["comment_bubble_vi"]), bubble_png)
 
         promo_png = work / "ov_promo.png"
         if is_v3:
@@ -2294,6 +2356,11 @@ def render_elite_video(
             ov_inputs += ["-i", str(split_ov_png)]
             split_idx = next_ov
             next_ov += 1
+        bubble_idx = None
+        if bubble_png is not None:
+            ov_inputs += ["-i", str(bubble_png)]
+            bubble_idx = next_ov
+            next_ov += 1
         cap_start_idx = next_ov
         for cp, _, _ in cap_pngs:
             ov_inputs += ["-i", str(cp)]
@@ -2310,6 +2377,10 @@ def render_elite_video(
         if hook_idx is not None:
             fgraph.append(f"{last_v}[{hook_idx}:v]overlay=0:0:enable='between(t,0,{hook_end:.2f})'[vh]")
             last_v = "[vh]"
+        if bubble_idx is not None:
+            b_en = round(min(3.40, max(2.20, seg_actual_durs[0] - 0.15)), 2)
+            fgraph.append(f"{last_v}[{bubble_idx}:v]overlay=0:0:enable='between(t,0.10,{b_en:.2f})'[vbub]")
+            last_v = "[vbub]"
         for k, (_cp, st, en) in enumerate(cap_pngs):
             in_i = cap_start_idx + k
             nxt = f"[vc{k}]"
@@ -2566,6 +2637,7 @@ def main():
     ap.add_argument("--auto-dirty-top", action="store_true", help="Prefer fresh zero-repeat WF27B dirty_*.mp4 clips for split-screen TOP pain panel")
     ap.add_argument("--mode", choices=["auto", "v3_native_long"], default="auto", help="v3_native_long = Full-Screen Native 28-36s 5-Slot Long-Shot + Top-Right Shop Card + Pre-Render Audit CSV")
     ap.add_argument("--seed-offset", type=int, default=0, help="Wave seed offset so multi-wave 20/day runs pick distinct clips & captions")
+    ap.add_argument("--min-grade", choices=["S", "A"], default="S", help="Minimum Cloud-Gemini-verified audit grade to accept (S>=92 strict, A>=85 test pool)")
     args = ap.parse_args()
 
     sku_dir = Path(args.sku_dir)
@@ -2702,13 +2774,13 @@ def main():
                 meta=v2_meta,
                 approved_dhashes=approved_dhashes,
                 check_caption_dedup=True,
-                save_to_lab=False,
+                save_to_lab=True,
             )
             ga = v2_res["l1_objective"]
             l2 = v2_res["l2_funnel"] or {}
             sc = l2.get("scores") or {}
             print(
-                f"  [R{r_idx}] Render {render_sec}s | Grade={v2_res['grade']} ({v2_res['total_score']}分) | "
+                f"  [R{r_idx}] Render {render_sec}s | Grade={v2_res['grade']} ({v2_res['total_score']}分 | tier={v2_res.get('audit_tier')} | avg_shot={v2_res.get('avg_shot_s')}s) | "
                 f"2s={sc.get('d1_hook_2s',0)}/25 4s={sc.get('d2_bridge_4s',0)}/15 留存={sc.get('d3_retention_psych',0)}/15 "
                 f"CTR={sc.get('d4_ctr_desire',0)}/15 CVR={sc.get('d5_cvr_close',0)}/20 地道={sc.get('d6_vn_native',0)}/10 | {v2_res['summary_zh']}",
                 flush=True,
@@ -2720,11 +2792,17 @@ def main():
                 "clips": meta["clips"],
                 "grade": v2_res["grade"],
                 "total_score": v2_res["total_score"],
+                "audit_tier": v2_res.get("audit_tier"),
+                "avg_shot_s": v2_res.get("avg_shot_s"),
                 "diagnoses": v2_res["diagnoses"],
                 "summary_zh": v2_res["summary_zh"],
             })
 
-            if v2_res["s_pass"]:
+            accept_pass = (
+                (not v2_res.get("needs_cloud_verify"))
+                and (v2_res["s_pass"] or (args.min_grade == "A" and v2_res["grade"] in ("S", "A") and not v2_res.get("l0_vetoes")))
+            )
+            if accept_pass:
                 cdl.reserve_caption(target_sku_name, out_mp4.name, cap_obj["caption_vi"], cap_obj["caption_zh"], archetype=spec["archetype"])
                 v2_res["history"] = history
                 _dmod.upsert_lab_record(v2_res)

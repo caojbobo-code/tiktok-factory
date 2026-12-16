@@ -240,9 +240,9 @@ def synth_vn_ugc_beat(
     if is_hook:
         speed = min(1.12, speed + 0.03)
     raw_dur_est = _probe_wav_dur(raw_tmp)
-    max_beat_s = 3.85 if is_hook else 4.25
+    max_beat_s = 4.40 if is_hook else 5.00
     if raw_dur_est > 0 and (raw_dur_est / speed) > max_beat_s:
-        speed = min(1.22, round(raw_dur_est / max_beat_s, 3))
+        speed = min(1.20, round(raw_dur_est / max_beat_s, 3))
     af_chain = (
         f"silenceremove=start_periods=1:start_silence=0.02:start_threshold=-38dB,"
         f"areverse,silenceremove=start_periods=1:start_silence=0.04:start_threshold=-40dB,areverse,"

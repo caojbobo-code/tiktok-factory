@@ -58,6 +58,7 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
             "id": "R01_NEWBIE_SAFETY",
             "archetype": "R01_NEWBIE_SAFETY",
             "psychology_engine": "P2_FEAR",
+            "comment_bubble_vi": "Tay mới chưa biết tỉa lông mày dùng dao này có sợ rạch da mặt không shop ơi?",
             "hook_zh": "手残新手必看！带微距安全防护网，顺毛轻刮零刮伤不泛红",
             "tag_text": "NGƯỜI MỚI TẬP TỈA",
             "tag_color": (225, 29, 72),
@@ -616,6 +617,7 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
             "id": "M01_SHOWER_GLASS_FOG",
             "archetype": "M01_SHOWER_GLASS_FOG",
             "psychology_engine": "P1_PAIN",
+            "comment_bubble_vi": "Kính nhà tắm đóng cặn trắng chà mãi không sạch, dùng miếng này có xước kính không shop?",
             "hook_zh": "浴室玻璃蒙满白色水垢像毛玻璃？沾冷水轻擦3秒秒变透明镜面！",
             "tag_text": "TẨY CẶN CANXI KÍNH",
             "tag_color": (13, 148, 136),
@@ -632,7 +634,7 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
                 ("02_action_demo", "Dùng ngay miếng mút nhám hai mặt lõi xốp xanh này đi, chỉ cần nhúng nước lạnh chà nhẹ vài đường thôi!"),
                 ("03_proof_result", "Nhìn vết ố vôi mờ đục bay sạch trong tích tắc, mặt kính trong veo sáng loáng mà không hề trầy xước."),
                 ("04_product_closeup", "Thiết kế hai mặt nhám xám mịn đổi chiều siêu bền, lõi xốp xanh đàn hồi cầm cực chắc tay không cần hóa chất."),
-                ("05_cta_final", "Một miếng chỉ mười chín phẩy chín cành, chốt combo hai miếng ba mươi tư phẩy chín cành hoặc bộ ba miếng bốn mươi sáu phẩy chín cành bấm giỏ hàng ngay nha mấy bà!"),
+                ("05_cta_final", "Một miếng chỉ hai mươi hai cành, chốt combo hai miếng ba mươi bảy cành hoặc bộ ba miếng bốn mươi chín cành bấm giỏ hàng ngay nha mấy bà!"),
             ],
             "beats_zh": [
                 "浴室玻璃结满白花花的水垢怎么擦都擦不掉对吧姐妹们？",
@@ -662,7 +664,7 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
                 ("02_action_demo", "Thấm ướt miếng mút nhám hai mặt này với nước thường rồi chà nhẹ dọc thân vòi xem phép màu xảy ra nè."),
                 ("03_proof_result", "Đúng ba giây lớp cặn canxi cứng đầu biến mất sạch sẽ, vòi inox sáng bóng soi gương được luôn!"),
                 ("04_product_closeup", "Dùng được cho cả vách kính, gương soi, chậu rửa mặt lẫn vòi bếp, không mùi hóa chất hại da tay."),
-                ("05_cta_final", "Kho Bình Dương sẵn hàng chỉ mười chín phẩy chín cành một miếng, combo ba miếng chỉ bốn mươi sáu phẩy chín cành cực hời bấm giỏ hàng chốt ngay!"),
+                ("05_cta_final", "Kho Bình Dương sẵn hàng chỉ hai mươi hai cành một miếng, combo ba miếng chỉ bốn mươi chín cành cực hời bấm giỏ hàng chốt ngay!"),
             ],
             "beats_zh": [
                 "不锈钢水龙头挂满发白水垢看着特别难受对吧！",
@@ -692,7 +694,7 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
                 ("02_action_demo", "Nhà có trẻ nhỏ đổi sang miếng mút nhám tẩy canxi vật lý này đi, chỉ cần làm ướt nước lạnh là chà sạch tinh."),
                 ("03_proof_result", "Vết ố kính phòng tắm, gương mờ và lavabo trắng sáng trở lại mà phòng tắm vẫn thoáng mát không mùi hắc."),
                 ("04_product_closeup", "Hai mặt nhám xám kết hợp lõi xốp xanh dày dặn êm tay, rửa sạch vắt khô treo gọn dùng bền lâu."),
-                ("05_cta_final", "Chỉ mười chín phẩy chín cành một miếng, lấy bộ ba miếng bốn mươi sáu phẩy chín cành chia phòng tắm và bếp cực tiết kiệm. Bấm giỏ hàng mua liền nha!"),
+                ("05_cta_final", "Chỉ hai mươi hai cành một miếng, lấy bộ ba miếng bốn mươi chín cành chia phòng tắm và bếp cực tiết kiệm. Bấm giỏ hàng mua liền nha!"),
             ],
             "beats_zh": [
                 "每次刷浴室喷酸性除垢剂又呛鼻又烧手，姐妹们真的太受罪了！",
@@ -722,7 +724,7 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
                 ("02_action_demo", "Bên trong là lõi xốp xanh đàn hồi cầm vừa tay, chà mạnh lên vết ố canxi trên vòi sen và vách kính cực bám lực."),
                 ("03_proof_result", "Chà xong xả nhẹ nước lạnh là lớp cặn trôi sạch, kính và inox sáng bóng như mới lắp."),
                 ("04_product_closeup", "Đổi mặt xài được gấp đôi thời gian, tiện lợi cho cả phòng tắm, bồn rửa bát và gương soi."),
-                ("05_cta_final", "Giá siêu mềm mười chín phẩy chín cành một miếng, combo hai miếng ba mươi tư phẩy chín cành đang freeship. Bấm giỏ hàng chốt liền kẻo hết deal nha!"),
+                ("05_cta_final", "Giá siêu mềm hai mươi hai cành một miếng, combo hai miếng ba mươi bảy cành đang freeship. Bấm giỏ hàng chốt liền kẻo hết deal nha!"),
             ],
             "beats_zh": [
                 "完全不同于一擦就掉渣烂掉的白海绵，这款拥有双面高密度细灰砂层！",
@@ -752,7 +754,7 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
                 ("02_action_demo", "Cầm ngay miếng mút nhám tẩy cặn canxi này nhúng nước, quẹt nhẹ vài lượt là lớp ố trắng bong sạch liền."),
                 ("03_proof_result", "Không cần kỳ cọ mỏi rã tay, cả phòng tắm sáng trong sạch sẽ nhìn như khách sạn năm sao luôn!"),
                 ("04_product_closeup", "Nhỏ gọn dễ cầm, hai mặt nhám mịn an toàn cho kính, gương, gạch men và inox."),
-                ("05_cta_final", "Sắm sẵn bộ ba miếng chỉ bốn mươi sáu phẩy chín cành tính ra hơn mười lăm cành một miếng quá rẻ. Nhấn giỏ hàng đặt ngay nhé!"),
+                ("05_cta_final", "Sắm sẵn bộ ba miếng chỉ bốn mươi chín cành tính ra hơn mười sáu cành một miếng quá rẻ. Nhấn giỏ hàng đặt ngay nhé!"),
             ],
             "beats_zh": [
                 "周末大扫除最头疼的就是发白模糊的淋浴玻璃和水渍龙头对吧？",
@@ -778,9 +780,9 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
             "rate": "+17%",
             "pitch": "+2Hz",
             "beats": [
-                ("02_action_demo", "Khỏi tốn cả trăm cành mua chai tẩy cặn hóa chất mùi hắc nữa mấy bà, mút nhám hai mặt chỉ mười chín phẩy chín cành thôi!"),
+                ("02_action_demo", "Khỏi tốn cả trăm cành mua chai tẩy cặn hóa chất mùi hắc nữa mấy bà, mút nhám hai mặt chỉ hai mươi hai cành thôi!"),
                 ("02_action_demo", "Chỉ cần nhúng nước lạnh chà thẳng lên vách kính phòng tắm và vòi sen inox là bay sạch cặn canxi trắng đục."),
-                ("03_proof_result", "Chốt luôn bộ ba miếng chỉ bốn mươi sáu phẩy chín cành — tính ra chưa tới mười sáu cành một miếng dùng cả năm!"),
+                ("03_proof_result", "Chốt luôn bộ ba miếng chỉ bốn mươi chín cành — tính ra chỉ hơn mười sáu cành một miếng dùng cả năm!"),
                 ("04_product_closeup", "Hai mặt nhám xám bền bỉ cùng lõi xốp xanh chắc tay, sẵn kho Bình Dương giao hỏa tốc toàn quốc."),
                 ("05_cta_final", "Bấm ngay giỏ hàng góc trái chọn combo hai hoặc ba miếng kẻo hết ưu đãi nha mấy chị ơi!"),
             ],
