@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -50,10 +51,8 @@ def _probe_duration(ffmpeg: str, mp4: Path) -> float:
 
 
 def _build_audit_contact_sheet(ffmpeg: str, mp4: Path, n_frames: int = 6) -> Image.Image:
-    """Build a crisp 3x2 labeled contact sheet (1080x1020) so small tools & top English text are clearly legible."""
+    """Build a crisp 3x2 labeled contact sheet (1080x1020) in ONE fast single-pass FFmpeg decode."""
     dur = max(2.0, _probe_duration(ffmpeg, mp4))
-    tmp_dir = mp4.parent / f"_audit_tmp_{uuid.uuid4().hex[:10]}"
-    tmp_dir.mkdir(parents=True, exist_ok=True)
     cell_w, cell_h = 360, 510
     cols, rows = 3, 2
     grid = Image.new("RGB", (cell_w * cols, cell_h * rows), (15, 20, 30))
@@ -64,8 +63,35 @@ def _build_audit_contact_sheet(ffmpeg: str, mp4: Path, n_frames: int = 6) -> Ima
     except Exception:
         font = ImageFont.load_default()
 
-    # Sample evenly across the video (skip very last 10% ending packshot slightly less, focus 6%..88%)
     fracs = [0.06, 0.22, 0.38, 0.54, 0.70, 0.86][:n_frames]
+    eff_fps = 2.0 if dur <= 45.0 else max(0.5, 90.0 / max(1.0, dur))
+    try:
+        import numpy as np
+        p = subprocess.run(
+            [ffmpeg, "-hide_banner", "-loglevel", "error", "-t", f"{min(dur + 0.5, 65.0):.2f}",
+             "-i", str(mp4), "-vf", f"fps={eff_fps:.3f},scale={cell_w}:{cell_h}",
+             "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"],
+            capture_output=True, timeout=30,
+        )
+        fb = cell_w * cell_h * 3
+        n_dec = len(p.stdout) // fb if p.stdout else 0
+    except Exception:
+        n_dec = 0
+
+    if n_dec >= 3:
+        arr = np.frombuffer(p.stdout[: n_dec * fb], dtype=np.uint8).reshape(n_dec, cell_h, cell_w, 3)
+        for idx, frac in enumerate(fracs):
+            ts = max(0.2, min(dur - 0.3, dur * frac))
+            fidx = min(n_dec - 1, max(0, int(round(ts * eff_fps))))
+            r, c = divmod(idx, cols)
+            x0, y0 = c * cell_w, r * cell_h
+            grid.paste(Image.fromarray(arr[fidx]), (x0, y0))
+            draw.rectangle([x0 + 6, y0 + 6, x0 + 138, y0 + 38], fill=(15, 23, 42))
+            draw.text((x0 + 14, y0 + 10), f"#{idx+1} ({ts:.1f}s)", font=font, fill=(250, 204, 21))
+        return grid
+
+    tmp_dir = mp4.parent / f"_audit_tmp_{uuid.uuid4().hex[:10]}"
+    tmp_dir.mkdir(parents=True, exist_ok=True)
     try:
         for idx, frac in enumerate(fracs):
             ts = max(0.2, min(dur - 0.3, dur * frac))
@@ -118,12 +144,32 @@ def _audit_one_video(
         f"Reply ONLY with valid JSON:\n"
         f'{{"verdict": "APPROVE", "score": 92, "product_match": true, "has_foreign_text": false, "bad_frames": [], "reason_zh": "一句中文简明审计结论（合格亮点或打回具体原因）"}}'
     )
-    parsed, usage = slicer._call_vlm_json(
-        prompt,
-        [slicer.img_to_b64(identity_img, 420, 85), slicer.img_to_b64(sheet, 1080, 82)],
-        cfg,
-        timeout=75,
-    )
+    imgs_b64 = [slicer.img_to_b64(identity_img, 420, 85), slicer.img_to_b64(sheet, 1080, 82)]
+    force_cloud = os.environ.get("AUDIT_FORCE_CLOUD", "0") == "1"
+    local_only = os.environ.get("AUDIT_LOCAL_ONLY", "0") == "1"
+    parsed = None
+    usage = {}
+    if not force_cloud and hasattr(slicer, "is_local_4080_vlm_up") and slicer.is_local_4080_vlm_up():
+        try:
+            loc_p, loc_u = slicer.call_local_4080_vlm_json(prompt, imgs_b64, timeout=75)
+            loc_sc = int(loc_p.get("score") or 0)
+            loc_ok = bool(loc_p.get("product_match", False)) and (not bool(loc_p.get("has_foreign_text", False))) and loc_sc >= 78
+            if local_only or (not loc_ok):
+                loc_u["audit_tier"] = "local_4080_only" if local_only else "local_4080_screen_reject"
+                parsed, usage = loc_p, loc_u
+            else:
+                try:
+                    c_p, c_u = slicer._call_vlm_json(prompt, imgs_b64, cfg, timeout=75)
+                    c_u["audit_tier"] = "dual_4080_screen_to_cloud_final"
+                    parsed, usage = c_p, c_u
+                except Exception:
+                    loc_u["audit_tier"] = "local_4080_cloud_fallback"
+                    parsed, usage = loc_p, loc_u
+        except Exception:
+            pass
+    if parsed is None:
+        parsed, usage = slicer._call_vlm_json(prompt, imgs_b64, cfg, timeout=75)
+        usage["audit_tier"] = "cloud_direct"
     score = int(parsed.get("score") or 0)
     pm = bool(parsed.get("product_match", False))
     ft = bool(parsed.get("has_foreign_text", False))

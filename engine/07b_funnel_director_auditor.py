@@ -30,6 +30,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -176,8 +177,31 @@ def dhash_similarity(h1: int, h2: int) -> float:
     return 1.0 - bin(h1 ^ h2).count("1") / 64.0
 
 
+def _decode_video_frames_single_pass(mp4: Path, dur: float, w: int, h: int, sample_fps: float = 2.0) -> list[np.ndarray]:
+    """Decode sampled RGB frames in ONE single FFmpeg pass (replaces 12-15 separate FFmpeg spawns!)."""
+    try:
+        # Cap decode at 50s so aberrant files never blow RAM
+        eff_fps = sample_fps if dur <= 48.0 else max(0.5, 96.0 / max(1.0, dur))
+        p = subprocess.run(
+            [
+                FFMPEG, "-hide_banner", "-loglevel", "error", "-t", f"{min(dur + 0.5, 65.0):.2f}",
+                "-i", str(mp4), "-vf", f"fps={eff_fps:.3f},scale={w}:{h}",
+                "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1",
+            ],
+            capture_output=True, timeout=30,
+        )
+        frame_bytes = w * h * 3
+        if not p.stdout or len(p.stdout) < frame_bytes:
+            return []
+        n = len(p.stdout) // frame_bytes
+        arr = np.frombuffer(p.stdout[: n * frame_bytes], dtype=np.uint8).reshape(n, h, w, 3)
+        return [arr[i] for i in range(n)]
+    except Exception:
+        return []
+
+
 def build_8frame_funnel_sheet(mp4: Path, out_jpg: Path) -> tuple[Image.Image, list[float], float]:
-    """Build 4x3 labeled 12-keyframe FULL-TIMELINE funnel storyboard (0.1s..end-1.0s, zero blind spots)."""
+    """Build 4x3 labeled 12-keyframe FULL-TIMELINE funnel storyboard in ONE fast single-pass FFmpeg decode."""
     dur = max(4.0, probe_duration(mp4))
     ts_list = [
         0.10,
@@ -201,25 +225,38 @@ def build_8frame_funnel_sheet(mp4: Path, out_jpg: Path) -> tuple[Image.Image, li
     except Exception:
         font = ImageFont.load_default()
     tags = ["0s", "1s", "2.6s", "4s", "B2", "B2+", "B3", "B4", "B4+", "B5", "B5+", "CTA"]
-    tmp = out_jpg.parent / f"_sb12_{uuid.uuid4().hex[:8]}"
-    tmp.mkdir(parents=True, exist_ok=True)
-    try:
+
+    eff_fps = 2.0 if dur <= 48.0 else max(0.5, 96.0 / max(1.0, dur))
+    frames = _decode_video_frames_single_pass(mp4, dur, cw, ch, sample_fps=eff_fps)
+    if len(frames) >= 4:
         for i, ts in enumerate(ts_list):
-            fj = tmp / f"f{i}.jpg"
-            subprocess.run(
-                [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{ts:.2f}",
-                 "-i", str(mp4), "-frames:v", "1", "-q:v", "2", str(fj)],
-                check=False,
-            )
+            fidx = min(len(frames) - 1, max(0, int(round(ts * eff_fps))))
             r, c = divmod(i, 4)
             x0, y0 = c * cw, r * ch
-            if fj.exists() and fj.stat().st_size > 1000:
-                im = Image.open(fj).convert("RGB").resize((cw, ch), Image.Resampling.LANCZOS)
-                grid.paste(im, (x0, y0))
+            grid.paste(Image.fromarray(frames[fidx]), (x0, y0))
             draw.rectangle([x0 + 4, y0 + 4, x0 + 170, y0 + 30], fill=(15, 23, 42))
             draw.text((x0 + 8, y0 + 7), f"#{i+1} {ts:.1f}s [{tags[i]}]", font=font, fill=(250, 204, 21))
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+    else:
+        # Fallback to per-frame seek only if single-pass failed
+        tmp = out_jpg.parent / f"_sb12_{uuid.uuid4().hex[:8]}"
+        tmp.mkdir(parents=True, exist_ok=True)
+        try:
+            for i, ts in enumerate(ts_list):
+                fj = tmp / f"f{i}.jpg"
+                subprocess.run(
+                    [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{ts:.2f}",
+                     "-i", str(mp4), "-frames:v", "1", "-q:v", "2", str(fj)],
+                    check=False,
+                )
+                r, c = divmod(i, 4)
+                x0, y0 = c * cw, r * ch
+                if fj.exists() and fj.stat().st_size > 1000:
+                    im = Image.open(fj).convert("RGB").resize((cw, ch), Image.Resampling.LANCZOS)
+                    grid.paste(im, (x0, y0))
+                draw.rectangle([x0 + 4, y0 + 4, x0 + 170, y0 + 30], fill=(15, 23, 42))
+                draw.text((x0 + 8, y0 + 7), f"#{i+1} {ts:.1f}s [{tags[i]}]", font=font, fill=(250, 204, 21))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
     out_jpg.parent.mkdir(parents=True, exist_ok=True)
     grid.save(out_jpg, quality=88)
     return grid, [round(t, 2) for t in ts_list], round(dur, 2)
@@ -426,12 +463,45 @@ def run_l2_director_vlm(
         '"diagnoses":[{"issue_code":"AUDIO_VISUAL_MISMATCH","bad_frames":[1,2,3],"action":"SWAP_HOOK_CLIP_HIGH_MOTION","note_zh":"中文修改建议"}]}'
     )
 
-    parsed, usage = slicer._call_vlm_json(
-        prompt,
-        [slicer.img_to_b64(identity_img, 360, 85), slicer.img_to_b64(storyboard_img, 1200, 85)],
-        cfg,
-        timeout=85,
-    )
+    imgs_b64 = [slicer.img_to_b64(identity_img, 360, 85), slicer.img_to_b64(storyboard_img, 1080, 84)]
+    force_cloud = os.environ.get("AUDIT_FORCE_CLOUD", "0") == "1"
+    local_only = os.environ.get("AUDIT_LOCAL_ONLY", "0") == "1"
+
+    parsed = None
+    usage: dict = {}
+    if not force_cloud and hasattr(slicer, "is_local_4080_vlm_up") and slicer.is_local_4080_vlm_up():
+        try:
+            t_loc = time.time()
+            loc_parsed, loc_usage = slicer.call_local_4080_vlm_json(prompt, imgs_b64, timeout=90)
+            loc_dt = round(time.time() - t_loc, 2)
+            loc_tot = sum(
+                max(0, min(mx, int(loc_parsed.get(k) or 0)))
+                for k, mx in (("d1_hook_2s", 25), ("d2_bridge_4s", 15), ("d3_retention_psych", 15),
+                              ("d4_ctr_desire", 15), ("d5_cvr_close", 20), ("d6_vn_native", 10))
+            )
+            loc_l0 = [str(x) for x in (loc_parsed.get("l0_vetoes") or []) if str(x).strip()]
+            loc_usage["local_4080_s"] = loc_dt
+            # Fast $0 reject on RTX 4080 SUPER if clearly below A-grade or L0 veto triggered (or local-only mode)
+            if local_only or loc_l0 or loc_tot < 84:
+                loc_usage["audit_tier"] = "local_4080_only" if local_only else "local_4080_screen_reject"
+                parsed, usage = loc_parsed, loc_usage
+            else:
+                # Candidate passed 4080 GPU screen (>=84 & 0 L0) -> promote to Cloud Gemini Final Sign-Off!
+                try:
+                    c_parsed, c_usage = slicer._call_vlm_json(prompt, imgs_b64, cfg, timeout=85)
+                    c_usage["audit_tier"] = "dual_4080_screen_to_cloud_final"
+                    c_usage["local_4080_screen_score"] = loc_tot
+                    c_usage["local_4080_s"] = loc_dt
+                    parsed, usage = c_parsed, c_usage
+                except Exception:
+                    loc_usage["audit_tier"] = "local_4080_cloud_fallback"
+                    parsed, usage = loc_parsed, loc_usage
+        except Exception as e:
+            print(f"[07b 4080 Local VLM fallback -> Cloud] {str(e)[:100]}", flush=True)
+
+    if parsed is None:
+        parsed, usage = slicer._call_vlm_json(prompt, imgs_b64, cfg, timeout=85)
+        usage["audit_tier"] = "cloud_direct"
     d1 = max(0, min(25, int(parsed.get("d1_hook_2s") or 0)))
     d2 = max(0, min(15, int(parsed.get("d2_bridge_4s") or 0)))
     d3 = max(0, min(15, int(parsed.get("d3_retention_psych") or 0)))

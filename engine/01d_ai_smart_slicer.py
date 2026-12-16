@@ -212,7 +212,18 @@ def _build_failover_chain(cfg: dict) -> list[dict]:
             "api_key": ds_key,
         })
 
-    # Implicit Tier 3: Local 4080 Ollama ($0 fallback when enabled & reachable)
+    # Implicit Tier 3A: Local RTX 4080 SUPER llama-server Qwen2.5-VL-7B ($0 GPU vision server!)
+    if ("local_vlm_4080", "qwen2.5-vl-7b-4080") not in seen:
+        seen.add(("local_vlm_4080", "qwen2.5-vl-7b-4080"))
+        chain.append({
+            "provider": "local_vlm_4080",
+            "base_url": "http://127.0.0.1:11435/v1/chat/completions",
+            "model": "qwen2.5-vl-7b-4080",
+            "api_key": "local-4080",
+            "_probe_local_4080": True,
+        })
+
+    # Implicit Tier 3B: Local 4080 Ollama ($0 fallback when enabled & reachable)
     if cfg.get("ollama_fallback_enabled", True) and ("ollama", str(cfg.get("ollama_model") or "qwen2.5vl:7b")) not in seen:
         ol_model = str(cfg.get("ollama_model") or "qwen2.5vl:7b").strip()
         chain.append({
@@ -228,10 +239,34 @@ def _build_failover_chain(cfg: dict) -> list[dict]:
 def _is_ollama_up() -> bool:
     try:
         req = urllib.request.Request("http://127.0.0.1:11434/api/tags", method="GET")
-        with urllib.request.urlopen(req, timeout=1.5) as r:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(req, timeout=1.5) as r:
             return r.status == 200
     except Exception:
         return False
+
+
+def is_local_4080_vlm_up() -> bool:
+    """Check if local RTX 4080 Qwen2.5-VL-7B llama-server is healthy on 127.0.0.1:11435."""
+    try:
+        req = urllib.request.Request("http://127.0.0.1:11435/health", method="GET")
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(req, timeout=1.2) as r:
+            body = json.loads(r.read().decode("utf-8", errors="ignore"))
+            return r.status == 200 and body.get("status") in ("ok", "no slot available")
+    except Exception:
+        return False
+
+
+def call_local_4080_vlm_json(prompt: str, images_b64: list[str], timeout: int = 90) -> tuple[dict, dict]:
+    """Direct $0 high-speed call to local RTX 4080 SUPER Qwen2.5-VL-7B server (bypasses system proxy!)."""
+    local_cfg = {
+        "provider": "local_vlm_4080",
+        "base_url": "http://127.0.0.1:11435/v1/chat/completions",
+        "model": "qwen2.5-vl-7b-4080",
+        "api_key": "local-4080",
+    }
+    return _call_vlm_json_single(prompt, images_b64, local_cfg, timeout=timeout, retries=1)
 
 
 def _call_vlm_json_single(prompt: str, images_b64: list[str], cfg: dict, timeout: int = 75, retries: int = 2) -> tuple[dict, dict]:
@@ -271,10 +306,13 @@ def _call_vlm_json_single(prompt: str, images_b64: list[str], cfg: dict, timeout
         }
 
     raw_resp = None
+    is_local_url = ("127.0.0.1" in url) or ("localhost" in url)
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({})) if is_local_url else None
     for attempt in range(1, max(1, retries) + 1):
         req = urllib.request.Request(url, data=req_data, headers=req_headers, method="POST")
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            ctx_resp = opener.open(req, timeout=timeout) if opener else urllib.request.urlopen(req, timeout=timeout)
+            with ctx_resp as resp:
                 raw_resp = json.loads(resp.read().decode("utf-8"))
             break
         except urllib.error.HTTPError as e:
@@ -332,6 +370,8 @@ def _call_vlm_json(prompt: str, images_b64: list[str], cfg: dict, timeout: int =
     chain = _build_failover_chain(cfg)
     errors: list[str] = []
     for idx, node in enumerate(chain):
+        if node.get("_probe_local_4080") and not is_local_4080_vlm_up():
+            continue
         if node.get("_probe_local") and not _is_ollama_up():
             continue
         try:

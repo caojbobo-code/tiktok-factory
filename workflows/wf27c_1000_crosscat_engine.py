@@ -787,6 +787,18 @@ def stage_analyze_local(workers: int = 6, run_asr: bool = True) -> dict:
         ).fetchall()
         print(f"[WF27C ASR-4080] Videos to transcribe on GPU: {len(asr_rows)}", flush=True)
         if asr_rows:
+            import os
+            for dll_dir in (
+                r"C:\Users\Administrator\AppData\Local\Programs\Python\Python311\Lib\site-packages\nvidia\cublas\bin",
+                r"C:\Users\Administrator\AppData\Local\Programs\Python\Python311\Lib\site-packages\nvidia\cudnn\bin",
+                r"D:\ComfyUI_4080\venv\Lib\site-packages\torch\lib",
+            ):
+                if os.path.isdir(dll_dir):
+                    try:
+                        os.add_dll_directory(dll_dir)
+                    except Exception:
+                        pass
+                    os.environ["PATH"] = dll_dir + os.pathsep + os.environ.get("PATH", "")
             from faster_whisper import WhisperModel
             try:
                 model = WhisperModel("tiny", device="cuda", compute_type="float16")
@@ -969,9 +981,15 @@ def stage_classify_vlm(use_vlm: bool = True, max_vlm_batches: int = 80) -> dict:
         spec.loader.exec_module(slicer)
         cfg = json.loads((ROOT / "config" / "ai_vision.json").read_text(encoding="utf-8"))
 
-        # Batch 4 videos per VLM call (high-signal top CTR/Orders videos first; up to max_vlm_batches*4 = 320 videos via VLM, rest deterministic)
-        batch_size = 4
-        vlm_target = rows[: max_vlm_batches * batch_size]
+        # Prefer Local RTX 4080 SUPER Qwen2.5-VL-7B ($0, zero rate-limit -> 100% of 1,092 corpus!) when online!
+        use_local_4080 = hasattr(slicer, "is_local_4080_vlm_up") and slicer.is_local_4080_vlm_up()
+        if use_local_4080:
+            batch_size = 2
+            vlm_target = rows  # 100% FULL CORPUS on RTX 4080 SUPER at $0!
+            print(f"  [WF27C VLM-4080] Local RTX 4080 Qwen2.5-VL-7B ONLINE -> classifying 100% ({len(vlm_target)}) videos at $0!", flush=True)
+        else:
+            batch_size = 4
+            vlm_target = rows[: max_vlm_batches * batch_size]
         consecutive_errs = 0
         for b_i in range(0, len(vlm_target), batch_size):
             batch = vlm_target[b_i : b_i + batch_size]
@@ -983,7 +1001,7 @@ def stage_classify_vlm(use_vlm: bool = True, max_vlm_batches: int = 80) -> dict:
                 if not sp.exists():
                     continue
                 im = Image.open(sp).convert("RGB")
-                imgs_b64.append(slicer.img_to_b64(im, 820, 76))
+                imgs_b64.append(slicer.img_to_b64(im, 760 if use_local_4080 else 820, 76))
                 valid_batch.append(r)
                 meta_lines.append(
                     f"Image {len(valid_batch)} | id={r['video_id']} | cat={r['category']} | dur={r['duration_s']}s shots={r['shot_count']} avg={r['avg_shot_s']}s | audio={r['audio_style']} | hook0_3s={(r['hook_0_3s_text'] or r['title_caption'] or '')[:80]}"
@@ -1004,7 +1022,10 @@ def stage_classify_vlm(use_vlm: bool = True, max_vlm_batches: int = 80) -> dict:
                 'Return ONLY JSON: {"items":[{"video_id":"...","framework_code":"...","hook_visual_type":"...","presenter_scene":"...","overlay_style":"...","visual_proof_type":"...","cta_close_type":"...","ai_taste_flag":"...","one_line_formula_zh":"25字内中文爆款结构总结"}]}'
             )
             try:
-                parsed, _u = slicer._call_vlm_json(prompt, imgs_b64, cfg, timeout=65)
+                if use_local_4080:
+                    parsed, _u = slicer.call_local_4080_vlm_json(prompt, imgs_b64, timeout=90)
+                else:
+                    parsed, _u = slicer._call_vlm_json(prompt, imgs_b64, cfg, timeout=65)
                 by_id = {str(it.get("video_id") or ""): it for it in (parsed.get("items") or []) if isinstance(it, dict)}
                 for r in valid_batch:
                     it = by_id.get(r["video_id"]) or _deterministic_tag(r)
@@ -1028,9 +1049,11 @@ def stage_classify_vlm(use_vlm: bool = True, max_vlm_batches: int = 80) -> dict:
                     vlm_ok += 1
                 conn.commit()
                 consecutive_errs = 0
-                if (b_i // batch_size + 1) % 5 == 0:
-                    print(f"  [WF27C VLM] Classified {vlm_ok}/{len(vlm_target)} via Gemini Flash-Lite...", flush=True)
-                time.sleep(0.35)
+                if (b_i // batch_size + 1) % 10 == 0:
+                    tag_src = "RTX-4080 Qwen2.5-VL-7B" if use_local_4080 else "Gemini Flash-Lite"
+                    print(f"  [WF27C VLM] Classified {vlm_ok}/{len(vlm_target)} via {tag_src}...", flush=True)
+                if not use_local_4080:
+                    time.sleep(0.35)
             except Exception as e:
                 consecutive_errs += 1
                 print(f"  [WF27C VLM WARN] batch {b_i}: {str(e)[:90]} (err#{consecutive_errs})", flush=True)
