@@ -150,12 +150,12 @@ def main():
 
                 _open_add_boost_drawer(page, args.campaign_match)
 
-                # Select product (handle single-product campaigns where product is pre-selected and search box is already visible)
+                # Select product (handle single-product campaigns where product is pre-selected inside the right-hand drawer x>500)
                 def _find_fg_search_box():
                     all_s_tmp = page.locator("input[placeholder*='搜索']")
                     for si_tmp in range(all_s_tmp.count()):
                         sb_tmp = all_s_tmp.nth(si_tmp).bounding_box()
-                        if sb_tmp and sb_tmp["width"] > 100 and sb_tmp["y"] > 350:
+                        if sb_tmp and sb_tmp["width"] > 100 and sb_tmp["x"] > 500 and sb_tmp["y"] > 350:
                             return all_s_tmp.nth(si_tmp)
                     return None
 
