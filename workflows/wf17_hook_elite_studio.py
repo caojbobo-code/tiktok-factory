@@ -1494,8 +1494,8 @@ def render_comment_bubble_png(comment_vi: str, out_png: Path, user_handle: str =
     draw = ImageDraw.Draw(img)
     bx0, by0 = 26, 178
     bw = 420
-    f_hdr = load_font(17, bold=False)
-    f_txt = load_font(23, bold=True)
+    f_hdr = load_vn_font(17, bold=False)
+    f_txt = load_vn_font(23, bold=True)
     # Wrap Vietnamese comment cleanly into 2-3 lines inside bubble
     words = (comment_vi or "").strip().split()
     lines: list[str] = []
@@ -1516,7 +1516,7 @@ def render_comment_bubble_png(comment_vi: str, out_png: Path, user_handle: str =
     draw_rounded_box(draw, [bx0, by0, bx0 + bw, by0 + bh], radius=16, fill=(255, 255, 255, 242), outline=(226, 232, 240, 255), width=2)
     # Small pink/coral avatar dot + native header line
     draw.ellipse([bx0 + 14, by0 + 13, bx0 + 38, by0 + 37], fill=(244, 63, 94, 255))
-    draw.text((bx0 + 21, by0 + 15), "T", font=load_font(16, bold=True), fill=(255, 255, 255, 255))
+    draw.text((bx0 + 21, by0 + 15), "T", font=load_vn_font(16, bold=True), fill=(255, 255, 255, 255))
     draw.text((bx0 + 46, by0 + 16), f"Trả lời bình luận của {user_handle}", font=f_hdr, fill=(100, 116, 139, 255))
     y_t = by0 + 46
     for ln in lines:
