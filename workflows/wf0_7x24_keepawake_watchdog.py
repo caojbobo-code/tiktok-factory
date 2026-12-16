@@ -301,7 +301,7 @@ def _run_zero_token_crons(py: str) -> list[str]:
         ("wf27d_7d_horse_race", [(20, 15)], 15, [py, "-u", str(ROOT / "workflows/wf27d_ab_lane_horse_race.py"), "--post-hub"], r"wf27d_ab_lane_horse_race\.py"),
         ("wf27c_nightly_4080_vlm", [(2, 30)], 20, [py, "-u", str(ROOT / "workflows/wf27c_1000_crosscat_engine.py"), "--stage", "classify_vlm"], r"wf27c_1000_crosscat_engine\.py"),
         ("wf27c_nightly_4080_report", [(3, 15)], 20, [py, "-u", str(ROOT / "workflows/wf27c_1000_crosscat_engine.py"), "--stage", "report"], r"wf27c_1000_crosscat_engine\.py"),
-        ("wf24b_multiregion_shots", [(3, 45)], 20, [py, "-u", str(ROOT / "workflows/wf24b_multiregion_shot_harvester.py"), "--skus", "bathroom_magic_eraser_vn,oval_face_sponge_vn,laptop_stand_mini_vn,dishcloth_zero_vn,eyebrow_razor_fulltest", "--max-videos", "25", "--target-clips", "400", "--workers", "4"], r"wf24b_multiregion_shot_harvester\.py"),
+        ("wf24b_multiregion_shots", [(3, 45)], 20, [py, "-u", str(ROOT / "workflows/wf24b_multiregion_shot_harvester.py"), "--skus", "bathroom_magic_eraser_vn,laptop_stand_mini_vn,dishcloth_zero_vn,oval_face_sponge_vn,eyebrow_razor_fulltest", "--max-videos", "40", "--target-clips", "500", "--workers", "4", "--skip-yt"], r"wf24b_multiregion_shot_harvester\.py"),
     ]
 
     dirty = False
