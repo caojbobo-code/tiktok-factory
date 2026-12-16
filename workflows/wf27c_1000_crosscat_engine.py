@@ -591,6 +591,13 @@ def _extract_rgb(mp4: Path, ts: float, w: int = 160, h: int = 284) -> np.ndarray
 def _analyze_ffmpeg_one(rec: tuple) -> dict:
     """Measure complete shot-by-shot cuts, motion, luminance jumps, audio/voice/BGM ratio, and render 6-frame strip."""
     vid, cat, local_mp4 = rec
+    try:
+        return _analyze_ffmpeg_one_inner(vid, cat, local_mp4)
+    except Exception:
+        return {"video_id": vid, "ok": False}
+
+
+def _analyze_ffmpeg_one_inner(vid: str, cat: str, local_mp4: str) -> dict:
     mp4 = Path(local_mp4)
     if not mp4.exists():
         return {"video_id": vid, "ok": False}
@@ -893,12 +900,65 @@ def _deterministic_tag(row: dict) -> dict:
     }
 
 
+def _signal_score(r: dict) -> float:
+    """Unified 0-100 performance score.
+    NOTE: TikTok Creative Center `ctr_pct` is Top-X% ranking (1 = Top 1% BEST, 98 = Bottom 2% WORST)!"""
+    src = str(r.get("source") or "")
+    ctr = float(r.get("ctr_pct") or 0.0)
+    orders = int(r.get("orders") or 0)
+    likes = int(r.get("likes") or 0)
+    if src.startswith("cc_topads"):
+        if ctr > 0:
+            return round(max(1.0, 101.0 - min(ctr, 100.0)), 2)
+        return round(min(70.0, math.log1p(max(0, likes)) * 6.0), 2)
+    if src.startswith("fastmoss"):
+        return 92.0
+    # Local shop ground truth: real orders dominate; cap tiny-impression CTR outliers at 10%
+    eff_ctr = ctr if ctr <= 15.0 else 0.0
+    return round(min(100.0, orders * 12.0 + eff_ctr * 8.0), 2)
+
+
+def _is_high_performer(r: dict) -> bool:
+    src = str(r.get("source") or "")
+    ctr = float(r.get("ctr_pct") or 0.0)
+    orders = int(r.get("orders") or 0)
+    if src.startswith("cc_topads"):
+        return 0.0 < ctr <= 5.0  # TikTok Official Top 5% CTR paid e-commerce ads!
+    if src.startswith("fastmoss"):
+        return True
+    return orders >= 2 or (2.5 <= ctr <= 15.0)
+
+
+def _metric_label(r: dict) -> str:
+    src = str(r.get("source") or "")
+    ctr = float(r.get("ctr_pct") or 0.0)
+    orders = int(r.get("orders") or 0)
+    if src.startswith("cc_topads"):
+        return f"Top {int(round(ctr))}% CTR" if ctr > 0 else f"Likes {int(r.get('likes') or 0)}"
+    if orders > 0:
+        return f"实盘{orders}单"
+    return f"CTR {ctr:.2f}%" if 0 < ctr <= 15 else "对标样本"
+
+
 def stage_classify_vlm(use_vlm: bool = True, max_vlm_batches: int = 80) -> dict:
-    """Stage 4: Batched 4-strip Gemini Flash-Lite visual/framework classifier + deterministic 100% coverage."""
+    """Stage 4: Balanced round-robin 10-category batched Gemini Flash-Lite visual classifier + deterministic 100% coverage."""
     conn = init_db()
     conn.row_factory = sqlite3.Row
-    rows = [dict(r) for r in conn.execute("SELECT * FROM videos WHERE status='analyzed' ORDER BY orders DESC, ctr_pct DESC, likes DESC").fetchall()]
-    print(f"[WF27C CLASSIFY] Videos to classify: {len(rows)} (use_vlm={use_vlm})", flush=True)
+    raw_rows = [dict(r) for r in conn.execute("SELECT * FROM videos WHERE status='analyzed'").fetchall()]
+    # Interleave top-ranked videos round-robin across ALL 10 categories so every category gets equal VLM depth!
+    by_cat = defaultdict(list)
+    for r in raw_rows:
+        by_cat[r["category"]].append(r)
+    for c in by_cat:
+        by_cat[c].sort(key=lambda x: (_signal_score(x), int(x.get("likes") or 0)), reverse=True)
+    rows = []
+    cats_sorted = sorted(by_cat.keys())
+    max_len = max((len(by_cat[c]) for c in cats_sorted), default=0)
+    for i in range(max_len):
+        for c in cats_sorted:
+            if i < len(by_cat[c]):
+                rows.append(by_cat[c][i])
+    print(f"[WF27C CLASSIFY] Videos to classify: {len(rows)} across {len(cats_sorted)} categories (use_vlm={use_vlm})", flush=True)
 
     vlm_ok = 0
     det_ok = 0
@@ -1041,17 +1101,19 @@ def stage_report() -> dict:
     ws1 = wb.active
     ws1.title = "1_全量跨类目逐镜实证总表"
     h1 = [
-        "类目", "视频ID", "来源", "地区", "广告CTR(%)", "点赞/曝光", "本店出单", "时长(s)",
+        "类目", "视频ID", "来源", "地区", "核心表现指标", "综合信号分(0-100)", "点赞/曝光", "本店出单", "时长(s)",
         "镜头数", "均镜(s)", "首刀(s)", "前3s切镜", "0-1s动势", "跨镜亮度跳变",
         "音量(dB)", "静音比%", "配音与音乐结构", "口播起声(s)", "语速(词/s)", "提价时点(s)", "CTA时点(s)",
         "0-3s口播原文(ASR)", "框架结构", "0-3s视觉钩子", "人物与场景", "贴片/字幕风格",
         "物理证明方式", "收口促单方式", "真人/AI质感", "一句爆款拆解公式", "E盘MP4路径", "6帧拆解图路径",
     ]
-    w1 = [16, 22, 16, 7, 11, 12, 9, 9, 8, 9, 8, 9, 10, 12, 9, 8, 22, 11, 10, 11, 11, 34, 18, 16, 16, 18, 16, 16, 12, 38, 46, 46]
+    w1 = [16, 22, 16, 7, 15, 14, 12, 9, 9, 8, 9, 8, 9, 10, 12, 9, 8, 22, 11, 10, 11, 11, 34, 18, 16, 16, 18, 16, 16, 12, 38, 46, 46]
     _style_hdr(ws1, h1, w1)
+    rows.sort(key=lambda x: (x["category"], -_signal_score(x), -int(x.get("likes") or 0)))
     for ri, r in enumerate(rows, 2):
+        sig = _signal_score(r)
         vals = [
-            r["category"], r["video_id"], r["source"], r["region"], r["ctr_pct"],
+            r["category"], r["video_id"], r["source"], r["region"], _metric_label(r), sig,
             r["views"] or r["likes"], r["orders"], r["duration_s"],
             r["shot_count"], r["avg_shot_s"], r["first_cut_s"], r["shots_0_3s"],
             r["opening_motion_0_1s"], r["max_luma_jump"],
@@ -1065,21 +1127,21 @@ def stage_report() -> dict:
         for ci, v in enumerate(vals, 1):
             c = ws1.cell(row=ri, column=ci, value=v)
             c.font = body_font
-            if ci == 5 and float(r["ctr_pct"] or 0) >= 2.0:
+            if ci in (5, 6) and _is_high_performer(r):
                 c.fill = win_fill
     ws1.auto_filter.ref = f"A1:{openpyxl.utils.get_column_letter(len(h1))}{len(rows)+1}"
 
     # === SHEET 2: Shot-by-Shot Breakdown for TOP 100 Highest-Signal Videos (10 per category) ===
     ws2 = wb.create_sheet("2_Top100爆款逐镜细表")
-    h2 = ["类目", "视频ID", "框架结构", "CTR(%)/出单", "镜头序号", "开始(s)", "结束(s)", "单镜时长(s)", "画面亮度", "对比度", "较上镜亮度跳变", "镜头阶段角色"]
-    w2 = [16, 22, 18, 13, 10, 9, 9, 12, 10, 10, 14, 18]
+    h2 = ["类目", "视频ID", "框架结构", "核心表现指标", "镜头序号", "开始(s)", "结束(s)", "单镜时长(s)", "画面亮度", "对比度", "较上镜亮度跳变", "镜头阶段角色"]
+    w2 = [16, 22, 18, 15, 10, 9, 9, 12, 10, 10, 14, 18]
     _style_hdr(ws2, h2, w2)
     top100_ids = []
     by_cat_rows = defaultdict(list)
     for r in rows:
         by_cat_rows[r["category"]].append(r)
     for cat_name in sorted(by_cat_rows.keys()):
-        sorted_c = sorted(by_cat_rows[cat_name], key=lambda x: (int(x["orders"] or 0) * 10 + float(x["ctr_pct"] or 0), int(x["likes"] or 0)), reverse=True)
+        sorted_c = sorted(by_cat_rows[cat_name], key=lambda x: (_signal_score(x), int(x["likes"] or 0)), reverse=True)
         top100_ids.extend(sorted_c[:10])
     ri2 = 2
     for r in top100_ids:
@@ -1090,15 +1152,15 @@ def stage_report() -> dict:
         dur = max(1.0, float(r["duration_s"] or 1.0))
         for sidx, s0, s1, ds, ml, ct, lj in srows:
             role = "0-3s黄金钩子" if s0 < 3.0 else ("尾段收口CTA" if s1 >= dur - 4.0 else "中段实操证明")
-            metric = f"{r['orders']}单" if int(r["orders"] or 0) > 0 else f"CTR {r['ctr_pct']}%"
+            metric = _metric_label(r)
             for ci, v in enumerate([r["category"], r["video_id"], r["framework_code"], metric, f"镜#{sidx}", s0, s1, ds, ml, ct, lj, role], 1):
                 ws2.cell(row=ri2, column=ci, value=v).font = body_font
             ri2 += 1
 
     # === SHEET 3: Cross-Category Empirical Pivot Tables (Fact-Backed Rules!) ===
     ws3 = wb.create_sheet("3_跨类目铁律交叉透视表")
-    h3 = ["分析维度", "标签分组", "样本数(条)", "占比(%)", "中位时长(s)", "中位均镜(s)", "平均0-1s动势", "平均CTR(%)", "高表现率(CTR>=1.5%或出单)", "实战结论"]
-    w3 = [18, 24, 11, 10, 12, 12, 13, 12, 22, 34]
+    h3 = ["分析维度", "标签分组", "样本数(条)", "占比(%)", "中位时长(s)", "中位均镜(s)", "平均0-1s动势", "平均信号分", "高表现率(Top5%CTR/实盘出单)", "实战结论"]
+    w3 = [18, 24, 11, 10, 12, 12, 13, 12, 24, 34]
     _style_hdr(ws3, h3, w3)
 
     def _med(vals):
@@ -1147,17 +1209,17 @@ def stage_report() -> dict:
             med_dur = _med([x["duration_s"] for x in items])
             med_shot = _med([x["avg_shot_s"] for x in items])
             avg_mot = _avg([x["opening_motion_0_1s"] for x in items])
-            ctrs = [float(x["ctr_pct"] or 0) for x in items if float(x["ctr_pct"] or 0) > 0]
-            avg_ctr = round(sum(ctrs) / len(ctrs), 2) if ctrs else 0.0
-            win_rate = round(sum(1 for x in items if float(x["ctr_pct"] or 0) >= 1.5 or int(x["orders"] or 0) > 0) / n * 100.0, 1)
-            verdict = "★核心主力模板" if (pct >= 12 and win_rate >= 25) else ("高潜力放大" if win_rate >= 30 else ("常规储备" if win_rate >= 15 else "谨慎/控比"))
-            row_vals = [dim_name, g_lbl, n, pct, med_dur, med_shot, avg_mot, avg_ctr, f"{win_rate}%", verdict]
+            sigs = [_signal_score(x) for x in items]
+            avg_sig = round(sum(sigs) / len(sigs), 1) if sigs else 0.0
+            win_rate = round(sum(1 for x in items if _is_high_performer(x)) / n * 100.0, 1)
+            verdict = "★核心主力模板" if (pct >= 12 and win_rate >= 60) else ("高胜率放大" if win_rate >= 65 else ("常规储备" if win_rate >= 45 else "谨慎/控比"))
+            row_vals = [dim_name, g_lbl, n, pct, med_dur, med_shot, avg_mot, avg_sig, f"{win_rate}%", verdict]
             for ci, v in enumerate(row_vals, 1):
                 c = ws3.cell(row=ri3, column=ci, value=v)
                 c.font = body_font
                 if verdict.startswith("★"):
                     c.fill = win_fill
-            dim_list.append({"label": g_lbl, "n": n, "pct": pct, "med_dur": med_dur, "med_shot": med_shot, "avg_ctr": avg_ctr, "win_rate": win_rate})
+            dim_list.append({"label": g_lbl, "n": n, "pct": pct, "med_dur": med_dur, "med_shot": med_shot, "avg_sig": avg_sig, "win_rate": win_rate})
             ri3 += 1
         pivot_summary[dim_name] = dim_list
 
@@ -1200,40 +1262,39 @@ def stage_report() -> dict:
 
     # === SHEET 5: Audio / Voiceover / Music Empirical Distribution ===
     ws5 = wb.create_sheet("5_配音与音乐实证分布")
-    h5 = ["音频/配音/音乐模式", "样本数", "占比(%)", "中位音量(dB)", "平均静音比%", "中位口播起声(s)", "中位语速(词/s)", "平均CTR(%)", "适用类目建议"]
-    w5 = [26, 9, 10, 12, 12, 14, 13, 12, 34]
+    h5 = ["音频/配音/音乐模式", "样本数", "占比(%)", "中位音量(dB)", "平均静音比%", "中位口播起声(s)", "中位语速(词/s)", "高表现率(Top5%/出单)", "适用类目建议"]
+    w5 = [26, 9, 10, 12, 12, 14, 13, 18, 34]
     _style_hdr(ws5, h5, w5)
     au_groups = defaultdict(list)
     for r in rows:
         au_groups[r["audio_style"] or "未分类"].append(r)
     for ri5, (albl, items) in enumerate(sorted(au_groups.items(), key=lambda kv: len(kv[1]), reverse=True), 2):
-        ctrs = [float(x["ctr_pct"] or 0) for x in items if float(x["ctr_pct"] or 0) > 0]
         sp_s = [float(x["speech_start_s"]) for x in items if float(x["speech_start_s"] or -1) >= 0]
         wps_l = [float(x["words_per_sec"]) for x in items if float(x["words_per_sec"] or 0) > 0]
         dbs = [float(x["audio_mean_db"]) for x in items if float(x["audio_mean_db"] or -99) > -60]
         top_cats = " / ".join(k for k, _ in Counter(x["category"] for x in items).most_common(3))
+        wr5 = round(sum(1 for x in items if _is_high_performer(x)) / max(1, len(items)) * 100.0, 1)
         vals5 = [
             albl, len(items), round(len(items) / tot_n * 100.0, 1),
             round(statistics.median(dbs), 1) if dbs else -16.0,
             _avg([x["silence_ratio_pct"] for x in items]),
             round(statistics.median(sp_s), 2) if sp_s else -1.0,
             round(statistics.median(wps_l), 2) if wps_l else 0.0,
-            round(sum(ctrs) / len(ctrs), 2) if ctrs else 0.0,
+            f"{wr5}%",
             top_cats,
         ]
         for ci, v in enumerate(vals5, 1):
             ws5.cell(row=ri5, column=ci, value=v).font = body_font
 
-    # === SHEET 6: Good Top 20% vs Bad Bottom 20% Quantitative Contrast ===
+    # === SHEET 6: Good Top 20% vs Bad Bottom 20% Quantitative Contrast (True Direction!) ===
     ws6 = wb.create_sheet("6_TOP20%高表现vsBOTTOM20%对比")
-    h6 = ["对比指标", "TOP 20% 高表现组(高CTR/出单)", "BOTTOM 20% 低表现组", "差值/方向", "实证结论与行动指令"]
-    w6 = [24, 24, 24, 16, 44]
+    h6 = ["对比指标", "TOP 20% 爆款高表现组(Top1-2%CTR/高出单)", "BOTTOM 20% 低表现对照组(低CTR/0单)", "差值/方向", "实证结论与行动指令"]
+    w6 = [24, 28, 28, 16, 44]
     _style_hdr(ws6, h6, w6)
-    scored = [r for r in rows if float(r["ctr_pct"] or 0) > 0 or int(r["orders"] or 0) > 0]
-    scored.sort(key=lambda x: (int(x["orders"] or 0) * 5 + float(x["ctr_pct"] or 0)), reverse=True)
-    k20 = max(20, len(scored) // 5)
+    scored = sorted(rows, key=lambda x: (_signal_score(x), int(x.get("likes") or 0)), reverse=True)
+    k20 = max(50, len(scored) // 5)
     top20 = scored[:k20]
-    bot20 = scored[-k20:] if len(scored) >= 2 * k20 else rows[-k20:]
+    bot20 = scored[-k20:]
     contrast_metrics = [
         ("样本数(条)", len(top20), len(bot20), "对照样本", "大样本统计对比"),
         ("中位总时长(s)", _med([x["duration_s"] for x in top20]), _med([x["duration_s"] for x in bot20]), "时长甜区", "锁定 TOP20% 主力时长带，避免过长拖沓"),
@@ -1308,11 +1369,11 @@ def stage_report() -> dict:
             f"| **{cname}** | {g['n']} | {g['med_dur']}s | {g['med_shots']} | **{g['med_avg_shot']}s** | {g['vo_pct']}% | {g['top_fw']} | {g['top_hv']} | {g['top_au']} | {g['top_ct']} |"
         )
     fw_lines = [
-        f"- **{x['label']}**：`{x['n']}` 条（占 `{x['pct']}%`）｜中位时长 `{x['med_dur']}s`｜中位均镜 `{x['med_shot']}s`｜平均 CTR `{x['avg_ctr']}%`｜高表现率 `{x['win_rate']}%`"
+        f"- **{x['label']}**：`{x['n']}` 条（占 `{x['pct']}%`）｜中位时长 `{x['med_dur']}s`｜中位均镜 `{x['med_shot']}s`｜平均信号分 `{x['avg_sig']}`｜Top5%/出单胜率 `{x['win_rate']}%`"
         for x in (pivot_summary.get("框架结构") or [])[:8]
     ]
     au_lines = [
-        f"- **{x['label']}**：`{x['n']}` 条（占 `{x['pct']}%`）｜中位时长 `{x['med_dur']}s`｜平均 CTR `{x['avg_ctr']}%`｜高表现率 `{x['win_rate']}%`"
+        f"- **{x['label']}**：`{x['n']}` 条（占 `{x['pct']}%`）｜中位时长 `{x['med_dur']}s`｜平均信号分 `{x['avg_sig']}`｜Top5%/出单胜率 `{x['win_rate']}%`"
         for x in (pivot_summary.get("配音与音乐结构") or [])[:6]
     ]
     sop_md = f"""# 09 · {tot_n} 条跨类目爆款逐镜实证总纲与批量生产/审片 SOP（自动实证生成）
@@ -1390,7 +1451,7 @@ def main() -> int:
     if args.stage in ("download", "all"):
         stage_download(workers=args.workers)
     if args.stage in ("analyze_local", "all"):
-        stage_analyze_local(workers=min(6, args.workers), run_asr=not args.no_asr)
+        stage_analyze_local(workers=min(8, args.workers), run_asr=not args.no_asr)
     if args.stage in ("classify_vlm", "all"):
         stage_classify_vlm(use_vlm=not args.no_vlm)
     if args.stage in ("report", "all"):
