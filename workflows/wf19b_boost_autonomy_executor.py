@@ -122,27 +122,31 @@ def _find_row_kebab_and_open_edit(
                         const cx = r.x + r.width / 2;
                         const t = (el.innerText || el.textContent || '').trim();
                         const isBtn = (tag === 'button' || tag.startsWith('ks-button') || el.getAttribute('role') === 'button' || tag === 'svg' || (tag === 'span' && el.querySelector && el.querySelector('svg')));
-                        // Strict ⋮ kebab icon filter: empty text, compact square <=36px, inside drawer left-column (x < 390)
-                        if (isBtn && !t && r.x >= 240 && r.x < 390 && r.width >= 10 && r.width <= 36 && r.height >= 10 && r.height <= 36) {
+                        // Strict ⋮ kebab icon filter: empty text, compact square <=36px, inside drawer action column (x=240..465)
+                        if (isBtn && !t && r.x >= 240 && r.x <= 465 && r.width >= 10 && r.width <= 36 && r.height >= 10 && r.height <= 36) {
                             btns.push({x: cx, y: cy, tag});
                         }
                         if (!t) continue;
-                        if (t === '数据分析' && r.x < 360 && r.width < 120 && r.height < 60) {
+                        // Drawer rows sit at x~330 (left of background campaign table at x~349)
+                        if (t === '数据分析' && r.x >= 260 && r.x <= 345 && r.width < 120 && r.height < 60) {
                             ana.push({x: r.x, y: r.y, w: r.width, h: r.height, cy});
                         } else if (r.height < 120 && t.length <= 260) {
-                            texts.push({cy, t});
+                            texts.push({cy, t: t.replace(/\s+/g, ' ').trim()});
                         }
                     }
                 }
                 walk(document);
                 ana.sort((a, b) => a.cy - b.cy);
 
+                const normFull = (fullSnip || '').replace(/\s+/g, ' ').trim();
+                const normShort = (shortSnip || '').replace(/\s+/g, ' ').trim();
                 const candidates = [];
                 for (const ab of ana) {
                     const axRight = ab.x + ab.w;
                     let bestBtn = null, bestDx = 9999;
                     for (const b of btns) {
-                        if (Math.abs(b.y - ab.cy) <= 22 && b.x > axRight + 2 && b.x < axRight + 110) {
+                        // In boost drawer, ⋮ sits immediately right of 数据分析 (center dx ~ 15px, always < 48px)
+                        if (Math.abs(b.y - ab.cy) <= 18 && b.x > axRight + 2 && b.x < axRight + 48) {
                             const dx = b.x - axRight;
                             if (dx < bestDx) { bestDx = dx; bestBtn = b; }
                         }
@@ -150,12 +154,13 @@ def _find_row_kebab_and_open_edit(
                     // Skip stopped/non-editable rows (no live ⋮ button next to 数据分析!)
                     if (!bestBtn) continue;
 
-                    const rowTexts = texts.filter(x => Math.abs(x.cy - ab.cy) <= 28).map(x => x.t);
+                    // Row title & item_id sit ~20px above 数据分析 (cy range -36..+24)
+                    const rowTexts = texts.filter(x => x.cy >= ab.cy - 38 && x.cy <= ab.cy + 26).map(x => x.t);
                     const joined = rowTexts.join(' | ');
                     let score = 0;
                     if (iid && iid.length >= 6 && joined.includes(iid)) score += 100;
-                    if (fullSnip && fullSnip.length >= 12 && joined.includes(fullSnip)) score += 60;
-                    else if (shortSnip && shortSnip.length >= 6 && joined.includes(shortSnip)) score += 30;
+                    if (normFull && normFull.length >= 12 && joined.includes(normFull)) score += 60;
+                    else if (normShort && normShort.length >= 6 && joined.includes(normShort)) score += 30;
                     if (score <= 0) continue;
                     for (const st of (spendTokens || [])) {
                         if (st && joined.includes(st)) { score += 40; break; }

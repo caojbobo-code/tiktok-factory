@@ -80,6 +80,7 @@ EXCLUDED_DOMAINS = (
 # Strict filter to keep Standalone Pool 100% physical e-commerce products (zero herbal/medical/food/scam)
 NOISE_RE = re.compile(
     r"(vay\s*tiền|tín\s*dụng|cá\s*cược|casino|bất\s*động\s*sản|tuyển\s*dụng|khóa\s*học|"
+    r"học\s*thêm|lớp\s*học|giáo\s*viên|kiếm\s*tiền|làm\s*youtube|xây\s*kênh|luyện\s*thi|học\s*tiếng|gia\s*sư|cộng\s*tác\s*viên|"
     r"thẩm\s*mỹ\s*viện|nha\s*khoa|tiểu\s*đêm|mỡ\s*máu|u\s*xơ|u\s*nang|xương\s*khớp|viêm\s*xoang|"
     r"tiểu\s*đường|dạ\s*dày|đại\s*tràng|đông\s*y|dược\s*liệu|thảo\s*dược\s*trị|trị\s*nám|"
     r"tàn\s*nhang|nám\s*má|giảm\s*cân|tăng\s*cân|sinh\s*lý|du\s*lịch|tour\s*2n1đ|homestay|"
