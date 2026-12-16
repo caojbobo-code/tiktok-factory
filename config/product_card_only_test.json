@@ -233,8 +233,9 @@
       "product_card_only": true,
       "no_affiliate_samples": true,
       "no_videos": true,
-      "target_gmvmax_roi": 2.2,
+      "target_gmvmax_roi": 2.0,
       "daily_budget_vnd": 100000,
+      "gmvmax_campaign_name": "商品 GMV Max_纯商品卡V5_魔力擦B_ROI2.0_100K",
       "published_at_vn": "2026-12-15 17:11:09 (UTC+7)"
     },
     "pc_v5_magic_eraser_c": {
@@ -271,8 +272,9 @@
       "product_card_only": true,
       "no_affiliate_samples": true,
       "no_videos": true,
-      "target_gmvmax_roi": 2.2,
+      "target_gmvmax_roi": 2.0,
       "daily_budget_vnd": 100000,
+      "gmvmax_campaign_name": "商品 GMV Max_纯商品卡V5_魔力擦C_ROI2.0_100K",
       "published_at_vn": "2026-12-15 17:12:40 (UTC+7)"
     },
     "pc_v5_laptop_stand_c": {
@@ -321,8 +323,9 @@
       "product_card_only": true,
       "no_affiliate_samples": true,
       "no_videos": true,
-      "target_gmvmax_roi": 2.2,
+      "target_gmvmax_roi": 2.0,
       "daily_budget_vnd": 100000,
+      "gmvmax_campaign_name": "商品 GMV Max_纯商品卡V5_支架C_ROI2.0_100K",
       "published_at_vn": "2026-12-15 17:13:47 (UTC+7)"
     }
   }

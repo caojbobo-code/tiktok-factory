@@ -97,9 +97,21 @@ def create_single_sku_gmvmax(
                     except Exception:
                         pass
 
-            # Search product_id in modal search box
-            search_inp = pg.locator("input[placeholder*='商品'], input[placeholder*='ID'], input[placeholder*='搜索']").last
-            if search_inp.count() > 0:
+            # Search product_id in visible modal search box (never hidden TikTok username input!)
+            search_inp = None
+            cand_inps = pg.locator("input[placeholder*='商品'], input[placeholder*='ID'], input[placeholder*='搜索']")
+            for si in range(cand_inps.count()):
+                el = cand_inps.nth(si)
+                try:
+                    ph = el.get_attribute("placeholder") or ""
+                    if "用户名" in ph or "TikTok" in ph:
+                        continue
+                    bb = el.bounding_box()
+                    if bb and bb["width"] > 80 and bb["height"] > 15:
+                        search_inp = el
+                except Exception:
+                    continue
+            if search_inp is not None:
                 search_inp.fill(product_id)
                 search_inp.press("Enter")
                 pg.wait_for_timeout(2500)

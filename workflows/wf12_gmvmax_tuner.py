@@ -155,9 +155,38 @@ def read_campaigns(page):
 
     today_vn = (datetime.now(timezone.utc) + timedelta(hours=7)).strftime("%Y-%m-%d")
     today_map = {}
+    full_map = {}
     if captured.get("url") and captured.get("post_data"):
         try:
-            body = json.loads(captured["post_data"])
+            body_full = json.loads(captured["post_data"])
+            def _set_page50(obj):
+                if isinstance(obj, dict):
+                    for k, v in list(obj.items()):
+                        if k in ("page_size", "pageSize", "limit"):
+                            obj[k] = 50
+                        elif k in ("page", "page_num", "pageNo"):
+                            obj[k] = 1
+                        elif isinstance(v, (dict, list)):
+                            _set_page50(v)
+                elif isinstance(obj, list):
+                    for item in obj:
+                        _set_page50(item)
+            _set_page50(body_full)
+            full_resp = page.evaluate(
+                """async ([url, body]) => {
+                    const r = await fetch(url, {
+                        method: 'POST',
+                        headers: {'content-type': 'application/json'},
+                        credentials: 'include',
+                        body: JSON.stringify(body)
+                    });
+                    return await r.json();
+                }""",
+                [captured["url"], body_full],
+            )
+            full_map = _parse_xhr_rows(full_resp)
+
+            body = json.loads(json.dumps(body_full))
             def _set_date(obj):
                 if isinstance(obj, dict):
                     for k, v in obj.items():
@@ -278,6 +307,47 @@ def read_campaigns(page):
                     "ad_balance_vnd": ad_balance_vnd,
                     "low_balance_alert": (ad_balance_vnd < LOW_BALANCE_ALERT_VND) if ad_balance_vnd is not None else None,
                     "raw": seg})
+
+    # Include Page 2+ campaigns returned by XHR (`page_size=50`) that weren't rendered on DOM page 1
+    seen_names = {c["name"] for c in out}
+    def _f2(v):
+        try:
+            return float(v)
+        except Exception:
+            return None
+    def _i2(v):
+        try:
+            return int(float(v))
+        except Exception:
+            return None
+    for nm, fd in (full_map or today_map).items():
+        if nm in seen_names:
+            continue
+        td = today_map.get(nm, {})
+        st_raw = str(fd.get("campaign_status") or fd.get("operation_status") or td.get("campaign_status") or "")
+        st_zh = "已暂停" if any(k in st_raw.upper() for k in ("DISABLE", "PAUSE", "STOP", "2")) else "已生效"
+        live_bid = _f2(td.get("template_ad_roas_bid") or fd.get("template_ad_roas_bid"))
+        m = re.search(r"ROI(\d+(?:\.\d+)?)", nm)
+        out.append({
+            "name": nm,
+            "status": st_zh,
+            "budget": _i2(td.get("budget") or fd.get("budget") or fd.get("daily_budget")),
+            "cost": _i2(fd.get("stats_total_cost") or td.get("stats_total_cost")) or 0,
+            "roi_target": live_bid if live_bid is not None else (float(m.group(1)) if m else None),
+            "roi_target_source": "live_xhr_page2+",
+            "today_vn": today_vn,
+            "today_cost": _i2(td.get("stats_total_cost")) or 0,
+            "today_basic_cost": _i2(td.get("basic_cost")) or 0,
+            "today_boost_cost": _i2(td.get("all_boost_cost") or td.get("creative_nobid_cost")) or 0,
+            "today_gmv": _i2(td.get("onsite_roi2_shopping_value")) or 0,
+            "today_orders": _i2(td.get("onsite_roi2_shopping_sku")) or 0,
+            "today_roi": _f2(td.get("onsite_roi2_total_cost_shopping")) or 0.0,
+            "today_basic_roi": _f2(td.get("basic_onsite_roi2_shopping")) or 0.0,
+            "boost_sessions": _i2(td.get("creative_boost_session_count")) or 0,
+            "ad_balance_vnd": ad_balance_vnd,
+            "low_balance_alert": (ad_balance_vnd < LOW_BALANCE_ALERT_VND) if ad_balance_vnd is not None else None,
+            "raw": ["xhr_page2+"],
+        })
     return out
 
 

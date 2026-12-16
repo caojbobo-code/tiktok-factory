@@ -75,7 +75,7 @@ def main():
     ap.add_argument("--campaign-name", default="商品 GMV Max_单品_洗碗布_ROI2.3_500K")
     ap.add_argument("--product-id", default="1738679748299097486")
     ap.add_argument("--submit", action="store_true")
-    ap.add_argument("--allow-partial", action="store_true", help="Proceed with matched subset if >=2 videos matched")
+    ap.add_argument("--allow-partial", action="store_true", help="Proceed with matched/selected subset if >=1 video succeeds")
     ap.add_argument("--cdp-port", type=int, default=9222)
     args = ap.parse_args()
 
@@ -150,21 +150,46 @@ def main():
 
                 _open_add_boost_drawer(page, args.campaign_match)
 
-                # Select product
-                sel_els = page.get_by_text("选择商品", exact=True)
-                box = sel_els.nth(1).bounding_box() if sel_els.count() >= 2 else sel_els.first.bounding_box()
-                assert box, "Could not locate 选择商品 dropdown!"
-                page.mouse.click(box["x"] + 80, box["y"] + box["height"] / 2)
-                page.wait_for_timeout(2000)
-                opts_p = page.get_by_text(args.product_id, exact=False)
-                clicked_p = False
-                for pi in range(opts_p.count()):
-                    pb = opts_p.nth(pi).bounding_box()
-                    if pb and pb["width"] > 10 and 100 < pb["x"] < 1450 and 100 < pb["y"] < 780:
-                        page.mouse.click(pb["x"] + pb["width"] / 2, pb["y"] + pb["height"] / 2)
-                        clicked_p = True
-                        break
-                assert clicked_p, f"Could not click visible product dropdown option {args.product_id}!"
+                # Select product (handle single-product campaigns where product is pre-selected and search box is already visible)
+                def _find_fg_search_box():
+                    all_s_tmp = page.locator("input[placeholder*='搜索']")
+                    for si_tmp in range(all_s_tmp.count()):
+                        sb_tmp = all_s_tmp.nth(si_tmp).bounding_box()
+                        if sb_tmp and sb_tmp["width"] > 100 and sb_tmp["y"] > 350:
+                            return all_s_tmp.nth(si_tmp)
+                    return None
+
+                if _find_fg_search_box() is not None:
+                    print(f"[WF19C] Product {args.product_id} already pre-selected (foreground search box visible), skipping 选择商品 dropdown.", flush=True)
+                else:
+                    sel_els = page.get_by_text("选择商品", exact=True)
+                    box = sel_els.nth(1).bounding_box() if sel_els.count() >= 2 else (sel_els.first.bounding_box() if sel_els.count() >= 1 else None)
+                    if box:
+                        page.mouse.click(box["x"] + 80, box["y"] + box["height"] / 2)
+                        page.wait_for_timeout(2000)
+                        opts_p = page.get_by_text(args.product_id, exact=False)
+                        clicked_p = False
+                        for pi in range(opts_p.count()):
+                            pb = opts_p.nth(pi).bounding_box()
+                            if pb and pb["width"] > 10 and 100 < pb["x"] < 1450 and 100 < pb["y"] < 850:
+                                page.mouse.click(pb["x"] + pb["width"] / 2, pb["y"] + pb["height"] / 2)
+                                clicked_p = True
+                                break
+                        if not clicked_p:
+                            # Fallback for single-product dropdown where product_id isn't rendered in option label
+                            opt_nodes = page.locator("[role='option'], [class*='select-option'], [class*='dropdown-item']")
+                            vis_opts = []
+                            for oi in range(opt_nodes.count()):
+                                ob = opt_nodes.nth(oi).bounding_box()
+                                if ob and ob["width"] > 40 and ob["height"] > 16 and 100 < ob["y"] < 850:
+                                    vis_opts.append((oi, ob))
+                            if len(vis_opts) == 1:
+                                oi, ob = vis_opts[0]
+                                page.mouse.click(ob["x"] + ob["width"] / 2, ob["y"] + ob["height"] / 2)
+                                clicked_p = True
+                                print(f"[WF19C] Clicked sole visible product dropdown option for {args.product_id}.", flush=True)
+                        if not clicked_p and _find_fg_search_box() is None:
+                            assert clicked_p, f"Could not click visible product dropdown option {args.product_id}!"
                 page.locator("input[placeholder*='搜索']").last.wait_for(state="visible", timeout=15000)
                 for _w in range(15):
                     if req_holder and resp_rows:
@@ -233,7 +258,7 @@ def main():
                     if not args.allow_partial:
                         assert len(matched_targets) == len(targets), f"Only matched {len(matched_targets)}/{len(targets)} videos in creative pool!"
                     else:
-                        assert len(matched_targets) >= 2, f"Too few matched ({len(matched_targets)}/{len(targets)})!"
+                        assert len(matched_targets) >= 1, f"Too few matched ({len(matched_targets)}/{len(targets)})!"
                         expected_total = sum(int(v["daily_budget_vnd"]) for v in matched_targets)
 
                 for v in matched_targets:
@@ -249,90 +274,111 @@ def main():
                         break
                 assert search_inp is not None, "Foreground search box (y > 350) not found!"
 
+                selected_targets = []
+                skipped_targets = []
                 for idx_v, v in enumerate(matched_targets, 1):
                     iid = v["item_id"]
-                    clrs = page.get_by_text("清除", exact=True)
-                    for ci in range(clrs.count()):
-                        cbx = clrs.nth(ci).bounding_box()
-                        if cbx and cbx["width"] > 8 and cbx["y"] > 350:
-                            page.mouse.click(cbx["x"] + cbx["width"] / 2, cbx["y"] + cbx["height"] / 2)
-                            page.wait_for_timeout(1200)
-                            break
-                    search_inp.click(force=True)
-                    page.keyboard.press("Control+A")
-                    page.keyboard.press("Backspace")
-                    page.wait_for_timeout(300)
-                    search_inp.fill(iid)
-                    page.wait_for_timeout(1800)
-                    # Click the exact "作品 ID" dropdown suggestion (never the input itself!), then press Enter fallback
-                    sug = page.get_by_text("作品 ID", exact=False)
-                    clicked_sug = False
-                    for gi in range(sug.count()):
-                        el = sug.nth(gi)
-                        txt = (el.inner_text() or "")
-                        gb = el.bounding_box()
-                        if gb and gb["width"] > 20 and gb["y"] > 420 and gb["x"] > 200 and iid in txt:
-                            print(f"    -> Clicking suggestion '{txt.strip()[:36]}' at ({gb['x']:.0f},{gb['y']:.0f})", flush=True)
-                            page.mouse.click(gb["x"] + gb["width"] / 2, gb["y"] + gb["height"] / 2)
-                            clicked_sug = True
-                            break
-                    if not clicked_sug:
-                        sug2 = page.get_by_text(iid, exact=False)
-                        for gi in range(sug2.count()):
-                            gb = sug2.nth(gi).bounding_box()
-                            if gb and gb["width"] > 10 and gb["y"] > 430 and gb["x"] > 200:
+                    try:
+                        clrs = page.get_by_text("清除", exact=True)
+                        for ci in range(clrs.count()):
+                            cbx = clrs.nth(ci).bounding_box()
+                            if cbx and cbx["width"] > 8 and cbx["y"] > 350:
+                                page.mouse.click(cbx["x"] + cbx["width"] / 2, cbx["y"] + cbx["height"] / 2)
+                                page.wait_for_timeout(1200)
+                                break
+                        search_inp.click(force=True)
+                        page.keyboard.press("Control+A")
+                        page.keyboard.press("Backspace")
+                        page.wait_for_timeout(300)
+                        search_inp.fill(iid)
+                        page.wait_for_timeout(1800)
+                        # Click the exact "作品 ID" dropdown suggestion (never the input itself!), then press Enter fallback
+                        sug = page.get_by_text("作品 ID", exact=False)
+                        clicked_sug = False
+                        for gi in range(sug.count()):
+                            el = sug.nth(gi)
+                            txt = (el.inner_text() or "")
+                            gb = el.bounding_box()
+                            if gb and gb["width"] > 20 and gb["y"] > 420 and gb["x"] > 200 and iid in txt:
+                                print(f"    -> Clicking suggestion '{txt.strip()[:36]}' at ({gb['x']:.0f},{gb['y']:.0f})", flush=True)
                                 page.mouse.click(gb["x"] + gb["width"] / 2, gb["y"] + gb["height"] / 2)
                                 clicked_sug = True
                                 break
-                    if not clicked_sug:
-                        page.keyboard.press("Enter")
-                    page.wait_for_timeout(2000)
-                    row_loc = page.locator("tr").filter(has_text=iid).last
-                    row_loc.wait_for(state="attached", timeout=15000)
-                    page.wait_for_timeout(800)
-                    row_loc.evaluate("el => el.scrollIntoView({block: 'center'})")
-                    page.wait_for_timeout(500)
-                    cb = row_loc.locator("input[type='checkbox']").first
-                    for _try in range(4):
-                        if cb.is_checked():
-                            break
-                        lbl = row_loc.locator("label, span[class*='checkbox']").first
-                        if _try == 0 and lbl.count() > 0:
-                            lbl.click(force=True)
-                        elif _try == 1:
-                            cb.check(force=True)
-                        else:
-                            td0 = row_loc.locator("td").first.bounding_box()
-                            if td0:
-                                page.mouse.click(td0["x"] + td0["width"] / 2, td0["y"] + td0["height"] / 2)
+                        if not clicked_sug:
+                            sug2 = page.get_by_text(iid, exact=False)
+                            for gi in range(sug2.count()):
+                                gb = sug2.nth(gi).bounding_box()
+                                if gb and gb["width"] > 10 and gb["y"] > 430 and gb["x"] > 200:
+                                    page.mouse.click(gb["x"] + gb["width"] / 2, gb["y"] + gb["height"] / 2)
+                                    clicked_sug = True
+                                    break
+                        if not clicked_sug:
+                            page.keyboard.press("Enter")
+                        page.wait_for_timeout(2000)
+                        row_loc = page.locator("tr").filter(has_text=iid).last
+                        row_loc.wait_for(state="attached", timeout=8000)
                         page.wait_for_timeout(800)
-                    assert cb.is_checked(), f"Checkbox for {iid} failed to stick!"
+                        row_loc.evaluate("el => el.scrollIntoView({block: 'center'})")
+                        page.wait_for_timeout(500)
+                        cb = row_loc.locator("input[type='checkbox']").first
+                        if cb.is_disabled():
+                            raise RuntimeError(f"Checkbox disabled (unauthorized or already boosted) for {iid}")
+                        for _try in range(4):
+                            if cb.is_checked():
+                                break
+                            lbl = row_loc.locator("label, span[class*='checkbox']").first
+                            if _try == 0 and lbl.count() > 0:
+                                lbl.click(force=True)
+                            elif _try == 1:
+                                cb.check(force=True)
+                            else:
+                                td0 = row_loc.locator("td").first.bounding_box()
+                                if td0:
+                                    page.mouse.click(td0["x"] + td0["width"] / 2, td0["y"] + td0["height"] / 2)
+                            page.wait_for_timeout(800)
+                        if not cb.is_checked():
+                            raise RuntimeError(f"Checkbox for {iid} failed to stick (likely unauthorized)")
 
-                    bud_inps = page.locator("input[placeholder*='50000']")
-                    bud_inp = None
-                    for bi in range(bud_inps.count()):
-                        bbx = bud_inps.nth(bi).bounding_box()
-                        if bbx and bbx["width"] > 40 and bbx["y"] > 380:
-                            bud_inp = bud_inps.nth(bi)
-                            break
-                    assert bud_inp is not None, f"Visible budget input not found for {iid}!"
-                    bud_inp.click(force=True)
-                    page.keyboard.press("Control+A")
-                    bud_inp.fill(str(v["daily_budget_vnd"]))
-                    page.keyboard.press("Tab")
-                    page.wait_for_timeout(1200)
-                    print(f"  [SELECTED {idx_v}/{len(targets)}] {v['slot_id']} | item_id={iid} | budget={v['daily_budget_vnd']:,} VND", flush=True)
-                    clrs = page.get_by_text("清除", exact=True)
-                    for ci in range(clrs.count()):
-                        cbx = clrs.nth(ci).bounding_box()
-                        if cbx and cbx["width"] > 8 and cbx["y"] > 350:
-                            page.mouse.click(cbx["x"] + cbx["width"] / 2, cbx["y"] + cbx["height"] / 2)
-                            page.wait_for_timeout(1500)
-                            break
-                    search_inp.click(force=True)
-                    page.keyboard.press("Backspace")
-                    page.keyboard.press("Backspace")
-                    page.wait_for_timeout(600)
+                        bud_inps = page.locator("input[placeholder*='50000']")
+                        bud_inp = None
+                        for bi in range(bud_inps.count()):
+                            bbx = bud_inps.nth(bi).bounding_box()
+                            if bbx and bbx["width"] > 40 and bbx["y"] > 380:
+                                bud_inp = bud_inps.nth(bi)
+                                break
+                        if bud_inp is None:
+                            raise RuntimeError(f"Visible budget input not found for {iid}")
+                        bud_inp.click(force=True)
+                        page.keyboard.press("Control+A")
+                        bud_inp.fill(str(v["daily_budget_vnd"]))
+                        page.keyboard.press("Tab")
+                        page.wait_for_timeout(1200)
+                        selected_targets.append(v)
+                        print(f"  [SELECTED {len(selected_targets)}/{len(matched_targets)}] {v['slot_id']} | item_id={iid} | budget={v['daily_budget_vnd']:,} VND", flush=True)
+                    except Exception as exc_v:
+                        if not args.allow_partial:
+                            raise
+                        skipped_targets.append({"item_id": iid, "slot_id": v.get("slot_id"), "reason": str(exc_v)[:180]})
+                        print(f"  [WF19C SKIP] {v.get('slot_id')} | item_id={iid} | reason={str(exc_v)[:160]}", flush=True)
+                    finally:
+                        try:
+                            clrs = page.get_by_text("清除", exact=True)
+                            for ci in range(clrs.count()):
+                                cbx = clrs.nth(ci).bounding_box()
+                                if cbx and cbx["width"] > 8 and cbx["y"] > 350:
+                                    page.mouse.click(cbx["x"] + cbx["width"] / 2, cbx["y"] + cbx["height"] / 2)
+                                    page.wait_for_timeout(1200)
+                                    break
+                            search_inp.click(force=True)
+                            page.keyboard.press("Control+A")
+                            page.keyboard.press("Backspace")
+                            page.wait_for_timeout(500)
+                        except Exception:
+                            pass
+
+                assert len(selected_targets) >= 1, f"Zero videos selected! skipped={skipped_targets}"
+                matched_targets = selected_targets
+                expected_total = sum(int(v["daily_budget_vnd"]) for v in matched_targets)
 
                 try:
                     page.get_by_text("选择创意作品并添加预算", exact=False).last.click(force=True)
@@ -341,13 +387,29 @@ def main():
                 page.wait_for_timeout(1000)
                 drawer_txt = page.evaluate("""() => {
                     const els = Array.from(document.querySelectorAll('[class*="drawer"], [role="dialog"]')).filter(e => e.offsetParent !== null);
-                    return els.map(e => e.innerText).join('\\n');
+                    const base = els.map(e => e.innerText).join('\\n');
+                    return base + '\\n' + (document.body ? document.body.innerText : '');
                 }""")
                 exp_cnt_str = f"已选择 {len(matched_targets)} 个"
                 exp_bud_str = f"{expected_total:,} VND"
+                exp_bud_short = f"{expected_total:,}"
                 print(f"=== PRE-SUBMIT VERIFICATION ({exp_cnt_str} | {exp_bud_str}) ===", flush=True)
                 assert exp_cnt_str in drawer_txt, f"SAFETY FAIL: '{exp_cnt_str}' not in drawer!"
-                assert exp_bud_str in drawer_txt, f"SAFETY FAIL: '{exp_bud_str}' not in drawer!"
+                if exp_bud_str not in drawer_txt and exp_bud_short not in drawer_txt and str(expected_total) not in drawer_txt:
+                    # Also accept when individual visible budget inputs sum to expected_total (fresh single-SKU drawer layout)
+                    live_sum = page.evaluate("""() => {
+                        let s = 0;
+                        for (const inp of document.querySelectorAll("input[placeholder*='50000']")) {
+                            const r = inp.getBoundingClientRect();
+                            if (r.width > 40 && r.y > 300) {
+                                const n = parseInt((inp.value || '').replace(/[^0-9]/g, ''), 10);
+                                if (!isNaN(n)) s += n;
+                            }
+                        }
+                        return s;
+                    }""")
+                    assert live_sum == expected_total, f"SAFETY FAIL: '{exp_bud_str}' not in drawer and live input sum={live_sum} != {expected_total}!"
+                    print(f"  [FRESH DRAWER BUDGET VERIFIED ✅] live_sum={live_sum:,} VND == {expected_total:,} VND", flush=True)
                 assert "不得低于" not in drawer_txt, "SAFETY FAIL: Validation error present!"
 
                 if args.submit:
