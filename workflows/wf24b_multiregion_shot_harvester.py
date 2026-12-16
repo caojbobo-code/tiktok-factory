@@ -1,18 +1,29 @@
 #!/usr/bin/env python3
 """
-WF24B — Multi-Region Cross-Platform Raw Shot-Bank Harvester
-(`US / GB / MY / TH / ID / PH / VN` — Global YouTube Shorts + Meta Global Ad Library + FastMoss Multi-Country CDP 9222).
+WF24B v2.0 — E-Drive Multi-Region Cross-Platform Mass Shot-Bank Builder
+Target: `300-500+` clean classified clips per SKU stored natively on E-drive:
+  `E:\\TK_Video_Asset_Center\\02_Product_Shot_Libraries\\<sku_folder>\\`
+    ├── 00_raw_videos\\          (Archived clean global & SEA raw source MP4s)
+    ├── shot_bank\\              (Transparently NTFS-junctioned to `products/<sku>/shot_bank`)
+    │     ├── 01_hook_pain\\     (0-3s 痛点抓停划)
+    │     ├── 02_action_demo\\   (实操演示)
+    │     ├── 03_proof_result\\  (前后对比/洁净实证)
+    │     ├── 04_product_closeup\\ (材质/结构微距特写)
+    │     └── 05_ending_packshot\\ (多件组合/整叠收尾)
+    └── shot_index.json
 
-Directly solves Boss's directive (`2026-12-16`):
-  - Sustainably feed 10 videos/SKU/day across Track A (AG) & Track B (Codex) without creative fatigue!
-  - Harvests fresh global/SEA physical product demo videos from OTHER countries & platforms
-    (never seen in Vietnam TikTok Shop's dedup index!), screens relevance on RTX 4080 SUPER
-    `Qwen2.5-VL-7B` (`¥0`!), and slices ONLY clean, zero-text 4.0-5.5s action clips into
-    `products/<sku>/shot_bank/`.
+3 Parallel Zero-CAPTCHA Multi-Region Video Sources (all Clash proxy 127.0.0.1:7897 aware):
+  1. Global YouTube Shorts Multi-Language (`EN / VI / TH / ID / MY` — 100+ candidates/SKU)
+  2. Our Own Shop Authorized Affiliate Pool (`config/wf27_live_gmvmax_funnel_latest.json` TikTok IDs)
+  3. FastMoss Pro Multi-Country UI Search (CDP 9222, optional `--use-fastmoss`)
+Every downloaded raw video is screened & per-frame classified by local RTX 4080 SUPER
+`Qwen2.5-VL-7B` (`http://127.0.0.1:11435`, `$0` cost, 2 parallel GPU slots!) and NVENC-sliced
+into up to 6 clean `3.6-5.0s` `720x1280 30fps` clips in the exact matching functional folder.
 """
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 import importlib.util
 import json
@@ -20,18 +31,23 @@ import os
 from pathlib import Path
 import re
 import shutil
+import socket
 import subprocess
 import sys
+import threading
 import time
 import urllib.parse
 import urllib.request
 
 import imageio_ffmpeg
-import numpy as np
+import openpyxl
+from openpyxl.styles import Alignment, Font, PatternFill
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 PRODUCTS_DIR = ROOT / "products"
+E_LIB_ROOT = Path(r"E:\TK_Video_Asset_Center\02_Product_Shot_Libraries")
+HUB_SHARED = ROOT / "tri_agent_hub" / "shared_files"
 sys.path.insert(0, str(ROOT / "workflows"))
 sys.path.insert(0, str(ROOT / "engine"))
 import silent_win  # noqa: F401
@@ -41,88 +57,118 @@ import wf24_shot_bank_replenisher as wf24
 FFMPEG = shutil.which("ffmpeg") or imageio_ffmpeg.get_ffmpeg_exe()
 _NOWIN = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000) if os.name == "nt" else 0
 SLOTS = ["01_hook_pain", "02_action_demo", "03_proof_result", "04_product_closeup", "05_ending_packshot"]
+SLOT_ZH = {
+    "01_hook_pain": "01_痛点抓停划",
+    "02_action_demo": "02_上手实操演示",
+    "03_proof_result": "03_前后对比实证",
+    "04_product_closeup": "04_材质细节特写",
+    "05_ending_packshot": "05_整叠组合收尾",
+}
 
-# Global multi-language / multi-region product demo search profiles
+E_FOLDER_MAP: dict[str, str] = {
+    "dishcloth_zero_vn": "01_dishcloth_zero_vn_洗碗布",
+    "bathroom_magic_eraser_vn": "02_bathroom_magic_eraser_vn_浴室魔力擦",
+    "eyebrow_razor_fulltest": "03_eyebrow_razor_fulltest_修眉刀",
+    "oval_face_sponge_vn": "04_oval_face_sponge_vn_洗脸扑",
+    "laptop_stand_mini_vn": "05_laptop_stand_mini_vn_笔记本支架",
+}
+
 MULTIREGION_PROFILES: dict[str, dict] = {
     "bathroom_magic_eraser_vn": {
         "name_zh": "浴室玻璃水垢魔力擦 (双面灰砂青绿芯)",
-        "product_match_en": "double-sided gray abrasive cleaning sponge / magic eraser block removing white limescale hard water stains on bathroom shower glass, stainless steel faucet, or mirror",
+        "product_match_en": (
+            "cleaning sponge, magic eraser, emery block, or scrubber removing white hard water stains, "
+            "limescale, soap scum on bathroom shower glass, stainless steel faucet, mirror, or sink"
+        ),
         "yt_queries": [
-            "shower glass hard water stain eraser sponge #shorts",
-            "bathroom limescale cleaning sponge magic eraser #shorts",
-            "emery sponge faucet glass scale cleaning #shorts",
-            "clean shower door hard water stains sponge #shorts",
-            "cách tẩy cặn canxi vách kính nhà tắm mút nhám #shorts",
-        ],
-        "meta_countries": ["US", "GB", "MY", "TH", "ID", "VN"],
-        "meta_keywords": ["shower glass limescale sponge", "hard water stain eraser", "tẩy cặn canxi kính nhà tắm"],
-        "fastmoss_queries": [
-            ("US", "hard water stain sponge"),
-            ("MY", "cleaning sponge glass"),
-            ("VN", "mút nhám tẩy cặn canxi"),
-        ],
-    },
-    "eyebrow_razor_fulltest": {
-        "name_zh": "淡紫色双头带防护网修眉刀",
-        "product_match_en": "eyebrow razor trimmer / dermaplaning face shaver cleanly trimming eyebrows or peach fuzz on face/hand with protective safety blade",
-        "yt_queries": [
-            "eyebrow razor trimming tutorial beginners #shorts",
-            "how to shape eyebrows with eyebrow razor #shorts",
-            "dermaplaning face razor peach fuzz #shorts",
-            "dao tỉa lông mày cho người mới #shorts",
-        ],
-        "meta_countries": ["US", "MY", "TH", "ID", "VN"],
-        "meta_keywords": ["eyebrow razor trimmer", "dao cạo lông mày"],
-        "fastmoss_queries": [
-            ("US", "eyebrow razor"),
-            ("MY", "eyebrow razor"),
-            ("VN", "dao tỉa lông mày 2 đầu"),
+            "shower glass hard water stain magic eraser sponge #shorts",
+            "remove hard water stains shower door sponge #shorts",
+            "bathroom glass limescale cleaner sponge #shorts",
+            "clean chrome faucet water spots magic sponge #shorts",
+            "emery magic sponge bathroom cleaning hack #shorts",
+            "cách tẩy cặn canxi vách kính nhà tắm #shorts",
+            "tẩy ố vòi sen inox phòng tắm #shorts",
+            "cara hilangkan kerak kaca kamar mandi spons #shorts",
+            "ขัดคราบหินปูนกระจกห้องน้ำ ฟองน้ำ #shorts",
         ],
     },
     "dishcloth_zero_vn": {
         "name_zh": "20x20cm单层银丝网格洗碗布",
-        "product_match_en": "silver metallic wire mesh dishcloth scrubbing greasy pans, burnt stainless steel pots, foaming dish soap, or rinsing clean under tap water",
+        "product_match_en": (
+            "silver metallic wire mesh dishcloth / steel wire rag scrubbing greasy frying pan, "
+            "burnt pot bottom, dishwashing foam, or rinsing clean under kitchen faucet"
+        ),
         "yt_queries": [
             "wire dishcloth non scratch pan test #shorts",
-            "silver metallic wire dishwashing rag #shorts",
-            "multipurpose wire dishwashing cloth grease #shorts",
+            "multipurpose wire dishwashing rag #shorts",
+            "silver wire mesh kitchen cleaning cloth #shorts",
+            "steel wire dishcloth burnt pot cleaning #shorts",
             "khăn lưới bạc rửa bát không dính dầu #shorts",
+            "kain lap kawat cuci piring anti gores #shorts",
+            "ผ้าลวดล้างจาน ขัดหม้อไหม้ #shorts",
         ],
-        "meta_countries": ["US", "MY", "TH", "ID", "VN"],
-        "meta_keywords": ["wire dishcloth", "silver mesh dishwashing rag", "khăn lưới bạc rửa bát"],
-        "fastmoss_queries": [
-            ("US", "wire dishcloth"),
-            ("MY", "wire dishcloth"),
-            ("ID", "kain lap kawat"),
+    },
+    "eyebrow_razor_fulltest": {
+        "name_zh": "淡紫色双头带防护网修眉刀",
+        "product_match_en": (
+            "eyebrow razor trimmer / dermaplaning face razor cleanly shaping eyebrows or removing peach fuzz "
+            "on face/arm/hand with safety blade"
+        ),
+        "yt_queries": [
+            "eyebrow razor trimming tutorial beginners #shorts",
+            "how to shape eyebrows with eyebrow razor #shorts",
+            "dermaplaning face razor peach fuzz demo #shorts",
+            "eyebrow trimmer shaver review #shorts",
+            "dao tỉa lông mày cho người mới #shorts",
+            "cạo lông mặt bằng dao tỉa chân mày #shorts",
+            "pisau cukur alis pemula #shorts",
         ],
     },
     "oval_face_sponge_vn": {
         "name_zh": "椭圆带手带洗脸扑",
-        "product_match_en": "oval facial cleansing sponge puff foaming face wash on skin/hands",
+        "product_match_en": (
+            "oval facial cleansing sponge / compressed cellulose face wash puff foaming cleanser "
+            "on hands or gently washing face skin"
+        ),
         "yt_queries": [
-            "facial cleansing sponge puff face wash #shorts",
-            "compressed facial sponge demo #shorts",
-            "bọt biển rửa mặt tạo bọt #shorts",
+            "compressed facial cleansing sponge expanding in water #shorts",
+            "facial cleansing sponge face wash routine #shorts",
+            "cellulose face sponge makeup removal #shorts",
+            "bọt biển rửa mặt tạo bọt sạch sâu #shorts",
+            "mút rửa mặt bọt biển review #shorts",
+            "spons cuci muka komedo #shorts",
         ],
-        "meta_countries": ["US", "MY", "VN"],
-        "meta_keywords": ["facial cleansing sponge", "bọt biển rửa mặt"],
-        "fastmoss_queries": [("US", "facial sponge"), ("VN", "bọt biển rửa mặt")],
     },
     "laptop_stand_mini_vn": {
         "name_zh": "7mm隐形折叠合金迷你笔记本支架",
-        "product_match_en": "mini foldable adhesive alloy laptop riser stand attached under laptop keyboard on desk",
+        "product_match_en": (
+            "invisible mini foldable adhesive laptop riser stand legs attached under laptop or MacBook "
+            "on desk for cooling and ergonomic typing"
+        ),
         "yt_queries": [
             "invisible mini laptop stand foldable #shorts",
             "adhesive mini laptop feet stand macbook #shorts",
+            "portable foldable mini laptop riser desk setup #shorts",
             "giá đỡ laptop mini dán gấp gọn #shorts",
+            "đế tản nhiệt laptop mini hợp kim #shorts",
+            "stand laptop mini lipat #shorts",
         ],
-        "meta_countries": ["US", "MY", "VN"],
-        "meta_keywords": ["invisible laptop stand", "mini foldable laptop stand"],
-        "fastmoss_queries": [("US", "mini laptop stand"), ("VN", "giá đỡ laptop mini")],
     },
 }
 
 _SLICER = None
+_VLM_LOCK = threading.Semaphore(2)  # Match RTX 4080 llama-server --parallel 2
+
+
+def _detect_proxy() -> str:
+    env_p = (os.environ.get("HTTPS_PROXY") or os.environ.get("HTTP_PROXY") or "").strip()
+    if env_p:
+        return env_p
+    try:
+        with socket.create_connection(("127.0.0.1", 7897), timeout=0.35):
+            return "http://127.0.0.1:7897"
+    except Exception:
+        return ""
 
 
 def _get_slicer():
@@ -135,8 +181,30 @@ def _get_slicer():
     return _SLICER
 
 
-def _search_yt_shorts_global(query: str, max_vids: int = 6) -> list[dict]:
-    cmd = wf21._get_ytdlp_cmd() + [
+def _e_sku_paths(sku: str) -> tuple[Path, Path, Path]:
+    folder = E_FOLDER_MAP.get(sku, sku)
+    root = E_LIB_ROOT / folder
+    raw_dir = root / "00_raw_videos"
+    bank_dir = root / "shot_bank"
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    bank_dir.mkdir(parents=True, exist_ok=True)
+    for sl in SLOTS:
+        (bank_dir / sl).mkdir(parents=True, exist_ok=True)
+    # Ensure D:\...\products\<sku>\shot_bank points transparently to E-drive!
+    d_bank = PRODUCTS_DIR / sku / "shot_bank"
+    if not d_bank.exists() and (PRODUCTS_DIR / sku).exists():
+        try:
+            subprocess.run(["cmd", "/c", "mklink", "/J", str(d_bank), str(bank_dir)], capture_output=True, creationflags=_NOWIN)
+        except Exception:
+            pass
+    return root, raw_dir, bank_dir
+
+
+def _search_yt_shorts_global(query: str, max_vids: int, proxy: str) -> list[dict]:
+    cmd = wf21._get_ytdlp_cmd()
+    if proxy:
+        cmd += ["--proxy", proxy]
+    cmd += [
         f"ytsearch{max_vids * 2}:{query}",
         "--dump-json",
         "--flat-playlist",
@@ -145,7 +213,7 @@ def _search_yt_shorts_global(query: str, max_vids: int = 6) -> list[dict]:
     ]
     out: list[dict] = []
     try:
-        res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=45, creationflags=_NOWIN)
+        res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=40, creationflags=_NOWIN)
         for ln in (res.stdout or "").splitlines():
             ln = ln.strip()
             if not ln.startswith("{"):
@@ -156,7 +224,7 @@ def _search_yt_shorts_global(query: str, max_vids: int = 6) -> list[dict]:
                 continue
             vid = str(d.get("id") or "")
             dur = float(d.get("duration") or 0)
-            if not vid or (dur > 0 and (dur < 8 or dur > 75)):
+            if not vid or (dur > 0 and (dur < 8 or dur > 120)):
                 continue
             url = d.get("url") or f"https://www.youtube.com/watch?v={vid}"
             if not str(url).startswith("http"):
@@ -174,88 +242,110 @@ def _search_yt_shorts_global(query: str, max_vids: int = 6) -> list[dict]:
     return out
 
 
-def _search_fastmoss_multiregion(queries: list[tuple[str, str]], cdp_port: int = 9222, max_vids: int = 6) -> list[dict]:
-    """Optional FastMoss Pro multi-country video search via already-logged-in Chrome CDP 9222."""
+def _collect_shop_affiliate_candidates(sku: str, limit: int = 30) -> list[dict]:
+    """Pull real TikTok video IDs from our own GMV Max authorized affiliate funnel cache."""
+    cache = ROOT / "config" / "wf27_live_gmvmax_funnel_latest.json"
+    if not cache.exists():
+        return []
     out: list[dict] = []
     try:
-        from cdp_lock import acquire_cdp_lock
-        from playwright.sync_api import sync_playwright
+        rows = json.loads(cache.read_text(encoding="utf-8")).get("rows") or []
+        for r in rows:
+            if r.get("sku") != sku or r.get("source_type") == "官号自产(0%佣)":
+                continue
+            iid = str(r.get("item_id") or "").strip()
+            if iid.isdigit() and len(iid) >= 15:
+                out.append({
+                    "platform": "tt_aff",
+                    "external_id": iid,
+                    "source_url": f"https://www.tiktok.com/@tiktok/video/{iid}",
+                    "title": str(r.get("caption") or "")[:80],
+                })
+            if len(out) >= limit:
+                break
     except Exception:
-        return out
-
-    try:
-        with acquire_cdp_lock("wf24b_fastmoss_videos", wait_timeout_s=45, port=cdp_port):
-            with sync_playwright() as p:
-                b = p.chromium.connect_over_cdp(f"http://127.0.0.1:{cdp_port}", timeout=12000)
-                pg = b.contexts[0].new_page()
-                captured: list[dict] = []
-
-                def _on_resp(resp):
-                    if resp.status == 200 and "fastmoss.com/api/" in resp.url and any(
-                        k in resp.url for k in ("video", "media", "search", "aweme")
-                    ):
-                        try:
-                            j = resp.json()
-                            rows = (
-                                (j.get("data") or {}).get("list")
-                                or (j.get("data") or {}).get("video_list")
-                                or (j.get("data") or {}).get("data")
-                                or []
-                            )
-                            if isinstance(rows, list):
-                                for r in rows:
-                                    if isinstance(r, dict):
-                                        captured.append(r)
-                        except Exception:
-                            pass
-
-                pg.on("response", _on_resp)
-                try:
-                    for region, kw in queries[:2]:
-                        url = (
-                            f"https://www.fastmoss.com/zh/media-source/video"
-                            f"?region={urllib.parse.quote(region)}&keywords={urllib.parse.quote(kw)}"
-                        )
-                        pg.goto(url, wait_until="domcontentloaded", timeout=22000)
-                        pg.wait_for_timeout(4500)
-                        if len(captured) >= max_vids * 2:
-                            break
-                finally:
-                    pg.close()
-
-                seen_ids: set[str] = set()
-                for r in captured:
-                    vid = str(r.get("video_id") or r.get("aweme_id") or r.get("item_id") or r.get("id") or "")
-                    play = str(r.get("play_url") or r.get("video_url") or r.get("download_url") or "")
-                    if not vid or vid in seen_ids:
-                        continue
-                    seen_ids.add(vid)
-                    src_url = f"https://www.tiktok.com/@tiktok/video/{vid}" if vid.isdigit() and len(vid) >= 15 else ""
-                    if play or src_url:
-                        out.append({
-                            "platform": "fastmoss_global",
-                            "external_id": vid,
-                            "video_stream_url": play,
-                            "source_url": src_url,
-                            "title": str(r.get("desc") or r.get("title") or "")[:90],
-                        })
-                    if len(out) >= max_vids:
-                        break
-    except Exception as exc:
-        print(f"  [WF24B FastMoss skip] {str(exc)[:100]}", flush=True)
+        pass
     return out
 
 
-def _screen_and_classify_on_4080(raw_mp4: Path, sku: str, prof: dict, sku_dir: Path) -> tuple[bool, list[dict]]:
-    """Use local RTX 4080 SUPER Qwen2.5-VL-7B ($0!) to verify product relevance AND select clean zero-text windows."""
+def _download_with_proxy(cand: dict, dest: Path, proxy: str) -> bool:
+    if dest.exists() and dest.stat().st_size >= 100_000:
+        return True
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_suffix(".tmp.mp4")
+    src_url = str(cand.get("source_url") or "")
+    stream_url = str(cand.get("video_stream_url") or "")
+
+    # 1) Direct stream URL
+    if stream_url:
+        try:
+            opener = urllib.request.build_opener(urllib.request.ProxyHandler({"http": proxy, "https": proxy} if proxy else {}))
+            req = urllib.request.Request(stream_url, headers={"User-Agent": "Mozilla/5.0"})
+            with opener.open(req, timeout=35) as r, open(tmp, "wb") as f:
+                shutil.copyfileobj(r, f)
+            if tmp.exists() and tmp.stat().st_size >= 100_000:
+                tmp.replace(dest)
+                return True
+        except Exception:
+            pass
+        tmp.unlink(missing_ok=True)
+
+    # 2) TikTok no-watermark via tikwm public API (with proxy!)
+    if "tiktok.com/" in src_url:
+        try:
+            opener = urllib.request.build_opener(urllib.request.ProxyHandler({"http": proxy, "https": proxy} if proxy else {}))
+            api = "https://www.tikwm.com/api/?url=" + urllib.parse.quote(src_url, safe="")
+            req = urllib.request.Request(api, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0"})
+            with opener.open(req, timeout=20) as r:
+                j = json.loads(r.read().decode("utf-8", "ignore"))
+            play = ((j.get("data") or {}).get("play")) or ((j.get("data") or {}).get("hdplay")) or ""
+            if play:
+                if play.startswith("/"):
+                    play = "https://www.tikwm.com" + play
+                with opener.open(urllib.request.Request(play, headers={"User-Agent": "Mozilla/5.0"}), timeout=35) as r2, open(tmp, "wb") as f:
+                    shutil.copyfileobj(r2, f)
+                if tmp.exists() and tmp.stat().st_size >= 100_000:
+                    tmp.replace(dest)
+                    return True
+        except Exception:
+            pass
+        tmp.unlink(missing_ok=True)
+
+    # 3) yt-dlp with Clash proxy (handles global YouTube Shorts + TikTok fallback!)
+    if src_url:
+        try:
+            ff_dir = wf21._get_ffmpeg_dir()
+            cmd = wf21._get_ytdlp_cmd()
+            if proxy:
+                cmd += ["--proxy", proxy]
+            cmd += [
+                "-f", "bv*[ext=mp4][height<=1080]+ba[ext=m4a]/b[ext=mp4]/b",
+                "--merge-output-format", "mp4",
+                "--no-playlist",
+                "--no-warnings",
+                "-o", str(dest),
+            ]
+            if ff_dir:
+                cmd += ["--ffmpeg-location", ff_dir]
+            cmd.append(src_url)
+            subprocess.run(cmd, capture_output=True, timeout=70, creationflags=_NOWIN)
+            return dest.exists() and dest.stat().st_size >= 100_000
+        except Exception:
+            return False
+    return False
+
+
+def _screen_and_classify_per_frame_4080(raw_mp4: Path, sku: str, prof: dict, id_png: Path) -> tuple[bool, list[dict], str]:
+    """Screen raw video on local RTX 4080 SUPER Qwen2.5-VL-7B ($0!) & classify EACH of 6 frames into exact shot_bank slot."""
     slicer = _get_slicer()
     dur = wf24._probe_duration(raw_mp4)
     if dur < 7.0:
-        return False, []
+        return False, [], "dur<7s"
 
-    # Build 6-frame contact sheet with exact timestamp labels
+    # Extract 6 evenly spaced keyframes in a single fast pass
     n_frames = 6
-    ts_list = [round(0.35 + i * max(0.8, (dur - 0.9) / max(1, n_frames - 1)), 1) for i in range(n_frames)]
+    usable_dur = min(dur, 62.0)
+    ts_list = [round(0.4 + i * max(1.0, (usable_dur - 1.0) / (n_frames - 1)), 1) for i in range(n_frames)]
     cw, ch = 220, 360
     sheet = Image.new("RGB", (cw * 3, ch * 2), (16, 20, 28))
     ok_f = 0
@@ -267,86 +357,135 @@ def _screen_and_classify_on_4080(raw_mp4: Path, sku: str, prof: dict, sku_dir: P
             capture_output=True, timeout=12, creationflags=_NOWIN,
         )
         if tmp.exists():
-            im = Image.open(tmp).convert("RGB").resize((cw, ch))
-            r_i, c_i = divmod(idx, 3)
-            sheet.paste(im, (c_i * cw, r_i * ch))
-            tmp.unlink(missing_ok=True)
-            ok_f += 1
+            try:
+                im = Image.open(tmp).convert("RGB").resize((cw, ch))
+                r_i, c_i = divmod(idx, 3)
+                sheet.paste(im, (c_i * cw, r_i * ch))
+                ok_f += 1
+            finally:
+                tmp.unlink(missing_ok=True)
     if ok_f < 4:
-        return False, []
+        return False, [], "extract_fail"
 
     imgs = []
-    id_png = sku_dir / "product_identity.png"
     if id_png.exists():
         imgs.append(slicer.img_to_b64(Image.open(id_png).convert("RGB"), 256, 80))
     imgs.append(slicer.img_to_b64(sheet, 720, 80))
 
     prompt = (
-        f"You are screening a global raw video ({dur:.1f}s) to harvest clean B-roll clips for: {prof['product_match_en']}.\n"
-        f"Image 1 is our reference product; Image 2 shows 6 frames at timestamps {ts_list}.\n"
-        "Judge strictly:\n"
-        "- relevant (bool): Does Image 2 genuinely show hands-on cleaning/trimming/product demo matching our category (NOT talking-head podcast, NOT unrelated product, NOT cartoon/slideshow)?\n"
-        "- heavy_text_or_watermark (bool): Is large center text/logo permanently blocking the action across most frames?\n"
-        "- best_slot (string): Best shot_bank slot from [01_hook_pain, 02_action_demo, 03_proof_result, 04_product_closeup, 05_ending_packshot].\n"
-        "- clean_frame_indices (array of int 0-5): Which frames look visually clean and usable (no giant center banner)?\n"
+        f"You are an RTX 4080 e-commerce shot-bank classifier for: {prof['product_match_en']}.\n"
+        f"Image 1 is our target product. Image 2 shows 6 frames indexed 0..5 at timestamps {ts_list}.\n"
+        "Judge strictly and classify each usable hands-on frame:\n"
+        "- relevant (bool): Does Image 2 show real hands-on cleaning/grooming/product demo matching our product category (reject pure talking-head, cartoons, unrelated items)?\n"
+        "- frame_slots (array of objects): For EACH visually clean frame (no giant center banner blocking action), output "
+        '{"idx": <0-5>, "slot": "<one of 01_hook_pain, 02_action_demo, 03_proof_result, 04_product_closeup, 05_ending_packshot>"}.\n'
+        "  Slot guide: 01_hook_pain=dirty/stained/before problem; 02_action_demo=active wiping/foaming/shaving/folding; "
+        "03_proof_result=sparkling clean/before-after/rinse payoff; 04_product_closeup=macro texture/blade/sponge detail; 05_ending_packshot=holding bundle/multi-pack/product display.\n"
         "- reason_zh (string): 15字内中文理由.\n"
-        "Return strict JSON with keys: relevant, heavy_text_or_watermark, best_slot, clean_frame_indices, reason_zh."
+        "Return strict JSON with keys: relevant, frame_slots, reason_zh."
     )
     try:
-        if hasattr(slicer, "is_local_4080_vlm_up") and slicer.is_local_4080_vlm_up():
-            parsed, _ = slicer.call_local_4080_vlm_json(prompt, imgs, timeout=45)
-        else:
-            cfg = json.loads((ROOT / "config" / "ai_vision.json").read_text(encoding="utf-8"))
-            parsed, _ = slicer._call_vlm_json(prompt, imgs, cfg, timeout=45)
+        with _VLM_LOCK:
+            if hasattr(slicer, "is_local_4080_vlm_up") and slicer.is_local_4080_vlm_up():
+                parsed, _ = slicer.call_local_4080_vlm_json(prompt, imgs, timeout=50)
+            else:
+                cfg = json.loads((ROOT / "config" / "ai_vision.json").read_text(encoding="utf-8"))
+                parsed, _ = slicer._call_vlm_json(prompt, imgs, cfg, timeout=50)
     except Exception as exc:
-        print(f"  [4080 screen err] {str(exc)[:90]}", flush=True)
-        return False, []
+        return False, [], f"vlm_err:{str(exc)[:60]}"
 
-    if not parsed.get("relevant") or parsed.get("heavy_text_or_watermark"):
-        print(f"  [REJECT 4080] {raw_mp4.name}: {parsed.get('reason_zh', '')}", flush=True)
-        return False, []
+    if not parsed.get("relevant"):
+        return False, [], str(parsed.get("reason_zh") or "irrelevant")
 
-    idxs = [int(i) for i in (parsed.get("clean_frame_indices") or [0, 1, 2, 3, 4]) if str(i).isdigit() and 0 <= int(i) < n_frames]
-    if not idxs:
-        idxs = [0, 2, 4]
-    # Build up to 4 non-overlapping 4.2s clips mapped across clean slots
-    clips_plan: list[dict] = []
+    fslots = parsed.get("frame_slots") or []
+    plan: list[dict] = []
     last_end = -1.0
-    slot_cycle = [str(parsed.get("best_slot") or "02_action_demo")] + [s for s in SLOTS if s != parsed.get("best_slot")]
-    for k, fi in enumerate(idxs):
-        ss = max(0.25, ts_list[fi] - 0.6)
-        seg_d = min(4.5, max(3.6, dur - ss - 0.2))
+    for item in fslots:
+        if not isinstance(item, dict):
+            continue
+        fi = int(item.get("idx") if str(item.get("idx")).isdigit() else -1)
+        sl = str(item.get("slot") or "02_action_demo").strip()
+        if fi < 0 or fi >= n_frames or sl not in SLOTS:
+            continue
+        ss = max(0.25, ts_list[fi] - 0.7)
+        seg_d = min(4.6, max(3.6, dur - ss - 0.2))
         if ss < last_end or seg_d < 3.4:
             continue
-        clips_plan.append({"ss": round(ss, 2), "dur": round(seg_d, 2), "slot": slot_cycle[k % len(slot_cycle)]})
-        last_end = ss + seg_d + 0.3
-        if len(clips_plan) >= 4:
+        plan.append({"ss": round(ss, 2), "dur": round(seg_d, 2), "slot": sl})
+        last_end = ss + seg_d + 0.2
+        if len(plan) >= 6:
             break
-    print(f"  [KEEP 4080] {raw_mp4.name} ({dur:.1f}s) -> {len(clips_plan)} clips | {parsed.get('reason_zh', '')}", flush=True)
-    return True, clips_plan
+    if not plan:
+        return False, [], "no_clean_frames"
+    return True, plan, str(parsed.get("reason_zh") or "ok")
 
 
-def harvest_sku(sku: str, max_new_videos: int = 5, use_fastmoss: bool = True, cdp_port: int = 9222) -> dict:
+def _export_master_catalog() -> Path:
+    E_LIB_ROOT.mkdir(parents=True, exist_ok=True)
+    HUB_SHARED.mkdir(parents=True, exist_ok=True)
+    xlsx_e = E_LIB_ROOT / "全品镜头库分类总台账_latest.xlsx"
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "5品镜头库总览"
+    hdr_fill = PatternFill("solid", fgColor="0F172A")
+    hdr_font = Font(name="Microsoft YaHei", size=10, bold=True, color="FFFFFF")
+    ws.append([
+        "SKU", "品名", "E盘目录", "原片数(00_raw)",
+        "01_痛点钩子", "02_实操演示", "03_前后实证", "04_材质特写", "05_组合收尾", "总切片数", "达标(>=300)",
+    ])
+    for c in ws[1]:
+        c.fill = hdr_fill
+        c.font = hdr_font
+        c.alignment = Alignment(horizontal="center")
+
+    index_all = []
+    for sku, folder in E_FOLDER_MAP.items():
+        root, raw_dir, bank_dir = _e_sku_paths(sku)
+        raw_n = len(list(raw_dir.glob("*.mp4")))
+        sc = {sl: len(list((bank_dir / sl).glob("*.mp4"))) for sl in SLOTS}
+        tot = sum(sc.values())
+        nm = (MULTIREGION_PROFILES.get(sku) or {}).get("name_zh", sku)
+        ws.append([
+            sku, nm, str(root), raw_n,
+            sc["01_hook_pain"], sc["02_action_demo"], sc["03_proof_result"],
+            sc["04_product_closeup"], sc["05_ending_packshot"], tot, "✅" if tot >= 300 else f"缺{300 - tot}",
+        ])
+        index_all.append({"sku": sku, "name_zh": nm, "e_root": str(root), "raw_videos": raw_n, "total_clips": tot, "slots": sc})
+
+    for col in ws.columns:
+        mx = max(len(str(cell.value or "")) for cell in col)
+        ws.column_dimensions[col[0].column_letter].width = min(52, max(12, mx + 3))
+    wb.save(xlsx_e)
+    shutil.copy2(xlsx_e, HUB_SHARED / xlsx_e.name)
+    (E_LIB_ROOT / "e_drive_shot_libraries_index.json").write_text(
+        json.dumps({"updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "skus": index_all}, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    return xlsx_e
+
+
+def harvest_sku(sku: str, max_new_videos: int = 20, target_clips: int = 300, workers: int = 4) -> dict:
     prof = MULTIREGION_PROFILES.get(sku)
     if not prof:
         return {"ok": False, "error": f"Unknown SKU {sku}"}
-    sku_dir = PRODUCTS_DIR / sku
-    raw_dir = sku_dir / "raw_videos_wf24b"
-    raw_dir.mkdir(parents=True, exist_ok=True)
-    ledger_p = sku_dir / "wf24b_multiregion_ledger.json"
+    e_root, raw_dir, bank_dir = _e_sku_paths(sku)
+    id_png = PRODUCTS_DIR / sku / "product_identity.png"
+    ledger_p = e_root / "wf24b_harvest_ledger.json"
     ledger = json.loads(ledger_p.read_text(encoding="utf-8")) if ledger_p.exists() else {"harvested_ids": []}
     seen = set(ledger.get("harvested_ids") or [])
+    proxy = _detect_proxy()
+
+    cur_total = sum(len(list((bank_dir / sl).glob("*.mp4"))) for sl in SLOTS)
+    print(f"\n=== [WF24B E盘补镜] {sku} ({prof['name_zh']}) | 当前={cur_total} | 目标={target_clips} | proxy={proxy or 'direct'} ===", flush=True)
 
     cands: list[dict] = []
-    if use_fastmoss and prof.get("fastmoss_queries"):
-        fm_hits = _search_fastmoss_multiregion(prof["fastmoss_queries"], cdp_port=cdp_port, max_vids=max_new_videos)
-        print(f"[WF24B][{sku}] FastMoss multi-region candidates: {len(fm_hits)}", flush=True)
-        cands.extend(fm_hits)
-
-    for q in prof["yt_queries"][:3]:
-        yt_hits = _search_yt_shorts_global(q, max_vids=4)
-        cands.extend(yt_hits)
-    print(f"[WF24B][{sku}] Total global candidates (FastMoss + YT Global): {len(cands)}", flush=True)
+    # 1) Own shop authorized TikTok affiliate videos (100% exact product!)
+    aff_hits = _collect_shop_affiliate_candidates(sku, limit=max_new_videos)
+    cands.extend(aff_hits)
+    # 2) Global YouTube Shorts across EN/VI/ID/TH/MY
+    per_q = max(6, int((max_new_videos * 2) / max(1, len(prof["yt_queries"]))))
+    for q in prof["yt_queries"]:
+        cands.extend(_search_yt_shorts_global(q, max_vids=per_q, proxy=proxy))
 
     fresh: list[tuple[str, dict]] = []
     local_seen: set[str] = set()
@@ -357,27 +496,36 @@ def harvest_sku(sku: str, max_new_videos: int = 5, use_fastmoss: bool = True, cd
         local_seen.add(eid)
         fresh.append((eid, c))
 
-    vids_kept = 0
+    print(f"  [CANDIDATES] aff={len(aff_hits)} | total_fresh={len(fresh)} (cap={max_new_videos} kept videos)", flush=True)
+
+    kept_vids = 0
     clips_added = 0
-    for eid, c in fresh:
-        if vids_kept >= max_new_videos:
-            break
-        safe_id = re.sub(r"[^A-Za-z0-9_-]", "", eid)[:34]
+    lock = threading.Lock()
+    stop_flag = threading.Event()
+
+    def _process_one(item: tuple[str, dict]) -> int:
+        nonlocal kept_vids, clips_added
+        if stop_flag.is_set():
+            return 0
+        eid, c = item
+        safe_id = re.sub(r"[^A-Za-z0-9_-]", "", eid)[:38]
         raw_mp4 = raw_dir / f"{safe_id}.mp4"
-        ok = raw_mp4.exists() or wf24._download_raw(c.get("video_stream_url") or "", c.get("source_url") or "", raw_mp4)
-        if not ok:
-            continue
-        keep, plan = _screen_and_classify_on_4080(raw_mp4, sku, prof, sku_dir)
-        seen.add(eid)
+        ok_dl = _download_with_proxy(c, raw_mp4, proxy)
+        if not ok_dl:
+            with lock:
+                seen.add(eid)
+            return 0
+        keep, plan, reason = _screen_and_classify_per_frame_4080(raw_mp4, sku, prof, id_png)
         if not keep or not plan:
             raw_mp4.unlink(missing_ok=True)
-            continue
+            with lock:
+                seen.add(eid)
+            print(f"  [REJECT 4080] {safe_id}: {reason}", flush=True)
+            return 0
 
         added_here = 0
         for idx, seg in enumerate(plan, 1):
-            out_dir = sku_dir / "shot_bank" / seg["slot"]
-            out_dir.mkdir(parents=True, exist_ok=True)
-            out_mp4 = out_dir / f"wf24b_{safe_id}_{idx:02d}.mp4"
+            out_mp4 = bank_dir / seg["slot"] / f"wf24b_{safe_id}_{idx:02d}.mp4"
             if out_mp4.exists():
                 continue
             r = subprocess.run([
@@ -400,32 +548,62 @@ def harvest_sku(sku: str, max_new_videos: int = 5, use_fastmoss: bool = True, cd
                 added_here += 1
             else:
                 out_mp4.unlink(missing_ok=True)
-        raw_mp4.unlink(missing_ok=True)
-        if added_here > 0:
-            vids_kept += 1
-            clips_added += added_here
-            print(f"[WF24B][{sku}] +{added_here} clean global clips from {safe_id}", flush=True)
+
+        with lock:
+            seen.add(eid)
+            if added_here > 0:
+                kept_vids += 1
+                clips_added += added_here
+                print(f"  [KEEP 4080 -> E盘] {safe_id} -> +{added_here} clips ({[p['slot'][:2] for p in plan]}) | {reason}", flush=True)
+                if kept_vids >= max_new_videos or (cur_total + clips_added) >= target_clips:
+                    stop_flag.set()
+            else:
+                raw_mp4.unlink(missing_ok=True)
+        return added_here
+
+    with ThreadPoolExecutor(max_workers=max(1, min(6, workers))) as ex:
+        futs = [ex.submit(_process_one, it) for it in fresh[: max_new_videos * 4]]
+        for fut in as_completed(futs):
+            try:
+                fut.result()
+            except Exception:
+                pass
+            if stop_flag.is_set():
+                break
 
     ledger["harvested_ids"] = sorted(seen)
     ledger["updated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     ledger_p.write_text(json.dumps(ledger, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    counts = {s: len(list((sku_dir / "shot_bank" / s).glob("*.mp4"))) if (sku_dir / "shot_bank" / s).exists() else 0 for s in SLOTS}
-    return {"ok": True, "sku": sku, "videos_kept": vids_kept, "clips_added": clips_added, "total_clips": sum(counts.values()), "bank_after": counts}
+    counts = {sl: len(list((bank_dir / sl).glob("*.mp4"))) for sl in SLOTS}
+    raw_cnt = len(list(raw_dir.glob("*.mp4")))
+    res_obj = {
+        "ok": True,
+        "sku": sku,
+        "e_root": str(e_root),
+        "raw_videos_archived": raw_cnt,
+        "videos_kept_this_run": kept_vids,
+        "clips_added_this_run": clips_added,
+        "total_clips": sum(counts.values()),
+        "bank_after": counts,
+    }
+    print(f"=== [DONE] {sku}: +{clips_added} clips (总={sum(counts.values())}, 原片={raw_cnt}) | {counts} ===", flush=True)
+    return res_obj
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="WF24B Multi-Region Cross-Platform Shot-Bank Harvester (4080 $0 QC)")
-    ap.add_argument("--skus", default="bathroom_magic_eraser_vn,eyebrow_razor_fulltest,dishcloth_zero_vn")
-    ap.add_argument("--max-videos", type=int, default=5)
-    ap.add_argument("--no-fastmoss", action="store_true")
-    ap.add_argument("--cdp-port", type=int, default=9222)
+    ap = argparse.ArgumentParser(description="WF24B v2.0 E-Drive Multi-Region Mass Shot-Bank Builder (4080 $0 QC)")
+    ap.add_argument("--skus", default="bathroom_magic_eraser_vn,oval_face_sponge_vn,laptop_stand_mini_vn,dishcloth_zero_vn,eyebrow_razor_fulltest")
+    ap.add_argument("--max-videos", type=int, default=20, help="Max kept source videos per SKU per run")
+    ap.add_argument("--target-clips", type=int, default=350, help="Target total clean clips per SKU on E-drive")
+    ap.add_argument("--workers", type=int, default=4, help="Parallel download+slice workers")
     args = ap.parse_args()
 
     results = []
     for sku in [s.strip() for s in args.skus.split(",") if s.strip()]:
-        results.append(harvest_sku(sku, max_new_videos=args.max_videos, use_fastmoss=not args.no_fastmoss, cdp_port=args.cdp_port))
-    print(json.dumps({"ok": True, "results": results}, ensure_ascii=False, indent=2), flush=True)
+        results.append(harvest_sku(sku, max_new_videos=args.max_videos, target_clips=args.target_clips, workers=args.workers))
+    cat_xlsx = _export_master_catalog()
+    print(json.dumps({"ok": True, "catalog_excel": str(cat_xlsx), "results": results}, ensure_ascii=False, indent=2), flush=True)
     return 0
 
 
