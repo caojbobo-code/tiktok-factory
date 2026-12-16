@@ -479,30 +479,33 @@ def _screen_and_classify_per_frame_4080(
     imgs.append(slicer.img_to_b64(sheet, 720, 80))
 
     if is_exact_affiliate:
-        rel_rule = (
-            "- relevant (bool): This video is ALREADY a verified real affiliate video of OUR EXACT PRODUCT. "
-            "Set true whenever Image 2 shows real footage of the product itself, macro texture/closeup (04_product_closeup), "
-            "bundle/multi-pack/packaging showcase (05_ending_packshot), dirty/problem hook (01_hook_pain), active demo (02_action_demo), "
-            "or clean result (03_proof_result). Set false ONLY if frames are corrupt/black, pure cartoon/meme, or completely unrelated item.\n"
+        prompt = (
+            f"You are an RTX 4080 shot-bank SLOT CLASSIFIER for our ALREADY-VERIFIED exact product: {prof['product_match_en']}.\n"
+            f"Image 1 is our product. Image 2 shows 6 frames indexed 0..5 at timestamps {ts_list}.\n"
+            "Do NOT reject real product closeups, packaging/bundles, or hands-on footage. Your ONLY job is to classify each usable frame into one of the 5 folders:\n"
+            "- is_cartoon_or_black (bool): true ONLY if the video is a cartoon/anime/completely black/corrupt screen; otherwise ALWAYS false.\n"
+            "- frame_slots (array of objects): For EACH clear real-footage frame (0..5), output "
+            '{"idx": <0-5>, "slot": "<one of 01_hook_pain, 02_action_demo, 03_proof_result, 04_product_closeup, 05_ending_packshot>"}.\n'
+            "  Slot guide: 01_hook_pain=dirty/stained/old/before problem; 02_action_demo=active wiping/scrubbing/foaming/washing/folding; "
+            "03_proof_result=clean/shiny/rinse/before-after result; 04_product_closeup=macro texture/mesh/sponge/stand/packaging detail; "
+            "05_ending_packshot=holding bundle/stack/multi-pack/product showcase.\n"
+            "- reason_zh (string): 15字内中文摘要.\n"
+            "Return strict JSON with keys: is_cartoon_or_black, frame_slots, reason_zh."
         )
     else:
-        rel_rule = (
+        prompt = (
+            f"You are an RTX 4080 e-commerce shot-bank classifier for: {prof['product_match_en']}.\n"
+            f"Image 1 is our target product. Image 2 shows 6 frames indexed 0..5 at timestamps {ts_list}.\n"
+            "Judge strictly and classify each usable hands-on frame:\n"
             "- relevant (bool): Does Image 2 show real hands-on cleaning/grooming/product demo OR real product closeup/packshot "
             "matching our product category (reject pure talking-head, cartoons, unrelated items)?\n"
+            "- frame_slots (array of objects): For EACH visually clean frame (no giant center banner blocking action), output "
+            '{"idx": <0-5>, "slot": "<one of 01_hook_pain, 02_action_demo, 03_proof_result, 04_product_closeup, 05_ending_packshot>"}.\n'
+            "  Slot guide: 01_hook_pain=dirty/stained/before problem; 02_action_demo=active wiping/foaming/shaving/folding; "
+            "03_proof_result=sparkling clean/before-after/rinse payoff; 04_product_closeup=macro texture/blade/sponge detail; 05_ending_packshot=holding bundle/multi-pack/product display.\n"
+            "- reason_zh (string): 15字内中文理由.\n"
+            "Return strict JSON with keys: relevant, frame_slots, reason_zh."
         )
-
-    prompt = (
-        f"You are an RTX 4080 e-commerce shot-bank classifier for: {prof['product_match_en']}.\n"
-        f"Image 1 is our target product. Image 2 shows 6 frames indexed 0..5 at timestamps {ts_list}.\n"
-        "Judge strictly and classify each usable hands-on frame:\n"
-        f"{rel_rule}"
-        "- frame_slots (array of objects): For EACH visually clean frame (no giant center banner blocking action), output "
-        '{"idx": <0-5>, "slot": "<one of 01_hook_pain, 02_action_demo, 03_proof_result, 04_product_closeup, 05_ending_packshot>"}.\n'
-        "  Slot guide: 01_hook_pain=dirty/stained/before problem; 02_action_demo=active wiping/foaming/shaving/folding; "
-        "03_proof_result=sparkling clean/before-after/rinse payoff; 04_product_closeup=macro texture/blade/sponge detail; 05_ending_packshot=holding bundle/multi-pack/product display.\n"
-        "- reason_zh (string): 15字内中文理由.\n"
-        "Return strict JSON with keys: relevant, frame_slots, reason_zh."
-    )
     try:
         with _VLM_LOCK:
             if hasattr(slicer, "is_local_4080_vlm_up") and slicer.is_local_4080_vlm_up():
@@ -513,7 +516,10 @@ def _screen_and_classify_per_frame_4080(
     except Exception as exc:
         return False, [], f"vlm_err:{str(exc)[:60]}"
 
-    if not parsed.get("relevant"):
+    if is_exact_affiliate:
+        if parsed.get("is_cartoon_or_black") is True:
+            return False, [], str(parsed.get("reason_zh") or "cartoon_or_black")
+    elif not parsed.get("relevant"):
         return False, [], str(parsed.get("reason_zh") or "irrelevant")
 
     fslots = parsed.get("frame_slots") or []
