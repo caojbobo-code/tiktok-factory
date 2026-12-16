@@ -116,17 +116,18 @@ def _find_row_kebab_and_open_edit(
                     for (const el of root.querySelectorAll('*')) {
                         if (el.shadowRoot) walk(el.shadowRoot);
                         const r = el.getBoundingClientRect();
-                        if (r.width <= 4 || r.height <= 4 || r.y < 140 || r.y > 960 || r.x < 120) continue;
+                        if (r.width <= 4 || r.height <= 4 || r.y < 140 || r.y > 960 || r.x < 180) continue;
                         const tag = (el.tagName || '').toLowerCase();
                         const cy = r.y + r.height / 2;
                         const cx = r.x + r.width / 2;
-                        const isBtn = (tag === 'button' || tag.startsWith('ks-button') || el.getAttribute('role') === 'button');
-                        if (isBtn && r.width <= 60 && r.height <= 50) {
+                        const t = (el.innerText || el.textContent || '').trim();
+                        const isBtn = (tag === 'button' || tag.startsWith('ks-button') || el.getAttribute('role') === 'button' || tag === 'svg' || (tag === 'span' && el.querySelector && el.querySelector('svg')));
+                        // Strict ⋮ kebab icon filter: empty text, compact square <=36px, inside drawer left-column (x < 390)
+                        if (isBtn && !t && r.x >= 240 && r.x < 390 && r.width >= 10 && r.width <= 36 && r.height >= 10 && r.height <= 36) {
                             btns.push({x: cx, y: cy, tag});
                         }
-                        const t = (el.innerText || el.textContent || '').trim();
                         if (!t) continue;
-                        if (t === '数据分析' && r.width < 120 && r.height < 60) {
+                        if (t === '数据分析' && r.x < 360 && r.width < 120 && r.height < 60) {
                             ana.push({x: r.x, y: r.y, w: r.width, h: r.height, cy});
                         } else if (r.height < 120 && t.length <= 260) {
                             texts.push({cy, t});
@@ -402,7 +403,7 @@ def main():
                             pass
 
                 page.on("response", on_resp)
-                page.goto("https://seller-vn.tiktok.com/ads-creation/dashboard?mpa=1&shop_region=VN", wait_until="domcontentloaded", timeout=60000)
+                page.goto("https://seller-vn.tiktok.com/ads-creation/dashboard?mpa=1&shop_region=VN", wait_until="commit", timeout=60000)
                 page.get_by_text(args.campaign_match, exact=False).first.wait_for(timeout=30000)
                 page.wait_for_timeout(2000)
                 try:
@@ -557,7 +558,7 @@ def main():
 
                 # 3) MANDATORY RELOAD VERIFICATION!
                 print("[WF19B] Reloading GMV Max dashboard for mandatory verification...", flush=True)
-                page.goto("https://seller-vn.tiktok.com/ads-creation/dashboard?mpa=1&shop_region=VN", wait_until="domcontentloaded", timeout=60000)
+                page.goto("https://seller-vn.tiktok.com/ads-creation/dashboard?mpa=1&shop_region=VN", wait_until="commit", timeout=60000)
                 page.get_by_text(args.campaign_match, exact=False).first.wait_for(timeout=30000)
                 page.wait_for_timeout(2500)
                 after_rows = _open_campaign_boost_drawer(page, args.campaign_match, captured_sessions)
