@@ -33,6 +33,7 @@ sys.path.insert(0, str(ROOT / "workflows"))
 import silent_win  # noqa: F401 - prevent flashing black CMD windows on Windows
 from cdp_lock import ensure_cdp_browser
 import disk_janitor
+import local_vlm_4080_server as vlm4080_mod
 import wf7_ai_hook_generator as wf7_mod
 import wf31_zalo_web_koc_cs as wf31_mod
 
@@ -296,6 +297,8 @@ def _run_zero_token_crons(py: str) -> list[str]:
         ("wf22_daily_excel", [(18, 30)], 12, [py, "-u", str(ROOT / "workflows/wf22_standalone_cod_scout.py"), "--export-excel"], r"wf22_standalone_cod_scout\.py.*--export-excel"),
         ("wf27b_multicat_virals", [(19, 30)], 15, [py, "-u", str(ROOT / "workflows/wf27b_multicat_viral_harvester.py"), "--download-seeds"], r"wf27b_multicat_viral_harvester\.py"),
         ("wf27_video_asset_backfill", [(20, 0)], 15, [py, "-u", str(ROOT / "workflows/wf27_video_asset_iteration_engine.py"), "--pull-live", "--cdp-port", "9222"], r"wf27_video_asset_iteration_engine\.py"),
+        ("wf27c_nightly_4080_vlm", [(2, 30)], 20, [py, "-u", str(ROOT / "workflows/wf27c_1000_crosscat_engine.py"), "--stage", "classify_vlm"], r"wf27c_1000_crosscat_engine\.py"),
+        ("wf27c_nightly_4080_report", [(3, 15)], 20, [py, "-u", str(ROOT / "workflows/wf27c_1000_crosscat_engine.py"), "--stage", "report"], r"wf27c_1000_crosscat_engine\.py"),
     ]
 
     dirty = False
@@ -379,8 +382,11 @@ def main():
     last_wf31_check = 0.0
     last_disk_clean = 0.0
     last_9224_heal = 0.0
-    restarts = {"web8788": 0, "hub8799": 0, "wf31": 0, "wf4": 0, "wf3": 0, "wf7": 0, "wf10": 0, "cdp9224": 0}
+    last_vlm4080_heal = 0.0
+    restarts = {"web8788": 0, "hub8799": 0, "wf31": 0, "wf4": 0, "wf3": 0, "wf7": 0, "wf10": 0, "cdp9224": 0, "vlm4080": 0}
     wf4_running = wf3_running = wf5_running = wf6_running = wf7_running = wf10_running = wf31_running = False
+    vlm4080_up = False
+    gpu_info: dict = {}
     pending_total = 0
     ai_hooks_total = 0
     _log(f"[WF0 7x24 Hardened Watchdog] Started PID={os.getpid()} (15s web guard / 60s full lane)")
@@ -515,6 +521,9 @@ def main():
                     # Fill only truly eligible unrendered AI original hooks
                     wf7_eligible = sum(wf7_mod.count_eligible_missing(s) for s in CORE4_SKUS.split(","))
                     if not wf7_running and wf7_eligible > 0 and (now - last_wf7) >= 300:
+                        if vlm4080_mod.is_healthy(1.2):
+                            vlm4080_mod.stop_server()
+                            actions.append("yielded_vlm4080_for_wf7")
                         res = http_json(
                             "http://127.0.0.1:8799/api/workflows/run",
                             {"wf_id": "wf7", "skus": CORE4_SKUS, "next_missing": 1},
@@ -524,6 +533,28 @@ def main():
                             restarts["wf7"] += 1
                             actions.append(f"started_wf7_hk0(eligible={wf7_eligible})")
                             wf7_running = True
+
+                    # ── LANE A2 (RTX 4080 SUPER Local Vision Server :11435 — 7x24 VRAM-Safe Self-Healing) ─
+                    gpu_info = vlm4080_mod.gpu_telemetry()
+                    comfy_active = wf7_running or vlm4080_mod.comfyui_busy()
+                    vlm4080_up = vlm4080_mod.is_healthy(1.5)
+                    if comfy_active and vlm4080_up:
+                        vlm4080_mod.stop_server()
+                        vlm4080_up = False
+                        actions.append("yielded_vlm4080_for_comfyui")
+                    elif (not comfy_active) and (not vlm4080_up) and (now - last_vlm4080_heal) >= 120:
+                        temp_c = int(gpu_info.get("temp_c") or 0)
+                        if temp_c < 78:
+                            last_vlm4080_heal = now
+                            res_vlm = vlm4080_mod.ensure_started(wait_s=45.0)
+                            if res_vlm.get("ok"):
+                                vlm4080_up = True
+                                restarts["vlm4080"] += 1
+                                actions.append(f"healed_vlm4080(startup={res_vlm.get('startup_s', 0)}s)")
+                            else:
+                                actions.append(f"vlm4080_heal_err:{str(res_vlm.get('error', ''))[:80]}")
+                        else:
+                            actions.append(f"vlm4080_thermal_pause({temp_c}C)")
 
                     # ── DISK JANITOR: Daily scheduled cleanup + <50GB auto deep clean ─
                     d_stat = disk_janitor._drive_stats(ROOT)
@@ -613,6 +644,8 @@ def main():
                 "wf5_running_9222": wf5_running,
                 "wf6_running_9223": wf6_running,
                 "wf7_running_4080": wf7_running,
+                "vlm4080_up": vlm4080_up,
+                "gpu_4080": gpu_info,
                 "wf10_running_patrol": wf10_running,
                 "cdp9222_seller_up": http_ok("http://127.0.0.1:9222/json/version", timeout=2),
                 "cdp9223_affiliate_up": http_ok("http://127.0.0.1:9223/json/version", timeout=2),

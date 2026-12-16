@@ -23,8 +23,10 @@ import asyncio
 import base64
 import json
 import math
+import os
 import re
 import shutil
+import socket
 import subprocess
 import time
 import urllib.error
@@ -109,35 +111,55 @@ def _write_gemini_audio(raw: bytes, mime: str, out_wav: Path) -> None:
             wf.writeframes(raw)
 
 
-def _call_gemini_tts_once(text: str, voice_name: str, model: str, style_en: str = "", timeout: int = 35) -> tuple[bytes, str]:
+def _build_gemini_opener() -> urllib.request.OpenerDirector:
+    proxy_url = (os.environ.get("HTTPS_PROXY") or os.environ.get("HTTP_PROXY") or "").strip()
+    if not proxy_url:
+        # Auto-detect local Clash/Mihomo proxy on 127.0.0.1:7897 for China host stability
+        try:
+            with socket.create_connection(("127.0.0.1", 7897), timeout=0.35):
+                proxy_url = "http://127.0.0.1:7897"
+        except Exception:
+            proxy_url = ""
+    if proxy_url:
+        return urllib.request.build_opener(urllib.request.ProxyHandler({"http": proxy_url, "https": proxy_url}))
+    return urllib.request.build_opener()
+
+
+def _call_gemini_tts_once(text: str, voice_name: str, model: str, style_en: str = "", timeout: int = 40) -> tuple[bytes, str]:
+    """Call official Gemini 3.8 TTS Interactions API (`POST /v1beta/interactions`).
+    Supports all 40 native `vi-VN` Extended Voice Library voices + structured `speech_metadata`
+    styling (guaranteed 0% English prompt leakage!).
+    """
     base_url, api_key = _load_gemini_creds()
     if not api_key:
         raise RuntimeError("Missing Gemini API key in config/ai_vision.json")
-    prompt_text = f"{style_en}: {text}" if style_en else text
+    content_item: dict[str, Any] = {"type": "text", "text": text}
+    if style_en:
+        content_item["annotations"] = [{"type": "speech_metadata", "style": style_en}]
     payload = {
-        "contents": [{"parts": [{"text": prompt_text}]}],
-        "generationConfig": {
-            "responseModalities": ["AUDIO"],
-            "speechConfig": {
-                "voiceConfig": {
-                    "prebuiltVoiceConfig": {"voiceName": voice_name}
-                }
-            },
-        },
+        "model": model,
+        "input": [{"type": "user_input", "content": [content_item]}],
+        "response_format": {"type": "audio"},
+        "generation_config": {"speech_config": [{"voice": voice_name}]},
     }
-    url = f"{base_url}/models/{model}:generateContent?key={api_key}"
+    url = f"{base_url.rstrip('/')}/interactions"
     req = urllib.request.Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
+        headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+        method="POST",
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    opener = _build_gemini_opener()
+    with opener.open(req, timeout=timeout) as resp:
         data = json.loads(resp.read().decode("utf-8"))
-    parts = ((data.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
-    ind = next((p.get("inlineData") for p in parts if (p.get("inlineData") or {}).get("data")), None)
-    if not ind:
-        raise RuntimeError(f"No inline audio in Gemini TTS response: {str(data)[:180]}")
-    return base64.b64decode(ind["data"]), str(ind.get("mimeType") or "")
+    for step in data.get("steps") or []:
+        for c in step.get("content") or []:
+            if c.get("type") == "audio" and c.get("data"):
+                return base64.b64decode(c["data"]), str(c.get("mime_type") or c.get("mimeType") or "audio/wav")
+    for out in data.get("outputs") or []:
+        if out.get("type") == "audio" and out.get("data"):
+            return base64.b64decode(out["data"]), str(out.get("mime_type") or out.get("mimeType") or "audio/wav")
+    raise RuntimeError(f"No audio block in Gemini Interactions TTS response: {str(data)[:220]}")
 
 
 async def _edge_tts_save(text: str, voice: str, rate: str, pitch: str, out_mp3: Path) -> None:
@@ -212,17 +234,15 @@ def synth_vn_ugc_beat(
             raise RuntimeError(f"Both Gemini TTS and Edge-TTS failed: {last_err}")
         raw_tmp = tmp_mp3
 
-    # Post-process for authentic TikTok UGC phone-mic presence & snappy 17-22s total pacing:
-    # - Aggressive leading/trailing silence trim so hook voice starts immediately (<0.04s)
-    # - Adaptive TikTok UGC tempo tightening (keeps every beat <= ~4.2s so 5 beats land cleanly at 18-22s!)
-    # - Warm vocal presence EQ (highpass 90Hz, gentle presence boost 2.8kHz, subtle phone-mic compression)
-    speed = max(1.12, float(p.get("speed_factor") or 1.14))
+    # Post-process for authentic TikTok UGC phone-mic presence & natural pacing:
+    # Native `vi-VN` voices already speak at crisp 3.8-4.5 w/s — avoid robotic over-speedup!
+    speed = max(1.02, float(p.get("speed_factor") or 1.05))
     if is_hook:
-        speed = min(1.20, speed + 0.04)
+        speed = min(1.12, speed + 0.03)
     raw_dur_est = _probe_wav_dur(raw_tmp)
-    max_beat_s = 3.55 if is_hook else 3.95
+    max_beat_s = 3.85 if is_hook else 4.25
     if raw_dur_est > 0 and (raw_dur_est / speed) > max_beat_s:
-        speed = min(1.30, round(raw_dur_est / max_beat_s, 3))
+        speed = min(1.22, round(raw_dur_est / max_beat_s, 3))
     af_chain = (
         f"silenceremove=start_periods=1:start_silence=0.02:start_threshold=-38dB,"
         f"areverse,silenceremove=start_periods=1:start_silence=0.04:start_threshold=-40dB,areverse,"

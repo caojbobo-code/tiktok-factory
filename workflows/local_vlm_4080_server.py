@@ -103,13 +103,76 @@ def ensure_started(wait_s: float = 90.0) -> dict:
     return {"ok": False, "error": "timeout_waiting_for_health", "pid": proc.pid}
 
 
+def gpu_telemetry(timeout: float = 4.0) -> dict:
+    """Query RTX 4080 SUPER live temperature, VRAM, power, and utilization via nvidia-smi."""
+    try:
+        kw: dict = {"capture_output": True, "text": True, "timeout": timeout}
+        if os.name == "nt":
+            kw["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+        res = subprocess.run(
+            [
+                "nvidia-smi",
+                "--query-gpu=temperature.gpu,memory.used,memory.total,power.draw,utilization.gpu",
+                "--format=csv,noheader,nounits",
+            ],
+            **kw,
+        )
+        line = (res.stdout or "").strip().splitlines()[0]
+        parts = [p.strip() for p in line.split(",")]
+        return {
+            "ok": True,
+            "temp_c": int(float(parts[0])),
+            "vram_used_mb": int(float(parts[1])),
+            "vram_total_mb": int(float(parts[2])),
+            "power_w": round(float(parts[3]), 1),
+            "util_pct": int(float(parts[4])),
+        }
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
+def comfyui_busy(timeout: float = 2.0) -> bool:
+    """Return True if local ComfyUI (:8188) has active/pending GPU jobs so VLM yields VRAM cleanly."""
+    try:
+        req = urllib.request.Request("http://127.0.0.1:8188/queue", method="GET")
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(req, timeout=timeout) as r:
+            q = json.loads(r.read().decode("utf-8", errors="ignore"))
+            return bool((q.get("queue_running") or []) or (q.get("queue_pending") or []))
+    except Exception:
+        return False
+
+
 def stop_server() -> dict:
+    kw: dict = {"capture_output": True, "text": True, "timeout": 8}
+    if os.name == "nt":
+        kw["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+    killed: list[int] = []
     if PID_PATH.exists():
         pid_txt = PID_PATH.read_text(encoding="utf-8").strip()
         if pid_txt.isdigit():
-            subprocess.run(["taskkill", "/F", "/PID", pid_txt], capture_output=True)
+            subprocess.run(["taskkill", "/F", "/PID", pid_txt], **kw)
+            killed.append(int(pid_txt))
         PID_PATH.unlink(missing_ok=True)
-    return {"ok": True, "healthy_after": is_healthy(1.0)}
+    # Also stop any externally-launched llama-server bound specifically to --port 11435
+    if os.name == "nt" and is_healthy(1.0):
+        try:
+            ps = (
+                f"$pids = Get-NetTCPConnection -LocalPort {PORT} -State Listen -ErrorAction SilentlyContinue "
+                "| Select-Object -ExpandProperty OwningProcess -Unique; "
+                "foreach ($p in $pids) { "
+                "  $pr = Get-CimInstance Win32_Process -Filter \"ProcessId=$p\" -ErrorAction SilentlyContinue; "
+                "  if ($pr -and $pr.Name -match 'llama-server') { Stop-Process -Id $p -Force -ErrorAction SilentlyContinue; Write-Output $p } "
+                "}"
+            )
+            r = subprocess.run(["powershell", "-NoProfile", "-Command", ps], **kw)
+            for ln in (r.stdout or "").splitlines():
+                if ln.strip().isdigit():
+                    killed.append(int(ln.strip()))
+        except Exception:
+            pass
+    time.sleep(0.5)
+    return {"ok": True, "killed_pids": killed, "healthy_after": is_healthy(1.0)}
 
 
 def main() -> int:
@@ -117,7 +180,17 @@ def main() -> int:
     ap.add_argument("action", choices=["start", "stop", "status"], default="start", nargs="?")
     args = ap.parse_args()
     if args.action == "status":
-        print(json.dumps({"healthy": is_healthy(), "url": f"{BASE_URL}/v1/chat/completions"}, ensure_ascii=False))
+        print(
+            json.dumps(
+                {
+                    "healthy": is_healthy(),
+                    "comfyui_busy": comfyui_busy(),
+                    "gpu": gpu_telemetry(),
+                    "url": f"{BASE_URL}/v1/chat/completions",
+                },
+                ensure_ascii=False,
+            )
+        )
         return 0
     if args.action == "stop":
         print(json.dumps(stop_server(), ensure_ascii=False))

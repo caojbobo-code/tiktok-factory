@@ -938,6 +938,16 @@ def build_local_zero_cost_frame(sku_id: str, scene_idx: int, out_path: Path) -> 
 
 
 def ensure_comfy_online(auto_start: bool = False, wait_sec: int = 90) -> bool:
+    # VRAM Mutex Guard: yield local Qwen2.5-VL-7B (:11435, ~6.5GB VRAM) before ComfyUI Wan2.1 uses RTX 4080!
+    # WF0 Watchdog automatically revives :11435 once WF7 & ComfyUI finish.
+    try:
+        import local_vlm_4080_server as vlm4080_mod
+
+        if vlm4080_mod.is_healthy(1.2):
+            print("[WF7 VRAM Mutex] Yielding local Qwen2.5-VL-7B (:11435) so ComfyUI 4080 gets full 16GB VRAM...", flush=True)
+            vlm4080_mod.stop_server()
+    except Exception:
+        pass
     try:
         urllib.request.urlopen(f"{COMFY_URL}/system_stats", timeout=4).read()
         return True
