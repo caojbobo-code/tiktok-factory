@@ -81,9 +81,26 @@ def ensure_started(wait_s: float = 90.0) -> dict:
     creationflags = (
         getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
         | getattr(subprocess, "DETACHED_PROCESS", 0x00000008)
-        | getattr(subprocess, "CREATE_BREAKAWAY_FROM_JOB", 0x01000000)
+        | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
     )
-    proc = subprocess.Popen(cmd, stdout=log_f, stderr=subprocess.STDOUT, env=env, creationflags=creationflags)
+    try:
+        proc = subprocess.Popen(
+            cmd,
+            stdout=log_f,
+            stderr=subprocess.STDOUT,
+            env=env,
+            creationflags=creationflags,
+            close_fds=True,
+        )
+    except PermissionError:
+        proc = subprocess.Popen(
+            cmd,
+            stdout=log_f,
+            stderr=subprocess.STDOUT,
+            env=env,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000),
+            close_fds=True,
+        )
     PID_PATH.write_text(str(proc.pid), encoding="utf-8")
 
     t0 = time.time()

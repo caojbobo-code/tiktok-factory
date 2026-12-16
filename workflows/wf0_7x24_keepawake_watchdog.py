@@ -559,7 +559,7 @@ def main():
                         temp_c = int(gpu_info.get("temp_c") or 0)
                         if temp_c < 78:
                             last_vlm4080_heal = now
-                            res_vlm = vlm4080_mod.ensure_started(wait_s=45.0)
+                            res_vlm = vlm4080_mod.ensure_started(wait_s=90.0)
                             if res_vlm.get("ok"):
                                 vlm4080_up = True
                                 restarts["vlm4080"] += 1

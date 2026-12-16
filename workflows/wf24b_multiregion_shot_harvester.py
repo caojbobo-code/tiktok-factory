@@ -86,10 +86,17 @@ MULTIREGION_PROFILES: dict[str, dict] = {
             "bathroom glass limescale cleaner sponge #shorts",
             "clean chrome faucet water spots magic sponge #shorts",
             "emery magic sponge bathroom cleaning hack #shorts",
+            "glass water spot remover sponge bathroom #shorts",
+            "melamine sponge faucet limescale before after #shorts",
+            "clean shower glass soap scum hack #shorts",
             "cách tẩy cặn canxi vách kính nhà tắm #shorts",
             "tẩy ố vòi sen inox phòng tắm #shorts",
+            "mút tẩy cặn canxi kính nhà tắm #shorts",
             "cara hilangkan kerak kaca kamar mandi spons #shorts",
             "ขัดคราบหินปูนกระจกห้องน้ำ ฟองน้ำ #shorts",
+            "浴室 水垢 魔力擦 清洁 玻璃 #shorts",
+            "お風呂 鏡 ウロコ取り スポンジ #shorts",
+            "욕실 물때 제거 스펀지 #shorts",
         ],
     },
     "dishcloth_zero_vn": {
@@ -149,9 +156,14 @@ MULTIREGION_PROFILES: dict[str, dict] = {
             "invisible mini laptop stand foldable #shorts",
             "adhesive mini laptop feet stand macbook #shorts",
             "portable foldable mini laptop riser desk setup #shorts",
+            "mini aluminum laptop cooling stand unboxing #shorts",
+            "laptop stand legs portable ergonomic #shorts",
             "giá đỡ laptop mini dán gấp gọn #shorts",
             "đế tản nhiệt laptop mini hợp kim #shorts",
             "stand laptop mini lipat #shorts",
+            "ขาตั้งโน๊ตบุ๊ค มินิ พับได้ #shorts",
+            "隐形 笔记本支架 迷你 折叠 #shorts",
+            "ノートパソコン スタンド ミニ 折りたたみ #shorts",
         ],
     },
 }
@@ -242,17 +254,20 @@ def _search_yt_shorts_global(query: str, max_vids: int, proxy: str) -> list[dict
     return out
 
 
-def _collect_shop_affiliate_candidates(sku: str, limit: int = 30) -> list[dict]:
-    """Pull real TikTok video IDs from our own GMV Max authorized affiliate funnel cache."""
-    cache = ROOT / "config" / "wf27_live_gmvmax_funnel_latest.json"
+def _collect_shop_affiliate_candidates(sku: str, limit: int = 80) -> list[dict]:
+    """Pull real TikTok video IDs from our own GMV Max authorized affiliate funnel cache (sorted by orders/ROI)."""
+    cache = ROOT / "config" / "wf27_live_video_funnel_latest.json"
     if not cache.exists():
         return []
     out: list[dict] = []
     try:
         rows = json.loads(cache.read_text(encoding="utf-8")).get("rows") or []
-        for r in rows:
-            if r.get("sku") != sku or r.get("source_type") == "官号自产(0%佣)":
-                continue
+        sku_rows = [r for r in rows if r.get("sku") == sku and r.get("source_type") != "官号自产(0%佣)"]
+        sku_rows.sort(
+            key=lambda r: (int(r.get("orders") or 0), float(r.get("gmv_vnd") or 0), float(r.get("roi") or 0)),
+            reverse=True,
+        )
+        for r in sku_rows:
             iid = str(r.get("item_id") or "").strip()
             if iid.isdigit() and len(iid) >= 15:
                 out.append({
@@ -311,24 +326,28 @@ def _download_with_proxy(cand: dict, dest: Path, proxy: str) -> bool:
             pass
         tmp.unlink(missing_ok=True)
 
-    # 3) yt-dlp with Clash proxy (handles global YouTube Shorts + TikTok fallback!)
+    # 3) yt-dlp with Clash proxy — single-stream MP4 (zero ffmpeg mux needed since shot_bank is silent -an!)
     if src_url:
         try:
-            ff_dir = wf21._get_ffmpeg_dir()
             cmd = wf21._get_ytdlp_cmd()
             if proxy:
                 cmd += ["--proxy", proxy]
             cmd += [
-                "-f", "bv*[ext=mp4][height<=1080]+ba[ext=m4a]/b[ext=mp4]/b",
-                "--merge-output-format", "mp4",
+                "-f", "bv*[ext=mp4][vcodec^=avc1][height<=1080]/bv*[ext=mp4][height<=1080]/b[ext=mp4]/b",
                 "--no-playlist",
                 "--no-warnings",
                 "-o", str(dest),
+                src_url,
             ]
-            if ff_dir:
-                cmd += ["--ffmpeg-location", ff_dir]
-            cmd.append(src_url)
             subprocess.run(cmd, capture_output=True, timeout=70, creationflags=_NOWIN)
+            if not dest.exists():
+                # Recover any `<stem>.f*.mp4` stream if yt-dlp appended format id
+                for alt in dest.parent.glob(f"{dest.stem}.f*.mp4"):
+                    if alt.stat().st_size >= 100_000:
+                        alt.replace(dest)
+                        break
+                    else:
+                        alt.unlink(missing_ok=True)
             return dest.exists() and dest.stat().st_size >= 100_000
         except Exception:
             return False
@@ -478,11 +497,35 @@ def harvest_sku(sku: str, max_new_videos: int = 20, target_clips: int = 300, wor
     cur_total = sum(len(list((bank_dir / sl).glob("*.mp4"))) for sl in SLOTS)
     print(f"\n=== [WF24B E盘补镜] {sku} ({prof['name_zh']}) | 当前={cur_total} | 目标={target_clips} | proxy={proxy or 'direct'} ===", flush=True)
 
+    # 0) First recover any orphaned `.f*.mp4` & queue unsliced local raw videos already in `00_raw_videos/`
+    for alt in list(raw_dir.glob("*.f*.mp4")):
+        clean_name = re.sub(r"\.f\d+\.mp4$", ".mp4", alt.name)
+        target_p = raw_dir / clean_name
+        if not target_p.exists() and alt.stat().st_size >= 100_000:
+            alt.rename(target_p)
+        else:
+            alt.unlink(missing_ok=True)
+
     cands: list[dict] = []
+    # Local already-downloaded raw videos not yet sliced into shot_bank
+    existing_clip_stems = " ".join(p.name for sl in SLOTS for p in (bank_dir / sl).glob("*.mp4"))
+    for local_mp4 in sorted(raw_dir.glob("*.mp4")):
+        if local_mp4.stat().st_size < 100_000:
+            continue
+        stem = local_mp4.stem
+        if f"wf24b_{stem}_" not in existing_clip_stems and stem not in seen:
+            cands.append({
+                "platform": "local_raw",
+                "external_id": stem,
+                "local_path": str(local_mp4),
+                "source_url": "",
+                "title": stem,
+            })
+
     # 1) Own shop authorized TikTok affiliate videos (100% exact product!)
-    aff_hits = _collect_shop_affiliate_candidates(sku, limit=max_new_videos)
+    aff_hits = _collect_shop_affiliate_candidates(sku, limit=max(80, max_new_videos * 2))
     cands.extend(aff_hits)
-    # 2) Global YouTube Shorts across EN/VI/ID/TH/MY
+    # 2) Global YouTube Shorts across EN/VI/ID/TH/MY/ZH/JP/KR
     per_q = max(6, int((max_new_videos * 2) / max(1, len(prof["yt_queries"]))))
     for q in prof["yt_queries"]:
         cands.extend(_search_yt_shorts_global(q, max_vids=per_q, proxy=proxy))
@@ -490,7 +533,7 @@ def harvest_sku(sku: str, max_new_videos: int = 20, target_clips: int = 300, wor
     fresh: list[tuple[str, dict]] = []
     local_seen: set[str] = set()
     for c in cands:
-        eid = f"{c['platform']}_{c['external_id']}"
+        eid = c["external_id"] if c["platform"] == "local_raw" else f"{c['platform']}_{c['external_id']}"
         if eid in seen or eid in local_seen:
             continue
         local_seen.add(eid)
@@ -500,24 +543,30 @@ def harvest_sku(sku: str, max_new_videos: int = 20, target_clips: int = 300, wor
 
     kept_vids = 0
     clips_added = 0
+    dl_fail = 0
     lock = threading.Lock()
     stop_flag = threading.Event()
 
     def _process_one(item: tuple[str, dict]) -> int:
-        nonlocal kept_vids, clips_added
+        nonlocal kept_vids, clips_added, dl_fail
         if stop_flag.is_set():
             return 0
         eid, c = item
         safe_id = re.sub(r"[^A-Za-z0-9_-]", "", eid)[:38]
-        raw_mp4 = raw_dir / f"{safe_id}.mp4"
-        ok_dl = _download_with_proxy(c, raw_mp4, proxy)
+        if c.get("local_path"):
+            raw_mp4 = Path(c["local_path"])
+            ok_dl = raw_mp4.exists() and raw_mp4.stat().st_size >= 100_000
+        else:
+            raw_mp4 = raw_dir / f"{safe_id}.mp4"
+            ok_dl = _download_with_proxy(c, raw_mp4, proxy)
         if not ok_dl:
             with lock:
-                seen.add(eid)
+                dl_fail += 1
             return 0
         keep, plan, reason = _screen_and_classify_per_frame_4080(raw_mp4, sku, prof, id_png)
         if not keep or not plan:
-            raw_mp4.unlink(missing_ok=True)
+            if not c.get("local_path"):
+                raw_mp4.unlink(missing_ok=True)
             with lock:
                 seen.add(eid)
             print(f"  [REJECT 4080] {safe_id}: {reason}", flush=True)
@@ -562,7 +611,7 @@ def harvest_sku(sku: str, max_new_videos: int = 20, target_clips: int = 300, wor
         return added_here
 
     with ThreadPoolExecutor(max_workers=max(1, min(6, workers))) as ex:
-        futs = [ex.submit(_process_one, it) for it in fresh[: max_new_videos * 4]]
+        futs = [ex.submit(_process_one, it) for it in fresh[: max_new_videos * 5]]
         for fut in as_completed(futs):
             try:
                 fut.result()
@@ -584,10 +633,11 @@ def harvest_sku(sku: str, max_new_videos: int = 20, target_clips: int = 300, wor
         "raw_videos_archived": raw_cnt,
         "videos_kept_this_run": kept_vids,
         "clips_added_this_run": clips_added,
+        "dl_fail_this_run": dl_fail,
         "total_clips": sum(counts.values()),
         "bank_after": counts,
     }
-    print(f"=== [DONE] {sku}: +{clips_added} clips (总={sum(counts.values())}, 原片={raw_cnt}) | {counts} ===", flush=True)
+    print(f"=== [DONE] {sku}: +{clips_added} clips (kept={kept_vids}, dl_fail={dl_fail}, 总={sum(counts.values())}, 原片={raw_cnt}) | {counts} ===", flush=True)
     return res_obj
 
 
