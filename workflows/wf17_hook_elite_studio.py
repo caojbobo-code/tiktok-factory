@@ -1860,6 +1860,13 @@ def select_clips_for_variant(
                         cands.append(c)
 
         if b_idx == 0:
+            # Mandatory visual evidence match on Slot 1 for dishcloth L0 rules (burnt/chili/red_net)
+            all_script_lo0 = " ".join(t for _, t in (spec.get("beats") or [])).lower()
+            req_hook_ev: list[str] = []
+            if any(k in all_script_lo0 for k in ("chảo cháy", "dầu ớt", "chảo chống dính")):
+                req_hook_ev.extend(["burnt", "nonstick", "chili", "221916", "222522", "dp01", "dp05"])
+            if any(k in all_script_lo0 for k in ("miếng lưới đỏ", "lưới đỏ")):
+                req_hook_ev.extend(["red_net", "dp13", "redmesh", "080509"])
             # Enforce opening-frame dHash uniqueness (< 0.78) against already-approved hooks!
             unique_cands = [
                 c for c in cands
@@ -1867,18 +1874,23 @@ def select_clips_for_variant(
             ]
             if unique_cands:
                 cands = unique_cands
-            # Strict LRU anti-reuse: strongly prefer least-used / never-used fresh clips!
+            # Strict LRU anti-reuse (always preserve mandatory visual evidence clips!)
             min_u = min((int(usage.get(c["name"], 0)) for c in cands), default=0)
-            fresh_cands = [c for c in cands if int(usage.get(c["name"], 0)) <= min_u + 1]
+            fresh_cands = [
+                c for c in cands
+                if int(usage.get(c["name"], 0)) <= min_u + 1
+                or (req_hook_ev and any(k in c["name"].lower() for k in req_hook_ev))
+            ]
             if fresh_cands:
                 cands = fresh_cands
             kws = spec.get("prefer_hook_keywords") or []
             def _hook_score(c):
                 u_cnt = int(usage.get(c["name"], 0))
                 kw_bonus = (14.0 if u_cnt == 0 else 4.0) if any(k.lower() in c["name"].lower() for k in kws) else 0.0
+                ev_bonus = 60.0 if (req_hook_ev and any(k in c["name"].lower() for k in req_hook_ev)) else 0.0
                 ai_bonus = 0.0 if v3_native_long else (8.0 if (c["is_ai_hook"] and round_idx == 1 and u_cnt == 0) else 0.0)
-                reuse_penalty = u_cnt * 24.0
-                return kw_bonus + ai_bonus - reuse_penalty + c["motion"] * (1.8 + 0.5 * round_idx) + c["std"] * 0.35 + rng.uniform(0, 8)
+                reuse_penalty = u_cnt * 20.0
+                return kw_bonus + ev_bonus + ai_bonus - reuse_penalty + c["motion"] * (1.8 + 0.5 * round_idx) + c["std"] * 0.35 + rng.uniform(0, 8)
             cands.sort(key=_hook_score, reverse=True)
             pick = cands[0]
             hook_group = _clip_source_group(pick["name"])

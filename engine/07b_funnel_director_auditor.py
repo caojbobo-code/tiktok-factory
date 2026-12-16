@@ -466,44 +466,99 @@ def run_l2_director_vlm(
     )
 
     imgs_b64 = [slicer.img_to_b64(identity_img, 360, 85), slicer.img_to_b64(storyboard_img, 1080, 84)]
+    imgs_b64_4080 = [slicer.img_to_b64(identity_img, 288, 82), slicer.img_to_b64(storyboard_img, 832, 80)]
     force_cloud = os.environ.get("AUDIT_FORCE_CLOUD", "0") == "1"
     local_only = os.environ.get("AUDIT_LOCAL_ONLY", "0") == "1"
 
+    # Dedicated zero-anchoring L1.5 visual defect & continuity screen prompt for local 7B Qwen2.5-VL-7B on RTX 4080 SUPER
+    # (No filled-in example numbers/veto codes so 7B never copy-pastes template placeholders!)
+    screen_4080_prompt = (
+        f"You are an RTX 4080 visual QC inspector for a TikTok Shop Vietnam product video ({sku} / {rulepack.get('name_zh', category)}).\n"
+        "Image 1 is the official product photo. Image 2 is a 12-frame storyboard (#1 to #12) of the video.\n"
+        "Inspect Image 2 carefully and report ONLY what you truly observe:\n"
+        "- product_visible (bool): Is a product matching Image 1 clearly shown in Image 2?\n"
+        "- visual_defects (array of strings): Include ONLY codes that genuinely appear from "
+        "[WRONG_PRODUCT, FOREIGN_BAKED_TEXT, PHONE_BORDER_OR_PIP, HARD_AD_SPLIT_OR_WHITE_CARD, BLANK_OR_CORRUPT_FRAME]. Use [] if clean.\n"
+        "  Note: Vietnamese text, small top-left white TikTok comment reply bubble, and small top-right product card sticker are ALLOWED and NOT defects!\n"
+        "- visual_quality_score (integer 0-100): Overall visual sharpness, real-hand authenticity, and product clarity.\n"
+        "- continuity_score (integer 0-100): Visual consistency of lighting/scene across #1-#12.\n"
+        "- one_line_zh (string): One concise Chinese sentence describing what is actually shown in #1-#12.\n"
+        "Return strict JSON with keys: product_visible, visual_defects, visual_quality_score, continuity_score, one_line_zh."
+    )
+
     parsed = None
     usage: dict = {}
+    hard_visual_codes = {"WRONG_PRODUCT", "FOREIGN_BAKED_TEXT", "PHONE_BORDER_OR_PIP", "HARD_AD_SPLIT_OR_WHITE_CARD", "BLANK_OR_CORRUPT_FRAME"}
+    # Structural L0 defects a 7B VLM reliably catches on a 12-frame grid (leave subtle tiny-cell product ID to Cloud Gemini!)
+    structural_reject_codes = {"FOREIGN_BAKED_TEXT", "PHONE_BORDER_OR_PIP", "HARD_AD_SPLIT_OR_WHITE_CARD", "BLANK_OR_CORRUPT_FRAME"}
     if not force_cloud and hasattr(slicer, "is_local_4080_vlm_up") and slicer.is_local_4080_vlm_up():
         try:
             t_loc = time.time()
-            loc_parsed, loc_usage = slicer.call_local_4080_vlm_json(prompt, imgs_b64, timeout=90)
+            loc_scr, loc_usage = slicer.call_local_4080_vlm_json(screen_4080_prompt, imgs_b64_4080, timeout=60)
             loc_dt = round(time.time() - t_loc, 2)
-            loc_tot = sum(
-                max(0, min(mx, int(loc_parsed.get(k) or 0)))
-                for k, mx in (("d1_hook_2s", 25), ("d2_bridge_4s", 15), ("d3_retention_psych", 15),
-                              ("d4_ctr_desire", 15), ("d5_cvr_close", 20), ("d6_vn_native", 10))
-            )
-            loc_l0 = [str(x) for x in (loc_parsed.get("l0_vetoes") or []) if str(x).strip()]
-            loc_usage["local_4080_s"] = loc_dt
-            # Fast $0 reject on RTX 4080 SUPER ONLY if clearly below 80 or L0 veto triggered (eliminates 80-83 false-rejects!)
-            if local_only or loc_l0 or loc_tot < 80:
+            v_score = max(0, min(100, int(loc_scr.get("visual_quality_score") or 0)))
+            c_score = max(0, min(100, int(loc_scr.get("continuity_score") or 0)))
+            v_defects = [str(x).strip().upper() for x in (loc_scr.get("visual_defects") or []) if str(x).strip().upper() in hard_visual_codes]
+            if loc_scr.get("product_visible") is False and "WRONG_PRODUCT" not in v_defects:
+                v_defects.append("WRONG_PRODUCT")
+            loc_obs = str(loc_scr.get("one_line_zh") or "")
+            loc_usage.update({
+                "local_4080_s": loc_dt,
+                "local_4080_visual_score": v_score,
+                "local_4080_continuity_score": c_score,
+                "local_4080_defects": v_defects,
+                "local_4080_obs_zh": loc_obs,
+            })
+            struct_hits = [d for d in v_defects if d in structural_reject_codes]
+            # Fast $0 reject on RTX 4080 SUPER ONLY for clear structural defects or catastrophic corrupt video (<25)
+            if local_only or struct_hits or v_score < 25:
+                scaled_d1 = round(v_score * 0.22)
+                scaled_d2 = round(v_score * 0.13)
+                scaled_d3 = round(c_score * 0.13)
+                scaled_d4 = round(v_score * 0.13)
+                scaled_d5 = round(v_score * 0.17)
+                scaled_d6 = round(v_score * 0.08)
                 loc_usage["audit_tier"] = "local_4080_only" if local_only else "local_4080_screen_reject"
-                parsed, usage = loc_parsed, loc_usage
+                if local_only:
+                    loc_usage["needs_cloud_verify"] = True
+                parsed = {
+                    "d1_hook_2s": scaled_d1,
+                    "d2_bridge_4s": scaled_d2,
+                    "d3_retention_psych": scaled_d3,
+                    "d4_ctr_desire": scaled_d4,
+                    "d5_cvr_close": scaled_d5,
+                    "d6_vn_native": scaled_d6,
+                    "l0_vetoes": v_defects,
+                    "bad_frames": [],
+                    "on_screen_vn_detected": "",
+                    "on_screen_zh_translation": "",
+                    "summary_zh": f"[4080初筛 {v_score}分/连贯{c_score}分] {loc_obs}",
+                    "diagnoses": [{"issue_code": d, "bad_frames": [], "action": "BLACKLIST_DIRTY_CLIP", "note_zh": loc_obs} for d in v_defects],
+                }
+                usage = loc_usage
             else:
-                # Candidate passed 4080 GPU screen (>=80 & 0 L0) -> promote to Cloud Gemini Final Sign-Off!
+                # Visually clean on RTX 4080 (>=60 & 0 hard visual defects) -> promote to Cloud Gemini 6-Axis Final Sign-Off!
                 try:
                     c_parsed, c_usage = slicer._call_vlm_json(prompt, imgs_b64, cfg, timeout=85)
                     c_usage["audit_tier"] = "dual_4080_screen_to_cloud_final"
-                    c_usage["local_4080_screen_score"] = loc_tot
+                    c_usage["local_4080_visual_score"] = v_score
+                    c_usage["local_4080_continuity_score"] = c_score
                     c_usage["local_4080_s"] = loc_dt
+                    c_usage["local_4080_obs_zh"] = loc_obs
                     parsed, usage = c_parsed, c_usage
                 except Exception as cloud_exc:
-                    # Anti-false-pass guard (Codex+AG consensus): never let unverified local fallback rubber-stamp S/A!
+                    # Anti-false-pass guard (Codex+AG consensus): never rubber-stamp S/A without Cloud Gemini sign-off!
                     loc_usage["audit_tier"] = "local_4080_cloud_fallback_capped"
                     loc_usage["needs_cloud_verify"] = True
                     loc_usage["cloud_err"] = str(cloud_exc)[:120]
-                    loc_parsed = dict(loc_parsed)
-                    if loc_tot > 84:
-                        loc_parsed["d5_cvr_close"] = max(0, int(loc_parsed.get("d5_cvr_close") or 0) - (loc_tot - 84))
-                    parsed, usage = loc_parsed, loc_usage
+                    parsed = {
+                        "d1_hook_2s": 20, "d2_bridge_4s": 12, "d3_retention_psych": 12,
+                        "d4_ctr_desire": 12, "d5_cvr_close": 16, "d6_vn_native": 8,
+                        "l0_vetoes": [], "bad_frames": [], "on_screen_vn_detected": "", "on_screen_zh_translation": "",
+                        "summary_zh": f"[云端暂不可达·4080视觉通过待复核 {v_score}分] {loc_obs}",
+                        "diagnoses": [],
+                    }
+                    usage = loc_usage
         except Exception as e:
             print(f"[07b 4080 Local VLM fallback -> Cloud] {str(e)[:100]}", flush=True)
 

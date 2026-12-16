@@ -71,7 +71,7 @@ def ensure_started(wait_s: float = 90.0) -> dict:
         "--host", HOST,
         "--port", str(PORT),
         "--n-gpu-layers", "99",
-        "--ctx-size", "8192",
+        "--ctx-size", "12288",
         "--parallel", "2",
         "--flash-attn", "on",
         "--alias", "qwen2.5-vl-7b-4080",
