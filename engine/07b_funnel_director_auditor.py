@@ -470,27 +470,23 @@ def run_l2_director_vlm(
     force_cloud = os.environ.get("AUDIT_FORCE_CLOUD", "0") == "1"
     local_only = os.environ.get("AUDIT_LOCAL_ONLY", "0") == "1"
 
-    # Dedicated zero-anchoring L1.5 visual defect & continuity screen prompt for local 7B Qwen2.5-VL-7B on RTX 4080 SUPER
-    # (No filled-in example numbers/veto codes so 7B never copy-pastes template placeholders!)
+    # Dedicated zero-anchoring L1.5 fast screen for local 7B Qwen2.5-VL-7B on RTX 4080 SUPER (~1s, $0):
+    # Only fast-rejects unambiguous corrupt/blank frames or baked Chinese/Thai watermarks (zero false rejects on E1 comment bubbles or shop cards!).
     screen_4080_prompt = (
-        f"You are an RTX 4080 visual QC inspector for a TikTok Shop Vietnam product video ({sku} / {rulepack.get('name_zh', category)}).\n"
-        "Image 1 is the official product photo. Image 2 is a 12-frame storyboard (#1 to #12) of the video.\n"
-        "Inspect Image 2 carefully and report ONLY what you truly observe:\n"
-        "- product_visible (bool): Is a product matching Image 1 clearly shown in Image 2?\n"
-        "- visual_defects (array of strings): Include ONLY codes that genuinely appear from "
-        "[WRONG_PRODUCT, FOREIGN_BAKED_TEXT, PHONE_BORDER_OR_PIP, HARD_AD_SPLIT_OR_WHITE_CARD, BLANK_OR_CORRUPT_FRAME]. Use [] if clean.\n"
-        "  Note: Vietnamese text, small top-left white TikTok comment reply bubble, and small top-right product card sticker are ALLOWED and NOT defects!\n"
-        "- visual_quality_score (integer 0-100): Overall visual sharpness, real-hand authenticity, and product clarity.\n"
-        "- continuity_score (integer 0-100): Visual consistency of lighting/scene across #1-#12.\n"
-        "- one_line_zh (string): One concise Chinese sentence describing what is actually shown in #1-#12.\n"
-        "Return strict JSON with keys: product_visible, visual_defects, visual_quality_score, continuity_score, one_line_zh."
+        f"You are a fast RTX 4080 technical QC screener for a Vietnam TikTok Shop video ({sku} / {rulepack.get('name_zh', category)}).\n"
+        "Image 1 is the product photo. Image 2 is a 12-frame storyboard (#1 to #12).\n"
+        "Note: Vietnamese subtitles, a small white TikTok comment bubble at top-left, and a small product price card at top-right are NORMAL and ALLOWED.\n"
+        "Report ONLY what you truly observe in Image 2:\n"
+        "- blank_or_corrupt (bool): Are 2+ frames solid black/white, broken, or unreadable?\n"
+        "- chinese_or_thai_watermark (bool): Is there obvious Chinese (中文汉字) or Thai text baked into the footage?\n"
+        "- visual_quality_score (integer 0-100): Overall sharpness & visual clarity.\n"
+        "- continuity_score (integer 0-100): Scene/lighting consistency across #1-#12.\n"
+        "- one_line_zh (string): One concise Chinese sentence describing what is shown in #1-#12.\n"
+        "Return strict JSON with keys: blank_or_corrupt, chinese_or_thai_watermark, visual_quality_score, continuity_score, one_line_zh."
     )
 
     parsed = None
     usage: dict = {}
-    hard_visual_codes = {"WRONG_PRODUCT", "FOREIGN_BAKED_TEXT", "PHONE_BORDER_OR_PIP", "HARD_AD_SPLIT_OR_WHITE_CARD", "BLANK_OR_CORRUPT_FRAME"}
-    # Structural L0 defects a 7B VLM reliably catches on a 12-frame grid (leave subtle tiny-cell product ID to Cloud Gemini!)
-    structural_reject_codes = {"FOREIGN_BAKED_TEXT", "PHONE_BORDER_OR_PIP", "HARD_AD_SPLIT_OR_WHITE_CARD", "BLANK_OR_CORRUPT_FRAME"}
     if not force_cloud and hasattr(slicer, "is_local_4080_vlm_up") and slicer.is_local_4080_vlm_up():
         try:
             t_loc = time.time()
@@ -498,9 +494,11 @@ def run_l2_director_vlm(
             loc_dt = round(time.time() - t_loc, 2)
             v_score = max(0, min(100, int(loc_scr.get("visual_quality_score") or 0)))
             c_score = max(0, min(100, int(loc_scr.get("continuity_score") or 0)))
-            v_defects = [str(x).strip().upper() for x in (loc_scr.get("visual_defects") or []) if str(x).strip().upper() in hard_visual_codes]
-            if loc_scr.get("product_visible") is False and "WRONG_PRODUCT" not in v_defects:
-                v_defects.append("WRONG_PRODUCT")
+            v_defects: list[str] = []
+            if loc_scr.get("blank_or_corrupt") is True:
+                v_defects.append("BLANK_OR_CORRUPT_FRAME")
+            if loc_scr.get("chinese_or_thai_watermark") is True:
+                v_defects.append("FOREIGN_BAKED_TEXT")
             loc_obs = str(loc_scr.get("one_line_zh") or "")
             loc_usage.update({
                 "local_4080_s": loc_dt,
@@ -509,9 +507,8 @@ def run_l2_director_vlm(
                 "local_4080_defects": v_defects,
                 "local_4080_obs_zh": loc_obs,
             })
-            struct_hits = [d for d in v_defects if d in structural_reject_codes]
-            # Fast $0 reject on RTX 4080 SUPER ONLY for clear structural defects or catastrophic corrupt video (<25)
-            if local_only or struct_hits or v_score < 25:
+            # Fast $0 reject on RTX 4080 SUPER ONLY for clear corrupt/blank frames, Chinese/Thai watermarks, or catastrophic <20
+            if local_only or v_defects or v_score < 20:
                 scaled_d1 = round(v_score * 0.22)
                 scaled_d2 = round(v_score * 0.13)
                 scaled_d3 = round(c_score * 0.13)
