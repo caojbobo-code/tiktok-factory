@@ -40,6 +40,8 @@ DB_PATH = HUB_DIR / "voc_radar.db"
 PRODUCT_POOL_FILE = ROOT_DIR / "config" / "product_pool_scored.json"
 PROFIT_TARGETS_FILE = ROOT_DIR / "config" / "profit_targets.json"
 DAILY_REPORT_MD = HUB_DIR / "shared_files" / "越南独立站选品池日报_latest.md"
+DAILY_REPORT_XLSX_LATEST = HUB_DIR / "shared_files" / "每日蓝海找品日报_latest.xlsx"
+E_SCOUT_REPORT_DIR = Path(r"E:\TK_Video_Asset_Center\06_Daily_Scouting_Reports")
 
 for _p in (str(WF_DIR), str(HUB_DIR)):
     if _p not in sys.path:
@@ -118,32 +120,57 @@ CATEGORY_RULES: list[tuple[str, re.Pattern]] = [
     ("厨房清洁", re.compile(r"(nhà\s*bếp|nồi|chảo|rửa\s*bát|dầu\s*mỡ|rau\s*củ|màng\s*bọc|cọ\s*rửa|khăn\s*lau|bếp\s*ga|bọt\s*tẩy|厨房|油烟|锅|洗碗|刷|保鲜膜)", re.I)),
 ]
 
-# 6 Hourly Rotating Waves for 6-hour/day Autonomous Standalone COD Deep Scout (VN 09:00-15:00)
+# 6 Hourly Rotating Waves with 3-Day Rolling Blue-Ocean Keyword Pools (prevents new=0 repetition!)
 WAVES: dict[str, dict] = {
     "wave1": {
         "label": "第1波 · 厨房清洁与烹饪神器",
         "category_hint": "厨房清洁",
         "keywords": ["dụng cụ nhà bếp thông minh", "tẩy dầu mỡ nhà bếp", "dụng cụ cắt rau củ", "màng bọc thực phẩm"],
+        "keyword_batches": [
+            ["dụng cụ nhà bếp thông minh", "tẩy dầu mỡ nhà bếp", "dụng cụ cắt rau củ", "màng bọc thực phẩm"],
+            ["bình xịt dầu ăn", "dụng cụ mài dao", "miếng dán bếp chống dầu", "găng tay rửa bát silicon"],
+            ["khăn lau bếp đa năng", "bàn chải cọ nồi", "dụng cụ gọt vỏ inox", "lưới lọc rác bồn rửa"],
+        ],
     },
     "wave2": {
         "label": "第2波 · 卫浴除垢与五金防水修补",
         "category_hint": "五金修补",
         "keywords": ["keo chống thấm", "tẩy cặn canxi kính", "chống mùi cống", "vòi sen tăng áp"],
+        "keyword_batches": [
+            ["keo chống thấm", "tẩy cặn canxi kính", "chống mùi cống", "vòi sen tăng áp"],
+            ["bọt tẩy bồn cầu", "gạt nước kính nhà tắm", "keo vá tường", "lõi thoát sàn chống mùi"],
+            ["mút tẩy cặn canxi", "cọ bồn cầu silicon", "băng keo chống thấm nước", "đầu vòi rửa bát tăng áp"],
+        ],
     },
     "wave3": {
         "label": "第3波 · 收纳挂钩与全屋清洁刷",
         "category_hint": "收纳挂钩",
         "keywords": ["móc dán tường chịu lực", "cọ vệ sinh khe", "kệ nhà tắm không cần khoan", "cây lau nhà thông minh"],
+        "keyword_batches": [
+            ["móc dán tường chịu lực", "cọ vệ sinh khe", "kệ nhà tắm không cần khoan", "cây lau nhà thông minh"],
+            ["túi hút chân không quần áo", "con lăn bụi quần áo", "kẹp giữ dây điện", "hộp đựng giày trong suốt"],
+            ["móc treo quần áo đa năng", "bàn chải chà sàn", "kệ gia vị dán tường", "khăn lau kính không để lại vệt"],
+        ],
     },
     "wave4": {
         "label": "第4波 · 香氛除味与汽车生活小物",
         "category_hint": "香氛除味",
         "keywords": ["sáp thơm phòng", "sáp thơm ô tô", "tẩy ố kính ô tô", "khử mùi nhà vệ sinh"],
+        "keyword_batches": [
+            ["sáp thơm phòng", "sáp thơm ô tô", "tẩy ố kính ô tô", "khử mùi nhà vệ sinh"],
+            ["nước hoa ô tô", "giá đỡ điện thoại ô tô", "tinh dầu thơm phòng khách sạn", "khử mùi giày"],
+            ["khăn lau xe ô tô", "túi thơm tủ quần áo", "che nắng kính lái ô tô", "xịt khử mùi ẩm mốc"],
+        ],
     },
     "wave5": {
         "label": "第5波 · 美妆个护工具与驱虫神器",
         "category_hint": "美妆个护",
         "keywords": ["lược gỡ rối tóc", "đuổi muỗi thông minh", "máy cạo lông", "kẹp bấm mi"],
+        "keyword_batches": [
+            ["lược gỡ rối tóc", "đuổi muỗi thông minh", "máy cạo lông", "kẹp bấm mi"],
+            ["đai chống gù lưng", "bàn chải đánh răng chữ U", "mút tán kem dưỡng thể", "lược tạo phồng chân tóc"],
+            ["cọ rửa mặt silicon", "miếng dán mụn", "kềm cắt móng tay", "dụng cụ massage đầu"],
+        ],
     },
     "wave6": {
         "label": "第6波 · 大卖独立站主页连锅端反查 (Page Deep-Spy)",
@@ -758,7 +785,11 @@ def run_wave_scan(wave: str = "auto", max_ads_per_target: int = 25) -> dict:
             for kw in ("đồ gia dụng thông minh", "keo chống thấm", "tẩy cặn canxi"):
                 targets.append(("kw", kw))
     else:
-        for kw in w_cfg["keywords"]:
+        batches = w_cfg.get("keyword_batches") or [w_cfg["keywords"]]
+        day_slot = datetime.now().timetuple().tm_yday % len(batches)
+        active_kws = batches[day_slot]
+        print(f"[WF22][{wave_key}] Using rotating batch {day_slot + 1}/{len(batches)}: {active_kws}", flush=True)
+        for kw in active_kws:
             targets.append(("kw", kw))
 
     with SCAN_LOCK:
@@ -1111,7 +1142,176 @@ def export_daily_report_md() -> str:
         )
     DAILY_REPORT_MD.parent.mkdir(parents=True, exist_ok=True)
     DAILY_REPORT_MD.write_text("\n".join(lines), encoding="utf-8")
+    try:
+        export_daily_excel_report()
+    except Exception as exc:
+        print(f"[WF22 EXCEL WARN] {exc}", flush=True)
     return str(DAILY_REPORT_MD)
+
+
+def export_daily_excel_report() -> list[str]:
+    """Export formatted daily Blue-Ocean Scouting Excel with real VN TikTok Shop P&L & GO/WATCH/KILL verdicts."""
+    import openpyxl
+    from openpyxl.styles import Alignment, Font, PatternFill
+
+    init_db()
+    ov = get_pool_overview()
+    items = list_pool_items(sort="days", limit=150)["items"]
+    today_tag = datetime.now().strftime("%Y%m%d")
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "1_今日蓝海选品拍板榜"
+
+    headers = [
+        "拍板结论", "盈利评级", "类目", "产品摘要(中)", "越南语原词", "独立站域名",
+        "连投天数", "在投广告组", "同款共振站数", "独立站售价(₫)", "预估TK卖价(₫)",
+        "预估1688+物流成本(¥)", "0%佣金毛利率", "0%佣金保本ROI", "15%佣金保本ROI",
+        "建站架构", "首次发现时间", "独立站落地页", "Meta广告原链",
+    ]
+    hdr_fill = PatternFill("solid", fgColor="0F172A")
+    hdr_font = Font(name="Microsoft YaHei", size=10, bold=True, color="FFFFFF")
+    for ci, h in enumerate(headers, 1):
+        c = ws.cell(row=1, column=ci, value=h)
+        c.fill = hdr_fill
+        c.font = hdr_font
+        c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+    ws.row_dimensions[1].height = 28
+
+    go_fill = PatternFill("solid", fgColor="DCFCE7")
+    watch_fill = PatternFill("solid", fgColor="FEF9C3")
+    kill_fill = PatternFill("solid", fgColor="FEE2E2")
+    body_font = Font(name="Microsoft YaHei", size=10)
+
+    def _calc_verdict(it: dict) -> tuple[str, int, float, float, float, float]:
+        sp = int(it.get("standalone_price_vnd") or 0)
+        tk_p = int(it.get("tk_price_vnd") or 0)
+        if tk_p <= 0:
+            tk_p = max(29000, min(149000, int(round((sp * 0.50) / 1000.0) * 1000))) if sp > 0 else 49000
+        # Conservative landed cost estimate ~24% of TK price (min ¥2.2)
+        cogs_rmb = round(max(2.2, (tk_p * 0.24) / FX_VND_PER_RMB), 1)
+        cogs_vnd = cogs_rmb * FX_VND_PER_RMB
+        plat_fee = tk_p * 0.20 + 3000.0
+        m0 = (tk_p - plat_fee - cogs_vnd) / tk_p if tk_p > 0 else 0.0
+        m15 = (tk_p - plat_fee - cogs_vnd - tk_p * 0.15) / tk_p if tk_p > 0 else 0.0
+        be0 = round(1.0 / m0, 2) if m0 > 0.05 else 9.99
+        be15 = round(1.0 / m15, 2) if m15 > 0.05 else 9.99
+        days = int(it.get("running_days") or 0)
+        ads = int(it.get("active_ads_count") or 1)
+        res = int(it.get("multi_site_count") or 1)
+        if (days >= 45 or (days >= 20 and ads >= 3) or res >= 2) and m0 >= 0.38 and tk_p >= 29000:
+            verdict = "GO ✅ 优先打样"
+        elif days >= 14 and m0 >= 0.30:
+            verdict = "WATCH ⏳ 观察"
+        else:
+            verdict = "KILL ❌ 淘汰/低毛利"
+        return verdict, tk_p, cogs_rmb, round(m0 * 100, 1), be0, be15
+
+    cat_stats: dict[str, dict] = {}
+    recent_items: list[dict] = []
+    cutoff_ts = time.time() - 48 * 3600
+
+    for idx_r, it in enumerate(items, 2):
+        verdict, tk_p, cogs_rmb, m0_pct, be0, be15 = _calc_verdict(it)
+        cat = it.get("category") or "其他"
+        cs = cat_stats.setdefault(cat, {"total": 0, "go": 0, "s_grade": 0, "a_grade": 0, "multi": 0})
+        cs["total"] += 1
+        if verdict.startswith("GO"):
+            cs["go"] += 1
+        if it.get("profitability_grade") == "S":
+            cs["s_grade"] += 1
+        elif it.get("profitability_grade") == "A":
+            cs["a_grade"] += 1
+        if int(it.get("multi_site_count") or 1) >= 2:
+            cs["multi"] += 1
+
+        try:
+            fs_dt = datetime.strptime(str(it.get("first_seen_at") or "")[:19], "%Y-%m-%d %H:%M:%S")
+            if fs_dt.timestamp() >= cutoff_ts:
+                recent_items.append((it, verdict, tk_p, cogs_rmb, m0_pct, be0))
+        except Exception:
+            pass
+
+        row_vals = [
+            verdict,
+            it.get("profitability_grade") or "B",
+            cat,
+            (it.get("product_name_zh") or "")[:50],
+            (it.get("product_name_vi") or "")[:60],
+            it.get("domain") or "",
+            int(it.get("running_days") or 0),
+            int(it.get("active_ads_count") or 1),
+            int(it.get("multi_site_count") or 1),
+            int(it.get("standalone_price_vnd") or 0),
+            tk_p,
+            cogs_rmb,
+            f"{m0_pct}%",
+            be0,
+            be15,
+            it.get("tech_stack") or "",
+            str(it.get("first_seen_at") or "")[:16],
+            it.get("landing_url") or "",
+            it.get("source_url") or "",
+        ]
+        for ci, val in enumerate(row_vals, 1):
+            cell = ws.cell(row=idx_r, column=ci, value=val)
+            cell.font = body_font
+            if ci == 1:
+                cell.fill = go_fill if verdict.startswith("GO") else (watch_fill if verdict.startswith("WATCH") else kill_fill)
+                cell.font = Font(name="Microsoft YaHei", size=10, bold=True)
+
+    widths = [18, 9, 12, 34, 36, 22, 10, 10, 11, 14, 14, 16, 13, 13, 14, 15, 17, 36, 36]
+    for ci, w in enumerate(widths, 1):
+        ws.column_dimensions[openpyxl.utils.get_column_letter(ci)].width = w
+    ws.freeze_panes = "A2"
+    ws.auto_filter.ref = f"A1:S{max(2, len(items) + 1)}"
+
+    # Sheet 2: Category breakdown
+    ws2 = wb.create_sheet("2_各品类选品汇总")
+    h2 = ["类目", "入池总数", "GO优先打样数", "S级(≥90天)", "A级(≥30天)", "多站共振数"]
+    for ci, h in enumerate(h2, 1):
+        c = ws2.cell(row=1, column=ci, value=h)
+        c.fill = hdr_fill
+        c.font = hdr_font
+    for ri, (cat, cs) in enumerate(sorted(cat_stats.items(), key=lambda kv: kv[1]["go"], reverse=True), 2):
+        for ci, val in enumerate([cat, cs["total"], cs["go"], cs["s_grade"], cs["a_grade"], cs["multi"]], 1):
+            ws2.cell(row=ri, column=ci, value=val).font = body_font
+    for ci, w in enumerate([16, 12, 14, 12, 12, 12], 1):
+        ws2.column_dimensions[openpyxl.utils.get_column_letter(ci)].width = w
+
+    # Sheet 3: Fresh 48h discoveries
+    ws3 = wb.create_sheet("3_近48h新发现蓝海品")
+    h3 = ["拍板结论", "类目", "产品摘要(中)", "独立站域名", "连投天数", "预估TK卖价(₫)", "预估成本(¥)", "0%佣金毛利率", "0%保本ROI", "发现时间", "落地页"]
+    for ci, h in enumerate(h3, 1):
+        c = ws3.cell(row=1, column=ci, value=h)
+        c.fill = hdr_fill
+        c.font = hdr_font
+    for ri, (it, verdict, tk_p, cogs_rmb, m0_pct, be0) in enumerate(recent_items[:60], 2):
+        vals3 = [
+            verdict, it.get("category"), (it.get("product_name_zh") or it.get("product_name_vi") or "")[:48],
+            it.get("domain"), int(it.get("running_days") or 0), tk_p, cogs_rmb, f"{m0_pct}%", be0,
+            str(it.get("first_seen_at") or "")[:16], it.get("landing_url") or "",
+        ]
+        for ci, val in enumerate(vals3, 1):
+            ws3.cell(row=ri, column=ci, value=val).font = body_font
+    for ci, w in enumerate([18, 12, 34, 22, 10, 14, 12, 13, 12, 17, 38], 1):
+        ws3.column_dimensions[openpyxl.utils.get_column_letter(ci)].width = w
+
+    saved_paths: list[str] = []
+    targets = [
+        DAILY_REPORT_XLSX_LATEST,
+        HUB_DIR / "shared_files" / f"每日蓝海找品日报_{today_tag}.xlsx",
+        E_SCOUT_REPORT_DIR / "每日蓝海找品日报_latest.xlsx",
+        E_SCOUT_REPORT_DIR / f"每日蓝海找品日报_{today_tag}.xlsx",
+    ]
+    for p in targets:
+        try:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            wb.save(str(p))
+            saved_paths.append(str(p))
+        except Exception as exc:
+            print(f"[WF22 EXCEL SAVE WARN] {p}: {exc}", flush=True)
+    return saved_paths
 
 
 def main():
@@ -1119,6 +1319,7 @@ def main():
     ap.add_argument("--bootstrap", action="store_true", help="Import & enrich existing standalone ads from voc_items")
     ap.add_argument("--wave", default="", help="Run wave1..wave6 or 'auto'")
     ap.add_argument("--all-waves", action="store_true", help="Run wave1..wave5 sequentially")
+    ap.add_argument("--export-excel", action="store_true", help="Export formatted daily scouting Excel report immediately")
     ap.add_argument("--overview", action="store_true", help="Show JSON overview")
     args = ap.parse_args()
 
@@ -1130,7 +1331,10 @@ def main():
             print(w, json.dumps(run_wave_scan(w, max_ads_per_target=16), ensure_ascii=False))
     elif args.wave:
         print(json.dumps(run_wave_scan(args.wave, max_ads_per_target=20), ensure_ascii=False))
-    if args.overview or (not args.bootstrap and not args.wave and not args.all_waves):
+    if args.export_excel:
+        paths = export_daily_excel_report()
+        print("EXPORTED_EXCEL:", json.dumps(paths, ensure_ascii=False))
+    if args.overview or (not args.bootstrap and not args.wave and not args.all_waves and not args.export_excel):
         print(json.dumps(get_pool_overview(), ensure_ascii=False, indent=2))
 
 

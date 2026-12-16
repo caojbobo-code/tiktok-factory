@@ -288,6 +288,12 @@ def _run_zero_token_crons(py: str) -> list[str]:
         ("wf31d_tiktok_im_bridge", [(h, m) for h in range(24) for m in (20, 50)], 12, [py, "-u", str(ROOT / "workflows/wf31d_tiktok_im_bridge.py"), "--apply", "--max-targets", "5", "--cdp-port", "9222"], r"wf31d_tiktok_im_bridge\.py"),
         ("wf3b_jackcao", [(10, 0), (16, 0)], 12, [py, "-u", str(ROOT / "workflows/wf3b_jackcao_outreach.py"), "--cdp-port", "9224"], r"wf3b_jackcao_outreach\.py"),
         ("wf22_scout", [(9, 45), (11, 45), (13, 45), (15, 45), (17, 45)], 12, [py, "-u", str(ROOT / "workflows/wf22_standalone_cod_scout.py"), "--wave", "auto"], r"wf22_standalone_cod_scout\.py"),
+        ("wf9g_pc_matrix_audit", [(10, 0)], 12, [py, "-u", str(ROOT / "workflows/wf9g_pc_matrix_gmvmax_auditor.py"), "--cdp-port", "9222"], r"wf9g_pc_matrix_gmvmax_auditor\.py"),
+        ("wf17b_daily_video_rd", [(10, 30), (14, 30)], 15, [py, "-u", str(ROOT / "workflows/wf17b_balanced_5sku_factory.py"), "--max-skus", "2", "--slots-per-sku", "2", "--max-rounds", "2", "--voice-engine", "ugc", "--mode", "v3_native_long"], r"wf17b_balanced_5sku_factory\.py"),
+        ("wf3d_creator_assets", [(15, 0)], 12, [py, "-u", str(ROOT / "workflows/wf3d_proven_creator_cross_invite.py"), "--export-only"], r"wf3d_proven_creator_cross_invite\.py"),
+        ("wf3e_fastmoss_creators", [(15, 15)], 12, [py, "-u", str(ROOT / "workflows/wf3e_fastmoss_creator_asset_builder.py"), "--cdp-port", "9222", "--max-pages", "2"], r"wf3e_fastmoss_creator_asset_builder\.py"),
+        ("wf22_daily_excel", [(18, 30)], 12, [py, "-u", str(ROOT / "workflows/wf22_standalone_cod_scout.py"), "--export-excel"], r"wf22_standalone_cod_scout\.py.*--export-excel"),
+        ("wf27_video_asset_backfill", [(20, 0)], 15, [py, "-u", str(ROOT / "workflows/wf27_video_asset_iteration_engine.py"), "--pull-live", "--cdp-port", "9222"], r"wf27_video_asset_iteration_engine\.py"),
     ]
 
     dirty = False
