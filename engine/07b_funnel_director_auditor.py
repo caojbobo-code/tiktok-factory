@@ -88,10 +88,13 @@ def resolve_category_rulepack(sku: str) -> tuple[str, dict]:
         if sku in (rp.get("mapped_skus") or []):
             return str(rp.get("category") or rp_path.stem.replace("rulepack_", "")), rp
     s = sku.lower()
-    if any(k in s for k in ("dishcloth", "brush", "eraser", "drain", "strainer", "clean")):
+    if any(k in s for k in ("eraser", "bathroom", "crevice", "toilet")):
+        p = RULES_DIR / "rulepack_bathroom_cleaning.json"
+        return "bathroom_cleaning", _load_json(p, {})
+    if any(k in s for k in ("dishcloth", "brush", "drain", "strainer", "clean", "peeler")):
         p = RULES_DIR / "rulepack_kitchen_cleaning.json"
         return "kitchen_cleaning", _load_json(p, {})
-    if any(k in s for k in ("razor", "sponge", "puff", "beauty", "lotion")):
+    if any(k in s for k in ("razor", "sponge", "puff", "beauty", "lotion", "comb", "curler")):
         p = RULES_DIR / "rulepack_beauty_personal_care.json"
         return "beauty_personal_care", _load_json(p, {})
     if any(k in s for k in ("laptop", "cable", "stand", "3c", "desk")):
@@ -103,16 +106,41 @@ def resolve_category_rulepack(sku: str) -> tuple[str, dict]:
 
 def load_learned_and_boss_rules(category: str, sku: str) -> dict:
     learned = _load_json(RULES_DIR / f"learned_rules_{category}.json", {"penalty_rules": [], "winner_patterns": []})
+    cross = _load_json(RULES_DIR / "learned_rules_cross_category.json", {"penalty_rules": [], "winner_patterns": []})
     boss = _load_json(BOSS_RULES_PATH, {"rules": [], "benchmarks": []})
     active_boss_rules = [
         r for r in (boss.get("rules") or [])
         if r.get("category") in (category, "all", "") or r.get("sku") in (sku, "all", "")
     ]
     return {
-        "learned_penalties": (learned.get("penalty_rules") or [])[-8:],
-        "learned_winners": (learned.get("winner_patterns") or [])[-5:],
+        "learned_penalties": ((learned.get("penalty_rules") or [])[-8:] + (cross.get("penalty_rules") or [])[-5:]),
+        "learned_winners": ((learned.get("winner_patterns") or [])[-5:] + (cross.get("winner_patterns") or [])[-4:]),
         "boss_rules": active_boss_rules[-10:],
     }
+
+
+def probe_scene_rhythm(mp4: Path, dur: float) -> dict:
+    """Measure real FFmpeg visual scene cuts and average shot duration (anti-choppy-montage gate)."""
+    try:
+        r = subprocess.run(
+            [
+                FFMPEG, "-hide_banner", "-i", str(mp4),
+                "-vf", "select='gt(scene,0.32)',showinfo",
+                "-f", "null", "-",
+            ],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=35,
+        )
+        pts = [float(m) for m in re.findall(r"pts_time:([\d.]+)", r.stderr or "")]
+        # Deduplicate cuts closer than 0.6s (motion bursts)
+        clean_cuts: list[float] = []
+        for t in pts:
+            if not clean_cuts or (t - clean_cuts[-1]) >= 0.6:
+                clean_cuts.append(t)
+        shot_count = len(clean_cuts) + 1
+        avg_shot_s = round(dur / max(1, shot_count), 2) if dur > 0 else 0.0
+        return {"shot_count": shot_count, "avg_shot_s": avg_shot_s, "cut_times": [round(x, 2) for x in clean_cuts[:20]]}
+    except Exception:
+        return {"shot_count": 0, "avg_shot_s": 0.0, "cut_times": []}
 
 
 def probe_duration(mp4: Path) -> float:
@@ -283,6 +311,13 @@ def run_l1_objective_gate(mp4: Path, approved_dhashes: list[int] | None = None) 
     if f_tail is None or float(f_tail.std()) < 15.0:
         fails.append("blank_or_frozen_tail_frame")
 
+    rhythm = probe_scene_rhythm(mp4, dur)
+    avg_shot_s = float(rhythm.get("avg_shot_s") or 0.0)
+    shot_cnt = int(rhythm.get("shot_count") or 0)
+    min_avg_shot = float(g.get("min_avg_shot_s", 2.6))
+    if avg_shot_s > 0.0 and dur >= 16.0 and avg_shot_s < min_avg_shot:
+        fails.append(f"choppy_avg_shot={avg_shot_s:.2f}s<{min_avg_shot:.1f}s(cuts={shot_cnt})")
+
     return {
         "pass": len(fails) == 0,
         "dur": round(dur, 2),
@@ -292,6 +327,8 @@ def run_l1_objective_gate(mp4: Path, approved_dhashes: list[int] | None = None) 
         "mean_db": round(mean_db, 1),
         "max_dhash_sim": round(max_sim, 3),
         "dhash": dh,
+        "shot_count": shot_cnt,
+        "avg_shot_s": avg_shot_s,
         "fails": fails,
     }
 
@@ -367,18 +404,23 @@ def run_l2_director_vlm(
         f"{av_veto}"
         f"- PERSISTENT_CORNER_CARD_OCCLUSION: Top-right product card stays permanently frozen across middle frames #5-#10 (instead of brief pop-in 1.2-3.8s + final 4s) OR blocks hands/product.\n"
         f"- WRONG_PRODUCT, FOREIGN_BAKED_TEXT, FACE_OR_ACTION_OCCLUSION, PHONE_BORDER_OR_PIP, PRICE_MISMATCH, HARD_AD_SPLIT_OR_WHITE_CARD.\n\n"
-        f"AUDIT STRICTLY ON 6 FUNNEL AXES (TOTAL 100 PTS — BE HARSH, DO NOT INFLATE SCORES!):\n"
+        f"AUDIT STRICTLY ON 6 FUNNEL AXES (TOTAL 100 PTS — ANTI-INFLATION CALIBRATION V2.6!):\n"
+        f"ANTI-INFLATION GRADING ANCHOR:\n"
+        f"- 72-81 (B/B+): Watchable generic video, stock/AI montage, or stitched clips from different rooms/hands/lighting.\n"
+        f"- 82-89 (A): Good commercial structure with minor continuity flaws or slightly weak 0-2s thumbstop.\n"
+        f"- 90-95 (S — TOP 10% ONLY!): Genuine single-environment handheld realism, unmistakable 0-2s scroll-stop contrast, continuous unbroken physical proof, zero cross-scene jarring jumps, exact price card alignment.\n"
+        f"- HARD PENALTY: If frames #1-#12 clearly jump across 3+ unrelated backgrounds/lighting/skin-tones ('缝合怪'), OR look overly plastic/AI-smooth, OR lack real physical before->after proof, you MUST CAP total <= 82 and emit specific `diagnoses`!\n"
         f"1. D1_hook_2s (0-25, pass>=22): Frames #1-#4 (0-4.2s). High scroll-stop tension AND visual match to spoken hook? "
-        f"DEDUCT HEAVILY (<=16) if #1 is dull or off-topic!\n"
+        f"DEDUCT HEAVILY (<=16) if #1 is dull, generic stock, or off-topic!\n"
         f"{d2_desc}"
         f"{d3_desc}"
         f"{d4_desc}"
         f"{d5_desc}"
         f"6. D6_vn_native (0-10, pass>=8): Natural Vietnamese colloquialism, zero garbled diacritics/tofu boxes □, zero foreign baked-in text.\n\n"
-        f"SURGICAL FIXES: If NOT S-grade (total<92 or any core axis below pass or l0_vetoes non-empty), output concrete machine actions in `diagnoses` using ONLY action codes from: "
+        f"SURGICAL FIXES: If NOT S-grade (total<90 or any core axis below pass or l0_vetoes non-empty), output concrete machine actions in `diagnoses` using ONLY action codes from: "
         f"[SWAP_HOOK_CLIP_HIGH_MOTION, BLACKLIST_DIRTY_CLIP, CAP_HOOK_DURATION_2_4S, SLIM_RAISE_HOOK_BANNER, BOOST_HOOK_ZOOM, FIX_FINAL_PROMO_CARD, INJECT_FOMO_PRICE_CTA, REWRITE_VN_NATIVE_SLANG].\n\n"
         f"Reply ONLY with valid JSON (with Chinese explanations so the Chinese Boss understands immediately!):\n"
-        '{"d1_hook_2s":22,"d2_bridge_4s":13,"d3_retention_psych":13,"d4_ctr_desire":13,"d5_cvr_close":17,"d6_vn_native":9,'
+        '{"d1_hook_2s":18,"d2_bridge_4s":11,"d3_retention_psych":11,"d4_ctr_desire":11,"d5_cvr_close":14,"d6_vn_native":8,'
         '"l0_vetoes":[],"bad_frames":[],"on_screen_vn_detected":"识别到的顶部钩子与尾帧越文","on_screen_zh_translation":"对应中文精准翻译",'
         '"summary_zh":"一句给老板看的中文总评（优点或致命硬伤）",'
         '"diagnoses":[{"issue_code":"AUDIO_VISUAL_MISMATCH","bad_frames":[1,2,3],"action":"SWAP_HOOK_CLIP_HIGH_MOTION","note_zh":"中文修改建议"}]}'

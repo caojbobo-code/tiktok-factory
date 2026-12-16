@@ -93,6 +93,28 @@ CATEGORY_PLAYBOOK = [
 ]
 
 
+def _num_val(v) -> float:
+    if v is None or v == "":
+        return 0.0
+    if isinstance(v, (int, float)):
+        return float(v)
+    s = str(v).replace(",", "").replace("%", "").replace("₫", "").strip()
+    try:
+        return float(s)
+    except Exception:
+        return 0.0
+
+
+def _pct_val(v) -> float:
+    x = _num_val(v)
+    if isinstance(v, str) and "%" in v:
+        return round(x, 2)
+    # TikTok GMV Max returns play_2s_rate/ctr as decimals (0.0335 = 3.35%, 0.783 = 78.3%) OR percentage strings
+    if 0.0 < x <= 1.0:
+        return round(x * 100.0, 2)
+    return round(x, 2)
+
+
 def _now_vn() -> str:
     return datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M:%S (UTC+7)")
 
@@ -102,6 +124,7 @@ def ensure_e_drive_structure() -> dict:
     created = 0
     for sub in (
         "01_Benchmark_Originals/06_New_Categories",
+        "01_Benchmark_Originals/07_CrossCategory_Virals",
         "02_Shot_Library/06_New_Categories",
         "03_Rendered_Tests",
         "04_Ledgers",
@@ -252,8 +275,8 @@ def pull_live_gmvmax_video_funnel(cdp_port: int = 9222) -> list[dict]:
                             iid = str(r.get("item_id") or "")
                             if not iid or iid == "-1":
                                 continue
-                            cost = float(r.get("cost") or 0)
-                            orders = int(float(r.get("onsite_shopping") or r.get("onsite_roi2_shopping_sku") or 0))
+                            cost = _num_val(r.get("mixed_real_cost") or r.get("cost") or r.get("billed_cost"))
+                            orders = int(round(_num_val(r.get("onsite_roi2_shopping_sku") or r.get("onsite_shopping") or r.get("orders"))))
                             if cost < 1000 and orders == 0 and pg_i > 2:
                                 continue
                             acct = str(r.get("tt_account_name") or "").strip()
@@ -261,13 +284,16 @@ def pull_live_gmvmax_video_funnel(cdp_port: int = 9222) -> list[dict]:
                             is_own = (not acct) or any(h in al for h in ("kimcat", "kim cat", "kim cát", "cửa hàng", "official"))
                             st = str(r.get("item_delivery_status") or "")
                             st_lbl = "已探索" if st == "3" else "探索中"
-                            gmv = float(r.get("onsite_shopping_value") or r.get("onsite_roi2_shopping_value") or 0)
-                            roi = float(r.get("onsite_shopping_roas") or r.get("onsite_roi2_shopping_roas") or (gmv / cost if cost > 0 else 0))
-                            ctr = float(r.get("ctr") or r.get("product_click_rate") or 0)
-                            cvr = float(r.get("cvr") or r.get("onsite_shopping_cvr") or 0)
-                            v2s = float(r.get("video_watched_2s_rate") or r.get("play_2s_rate") or 0)
-                            v6s = float(r.get("video_watched_6s_rate") or r.get("play_6s_rate") or 0)
-                            impr = int(float(r.get("impressions") or r.get("show_cnt") or 0))
+                            gmv = _num_val(r.get("onsite_roi2_shopping_value") or r.get("onsite_shopping_value") or r.get("gross_revenue"))
+                            roi = _num_val(r.get("onsite_mixed_real_roi2_shopping") or r.get("onsite_roi2_shopping_roas") or r.get("onsite_shopping_roas"))
+                            if roi == 0.0 and cost > 0 and gmv > 0:
+                                roi = gmv / cost
+                            impr = int(round(_num_val(r.get("roi2_show_cnt") or r.get("impressions") or r.get("show_cnt"))))
+                            clicks = int(round(_num_val(r.get("roi2_click_cnt") or r.get("clicks"))))
+                            ctr = round(clicks / impr * 100.0, 2) if (impr > 0 and clicks > 0) else _pct_val(r.get("roi2_ctr") or r.get("ctr") or r.get("product_click_rate"))
+                            cvr = round(orders / clicks * 100.0, 2) if (clicks > 0 and orders > 0) else _pct_val(r.get("onsite_shopping_sku_cvr") or r.get("onsite_shopping_cvr") or r.get("cvr"))
+                            v2s = _pct_val(r.get("play_2s_rate") or r.get("video_watched_2s_rate"))
+                            v6s = _pct_val(r.get("play_6s_rate") or r.get("video_watched_6s_rate"))
                             rows_all.append(
                                 {
                                     "sku": sku,
@@ -280,10 +306,11 @@ def pull_live_gmvmax_video_funnel(cdp_port: int = 9222) -> list[dict]:
                                     "explore_status": st_lbl,
                                     "cost_vnd": round(cost),
                                     "impressions": impr,
-                                    "v2s_pct": round(v2s * 100 if 0 < v2s <= 1.0 else v2s, 1),
-                                    "v6s_pct": round(v6s * 100 if 0 < v6s <= 1.0 else v6s, 1),
-                                    "ctr_pct": round(ctr * 100 if 0 < ctr <= 1.0 else ctr, 2),
-                                    "cvr_pct": round(cvr * 100 if 0 < cvr <= 1.0 else cvr, 2),
+                                    "clicks": clicks,
+                                    "v2s_pct": round(v2s, 1),
+                                    "v6s_pct": round(v6s, 1),
+                                    "ctr_pct": round(ctr, 2),
+                                    "cvr_pct": round(cvr, 2),
                                     "orders": orders,
                                     "gmv_vnd": round(gmv),
                                     "roi": round(roi, 2),
@@ -441,6 +468,71 @@ def build_iteration_workbook(live_rows: list[dict], e_map: dict[str, str]) -> li
             ws4.cell(row=ri, column=ci, value=v).font = body_font
     for ci, w in enumerate([24, 18, 13, 13, 13, 15, 12, 11, 46], 1):
         ws4.column_dimensions[openpyxl.utils.get_column_letter(ci)].width = w
+
+    # Sheet 5: Cross-Category & Multi-Category Viral Benchmark Library (FFmpeg Verified)
+    ws5 = wb.create_sheet("5_跨类目高ROI爆款打法库")
+    h5 = [
+        "来源/类目", "视频ID", "大盘战绩(播放/销量)", "时长(s)", "镜头数", "实测均镜(s)",
+        "可迁移跨类目发动机/核心钩子", "E盘原片路径", "6帧拆解图路径",
+    ]
+    for ci, h in enumerate(h5, 1):
+        c = ws5.cell(row=1, column=ci, value=h)
+        c.fill = hdr_fill
+        c.font = hdr_font
+        c.alignment = Alignment(horizontal="center", vertical="center")
+    ws5.row_dimensions[1].height = 26
+
+    cross_rows = []
+    cm_path = E_ROOT / "01_Benchmark_Originals" / "07_CrossCategory_Virals" / "multicat_cross_manifest.json"
+    if cm_path.exists():
+        try:
+            for r in (json.loads(cm_path.read_text(encoding="utf-8")).get("records") or []):
+                cross_rows.append([
+                    r.get("category_zh") or "",
+                    r.get("video_id") or "",
+                    f"{r.get('views','')} / {r.get('est_sales','')} ({r.get('est_gmv_vnd','')})".strip(" /()"),
+                    r.get("duration_s", 0),
+                    r.get("shot_count", 0),
+                    r.get("avg_shot_s", 0),
+                    r.get("hook_pattern_zh") or r.get("title_zh") or "",
+                    r.get("e_mp4") or "",
+                    r.get("strip_jpg") or "",
+                ])
+        except Exception:
+            pass
+    ai_path = E_ROOT / "01_Benchmark_Originals" / "07_CrossCategory_Virals" / "fastmoss_ai_virals" / "ai_virals_metrics.json"
+    if ai_path.exists():
+        try:
+            for r in json.loads(ai_path.read_text(encoding="utf-8")):
+                vid = str(r.get("video_id") or "")
+                note = "FastMoss 12月越南AI带货热榜实盘（高原生一镜到底/单场景连续证明）"
+                if vid == "7710561009995402497":
+                    note = "【在途新品同款#2】黄水滴带手带身体乳扑 30.1s 居家沙发一镜到底涂腿"
+                elif vid == "7709202012440775957":
+                    note = "【AI榜#1 洗衣机槽清洁】0.1s 倒液动势 → 18s 胶圈黑垢厌恶冲击 → 排污实证 → 双瓶收口"
+                cross_rows.append([
+                    "FastMoss 12月AI带货榜",
+                    vid,
+                    "12月越南AI热榜(AD投流)",
+                    r.get("dur", 0),
+                    r.get("shots", 0),
+                    r.get("avg_shot_s", 0),
+                    note,
+                    r.get("mp4") or "",
+                    r.get("strip") or "",
+                ])
+        except Exception:
+            pass
+
+    for ri, row_v in enumerate(cross_rows, 2):
+        for ci, v in enumerate(row_v, 1):
+            cell = ws5.cell(row=ri, column=ci, value=v)
+            cell.font = body_font
+            if ci == 7:
+                cell.alignment = Alignment(wrap_text=True, vertical="top")
+    for ci, w in enumerate([22, 22, 28, 9, 8, 11, 46, 52, 52], 1):
+        ws5.column_dimensions[openpyxl.utils.get_column_letter(ci)].width = w
+    ws5.freeze_panes = "A2"
 
     day_tag = datetime.now(VN_TZ).strftime("%Y%m%d")
     out_paths = [

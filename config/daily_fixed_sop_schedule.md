@@ -30,7 +30,8 @@
 | **15:00** | 16:00 | `wf3d_creator_assets` | `wf3d_proven_creator_cross_invite.py` | 刷新老出单达人跨品复邀队列 + E 盘《全类目高销达人资产总表.xlsx》 |
 | **15:15** | 16:15 | `wf3e_fastmoss_creators` | `wf3e_fastmoss_creator_asset_builder.py` | 采集 FastMoss 越南多类目高销/黑马达人入库 CRM 并刷新总表 Sheet 3 |
 | **18:30** | 19:30 | `wf22_daily_excel` | `wf22_standalone_cod_scout.py --export-excel` | 导出当日《每日蓝海找品日报_YYYYMMDD.xlsx》至共享目录与 E 盘 |
-| **20:00** | 21:00 | `wf27_video_asset_backfill` | `wf27_video_asset_iteration_engine.py --pull-live` | 归档当日 S 级成片至 E 盘 + 回填 GMV Max 真实漏斗至《视频爆款复盘迭代总表.xlsx》 |
+| **19:30** | 20:30 | `wf27b_multicat_virals` | `wf27b_multicat_viral_harvester.py` | 增补多品类与跨类目高 ROI 爆款原片至 E 盘 + FFmpeg 均镜与 6 帧拆解条 |
+| **20:00** | 21:00 | `wf27_video_asset_backfill` | `wf27_video_asset_iteration_engine.py --pull-live` | 归档当日 S 级成片至 E 盘 + 回填 GMV Max 真实漏斗至《视频爆款复盘迭代总表.xlsx》（5-Sheet） |
 
 ## 三、永久资产沉淀目录（E 盘 882 GB）
 - `E:\TK_Video_Asset_Center\01_Benchmark_Originals\` — 国内外分品类高 ROI 爆款原片库
