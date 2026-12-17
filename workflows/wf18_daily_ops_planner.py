@@ -802,62 +802,41 @@ def build_daily_plan(live: dict, local: dict, day_override: int | None = None, q
 
 
 def render_markdown(p: dict) -> str:
-    yr = p["yesterday_review"]
-    td = p["today_snapshot"]
-    tt = p["tomorrow_targets"]
+    yr, td = p["yesterday_review"], p["today_snapshot"]
+    pnl = _read_json(ROOT / "config/pnl_latest.json", {}) or {}
+    if not yr.get("vn_date") or pnl.get("date") != yr["vn_date"] or pnl.get("shop") != p["shop"]:
+        pnl = {}
+    def show(x):
+        return "待核" if x is None else str(x)
+    def row(label, data):
+        return (f"| {label} | {show(data.get('orders'))} | {_fmt_vnd(data.get('gmv_vnd'))} | "
+                f"{_fmt_vnd(data.get('ad_cost_vnd'))} | {_fmt_vnd(data.get('net_profit_est'))} |")
+    prev = dict(yr)
+    source = "店铺日报"
+    if pnl and any(yr.get(k) is None for k in ("orders", "gmv_vnd", "ad_cost_vnd")):
+        prev = dict(orders=pnl.get("orders"), gmv_vnd=pnl.get("gmv"), ad_cost_vnd=pnl.get("ad_cost"),
+                    net_profit_est=pnl.get("net_profit_est"))
+        source = "同店同日损益快照"
+    elif pnl and all(yr.get(k) == pnl.get(v) for k,v in
+                     (("orders","orders"),("gmv_vnd","gmv"),("ad_cost_vnd","ad_cost"))):
+        prev["net_profit_est"] = pnl.get("net_profit_est")
+    h = td.get("health") or {}
     lines = [
-        f"# 📅 每日运营复盘与行动计划 — Day {p['day_number']} ({p['vn_date']} · {p['shop']})",
-        f"> 生成时间：`{p['vn_time']}` | 数据模式：`{p['data_mode']}` | 广告账户余额：`{_fmt_vnd(td.get('ad_balance_vnd'))}`",
-        "",
-        "## 一、昨日战果复盘（Day " + str(max(1, p["day_number"] - 1)) + f" · {yr['vn_date']}）vs 今日实时体征（截越南 {p['vn_time'][-8:-3]}）",
-        "",
-        "| 核心指标 | 昨日全天 (Day " + str(max(1, p["day_number"] - 1)) + f") | 今日实时 (Day {p['day_number']}) | 同进度推算全天 | 诊断信号 |",
-        "|---|---:|---:|---:|---|",
-        f"| 全店 GMV | {_fmt_vnd(yr.get('gmv_vnd'))} | {_fmt_vnd(td.get('gmv_vnd'))} | {_fmt_vnd(td.get('projected_full_day_gmv_vnd'))} | {'🚨 明显掉速' if (td.get('projected_full_day_gmv_vnd') or 0) < (yr.get('gmv_vnd') or 1) * 0.65 else '✅ 正常'} |",
-        f"| 全店订单数 | {yr.get('orders') or '—'} 单 | {td.get('orders') if td.get('orders') is not None else '—'} 单 | ~{td.get('projected_full_day_orders') or '—'} 单 | {'🚨 需立刻干预' if (td.get('projected_full_day_orders') or 0) < (yr.get('orders') or 1) * 0.65 else '✅ 达标'} |",
-        f"| 客单价 AOV | {_fmt_vnd(yr.get('aov_vnd'))} | {_fmt_vnd(td.get('aov_vnd'))} | 目标 ≥{_fmt_vnd(tt['aov_vnd_min'])} | {'🚨 13K低价装拉死AOV' if (td.get('aov_vnd') or 99999) < 22000 else '✅ 健康'} |",
-        f"| GMV Max 消耗 | {_fmt_vnd(yr.get('ad_cost_vnd'))} | {_fmt_vnd(td.get('ad_cost_vnd'))} | — | 昨日 93.5万 → 今日早盘限流 |",
-        f"| GMV Max 实际 ROI | **{yr.get('ad_roi') or '—'}** | **{td.get('ad_roi') or '—'}** | 目标 ≥{tt['gmvmax_roi_min']} | CPA {_fmt_vnd(yr.get('ad_cpa_vnd'))} → {_fmt_vnd(td.get('ad_cpa_vnd'))} |",
-        f"| 视频 GMV（达人/商家） | {_fmt_vnd(yr.get('video_gmv_vnd'))}（达人 {_fmt_vnd(yr.get('affiliate_video_gmv_vnd'))}） | {_fmt_vnd(td.get('video_gmv_vnd'))}（商家 {_fmt_vnd(td.get('shop_video_gmv_vnd'))}） | — | 99% 靠老达人视频 |",
-        f"| 商品卡 GMV | {_fmt_vnd(yr.get('product_card_gmv_vnd'))} | {_fmt_vnd(td.get('product_card_gmv_vnd'))} | — | 履约/取消率拖累自然推荐 |",
-        f"| 履约与健康 | 待发 {td['health']['to_ship_count']} 单 | 取消率 {td['health']['seller_fault_cancel_rate_pct']:.2f}% | 评分 {td['health']['shop_rating']} / 客服12h {td['health']['cs_12h_response_pct']:.0f}% | {'🚨 超2%红线' if td['health']['seller_fault_cancel_rate_pct'] > 2 else '✅ 达标'} |",
-        "",
-        "### 在投 GMV Max 计划明细（累计）",
-        "| 计划 | 日预算 | 目标 ROI | 累计消耗 | 累计出单 | 实跑 ROI | 冷启动 |",
-        "|---|---:|---:|---:|---:|---:|---|",
+        f"# {p['shop']} · {p['vn_time']} · {p['data_mode']}", "",
+        "| 时段 | 订单 | 销售额 | 广告费 | 预估净利 |", "|---|---:|---:|---:|---:|",
+        row(str(yr.get("vn_date", "昨日")), prev), row("今日截至采集时", td), "",
+        f"昨日取自{source}。缺数留空，净利以结算为准。广告余额 {_fmt_vnd(td.get('ad_balance_vnd'))}。",
+        f"待发 {show(h.get('to_ship_count'))} 单，商责取消率 {_fmt_pct(h.get('seller_fault_cancel_rate_pct'))}，"
+        f"客服 12 小时回复率 {_fmt_pct(h.get('cs_12h_response_pct'))}。",
     ]
-    for c in td.get("active_campaigns") or []:
-        short_n = c["name"].replace("商品 GMV Max_", "")
-        lines.append(
-            f"| {short_n} | {_fmt_vnd(c['budget'])} | {c['target_roi']:.2f} | {_fmt_vnd(c['cost'])} | {c['orders']} 单 | **{c['actual_roi']:.2f}** | {'✅ 已过' if c['cold_start_passed'] else '⚠️ 未过'} |"
-        )
-
-    lines += ["", "## 二、自动诊断根因（按严重度排序）", ""]
-    for idx, d in enumerate(p.get("diagnoses") or [], 1):
-        ico = "🚨" if d["severity"] == "critical" else ("⚠️" if d["severity"] == "high" else "ℹ️")
-        lines.append(f"{idx}. {ico} **{d['title']}**")
-        lines.append(f"   - 证据：{d['evidence']}")
-
-    def _emit_actions(heading: str, items: list[dict]):
-        lines.extend(["", f"## {heading}", ""])
-        if not items:
-            lines.append("- （无）")
-            return
-        for it in items:
-            tag = "🔒 需老板确认" if it["mode"] == "NEED_BOSS_APPROVAL" else ("🤖 AI 自动执行" if it["mode"] == "AUTO" else "📦 仓配/人工执行")
-            lines.append(f"- **[{tag}] [{it['category']}] {it['title']}**")
-            lines.append(f"  - 负责人：`{it['owner']}` ｜ 预期收益：{it['expected_impact']}")
-
-    _emit_actions("三、P0 立即止血动作（今天必做）", p.get("actions_p0") or [])
-    _emit_actions("四、P1 当日放量优化动作", p.get("actions_p1") or [])
-    _emit_actions("五、P2 明日及本周铺垫", p.get("actions_p2") or [])
-
-    lines += [
-        "",
-        f"## 六、明日（Day {tt['target_day']}）核心验收 KPI",
-        f"- 日订单 ≥ **{tt['orders_min']} 单** ｜ 日 GMV ≥ **{_fmt_vnd(tt['gmv_vnd_min'])}** ｜ 客单价 AOV ≥ **{_fmt_vnd(tt['aov_vnd_min'])}**",
-        f"- GMV Max 实跑 ROI ≥ **{tt['gmvmax_roi_min']}** ｜ 超时未发 = **{tt['to_ship_overdue_max']} 单** ｜ WF3 新增邀约 ≥ **{tt['wf3_daily_new_invites_min']} 达人/天**",
-    ]
+    if any(td.get(k) is None for k in ("orders","gmv_vnd","ad_cost_vnd")):
+        lines.append("今日数据不全，先核对采集。暂停趋势判断。")
+    if h.get("to_ship_count"):
+        lines.append("先按发货截止时间检查待发订单，优先处理临期单。")
+    approvals = [a for k in ("actions_p0","actions_p1","actions_p2") for a in (p.get(k) or [])
+                 if a.get("mode") == "NEED_BOSS_APPROVAL"]
+    if approvals:
+        lines.append(f"待核建议 {len(approvals)} 项，详见同日 JSON，未据此执行。")
     return "\n".join(lines) + "\n"
 
 
@@ -900,7 +879,7 @@ def run_planner(day_override: int | None = None, offline: bool = False, queue_ap
                 "--path",
                 str(shared_md),
                 "--summary",
-                f"Day {plan['day_number']} ({plan['vn_date']}) 自动复盘与运营计划：发现 {len(plan['diagnoses'])} 项根因，生成 {len(plan['actions_p0'])} 项 P0 止血 + {len(plan['actions_p1'])} 项 P1 放量动作",
+                f"Day {plan['day_number']} ({plan['vn_date']}) 订单、预估损益与履约简报",
             ],
             check=False,
             stdout=subprocess.DEVNULL,

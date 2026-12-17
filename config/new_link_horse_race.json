@@ -7,7 +7,9 @@
   "aadvid": "7711302844036775943",
   "status": "READY_FOR_LAUNCH",
   "evaluation_rules": {
-    "min_observation_days": 14,
+    "min_observation_days": 7,
+    "race_hours": 168,
+    "scope_20261217": "现货限定。按双方均可见起算，活动独立归因，消耗与订单须同时达标，未达只报数。",
     "min_effective_spend_vnd_7d": 500000,
     "min_orders_to_judge": 20,
     "no_low_spend_noise": "严禁凭单日/1小时/低消耗(<500K₫或<20单)定胜负或误杀计划！",
@@ -54,6 +56,7 @@
     "codex": {
       "owner": "codex",
       "campaign_prefix": "[Codex]",
+      "bundles": [{"owner": "codex", "bundle_id": "1739153086755603854", "name": "[Codex] Khăn rửa chén và miếng chà kính C02", "member_product_ids": ["1738679748299097486", "1739046218178463118"], "hub_id": 436, "status": "created_no_deal", "launch_date_vn": null}],
       "new_links": []
     }
   }
