@@ -1,10 +1,13 @@
 """Money-action guardrails: auto-approve band, pending approvals, change log, hard rules."""
 import json
+import sys
 import time
 import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "workflows"))
+import codex_isolation_guard as codex_guard  # noqa: E402
 CFG = ROOT / "config" / "guardrails.json"
 PENDING = ROOT / "config" / "approvals_pending.json"
 CHANGELOG = ROOT / "config" / "ops_change_log.json"
@@ -49,6 +52,15 @@ def _num(v):
 
 def evaluate(action, target, before, after):
     """Return ('deny'|'allow'|'pending', reason)."""
+    blocked_cx, why_cx = codex_guard.is_codex_protected(
+        target,
+        include_active_members=(action in ("price", "stock", "delist", "commission", "promo")),
+    )
+    if blocked_cx:
+        return "deny", f"hard rule: {why_cx}"
+    blocked_tr, why_tr = codex_guard.is_in_transit_protected(target)
+    if blocked_tr and action in ("price", "stock", "commission", "sample", "promo", "budget", "roi"):
+        return "deny", f"hard rule: {why_tr}"
     c = config()
     hr = c["hard_rules"]
     aa = c.get("auto_approve") or {}

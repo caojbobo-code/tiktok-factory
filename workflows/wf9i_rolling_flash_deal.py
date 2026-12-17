@@ -25,6 +25,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "workflows"))
 from cdp_lock import acquire_cdp_lock, ensure_cdp_browser  # noqa: E402
+import codex_isolation_guard as codex_guard  # noqa: E402
 
 VN_TZ = timezone(timedelta(hours=7))
 CREATE_URL = "https://seller-vn.tiktok.com/promotion/marketing-tools/flash-sale/create?back=1&shop_region=VN"
@@ -225,8 +226,16 @@ def run_flash_deal(publish: bool = False, hours: int = 72, cdp_port: int = 9222)
                 pg.locator("button:has-text('选择商品')").first.click()
                 pg.wait_for_timeout(3500)
 
-                # Tick checkboxes matching TARGET_PRODUCTS PIDs inside modal (handles virtual/div rows + Arco checkboxes!)
-                target_list = list(TARGET_PRODUCTS.keys())
+                # Tick checkboxes matching TARGET_PRODUCTS PIDs inside modal (strictly excluding Codex-isolated & in-transit PIDs!)
+                target_list = []
+                for pid in TARGET_PRODUCTS.keys():
+                    blk_cx, why_cx = codex_guard.is_codex_protected(pid, include_active_members=True)
+                    blk_tr, why_tr = codex_guard.is_in_transit_protected(pid)
+                    if blk_cx or blk_tr:
+                        print(f"  [ISOLATION SKIP] pid={pid} ({why_cx or why_tr})", flush=True)
+                        res.setdefault("skipped_isolated_pids", []).append({"pid": pid, "reason": why_cx or why_tr})
+                        continue
+                    target_list.append(pid)
                 picked = []
                 for pid in target_list:
                     # Scroll modal list to make sure all 14 rows are reachable, then locate exact "ID:{pid}"

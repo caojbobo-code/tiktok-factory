@@ -69,10 +69,10 @@ PID_TO_SKU_META: dict[str, dict] = {
 
 SKU_HOOK_TIPS: dict[str, tuple[str, str]] = {
     "1738679748299097486": (
-        "Khăn lưới bạc 2 lớp không dính dầu",
-        "0-2s (Móc câu giữ chân): so sánh trực diện bùi nhùi sắt cũ gỉ sét VS khăn lưới bạc 2 lớp chà thẳng nồi cháy khét / chảo chống dính KHÔNG 1 VẾT XƯỚC; "
+        "Khăn lưới bạc 1 lớp không dính dầu",
+        "0-2s (Móc câu giữ chân): so sánh trực diện bùi nhùi sắt cũ gỉ sét VS khăn lưới bạc 1 lớp chà thẳng nồi cháy khét / chảo chống dính KHÔNG 1 VẾT XƯỚC; "
         "3-10s (Chứng minh niềm tin): xả nhẹ dưới vòi nước 3 giây trôi sạch dầu mỡ, không ám mùi, không tích vi khuẩn; "
-        "11-18s (Chốt đơn bùng nổ): nhấn mạnh deal kho Bình Dương — 10 miếng 25K, thêm chỉ 9K nhân đôi lên combo 20 miếng 34K (chỉ 1.7K/miếng) bấm giỏ hàng cam ngay!",
+        "11-18s (Chốt đơn bùng nổ): nhấn mạnh deal kho Bình Dương — 10 miếng 19K, combo 20 miếng 34K (chỉ 1.7K/miếng), 50 miếng 65K bấm giỏ hàng cam ngay!",
     ),
     "1738703397814371726": (
         "Dao tỉa lông mày 2 đầu có lược chải",
@@ -90,13 +90,13 @@ SKU_HOOK_TIPS: dict[str, tuple[str, str]] = {
         "Giá đỡ laptop mini siêu mỏng 7mm",
         "0-2s (Móc câu giữ chân): dán gọn sau đáy máy mỏng chỉ 7mm tàng hình, gẩy 1 cái bật góc nghiêng 15° gõ phím hết mỏi cổ tay; "
         "3-10s (Chứng minh niềm tin): test ấn lực mạnh lên bàn phím vẫn cực chắc chắn + kê thoáng đáy tản nhiệt mát máy; "
-        "11-18s (Chốt đơn): chốt deal combo 2 đôi 42.9K siêu tiết kiệm (dùng cho cả laptop lẫn bàn phím/iPad) trong giỏ cam!",
+        "11-18s (Chốt đơn): chốt deal 1 đôi 37K, combo 2 đôi 59K siêu tiết kiệm (dùng cho cả laptop lẫn bàn phím/iPad) trong giỏ cam!",
     ),
     "1739046218178463118": (
         "Miếng mút nhám 2 mặt tẩy cặn canxi kính nhà tắm",
         "0-2s (Móc câu giữ chân): cận cảnh vòi sen inox & vách kính nhà tắm đóng cặn canxi trắng xóa — chỉ cần nhúng nước lạnh chà 3 giây sáng bóng như gương KHÔNG cần hóa chất hôi nồng; "
         "3-10s (Chứng minh niềm tin): soi rõ thiết kế 2 mặt nhám xám + lõi xốp xanh đàn hồi cầm cực chắc tay, chà sạch cặn vôi không làm xước kính; "
-        "11-18s (Chốt đơn): deal kho Bình Dương 1 miếng 19.9K, combo 2 miếng 34.9K, bộ 3 miếng 46.9K bấm giỏ hàng cam ngay!",
+        "11-18s (Chốt đơn): deal kho Bình Dương 1 miếng 17.9K, combo 2 miếng 37K, bộ 3 miếng 49K bấm giỏ hàng cam ngay!",
     ),
 }
 

@@ -24,6 +24,7 @@ import time
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "workflows"))
 from cdp_lock import acquire_cdp_lock
+import codex_isolation_guard as codex_guard
 PROFILE_DIR = ROOT / "config/seller_browser_profile"
 QUEUE_PATH = ROOT / "config/gmvmax_publish_queue.json"
 STATE_PATH = ROOT / "config/wf5_uploader_state.json"
@@ -83,7 +84,7 @@ SKU_PRODUCT_MAP: dict[str, dict] = {
             "Rửa mặt bằng tay không sạch hết kem chống nắng đâu! Thử ngay bọt biển có quai này #skincare",
             "Bọt biển tạo bọt dày mịn êm da nhạy cảm, combo 3 màu xinh xỉu giá hời #chamsocda #ruamat",
             "Có quai đeo ngón tay rửa mặt siêu tiện không rơi, xả nước sạch bọt khô nhanh #lamdep",
-            "Bí quyết làm sạch sâu lỗ chân lông mỗi sáng chỉ từ 14k, mua combo 3 miếng tiết kiệm #beauty",
+            "Bí quyết làm sạch sâu lỗ chân lông mỗi sáng chỉ từ 17k, combo 3 miếng 39k siêu tiết kiệm #beauty",
             "Bọt biển rửa mặt mềm như mây không rát da, chị em skincare nhất định phải thử #reviewmypham",
         ],
     },
@@ -94,7 +95,7 @@ SKU_PRODUCT_MAP: dict[str, dict] = {
         "captions_vi": [
             "Khăn rửa bát lưới bạc không dính dầu mỡ, cọ sạch nồi chảo không trầy #khanruabat #giadung",
             "Đừng dùng miếng rửa chén cũ hôi mùi nữa! Đổi sang khăn lưới bạc xả nước trôi dầu ngay #bep",
-            "Rửa chảo chống dính sạch bong không xước, 2 lớp dày dặn không đau tay #khanruachen #noitro",
+            "Rửa chảo chống dính sạch bong không xước, lưới bạc 1 lớp bền chắc không đau tay #khanruachen #noitro",
             "Combo 20 miếng dùng cả năm cực tiết kiệm, treo lên khô nhanh sạch khuẩn #giadungthongminh",
             "Nồi cháy khét cọ nhẹ là sạch! Khăn lưới bạc viền may chắc chắn không bung sợi #meovatnhabep",
             "Deal hời hôm nay mua combo 10-20 khăn lưới bạc rửa chén freeship tận nhà #sandeal #taphoa",
@@ -108,9 +109,9 @@ SKU_PRODUCT_MAP: dict[str, dict] = {
             "Chà 1 đường sạch bong dầu mỡ không xước chảo chống dính! Combo 10-20 miếng siêu hời #khanruabat #bep",
             "Giẻ rửa bát cũ ẩm mốc đầy vi khuẩn? Đổi ngay khăn lưới bạc xả nước trôi sạch dầu #giadung #noitro",
             "Combo 20 khăn lưới bạc dùng cả năm chỉ 34k! Cọ nồi cháy sạch tinh không đau tay #sandeal #review",
-            "Test trực tiếp trên chảo chống dính không trầy 1 vết! Viền may 2 lớp siêu bền #khanruachen #meovat",
+            "Test trực tiếp trên chảo chống dính không trầy 1 vết! Viền may 1 lớp siêu bền #khanruachen #meovat",
             "Xả dưới vòi nước trôi sạch dầu mỡ trong 3 giây, treo lên khô ngay không hôi #giadungthongminh",
-            "Chị em nội trợ săn rần rần: 10 miếng 25k, 20 miếng 34k freeship kho Bình Dương #taphoa #chotdon",
+            "Chị em nội trợ săn rần rần: 10 miếng 19k, 20 miếng 34k kho Bình Dương giao nhanh #taphoa #chotdon",
         ],
     },
     "bathroom_magic_eraser_vn": {
@@ -121,8 +122,8 @@ SKU_PRODUCT_MAP: dict[str, dict] = {
             "Miếng mút nhám 2 mặt tẩy cặn canxi vách kính nhà tắm chỉ cần nước sạch #giadung #nhatam",
             "Vách kính phòng tắm mờ đục ố trắng? Nhúng nước chà nhẹ 3 giây trong veo không trầy #vesinh",
             "Không cần hóa chất mùi hắc! Mút nhám lõi xốp xanh chà sạch vòi sen inox sáng bóng #donnha",
-            "Combo 2 miếng 34.9k, bộ 3 miếng 46.9k dùng cả năm cho kính, gương và vòi inox #sandeal",
-            "Bí quyết giữ nhà tắm sáng như khách sạn chỉ từ 19.9k, sẵn kho Bình Dương giao nhanh #meovat",
+            "Combo 2 miếng 37k, bộ 3 miếng 49k dùng cả năm cho kính, gương và vòi inox #sandeal",
+            "Bí quyết giữ nhà tắm sáng như khách sạn chỉ từ 17.9k, sẵn kho Bình Dương giao nhanh #meovat",
             "Mút tẩy cặn canxi hai mặt nhám mịn không làm xước kính cường lực, chị em săn ngay #taphoa",
         ],
     },
@@ -589,6 +590,12 @@ def run_uploader(
 
             for sku, sku_items in by_sku.items():
                 info = SKU_PRODUCT_MAP[sku]
+                pid_chk = str(info.get("product_id") or "")
+                blk_cx, why_cx = codex_guard.is_codex_protected(pid_chk)
+                blk_tr, why_tr = codex_guard.is_in_transit_protected(pid_chk)
+                if blk_cx or blk_tr:
+                    print(f"  [WF5 ISOLATION SKIP] sku={sku} pid={pid_chk} ({why_cx or why_tr})", flush=True)
+                    continue
                 todo = sku_items[:max_per_sku]
                 # 1-to-1 Unique Caption Protection: if items carry individual unique captions, force 1 video/call so TikTok never stamps 1 caption onto multiple videos!
                 has_unique_caps = any(bool(it.get("caption_vi")) for it in todo)

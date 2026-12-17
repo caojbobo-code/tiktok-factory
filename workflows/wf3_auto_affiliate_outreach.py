@@ -29,6 +29,7 @@ import time
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "workflows"))
 from cdp_lock import acquire_cdp_lock, ensure_cdp_browser, install_bytedance_blocker
+import codex_isolation_guard as codex_guard
 
 PROFILE_DIR = ROOT / "config/seller_browser_profile"
 LEDGER_PATH = ROOT / "config/outreach_ledger.json"
@@ -138,7 +139,7 @@ SINGLE_SKU_PROFILES: dict[str, dict] = {
         "koc_keywords": ["mút tẩy cặn", "lau kính", "giadung", "donnha", "nhatam", "meovat", "vesinh", "review", "noitro", "sandeal", "taphoa", "nhacua", "chotdon"],
         "message_vi": (
             "Chào bạn! Mời hợp tác mã mới siêu hot Mút Nhám Hai Mặt Tẩy Cặn Kính Nhà Tắm Kim Cát (sẵn kho Bình Dương)!\n"
-            "🌟 Chỉ cần nước sạch chà bay vết ố kính & vòi inox (22K / 2 miếng 37K / 3 miếng 49K + Freeship Voucher Xtra).\n"
+            "🌟 Chỉ cần nước sạch chà bay vết ố kính & vòi inox (17.9K / 2 miếng 37K / 3 miếng 49K + Freeship Voucher Xtra).\n"
             "• Hoa hồng Ads GMV Max 7% (+2% cao hơn mặt bằng 5%!) + hoa hồng chuẩn 15% + Tặng MẪU MIỄN PHÍ.\n"
             "• Shop bơm Ads GMV Max 300K₫/ngày thẳng vào clip trước/sau chà kính giúp bùng đơn!\n"
             "Bấm chấp nhận lên clip cùng Shop nha ❤️"
@@ -1388,6 +1389,16 @@ def main():
                 pids = [x for x in pids if x not in pc_excl]
         except Exception:
             pass
+    # Hard guardrail 2: NEVER send affiliate outreach to Codex-isolated assets or in-transit SKUs!
+    safe_pids = []
+    for x in pids:
+        blk_cx, why_cx = codex_guard.is_codex_protected(x)
+        blk_tr, why_tr = codex_guard.is_in_transit_protected(x)
+        if blk_cx or blk_tr:
+            print(f"[WF3 ISOLATION GUARD] 自动屏蔽隔离/在途商品: {x} ({why_cx or why_tr})", flush=True)
+            continue
+        safe_pids.append(x)
+    pids = safe_pids
     cats = [x.strip() for x in args.categories.split(",") if x.strip()] or None
     wave_idx = 1
     while True:

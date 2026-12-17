@@ -115,7 +115,7 @@ def _build_tiktok_im_text(zalo_name: str, handle: str) -> str:
     return (
         f"Chào {zalo_name} (@{handle}) ạ ❤️ Mình là bên kho Bình Dương - shop Kim Cát Tâm Điện vừa nhắn tin với bạn bên Zalo đây nha!\n"
         "Mình nhắn thẳng trong TikTok để bạn bấm vào tên shop Kim Cát Tâm Điện gắn giỏ hàng ngay trong 3 giây (không sợ lỗi link mở từ Zalo):\n"
-        "• Mút nhám tẩy cặn kính (22K · HH 15% + Ads 7% · CÓ MẪU FREE)\n"
+        "• Mút nhám tẩy cặn kính (17.9K · HH 15% + Ads 7% · CÓ MẪU FREE)\n"
         "• Khăn lưới bạc 1 lớp (19K/10m · HH 15% + Ads 7%)\n"
         "• Dao tỉa lông mày 2 đầu (17K · HH 16% + Ads 7%)\n"
         "• Giá đỡ laptop mini 7mm (37K · HH 16% + Ads 7%)\n"

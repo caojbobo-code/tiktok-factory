@@ -16,7 +16,7 @@ import re
 import subprocess
 import sys
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT / "workflows"))
 from cdp_lock import acquire_cdp_lock  # noqa: E402
 import profit_engine as PE  # noqa: E402
 
+VN_TZ = timezone(timedelta(hours=7))
 SHOP = "Kim Cát Tâm Điện"
 SHOP_ID = "7494953502464379278"
 OUT_JSON = ROOT / "config" / "pnl_latest.json"
@@ -309,82 +310,112 @@ def build_pnl(raw: dict) -> dict:
     c = raw.get("compass", {})
     ads = raw.get("ads", {})
     aff = raw.get("aff", {})
-    yday = (date.today() - timedelta(days=1)).isoformat()
+    vn_today_date = datetime.now(VN_TZ).date()
+    today_iso = vn_today_date.isoformat()
+    yday = (vn_today_date - timedelta(days=1)).isoformat()
     report_date = yday
+    compass_date: str | None = None
     if c.get("range"):
         m_dt = re.match(r"(\d{4})/(\d{2})/(\d{2})\s*-\s*(\d{4})/(\d{2})/(\d{2})", str(c["range"]))
         if m_dt and m_dt.group(1, 2, 3) == m_dt.group(4, 5, 6):
-            report_date = f"{m_dt.group(1)}-{m_dt.group(2)}-{m_dt.group(3)}"
-    gmv = c.get("gmv")
-    orders = c.get("orders")
+            compass_date = f"{m_dt.group(1)}-{m_dt.group(2)}-{m_dt.group(3)}"
     notes = []
-    # daily ad cost: prefer exact XHR daily series (`post_overview_stat`), else pro-rate dashboard range
+    # CRITICAL FIX: Never assign Compass TODAY (e.g. 08:30 VN partial 5 orders) into YESTERDAY's closed-day P&L!
+    if compass_date == yday:
+        gmv = c.get("gmv")
+        orders = c.get("orders")
+    else:
+        gmv = None
+        orders = None
+        if compass_date:
+            notes.append(f"compass range was {compass_date} (not closed-day {yday}); ignored for {yday} GMV/orders to prevent cross-day mismatch")
+        else:
+            notes.append(f"compass range missing/unverified; ignored for {yday} GMV/orders to prevent cross-day mismatch")
+    # daily ad cost: ONLY use exact closed-day XHR daily series (`post_overview_stat`) for yday.
+    # Multi-day dashboard pro-rated average is recorded separately as reference only and NEVER blended into exact yday net_profit_est!
     daily = raw.get("ads_daily", {})
     ad_cost = ad_rev = None
-    day_rec = daily.get(report_date) or daily.get(yday)
+    ad_cost_prorated_ref = None
+    day_rec = daily.get(yday)
     if day_rec and day_rec.get("cost") is not None:
         ad_cost = round(float(day_rec["cost"]))
         ad_rev = round(float(day_rec["revenue"])) if day_rec.get("revenue") is not None else None
-        notes.append(f"ad cost EXACT from post_overview_stat daily series ({report_date})")
-        # If Compass missed or showed partial count while shop_overview_stat has full closed day, reconcile cleanly
+        notes.append(f"ad cost EXACT from post_overview_stat daily series ({yday})")
+        # Prefer full closed-day shop_overview_stat when Compass was missing/off-date or clearly partial
         if day_rec.get("shop_gmv") is not None and (gmv is None or (day_rec.get("shop_orders") and (orders or 0) < float(day_rec["shop_orders"]) * 0.6)):
-            notes.append(f"shop GMV/orders reconciled from post_shop_overview_stat ({report_date}: {day_rec.get('shop_orders')} orders / {day_rec.get('shop_gmv'):,.0f}₫ vs compass {orders}/{gmv})")
+            notes.append(f"shop GMV/orders reconciled from post_shop_overview_stat ({yday}: {day_rec.get('shop_orders')} orders / {day_rec.get('shop_gmv'):,.0f}₫ vs compass {orders}/{gmv})")
             gmv = float(day_rec["shop_gmv"])
             orders = float(day_rec["shop_orders"]) if day_rec.get("shop_orders") is not None else orders
     elif ads.get("cost") and ads.get("range"):
         parts = re.findall(r"\d{4}-\d{2}-\d{2}", ads["range"])
         if len(parts) >= 2:
             ndays = max(1, (date.fromisoformat(parts[1]) - date.fromisoformat(parts[0])).days + 1)
-            ad_cost = round(ads["cost"] / ndays)
-            ad_rev = round(ads["revenue"] / ndays) if ads.get("revenue") else None
-            notes.append(f"ad cost = dashboard {ads['range']} total {ads['cost']:,.0f} / {ndays} days (pro-rated fallback)")
-    ad_roi = round(ad_rev / ad_cost, 2) if ad_cost and ad_rev else (day_rec.get("roi") if isinstance(day_rec, dict) and day_rec.get("roi") is not None else ads.get("roi"))
-    today_iso = date.today().isoformat()
+            ad_cost_prorated_ref = round(ads["cost"] / ndays)
+            notes.append(f"exact daily ad_cost missing for {yday}; dashboard {ads['range']} multi-day avg {ad_cost_prorated_ref:,.0f}₫/day kept as reference only (not used as yday ad_cost)")
+    ad_roi = round(ad_rev / ad_cost, 2) if ad_cost and ad_rev else (day_rec.get("roi") if isinstance(day_rec, dict) and day_rec.get("roi") is not None else None)
     today_live = dict(daily.get(today_iso) or {})
     today_live["date"] = today_iso
-    if today_live.get("shop_gmv") is None:
-        if c.get("gmv") is not None and (c.get("gmv") != gmv or report_date == today_iso):
-            today_live["shop_gmv"] = float(c["gmv"])
-            today_live["shop_orders"] = float(c["orders"]) if c.get("orders") is not None else today_live.get("ad_orders")
-        elif today_live.get("revenue") is not None:
-            today_live["shop_gmv"] = float(today_live["revenue"])
-            today_live["shop_orders"] = today_live.get("ad_orders")
+    if today_live.get("shop_gmv") is None and compass_date == today_iso and c.get("gmv") is not None:
+        today_live["shop_gmv"] = float(c["gmv"])
+        today_live["shop_orders"] = float(c["orders"]) if c.get("orders") is not None else None
     if today_live.get("shop_gmv") and today_live.get("shop_orders"):
         today_live["aov"] = round(float(today_live["shop_gmv"]) / max(1.0, float(today_live["shop_orders"])))
-    if not gmv and OUT_JSON.exists():
+    # CRITICAL FIX: Use `gmv is None` (NEVER `not gmv`), so legitimate 0₫ closed-day revenue is never overwritten by cache!
+    if gmv is None and OUT_JSON.exists():
         try:
             prev_pnl = json.loads(OUT_JSON.read_text(encoding="utf-8"))
-            if isinstance(prev_pnl, dict) and prev_pnl.get("gmv"):
+            if isinstance(prev_pnl, dict) and prev_pnl.get("date") == yday and prev_pnl.get("shop") == SHOP and prev_pnl.get("gmv") is not None:
                 gmv = prev_pnl.get("gmv")
                 orders = prev_pnl.get("orders")
                 ad_cost = ad_cost if ad_cost is not None else prev_pnl.get("ad_cost")
                 ad_rev = ad_rev if ad_rev is not None else prev_pnl.get("ad_revenue")
                 ad_roi = ad_roi if ad_roi is not None else prev_pnl.get("ad_roi")
-                notes.append("preserved last valid closed-day GMV/orders after transient empty scrape")
+                notes.append(f"preserved same-day ({yday}) valid closed-day GMV/orders after transient empty scrape")
         except Exception:
             pass
-    # affiliate commission: compass affiliate-attributed video GMV × avg comm rate from 7d ratio
-    aff_rate = (aff.get("aff_comm_7d") / aff["aff_gmv_7d"]) if aff.get("aff_comm_7d") and aff.get("aff_gmv_7d") else 0.10
-    aff_gmv_day = c.get("affiliate_video_gmv") or 0
-    affiliate_comm = round(aff_gmv_day * aff_rate)
-    platform_fee = round((gmv or 0) * 0.20 + (orders or 0) * 3000) if gmv else None
+    # affiliate commission: explicitly distinguish missing (`None`) from verified zero (`0`)!
+    aff_rate = (aff.get("aff_comm_7d") / aff["aff_gmv_7d"]) if (aff.get("aff_comm_7d") is not None and aff.get("aff_gmv_7d")) else None
+    aff_gmv_day = c.get("affiliate_video_gmv") if compass_date == yday else None
+    if aff_gmv_day is not None and aff_rate is not None:
+        affiliate_comm = round(float(aff_gmv_day) * float(aff_rate))
+    elif gmv == 0 and orders == 0:
+        affiliate_comm = 0
+    else:
+        affiliate_comm = None
+        notes.append("affiliate_comm missing (compass yday affiliate_video_gmv or 7d aff_rate unavailable -> kept None, not coerced to 0)")
+    platform_fee = round(float(gmv) * 0.20 + float(orders) * 3000) if (gmv is not None and orders is not None) else None
     notes.append("platform_fee = GMV×20% (blend of 19%/21.5%) + 3,000₫/order")
     cogs = None
-    if ok and gmv:
+    if ok and gmv is not None:
         ratio = sum(r["landed_cost_vnd"] for r in ok) / sum(r["price_vnd"] for r in ok)
-        cogs = round(gmv * ratio)
+        cogs = round(float(gmv) * ratio)
         notes.append(f"COGS from landed-cost/price ratio {ratio:.2%} of {len(ok)} costed SKUs")
-    else:
-        notes.append("COGS UNKNOWN: Kim Cát unit_cost_rmb missing in config/sku_costs.json -> net_profit_est excludes COGS")
+    elif not ok:
+        notes.append("COGS UNKNOWN: Kim Cát unit_cost_rmb missing in config/sku_costs.json -> net_profit_est kept None")
+    missing_for_net = [
+        k for k, v in (
+            ("gmv", gmv),
+            ("orders", orders),
+            ("ad_cost", ad_cost),
+            ("platform_fee", platform_fee),
+            ("cogs_est", cogs),
+            ("affiliate_comm", affiliate_comm),
+        )
+        if v is None
+    ]
     net = None
-    if gmv is not None:
-        net = round(gmv - (platform_fee or 0) - (ad_cost or 0) - affiliate_comm - (cogs or 0))
+    if not missing_for_net:
+        net = round(float(gmv) - float(platform_fee) - float(ad_cost) - float(affiliate_comm) - float(cogs))
+    else:
+        notes.append(f"net_profit_est kept None due to missing components: {missing_for_net}")
     return {"date": report_date, "generated": datetime.now().isoformat(timespec="seconds"), "shop": SHOP,
             "compass_range": c.get("range"), "gmv": gmv, "orders": orders,
-            "aov": round(gmv / orders) if gmv and orders else None, "ad_cost": ad_cost, "ad_revenue": ad_rev,
-            "ad_roi": ad_roi, "affiliate_comm": affiliate_comm, "affiliate_rate_used": round(aff_rate, 4),
+            "aov": round(gmv / orders) if (gmv is not None and orders) else None, "ad_cost": ad_cost,
+            "ad_cost_prorated_ref": ad_cost_prorated_ref, "ad_revenue": ad_rev,
+            "ad_roi": ad_roi, "affiliate_comm": affiliate_comm,
+            "affiliate_rate_used": round(aff_rate, 4) if aff_rate is not None else None,
             "platform_fee": platform_fee, "cogs_est": cogs, "net_profit_est": net,
-            "net_profit_is_pre_cogs": cogs is None, "notes": notes,
+            "net_profit_is_pre_cogs": cogs is None, "missing_components": missing_for_net, "notes": notes,
             "context": {"home_7d": raw.get("home"), "ads_dashboard": ads, "affiliate_7d": aff,
                         "ads_daily": daily, "today_live": today_live}}
 

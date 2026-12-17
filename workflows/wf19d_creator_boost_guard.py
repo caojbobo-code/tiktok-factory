@@ -27,6 +27,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "workflows"))
 from cdp_lock import acquire_cdp_lock  # noqa: E402
+import codex_isolation_guard as codex_guard  # noqa: E402
 import wf19_v2_boost_feedback as wf19  # noqa: E402
 
 VN_TZ = timezone(timedelta(hours=7))
@@ -100,6 +101,8 @@ def fetch_exploration_status_map(
                     """(cm) => {
                         for (const r of document.querySelectorAll('tr, [role="row"], div')) {
                             const t = r.innerText || '';
+                            const low = t.toLowerCase();
+                            if (low.includes('[codex]') || low.includes('1739153086755603854') || low.includes('7720186255975204616')) continue;
                             if (t.includes(cm) && t.includes('数据分析') && t.length < 450) {
                                 const els = Array.from(r.querySelectorAll('a, button, span')).filter(e => (e.innerText || '').trim() === '数据分析');
                                 if (els.length) {
@@ -228,6 +231,11 @@ def main() -> int:
         camp_name = str(cfg.get("campaign_name") or "")
         camp_hint = camp_name[:16]
         prod_id = str(cfg.get("product_id") or "")
+        blk_c, why_c = codex_guard.is_codex_protected(camp_name)
+        blk_p, why_p = codex_guard.is_codex_protected(prod_id)
+        if blk_c or blk_p:
+            print(f"[WF19D ISOLATION SKIP] {cf.name} ({camp_name} | {why_c or why_p})", flush=True)
+            continue
         print(f"\n[WF19D 30m GUARD] Checking {cf.name} ({camp_name})...", flush=True)
         live = wf19.fetch_live_boost_metrics(cfg, cdp_port=args.cdp_port)
         sessions = live.get("sessions") or []

@@ -546,18 +546,34 @@ def run_evolution_cycle(dispatch_agents: bool = True) -> dict:
     boost = _read_json(BOOST_FEEDBACK_FILE, {}) or {}
     mandate = _read_json(AUTONOMY_FILE, {}) or {}
 
-    # 2. Evaluate active hypotheses against real live telemetry
+    # 2. Evaluate active hypotheses ONLY on same-window (>=7d), same-object attributed telemetry
+    #    with strict statistical floor (cost >= 500,000₫ AND orders >= 20). NEVER judge on single-day/missing/0 data,
+    #    and NEVER auto-judge C02/A01 race bundles here!
     evaluated_notes: list[str] = []
-    live_roi = float(snap.get("ad_roi") or 0)
-    live_orders = int(snap.get("orders") or 0)
+    pnl_snap = _read_json(ROOT / "config" / "pnl_latest.json", {}) or {}
+    ads_7d = ((pnl_snap.get("context") or {}).get("ads_dashboard") or {})
+    cost_7d = ads_7d.get("cost")
+    orders_7d = ads_7d.get("sku_orders")
+    roi_7d = ads_7d.get("roi")
+    range_7d = ads_7d.get("range")
     for h in brain.get("active_hypotheses") or []:
         if h["id"] == "EXP-01" and h["status"] == "running":
-            if live_roi >= 2.10 and live_orders >= 40:
+            if cost_7d is None or orders_7d is None or roi_7d is None:
+                h["last_check"] = f"{_now()} 7日归因广告样本缺失(range={range_7d})，暂不判胜负"
+            elif float(cost_7d) < 500_000 or int(float(orders_7d)) < 20:
+                h["last_check"] = (
+                    f"{_now()} 7日样本未达双门槛(cost={float(cost_7d):,.0f}₫/500K, orders={int(float(orders_7d))}/20, ROI={roi_7d})，只报数不硬判"
+                )
+            elif float(roi_7d) >= 2.10:
                 h["status"] = "won"
-                h["result"] = f"实跑 ROI={live_roi} / 订单={live_orders}，止血提效实验大胜！"
-                evaluated_notes.append(f"EXP-01 验证通过 (ROI={live_roi})")
+                h["result"] = (
+                    f"同窗口7日归因达标 ({range_7d} | cost={float(cost_7d):,.0f}₫ | orders={int(float(orders_7d))} | ROI={roi_7d})"
+                )
+                evaluated_notes.append(f"EXP-01 7日有效样本达标 (ROI={roi_7d})")
             else:
-                h["last_check"] = f"{_now()} 实盘 ROI={live_roi} / 订单={live_orders}（持续观察24h效果）"
+                h["last_check"] = (
+                    f"{_now()} 7日归因观察中 ({range_7d} | cost={float(cost_7d):,.0f}₫ | orders={int(float(orders_7d))} | ROI={roi_7d})"
+                )
 
     # 3. Autonomously build Cross-Channel Deliverables (Three-Channel Matrix + Shopee Ready Kit + COD HTML Pages)
     kit_res = build_three_channel_profit_and_shopee_kit()

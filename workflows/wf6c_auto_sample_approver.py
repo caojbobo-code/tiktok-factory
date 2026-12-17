@@ -32,6 +32,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "workflows"))
 from cdp_lock import acquire_cdp_lock  # noqa: E402
+import codex_isolation_guard as codex_guard  # noqa: E402
 
 VN_TZ = timezone(timedelta(hours=7))
 SHOP_ID = "7494953502464379278"
@@ -105,7 +106,13 @@ def _load_in_transit_hold_rules() -> tuple[set[str], list[str]]:
 
 
 def _matches_in_transit_hold(group_obj: dict, hold_pids: set[str], hold_kws: list[str]) -> str | None:
-    """Return matched hold reason if this sample request group references any in-transit SKU."""
+    """Return matched hold reason if this sample request group references any in-transit SKU or Codex-isolated asset."""
+    blk_cx, why_cx = codex_guard.is_codex_protected(group_obj)
+    if blk_cx:
+        return why_cx
+    blk_tr, why_tr = codex_guard.is_in_transit_protected(group_obj)
+    if blk_tr:
+        return why_tr
     if not hold_pids and not hold_kws:
         return None
     blob = json.dumps(group_obj, ensure_ascii=False).lower()

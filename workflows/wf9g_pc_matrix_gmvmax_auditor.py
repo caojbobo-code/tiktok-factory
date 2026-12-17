@@ -18,6 +18,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "workflows"))
 from cdp_lock import acquire_cdp_lock, ensure_cdp_browser  # noqa: E402
+import codex_isolation_guard as codex_guard  # noqa: E402
 import wf12_gmvmax_tuner as wf12  # noqa: E402
 
 VN_TZ = timezone(timedelta(hours=7))
@@ -53,6 +54,8 @@ def _match_campaign(slug: str, listing: dict, campaigns: list[dict]) -> dict | N
     pid = str(listing.get("new_product_id") or "")
     for c in campaigns:
         nm = str(c.get("name") or "")
+        if codex_guard.is_codex_protected(nm)[0]:
+            continue
         if any(h and h in nm for h in hints) or (pid and pid in nm):
             return c
     return None
@@ -69,11 +72,16 @@ def _verdict(age_h: float, camp: dict | None) -> tuple[str, str]:
     st = str(camp.get("status") or "")
     if "暂停" in st:
         return "PAUSED", "计划已暂停，按14天完整周期复盘决定重启或转高ROI抽脂"
-    cost_7d = float(camp.get("cost") or 0)
-    orders_7d = int(camp.get("orders") or camp.get("sku_orders") or 0)
-    roi_7d = float(camp.get("roi") or 0)
-    t_orders = int(camp.get("today_orders") or 0)
-    roi_tgt = float(camp.get("roi_target") or 0)
+    cost_raw = camp.get("cost")
+    orders_raw = camp.get("orders") if camp.get("orders") is not None else camp.get("sku_orders")
+    roi_raw = camp.get("roi")
+    if cost_raw is None or orders_raw is None:
+        return "DATA_INCOMPLETE_HOLD", "窗口期总消耗或总订单缺失(未强行按0处理)，待核实采集数据后再评"
+    cost_7d = float(cost_raw)
+    orders_7d = int(orders_raw)
+    roi_7d = float(roi_raw) if roi_raw is not None else 0.0
+    t_orders = camp.get("today_orders")
+    t_orders_str = "待核" if t_orders is None else f"{int(t_orders)}单"
     # 1. 仅当7天样本充足 (>=500K₫ 且 >=20单) 才做放量或转抽脂判定
     if cost_7d >= 500000 and orders_7d >= 20:
         if roi_7d >= 2.5:
@@ -83,8 +91,8 @@ def _verdict(age_h: float, camp: dict | None) -> tuple[str, str]:
     # 2. 冷启保护窗 (<14天 或 <500K₫)：绝不听风就是雨乱砍！
     if age_h < 336.0:
         return "LEARNING_HOLD_14D", (
-            f"冷启保护窗内(上线{age_h/24:.1f}天 / 7天累耗{cost_7d:,.0f}₫ / 7天{orders_7d}单 / 今日{t_orders}单【低样本仅供参考】)，"
-            f"保持72h滚动秒杀与观察，严禁恐慌调参"
+            f"冷启保护窗内(上线{age_h/24:.1f}天 / 窗口累耗{cost_7d:,.0f}₫ / 窗口{orders_7d}单 / 今日{t_orders_str}【低样本仅供参考】)，"
+            f"保持观察，严禁恐慌调参"
         )
     # 3. 满14天仍几乎0消耗/0单 -> 保持高ROI抽脂或换主图
     if cost_7d < 100000 and orders_7d < 5:
@@ -126,11 +134,13 @@ def main() -> int:
                 "status": camp.get("status") if camp else "NONE",
                 "budget_vnd": camp.get("budget") if camp else 0,
                 "roi_target": camp.get("roi_target") if camp else None,
-                "total_cost_vnd": camp.get("cost") if camp else 0,
-                "today_cost_vnd": camp.get("today_cost") if camp else 0,
-                "today_orders": camp.get("today_orders") if camp else 0,
-                "today_gmv_vnd": camp.get("today_gmv") if camp else 0,
-                "today_roi": camp.get("today_roi") if camp else 0.0,
+                "total_cost_vnd": camp.get("cost") if camp else None,
+                "total_orders": (camp.get("orders") if camp.get("orders") is not None else camp.get("sku_orders")) if camp else None,
+                "total_roi": camp.get("roi") if camp else None,
+                "today_cost_vnd": camp.get("today_cost") if camp else None,
+                "today_orders": camp.get("today_orders") if camp else None,
+                "today_gmv_vnd": camp.get("today_gmv") if camp else None,
+                "today_roi": camp.get("today_roi") if camp else None,
                 "verdict": verdict,
                 "note": note,
             }

@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import codex_isolation_guard as codex_guard  # noqa: E402
 import guardrails  # noqa: E402
 from cdp_lock import acquire_cdp_lock, ensure_cdp_browser  # noqa: E402
 
@@ -20,10 +21,14 @@ SHOP = "Kim Cát Tâm Điện"
 LOW_BALANCE_ALERT_VND = 500_000
 BALANCE_STATE_PATH = Path(__file__).resolve().parent.parent / "config" / "ad_balance_alert_state.json"
 
-FIND_JS = """(key) => {
+FIND_JS = """(arg) => {
+    const key = typeof arg === 'string' ? arg : arg.key;
+    const blocked = (typeof arg === 'object' && arg.blocked) ? arg.blocked : ['[codex]', '1739153086755603854', '7720186255975204616'];
     const rows = Array.from(document.querySelectorAll('tr, [role="row"], div'));
     for (const r of rows) {
         const txt = r.innerText || '';
+        const low = txt.toLowerCase();
+        if (blocked.some(b => b && low.includes(b))) continue;
         if ((txt.includes('单品_' + key) || txt.includes(key)) && txt.includes('修改') && txt.length < 450) {
             const els = Array.from(r.querySelectorAll('a, button, span')).filter(e => (e.innerText || '').trim() === '修改');
             if (els.length) {
@@ -102,12 +107,15 @@ def goto_dash(page):
 
 
 def open_edit(page, key, scroll):
+    codex_guard.assert_not_codex_protected(key, action="wf12_open_edit")
+    excl = codex_guard.load_codex_exclusions()
+    blocked_list = sorted(excl["tokens"] | {x.lower() for x in excl["direct_ids"]})
     goto_dash(page)
-    page.evaluate(FIND_JS, key)
+    page.evaluate(FIND_JS, {"key": key, "blocked": blocked_list})
     page.wait_for_timeout(300)
-    box = page.evaluate(FIND_JS, key)
+    box = page.evaluate(FIND_JS, {"key": key, "blocked": blocked_list})
     if not box:
-        raise RuntimeError(f"campaign 单品_{key} not found")
+        raise RuntimeError(f"campaign 单品_{key} not found (or excluded by Codex isolation)")
     page.mouse.click(box["x"], box["y"])
     page.wait_for_timeout(5000)
     _dismiss(page, "跳过")
@@ -290,9 +298,18 @@ def read_campaigns(page):
             except Exception:
                 return None
         live_bid = _f(td.get("template_ad_roas_bid"))
+        fd = (full_map or {}).get(ln, {})
+        win_cost = _i(fd.get("stats_total_cost"))
+        win_orders = _i(fd.get("onsite_roi2_shopping_sku"))
+        win_gmv = _i(fd.get("onsite_roi2_shopping_value"))
+        win_roi = _f(fd.get("onsite_roi2_total_cost_shopping"))
         out.append({"name": ln, "status": seg[0] if seg else None,
                     "budget": budget,
-                    "cost": vnd[-1] if vnd else None,
+                    "cost": win_cost if win_cost is not None else (vnd[-1] if vnd else None),
+                    "orders": win_orders,
+                    "sku_orders": win_orders,
+                    "gmv": win_gmv,
+                    "roi": win_roi,
                     "roi_target": live_bid if live_bid is not None else (float(m.group(1)) if m else None),
                     "roi_target_source": "live_xhr" if live_bid is not None else ("campaign_name (use edit page for live value)" if m else None),
                     "today_vn": today_vn,
@@ -332,7 +349,11 @@ def read_campaigns(page):
             "name": nm,
             "status": st_zh,
             "budget": _i2(td.get("budget") or fd.get("budget") or fd.get("daily_budget")),
-            "cost": _i2(fd.get("stats_total_cost") or td.get("stats_total_cost")) or 0,
+            "cost": _i2(fd.get("stats_total_cost")),
+            "orders": _i2(fd.get("onsite_roi2_shopping_sku")),
+            "sku_orders": _i2(fd.get("onsite_roi2_shopping_sku")),
+            "gmv": _i2(fd.get("onsite_roi2_shopping_value")),
+            "roi": _f2(fd.get("onsite_roi2_total_cost_shopping")),
             "roi_target": live_bid if live_bid is not None else (float(m.group(1)) if m else None),
             "roi_target_source": "live_xhr_page2+",
             "today_vn": today_vn,
@@ -377,10 +398,12 @@ def main():
                     return 0
                 if not a.campaign_key:
                     ap.error("--campaign-key required")
+                codex_guard.assert_not_codex_protected(a.campaign_key, action="wf12_cli")
                 action = "roi" if a.roi else "budget"
                 after = a.roi if a.roi else a.budget
                 open_edit(page, a.campaign_key, 1050 if action == "roi" else 1850)
                 summary = page.evaluate(SUM_JS)
+                codex_guard.assert_not_codex_protected(summary, action="wf12_loaded_campaign")
                 if action == "roi":
                     before = page.evaluate(ROI_JS, None)
                 else:

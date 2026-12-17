@@ -230,7 +230,7 @@ HOOK_ARCHETYPES: list[dict] = [
         "tag_text": "BẢO VỆ NỒI",
         "tag_color": (5, 150, 105),
         "hook_line1": "CỌ MẠNH KHÔNG TRÓC CHẢO!",
-        "hook_line2": "SỢI LƯỚI BẠC MỀM MỊN 2 LỚP",
+        "hook_line2": "SỢI LƯỚI BẠC 1 LỚP MỀM MỊN",
         "hook_style": "emerald_proof",
         "prefer_hook_keywords": ["emtrang", "julieanne", "nonstick", "0maimai"],
         "hook_slot_fallback": "02_action_demo",
@@ -239,10 +239,10 @@ HOOK_ARCHETYPES: list[dict] = [
         "pitch": "-2Hz",
         "beats": [
             ("02_action_demo", "Chiếc chảo chống dính mấy trăm cành đừng dùng búi sắt chà cho hỏng lớp chống dính nhé mấy bà."),
-            ("02_action_demo", "Khăn rửa bát lưới bạc hai lớp này cọ sạch mảng bám cứng đầu mà mặt chảo vẫn láng mịn."),
+            ("02_action_demo", "Khăn rửa bát lưới bạc một lớp này cọ sạch mảng bám cứng đầu mà mặt chảo vẫn láng mịn."),
             ("03_proof_result", "Không rỉ sét, không đứt vụn sợi thép rơi vào đồ ăn, an toàn cho sức khỏe cả gia đình."),
             ("04_product_closeup", "Nhìn kỹ từng mắt lưới đều tăm tắp, vắt nhẹ là ráo nước ngay tức thì."),
-            ("05_cta_final", "Đang có deal hời mười miếng hai mươi lăm cành, hai mươi miếng ba mươi tư cành. Nhấn giỏ hàng đặt ngay kẻo hết deal nhé!"),
+            ("05_cta_final", "Đang có deal hời mười miếng mười chín cành, hai mươi miếng ba mươi tư cành. Nhấn giỏ hàng đặt ngay kẻo hết deal nhé!"),
         ],
         "beats_zh": [
             "几百K的不粘锅别拿铁丝球把涂层刷报废了姐妹们。",
@@ -379,8 +379,8 @@ HOOK_ARCHETYPES: list[dict] = [
         "hook_zh": "价格核弹：25K=10片用一整年！双层不沾油银丝布",
         "tag_text": "DEAL SỐC 12.12",
         "tag_color": (225, 29, 72),
-        "hook_line1": "25K = 10 MIẾNG · 34K = 20 MIẾNG!",
-        "hook_line2": "KHĂN LƯỚI BẠC 2 LỚP KHÔNG DÍNH DẦU",
+        "hook_line1": "19K = 10 MIẾNG · 34K = 20 MIẾNG!",
+        "hook_line2": "KHĂN LƯỚI BẠC 1 LỚP KHÔNG DÍNH DẦU",
         "hook_style": "price_bomb",
         "prefer_hook_keywords": ["chi_lan", "closeup", "stack", "demo"],
         "hook_slot_fallback": "04_product_closeup",
@@ -389,7 +389,7 @@ HOOK_ARCHETYPES: list[dict] = [
         "rate": "+17%",
         "pitch": "+5Hz",
         "beats": [
-            ("04_product_closeup", "Chỉ hai mươi lăm cành mà cầm nguyên xấp mười khăn rửa bát lưới bạc dùng cả năm chưa hết mấy bà ơi!"),
+            ("04_product_closeup", "Chỉ mười chín cành mà cầm nguyên xấp mười khăn rửa bát lưới bạc dùng cả năm chưa hết mấy bà ơi!"),
             ("02_action_demo", "Cọ xoong nồi cháy khét, chảo chống dính hay bếp ga bám dầu đều sạch bóng tức thì."),
             ("03_proof_result", "Không trầy xước chảo, không đâm tay, xả nước nhẹ là trôi sạch hết dầu mỡ."),
             ("04_product_closeup", "Em chọn hẳn combo hai mươi miếng chỉ ba mươi tư cành, giá hạt dẻ rẻ hơn ngoài chợ một nửa."),
@@ -838,7 +838,7 @@ HOOK_ARCHETYPES: list[dict] = [
         "tag_text": "TEST THẬT 100%",
         "tag_color": (220, 38, 38),
         "hook_line1": "ĐÁY NỒI CHÁY ĐEN? CHÀ 3 GIÂY SÁNG BÓNG!",
-        "hook_line2": "KHĂN LƯỚI BẠC 2 LỚP · 20 MIẾNG 34K",
+        "hook_line2": "KHĂN LƯỚI BẠC 1 LỚP · 20 MIẾNG 34K",
         "hook_style": "alert_red",
         "prefer_hook_keywords": ["muse_3lock_20261209_221916", "ai_hook_sc05", "demo", "proof"],
         "voice": "vi-VN-HoaiMyNeural",
@@ -1507,9 +1507,9 @@ def render_top_right_native_shop_card_png(identity_png: Path, out_png: Path, pro
     """
     ps = promo_spec or {
         "badge": "FREESHIP",
-        "title": "Khăn Lưới Bạc 2 Lớp",
+        "title": "Khăn Lưới Bạc 1 Lớp",
         "price_line1": "20 MIẾNG · 34K",
-        "price_line2": "10M: 25K | 50M: 65K",
+        "price_line2": "10M: 19K | 50M: 65K",
     }
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
@@ -1538,9 +1538,9 @@ def render_top_right_native_shop_card_png(identity_png: Path, out_png: Path, pro
     # Crisp live price stack (strictly matching real shop prices!)
     p1_raw = str(ps.get("price_line1") or "20 MIẾNG: 34K")
     p1 = p1_raw.replace("(BÁN CHẠY)", "").replace(".000đ", "K").strip()
-    p2_raw = str(ps.get("price_line2") or "10M: 25K | 50M: 65K")
+    p2_raw = str(ps.get("price_line2") or "10M: 19K | 50M: 65K")
     p2 = p2_raw.replace("MIẾNG:", "M:").replace("  |  ", " | ").strip()
-    title = str(ps.get("title") or "Khăn Lưới Bạc 2 Lớp")[:24]
+    title = str(ps.get("title") or "Khăn Lưới Bạc 1 Lớp")[:24]
 
     f_t = fit_font_to_width(draw, title, card_w - 20, 16, 12, bold=True)
     f_p1 = fit_font_to_width(draw, p1, card_w - 20, 21, 15, bold=True)

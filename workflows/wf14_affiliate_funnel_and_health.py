@@ -635,26 +635,33 @@ def parse_orders_health(body_text: str) -> dict[str, Any]:
         found_to_ship = int(m_found.group(1))
 
     # Detect individual unshipped orders that are Next-Day ('次日达' inside an order row)
-    # or aged > 20 hours ('昨天', '天前', '20..23 小时前', or dated earlier than today)
-    over_20h_orders = 0
-    next_day_row_orders = 0
-    # Split table area after '找到 X 个订单'
+    # or aged > 20 hours ('昨天', '天前', '20..23 小时前', or dated earlier than today),
+    # strictly deduplicating by order ID and NEVER lumping normal '24小时内发货' into urgent/overdue!
+    next_day_ids: set[str] = set()
+    over_20h_ids: set[str] = set()
+    parsed_order_rows = 0
     table_part = txt[m_found.end():] if m_found else txt
-    # Each order ID is an 18-digit number
     order_chunks = re.split(r"(?=\b\d{17,20}\b)", table_part)
     for chunk in order_chunks:
-        if not re.match(r"^\d{17,20}\b", chunk.strip()):
+        m_oid = re.match(r"^(\d{17,20})\b", chunk.strip())
+        if not m_oid:
             continue
         if "待发货" not in chunk:
             continue
+        oid = m_oid.group(1)
+        parsed_order_rows += 1
         if "次日达" in chunk:
-            next_day_row_orders += 1
+            next_day_ids.add(oid)
         if re.search(r"昨天|\d+\s*天前|(?:2[0-9]|[3-9]\d)\s*小时前", chunk):
-            over_20h_orders += 1
+            over_20h_ids.add(oid)
 
-    # Combine 24h-dispatch urgent bucket with explicit next-day/over-20h row detections
-    next_day_or_24h = max(ship_within_24h or 0, next_day_row_orders)
-    unshipped_urgent_total = max(next_day_or_24h, over_20h_orders, prep_overdue or 0)
+    next_day_row_orders: int | None = len(next_day_ids) if (parsed_order_rows > 0 or found_to_ship == 0) else None
+    over_20h_orders: int | None = len(over_20h_ids) if (parsed_order_rows > 0 or found_to_ship == 0) else None
+    dedup_urgent_rows = len(next_day_ids | over_20h_ids) if (parsed_order_rows > 0 or found_to_ship == 0) else None
+
+    # Only truly urgent/overdue buckets count as urgent (NOT normal ship_within_24h_count!):
+    urgent_candidates = [x for x in (dedup_urgent_rows, prep_overdue, auto_cancel_24h) if x is not None]
+    unshipped_urgent_total: int | None = max(urgent_candidates) if urgent_candidates else None
 
     return {
         "to_ship_orders_found": found_to_ship,
@@ -716,12 +723,24 @@ def evaluate_health_alerts(metrics: dict[str, Any]) -> dict[str, Any]:
 
     urgent_orders = metrics.get("unshipped_next_day_or_20h_count")
     if urgent_orders is None:
-        urgent_orders = max(
-            int(metrics.get("ship_within_24h_count") or 0),
-            int(metrics.get("unshipped_over_20h_count") or 0),
-            int(metrics.get("prep_overdue_count") or 0),
-        )
-    if urgent_orders > THRESHOLDS["unshipped_next_day_or_20h_max"]:
+        urgent_parts = [
+            int(metrics[k])
+            for k in ("next_day_order_rows", "unshipped_over_20h_count", "prep_overdue_count", "auto_cancel_24h_count")
+            if metrics.get(k) is not None
+        ]
+        urgent_orders = max(urgent_parts) if urgent_parts else None
+    if urgent_orders is not None and urgent_orders > THRESHOLDS["unshipped_next_day_or_20h_max"]:
+        detail_parts = []
+        for k, lbl in (
+            ("next_day_order_rows", "次日达"),
+            ("unshipped_over_20h_count", ">20h未发"),
+            ("prep_overdue_count", "备货超时"),
+            ("auto_cancel_24h_count", "24h自动取消"),
+            ("ship_within_24h_count", "24h内正常待发(非超时)"),
+        ):
+            v = metrics.get(k)
+            if v is not None:
+                detail_parts.append(f"{lbl}={v}")
         alerts.append(
             {
                 "code": "unshipped_next_day_or_20h",
@@ -729,7 +748,7 @@ def evaluate_health_alerts(metrics: dict[str, Any]) -> dict[str, Any]:
                 "metric": "unshipped_next_day_or_20h_count",
                 "value": urgent_orders,
                 "threshold": f"> {THRESHOLDS['unshipped_next_day_or_20h_max']}",
-                "message": f"{urgent_orders} urgent next-day / >20h / overdue order(s) waiting to ship — dispatch immediately from Bình Dương warehouse!",
+                "message": f"{urgent_orders} truly urgent order(s) ({', '.join(detail_parts)}) — dispatch immediately from Bình Dương warehouse!",
             }
         )
 
