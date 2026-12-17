@@ -40,7 +40,20 @@ import wf31_zalo_web_koc_cs as wf31_mod
 STATE_FILE = ROOT / "config/wf0_watchdog_state.json"
 CRON_LEDGER_FILE = ROOT / "config/wf0_cron_ledger.json"
 ALERTS_FILE = ROOT / "config/wf0_alerts.json"
+OUTREACH_PAUSE_FLAG = ROOT / "config/wf3_outreach_paused.flag"
+OUTREACH_CRON_JOBS = {
+    "wf3b_jackcao",
+    "wf3g_vip_repeat_binder",
+    "wf3e_fastmoss_creators",
+    "wf3f_affiliate_zalo",
+    "wf31_zalo_add_batch",
+    "wf31d_tiktok_im_bridge",
+}
 LOG_FILE = ROOT / "config/logs/wf0_watchdog.log"
+
+
+def _is_outreach_paused() -> bool:
+    return OUTREACH_PAUSE_FLAG.exists()
 VN_TZ = timezone(timedelta(hours=7))
 CORE4_SKUS = "eyebrow_razor_fulltest,laptop_stand_mini_vn,oval_face_sponge_vn,dishcloth_zero_vn,bathroom_magic_eraser_vn"
 CORE4_PIDS = "1739046218178463118,1738703397814371726,1738967337902704014,1738967422904927630,1738679748299097486"
@@ -307,7 +320,10 @@ def _run_zero_token_crons(py: str) -> list[str]:
     ]
 
     dirty = False
+    outreach_paused = _is_outreach_paused()
     for job_id, slots, win_m, cmd, dup_pat in jobs:
+        if outreach_paused and job_id in OUTREACH_CRON_JOBS:
+            continue
         for sh, sm in slots:
             slot_min = sh * 60 + sm
             if 0 <= (cur_min - slot_min) < win_m:
@@ -615,6 +631,7 @@ def main():
                             wf5_running = True
 
                     # ── LANE C (Dedicated Chrome 9223): 7x24 Affiliate Outreach + Inbox ─
+                    outreach_paused = _is_outreach_paused()
                     if ensure_cdp_browser(port=9223, sync_from_port=9222):
                         if not wf3_running and not wf6_running and (now - last_wf6) >= 5400:
                             res = http_json(
@@ -625,7 +642,7 @@ def main():
                                 last_wf6 = now
                                 actions.append("started_wf6_9223")
                                 wf6_running = True
-                        elif not wf3_running and not wf6_running:
+                        elif (not outreach_paused) and (not wf3_running) and (not wf6_running):
                             res = http_json(
                                 "http://127.0.0.1:8799/api/workflows/run",
                                 {
@@ -663,6 +680,7 @@ def main():
                 "web8788_up": web_up,
                 "hub8799_up": hub_up,
                 "wf31_zalo_cs_running": wf31_running,
+                "outreach_paused": _is_outreach_paused(),
                 "wf3_running_9223": wf3_running,
                 "wf4_running_gpu": wf4_running,
                 "wf5_running_9222": wf5_running,
