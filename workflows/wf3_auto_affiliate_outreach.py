@@ -451,7 +451,9 @@ def _tier_band_key(levels: list[str]) -> str:
         return "5-6"
     if "3 级" in s or "4 级" in s:
         return "3-4"
-    return "0-2"
+    if "1 级" in s or "2 级" in s:
+        return "1-2"
+    return "0"
 
 
 def _select_fresh_creators(page, need: int, known_handles: set[str], check_quota: bool = False) -> tuple[list[str], bool]:
@@ -1038,17 +1040,15 @@ def run_outreach(
 
                 sent_this_prod = 0
                 batch_no = len(prod_rec.get("batches") or []) + 1
-                # STRICT PRIORITY ORDER: Tier-outer, Category-inner, Sort-rotated!
-                # Exhaust ALL Lv7-8 -> ALL Lv5-6 -> ALL Lv3-4 across P1->P2->P3->P4 BEFORE EVER touching Lv0-2!
+                # STRICT PRIORITY ORDER (SOP v6.0 Zero-Quota Quality Engine):
+                # Exhaust ALL Lv7-8 -> Lv5-6 -> Lv3-4 FIRST; once weekly high-tier quota = 0,
+                # strictly hit ACTIVE VIDEO-SELLING Lv1-2 FIRST (like Benchmark Store A's 2k-5k KOCs!),
+                # ONLY falling back to Lv0 (still video_only + sorted by sales/views!) if Lv1-2 is exhausted!
                 tier_bands = (
-                    [["0 级", "1 级", "2 级"]]
+                    [["1 级", "2 级"], ["0 级"]]
                     if tier_strategy != "high_first"
-                    else [["7 级", "8 级"], ["5 级", "6 级"], ["3 级", "4 级"], ["0 级", "1 级", "2 级"]]
+                    else [["7 级", "8 级"], ["5 级", "6 级"], ["3 级", "4 级"], ["1 级", "2 级"], ["0 级"]]
                 )
-                # Build (levels, stage_label, cats, sort_by, search_keyword) work matrix (SOP v5.1!):
-                # High tiers (Lv7-8 / 5-6 / 3-4): category P1->P4 + rotated sorts.
-                # Unlimited Lv0-2: prioritize vertical VN KOC keyword search FIRST (98% fresh targeted micro-KOCs!),
-                # then fallback to P1->P4 categories so outreach NEVER stalls at 0/wave!
                 rot = (batch_no - 1) % len(SORT_OPTIONS_VI)
                 ordered_sorts = SORT_OPTIONS_VI[rot:] + SORT_OPTIONS_VI[:rot]
                 koc_kws = prof.get("koc_keywords") or ["review", "giadung", "taphoa", "sandeal", "unbox"]
@@ -1056,13 +1056,18 @@ def run_outreach(
                 ordered_kws = koc_kws[kw_rot:] + koc_kws[:kw_rot]
                 work_stages: list[tuple[list[str], str, list[str], str, str]] = []
                 for lv in tier_bands:
-                    if _tier_band_key(lv) == "0-2" and not categories_override:
-                        # 6 vertical VN KOC keywords x 2 sort orders = 12 high-yield fresh pools per wave!
+                    bk = _tier_band_key(lv)
+                    if bk in ("1-2", "0") and not categories_override:
+                        # SOP v6.0: NEVER waste unlimited waves on dead `相关性` zombies!
+                        # Prioritize P1/P2 category sorted by 成交件数 -> 视频平均播放量, then KOC keywords sorted by 成交件数!
+                        for sb in ["成交件数", "视频平均播放量"]:
+                            for (sl, cs) in cat_stages[:2]:
+                                work_stages.append((lv, f"高转化短视频·{sl}", cs, sb, ""))
                         for kw in ordered_kws[:6]:
-                            for sb in ["相关性", "成交件数"]:
-                                work_stages.append((lv, f"KOC搜词:{kw}", [], sb, kw))
-                        for sb in ordered_sorts[:2]:
-                            for (sl, cs) in cat_stages:
+                            for sb in ["成交件数", "视频平均播放量"]:
+                                work_stages.append((lv, f"KOC实单搜词:{kw}", [], sb, kw))
+                        for sb in ["成交件数", "粉丝数"]:
+                            for (sl, cs) in cat_stages[2:]:
                                 work_stages.append((lv, sl, cs, sb, ""))
                     else:
                         for sb in ordered_sorts[:3]:
@@ -1102,8 +1107,9 @@ def run_outreach(
                             ws_idx += 1
                             continue
 
-                        _apply_filters(page, cats, levels, video_only=False, sort_by=sort_by, search_keyword=search_kw)
-                        is_high_tier = (band_key != "0-2")
+                        is_unlimited_band = band_key in ("1-2", "0")
+                        _apply_filters(page, cats, levels, video_only=is_unlimited_band, sort_by=sort_by, search_keyword=search_kw)
+                        is_high_tier = not is_unlimited_band
                         handles, quota_hit = _select_fresh_creators(page, need, known_handles, check_quota=is_high_tier)
 
                         if quota_hit and not handles:

@@ -1051,7 +1051,7 @@ def add_friend_batch(
     apply_adds: bool = False,
     max_add: int = 5,
     cdp_port: int = 9225,
-    daily_hard_cap: int = 25,
+    daily_hard_cap: int = 30,
 ) -> dict:
     """
     Safe, strictly daily-capped (`<=25/day`, 5 dispersed waves x 5) human-paced Zalo friend-add batch for S/A creators in `koc_zalo_crm.db`.
@@ -1070,13 +1070,17 @@ def add_friend_batch(
         conn.close()
         return {"ok": True, "added": 0, "reason": "daily_cap_reached", "already_today": already_today}
 
-    # Prioritize our Top Poached Competitor Winners (giomat / thegioi / fastmoss) + highest 30d GMV FIRST!
+    # Prioritize our OWN TOP 20 Proven VIP Repeat-Shooters FIRST, then Poached Benchmark Winners + highest 30d GMV!
     targets = conn.execute(
         """SELECT handle_lower, handle, nick, zalo_phone, products_cooperated, source, gmv_vnd
            FROM creators
            WHERE length(zalo_phone) >= 9
              AND (zalo_status IS NULL OR zalo_status IN ('', '未建联', 'extracted_pending_add'))
-           ORDER BY CASE WHEN source LIKE '%giomat%' OR source LIKE '%thegioi%' OR source LIKE '%fastmoss%' OR source LIKE '%poach%' THEN 0 ELSE 1 END,
+           ORDER BY CASE
+                      WHEN source LIKE '%vip_proven%' THEN 0
+                      WHEN source LIKE '%giomat%' OR source LIKE '%thegioi%' OR source LIKE '%fastmoss%' OR source LIKE '%poach%' THEN 1
+                      ELSE 2
+                    END,
                     CASE WHEN gmv_vnd >= 50000000 THEN 0 WHEN gmv_vnd >= 10000000 THEN 1 ELSE 2 END,
                     gmv_vnd DESC,
                     CASE tier WHEN 'S' THEN 1 WHEN 'A' THEN 2 WHEN 'B' THEN 3 ELSE 4 END
@@ -1109,10 +1113,10 @@ def add_friend_batch(
                     return {"ok": False, "login_required": True, "added": 0}
 
                 for idx, (hl, h, nick, phone, prods, src, gmv) in enumerate(targets, 1):
-                    # Zalo friend request greeting max ~150 chars — Zero-Quota Direct Link + 7% Ads Comm (+2% over 5%) hook!
+                    # Zalo friend request greeting max ~150 chars — Zero-Quota Open-Plan Self-Add + 7% Ads Comm (+2% over 5%)!
                     greeting = (
-                        f"Chào {nick or h}! Kho Bình Dương (>10K đơn/ngày). Mời kết bạn mình gửi link tự gắn giỏ ngay: "
-                        "HH chuẩn 15-16% + HH Ads 7% (+2% cao hơn mặt bằng) + bơm 50K Ads!"
+                        f"Chào {nick or h}! Kho Bình Dương Kim Cát. Đã mở link tự gắn giỏ (không cần chờ mời): "
+                        "Mút kính 17.9K + Khăn lưới 19K, HH 15-16% + Ads 7% + đẩy GMV Max!"
                     )[:150]
                     print(f"  [{idx}/{len(targets)}] @{h} | phone={phone} | GMV={gmv:,}₫ | greeting={greeting[:55]}...", flush=True)
                     if not apply_adds:

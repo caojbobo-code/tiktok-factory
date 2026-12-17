@@ -1,58 +1,58 @@
 {
-  "updated_at": "2026-12-15 00:56 CST",
-  "mode": "zero_sample_7pct_ads_comm_plus_magic_eraser_20261215",
+  "updated_at": "2026-12-17 14:02 CST",
+  "mode": "sop_v6_zero_quota_focus_winners_20261217",
   "total_daily_target": 2150,
   "wave_per_sku": 100,
   "per_product_daily_quota": {
     "1739046218178463118": {
       "slug": "bathroom_magic_eraser_vn",
-      "name_zh": "浴室玻璃水垢魔力擦 V4 (越南仓现货 · 可直接寄样)",
-      "daily_quota": 350,
+      "name_zh": "浴室玻璃水垢魔力擦 V4 (9.39%超高CTR + 17.9K引流SKU · 头号放量品)",
+      "daily_quota": 700,
       "commission_pct": 15,
       "shop_ads_commission_pct": 7,
       "free_sample": true,
       "priority": 1,
-      "reason": "老板确认越南仓已有现货且可直接寄样，高毛利(BE 1.97-2.06)，优先吃第二层级高阶达人额度"
+      "reason": "实盘达人CTR达9.39%但全池仅12条视频，叠加17.9K引流SKU冲商品卡自然流，头号倾斜建联火力"
     },
-    "1738703397814371726": {
-      "slug": "eyebrow_razor_fulltest",
-      "name_zh": "淡紫色双头修眉刀",
-      "daily_quota": 550,
-      "commission_pct": 16,
+    "1738679748299097486": {
+      "slug": "dishcloth_zero_vn",
+      "name_zh": "不沾油加厚钢丝洗碗巾 (17.4%老店级CVR · 零寄样+7%投流佣金)",
+      "daily_quota": 600,
+      "commission_pct": 15,
       "shop_ads_commission_pct": 7,
       "free_sample": false,
       "priority": 2,
-      "reason": "12/14 实盘 ROI 2.20 全店第一盈利主品，切零寄样+7%投流佣金(+2%高于本土店A)+同款关键词全速抢量"
+      "reason": "全店唯二跑出老店级漏斗(2s 78.2%/CVR 17.42%)的主战爆品，零寄样+7%投流佣金持续扩池"
     },
-    "1738967337902704014": {
-      "slug": "laptop_stand_mini_vn",
-      "name_zh": "7mm迷你折叠笔记本支架",
-      "daily_quota": 500,
+    "1738703397814371726": {
+      "slug": "eyebrow_razor_fulltest",
+      "name_zh": "淡紫色双头修眉刀 (零寄样+7%投流佣金)",
+      "daily_quota": 450,
       "commission_pct": 16,
       "shop_ads_commission_pct": 7,
       "free_sample": false,
       "priority": 3,
-      "reason": "高客单+纯商品卡 ROI 111+ / 主链 1.48，切零寄样+7%投流佣金扩办公/学生达人池"
+      "reason": "全店稳定盈利老品，零寄样+7%投流佣金持续筛选高2s实拍美妆KOC"
     },
     "1738967422904927630": {
       "slug": "oval_face_sponge_vn",
-      "name_zh": "椭圆带手带洗脸扑",
-      "daily_quota": 500,
+      "name_zh": "椭圆带手带洗脸扑 (低CTR压降配额)",
+      "daily_quota": 200,
       "commission_pct": 15,
       "shop_ads_commission_pct": 7,
       "free_sample": false,
       "priority": 4,
-      "reason": "稳定正 ROI，切零寄样+7%投流佣金补足美妆护肤达人批量授权池"
+      "reason": "当前达人池CTR仅0.37%，从500压降至200避免浪费无额度后建联时间"
     },
-    "1738679748299097486": {
-      "slug": "dishcloth_zero_vn",
-      "name_zh": "不沾油加厚钢丝洗碗巾 (零寄样+7%投流佣金)",
-      "daily_quota": 350,
-      "commission_pct": 15,
+    "1738967337902704014": {
+      "slug": "laptop_stand_mini_vn",
+      "name_zh": "7mm迷你折叠笔记本支架 (低CTR压降配额)",
+      "daily_quota": 200,
+      "commission_pct": 16,
       "shop_ads_commission_pct": 7,
       "free_sample": false,
       "priority": 5,
-      "reason": "老板拍板切零寄样+7%店铺广告佣金(+2%高于本土店A)+批量授权投流，彻底免除30.3K寄样运费"
+      "reason": "当前达人池CTR仅0.54%，从500压降至200把火力集中给魔力擦与洗碗布"
     },
     "1739046797641680270": {
       "slug": "crevice_brush_kimcat_v3",
@@ -60,7 +60,7 @@
       "daily_quota": 0,
       "commission_pct": 16,
       "priority": 9,
-      "reason": "老板确认仍在途未到越南仓，已立即清零库存/下架并暂停邀约与寄样"
+      "reason": "老板确认仍在途未到越南仓，到仓后立即按本土店A黑头铲双链SOP开跑"
     }
   }
 }
