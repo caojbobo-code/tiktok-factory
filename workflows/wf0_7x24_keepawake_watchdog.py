@@ -290,6 +290,7 @@ def _run_zero_token_crons(py: str) -> list[str]:
         ("wf3b_jackcao", [(10, 0), (16, 0)], 12, [py, "-u", str(ROOT / "workflows/wf3b_jackcao_outreach.py"), "--cdp-port", "9224"], r"wf3b_jackcao_outreach\.py"),
         ("wf22_scout", [(9, 45), (11, 45), (13, 45), (15, 45), (17, 45)], 12, [py, "-u", str(ROOT / "workflows/wf22_standalone_cod_scout.py"), "--wave", "auto"], r"wf22_standalone_cod_scout\.py"),
         ("wf9g_pc_matrix_audit", [(10, 0)], 12, [py, "-u", str(ROOT / "workflows/wf9g_pc_matrix_gmvmax_auditor.py"), "--cdp-port", "9222"], r"wf9g_pc_matrix_gmvmax_auditor\.py"),
+        ("wf9i_rolling_flash_72h", [(14, 50)], 15, [py, "-u", str(ROOT / "workflows/wf9i_rolling_flash_deal.py"), "--publish", "--hours", "72", "--cdp-port", "9222"], r"wf9i_rolling_flash_deal\.py"),
         ("wf17b_daily_video_rd", [(9, 30), (13, 30), (17, 30)], 15, [py, "-u", str(ROOT / "workflows/wf17b_balanced_5sku_factory.py"), "--max-skus", "3", "--slots-per-sku", "2", "--max-rounds", "2", "--voice-engine", "ugc", "--mode", "v3_native_long"], r"wf17b_balanced_5sku_factory\.py"),
         ("wf17c_codex_lane_daily", [(10, 30), (14, 30), (18, 30)], 15, [py, "-u", str(ROOT / "workflows/wf17c_codex_lane_factory.py"), "--max-per-sku", "2"], r"wf17c_codex_lane_factory\.py"),
         ("wf3d_creator_assets", [(15, 0)], 12, [py, "-u", str(ROOT / "workflows/wf3d_proven_creator_cross_invite.py"), "--export-only"], r"wf3d_proven_creator_cross_invite\.py"),
@@ -327,6 +328,15 @@ def _run_zero_token_crons(py: str) -> list[str]:
                             continue
                     except Exception:
                         pass
+                # 72h rolling Seller Flash Deal: only renew when >= 68 hours elapsed since last verified launch!
+                if job_id == "wf9i_rolling_flash_72h":
+                    f_latest = ROOT / "config/wf9i_rolling_flash_deal_latest.json"
+                    if f_latest.exists():
+                        age_h = (time.time() - f_latest.stat().st_mtime) / 3600.0
+                        if age_h < 68.0:
+                            ledger[job_id] = slot_key
+                            dirty = True
+                            continue
                 spawn_detached(cmd, f"cron_{job_id}.log")
                 ledger[job_id] = slot_key
                 dirty = True

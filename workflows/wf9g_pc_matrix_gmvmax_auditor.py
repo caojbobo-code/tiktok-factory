@@ -59,23 +59,37 @@ def _match_campaign(slug: str, listing: dict, campaigns: list[dict]) -> dict | N
 
 
 def _verdict(age_h: float, camp: dict | None) -> tuple[str, str]:
+    """2026-12-17 本土店A核心玩法统计纪律版：
+    - 严禁凭单日 / 1小时 / 低花费(<500K₫或<20单)噪音下结论或恐慌砍计划；
+    - 冷启期给满 10-14 天 (240-336h) 观察窗；
+    - 跑不过主链的老副链不直接关停，优先转「高 ROI 5.0-7.0 抽脂模式」白捡高利商品卡复购！
+    """
     if camp is None:
-        return "NEEDS_CAMPAIGN", "尚未建纯商品卡 GMV Max 计划，建议立建 100K/ROI2.0"
+        return "NEEDS_CAMPAIGN", "尚未建纯商品卡 GMV Max 计划，建议立建 100K/ROI2.2"
     st = str(camp.get("status") or "")
     if "暂停" in st:
-        return "PAUSED", "计划已暂停，按72h赛马复盘决定重启或换新链"
-    cost = float(camp.get("cost") or 0)
-    t_cost = float(camp.get("today_cost") or 0)
+        return "PAUSED", "计划已暂停，按14天完整周期复盘决定重启或转高ROI抽脂"
+    cost_7d = float(camp.get("cost") or 0)
+    orders_7d = int(camp.get("orders") or camp.get("sku_orders") or 0)
+    roi_7d = float(camp.get("roi") or 0)
     t_orders = int(camp.get("today_orders") or 0)
-    t_roi = float(camp.get("today_roi") or 0)
     roi_tgt = float(camp.get("roi_target") or 0)
-    if t_orders >= 2 and t_roi >= 2.2 and t_cost >= 50000:
-        return "SCALE_UP_30PCT", f"今日放量胜出 ({t_orders}单 / ROI {t_roi:.2f})，可加预算 +30%"
-    if age_h >= 72.0 and cost >= 150000 and t_orders == 0 and t_roi < 1.0:
-        return "KILL_72H_FAIL", f"满72h消耗 {cost:,.0f}₫ 无起量，建议停掉换主图"
-    if age_h >= 18.0 and cost < 20000 and roi_tgt > 2.0:
-        return "STALLED_LOWER_ROI", f"冷启动未起量 (累耗 {cost:,.0f}₫)，建议 ROI 目标从 {roi_tgt} 下调至 2.0"
-    return "LEARNING_HOLD", f"冷启动观察中 (已上线 {age_h:.0f}h / 累耗 {cost:,.0f}₫ / 今日 {t_orders}单)"
+    # 1. 仅当7天样本充足 (>=500K₫ 且 >=20单) 才做放量或转抽脂判定
+    if cost_7d >= 500000 and orders_7d >= 20:
+        if roi_7d >= 2.5:
+            return "SCALE_UP_STEP", f"7天样本达标放量 ({orders_7d}单 / 花{cost_7d:,.0f}₫ / ROI {roi_7d:.2f})，可阶梯加预算"
+        if age_h >= 240.0 and roi_7d < 1.5:
+            return "SWITCH_SKIM_ROI5", f"满10天且7天样本足({orders_7d}单/花{cost_7d:,.0f}₫/ROI {roi_7d:.2f})，建议改高ROI 5.0-7.0 抽脂保利润"
+    # 2. 冷启保护窗 (<14天 或 <500K₫)：绝不听风就是雨乱砍！
+    if age_h < 336.0:
+        return "LEARNING_HOLD_14D", (
+            f"冷启保护窗内(上线{age_h/24:.1f}天 / 7天累耗{cost_7d:,.0f}₫ / 7天{orders_7d}单 / 今日{t_orders}单【低样本仅供参考】)，"
+            f"保持72h滚动秒杀与观察，严禁恐慌调参"
+        )
+    # 3. 满14天仍几乎0消耗/0单 -> 保持高ROI抽脂或换主图
+    if cost_7d < 100000 and orders_7d < 5:
+        return "SWITCH_SKIM_OR_RETEST", f"满14天未起量(7天花{cost_7d:,.0f}₫ / {orders_7d}单)，建议设ROI 5.0 抽脂或换新主图赛马"
+    return "OBSERVING_7D_WINDOW", f"稳态观察中(上线{age_h/24:.1f}天 / 7天花{cost_7d:,.0f}₫ / {orders_7d}单 / ROI {roi_7d:.2f})"
 
 
 def main() -> int:
