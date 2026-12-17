@@ -47,7 +47,7 @@ ROI_JS = """(target) => {
             if (!el && e.tagName === 'INPUT' && (e.type === 'text' || !e.type)) {
                 const r = e.getBoundingClientRect();
                 const v = (e.value || '').trim();
-                if (r.width > 40 && r.height > 15 && r.x < 900 && r.y > 60 && r.y < 700 && /^\\d+(\\.\\d+)?$/.test(v)) {
+                if (r.width > 40 && r.height > 15 && r.y > 40 && r.y < window.innerHeight - 40 && /^\\d+(\\.\\d+)?$/.test(v)) {
                     const n = parseFloat(v);
                     if (n >= 0.5 && n <= 20) el = e;
                 }
@@ -74,7 +74,7 @@ BUDGET_JS = """() => {
             if (el.tagName === 'INPUT' && (el.type === 'text' || !el.type)) {
                 const r = el.getBoundingClientRect();
                 const v = (el.value || '').trim();
-                if (r.width > 40 && r.height > 15 && r.x < 900 && /^\\d[\\d,\\.]*$/.test(v) && parseInt(v.replace(/[^\\d]/g, ''), 10) >= 50000)
+                if (r.width > 40 && r.height > 15 && /^\\d[\\d,\\.]*$/.test(v) && parseInt(v.replace(/[^\\d]/g, ''), 10) >= 50000)
                     out.push({val: v, x: Math.round(r.x + 40), y: Math.round(r.y + r.height/2)});
             }
         }
