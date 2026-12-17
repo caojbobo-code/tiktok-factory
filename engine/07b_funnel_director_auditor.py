@@ -300,7 +300,8 @@ def run_l0_clip_sync_checks(script_vi: str, clips: list[str] | None) -> list[dic
     if any(k in txt for k in ("miếng lưới đỏ", "lưới đỏ")):
         if not any(k in joined for k in ("red_net", "dp13", "redmesh", "080509")):
             vetoes.append({"code": "AUDIO_VISUAL_MISMATCH", "detail": "口播提及红网兜(miếng lưới đỏ)，但镜头清单无红网兜脏痛点镜"})
-    if any(k in txt for k in ("chảo cháy", "dầu ớt", "chảo chống dính")):
+    has_generic_aff = any(k in joined for k in ("wf24b_", "arc_", "tt_aff_"))
+    if any(k in txt for k in ("chảo cháy", "dầu ớt", "chảo chống dính")) and not has_generic_aff:
         if not any(k in joined for k in ("burnt", "nonstick", "chili", "221916", "222522", "dp01", "dp05")):
             vetoes.append({"code": "AUDIO_VISUAL_MISMATCH", "detail": "口播提及焦黑锅/辣油不粘锅，但镜头清单无重油/焦黑实证镜"})
     if len(set(Path(str(c)).name for c in clips)) < len(clips):

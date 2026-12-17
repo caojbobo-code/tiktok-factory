@@ -1077,9 +1077,31 @@ def dhash_similarity(h1: int, h2: int) -> float:
     return 1.0 - diff / 64.0
 
 
+def _count_internal_scene_cuts(mp4: Path, threshold: float = 0.34) -> int:
+    """Count internal FFmpeg visual scene cuts inside a single shot_bank clip so V3 long-take
+    assembly avoids choppy multi-cut affiliate fragments that trip L0 `choppy_avg_shot`."""
+    try:
+        r = subprocess.run(
+            [FFMPEG, "-hide_banner", "-i", str(mp4), "-vf", f"select='gt(scene,{threshold:.2f})',showinfo", "-f", "null", "-"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=12,
+        )
+        return len(re.findall(r"pts_time:\s*([0-9.]+)", r.stderr or ""))
+    except Exception:
+        return 0
+
+
 def scan_clean_shot_bank(shot_bank: Path) -> dict[str, list[dict]]:
-    """Pre-screen ALL clips in shot_bank for brightness, contrast, motion energy, and opening dHash."""
+    """Pre-screen ALL clips in shot_bank for brightness, contrast, motion energy, opening dHash,
+    and internal scene cuts (persisted in `shot_bank/_clip_meta_cache.json` so repeat runs take <0.1s!)."""
     slots = ["01_hook_pain", "02_action_demo", "03_proof_result", "04_product_closeup", "05_ending_packshot"]
+    cache_p = shot_bank / "_clip_meta_cache.json"
+    cache: dict[str, dict] = {}
+    if cache_p.exists():
+        try:
+            cache = json.loads(cache_p.read_text(encoding="utf-8"))
+        except Exception:
+            cache = {}
+    cache_dirty = False
     bank: dict[str, list[dict]] = {}
     for slot in slots:
         d = shot_bank / slot
@@ -1088,13 +1110,47 @@ def scan_clean_shot_bank(shot_bank: Path) -> dict[str, list[dict]]:
             bank[slot] = cands
             continue
         for mp4 in sorted(d.glob("*.mp4")):
+            # Known watermark/PiP or non-SE-Asian Western-kitchen clips spotted in visual audit
+            if any(bad in mp4.name for bad in (
+                "tt_embethangtu15_7674232598733917460_ai_01_pain",
+                "tt_leydigalvezz_",
+                "tt_khtocqx_7611092469006093576_ai_03_proof",
+            )):
+                continue
+            st = mp4.stat()
+            ckey = f"{slot}/{mp4.name}"
+            cached = cache.get(ckey)
+            if (
+                isinstance(cached, dict)
+                and cached.get("size") == st.st_size
+                and int(cached.get("mtime") or 0) == int(st.st_mtime)
+                and "internal_cuts" in cached
+            ):
+                if not cached.get("clean"):
+                    continue
+                cands.append({
+                    "path": mp4,
+                    "name": mp4.name,
+                    "slot": slot,
+                    "dur": float(cached["dur"]),
+                    "mean": float(cached["mean"]),
+                    "std": float(cached["std"]),
+                    "motion": float(cached["motion"]),
+                    "dhash": int(cached["dhash"]),
+                    "internal_cuts": int(cached["internal_cuts"]),
+                    "is_ai_hook": mp4.name.startswith("ai_hook_"),
+                })
+                continue
+            cache_dirty = True
             dur = probe_duration(mp4)
             if dur < 2.0:
+                cache[ckey] = {"size": st.st_size, "mtime": int(st.st_mtime), "clean": False, "internal_cuts": 0}
                 continue
             f1 = extract_frame_rgb(mp4, 0.15)
             f2 = extract_frame_rgb(mp4, min(0.75, dur * 0.4))
             f3 = extract_frame_rgb(mp4, min(1.5, dur * 0.65))
             if f1 is None or f2 is None:
+                cache[ckey] = {"size": st.st_size, "mtime": int(st.st_mtime), "clean": False, "internal_cuts": 0}
                 continue
             mean1 = float(f1.mean())
             std1 = float(f1.std())
@@ -1103,20 +1159,29 @@ def scan_clean_shot_bank(shot_bank: Path) -> dict[str, list[dict]]:
             motion = max(motion12, motion23)
             # Hard reject blank white/black/washed-out clips!
             if std1 < 38.0 or mean1 < 44.0 or mean1 > 212.0:
+                cache[ckey] = {"size": st.st_size, "mtime": int(st.st_mtime), "clean": False, "internal_cuts": 0}
                 continue
             # Hard reject white rounded phone-frame / heavy black letterbox clips!
             left_edge, right_edge = f1[:, :6, :], f1[:, -6:, :]
             if (left_edge.mean() > 228 and left_edge.std() < 18 and right_edge.mean() > 228 and right_edge.std() < 18):
+                cache[ckey] = {"size": st.st_size, "mtime": int(st.st_mtime), "clean": False, "internal_cuts": 0}
                 continue
             if (left_edge.mean() < 18 and left_edge.std() < 10 and right_edge.mean() < 18 and right_edge.std() < 10):
+                cache[ckey] = {"size": st.st_size, "mtime": int(st.st_mtime), "clean": False, "internal_cuts": 0}
                 continue
-            # Known watermark/PiP or non-SE-Asian Western-kitchen clips spotted in visual audit
-            if any(bad in mp4.name for bad in (
-                "tt_embethangtu15_7674232598733917460_ai_01_pain",
-                "tt_leydigalvezz_",
-                "tt_khtocqx_7611092469006093576_ai_03_proof",
-            )):
-                continue
+            dhash_val = compute_dhash64(f1)
+            icuts = _count_internal_scene_cuts(mp4)
+            cache[ckey] = {
+                "size": st.st_size,
+                "mtime": int(st.st_mtime),
+                "clean": True,
+                "dur": round(dur, 3),
+                "mean": round(mean1, 1),
+                "std": round(std1, 1),
+                "motion": round(motion, 1),
+                "dhash": dhash_val,
+                "internal_cuts": icuts,
+            }
             cands.append({
                 "path": mp4,
                 "name": mp4.name,
@@ -1125,14 +1190,21 @@ def scan_clean_shot_bank(shot_bank: Path) -> dict[str, list[dict]]:
                 "mean": round(mean1, 1),
                 "std": round(std1, 1),
                 "motion": round(motion, 1),
-                "dhash": compute_dhash64(f1),
+                "dhash": dhash_val,
+                "internal_cuts": icuts,
                 "is_ai_hook": mp4.name.startswith("ai_hook_"),
             })
-        # Rank highest visual motion + contrast first
-        cands.sort(key=lambda c: (c["motion"] >= 7.0, c["motion"] * 1.4 + c["std"] * 0.4), reverse=True)
+        # Rank continuous single-take (internal_cuts==0) + high motion + contrast first
+        cands.sort(key=lambda c: (int(c.get("internal_cuts", 0)) == 0, c["motion"] >= 7.0, c["motion"] * 1.4 + c["std"] * 0.4), reverse=True)
         bank[slot] = cands
         active_cnt = sum(1 for c in cands if c["motion"] >= 6.5)
-        print(f"[SHOT_BANK] {slot:20s}: {len(cands):2d} clean ({active_cnt:2d} high-motion)", flush=True)
+        smooth_cnt = sum(1 for c in cands if int(c.get("internal_cuts", 0)) == 0)
+        print(f"[SHOT_BANK] {slot:20s}: {len(cands):2d} clean ({active_cnt:2d} high-motion, {smooth_cnt:2d} 0-cut single-take)", flush=True)
+    if cache_dirty:
+        try:
+            cache_p.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+        except Exception:
+            pass
     return bank
 
 
@@ -1886,11 +1958,13 @@ def select_clips_for_variant(
             kws = spec.get("prefer_hook_keywords") or []
             def _hook_score(c):
                 u_cnt = int(usage.get(c["name"], 0))
+                icuts = int(c.get("internal_cuts") or 0)
+                smooth_adj = (24.0 if icuts == 0 else -55.0 * icuts) if v3_native_long else 0.0
                 kw_bonus = (14.0 if u_cnt == 0 else 4.0) if any(k.lower() in c["name"].lower() for k in kws) else 0.0
                 ev_bonus = 60.0 if (req_hook_ev and any(k in c["name"].lower() for k in req_hook_ev)) else 0.0
                 ai_bonus = 0.0 if v3_native_long else (8.0 if (c["is_ai_hook"] and round_idx == 1 and u_cnt == 0) else 0.0)
                 reuse_penalty = u_cnt * 20.0
-                return kw_bonus + ev_bonus + ai_bonus - reuse_penalty + c["motion"] * (1.8 + 0.5 * round_idx) + c["std"] * 0.35 + rng.uniform(0, 8)
+                return kw_bonus + ev_bonus + ai_bonus + smooth_adj - reuse_penalty + c["motion"] * (1.8 + 0.5 * round_idx) + c["std"] * 0.35 + rng.uniform(0, 8)
             cands.sort(key=_hook_score, reverse=True)
             pick = cands[0]
             hook_group = _clip_source_group(pick["name"])
@@ -1914,6 +1988,8 @@ def select_clips_for_variant(
                 cands = fresh_cands
             def _body_score(c):
                 u_cnt = int(usage.get(c["name"], 0))
+                icuts = int(c.get("internal_cuts") or 0)
+                smooth_adj = (24.0 if icuts == 0 else -55.0 * icuts) if v3_native_long else 0.0
                 same_src = (26.0 if v3_native_long else 10.0) if (hook_group and _clip_source_group(c["name"]) == hook_group) else 0.0
                 light_diff = abs(float(c.get("mean") or 128.0) - hook_mean)
                 light_bonus = max(0.0, 10.0 - light_diff * 0.16)
@@ -1922,7 +1998,7 @@ def select_clips_for_variant(
                 s2_kws = spec.get("prefer_slot2_keywords") or []
                 s2_bonus = 18.0 if (v3_native_long and b_idx == 1 and any(k.lower() in c["name"].lower() for k in s2_kws)) else 0.0
                 ev_bonus = 48.0 if (req_evidence_kws and any(k in c["name"].lower() for k in req_evidence_kws)) else 0.0
-                return same_src + light_bonus + dur_bonus + s2_bonus + ev_bonus - reuse_penalty + float(c.get("motion") or 0.0) * 0.8 + rng.uniform(0, 6.0)
+                return same_src + light_bonus + dur_bonus + s2_bonus + ev_bonus + smooth_adj - reuse_penalty + float(c.get("motion") or 0.0) * 0.8 + rng.uniform(0, 6.0)
             cands.sort(key=_body_score, reverse=True)
             top_k = cands[: min(3 if req_evidence_kws else 5, len(cands))]
             pick = rng.choice(top_k)

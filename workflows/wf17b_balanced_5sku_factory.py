@@ -192,6 +192,7 @@ def run_balanced_wave(
             "--persona", persona,
             "--mode", mode,
             "--seed-offset", str(seed_off),
+            "--min-grade", "A",
         ]
         print(f"\n  >>> [波次 {i+1}/{len(selected)}] {sku} | 目标+{need}条 (今日 {done_before}/{daily_q}) | persona={persona} | seed={seed_off} | clips={clips_n}", flush=True)
         if dry_run:

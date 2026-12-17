@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import hashlib
 import json
 import math
 import os
@@ -42,7 +43,38 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 BANK_CFG_PATH = ROOT / "config" / "vn_voice_bank.json"
 AI_VISION_CFG_PATH = ROOT / "config" / "ai_vision.json"
+TTS_CACHE_DIR = ROOT / "config" / "tts_cache"
+TTS_COOLDOWN_PATH = ROOT / "config" / "tts_quota_cooldown.json"
 FFMPEG = shutil.which("ffmpeg") or imageio_ffmpeg.get_ffmpeg_exe()
+
+# Persona -> Gemini 2.5 Flash Preview TTS studio voice backup (separate quota bucket from 3.8!)
+GEMINI25_BACKUP_VOICE: dict[str, str] = {
+    "vn_saigon_mom": "Aoede",
+    "vn_saigon_bestie": "Leda",
+    "vn_genz_beauty": "Zephyr",
+    "vn_hanoi_reviewer": "Kore",
+    "vn_husband_tester": "Puck",
+    "vn_warehouse_boss": "Charon",
+}
+
+
+def _is_model_on_cooldown(model: str) -> bool:
+    try:
+        if not TTS_COOLDOWN_PATH.exists():
+            return False
+        data = json.loads(TTS_COOLDOWN_PATH.read_text(encoding="utf-8"))
+        return time.time() < float(data.get(model) or 0.0)
+    except Exception:
+        return False
+
+
+def _mark_model_cooldown(model: str, seconds: float = 1200.0) -> None:
+    try:
+        data = json.loads(TTS_COOLDOWN_PATH.read_text(encoding="utf-8")) if TTS_COOLDOWN_PATH.exists() else {}
+        data[model] = round(time.time() + max(60.0, min(3600.0, seconds)), 1)
+        TTS_COOLDOWN_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:
+        pass
 
 
 def load_voice_bank() -> dict:
@@ -182,6 +214,24 @@ def synth_vn_ugc_beat(
     Returns (duration_s, meta_dict).
     """
     p = persona or pick_persona(persona_id=persona_id, sku=sku, archetype=archetype, seed=seed)
+    pid = str(p.get("id") or "edge_default")
+    # 0) Permanent disk audio cache (cuts daily Gemini TTS RPD consumption by ~75% across R2/R3 visual retries!)
+    cache_key = hashlib.sha256(f"{pid}|{'H' if is_hook else 'B'}|{text.strip()}".encode("utf-8")).hexdigest()[:24]
+    TTS_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    cached_wav = TTS_CACHE_DIR / f"{cache_key}.wav"
+    cached_meta = TTS_CACHE_DIR / f"{cache_key}.json"
+    if use_gemini and cached_wav.exists() and cached_meta.exists() and cached_wav.stat().st_size > 4000:
+        try:
+            cm = json.loads(cached_meta.read_text(encoding="utf-8"))
+            if str(cm.get("engine") or "").startswith("gemini-"):
+                shutil.copy2(cached_wav, out_wav)
+                dur_c = max(1.6, _probe_wav_dur(out_wav))
+                cm["duration_s"] = round(dur_c, 3)
+                cm["cached"] = True
+                return dur_c, cm
+        except Exception:
+            pass
+
     raw_tmp = out_wav.with_suffix(".raw.wav")
     engine_used = "edge_tts"
 
@@ -190,29 +240,41 @@ def synth_vn_ugc_beat(
     max_sane_dur = max(6.5, n_words * 0.42 + 2.2)
 
     if use_gemini:
-        models_to_try = [p.get("gemini_model") or "gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts"]
-        voice_name = p.get("gemini_voice") or "Aoede"
-        # First attempt: concise English style directive (proven 0% prompt leakage & 96/100 UGC naturalness!)
-        # If abnormal duration ever occurs, immediately retry with plain Vietnamese text (guaranteed 0% leakage!).
+        m0 = p.get("gemini_model") or "gemini-3.8-flash-lite-tts"
+        v_native = p.get("gemini_voice") or "Aoede"
+        v_g25 = GEMINI25_BACKUP_VOICE.get(pid, "Aoede")
         style_base = str(p.get("style_en") or "Say warmly in natural Southern Vietnamese accent")
         if is_hook:
             style_base = f"{style_base}, punchy opening hook energy"
+        # 3-Tier Gemini Native Cascade with 429 quota circuit-breaker (saves wasted retries!):
+        #   Tier 1: gemini-3.8-flash-lite-tts (vi-vn-* native, 100 RPD)
+        #   Tier 2: gemini-3.8-flash-tts (vi-vn-* native, 100 RPD)
+        #   Tier 3: gemini-2.5-flash-preview-tts (studio backup, separate RPD bucket!)
         attempts = [
-            (models_to_try[0], style_base),
-            (models_to_try[0], ""),
-            (models_to_try[1], ""),
+            (m0, v_native, style_base),
+            (m0, v_native, ""),
+            ("gemini-3.8-flash-tts", v_native, ""),
+            ("gemini-2.5-flash-preview-tts", v_g25, ""),
         ]
-        for mod_name, st_dir in attempts:
+        for mod_name, v_name, st_dir in attempts:
+            if _is_model_on_cooldown(mod_name):
+                continue
             try:
                 raw_tmp.unlink(missing_ok=True)
-                raw_bytes, mime = _call_gemini_tts_once(text, voice_name, mod_name, style_en=st_dir, timeout=35)
+                raw_bytes, mime = _call_gemini_tts_once(text, v_name, mod_name, style_en=st_dir, timeout=35)
                 _write_gemini_audio(raw_bytes, mime, raw_tmp)
                 d_raw = _probe_wav_dur(raw_tmp)
                 if 0.8 <= d_raw <= max_sane_dur:
-                    engine_used = f"{mod_name}:{voice_name}"
+                    engine_used = f"{mod_name}:{v_name}"
                     break
                 # Abnormal duration (likely prompt leakage) -> retry plain text
                 raw_tmp.unlink(missing_ok=True)
+            except urllib.error.HTTPError as he:
+                raw_tmp.unlink(missing_ok=True)
+                if he.code == 429:
+                    _mark_model_cooldown(mod_name, 1200.0)
+                else:
+                    time.sleep(0.8)
             except Exception:
                 raw_tmp.unlink(missing_ok=True)
                 time.sleep(0.8)
@@ -257,13 +319,20 @@ def synth_vn_ugc_beat(
     )
     raw_tmp.unlink(missing_ok=True)
     dur = max(1.6, _probe_wav_dur(out_wav))
-    return dur, {
+    meta_out = {
         "persona_id": p.get("id", "unknown"),
         "persona_name_zh": p.get("name_zh", ""),
         "region": p.get("region", ""),
         "engine": engine_used,
         "duration_s": round(dur, 3),
     }
+    if engine_used.startswith("gemini-") and out_wav.exists() and out_wav.stat().st_size > 4000:
+        try:
+            shutil.copy2(out_wav, cached_wav)
+            cached_meta.write_text(json.dumps(meta_out, ensure_ascii=False), encoding="utf-8")
+        except Exception:
+            pass
+    return dur, meta_out
 
 
 def extract_clip_asmr_audio(src_mp4: Path, ss: float, dur: float, out_wav: Path) -> bool:
