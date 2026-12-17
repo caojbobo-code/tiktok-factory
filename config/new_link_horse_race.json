@@ -56,7 +56,7 @@
     "codex": {
       "owner": "codex",
       "campaign_prefix": "[Codex]",
-      "bundles": [{"owner": "codex", "bundle_id": "1739153086755603854", "name": "[Codex] Khăn rửa chén và miếng chà kính C02", "member_product_ids": ["1738679748299097486", "1739046218178463118"], "hub_id": 436, "status": "created_no_deal", "launch_date_vn": null}],
+      "bundles": [{"owner": "codex", "bundle_id": "1739153086755603854", "name": "[Codex] Khăn rửa chén và miếng chà kính C02", "member_product_ids": ["1738679748299097486", "1739046218178463118"], "hub_id": 436, "status": "scheduled", "launch_date_vn": "2026-12-17 19:13", "end_vn": "2026-12-24 19:13", "promotion_id": "7720186255975204616", "promotion_name": "[Codex] C02 Clean 7D", "max_loss_cny": 500, "max_loss_vnd": 1965000, "incremental_ads_vnd": 0, "price_vnd": {"H10": 19000, "H20": 34000, "H50": 65000, "ME1": 17900, "ME2": 37000, "ME3": 49000}}],
       "new_links": []
     }
   }
