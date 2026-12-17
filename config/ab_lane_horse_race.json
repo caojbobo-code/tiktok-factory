@@ -25,7 +25,7 @@
     ],
     "hard_compliance_redlines": [
       "dishcloth_zero_vn: strictly 1 lớp (never 2 lớp), live prices 10pc=19K / 20pc=34K / 50pc=65K (no 5pc/13K)",
-      "bathroom_magic_eraser_vn: live prices 1pc=22K / 2pc=37K / 3pc=49K (no 19.9K/34.9K/46.9K)",
+      "bathroom_magic_eraser_vn: live prices 1pc=17.9K (list 35.8K -50%, updated 2026-12-17) / 2pc=37K / 3pc=49K (no 22K/19.9K/34.9K/46.9K)",
       "eyebrow_razor_fulltest: live prices 1pc=17K / 2pc=32K",
       "Zero forbidden words (100%, vĩnh viễn, tuyệt đối), zero Chinese/Thai baked text"
     ],

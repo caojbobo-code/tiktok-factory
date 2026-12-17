@@ -1,0 +1,60 @@
+{
+  "race_id": "NEWLINK_RACE_20261217_AG_VS_CODEX",
+  "title": "双 Agent 同步起新链接赛马（Antigravity vs OpenAI Codex · 对标本土店A核心玩法）",
+  "created_at_cst": "2026-12-17 16:58:00",
+  "shop_id": "7494953502464379278",
+  "shop_name": "Kim Cát Tâm Điện",
+  "aadvid": "7711302844036775943",
+  "status": "READY_FOR_LAUNCH",
+  "evaluation_rules": {
+    "min_observation_days": 14,
+    "min_effective_spend_vnd_7d": 500000,
+    "min_orders_to_judge": 20,
+    "no_low_spend_noise": "严禁凭单日/1小时/低消耗(<500K₫或<20单)定胜负或误杀计划！",
+    "scoring_weights": {
+      "net_profit_vnd": 0.4,
+      "blended_roi_7d_14d": 0.25,
+      "avg_daily_orders": 0.2,
+      "product_card_search_organic_share_and_cvr": 0.15
+    },
+    "day1_quality_mandate": "老板2026-12-17硬规：严禁偷懒1张图冷启！Day 1必须配齐5张差异化高颜值主图 + 4-6张优质图文详情页 + 卖家中心真实热搜词/方言拆场景标题 + 2x标高常驻-50% + 首日预埋stock=0高价(Dự phòng)备胎SKU + 72h滚动商家秒杀。"
+  },
+  "collision_prevention_protocol": {
+    "cdp_9222_lock_required": "from workflows.cdp_lock import acquire_cdp_lock; with acquire_cdp_lock('codex_xxx', port=9222, wait_timeout_s=120):",
+    "never_close_browsers": [9222, 9223, 9224, 9225],
+    "campaign_prefix_ag": "[AG]",
+    "campaign_prefix_codex": "[Codex]",
+    "never_mutate_other_lane_assets": true,
+    "audit_log_required": "config/ops_change_log.json",
+    "git_sync_rule": "git pull --rebase --autostash origin main && git push origin main"
+  },
+  "existing_baseline_13_links_do_not_overwrite": {
+    "bathroom_magic_eraser_vn": ["1739046218178463118", "1739149592661951886", "1739149569624737166"],
+    "laptop_stand_mini_vn": ["1738967337902704014", "1739069969059120526", "1739149599098570126"],
+    "dishcloth_zero_vn": ["1738679748299097486", "1739070178410464654", "1738988477305685390"],
+    "oval_face_sponge_vn": ["1738967422904927630", "1739070187082581390"],
+    "eyebrow_razor_fulltest": ["1738703397814371726", "1739070183256524174"]
+  },
+  "in_transit_do_not_approve_samples_yet": {
+    "eta_est": "2026-12-31",
+    "skus": [
+      {"code": "#14", "name": "黑色合金浴室长条缝隙刷(23cm)", "draft_id": "1739046797641680270", "qty": 2000, "unit_rmb": 0.181},
+      {"code": "#04", "name": "纯色防水PU身体乳涂抹扑(红/黄/绿无笑脸OPP)", "draft_id": "1739046736000812430", "qty": 300, "unit_rmb": 2.442},
+      {"code": "#07", "name": "加厚一体不锈钢宽边Y字削皮刀", "draft_id": "1739046700630050190", "qty": 400, "unit_rmb": 1.352},
+      {"code": "#06", "name": "透灰双层高颅顶魔力梳", "draft_id": "1739046694427854222", "qty": 800, "unit_rmb": 1.397},
+      {"code": "#N8", "name": "纳米玻璃无痛物理脱毛器(白OPP)", "draft_id": null, "qty": 600, "unit_rmb": 1.757}
+    ]
+  },
+  "lanes": {
+    "antigravity": {
+      "owner": "antigravity",
+      "campaign_prefix": "[AG]",
+      "new_links": []
+    },
+    "codex": {
+      "owner": "codex",
+      "campaign_prefix": "[Codex]",
+      "new_links": []
+    }
+  }
+}
