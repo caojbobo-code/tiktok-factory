@@ -1,0 +1,71 @@
+{
+  "updated_at": "2026-12-17 09:52:00",
+  "benchmark_shop": {
+    "alias": "本土店A",
+    "fastmoss_shop_id": "7494633962408412315",
+    "fastmoss_url": "https://www.fastmoss.com/zh/shop-marketing/detail/7494633962408412315",
+    "rating": 4.9,
+    "sales_7d": 43800,
+    "gmv_7d_vnd": 735000000
+  },
+  "watched_new_skus": [
+    {
+      "label": "黑头铲_主胜出链",
+      "product_id": "1738431276169397403",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1738431276169397403",
+      "title_vi": "Dụng cụ lấy mụn đầu đen đầu dẹt bo tròn, tay cầm cong và nắp đậy, màu hồng pastel và xanh bạc hà",
+      "category": "美妆个护 / 头部护理与造型 / 发刷和梳子",
+      "launch_date": "2026-11-18",
+      "snapshots": [
+        {
+          "date": "2026-12-16",
+          "cum_sales": 3214,
+          "sales_28d": 2578,
+          "sales_7d": 1640,
+          "daily_latest_sales": 219,
+          "peak_daily_sales": 492,
+          "peak_date": "2026-12-09",
+          "price_display_vnd": "14988-39888",
+          "live_sku_prices_vnd": {
+            "pink_1pc": 17889,
+            "mint_1pc": 19888,
+            "pink_2pc": 39888
+          },
+          "creators": 19,
+          "videos": 65,
+          "reviews": 113,
+          "rating": 4.5,
+          "channel_28d": {"product_card_pct": 80.1, "video_pct": 19.9, "live_pct": 0.0, "ad_video_pct": 18.5},
+          "channel_7d": {"product_card_pct": 68.84, "video_pct": 31.16, "live_pct": 0.0, "ad_video_pct": 28.96},
+          "top_video_ids": [
+            "7716263543766666514",
+            "7713540164705914164",
+            "7718597747795971348",
+            "7717886082804698375",
+            "7719093147355057416"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "黑头铲_赛马副链",
+      "product_id": "1738429873072604315",
+      "fastmoss_url": "https://www.fastmoss.com/zh/e-commerce/detail/1738429873072604315",
+      "title_vi": "Dụng cụ lấy mụn đầu đen cầm tay, đầu dẹt bo tròn có nắp, màu hồng và xanh bạc hà",
+      "category": "美妆个护 / 头部护理与造型 / 发刷和梳子",
+      "launch_date": "2026-11-23",
+      "snapshots": [
+        {
+          "date": "2026-12-16",
+          "cum_sales": 66,
+          "sales_7d": 0,
+          "creators": 1,
+          "videos": 9,
+          "reviews": 20,
+          "rating": 4.5,
+          "channel_28d": {"product_card_pct": 98.48, "video_pct": 1.52, "live_pct": 0.0}
+        }
+      ]
+    }
+  ]
+}
