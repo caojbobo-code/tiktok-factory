@@ -51,12 +51,33 @@
     "antigravity": {
       "owner": "antigravity",
       "campaign_prefix": "[AG]",
+      "bundles": [
+        {
+          "owner": "antigravity",
+          "bundle_id": "1739154407791560078",
+          "name": "[AG] Bọt biển rửa mặt & Dao tỉa lông mày A01",
+          "member_product_ids": ["1738703397814371726", "1738967422904927630"],
+          "status": "scheduled",
+          "launch_date_vn": "2026-12-17 20:41",
+          "end_vn": "2026-12-24 20:41",
+          "race_hours": 168,
+          "promotion_id": "7720247190715172615",
+          "promotion_name": "[AG] A01 Beauty 7D 50%",
+          "superseded_promotion_id": "7720218739953813266",
+          "superseded_reason": "5% computed off 2x list price (32.3K) -> terminated and replaced with verified 50% (17K/29K/39K & 17K/32K)",
+          "discount_pct_off_list": 50,
+          "max_loss_cny": 500,
+          "max_loss_vnd": 1965000,
+          "incremental_ads_vnd": 0,
+          "price_vnd": {"RZ1": 17000, "RZ2": 32000, "SP1": 17000, "SP2": 29000, "SP3": 39000}
+        }
+      ],
       "new_links": []
     },
     "codex": {
       "owner": "codex",
       "campaign_prefix": "[Codex]",
-      "bundles": [{"owner": "codex", "bundle_id": "1739153086755603854", "name": "[Codex] Khăn rửa chén và miếng chà kính C02", "member_product_ids": ["1738679748299097486", "1739046218178463118"], "hub_id": 436, "status": "scheduled", "launch_date_vn": "2026-12-17 19:13", "end_vn": "2026-12-24 19:13", "promotion_id": "7720186255975204616", "promotion_name": "[Codex] C02 Clean 7D", "max_loss_cny": 500, "max_loss_vnd": 1965000, "incremental_ads_vnd": 0, "price_vnd": {"H10": 19000, "H20": 34000, "H50": 65000, "ME1": 17900, "ME2": 37000, "ME3": 49000}}],
+      "bundles": [{"owner": "codex", "bundle_id": "1739153086755603854", "name": "[Codex] Khăn rửa chén và miếng chà kính C02", "member_product_ids": ["1738679748299097486", "1739046218178463118"], "hub_id": 436, "status": "active", "launch_date_vn": "2026-12-17 19:13", "end_vn": "2026-12-24 19:13", "promotion_id": "7720186255975204616", "promotion_name": "[Codex] C02 Clean 7D", "max_loss_cny": 500, "max_loss_vnd": 1965000, "incremental_ads_vnd": 0, "price_vnd": {"H10": 19000, "H20": 34000, "H50": 65000, "ME1": 17900, "ME2": 37000, "ME3": 49000}, "verified_vn": "2026-12-17 19:16", "seller_status": "进行中", "buyer_visibility_verified": false}],
       "new_links": []
     }
   }

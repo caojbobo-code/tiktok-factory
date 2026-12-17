@@ -257,9 +257,18 @@ def fetch_one(key: str) -> None:
 
         print(f"[wf13] -> {key} (CDP {port})", flush=True)
         try:
-            page.goto(url, wait_until="domcontentloaded", timeout=45000)
-            time.sleep(10)
-            txt = page.inner_text("body")
+            page.goto(url, wait_until="commit", timeout=45000)
+            txt = ""
+            for _ in range(22):
+                time.sleep(1.0)
+                try:
+                    txt = page.inner_text("body") or ""
+                except Exception:
+                    txt = ""
+                if len(txt.splitlines()) > 28 and any(k in txt for k in ("GMV", "ROI", "余额", "达人归因", "订单数", "₫")):
+                    time.sleep(2.0)
+                    txt = page.inner_text("body") or txt
+                    break
             extra_hdr = ""
             if key == "ads":
                 try:
@@ -449,6 +458,17 @@ Notes:
 def main():
     raw = scrape()
     pnl = build_pnl(raw)
+    # Guard: do NOT overwrite a valid same-day pnl_latest.json with a completely empty sidebar-only scrape!
+    ctx_live = pnl.get("context") or {}
+    all_blank = (
+        not (ctx_live.get("ads_daily") or {})
+        and (ctx_live.get("ads_dashboard") or {}).get("balance") is None
+        and (ctx_live.get("home_7d") or {}).get("gmv_7d") is None
+        and (ctx_live.get("affiliate_7d") or {}).get("aff_gmv_7d") is None
+    )
+    if all_blank and OUT_JSON.exists():
+        print("[wf13 WARN] All 4 pages returned empty sidebar-only scrapes; preserving existing pnl_latest.json!", flush=True)
+        return
     OUT_JSON.write_text(json.dumps(pnl, ensure_ascii=False, indent=2), encoding="utf-8")
     # Low ad-balance watchdog (<500K VND -> persist alert state + 4h rate-limited Hub strong alert)
     try:

@@ -789,7 +789,7 @@ def run_wave_scan(wave: str = "auto", max_ads_per_target: int = 25) -> dict:
         batches = w_cfg.get("keyword_batches") or [w_cfg["keywords"]]
         day_slot = datetime.now().timetuple().tm_yday % len(batches)
         active_kws = batches[day_slot]
-        print(f"[WF22][{wave_key}] Using rotating batch {day_slot + 1}/{len(batches)}: {active_kws}", flush=True)
+        print(f"[WF22][{wave}] Using rotating batch {day_slot + 1}/{len(batches)}: {active_kws}", flush=True)
         for kw in active_kws:
             targets.append(("kw", kw))
 
