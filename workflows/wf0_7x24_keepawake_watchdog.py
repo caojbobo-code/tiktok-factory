@@ -41,6 +41,7 @@ STATE_FILE = ROOT / "config/wf0_watchdog_state.json"
 CRON_LEDGER_FILE = ROOT / "config/wf0_cron_ledger.json"
 ALERTS_FILE = ROOT / "config/wf0_alerts.json"
 OUTREACH_PAUSE_FLAG = ROOT / "config/wf3_outreach_paused.flag"
+GAME_MODE_PAUSE_FLAG = ROOT / "config/wf0_game_mode_paused.flag"
 OUTREACH_CRON_JOBS = {
     "wf3b_jackcao",
     "wf3g_vip_repeat_binder",
@@ -54,6 +55,10 @@ LOG_FILE = ROOT / "config/logs/wf0_watchdog.log"
 
 def _is_outreach_paused() -> bool:
     return OUTREACH_PAUSE_FLAG.exists()
+
+
+def _is_game_mode_paused() -> bool:
+    return GAME_MODE_PAUSE_FLAG.exists()
 VN_TZ = timezone(timedelta(hours=7))
 CORE4_SKUS = "eyebrow_razor_fulltest,laptop_stand_mini_vn,oval_face_sponge_vn,dishcloth_zero_vn,bathroom_magic_eraser_vn"
 CORE4_PIDS = "1739046218178463118,1738703397814371726,1738967337902704014,1738967422904927630,1738679748299097486"
@@ -438,6 +443,43 @@ def main():
             ts = time.strftime("%Y-%m-%d %H:%M:%S")
             actions: list[str] = []
 
+            # ── GAME MODE PAUSE GATE (Boss Gaming Mode: ZERO page ops / ZERO GPU heal) ─
+            if _is_game_mode_paused():
+                d_cur = disk_janitor._drive_stats(ROOT)
+                save_state({
+                    "pid": os.getpid(),
+                    "updated_at": ts,
+                    "windows_awake_lock": awake_ok,
+                    "game_mode_paused": True,
+                    "outreach_paused": _is_outreach_paused(),
+                    "web8788_up": http_ok("http://127.0.0.1:8788/api/health", timeout=1.5),
+                    "hub8799_up": http_ok("http://127.0.0.1:8799/api/health", timeout=1.5),
+                    "wf31_zalo_cs_running": False,
+                    "wf3_running_9223": False,
+                    "wf4_running_gpu": False,
+                    "wf5_running_9222": False,
+                    "wf6_running_9223": False,
+                    "wf7_running_4080": False,
+                    "vlm4080_up": vlm4080_mod.is_healthy(1.0),
+                    "gpu_4080": vlm4080_mod.gpu_telemetry(),
+                    "wf10_running_patrol": False,
+                    "cdp9222_seller_up": http_ok("http://127.0.0.1:9222/json/version", timeout=1.5),
+                    "cdp9223_affiliate_up": http_ok("http://127.0.0.1:9223/json/version", timeout=1.5),
+                    "cdp9224_jackcao_up": http_ok("http://127.0.0.1:9224/json/version", timeout=1.5),
+                    "cdp9225_zalo_up": http_ok("http://127.0.0.1:9225/json/version", timeout=1.5),
+                    "ai_hooks_total": ai_hooks_total,
+                    "queue_pending_total": pending_total,
+                    "disk_free_gb": d_cur["free_gb"],
+                    "disk_level": d_cur["level"],
+                    "restarts": restarts,
+                    "last_actions": ["game_mode_paused_idle"],
+                })
+                # Reset timers so exiting Game Mode immediately resumes normal checks on next tick
+                last_wf31_check = 0.0
+                last_heavy_lane = 0.0
+                time.sleep(10)
+                continue
+
             # ── LANE A (FAST 15s GUARD): WebUI :8788 & Hub :8799 ──────────────
             web_up = http_ok_retry(["http://127.0.0.1:8788/api/health", "http://127.0.0.1:8788/"], attempts=2, timeout=3.0, gap_s=1.0)
             if not web_up:
@@ -677,6 +719,7 @@ def main():
                 "pid": os.getpid(),
                 "updated_at": ts,
                 "windows_awake_lock": awake_ok,
+                "game_mode_paused": False,
                 "web8788_up": web_up,
                 "hub8799_up": hub_up,
                 "wf31_zalo_cs_running": wf31_running,
