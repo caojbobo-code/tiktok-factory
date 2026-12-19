@@ -36,14 +36,14 @@ import wf3_auto_affiliate_outreach as wf3  # noqa: E402
 
 VN_TZ = timezone(timedelta(hours=7))
 TARGET_CREATE_URL = (
-    "https://affiliate.tiktok.com/affiliate/collaboration/target-invitation/create"
+    "https://seller-vn.tiktok.com/affiliate/collaboration/target-invitation/create"
     "?enter_from=target_invitation_list&shop_region=VN&shop_id=7494953502464379278"
 )
 TARGET_LIST_URL = (
-    "https://affiliate.tiktok.com/affiliate/collaboration/target-invitation"
+    "https://seller-vn.tiktok.com/affiliate/collaboration/target-invitation"
     "?shop_region=VN&shop_id=7494953502464379278&tab=1"
 )
-FIND_CREATORS_URL = "https://affiliate.tiktok.com/connection/creator?shop_region=VN"
+FIND_CREATORS_URL = "https://seller-vn.tiktok.com/affiliate/creator?shop_region=VN&shop_id=7494953502464379278"
 REPORT_PATH = ROOT / "config" / "wf3c_poach_latest.json"
 OVERFLOW_PATH = ROOT / "config" / "wf3c_level78_zalo_overflow.json"
 OPS_LOG_PATH = ROOT / "config" / "ops_change_log.json"
@@ -75,6 +75,20 @@ SKU_CONF = {
             "• Giá dễ chốt 17K/1 cây, 32K/2 cây + Voucher Xtra Freeship!\n"
             "• Shop bơm thẳng quỹ Ads GMV Max 400K₫/ngày vào clip của bạn kéo view & nổ đơn ngay!\n"
             "Bấm chấp nhận & lên clip gắn link cùng Shop nha ❤️"
+        ),
+    },
+    "1739046218178463118": {
+        "name_zh": "浴室玻璃水垢魔力擦 V4 (#01B精准狙击·投流佣金7%)",
+        "plan_prefix": "VIP_Ads7%_MutCanxi",
+        "std_comm": 15,
+        "ads_comm": 7,
+        "msg_vi": (
+            "Chào bạn! Mình rất thích các clip review gia dụng & chà cặn canxi cực nét trên kênh bạn!\n"
+            "Mời bạn hợp tác mã chủ lực Mút Nhám Hai Mặt Chà Cặn Canxi Kính Nhà Tắm Kim Cát (kho tổng Bình Dương, giao siêu nhanh):\n"
+            "• Hoa hồng Ads GMV Max 7% (+2% cao hơn mặt bằng 5% các shop lớn!) + hoa hồng chuẩn 15%.\n"
+            "• Nếu bạn đã có sẵn mẫu tương tự có thể gắn link ngay & bật Ủy quyền hàng loạt Ads, hoặc bấm nhận mẫu chọn lọc / mua hoàn tiền mẫu (chỉ cần ra từ 1 đơn hoàn lại tiền mẫu)!\n"
+            "• Shop dồn quỹ Ads GMV Max 500K₫/ngày bơm thẳng vào clip trước/sau chà kính của bạn để kéo đơn mạnh!\n"
+            "Bấm chấp nhận & bật Ủy quyền Ads cùng Shop nha ❤️"
         ),
     },
 }
@@ -326,9 +340,9 @@ def _check_creator_levels_via_search(page, handles: list[str]) -> dict[str, dict
 
 
 def _submit_exact_handle_batch(
-    page, product_id: str, handles: list[str], batch_tag: str, ledger: dict
+    page, product_id: str, handles: list[str], batch_tag: str, ledger: dict, allow_free_sample: bool = False
 ) -> dict:
-    """Create and send ONE Zero-Sample (+2% Shop Ads Commission) Targeted Invitation for up to 50 exact handles."""
+    """Create and send ONE (+2% Shop Ads Commission) Targeted Invitation for up to 50 exact handles."""
     cfg = SKU_CONF[product_id]
     plan_name = f"{cfg['plan_prefix']}_{batch_tag}"[:30]
     res = {
@@ -339,15 +353,21 @@ def _submit_exact_handle_batch(
         "skipped_handles": [],
         "std_comm": cfg["std_comm"],
         "ads_comm": cfg["ads_comm"],
-        "free_sample_off": False,
+        "free_sample_off": not allow_free_sample,
         "invitation_id": "",
         "overlap_removed": 0,
         "sent": False,
     }
-    print(f"\n>>> [WF3C BATCH] {plan_name} | PID={product_id} | handles={len(handles)} | std={cfg['std_comm']}% + ads={cfg['ads_comm']}% | FreeSample=OFF", flush=True)
+    print(f"\n>>> [WF3C BATCH] {plan_name} | PID={product_id} | handles={len(handles)} | std={cfg['std_comm']}% + ads={cfg['ads_comm']}% | FreeSample={'ON(VIP-Manual)' if allow_free_sample else 'OFF'}", flush=True)
 
-    page.goto(TARGET_CREATE_URL, wait_until="domcontentloaded", timeout=45000)
-    page.wait_for_timeout(4500)
+    for _try in range(3):
+        try:
+            page.goto(TARGET_CREATE_URL, wait_until="domcontentloaded", timeout=45000)
+            break
+        except Exception as _ge:
+            print(f"  [goto retry {_try+1}] {_ge}", flush=True)
+            page.wait_for_timeout(2000)
+    page.wait_for_timeout(5500)
     wf3._dismiss_right_rail(page)
 
     # Dismiss any floating teal onboarding popover
@@ -360,7 +380,7 @@ def _submit_exact_handle_batch(
 
     # 1) Invitation Name, Expiry >= 35d, Message, Format = 带货视频
     name_inp = page.locator("input[placeholder*='邀请名称'], input[placeholder*='请输入名称']").first
-    name_inp.wait_for(state="visible", timeout=15000)
+    name_inp.wait_for(state="visible", timeout=25000)
     name_inp.fill(plan_name)
     exp_val = wf3._pick_expiry_min_30d(page)
     msg_box = page.locator("textarea").first
@@ -374,9 +394,13 @@ def _submit_exact_handle_batch(
     comm_res = _add_product_with_std_and_ads_comm(page, product_id, cfg["std_comm"], cfg["ads_comm"])
     res["comm_verified"] = comm_res
 
-    # 3) STRICTLY TURN OFF FREE SAMPLES!
-    res["free_sample_off"] = _set_free_sample_off(page)
-    assert res["free_sample_off"], "SAFETY ABORT: Failed to verify 提供免费样品 == OFF!"
+    # 3) Free sample toggle: strictly OFF unless explicitly whitelisted S0/S1 VIP batch!
+    if allow_free_sample:
+        print("  ✓ S0/S1 VIP 精选免费样开关保持 ON（由 WF6C V3.1 白名单+20样上限手动严审）", flush=True)
+        res["free_sample_off"] = False
+    else:
+        res["free_sample_off"] = _set_free_sample_off(page)
+        assert res["free_sample_off"], "SAFETY ABORT: Failed to verify 提供免费样品 == OFF!"
 
     # 4) Expand 选择达人 & add every exact @handle via 搜索达人用户名或用户 ID!
     sec4 = page.get_by_text("选择达人", exact=True).last

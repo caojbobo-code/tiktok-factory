@@ -41,6 +41,32 @@ OPS_LOG_PATH = ROOT / "config" / "ops_change_log.json"
 REPORT_PATH = ROOT / "config" / "wf6c_sample_approval_latest.json"
 IN_TRANSIT_CFG_PATH = ROOT / "config" / "in_transit_preorder_skus.json"
 DAILY_CAP_LEDGER_PATH = ROOT / "config" / "wf6c_daily_budget_ledger.json"
+SNIPER_QUEUE_PATH = ROOT / "config" / "01b_sniper_creators_queue.json"
+WAVE_01B_START_VN = "2026-12-20"
+WAVE_01B_TOTAL_CAP = 20
+
+
+def _load_sniper_vip_handles() -> set[str]:
+    out: set[str] = set()
+    if SNIPER_QUEUE_PATH.exists():
+        try:
+            q = json.loads(SNIPER_QUEUE_PATH.read_text(encoding="utf-8"))
+            for grp in (q.get("s0_water_scale_proven") or [], q.get("s1_s2_store_a_top_targets") or []):
+                for item in grp:
+                    h = str(item.get("handle") or "").strip().lstrip("@").lower()
+                    if h:
+                        out.add(h)
+        except Exception:
+            pass
+    return out
+
+
+def _get_wave_01b_approved_total(ledger: dict) -> int:
+    total = 0
+    for day, rec in (ledger.get("by_day") or {}).items():
+        if str(day) >= WAVE_01B_START_VN:
+            total += int((rec or {}).get("approved_creators") or 0)
+    return total
 
 
 def _vn_today_str() -> str:
@@ -157,16 +183,19 @@ def _parse_int(raw) -> int:
     return int(dig) if dig else 0
 
 
-def evaluate_creator(ci: dict) -> tuple[str, str]:
-    """Strict Anti-Bleed Sample Approval & Rejection Policy (V3 · 2026-12-15 Cash-Flow Defense):
+def evaluate_creator(ci: dict, sniper_vips: set[str] | None = None) -> tuple[str, str]:
+    """Strict Anti-Bleed Sample Approval & Rejection Policy (V3.1 · 2026-12-20 #01B Sniper Gate):
+      - Whitelisted Store A S0/S1 sniper VIP (`01b_sniper_creators_queue.json`) -> instant APPROVE (unless <50% fulfill)
       - Hard Freeloader Gate: actual fulfillment_rate < 80% (except mega >=100M₫ GMV) -> REJECT
-      - Strict High-ROI Qualification (paired with <=5 creators/day cash-flow cap!):
+      - Strict High-ROI Qualification (paired with <=5/day & <=20 total #01B cap!):
           * Mega >= 100M₫ GMV -> instant APPROVE
           * Star creator (`is_star_creator == 1`) AND (`fulfill` is None or `fulfill >= 80%`) -> APPROVE
           * 30d GMV >= 10,000,000₫ AND (`fulfill` is None or `fulfill >= 80%`) -> APPROVE
+          * 30d GMV >= 5,000,000₫ AND avg views >= 3,000 AND (`fulfill` is None or `fulfill >= 80%`) -> APPROVE
           * 30d Units >= 50 AND (`fulfill` is None or `fulfill >= 80%`) -> APPROVE
-          * Otherwise REJECT (route to Open Collab 0-sample + 7% Shop Ads Commission showcase!)
+          * Otherwise REJECT (route to Open Collab 买返样品 + 7% Shop Ads Commission!)
     """
+    handle = str(ci.get("name") or "").strip().lstrip("@").lower()
     score = _parse_int(ci.get("credit_score_overall"))
     fulfill = _parse_pct(ci.get("fulfillment_rate"))
     views = _parse_int(ci.get("content_video_views"))
@@ -174,6 +203,11 @@ def evaluate_creator(ci: dict) -> tuple[str, str]:
     units = _parse_int(ci.get("item_sold"))
     star = int(ci.get("is_star_creator") or 0)
     followers = _parse_int(ci.get("follower_num"))
+
+    # 0) Whitelisted Store A S0/S1 Sniper VIP -> instant APPROVE (unless severe <50% freeloader)
+    if sniper_vips and handle and handle in sniper_vips:
+        if fulfill is None or fulfill >= 50.0:
+            return "approve", f"S0/S1_StoreA_sniper_vip (@{handle}, GMV={gmv:,}₫, views={views}, ful={fulfill})"
 
     # 1) Mega >=100M GMV instant approve
     if gmv >= 100_000_000:
@@ -183,19 +217,21 @@ def evaluate_creator(ci: dict) -> tuple[str, str]:
     if fulfill is not None and fulfill < 80.0:
         return "reject", f"low_fulfillment ({fulfill:.1f}% < 80%)"
 
-    # 3) Strict V3 cash-flow defense gate: top proven converters only (max <=5/day cap enforced in main!)
+    # 3) Strict V3.1 cash-flow defense gate: top proven converters only
     reasons = []
     if star == 1:
         reasons.append(f"star_creator (GMV={gmv:,}₫, ful={fulfill})")
     if gmv >= 10_000_000:
         reasons.append(f"gmv>=10M₫ ({gmv:,}₫)")
+    if gmv >= 5_000_000 and views >= 3000:
+        reasons.append(f"gmv>=5M&views>=3K ({gmv:,}₫, vw={views})")
     if units >= 50:
         reasons.append(f"units>=50 ({units})")
     if reasons:
-        return "approve", "qualified_v3: " + ", ".join(reasons)
+        return "approve", "qualified_v3.1: " + ", ".join(reasons)
 
-    # 4) Everything below strict V3 bar -> REJECT (route to 0-sample 7% Shop Ads Commission bulk auth!)
-    return "reject", f"below_v3_bar (score={score}, gmv={gmv:,}₫, units={units}, views={views}, fulfill={fulfill}, fans={followers})"
+    # 4) Everything below strict V3.1 bar -> REJECT (route to 买返样品 + 7% Shop Ads Commission!)
+    return "reject", f"below_v3.1_bar (score={score}, gmv={gmv:,}₫, units={units}, views={views}, fulfill={fulfill}, fans={followers})"
 
 
 def _dismiss_onboarding_modal(page) -> None:
@@ -315,13 +351,14 @@ def main():
                     has_more = bool((rj or {}).get("has_more"))
                     pg += 1
 
-                # Classify every pending creator group (with Boss's strict IN-TRANSIT sample-hold lock!)
+                # Classify every pending creator group (with Boss's strict IN-TRANSIT sample-hold lock + #01B Sniper VIP whitelist!)
                 hold_pids, hold_kws = _load_in_transit_hold_rules()
+                sniper_vips = _load_sniper_vip_handles()
                 plan = []
                 for g in all_groups:
                     ag = g.get("apply_group") or {}
                     ci = ag.get("creator_info") or {}
-                    decision, reason = evaluate_creator(ci)
+                    decision, reason = evaluate_creator(ci, sniper_vips=sniper_vips)
                     if decision == "approve":
                         hold_hit = _matches_in_transit_hold(g, hold_pids, hold_kws)
                         if hold_hit:
@@ -343,19 +380,21 @@ def main():
                         "reason": reason,
                     })
 
-                # Enforce persistent VN-day cash-flow cap (<= max_daily_approvals creators/day, ranking top GMV/units first!)
+                # Enforce persistent VN-day cap AND #01B cumulative 20-sample hard cap!
                 cap_ledger = _load_daily_cap_ledger()
                 already_today = _get_today_approved_count(cap_ledger)
+                already_wave_01b = _get_wave_01b_approved_total(cap_ledger)
                 daily_rem = max(0, int(args.max_daily_approvals) - already_today)
-                eff_max_approve = min(int(args.max_approve), daily_rem)
+                wave_rem = max(0, WAVE_01B_TOTAL_CAP - already_wave_01b)
+                eff_max_approve = min(int(args.max_approve), daily_rem, wave_rem)
 
                 raw_approves = [x for x in plan if x["decision"] == "approve"]
-                raw_approves.sort(key=lambda r: (r["star"], r["gmv"], r["units"], r["score"]), reverse=True)
+                raw_approves.sort(key=lambda r: (1 if r["handle"].lower() in sniper_vips else 0, r["star"], r["gmv"], r["units"], r["score"]), reverse=True)
                 approves = raw_approves[:eff_max_approve]
                 held_daily_cap = raw_approves[eff_max_approve:]
                 for x in held_daily_cap:
                     x["decision"] = "hold_daily_cap"
-                    x["reason"] = f"HOLD_DAILY_CAP (today={already_today}/{args.max_daily_approvals}) — 留待明日额度 | 原判定: {x['reason']}"
+                    x["reason"] = f"HOLD_CAP (today={already_today}/{args.max_daily_approvals}, wave01B={already_wave_01b}/{WAVE_01B_TOTAL_CAP}) | 原判定: {x['reason']}"
 
                 holds = [x for x in plan if x["decision"] == "hold_in_transit"]
                 rejects = [x for x in plan if x["decision"] == "reject"]

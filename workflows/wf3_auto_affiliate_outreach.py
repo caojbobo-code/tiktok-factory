@@ -136,13 +136,13 @@ SINGLE_SKU_PROFILES: dict[str, dict] = {
         "primary_categories": ["家居用品", "厨具"],
         "related_categories": ["家居装修", "工具及五金", "母婴用品", "家用电器", "家纺布艺"],
         "broad_categories": ["家具", "美妆个护", "健康保健", "宠物用品", "女装和内衣", "食品饮料"],
-        "koc_keywords": ["mút tẩy cặn", "lau kính", "giadung", "donnha", "nhatam", "meovat", "vesinh", "review", "noitro", "sandeal", "taphoa", "nhacua", "chotdon"],
+        "koc_keywords": ["chà cặn canxi", "tẩy cặn canxi", "miếng chà nhám", "mút tẩy cặn", "chà kính nhà tắm", "lau kính", "vệ sinh nhà tắm", "giadung", "donnha", "nhatam", "meovat", "vesinh", "review", "noitro", "sandeal", "taphoa", "nhacua", "chotdon"],
         "message_vi": (
-            "Chào bạn! Mời hợp tác mã mới siêu hot Mút Nhám Hai Mặt Tẩy Cặn Kính Nhà Tắm Kim Cát (sẵn kho Bình Dương)!\n"
-            "🌟 Chỉ cần nước sạch chà bay vết ố kính & vòi inox (17.9K / 2 miếng 37K / 3 miếng 49K + Freeship Voucher Xtra).\n"
-            "• Hoa hồng Ads GMV Max 7% (+2% cao hơn mặt bằng 5%!) + hoa hồng chuẩn 15% + Tặng MẪU MIỄN PHÍ.\n"
-            "• Shop bơm Ads GMV Max 300K₫/ngày thẳng vào clip trước/sau chà kính giúp bùng đơn!\n"
-            "Bấm chấp nhận lên clip cùng Shop nha ❤️"
+            "Chào bạn! Mời hợp tác mã chủ lực siêu hot Mút Nhám Hai Mặt Chà Cặn Canxi Kính Nhà Tắm Kim Cát (sẵn kho Bình Dương)!\n"
+            "🌟 Chỉ cần nhúng nước chà 10 giây là kính nhà tắm, vòi inox, gương soi sáng choang như mới — không cần hóa chất! Freeship Voucher Xtra cực dễ chốt.\n"
+            "• Hoa hồng Ads GMV Max 7% (+2% cao hơn mặt bằng 5%!) + hoa hồng chuẩn 15% + Mua hoàn tiền mẫu / Tặng mẫu chọn lọc cho kênh có đơn.\n"
+            "• Shop dồn quỹ Ads GMV Max 500K₫/ngày thẳng vào clip trước/sau chà cặn canxi giúp bùng view & nổ đơn ngay!\n"
+            "Bấm chấp nhận & bật Ủy quyền hàng loạt Ads cùng Shop nha ❤️"
         ),
     },
     "1739046797641680270": {

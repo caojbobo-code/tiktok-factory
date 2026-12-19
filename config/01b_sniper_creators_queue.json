@@ -1,0 +1,398 @@
+{
+  "created_at": "2026-12-20 01:45 CST",
+  "target_sku": "#01B 浴室玻璃水垢魔力擦 V4",
+  "product_id": "1739046218178463118",
+  "campaign_id": "1884202902195266",
+  "warehouse_stock": 1000,
+  "unit_factory_rmb": 0.36,
+  "poaching_offer": {
+    "open_commission_pct": 15.0,
+    "shop_ads_commission_pct": 7.0,
+    "refundable_sample": "出≥1单退样费",
+    "free_sample_cap": 20,
+    "free_sample_gate": "仅批给 S0/S1 名单或场均播放≥3,000 / 30日GMV≥5M₫ 的实单达人"
+  },
+  "s0_water_scale_proven": [
+    {
+      "handle": "giadunghong79",
+      "nick": "hồng sóc trăng",
+      "tier": "S0_WATER_SCALE_GOD",
+      "orders_on_sand": 2894,
+      "note": "海绵砂第1战神，3条擦水垢视频占全品90.8%，CTR 8.57% / CVR 23.03% / ROI 4.63"
+    },
+    {
+      "handle": "",
+      "nick": "KHOA SĂN DEAL",
+      "tier": "S0_WATER_SCALE_HIGH_FREQ",
+      "orders_on_sand": 108,
+      "note": "海绵砂发片6条+，主视频84单"
+    },
+    {
+      "handle": "",
+      "nick": "Mẹ 2 bé ( Ngọc đây )",
+      "tier": "S0_WATER_SCALE_GLASS",
+      "orders_on_sand": 6,
+      "note": "文案直接拍擦玻璃/鱼缸/镜子水垢，香薰瓶也爆1,561单"
+    },
+    {
+      "handle": "",
+      "nick": "Minh Biker",
+      "tier": "S0_WATER_SCALE_HIGH_CVR",
+      "orders_on_sand": 8,
+      "note": "Tẩy cặn canxi 实拍，CVR 22.73%"
+    },
+    {
+      "handle": "",
+      "nick": "Em Trang Review",
+      "tier": "S0_WATER_SCALE_ACTIVE",
+      "orders_on_sand": 4,
+      "note": "12/16刚发海绵砂稳出单"
+    },
+    {
+      "handle": "",
+      "nick": "Kênh Mẹ Bon",
+      "tier": "S0_WATER_SCALE_ACTIVE",
+      "orders_on_sand": 2,
+      "note": "12/17刚发海绵砂稳出单"
+    }
+  ],
+  "s1_s2_store_a_top_targets": [
+    {
+      "rank": 1,
+      "handle": "fakewzzzz",
+      "nick": "Vinh Rì Viu",
+      "orders_30d": 5994,
+      "ctr": "0.84%",
+      "source": "StoreA_Top20",
+      "tier": "S2_STOREA_TOP25_MEGA"
+    },
+    {
+      "rank": 2,
+      "handle": "365tuhoctiengtrung",
+      "nick": "Tít học tiếng Trung",
+      "orders_30d": 7579,
+      "ctr": "1.05%",
+      "source": "StoreA_Top20",
+      "tier": "S2_STOREA_TOP25_MEGA",
+      "contact_hint": "双头修眉刀 1 365tuhoctiengtrung Tít học tiếng Trung 7516 7591 146826319 37380.93175893112   TikTok 私信 Lhcv: Nhắn tin tiktok ❤️ 已查看：简介/公开链接；简介明确：工作联系用 TikTok 私信 1736383984333259931 Dao Tỉa Lông Mày 2 Đầu Cạo Mặt Định Hình Tiện"
+    },
+    {
+      "rank": 3,
+      "handle": "ngoc_tuyen72",
+      "nick": "Ngọc tuyền 🍀",
+      "orders_30d": 11175,
+      "ctr": "2.57%",
+      "source": "StoreA_Top20",
+      "tier": "S2_STOREA_TOP25_MEGA",
+      "contact_hint": "带手带洗脸海绵 1 ngoc_tuyen72 Ngọc tuyền 🍀 3896 3979 126086798 32100.7978940079 quynhtuyen123@gmai.com 0357374943   已查看：联系方式弹层；后台域名为 gmai.com，疑似拼写问题，原样保留待核实 1737974311968343195 Bông Rửa Mặt Dáng Bầu Dục Có Quai Cầm, Miếng Bọt B"
+    },
+    {
+      "rank": 4,
+      "handle": "kieunhungcute0",
+      "nick": "Bé Nhung Tạp hoá",
+      "orders_30d": 1678,
+      "ctr": "0.86%",
+      "source": "StoreA_Top20",
+      "tier": "S2_STOREA_TOP25_MEGA"
+    },
+    {
+      "rank": 5,
+      "handle": "30ktipslamdep",
+      "nick": "30K Tips Làm Đẹp",
+      "orders_30d": 4720,
+      "ctr": "1.89%",
+      "source": "StoreA_Top20",
+      "tier": "S2_STOREA_TOP25_MEGA",
+      "contact_hint": "双头修眉刀 3 30ktipslamdep 30K Tips Làm Đẹp 6209 6264 125590171 31974.360208155118     已查看：未公开商务联系方式 1736383984333259931 Dao Tỉa Lông Mày 2 Đầu Cạo Mặt Định Hình Tiện Lợi Dễ Tạo Dáng Lưỡi Macro Siêu Mỏng An Toàn Không Trầy Xư"
+    },
+    {
+      "rank": 6,
+      "handle": "vominuong4",
+      "nick": "Vịt Chăm Chỉ",
+      "orders_30d": 3079,
+      "ctr": "0.62%",
+      "source": "StoreA_Top20",
+      "tier": "S2_STOREA_TOP25_MEGA"
+    },
+    {
+      "rank": 7,
+      "handle": "quynhtaphoa8",
+      "nick": "Quỳnh Tạp Hoá",
+      "orders_30d": 2546,
+      "ctr": "1.38%",
+      "source": "StoreA_Top20",
+      "tier": "S1_STOREA_TOP_CLEAN_HOUSEHOLD"
+    },
+    {
+      "rank": 8,
+      "handle": "0maimai123",
+      "nick": "Mai Mai",
+      "orders_30d": 5006,
+      "ctr": "3.52%",
+      "source": "StoreA_Top20",
+      "tier": "S1_STOREA_TOP_CLEAN_HOUSEHOLD",
+      "contact_hint": "银丝抹布｜5/10/20/50片 1 0maimai123 Mai Mai 8225 8333 165649015 42173.055674365554     已查看：未公开商务联系方式 1736126356035962011 Combo 5/10/20/50 Khăn Rửa Chén Dây Kim Loại 20x20cm, Khăn Lau Bếp Lưới Kim Loại Đa Năng, Cọ Rửa Xoong Nồi"
+    },
+    {
+      "rank": 9,
+      "handle": "phuongnhi220920",
+      "nick": "Hằng DoVilla",
+      "orders_30d": 3095,
+      "ctr": "0.94%",
+      "source": "StoreA_Top20",
+      "tier": "S1_STOREA_TOP_CLEAN_HOUSEHOLD",
+      "contact_hint": "双头修眉刀 9 phuongnhi220920 Hằng DoVilla 2492 2528 53554458 13634.582365880484     已查看：未公开商务联系方式；简介：Ko nhận booking ạ!（不接 booking） 1736383984333259931 Dao Tỉa Lông Mày 2 Đầu Cạo Mặt Định Hình Tiện Lợi Dễ Tạo Dáng Lưỡi Macro "
+    },
+    {
+      "rank": 10,
+      "handle": "_xiangg__",
+      "nick": "Xiang.Affiliate",
+      "orders_30d": 2875,
+      "ctr": "1.10%",
+      "source": "StoreA_Top20",
+      "tier": "S2_STOREA_TOP25_MEGA",
+      "contact_hint": "双头修眉刀 10 _xiangg__ Xiang.Affiliate 2584 2610 51472536 13104.539899792251   简介联系线索 📩 @96 6940301 @Xiang 已查看：简介/公开链接；原文保留；号码含义、完整性及联系平台未核实 1736383984333259931 Dao Tỉa Lông Mày 2 Đầu Cạo Mặt Định Hình Tiện Lợi Dễ Tạo Dáng L"
+    },
+    {
+      "rank": 11,
+      "handle": "odaythisao273",
+      "nick": "TT",
+      "orders_30d": 3911,
+      "ctr": "2.26%",
+      "source": "StoreA_Top20",
+      "tier": "S2_STOREA_TOP25_MEGA",
+      "contact_hint": "双头修眉刀 12 odaythisao273 TT 2204 2221 42669581 10863.370452971607   简介联系原文 Lh: o 817.5o7.278 已查看：简介/公开链接；含字母 o，未替换成数字、未验证 1736383984333259931 Dao Tỉa Lông Mày 2 Đầu Cạo Mặt Định Hình Tiện Lợi Dễ Tạo Dáng Lưỡi Macro Siêu Mỏ"
+    },
+    {
+      "rank": 12,
+      "handle": "giatrang87333",
+      "nick": "Hạnh Dung",
+      "orders_30d": 2932,
+      "ctr": "1.84%",
+      "source": "StoreA_Top20",
+      "tier": "S2_STOREA_TOP25_MEGA",
+      "contact_hint": "5m/16FT卷尺 2 giatrang87333 Hạnh Dung 817 1127 24595317 6261.79197726995     已查看：未公开商务联系方式 1735491579876967579 Thước Cuộn 5m/16FT - Chính Xác Bền Chắc Dễ Dàng Sử Dụng Cho Gia Đình & Công Trình Đo Chuẩn Khoá Chốt Chắc Chắn "
+    },
+    {
+      "rank": 13,
+      "handle": "hang.review31",
+      "nick": "Hằng review mét 62",
+      "orders_30d": 1224,
+      "ctr": "0.77%",
+      "source": "StoreA_Top20",
+      "tier": "S1_STOREA_TOP_CLEAN_HOUSEHOLD",
+      "contact_hint": "双头修眉刀 6 hang.review31 Hằng review mét 62 3283 3324 68626617 17471.8463583038     已查看：未公开商务联系方式 1736383984333259931 Dao Tỉa Lông Mày 2 Đầu Cạo Mặt Định Hình Tiện Lợi Dễ Tạo Dáng Lưỡi Macro Siêu Mỏng An Toàn Không Trầy Xướ"
+    },
+    {
+      "rank": 14,
+      "handle": "trang.day.roi1993",
+      "nick": "Trang Đây Rồiii",
+      "orders_30d": 8041,
+      "ctr": "1.02%",
+      "source": "StoreA_Top20",
+      "tier": "S2_STOREA_TOP25_MEGA",
+      "contact_hint": "双头修眉刀 2 trang.day.roi1993 Trang Đây Rồiii 5733 5843 132503798 33734.52024522384     已查看：未公开商务联系方式 1736383984333259931 Dao Tỉa Lông Mày 2 Đầu Cạo Mặt Định Hình Tiện Lợi Dễ Tạo Dáng Lưỡi Macro Siêu Mỏng An Toàn Không Trầy "
+    },
+    {
+      "rank": 15,
+      "handle": "ngoc_anh_935",
+      "nick": "Ngọc Anh ( Mẹ Mít 🥰🥰)",
+      "orders_30d": 1174,
+      "ctr": "0.79%",
+      "source": "StoreA_Top20",
+      "tier": "S2_STOREA_TOP25_MEGA"
+    },
+    {
+      "rank": 16,
+      "handle": "munmun.congnghe",
+      "nick": "Mun Mun Công Nghệ",
+      "orders_30d": 1176,
+      "ctr": "1.64%",
+      "source": "StoreA_Top20",
+      "tier": "S2_STOREA_TOP25_MEGA",
+      "contact_hint": "迷你折叠笔记本支架 2 munmun.congnghe Mun Mun Công Nghệ 2366 2438 73802131 18789.495244205467     已查看：未公开商务联系方式 1736384311671555227 [1 Đôi] Giá Đỡ Laptop Mini Vô Hình Có Thể Gập Lại, Chân Đế Tản Nhiệt Máy Tính Xách Tay Macbook, Đệ"
+    },
+    {
+      "rank": 17,
+      "handle": "dohaymoingay168",
+      "nick": "Đồ Hay Mỗi Ngày",
+      "orders_30d": 1258,
+      "ctr": "1.74%",
+      "source": "StoreA_Top20",
+      "tier": "S1_STOREA_TOP_CLEAN_HOUSEHOLD",
+      "contact_hint": "迷你折叠笔记本支架 4 dohaymoingay168 Đồ Hay Mỗi Ngày 1584 1625 47151062 12004.323495865412 trieuhoa1235@gmail.com    已查看：联系方式弹层 1736384311671555227 [1 Đôi] Giá Đỡ Laptop Mini Vô Hình Có Thể Gập Lại, Chân Đế Tản Nhiệt Máy Tính Xác"
+    },
+    {
+      "rank": 18,
+      "handle": "lamdepmoingaypink",
+      "nick": "Làm đẹp mỗi ngày",
+      "orders_30d": 1883,
+      "ctr": "1.70%",
+      "source": "StoreA_Top20",
+      "tier": "S2_STOREA_TOP25_MEGA"
+    },
+    {
+      "rank": 20,
+      "handle": "me4besu",
+      "nick": "Trang nè (mẹ 4 con)",
+      "orders_30d": 1497,
+      "ctr": "1.29%",
+      "source": "StoreA_Top20",
+      "tier": "S1_STOREA_TOP_CLEAN_HOUSEHOLD",
+      "contact_hint": "鹰嘴指甲钳 1 me4besu Trang nè (mẹ 4 con) 2203 2255 77224275 19660.748655749725 phamtrang3933@gmail.com    已查看：联系方式弹层 1736240817373611163 Kìm Cắt Khóe Móng Chân Mũi Đại Bàng Siêu Bén, Kềm Bấm Móng Tay Cắt Da Chuyên Nghiệp Thép"
+    },
+    {
+      "rank": 21,
+      "handle": "dominhsang24",
+      "nick": "Sang Xịn Mịn",
+      "orders_30d": 820,
+      "ctr": "1.85%",
+      "source": "StoreA_Top100",
+      "tier": "S1_STOREA_TOP_CLEAN_HOUSEHOLD"
+    },
+    {
+      "rank": 22,
+      "handle": "truongtrinh0610",
+      "nick": "Trườngcute",
+      "orders_30d": 1923,
+      "ctr": "0.73%",
+      "source": "StoreA_Top100",
+      "tier": "S2_STOREA_TOP25_MEGA",
+      "contact_hint": "迷你折叠笔记本支架 1 truongtrinh0610 Trườngcute 3351 3409 90967170 23159.59153122327 trinhtruongg0610@gmail.com  站内私信 Ib for work 已查看：联系方式弹层；同时公开邮箱 1736384311671555227 [1 Đôi] Giá Đỡ Laptop Mini Vô Hình Có Thể Gập Lại, Chân Đế Tả"
+    },
+    {
+      "rank": 23,
+      "handle": "hoai_decor2",
+      "nick": "Hoài Hay Ho",
+      "orders_30d": 1643,
+      "ctr": "2.96%",
+      "source": "StoreA_Top100",
+      "tier": "S1_STOREA_TOP_CLEAN_HOUSEHOLD"
+    },
+    {
+      "rank": 24,
+      "handle": "mebeca95",
+      "nick": "Mẹ Bé Ca",
+      "orders_30d": 4913,
+      "ctr": "0.48%",
+      "source": "StoreA_Top100",
+      "tier": "S1_STOREA_TOP_CLEAN_HOUSEHOLD",
+      "contact_hint": "银丝抹布｜5/10/20/50片 6 mebeca95 Mẹ Bé Ca 2468 2521 53627699 13653.229001181311   商务电话原文 Forwork: 0707.240.695 已查看：简介/公开链接；简介公开工作联系号码，未标注为 Zalo 1736126356035962011 Combo 5/10/20/50 Khăn Rửa Chén Dây Kim Loại 20x20cm, Khăn Lau"
+    },
+    {
+      "rank": 25,
+      "handle": "buithinhuhue1",
+      "nick": "Kênh của Huệ",
+      "orders_30d": 4454,
+      "ctr": "1.77%",
+      "source": "StoreA_Top100",
+      "tier": "S2_STOREA_TOP25_MEGA",
+      "contact_hint": "银丝抹布｜5/10/20/50片 11 buithinhuhue1 Kênh của Huệ 1331 1337 25009508 6367.242046519206 Nhuhue30041999@gmai.com    已查看：联系方式弹层；后台域名为 gmai.com，疑似拼写问题，原样保留待核实 1736126356035962011 Combo 5/10/20/50 Khăn Rửa Chén Dây Kim Loại 20x2"
+    },
+    {
+      "rank": 31,
+      "handle": "dadohethong",
+      "nick": "Đá đổ hệ thống",
+      "orders_30d": 926,
+      "ctr": "1.96%",
+      "source": "StoreA_Top100",
+      "tier": "S1_STOREA_TOP_CLEAN_HOUSEHOLD"
+    },
+    {
+      "rank": 32,
+      "handle": "unboxnha1",
+      "nick": "𐙚★୨ৎ Tí hon babi ୨ৎ★𐙚",
+      "orders_30d": 1238,
+      "ctr": "2.03%",
+      "source": "StoreA_Top100",
+      "tier": "S1_STOREA_TOP_CLEAN_HOUSEHOLD",
+      "contact_hint": "双头修眉刀 4 unboxnha1 𐙚★୨ৎ Tí hon babi ୨ৎ★𐙚 5589 5702 111589359 28409.85350727117 Kimanht1811@gmail.com  简介联系线索 Dép:0.7;0.5/1\"9,6;9!1/một 已查看：联系方式弹层；含混合符号及越南语文字；未解码成号码 1736383984333259931 Dao Tỉa Lông Mày 2 Đầu Cạo Mặt Định "
+    },
+    {
+      "rank": 35,
+      "handle": "nhanadunggi",
+      "nick": "Nhà Na Dùng Gì?",
+      "orders_30d": 1186,
+      "ctr": "1.31%",
+      "source": "StoreA_Top100",
+      "tier": "S1_STOREA_TOP_CLEAN_HOUSEHOLD",
+      "contact_hint": "迷你折叠笔记本支架 5 nhanadunggi Nhà Na Dùng Gì? 1476 1502 43911017 11179.431188643122     已查看：未公开商务联系方式 1736384311671555227 [1 Đôi] Giá Đỡ Laptop Mini Vô Hình Có Thể Gập Lại, Chân Đế Tản Nhiệt Máy Tính Xách Tay Macbook, Đệm Nâng"
+    },
+    {
+      "rank": 36,
+      "handle": "begoog6868",
+      "nick": "Review Cùng Be",
+      "orders_30d": 1750,
+      "ctr": "2.05%",
+      "source": "StoreA_Top100",
+      "tier": "S1_STOREA_TOP_CLEAN_HOUSEHOLD"
+    },
+    {
+      "rank": 39,
+      "handle": "reviewerla",
+      "nick": "Reviewer Lạ",
+      "orders_30d": 1135,
+      "ctr": "1.00%",
+      "source": "StoreA_Top100",
+      "tier": "S1_STOREA_TOP_CLEAN_HOUSEHOLD",
+      "contact_hint": "USB迷你夜灯 2 reviewerla Reviewer Lạ 1867 1969 35894789 9138.556814941545     已查看：未公开商务联系方式 1736385453088146587 Đèn LED Mini Cổng USB Siêu Sáng Làm Đèn Ngủ Đọc Sách Bảo Vệ Mắt, Nhỏ Gọn Cắm Máy Tính Củ Sạc Dự Phòng Trắng Vàng"
+    },
+    {
+      "rank": 40,
+      "handle": "meemdanhy91",
+      "nick": "Mẹ em ĐAN HY",
+      "orders_30d": 722,
+      "ctr": "0.96%",
+      "source": "StoreA_Top100",
+      "tier": "S1_STOREA_TOP_CLEAN_HOUSEHOLD"
+    },
+    {
+      "rank": 41,
+      "handle": "menhatlinhreview",
+      "nick": "Mẹ Nhật Linh review",
+      "orders_30d": 54,
+      "ctr": "1.83%",
+      "source": "StoreA_Top100",
+      "tier": "S1_STOREA_TOP_CLEAN_HOUSEHOLD",
+      "contact_hint": "5m/16FT卷尺 1 menhatlinhreview Mẹ Nhật Linh review 996 1229 45288622 11530.15957880158 Dothithuy.239@gmail.com 0868537593   已查看：联系方式弹层 1735491579876967579 Thước Cuộn 5m/16FT - Chính Xác Bền Chắc Dễ Dàng Sử Dụng Cho Gia Đìn"
+    },
+    {
+      "rank": 42,
+      "handle": "kimthoareview3",
+      "nick": "Mẹ bé annhiên",
+      "orders_30d": 780,
+      "ctr": "0.53%",
+      "source": "StoreA_Top100",
+      "tier": "S1_STOREA_TOP_CLEAN_HOUSEHOLD",
+      "contact_hint": "鹰嘴指甲钳 4 kimthoareview3 Mẹ bé annhiên 727 740 25349802 6453.878467554687     已查看：未公开商务联系方式 1736240817373611163 Kìm Cắt Khóe Móng Chân Mũi Đại Bàng Siêu Bén, Kềm Bấm Móng Tay Cắt Da Chuyên Nghiệp Thép Không Gỉ Cao Cấp - Đồ"
+    },
+    {
+      "rank": 44,
+      "handle": "giadinhchin",
+      "nick": "Mẹ Chin Review",
+      "orders_30d": 3565,
+      "ctr": "1.21%",
+      "source": "StoreA_Top100",
+      "tier": "S1_STOREA_TOP_CLEAN_HOUSEHOLD",
+      "contact_hint": "银丝抹布｜5/10/20/50片 10 giadinhchin Mẹ Chin Review 1538 1552 30339743 7724.281793555745     已查看：未公开商务联系方式 1736126356035962011 Combo 5/10/20/50 Khăn Rửa Chén Dây Kim Loại 20x20cm, Khăn Lau Bếp Lưới Kim Loại Đa Năng, Cọ Rửa Xo"
+    },
+    {
+      "rank": 47,
+      "handle": "chillchillmen",
+      "nick": "Chillchillmen",
+      "orders_30d": 1403,
+      "ctr": "0.37%",
+      "source": "StoreA_Top100",
+      "tier": "S1_STOREA_TOP_CLEAN_HOUSEHOLD"
+    },
+    {
+      "rank": 48,
+      "handle": "tiennemecua3ce",
+      "nick": "TIỀN NÈ (Mẹ của 3CE)",
+      "orders_30d": 281,
+      "ctr": "1.00%",
+      "source": "StoreA_Top100",
+      "tier": "S1_STOREA_TOP_CLEAN_HOUSEHOLD"
+    }
+  ]
+}
