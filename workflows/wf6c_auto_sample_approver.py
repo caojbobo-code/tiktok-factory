@@ -36,14 +36,14 @@ import codex_isolation_guard as codex_guard  # noqa: E402
 
 VN_TZ = timezone(timedelta(hours=7))
 SHOP_ID = "7494953502464379278"
-SAMPLE_URL = f"https://affiliate.tiktok.com/affiliate/sample/sample-request?shop_region=VN&shop_id={SHOP_ID}"
+SAMPLE_URL = f"https://seller-vn.tiktok.com/affiliate/sample/sample-request?shop_region=VN&shop_id={SHOP_ID}"
 OPS_LOG_PATH = ROOT / "config" / "ops_change_log.json"
 REPORT_PATH = ROOT / "config" / "wf6c_sample_approval_latest.json"
 IN_TRANSIT_CFG_PATH = ROOT / "config" / "in_transit_preorder_skus.json"
 DAILY_CAP_LEDGER_PATH = ROOT / "config" / "wf6c_daily_budget_ledger.json"
 SNIPER_QUEUE_PATH = ROOT / "config" / "01b_sniper_creators_queue.json"
 WAVE_01B_START_VN = "2026-12-20"
-WAVE_01B_TOTAL_CAP = 20
+WAVE_01B_TOTAL_CAP = 80  # 4 hero SKUs (#01B, #N8, #06, #04) x 20 strict cap; daily cap still <=5/day!
 
 
 def _load_sniper_vip_handles() -> set[str]:
@@ -107,13 +107,15 @@ def _record_today_approved(ledger: dict, handles: list[str], server_reqs: int) -
 
 
 def _load_in_transit_hold_rules() -> tuple[set[str], list[str]]:
-    """Load product IDs and Vietnamese title keywords that MUST NOT be auto-approved while in transit."""
+    """Load product IDs and Vietnamese title keywords that MUST NOT be auto-approved while in transit
+    (including pre-arrival SKUs whose `approve_not_before_vn` window has not opened yet to avoid shipping SLA penalties)."""
     pids: set[str] = set()
     kws: list[str] = []
     if not IN_TRANSIT_CFG_PATH.exists():
         return pids, kws
     try:
         cfg = json.loads(IN_TRANSIT_CFG_PATH.read_text(encoding="utf-8"))
+        now_vn_str = datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M")
         for pid in (cfg.get("hold_sample_product_ids") or []):
             if pid:
                 pids.add(str(pid).strip())
@@ -123,6 +125,11 @@ def _load_in_transit_hold_rules() -> tuple[set[str], list[str]]:
             for kw in (item.get("keywords_vi") or []):
                 if kw and str(kw).strip().lower() not in kws:
                     kws.append(str(kw).strip().lower())
+        for item in (cfg.get("in_warehouse_ready") or []):
+            not_before = str(item.get("approve_not_before_vn") or "").strip()
+            pid = str(item.get("product_id") or "").strip()
+            if pid and not_before and now_vn_str < not_before:
+                pids.add(pid)
         for kw in (cfg.get("hold_sample_keywords_vi") or []):
             if kw and str(kw).strip().lower() not in kws:
                 kws.append(str(kw).strip().lower())

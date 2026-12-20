@@ -1,6 +1,6 @@
 {
-  "updated_at_vn": "2026-12-19 16:02:00 (UTC+7)",
-  "policy": "Boss 2026-12-14 exact correction: 浴室玻璃水垢魔力擦 V4 (#01B, ID 1739046218178463118) is ALREADY IN VIETNAM WAREHOUSE -> open free samples, run WF3 outreach & WF6C sample approval immediately! The other 5 Batch-1 SKUs including #14 黑色合金浴室长条缝隙刷 (1739046797641680270) are STILL IN TRANSIT -> NEVER approve free samples in WF6C until warehouse arrival is confirmed!",
+  "updated_at_vn": "2026-12-20 14:58:00 (UTC+7)",
+  "policy": "Boss 2026-12-20 15:56 CST explicit authorization: #01B (1739046218178463118) is in warehouse; #N8 (1739227277968115086), #06 (1739046694427854222), #04 (1739046736000812430) arrive in 4-5 days -> Boss authorized publishing live NOW, starting affiliate outreach & sample recruitment immediately (still gated by WF6C V3.1 strict S0/S1 whitelist + <=20 sample cap!). Only #14 Crevice Brush (1739046797641680270) and #07 Peeler (1739046700630050190) remain sample-locked.",
   "in_warehouse_ready": [
     {
       "code": "#01B",
@@ -11,7 +11,46 @@
       "total_paid_rmb": 403.57,
       "product_id": "1739046218178463118",
       "sample_approval_allowed": true,
-      "notes": "Boss confirmed ALREADY IN VIETNAM WAREHOUSE -> replenish Open Collab free samples + run WF3 outreach + allow WF6C sample approval!"
+      "notes": "In Binh Duong warehouse -> active main focus."
+    },
+    {
+      "code": "#N8",
+      "name_zh": "纳米玻璃物理脱毛器 (白色 OPP)",
+      "slug": "nano_hair_remover_kimcat_v4",
+      "qty_ordered": 600,
+      "unit_rmb": 1.70,
+      "total_paid_rmb": 1053.94,
+      "product_id": "1739227277968115086",
+      "sample_approval_allowed": true,
+      "approve_not_before_vn": "2026-12-22 18:00",
+      "eta_vn": "2026-12-24..25",
+      "notes": "Boss 12/20 authorized live listing + affiliate outreach + sample recruitment immediately; WF6C holds approvals in Pending until 2026-12-22 18:00 VN (48h pre-arrival) to guarantee 0 late-dispatch SLA penalties."
+    },
+    {
+      "code": "#06",
+      "name_zh": "双层魔力梳 (透灰色盒装)",
+      "slug": "volume_comb_kimcat_v4",
+      "qty_ordered": 800,
+      "unit_rmb": 1.35,
+      "total_paid_rmb": 1117.50,
+      "product_id": "1739046694427854222",
+      "sample_approval_allowed": true,
+      "approve_not_before_vn": "2026-12-22 18:00",
+      "eta_vn": "2026-12-24..25",
+      "notes": "Boss 12/20 authorized live listing + affiliate outreach + sample recruitment immediately; WF6C holds approvals in Pending until 2026-12-22 18:00 VN (48h pre-arrival) to guarantee 0 late-dispatch SLA penalties."
+    },
+    {
+      "code": "#04",
+      "name_zh": "PU 身体乳粉扑 (纯色无笑脸 红/柠黄/绿 OPP)",
+      "slug": "pu_lotion_kimcat_v4",
+      "qty_ordered": 300,
+      "unit_rmb": 2.40,
+      "total_paid_rmb": 732.61,
+      "product_id": "1739046736000812430",
+      "sample_approval_allowed": true,
+      "approve_not_before_vn": "2026-12-22 18:00",
+      "eta_vn": "2026-12-24..25",
+      "notes": "Boss 12/20 authorized live listing + affiliate outreach + sample recruitment immediately; WF6C holds approvals in Pending until 2026-12-22 18:00 VN (48h pre-arrival) to guarantee 0 late-dispatch SLA penalties."
     }
   ],
   "in_transit_hold_sample": [
@@ -26,16 +65,6 @@
       "keywords_vi": ["bàn chải cọ khe", "cọ khe hở", "kẹp kim loại"]
     },
     {
-      "code": "#04",
-      "name_zh": "PU 身体乳粉扑 (纯色无笑脸 红/柠黄/绿 OPP)",
-      "slug": "pu_lotion_kimcat_v4",
-      "qty_ordered": 300,
-      "unit_rmb": 2.40,
-      "total_paid_rmb": 732.61,
-      "product_id": "1739046736000812430",
-      "keywords_vi": ["mút pu", "thoa kem", "dưỡng thể"]
-    },
-    {
       "code": "#07",
       "name_zh": "宽边不锈钢多功能削皮器",
       "slug": "peeler_y_kimcat_v3",
@@ -44,45 +73,16 @@
       "total_paid_rmb": 540.65,
       "product_id": "1739046700630050190",
       "keywords_vi": ["nạo gọt", "bào vỏ", "chữ y"]
-    },
-    {
-      "code": "#N8",
-      "name_zh": "纳米玻璃物理脱毛器 (白色 OPP)",
-      "slug": "nano_hair_remover_kimcat_v4",
-      "qty_ordered": 600,
-      "unit_rmb": 1.70,
-      "total_paid_rmb": 1053.94,
-      "product_id": "1739227277968115086",
-      "keywords_vi": ["triệt lông", "tẩy lông", "thủy tinh nano"]
-    },
-    {
-      "code": "#06",
-      "name_zh": "双层魔力梳 (透灰色盒装)",
-      "slug": "volume_comb_kimcat_v4",
-      "qty_ordered": 800,
-      "unit_rmb": 1.35,
-      "total_paid_rmb": 1117.50,
-      "product_id": "1739046694427854222",
-      "keywords_vi": ["lược chải tóc", "tạo phồng", "xám trong mờ"]
     }
   ],
   "hold_sample_product_ids": [
     "1739046797641680270",
-    "1739046736000812430",
-    "1739046700630050190",
-    "1739046694427854222",
-    "1739227277968115086"
+    "1739046700630050190"
   ],
   "hold_sample_keywords_vi": [
     "bàn chải cọ khe",
     "cọ khe hở",
-    "mút pu",
-    "thoa kem",
     "nạo gọt",
-    "bào vỏ",
-    "triệt lông",
-    "tẩy lông",
-    "lược chải tóc",
-    "tạo phồng"
+    "bào vỏ"
   ]
 }

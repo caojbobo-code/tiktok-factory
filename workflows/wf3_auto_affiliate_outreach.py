@@ -162,6 +162,60 @@ SINGLE_SKU_PROFILES: dict[str, dict] = {
             "Bấm nhận mẫu quay 1 clip chà khe siêu đã mắt cùng Shop nhé!"
         ),
     },
+    "1739227277968115086": {
+        "slug": "NanoHairRemover",
+        "title_hook": "🔥[Ads7%+15%] Tẩy Lông Nano",
+        "name_zh": "#N8 纳米玻璃物理脱毛器 (纯白温和磨毛)",
+        "free_sample": True,
+        "shop_ads_comm_pct": 7,
+        "primary_categories": ["美妆个护"],
+        "related_categories": ["女装和内衣", "时尚配饰", "健康保健", "母婴用品", "家居用品"],
+        "broad_categories": ["箱包", "珠宝配饰和衍生品", "鞋靴", "家纺布艺", "厨具", "食品饮料"],
+        "koc_keywords": ["tẩy lông", "triệt lông", "tẩy tế bào chết", "chăm sóc body", "wax lông", "skincare", "lamdep", "beauty", "review", "mypham", "sandeal", "chotdon"],
+        "message_vi": (
+            "Chào bạn! Mời hợp tác mã cực HOT mới về kho Bình Dương: Dụng Cụ Tẩy Lông Thủy Tinh Nano Kim Cát (trắng tinh tế, tẩy lông + tẩy tế bào chết không đau rát)!\n"
+            "💎 Giá trị đơn cao 64K/1 cái · 107K/2 cái (+ Freeship Voucher Xtra) — HOA HỒNG CAO GẤP 3 LẦN MÃ NHỎ:\n"
+            "• Hoa hồng chuẩn 15% (9.6K–16K₫/đơn!) + Hoa hồng Ads GMV Max 7% (+2% cao hơn mặt bằng 5%!).\n"
+            "• Có Mua hoàn tiền mẫu & Tặng mẫu chọn lọc cho kênh có đơn — Shop sẵn quỹ Ads GMV Max 500K₫/ngày bơm thẳng vào clip test tẩy lông chân/tay!\n"
+            "Bấm chấp nhận & bật Ủy quyền hàng loạt Ads cùng Shop nha ❤️"
+        ),
+    },
+    "1739046694427854222": {
+        "slug": "VolumeMagicComb",
+        "title_hook": "🔥[Ads7%+15%] Lược Gỡ Rối 2 Tầng",
+        "name_zh": "#06 透灰双层干湿两用魔力梳 (盒装)",
+        "free_sample": True,
+        "shop_ads_comm_pct": 7,
+        "primary_categories": ["美妆个护"],
+        "related_categories": ["女装和内衣", "时尚配饰", "母婴用品", "家居用品", "健康保健"],
+        "broad_categories": ["箱包", "珠宝配饰和衍生品", "鞋靴", "家纺布艺", "食品饮料"],
+        "koc_keywords": ["lược gỡ rối", "tóc rụng", "chăm sóc tóc", "tạo phồng tóc", "đồ làm tóc", "tóc đẹp", "lamdep", "beauty", "review", "skincare", "sandeal", "chotdon"],
+        "message_vi": (
+            "Chào bạn! Mời hợp tác mã làm tóc cực dễ quay: Lược Gỡ Rối 2 Tầng Tạo Phồng Tóc Xám Trong Mờ (Hộp Riêng) Kim Cát (kho Bình Dương)!\n"
+            "✨ Chải 1 đường mượt tóc rối ướt/khô, giảm gãy rụng cực mãn nhãn (44K/1 cây · 75K/2 cây · 105K/3 cây + Freeship Voucher Xtra).\n"
+            "• Hoa hồng chuẩn 15% + Hoa hồng Ads GMV Max 7% (+2% cao hơn shop lớn 5%!) + Mua hoàn tiền mẫu / Tặng mẫu chọn lọc.\n"
+            "• Shop sẵn quỹ Ads GMV Max 500K₫/ngày bơm thẳng vào clip chải tóc trước/sau giúp nổ đơn nhanh!\n"
+            "Bấm chấp nhận & bật Ủy quyền hàng loạt Ads cùng Shop nha ❤️"
+        ),
+    },
+    "1739046736000812430": {
+        "slug": "PULotionApplicator",
+        "title_hook": "🔥[Ads7%+15%] Mút Thoa Kem Body",
+        "name_zh": "#04 超大号纯色PU身体乳涂抹扑",
+        "free_sample": True,
+        "shop_ads_comm_pct": 7,
+        "primary_categories": ["美妆个护"],
+        "related_categories": ["女装和内衣", "时尚配饰", "健康保健", "母婴用品", "家居用品"],
+        "broad_categories": ["箱包", "珠宝配饰和衍生品", "鞋靴", "家纺布艺", "食品饮料"],
+        "koc_keywords": ["kem body", "dưỡng thể", "kem chống nắng", "nâng tone", "mút đánh nền", "trắng da", "skincare", "lamdep", "beauty", "review", "mypham", "sandeal"],
+        "message_vi": (
+            "Chào bạn! Mời hợp tác phụ kiện skincare bán cực chạy cùng clip kem body & chống nắng: Mút PU Chống Thấm Thoa Kem Dưỡng Thể Cỡ Đại Kim Cát (trơn mịn 3 màu Đỏ/Vàng/Xanh, KHÔNG hút kem, KHÔNG dính tay)!\n"
+            "💎 Giá trị đơn siêu đẹp 64K/1 cái · 107K/2 cái · 150K/3 màu (+ Freeship Voucher Xtra) — ăn hoa hồng 10K–22K₫/đơn!\n"
+            "• Hoa hồng chuẩn 15% + Hoa hồng Ads GMV Max 7% (+2% cao hơn mặt bằng 5%!) + Mua hoàn tiền mẫu / Tặng mẫu chọn lọc.\n"
+            "• Shop bơm quỹ Ads GMV Max 500K₫/ngày thẳng vào clip tán kem nâng tone không bết của bạn!\n"
+            "Bấm chấp nhận & bật Ủy quyền hàng loạt Ads cùng Shop nha ❤️"
+        ),
+    },
 }
 
 

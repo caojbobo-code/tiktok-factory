@@ -91,6 +91,42 @@ SKU_CONF = {
             "Bấm chấp nhận & bật Ủy quyền Ads cùng Shop nha ❤️"
         ),
     },
+    "1739227277968115086": {
+        "name_zh": "#N8 纳米玻璃物理脱毛器 (美妆精准狙击·投流佣金7%)",
+        "plan_prefix": "VIP_Ads7%_TayLongNano",
+        "std_comm": 15,
+        "ads_comm": 7,
+        "msg_vi": (
+            "Chào bạn! Mời hợp tác mã cực HOT mới về kho Bình Dương: Dụng Cụ Tẩy Lông Thủy Tinh Nano Kim Cát (trắng tinh tế, tẩy lông + tẩy tế bào chết không đau rát)!\n"
+            "• Hoa hồng chuẩn 15% (9.6K–16K₫/đơn!) + Hoa hồng Ads GMV Max 7% (+2% cao hơn mặt bằng 5%!).\n"
+            "• Có Mua hoàn tiền mẫu & Tặng mẫu chọn lọc — Shop sẵn quỹ Ads GMV Max 500K₫/ngày bơm thẳng vào clip test tẩy lông chân/tay!\n"
+            "Bấm chấp nhận & bật Ủy quyền hàng loạt Ads cùng Shop nha ❤️"
+        ),
+    },
+    "1739046694427854222": {
+        "name_zh": "#06 双层魔力梳 (护发精准狙击·投流佣金7%)",
+        "plan_prefix": "VIP_Ads7%_LuocGoRoi",
+        "std_comm": 15,
+        "ads_comm": 7,
+        "msg_vi": (
+            "Chào bạn! Mời hợp tác mã làm tóc cực dễ quay: Lược Gỡ Rối 2 Tầng Tạo Phồng Tóc Xám Trong Mờ (Hộp Riêng) Kim Cát (kho Bình Dương)!\n"
+            "• Hoa hồng chuẩn 15% + Hoa hồng Ads GMV Max 7% (+2% cao hơn mặt bằng 5%!) + Mua hoàn tiền mẫu / Tặng mẫu chọn lọc.\n"
+            "• Shop sẵn quỹ Ads GMV Max 500K₫/ngày bơm thẳng vào clip chải tóc trước/sau giúp nổ đơn nhanh!\n"
+            "Bấm chấp nhận & bật Ủy quyền hàng loạt Ads cùng Shop nha ❤️"
+        ),
+    },
+    "1739046736000812430": {
+        "name_zh": "#04 超大号PU身体乳涂抹扑 (护肤精准狙击·投流佣金7%)",
+        "plan_prefix": "VIP_Ads7%_MutThoaBody",
+        "std_comm": 15,
+        "ads_comm": 7,
+        "msg_vi": (
+            "Chào bạn! Mời hợp tác phụ kiện skincare cực dễ chốt cùng clip kem body & chống nắng: Mút PU Chống Thấm Thoa Kem Dưỡng Thể Cỡ Đại Kim Cát (3 màu trơn mịn, KHÔNG hút kem, KHÔNG dính tay)!\n"
+            "• Hoa hồng chuẩn 15% (10K–22K₫/đơn!) + Hoa hồng Ads GMV Max 7% (+2% cao hơn mặt bằng 5%!) + Mua hoàn tiền mẫu / Tặng mẫu chọn lọc.\n"
+            "• Shop bơm quỹ Ads GMV Max 500K₫/ngày thẳng vào clip tán kem nâng tone không bết của bạn!\n"
+            "Bấm chấp nhận & bật Ủy quyền hàng loạt Ads cùng Shop nha ❤️"
+        ),
+    },
 }
 
 
