@@ -1228,18 +1228,21 @@ def add_friend_batch(
         conn.close()
         return {"ok": True, "added": 0, "reason": "daily_cap_reached", "already_today": already_today}
 
-    # Prioritize our OWN TOP 20 Proven VIP Repeat-Shooters FIRST, then Poached Benchmark Winners + highest 30d GMV!
+    # Prioritize our OWN VIP Repeat-Shooters + Store A Real-Shooting KOCs (GMV <= 500M VND, real sample shooters!)
+    # ahead of >1B VND mega-celebrity paid-booking agencies!
     targets = conn.execute(
         """SELECT handle_lower, handle, nick, zalo_phone, products_cooperated, source, gmv_vnd
            FROM creators
            WHERE length(zalo_phone) >= 9
              AND (zalo_status IS NULL OR zalo_status IN ('', '未建联', 'extracted_pending_add'))
+             AND COALESCE(gmv_vnd, 0) < 1000000000
            ORDER BY CASE
                       WHEN source LIKE '%vip_proven%' THEN 0
-                      WHEN source LIKE '%giomat%' OR source LIKE '%thegioi%' OR source LIKE '%fastmoss%' OR source LIKE '%poach%' THEN 1
-                      ELSE 2
+                      WHEN source LIKE '%store_a%' THEN 1
+                      WHEN source LIKE '%giomat%' OR source LIKE '%thegioi%' OR source LIKE '%fastmoss%' OR source LIKE '%poach%' THEN 2
+                      ELSE 3
                     END,
-                    CASE WHEN gmv_vnd >= 50000000 THEN 0 WHEN gmv_vnd >= 10000000 THEN 1 ELSE 2 END,
+                    CASE WHEN gmv_vnd BETWEEN 5000000 AND 300000000 THEN 0 WHEN gmv_vnd >= 1000000 THEN 1 ELSE 2 END,
                     gmv_vnd DESC,
                     CASE tier WHEN 'S' THEN 1 WHEN 'A' THEN 2 WHEN 'B' THEN 3 ELSE 4 END
            LIMIT ?""",
