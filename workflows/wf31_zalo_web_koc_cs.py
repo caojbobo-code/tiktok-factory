@@ -1229,13 +1229,18 @@ def add_friend_batch(
         return {"ok": True, "added": 0, "reason": "daily_cap_reached", "already_today": already_today}
 
     # Prioritize our OWN VIP Repeat-Shooters + Store A Real-Shooting KOCs (GMV <= 500M VND, real sample shooters!)
-    # ahead of >1B VND mega-celebrity paid-booking agencies!
+    # ahead of >1B VND mega-celebrity paid-booking agencies, AND strictly deduplicate phones already sent/added!
     targets = conn.execute(
         """SELECT handle_lower, handle, nick, zalo_phone, products_cooperated, source, gmv_vnd
            FROM creators
            WHERE length(zalo_phone) >= 9
              AND (zalo_status IS NULL OR zalo_status IN ('', '未建联', 'extracted_pending_add'))
              AND COALESCE(gmv_vnd, 0) < 1000000000
+             AND zalo_phone NOT IN (
+                 SELECT DISTINCT zalo_phone FROM creators
+                 WHERE length(zalo_phone) >= 9 AND zalo_status IN ('已发好友申请', '已加好友')
+             )
+           GROUP BY zalo_phone
            ORDER BY CASE
                       WHEN source LIKE '%vip_proven%' THEN 0
                       WHEN source LIKE '%store_a%' THEN 1
@@ -1280,29 +1285,38 @@ def add_friend_batch(
                     if not apply_adds:
                         continue
 
-                    # Click Zalo Web "Add Friend" icon (`data-id="btn_Main_AddFrd"` or person-plus icon near search bar)
-                    add_btn = page.locator('[data-id="btn_Main_AddFrd"], i.fa-User-Add, [title*="Thêm bạn"], [title*="Add friend"]').first
-                    if add_btn.count() == 0:
-                        print("  [WARN] 未定位到 Zalo 网页端【添加好友】按钮，已停止以防误点（请截图页面供适配）。", flush=True)
-                        break
-                    add_btn.click(force=True)
-                    page.wait_for_timeout(random.randint(1200, 2000))
-
-                    # Fill phone number in modal input
-                    phone_inp = page.locator('[data-id="txt_AddFrd_Phone"], input[placeholder*="Số điện thoại"], input[placeholder*="Phone"]').first
-                    if phone_inp.count() == 0:
+                    # Click Zalo Web "Add Friend" icon (`data-id="btn_Main_AddFrd"`) with safe retry + per-item error guard
+                    try:
                         page.keyboard.press("Escape")
-                        print("  [WARN] 未定位到手机号输入框，跳过。", flush=True)
-                        break
-                    phone_inp.click(force=True)
-                    phone_inp.fill("")
-                    page.wait_for_timeout(300)
-                    phone_inp.fill(phone)
-                    page.wait_for_timeout(600)
+                        page.wait_for_timeout(300)
+                        add_btn = page.locator('[data-id="btn_Main_AddFrd"], i.fa-User-Add, [title*="Thêm bạn"], [title*="Add friend"]').first
+                        if add_btn.count() == 0:
+                            print("  [WARN] 未定位到 Zalo 网页端【添加好友】按钮，已停止以防误点。", flush=True)
+                            break
+                        add_btn.click(force=True, timeout=8000)
+                        page.wait_for_timeout(random.randint(1200, 1900))
 
-                    # Submit phone search cleanly via Enter (verified on Zalo Web 2026: opens Thông tin tài khoản modal)
-                    phone_inp.press("Enter")
-                    page.wait_for_timeout(random.randint(2200, 3500))
+                        phone_inp = page.locator('[data-id="txt_AddFrd_Phone"], input[placeholder*="Số điện thoại"], input[placeholder*="Phone"]').first
+                        if phone_inp.count() == 0 or not phone_inp.is_visible():
+                            # Retry clicking Add Friend button once in case focus was inside a chat
+                            add_btn.click(force=True, timeout=6000)
+                            page.wait_for_timeout(1400)
+                        phone_inp.wait_for(state="visible", timeout=8000)
+                        phone_inp.click(force=True, timeout=5000)
+                        phone_inp.fill("", timeout=5000)
+                        page.wait_for_timeout(300)
+                        phone_inp.fill(phone, timeout=5000)
+                        page.wait_for_timeout(600)
+                        phone_inp.press("Enter", timeout=5000)
+                        page.wait_for_timeout(random.randint(2200, 3400))
+                    except Exception as step_exc:
+                        print(f"  [WARN] @{h} ({phone}) 弹窗/输入超时跳过，继续下一位: {step_exc}", flush=True)
+                        try:
+                            page.keyboard.press("Escape")
+                            page.wait_for_timeout(400)
+                        except Exception:
+                            pass
+                        continue
 
                     # Click Add Friend (`Kết bạn` — Zalo Web 2026 uses <div data-translate-inner="STR_PROFILE_ADD_FRIEND">)
                     kb_btn = page.locator('[data-translate-inner="STR_PROFILE_ADD_FRIEND"], [data-id="btn_UserProfile_AddFrd"], .z--btn--v2:has-text("Kết bạn"), button:has-text("Add friend")').first
@@ -1331,6 +1345,7 @@ def add_friend_batch(
                                 (hl, nick or h, "outbound_friend_req", "S0_ADD_FRIEND_WARM_ZERO_AD", phone, greeting, 0, _now_vn()),
                             )
                             conn.commit()
+                            _save_state_atomic(state)
                             added_list.append({"handle": h, "phone": phone, "gmv": gmv})
                             print(f"  [✅ 已发送好友申请] @{h} ({phone}) | 今日累计 {already_today}/{daily_hard_cap}", flush=True)
                     else:
