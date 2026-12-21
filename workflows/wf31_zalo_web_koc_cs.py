@@ -39,21 +39,20 @@ PROFILE_DIR = ROOT / "config" / "zalo_web_profile"
 STATE_PATH = ROOT / "config" / "wf31_zalo_cs_state.json"
 LOOP_LOCK_PATH = ROOT / "config" / "wf31_zalo_loop.lock"
 COMMITMENTS_PATH = ROOT / "config" / "zalo_vip_commitments.json"
-CATALOG_POSTER_PATH = ROOT / "tri_agent_hub" / "shared_files" / "koc_5sku_catalog_card_vi.jpg"
+CATALOG_POSTER_PATH = ROOT / "tri_agent_hub" / "shared_files" / "koc_4hero_v5_catalog_card_vi.jpg"
 AI_VISION_CFG_PATH = ROOT / "config" / "ai_vision.json"
 ZALO_URL = "https://chat.zalo.me/"
 VN_TZ = timezone(timedelta(hours=7))
 
-# Zero-Friction TikTok App Search Guide + 5 Live Product IDs (ONLY used in Stage S4_COLLAB_CLOSE
-# when the creator explicitly asks for links / product IDs / commission! NEVER sent in S0/S1/S2!).
+# Zero-Friction TikTok App Search Guide + 4 New Free-Sample Hero SKUs (ONLY used in Stage S4_COLLAB_CLOSE
+# when the creator explicitly asks for links / product IDs / commission / samples! NEVER sent in S0/S1/S2!).
 DIRECT_SHOWCASE_LINKS_VI = (
     "Cách tìm sản phẩm nhanh nhất trên app TikTok (vì link web mở từ Zalo đôi lúc bị chặn):\n"
-    "Mở app TikTok -> TikTok Shop cho nhà sáng tạo -> Sàn sản phẩm -> tìm tên shop: Kim Cát Tâm Điện (hoặc dán mã ID):\n"
-    "• Mút nhám tẩy cặn canxi kính nhà tắm (17.9K · HH 15% + Ads 7% · có duyệt mẫu trên TikTok): 1739046218178463118\n"
-    "• Khăn lưới bạc 1 lớp không dính dầu mỡ (19K/10m · HH 15% + Ads 7%): 1738679748299097486\n"
-    "• Dao tỉa lông mày 2 đầu có lược chải (17K · HH 16% + Ads 7%): 1738703397814371726\n"
-    "• Giá đỡ laptop mini hợp kim 7mm (37K · HH 16% + Ads 7%): 1738967337902704014\n"
-    "• Bông rửa mặt oval có quai cầm (17K · HH 15% + Ads 7%): 1738967422904927630"
+    "Mở app TikTok -> TikTok Shop cho nhà sáng tạo -> Sàn sản phẩm -> tìm tên shop: Kim Cát Tâm Điện (hoặc dán mã ID — cả 4 mã MỚI đều đang MỞ MẪU MIỄN PHÍ + HH 15% + Ads GMV Max 7%):\n"
+    "• Máy tẩy lông thủy tinh Nano V12 trắng (64K–107K · Mẫu Miễn Phí · HH 15% + Ads 7%): 1739227277968115086\n"
+    "• Lược tạo phồng chân tóc 2 tầng xám có hộp (44K–105K · Mẫu Miễn Phí · HH 15% + Ads 7%): 1739046694427854222\n"
+    "• Mút PU thoa kem dưỡng thể cỡ đại 10x15cm (64K–150K · Mẫu Miễn Phí · HH 15% + Ads 7%): 1739046736000812430\n"
+    "• Mút nhám tẩy cặn canxi kính nhà tắm (17.9K–114K · Mẫu Miễn Phí · HH 15% + Ads 7%): 1739046218178463118"
 )
 
 # ── 6-Stage Domestic Private-Domain Warm Templates (ZERO hard-sell ads in S0/S1/S2!) ──
@@ -102,14 +101,22 @@ def _infer_relationship_stage(
         return "S5_NURTURE"
 
     # S4: Creator explicitly initiated business closing (shared @handle, asked for link/commission/sample/script/booking/payment)
+    # OR already completed S3_SOFT_VALUE and asks for details/images/picks a SKU/demo policy!
     s4_signals = (
         "gửi link", "xin link", "link ap", "link aff", "link sp", "gắn link", "lời mời", "mã id", "id sản phẩm",
         "hoa hồng", "chiết khấu", "tăng hoa hồng", "xin mẫu", "nhận mẫu", "gửi mẫu", "sample", "mẫu free",
+        "yêu cầu mẫu", "không cung cấp mẫu", "ko cung cấp mẫu", "mẫu miễn phí", "mẫu hoàn tiền",
         "kịch bản", "script", "booking", "cast", "báo giá", "ratecard", "rate card",
         "chuyển khoản", "stk", "ngân hàng", "hoàn tiền", "hoàn 40k", "đủ 3 đơn", "khiếu nại",
         "địa chỉ", "phường", "quận", "tphcm", "tp.hcm", "hà nội", "gửi trực tiếp",
     )
+    s3_to_s4_signals = (
+        "gửi ảnh", "gửi hình", "xem hình", "xem ảnh", "gửi thông tin", "cho xem", "tham khảo",
+        "tẩy lông", "lược", "mút pu", "mút tẩy", "bông rửa mặt", "dao tỉa", "khăn lưới", "demo", "chọn mã",
+    )
     if extracted_handle or any(k in low for k in s4_signals) or prev_stage == "S4_COLLAB_CLOSE":
+        return "S4_COLLAB_CLOSE"
+    if prev_stage == "S3_SOFT_VALUE" and (any(k in low for k in s3_to_s4_signals) or me_count >= 3):
         return "S4_COLLAB_CLOSE"
 
     # S3: Creator explicitly asks to see products / how collab works OR already warmed up (>=2 mutual turns)
@@ -416,12 +423,11 @@ def _generate_llm_conversational_reply(
             stage_instruction = (
                 "GIAI ĐOẠN HIỆN TẠI: S3_SOFT_VALUE (GỢI Ý NHẸ NHÀNG KIỂU TƯ VẤN — KHÔNG ÉP, KHÔNG ĐỔ Ồ ẠT MÃ ID!)\n"
                 "- Đã làm quen xong hoặc KOC vừa hỏi 'bên bạn có sản phẩm gì / cho xem mẫu'.\n"
-                "- Chọn đúng 2-3 món hợp gu nhất với mảng KOC đang làm (KHÔNG cần liệt kê dồn dập bảng giá hay ép gắn giỏ):\n"
-                "  • Mảng gia dụng/nhà cửa: Mút nhám tẩy cặn canxi kính nhà tắm (nhỏ gọn, quay thực tế siêu đã mắt, có hỗ trợ mẫu trên TikTok) & Khăn lưới bạc 1 lớp không dính dầu mỡ.\n"
-                "  • Mảng làm đẹp/chăm sóc cá nhân: Dao tỉa lông mày 2 đầu có lược chải & Bông rửa mặt oval có quai cầm.\n"
-                "  • Mảng văn phòng/sinh viên: Giá đỡ laptop mini hợp kim 7mm.\n"
-                "- Văn phong 2-4 câu tự nhiên, thân thiện: giới thiệu ngắn gọn công dụng dễ quay rồi hỏi nhẹ 'nếu bạn thấy món nào hợp kênh thì nhắn mình gửi ảnh và thông tin chi tiết tham khảo trước nha, hợp thì làm không áp lực đâu ạ 😊'.\n"
-                "- Chưa cần đổ nguyên bảng 5 mã ID trừ khi KOC yêu cầu rõ."
+                "- Chọn đúng 2-3 món hợp gu nhất trong 4 MÃ MỚI ĐANG MỞ MẪU MIỄN PHÍ:\n"
+                "  • Mảng làm đẹp/chăm sóc cá nhân/skincare: Máy tẩy lông thủy tinh Nano trắng V12, Lược tạo phồng chân tóc 2 tầng xám có hộp, Mút PU thoa kem dưỡng thể cỡ đại.\n"
+                "  • Mảng gia dụng/nhà cửa: Mút nhám tẩy cặn canxi kính nhà tắm (quay Trước/Sau siêu đã mắt).\n"
+                "- Văn phong 2-4 câu tự nhiên, thân thiện: giới thiệu ngắn gọn rồi hỏi nhẹ 'nếu bạn thấy món nào hợp kênh thì nhắn mình gửi ảnh và mã ID tham khảo trước nha, hợp thì làm không áp lực đâu ạ 😊'.\n"
+                "- TUYỆT ĐỐI KHÔNG lặp lại nguyên văn câu trước đó mình đã gửi trong lịch sử chat!"
             )
         elif stage == "S5_NURTURE":
             stage_instruction = (
@@ -431,16 +437,16 @@ def _generate_llm_conversational_reply(
             )
         else:  # S4_COLLAB_CLOSE
             stage_instruction = (
-                "GIAI ĐOẠN HIỆN TẠI: S4_COLLAB_CLOSE (KOC ĐÃ CHỦ ĐỘNG HỎI LINK / HOA HỒNG / MẪU / GỬI ID -> CUNG CẤP THÔNG TIN RÕ RÀNG, CHÂN THÀNH, KHÔNG HỨA SUÔNG)\n"
+                "GIAI ĐOẠN HIỆN TẠI: S4_COLLAB_CLOSE (KOC ĐÃ CHỦ ĐỘNG HỎI LINK / ẢNH / HOA HỒNG / MẪU / GỬI ID -> CUNG CẤP THÔNG TIN RÕ RÀNG, CHÂN THÀNH, KHÔNG LẶP LẠI CÂU CŨ)\n"
                 "- KHÔNG chỉ quăng URL shop.tiktok.com (hay bị Zalo webview chặn). Luôn hướng dẫn 5 giây tìm trực tiếp trong app TikTok: Mở TikTok -> TikTok Shop cho nhà sáng tạo -> Sàn sản phẩm -> gõ 'Kim Cát Tâm Điện' (hoặc dán mã ID):\n"
-                "  1. Mút nhám tẩy cặn canxi kính nhà tắm (17.9K · HH 15% + Ads 7% · mã mới có duyệt mẫu free trên TikTok): 1739046218178463118\n"
-                "  2. Khăn lưới bạc 1 lớp không dính dầu mỡ (19K/10m · HH 15% + Ads 7%): 1738679748299097486\n"
-                "  3. Dao tỉa lông mày 2 đầu có lược chải (17K · HH 16% + Ads 7%): 1738703397814371726\n"
-                "  4. Giá đỡ laptop mini hợp kim 7mm (37K · HH 16% + Ads 7%): 1738967337902704014\n"
-                "  5. Bông rửa mặt oval có quai cầm (17K · HH 15% + Ads 7%): 1738967422904927630\n"
+                "  1. Máy tẩy lông thủy tinh Nano V12 trắng (64K–107K · Mẫu Miễn Phí · HH 15% + Ads 7%): 1739227277968115086\n"
+                "  2. Lược tạo phồng chân tóc 2 tầng xám có hộp (44K–105K · Mẫu Miễn Phí · HH 15% + Ads 7%): 1739046694427854222\n"
+                "  3. Mút PU thoa kem dưỡng thể cỡ đại 10x15cm (64K–150K · Mẫu Miễn Phí · HH 15% + Ads 7%): 1739046736000812430\n"
+                "  4. Mút nhám tẩy cặn canxi kính nhà tắm (17.9K–114K · Mẫu Miễn Phí · HH 15% + Ads 7%): 1739046218178463118\n"
                 "- Chính sách minh bạch 100%:\n"
-                "  • Hợp tác mở sẵn HH chuẩn 15-16% + HH Ads GMV Max 7% (cao hơn mặt bằng 5%) + có Mua hoàn tiền (đủ 3 đơn hoàn tiền mẫu trên TikTok).\n"
-                "  • Riêng Mút nhám tẩy cặn kính (1739046218178463118) đang có duyệt mẫu miễn phí trên TikTok. Với 4 mã cũ, nếu KOC hỏi xin mẫu -> giải thích chân thành 4 mã cũ hiện tắt gửi mẫu free để giữ ngân sách đẩy Ads 7% & ưu tiên mẫu cho mã mới, KOC có thể chọn chế độ Mua hoàn mẫu trên TikTok hoặc nếu có sẵn đồ tương tự thì gắn link quay luôn cho nhanh.\n"
+                "  • Cả 4 mã MỚI NHẤT trên đều đang MỞ DUYỆT MẪU MIỄN PHÍ 100% trên TikTok Shop + Hoa hồng chuẩn 15% + Hoa hồng Ads GMV Max 7% (+2% so với mặt bằng).\n"
+                "  • Không bắt check demo cầu kỳ; KOC cứ quay tự nhiên theo phong cách kênh là tốt nhất.\n"
+                "  • Hỏi nhẹ @ID TikTok của KOC (nếu chưa có) để shop gửi thẳng lời mời ưu tiên.\n"
                 "  • CẤM TỰ Ý HỨA GỬI MẪU NGOÀI SÀN VỀ ĐỊA CHỈ NHÀ RIÊNG! Nếu KOC gửi địa chỉ / hỏi phí booking / hoàn tiền / khiếu nại -> cảm ơn nhẹ nhàng, báo đã chuyển quản lý xác nhận trong hôm nay và BẮT BUỘC đặt needs_boss: true."
             )
 
@@ -571,11 +577,12 @@ def _classify_and_build_reply(
         reply = _pick_warm_greeting(clean_nm, ACCEPTED_ICEBREAKERS_VI)
         return ("S2_WARM_GREETING", reply, False)
 
-    # S3_SOFT_VALUE: Consultative low-pressure product hint (NO aggressive wall of text!)
+    # S3_SOFT_VALUE: Consultative low-pressure product hint featuring our 4 NEW Free-Sample Hero SKUs
     if stage == "S3_SOFT_VALUE":
         reply = (
-            f"Dạ bên kho Bình Dương nhà mình chủ yếu làm mấy món nhỏ gọn dễ quay thực tế như Mút nhám tẩy cặn canxi kính nhà tắm, Khăn lưới bạc 1 lớp rửa chén, Dao tỉa lông mày 2 đầu với Bông rửa mặt có quai cầm đó {clean_nm} ạ 😊\n"
-            "Nếu bạn thấy món nào hợp gu kênh thì nhắn mình gửi ảnh với thông tin chi tiết xem tham khảo trước nha, hợp thì làm không áp lực đâu ạ!"
+            f"Dạ bên kho Bình Dương nhà mình vừa về 4 mã mới cực dễ quay thực tế và đều đang mở mẫu miễn phí cho KOC đó {clean_nm} ạ 😊 "
+            "(Máy tẩy lông thủy tinh Nano, Lược tạo phồng chân tóc 2 tầng có hộp, Mút PU thoa kem body cỡ đại và Mút tẩy cặn canxi kính nhà tắm).\n"
+            "Nếu bạn thấy món nào hợp gu kênh thì nhắn mình gửi ảnh và mã ID tham khảo trước nha, hợp thì làm không áp lực đâu ạ!"
         )
         return ("S3_SOFT_CATALOG_INTRO", reply, False)
 
@@ -597,14 +604,15 @@ def _classify_and_build_reply(
 
     if any(k in low for k in ("mẫu", "sample", "nhận mẫu", "xin mẫu", "hoa hồng")):
         reply = (
-            f"Dạ mình chia sẻ thẳng thắn để {clean_nm} dễ cân nhắc nha 😊 Hiện shop Kim Cát Tâm Điện đang mở sẵn hoa hồng chuẩn 15-16% + hoa hồng Ads GMV Max 7% (cao hơn mặt bằng 5%) cho cả 5 mã.\n"
-            "Riêng mã mới Mút nhám tẩy cặn canxi kính (17.9K · ID: 1739046218178463118) đang có duyệt mẫu miễn phí trên TikTok; còn 4 mã cũ shop ưu tiên chế độ Mua hoàn mẫu trên TikTok (đủ 3 đơn hoàn tiền) để dồn ngân sách đẩy Ads 7% cho clip của bạn.\n"
-            "Bạn thích thử mã nào cứ nhắn mình gửi hướng dẫn tìm mã trên app nhé ạ!"
+            f"Dạ mình chia sẻ thẳng thắn để {clean_nm} dễ cân nhắc nha 😊 Hiện shop Kim Cát Tâm Điện đang MỞ MẪU MIỄN PHÍ 100% + HH chuẩn 15% + Ads GMV Max 7% cho cả 4 mã MỚI NHẤT:\n"
+            + DIRECT_SHOWCASE_LINKS_VI
+            + "\nBạn ưng mã nào cứ nhắn mình @ID TikTok để shop gửi lời mời ưu tiên duyệt mẫu ngay nhé ạ!"
         )
         return ("S4_TRANSPARENT_POLICY", reply, False)
 
     reply = (
-        f"Dạ cảm ơn {clean_nm} đã quan tâm nha 😊 Bạn muốn xem kỹ mã nào bên mình (Mút tẩy cặn kính / Khăn lưới bạc / Dao tỉa mày / Bông rửa mặt / Giá đỡ laptop) cứ nhắn tên để mình gửi thông tin chi tiết nhé!"
+        f"Dạ cảm ơn {clean_nm} đã quan tâm nha 😊 Hiện bên kho có 4 mã mới đang mở mẫu miễn phí (Tẩy lông Nano / Lược tạo phồng 2 tầng / Mút PU thoa kem body / Mút tẩy cặn canxi kính), "
+        "bạn nhắn mình @ID TikTok hoặc mã bạn thích để mình gửi lời mời ưu tiên ngay nhé!"
     )
     return ("S4_POLITE_ASSIST", reply, False)
 
@@ -830,6 +838,13 @@ def _inspect_and_reply_open_chat(
         )
 
     low_msg = combined_msg.lower()
+    # Hard Opt-Out / Frustration Stop Guard: NEVER auto-spam a creator who expressed annoyance or declined!
+    if any(k in low_msg for k in ("khỏi hợp tác", "không hợp tác", "ko hợp tác", "nhắn hoài", "nhắn mãi", "đừng nhắn", "làm phiền", "block", "hủy kết bạn")):
+        print(f"  [🛑 WF31 OPT-OUT GUARD] {zalo_name} expressed opt-out/frustration -> staying SILENT & escalating to Boss!", flush=True)
+        replied_fps[fp] = _now_vn()
+        _save_state_atomic(state)
+        _alert_boss_hub(zalo_name, f"[OPT-OUT/停发保护] {combined_msg}", handle)
+        return False
     if any(k in low_msg for k in ("vt.tiktok.com", "tiktok.com/", "đã đăng", "lên clip", "lên video", "xong video", "link video")):
         _record_commitment(
             commitment_type="boost_50k_explore",
@@ -889,6 +904,27 @@ def _inspect_and_reply_open_chat(
             stage=cur_stage,
         )
     reply_txt = (reply_txt or "").replace("**", "").replace("`", "")
+
+    # Hard Anti-Repeat Guard: NEVER send a reply whose opening 55 chars duplicate our own recent outgoing message!
+    recent_me_texts = [_strip_zalo_reaction_noise(m["t"]) for m in real_msgs if m.get("isMe")][-3:]
+    norm_new = re.sub(r"\s+", " ", reply_txt).strip().lower()
+    if any(norm_new[:55] and norm_new[:55] in re.sub(r"\s+", " ", old_t).strip().lower() for old_t in recent_me_texts):
+        print(f"  [🛡️ WF31 ANTI-REPEAT GUARD] Blocked duplicate template for {zalo_name} -> switching to fresh S4 direct showcase!", flush=True)
+        if cur_stage != "S4_COLLAB_CLOSE" and not any("1739227277968115086" in t for t in recent_me_texts):
+            cur_stage = "S4_COLLAB_CLOSE"
+            intent = "S4_ANTI_REPEAT_SHOWCASE"
+            reply_txt = (
+                f"Dạ mình gửi thẳng thông tin 4 mã mới đang mở mẫu miễn phí để {zalo_name} tiện xem luôn nha 😊\n"
+                + DIRECT_SHOWCASE_LINKS_VI
+                + "\nBạn ưng mã nào cứ nhắn mình @ID TikTok để mình gửi lời mời ưu tiên ngay ạ!"
+            )
+        else:
+            # Already sent showcase too -> stay silent & escalate to human instead of looping!
+            replied_fps[fp] = _now_vn()
+            _save_state_atomic(state)
+            _alert_boss_hub(zalo_name, f"[防复读转人工] {combined_msg}", handle)
+            return False
+
     print(f"  [⚡ INSTANT INBOUND | {cur_stage}] {zalo_name} (handle=@{handle or '?'}) | intent={intent} | msg={combined_msg[:80]}", flush=True)
 
     if apply_replies:
@@ -897,7 +933,13 @@ def _inspect_and_reply_open_chat(
             time.sleep(random.uniform(1.6, 3.0))  # Natural human reply rhythm
             inp.click(force=True)
             page.wait_for_timeout(200)
-            page.keyboard.insert_text(reply_txt)
+            lines = reply_txt.split("\n")
+            for li, line in enumerate(lines):
+                if line:
+                    page.keyboard.insert_text(line)
+                if li < len(lines) - 1:
+                    page.keyboard.press("Shift+Enter")
+                    page.wait_for_timeout(50)
             page.wait_for_timeout(350)
             page.keyboard.press("Enter")
             page.wait_for_timeout(900)
