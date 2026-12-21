@@ -29,6 +29,7 @@ import time
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "workflows"))
 from cdp_lock import acquire_cdp_lock, ensure_cdp_browser, install_bytedance_blocker
+from captcha_desktop_alert import desktop_alert_captcha_wait
 import codex_isolation_guard as codex_guard
 
 PROFILE_DIR = ROOT / "config/seller_browser_profile"
@@ -1132,8 +1133,15 @@ def run_outreach(
 
                 while sent_this_prod < rem_prod and ws_idx < len(work_stages):
                     if _check_captcha(page):
-                        print("⚠️ 检测到安全验证/滑块，按合规红线自动暂停！", flush=True)
-                        return
+                        print("⚠️ 检测到安全验证/滑块，正在置顶浏览器并弹出桌面提醒窗请老板手动处理...", flush=True)
+                        if not desktop_alert_captcha_wait(
+                            page,
+                            port=cdp_port,
+                            context_label=f"WF3 达人建联 ({prof['name_zh']})",
+                            check_still_captcha=lambda: _check_captcha(page),
+                        ):
+                            print("⏹️ 老板未继续/滑块仍在，按合规红线安全退出。", flush=True)
+                            return
 
                     levels, stage_label, cats, sort_by, search_kw = work_stages[ws_idx]
                     band_key = _tier_band_key(levels)

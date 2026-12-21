@@ -1,0 +1,148 @@
+{
+  "version": "1.0",
+  "effective_date_vn": "2026-12-21",
+  "shop_name": "Kim Cát Tâm Điện",
+  "shop_id": "7494953502464379278",
+  "boss_strategic_mandate": "稳扎稳打单品亏损封顶￥3,000，重私域达人沉淀与高毛利选品，投流仅作放大器；30天沉淀1,000位实拍KOC资产",
+  "fx_vnd_per_rmb": 3650,
+  "per_sku_test_stop_loss": {
+    "max_net_loss_rmb": 3000,
+    "max_net_loss_vnd": 10950000,
+    "budget_split_rmb": {
+      "free_sample_shipping_and_cogs_rmb": 1200,
+      "gmv_max_test_burn_rmb": 1500,
+      "visual_and_video_test_reserve_rmb": 300
+    },
+    "hard_kill_triggers": [
+      "累计单品真实净亏损达到 ￥3,000 RMB (~10.95M₫) 且 7 天滚动实结 ROI 未达保本线 -> 强制停投停样",
+      "首波寄出 30 个免费样后真实交片率 < 40% 或 0 条自然出单视频 -> 暂停该品寄样，复盘选品/话术",
+      "商品卡 7 天自然/付费 CVR < 10% 且连续 2 版 V5 主图迭代无改善 -> 判定选品不成立，直接止损"
+    ],
+    "scale_up_green_lights": [
+      "跑出 >= 2 条真实达人出单视频 + 7 天滚动实结 ROI >= 保本 ROI × 1.15 -> 解锁放大预算",
+      "高客单价(>=44K–150K₫)单品毛利率(扣平台费+标佣后) >= 35% -> 优先倾斜私域与 Ads 预算"
+    ]
+  },
+  "koc_1000_asset_target": {
+    "start_date_vn": "2026-12-21",
+    "target_date_vn": "2027-01-20",
+    "target_days": 30,
+    "north_star_verified_real_shooters_in_crm": 1000,
+    "north_star_contactable_zalo_or_email": 500,
+    "north_star_active_zalo_friends_or_group": 350,
+    "north_star_repeat_video_shooters_vip": 150,
+    "daily_acquisition_cadence": {
+      "new_verified_real_shooters_imported_per_day": 25,
+      "platform_targeted_invites_lv04_per_day": 150,
+      "zalo_outbound_warm_adds_per_account_per_day": 20,
+      "zalo_passive_inbound_from_invites_and_cards_per_day": 15,
+      "recommended_zalo_work_accounts_for_1000_friends": 3
+    },
+    "private_domain_rules": {
+      "zero_hard_sell_on_s0_s1_s2": true,
+      "anti_repeat_and_optout_guard": true,
+      "vip_group_hook": "Kim Cát VIP KOC Bình Dương: 优先免费样 + 标佣15% + Ads GMV Max 7%-9% + 爆款脚本 + 不卡demo"
+    }
+  },
+  "eight_roles_charter": [
+    {
+      "role_id": "R1_CFO_SELECTION",
+      "name": "选品与利润财务总控 (CFO + 选品官)",
+      "owner": "Antigravity + WF13/WF22/WF32",
+      "cadence": "每日算账 + 每周选品评审",
+      "primary_kpis": ["单品累计净亏 <= ￥3,000", "客单价 >= 44K-150K₫", "真实结算净利率 > 0%"],
+      "veto_power": true
+    },
+    {
+      "role_id": "R2_PRIVATE_POOL_CRM",
+      "name": "私域达人池总管 (1,000 KOC 资产库)",
+      "owner": "WF30 + WF31 + WF32",
+      "cadence": "10秒被动秒回 + 每日20人/号暖加 + 每周VIP群新品抢先测",
+      "primary_kpis": ["30天达人资产 >= 1,000", "Zalo回复率 >= 35%", "复拍率 >= 25%"]
+    },
+    {
+      "role_id": "R3_COMPETITOR_KOC_HUNTER",
+      "name": "竞品实拍达人猎手 (精准挖矿)",
+      "owner": "WF3 / WF3C + FastMoss",
+      "cadence": "每日挖竞品爆单实拍达人 + Lv0-4无限定邀 + Lv5-8抽Zalo入私域",
+      "primary_kpis": ["实拍验证率 100%", "Lv0-4日邀 >= 150", "Lv5-8有效Zalo新增 >= 15/天"]
+    },
+    {
+      "role_id": "R4_SAMPLE_GATEKEEPER",
+      "name": "寄样风控与交片催收官",
+      "owner": "WF6C + WF6D",
+      "cadence": "每日严审样单 + T+7/T+12 自动催片 + 出单达人转VIP",
+      "primary_kpis": ["单品样费 <= ￥1,200", "真实交片率 >= 60%", "白嫖拦截率 100%"]
+    },
+    {
+      "role_id": "R5_VISUAL_PDP_TITLE",
+      "name": "视觉主图详情与标题转化官",
+      "owner": "Antigravity + Codex 交叉验收",
+      "cadence": "上新V5锁实物出图 + 7天商品卡CTR/CVR复盘赛马",
+      "primary_kpis": ["商品卡 CTR >= 2.5%", "商品卡 CVR >= 15%", "0货不对板/0越语乱码"]
+    },
+    {
+      "role_id": "R6_VIRAL_VIDEO_LAB",
+      "name": "跨类目爆款拆解与自产视频工坊",
+      "owner": "4080产线 + Codex编导 + GPU审片官",
+      "cadence": "持续拆解跨类目高ROI爆款入knowledge_base + 7天GMV Max赛马淘汰",
+      "primary_kpis": ["审片 >= 85分才上线", "2s留存 >= 75%", "7天真实出单ROI达标"]
+    },
+    {
+      "role_id": "R7_GMVMAX_AMPLIFIER",
+      "name": "投流放大与风控守卫 (仅做放大器)",
+      "owner": "WF12 + WF19D",
+      "cadence": "3-7天窗口调优（禁1小时听风就是雨）+ 探索加热即关守卫",
+      "primary_kpis": ["无盈利视频不强烧", "7天实结ROI >= 保本线", "单品测试烧钱 <= ￥1,500"]
+    },
+    {
+      "role_id": "R8_SHOP_HEALTH_CS",
+      "name": "买家客服与店评体验守卫",
+      "owner": "WF28",
+      "cadence": "日常巡检差评抢救 + 合规买家客服",
+      "primary_kpis": ["店铺体验分 >= 4.7", "0恶意中差评漏处理"]
+    }
+  ],
+  "tracked_hero_skus": [
+    {
+      "code": "#01B",
+      "product_id": "1739046218178463118",
+      "name": "浴室除垢魔力擦",
+      "stage": "现货试水",
+      "unit_cost_rmb": 0.40,
+      "price_band_vnd": "17.9K-114K",
+      "max_loss_rmb": 3000,
+      "status": "ACTIVE"
+    },
+    {
+      "code": "#N8",
+      "product_id": "1739227277968115086",
+      "name": "纳米玻璃脱毛器 V12",
+      "stage": "在途备货(12/24-25到仓)",
+      "unit_cost_rmb": 1.76,
+      "price_band_vnd": "64K-107K",
+      "max_loss_rmb": 3000,
+      "status": "PRE_LAUNCH_OUTREACH"
+    },
+    {
+      "code": "#06",
+      "product_id": "1739046694427854222",
+      "name": "透灰分层魔力梳(盒装)",
+      "stage": "在途备货(12/24-25到仓)",
+      "unit_cost_rmb": 1.40,
+      "price_band_vnd": "44K-105K",
+      "max_loss_rmb": 3000,
+      "status": "PRE_LAUNCH_OUTREACH"
+    },
+    {
+      "code": "#04",
+      "product_id": "1739046736000812430",
+      "name": "PU身体乳涂抹扑(10x15cm)",
+      "stage": "在途备货(12/24-25到仓)",
+      "unit_cost_rmb": 2.44,
+      "price_band_vnd": "64K-150K",
+      "max_loss_rmb": 3000,
+      "status": "PRE_LAUNCH_OUTREACH"
+    }
+  ]
+}
