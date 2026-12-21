@@ -44,15 +44,22 @@ AI_VISION_CFG_PATH = ROOT / "config" / "ai_vision.json"
 ZALO_URL = "https://chat.zalo.me/"
 VN_TZ = timezone(timedelta(hours=7))
 
-# Zero-Friction TikTok App Search Guide + 4 New Free-Sample Hero SKUs (ONLY used in Stage S4_COLLAB_CLOSE
-# when the creator explicitly asks for links / product IDs / commission / samples! NEVER sent in S0/S1/S2!).
+# Zero-Friction Direct TikTok Product Links + App Search Guide for ALL 4 Free-Sample Hero SKUs (Stage S4_COLLAB_CLOSE)
 DIRECT_SHOWCASE_LINKS_VI = (
-    "Cách tìm sản phẩm nhanh nhất trên app TikTok (vì link web mở từ Zalo đôi lúc bị chặn):\n"
-    "Mở app TikTok -> TikTok Shop cho nhà sáng tạo -> Sàn sản phẩm -> tìm tên shop: Kim Cát Tâm Điện (hoặc dán mã ID — cả 4 mã MỚI đều đang MỞ MẪU MIỄN PHÍ + HH 15% + Ads GMV Max 7%):\n"
-    "• Máy tẩy lông thủy tinh Nano V12 trắng (64K–107K · Mẫu Miễn Phí · HH 15% + Ads 7%): 1739227277968115086\n"
-    "• Lược tạo phồng chân tóc 2 tầng xám có hộp (44K–105K · Mẫu Miễn Phí · HH 15% + Ads 7%): 1739046694427854222\n"
-    "• Mút PU thoa kem dưỡng thể cỡ đại 10x15cm (64K–150K · Mẫu Miễn Phí · HH 15% + Ads 7%): 1739046736000812430\n"
-    "• Mút nhám tẩy cặn canxi kính nhà tắm (17.9K–114K · Mẫu Miễn Phí · HH 15% + Ads 7%): 1739046218178463118"
+    "Mình gửi bạn link sản phẩm + mã ID để đăng ký MẪU MIỄN PHÍ 0Đ trực tiếp trên TikTok Shop (cả 4 mã đều HH 15% + Ads GMV Max 7%):\n"
+    "1) Lược tạo phồng chân tóc 2 tầng xám có hộp (44K–105K · Mẫu Miễn Phí 0Đ):\n"
+    "   ID: 1739046694427854222\n"
+    "   Link: https://shop.tiktok.com/view/product/1739046694427854222?region=VN&locale=vi-VN\n"
+    "2) Mút PU thoa kem dưỡng thể cỡ đại 10x15cm (64K–150K · Mẫu Miễn Phí 0Đ):\n"
+    "   ID: 1739046736000812430\n"
+    "   Link: https://shop.tiktok.com/view/product/1739046736000812430?region=VN&locale=vi-VN\n"
+    "3) Máy tẩy lông thủy tinh Nano V12 trắng (64K–107K · Mẫu Miễn Phí 0Đ):\n"
+    "   ID: 1739227277968115086\n"
+    "   Link: https://shop.tiktok.com/view/product/1739227277968115086?region=VN&locale=vi-VN\n"
+    "4) Mút nhám tẩy cặn canxi kính nhà tắm (17.9K–114K · Mẫu Miễn Phí 0Đ):\n"
+    "   ID: 1739046218178463118\n"
+    "   Link: https://shop.tiktok.com/view/product/1739046218178463118?region=VN&locale=vi-VN\n"
+    "(Nếu Zalo mở link bị chậm, bạn mở app TikTok -> TikTok Shop cho nhà sáng tạo -> Sàn sản phẩm -> gõ tên shop 'Kim Cát Tâm Điện' hoặc dán mã ID là thấy ngay nút Yêu cầu mẫu miễn phí nhé!)"
 )
 
 # ── 6-Stage Domestic Private-Domain Warm Templates (ZERO hard-sell ads in S0/S1/S2!) ──
@@ -96,8 +103,21 @@ def _infer_relationship_stage(
     me_count = sum(1 for m in real_msgs if m.get("isMe"))
     in_count = sum(1 for m in real_msgs if not m.get("isMe"))
 
-    # S5: Video submitted / already posted -> celebrate & nurture
-    if any(k in low for k in ("vt.tiktok.com", "tiktok.com/", "đã đăng", "lên clip", "lên video", "xong video", "link video")):
+    # S5: Video ALREADY posted / submitted — STRICT check!
+    # NEVER trigger on future-tense promises like "gửi mẫu mình lên clip / quay video" when requesting a sample!
+    asking_sample = any(
+        k in low
+        for k in (
+            "xin mẫu", "nhận mẫu", "gửi mẫu", "yêu cầu mẫu", "đăng ký mẫu", "duyệt mẫu",
+            "mẫu miễn phí", "mẫu free", "sample", "xin link", "gửi link", "chọn mẫu",
+        )
+    )
+    has_video_url = any(k in low for k in ("vt.tiktok.com/", "/video/", "vm.tiktok.com/"))
+    has_past_posted = any(
+        k in low
+        for k in ("đã đăng clip", "đã đăng video", "đã lên clip", "đã lên video", "em đăng rồi", "mình đăng rồi", "đăng xong rồi", "xong video rồi", "gửi link video", "link clip của")
+    )
+    if has_video_url or (has_past_posted and not asking_sample):
         return "S5_NURTURE"
 
     # S4: Creator explicitly initiated business closing (shared @handle, asked for link/commission/sample/script/booking/payment)
@@ -547,8 +567,8 @@ def _classify_and_build_reply(
         )
         return ("L2_ESCALATE_COMMITMENT", reply, True)
 
-    # S5: Video submitted / link shared -> warm appreciation + GMV Max support
-    if stage == "S5_NURTURE" or any(k in low for k in ("vt.tiktok.com", "tiktok.com/", "lên clip", "lên video", "đăng bài", "đã đăng", "xong video", "link video")):
+    # S5: Video ALREADY posted / URL shared -> warm appreciation + GMV Max support (NEVER on sample requests!)
+    if stage == "S5_NURTURE":
         reply = (
             f"Quá xịn luôn cảm ơn {clean_nm} nhiều nha! 🎉 Mình đã lưu lại link clip của bạn để theo dõi và hỗ trợ đẩy tương tác Ads GMV Max nhé. "
             "Bạn tiện tay kiểm tra giúp mình xem đã bật Ủy quyền hàng loạt Ads chưa nha, có gì cần hỗ trợ cứ nhắn mình bất cứ lúc nào ạ ❤️"
@@ -602,13 +622,14 @@ def _classify_and_build_reply(
             base += "\n\n" + sku_script
         return ("S4_DIRECT_SHOWCASE_SENT", base, False)
 
-    if any(k in low for k in ("mẫu", "sample", "nhận mẫu", "xin mẫu", "hoa hồng")):
+    # S4: Creator specifically asks for Free Sample OR picks products to request sample -> give direct links + IDs immediately!
+    if any(k in low for k in ("mẫu", "sample", "nhận mẫu", "xin mẫu", "đăng ký", "duyệt mẫu", "hoa hồng", "lược", "tẩy lông", "mút pu", "mút nhám")):
         reply = (
-            f"Dạ mình chia sẻ thẳng thắn để {clean_nm} dễ cân nhắc nha 😊 Hiện shop Kim Cát Tâm Điện đang MỞ MẪU MIỄN PHÍ 100% + HH chuẩn 15% + Ads GMV Max 7% cho cả 4 mã MỚI NHẤT:\n"
+            f"Dạ tuyệt vời quá {clean_nm} ơi ❤️ Bên mình rất sẵn lòng hỗ trợ bạn đăng ký MẪU MIỄN PHÍ 0Đ để trải nghiệm và quay review tự nhiên nha!\n"
             + DIRECT_SHOWCASE_LINKS_VI
-            + "\nBạn ưng mã nào cứ nhắn mình @ID TikTok để shop gửi lời mời ưu tiên duyệt mẫu ngay nhé ạ!"
+            + "\nSau khi gửi yêu cầu mẫu miễn phí trên TikTok Shop xong, bạn nhắn mình 1 tiếng kèm @ID kênh để mình kiểm tra và duyệt mẫu ưu tiên sớm nhất cho bạn nhé!"
         )
-        return ("S4_TRANSPARENT_POLICY", reply, False)
+        return ("S4_FREE_SAMPLE_LINKS", reply, False)
 
     reply = (
         f"Dạ cảm ơn {clean_nm} đã quan tâm nha 😊 Hiện bên kho có 4 mã mới đang mở mẫu miễn phí (Tẩy lông Nano / Lược tạo phồng 2 tầng / Mút PU thoa kem body / Mút tẩy cặn canxi kính), "
@@ -845,7 +866,8 @@ def _inspect_and_reply_open_chat(
         _save_state_atomic(state)
         _alert_boss_hub(zalo_name, f"[OPT-OUT/停发保护] {combined_msg}", handle)
         return False
-    if any(k in low_msg for k in ("vt.tiktok.com", "tiktok.com/", "đã đăng", "lên clip", "lên video", "xong video", "link video")):
+    # Only log boost_50k_explore commitment if a real TikTok video URL was ACTUALLY submitted!
+    if any(k in low_msg for k in ("vt.tiktok.com/", "/video/", "vm.tiktok.com/")):
         _record_commitment(
             commitment_type="boost_50k_explore",
             zalo_name=zalo_name,
