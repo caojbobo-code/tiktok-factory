@@ -373,6 +373,7 @@ _LIVE_LOCK = threading.Lock()
 _NOWIN = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000) if os.name == "nt" else 0
 
 COCKPIT_SYNC_STATE_FILE = ROOT_DIR / "config" / "cockpit_sync_state.json"
+GAME_MODE_PAUSE_FLAG = ROOT_DIR / "config" / "wf0_game_mode_paused.flag"
 COCKPIT_SYNC_LOCK = threading.Lock()
 COCKPIT_SYNC_STATE: dict = {
     "running": False,
@@ -386,6 +387,10 @@ COCKPIT_SYNC_STATE: dict = {
     "last_reason": "",
     "run_count": 0,
 }
+
+
+def _is_game_mode_paused() -> bool:
+    return GAME_MODE_PAUSE_FLAG.exists()
 
 
 def _load_cockpit_sync_state():
@@ -416,8 +421,16 @@ def _save_cockpit_sync_state():
 
 def _get_cockpit_sync_state() -> dict:
     now = time.time()
+    paused = _is_game_mode_paused()
     with COCKPIT_SYNC_LOCK:
         st = dict(COCKPIT_SYNC_STATE)
+    st["paused"] = paused
+    if paused and not st.get("running"):
+        st["next_sync_in_sec"] = 0
+        st["next_sync_at"] = ""
+        st["last_status"] = "paused"
+        st["last_detail"] = "已随暂停模式静默待命（零浏览器操作）"
+        return st
     nxt = float(st.get("next_sync_ts") or 0.0)
     st["next_sync_in_sec"] = max(0, int(nxt - now)) if nxt > 0 else 0
     st["next_sync_at"] = time.strftime("%H:%M:%S", time.localtime(nxt)) if nxt > 0 else ""
@@ -449,7 +462,12 @@ def _cockpit_sync_worker(reason: str):
         pass
     results = []
     ok_cnt = 0
+    aborted_paused = False
     for name, cmd, timeout_s in steps:
+        if reason != "manual" and _is_game_mode_paused():
+            aborted_paused = True
+            results.append(f"{name}:PAUSED")
+            break
         try:
             r = subprocess.run(cmd, cwd=str(ROOT_DIR), env=sub_env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout_s, creationflags=_NOWIN)
             if r.returncode == 0:
@@ -470,13 +488,19 @@ def _cockpit_sync_worker(reason: str):
         COCKPIT_SYNC_STATE["last_duration_sec"] = dur
         COCKPIT_SYNC_STATE["last_reason"] = reason
         COCKPIT_SYNC_STATE["run_count"] = int(COCKPIT_SYNC_STATE.get("run_count") or 0) + 1
-        COCKPIT_SYNC_STATE["last_status"] = "ok" if ok_cnt == len(steps) else ("partial" if ok_cnt > 0 else "error")
-        COCKPIT_SYNC_STATE["last_detail"] = " · ".join(results)
+        if aborted_paused:
+            COCKPIT_SYNC_STATE["last_status"] = "paused"
+            COCKPIT_SYNC_STATE["last_detail"] = "已随暂停模式中止自动同步（零浏览器操作）"
+        else:
+            COCKPIT_SYNC_STATE["last_status"] = "ok" if ok_cnt == len(steps) else ("partial" if ok_cnt > 0 else "error")
+            COCKPIT_SYNC_STATE["last_detail"] = " · ".join(results)
         COCKPIT_SYNC_STATE["next_sync_ts"] = now_ts + int(COCKPIT_SYNC_STATE.get("interval_min") or 30) * 60
     _save_cockpit_sync_state()
 
 
 def _trigger_cockpit_live_sync(reason: str = "manual") -> bool:
+    if reason != "manual" and _is_game_mode_paused():
+        return False
     with COCKPIT_SYNC_LOCK:
         if COCKPIT_SYNC_STATE.get("running"):
             return False
@@ -493,6 +517,12 @@ def _cockpit_auto_sync_daemon():
     while True:
         time.sleep(15)
         try:
+            if _is_game_mode_paused():
+                with COCKPIT_SYNC_LOCK:
+                    if not COCKPIT_SYNC_STATE.get("running"):
+                        COCKPIT_SYNC_STATE["last_status"] = "paused"
+                        COCKPIT_SYNC_STATE["last_detail"] = "已随暂停模式静默待命（零浏览器操作）"
+                continue
             with COCKPIT_SYNC_LOCK:
                 running = bool(COCKPIT_SYNC_STATE.get("running"))
                 nxt = float(COCKPIT_SYNC_STATE.get("next_sync_ts") or 0.0)
