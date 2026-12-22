@@ -34,30 +34,53 @@ DEFAULT_BING_QUERIES: dict[str, list[str]] = {
         "site:tiktok.com lược chải tóc tạo phồng",
         "site:tiktok.com lược răng phân tầng",
         "site:tiktok.com lược nâng chân tóc mái",
+        "site:tiktok.com #luoctaophong",
+        "site:tiktok.com lược sấy phồng tóc mái",
         "site:tiktok.com hair volume comb root lift",
         "site:tiktok.com curved vented hair brush volume",
         "site:tiktok.com fluffy hair root comb hack",
+        "site:tiktok.com volumizing hair brush root lift",
+        "site:tiktok.com detangling curved hair brush",
+        "site:tiktok.com rib vented hair brush",
         "site:tiktok.com sisir volume rambut akar",
         "site:tiktok.com sisir penambah volume rambut",
+        "site:tiktok.com sisir lengkung anti kusut rambut",
         "site:tiktok.com หวีเพิ่มวอลลุ่มผม",
+        "site:tiktok.com หวีแปรงโค้ง ยกโคนผม",
         "site:tiktok.com cepillo volumen raiz cabello",
         "site:tiktok.com escova volume raiz cabelo",
+        "site:tiktok.com brosse volume racine cheveux",
+        "site:tiktok.com volumenbürste haaransatz",
+        "site:tiktok.com ボリューム コーム 根元 立ち上げ",
+        "site:tiktok.com 뿌리 볼륨 빗 헤어",
+        "site:tiktok.com 高颅顶 魔力梳 蓬松梳",
     ],
     "nano_hair_remover_vn": [
         "site:tiktok.com tẩy lông thủy tinh nano",
         "site:tiktok.com cục tẩy lông nano",
         "site:tiktok.com đá tẩy lông nano không đau",
         "site:tiktok.com dụng cụ tẩy lông vật lý nano",
+        "site:tiktok.com #taylongnano",
         "site:tiktok.com crystal hair eraser legs",
         "site:tiktok.com crystal hair eraser review",
+        "site:tiktok.com crystal hair eraser before after",
+        "site:tiktok.com #crystalhaireraser",
         "site:tiktok.com nano glass hair remover painless",
         "site:tiktok.com painless hair removal stone legs",
+        "site:tiktok.com magic crystal hair epilator",
         "site:tiktok.com penghilang bulu kristal nano",
         "site:tiktok.com batu penghilang bulu tanpa sakit",
+        "site:tiktok.com alat cukur bulu kristal tanpa sakit",
         "site:tiktok.com หินขัดขน นาโน",
+        "site:tiktok.com ที่ขัดขน นาโน ไม่เจ็บ",
         "site:tiktok.com borrador de vello cristal nano",
         "site:tiktok.com depilador cristal nano indolor",
         "site:tiktok.com gomme epilatoire cristal",
+        "site:tiktok.com kristall haarentferner schmerzfrei",
+        "site:tiktok.com epilatore cristallo indolore",
+        "site:tiktok.com ナノガラス 脱毛 痛くない",
+        "site:tiktok.com 크리스탈 제모기 무통",
+        "site:tiktok.com 纳米玻璃 脱毛器 无痛",
     ],
     "pu_lotion_applicator_vn": [
         "site:tiktok.com mút thoa kem body",
@@ -65,15 +88,29 @@ DEFAULT_BING_QUERIES: dict[str, list[str]] = {
         "site:tiktok.com mút bôi kem dưỡng thể",
         "site:tiktok.com miếng mút thoa kem chống thấm",
         "site:tiktok.com mút tán kem body không hút kem",
+        "site:tiktok.com mút thoa kem body chống thấm pu",
+        "site:tiktok.com miếng bôi kem body da pu",
+        "site:tiktok.com #mutthoakembody",
+        "site:tiktok.com #bongthoakembody",
         "site:tiktok.com body lotion applicator puff",
         "site:tiktok.com body lotion applicator sponge",
-        "site:tiktok.com self tan lotion applicator mitt",
+        "site:tiktok.com body lotion applicator pad",
+        "site:tiktok.com waterproof lotion applicator puff",
+        "site:tiktok.com self tan applicator mitt sponge",
+        "site:tiktok.com tanning mitt body lotion",
         "site:tiktok.com sunscreen applicator sponge puff",
+        "site:tiktok.com #lotionapplicator",
         "site:tiktok.com spons aplikator body lotion",
         "site:tiktok.com puff aplikator lotion badan",
+        "site:tiktok.com spons oles body lotion anti serap",
         "site:tiktok.com พัฟทาโลชั่น ทาผิว",
+        "site:tiktok.com ฟองน้ำทาโลชั่น ตัว",
         "site:tiktok.com aplicador crema corporal esponja",
         "site:tiktok.com esponja aplicadora hidratante corporal",
+        "site:tiktok.com gant applicateur autobronzant creme",
+        "site:tiktok.com ボディローション パフ スポンジ",
+        "site:tiktok.com 바디로션 퍼프 어플리케이터",
+        "site:tiktok.com 身体乳 涂抹扑 粉扑 防水",
     ],
     "bathroom_magic_eraser_vn": [
         "site:tiktok.com mút tẩy cặn canxi kính nhà tắm",
@@ -81,14 +118,19 @@ DEFAULT_BING_QUERIES: dict[str, list[str]] = {
         "site:tiktok.com miếng bọt biển tẩy cặn canxi",
         "site:tiktok.com mút nhám tẩy ố vòi sen inox",
         "site:tiktok.com vệ sinh vách kính nhà tắm bị ố",
+        "site:tiktok.com #taycancanxi",
         "site:tiktok.com shower glass hard water sponge eraser",
         "site:tiktok.com magic eraser shower glass limescale",
         "site:tiktok.com hard water stains glass door hack",
         "site:tiktok.com emery sponge bathroom faucet cleaning",
+        "site:tiktok.com glass water spot remover sponge",
         "site:tiktok.com bersihkan kerak air kaca kamar mandi spons",
         "site:tiktok.com spons ajaib kerak keran air",
         "site:tiktok.com ขัดคราบหินปูนกระจกห้องน้ำ ฟองน้ำ",
         "site:tiktok.com limpiar sarro mampara ducha esponja",
+        "site:tiktok.com 鏡 ウロコ取り スポンジ 浴室",
+        "site:tiktok.com 욕실 물때 제거 스펀지 거울",
+        "site:tiktok.com 浴室 玻璃 水垢擦 魔力擦",
     ],
 }
 
@@ -97,42 +139,72 @@ DEFAULT_META_EXACT_QUERIES: dict[str, list[tuple[str, str]]] = {
         ("ALL", "volume comb"),
         ("ALL", "root lifting comb"),
         ("ALL", "fluffy hair comb"),
+        ("ALL", "volumizing comb"),
+        ("ALL", "curved hair brush"),
+        ("US", "volume comb"),
+        ("GB", "volume comb"),
+        ("DE", "volumenbürste"),
         ("VN", "lược chải tóc làm phồng"),
         ("VN", "lược tạo phồng"),
+        ("VN", "lược làm phồng"),
         ("TH", "หวีเพิ่มวอลลุ่ม"),
         ("ID", "sisir volume"),
+        ("TW", "蓬鬆梳"),
+        ("MY", "魔力梳"),
     ],
     "nano_hair_remover_vn": [
         ("US", "crystal hair eraser"),
         ("GB", "crystal hair eraser"),
         ("AU", "crystal hair eraser"),
+        ("CA", "crystal hair eraser"),
+        ("DE", "kristall haarentferner"),
+        ("FR", "gomme epilatoire"),
+        ("BR", "depilador cristal"),
         ("ALL", "crystal hair eraser"),
         ("ALL", "nano hair remover"),
+        ("ALL", "magic crystal hair"),
         ("VN", "tẩy lông nano"),
         ("VN", "tẩy lông thủy tinh"),
         ("ID", "penghilang bulu kristal"),
+        ("TH", "หินขัดขน"),
+        ("TW", "奈米除毛"),
     ],
     "pu_lotion_applicator_vn": [
         ("US", "body lotion applicator"),
         ("GB", "body lotion applicator"),
+        ("CA", "body lotion applicator"),
         ("AU", "lotion applicator"),
+        ("US", "self tan mitt"),
+        ("GB", "tanning mitt"),
+        ("AU", "tanning mitt"),
         ("ALL", "body lotion applicator"),
         ("ALL", "lotion applicator"),
+        ("ALL", "lotion puff"),
+        ("ALL", "tanning applicator"),
         ("VN", "thoa kem body"),
         ("VN", "mút thoa kem"),
+        ("VN", "bông thoa kem"),
         ("ID", "aplikator body lotion"),
+        ("TH", "พัฟทาโลชั่น"),
+        ("TW", "身體乳粉撲"),
+        ("MY", "身体乳扑"),
     ],
     "bathroom_magic_eraser_vn": [
         ("VN", "tẩy cặn canxi"),
         ("VN", "vách kính nhà tắm"),
         ("US", "shower glass hard water"),
+        ("GB", "hard water stains"),
+        ("AU", "hard water stains"),
         ("ALL", "hard water stains"),
+        ("ALL", "glass water spot"),
         ("ID", "kerak kaca kamar mandi"),
+        ("TW", "水垢擦"),
+        ("JP", "ウロコ取り"),
     ],
 }
 
 
-def sort_and_cap_store_a_seeds(max_per_sku: int = 1200) -> dict[str, int]:
+def sort_and_cap_store_a_seeds(max_per_sku: int = 2800) -> dict[str, int]:
     """Extract Top-N highest-converting VIDEO-only TikTok IDs from Store A's 43,758-row audit CSV."""
     csv_hits = list(Path(r"E:\TK_Video_Asset_Center\06_StoreA_Audit_20261219").rglob("素材与计划绑定.csv"))
     if not csv_hits:
@@ -227,6 +299,40 @@ def _detect_local_proxy() -> str:
     return ""
 
 
+def _get_kept_creator_queries(sku: str, existing_tt: dict, max_creators: int = 12) -> list[str]:
+    """Snowball exact TikTok creators whose videos ALREADY passed 4080 VLM for this SKU."""
+    e_map = {
+        "volume_magic_comb_vn": "07_volume_magic_comb_vn_高颅顶魔力梳",
+        "pu_lotion_applicator_vn": "08_pu_lotion_applicator_vn_PU身体乳涂抹扑",
+        "nano_hair_remover_vn": "06_nano_hair_remover_vn_纳米玻璃脱毛器",
+        "bathroom_magic_eraser_vn": "02_bathroom_magic_eraser_vn_浴室魔力擦",
+    }
+    sub = e_map.get(sku)
+    if not sub:
+        return []
+    raw_dir = Path(r"E:\TK_Video_Asset_Center\02_Product_Shot_Libraries") / sub / "00_raw_videos"
+    if not raw_dir.exists():
+        return []
+    kept_vids = set()
+    for f in raw_dir.glob("*.mp4"):
+        m = re.search(r"(7\d{18})", f.stem)
+        if m:
+            kept_vids.add(m.group(1))
+    if not kept_vids:
+        return []
+    authors: list[str] = []
+    seen_a: set[str] = set()
+    for row in (existing_tt.get(sku) or []):
+        vid = str(row.get("video_id") or "")
+        auth = str(row.get("author") or "").lstrip("@").strip()
+        if vid in kept_vids and auth and auth.lower() not in ("tiktok", "") and auth not in seen_a:
+            seen_a.add(auth)
+            authors.append(f"site:tiktok.com/@{auth}")
+            if len(authors) >= max_creators:
+                break
+    return authors
+
+
 def discover_exact_videos(
     skus: list[str],
     bing_pages: int = 6,
@@ -244,7 +350,7 @@ def discover_exact_videos(
     launch_kw: dict = {"channel": "chrome", "headless": True}
     if proxy_url:
         launch_kw["proxy"] = {"server": proxy_url}
-    print(f"[WF24C v2.1] Proxy={proxy_url or 'direct'} | video_scrolls={scrolls_bing} | meta_scrolls={meta_scrolls} | skus={skus}", flush=True)
+    print(f"[WF24C v2.2] Proxy={proxy_url or 'direct'} | video_scrolls={scrolls_bing} | meta_scrolls={meta_scrolls} | skus={skus}", flush=True)
 
     summary: dict[str, dict[str, int]] = {}
     with sync_playwright() as p:
@@ -257,8 +363,9 @@ def discover_exact_videos(
         page = ctx.new_page()
 
         for sku in skus:
-            # Stage 1: Bing VIDEOS Infinite-Scroll (`bing.com/videos/search`) -> 100-170+ Exact 9:16 TikTok URLs/query!
-            for q in DEFAULT_BING_QUERIES.get(sku, []):
+            # Stage 1: Bing VIDEOS Infinite-Scroll (`bing.com/videos/search`) + Creator Snowballing!
+            queries = _get_kept_creator_queries(sku, existing_tt, max_creators=12) + list(DEFAULT_BING_QUERIES.get(sku, []))
+            for q in queries:
                 ep = f"https://www.bing.com/videos/search?q={urllib.parse.quote(q)}"
                 try:
                     page.goto(ep, wait_until="domcontentloaded", timeout=22000)
@@ -357,7 +464,7 @@ def main() -> int:
     ap.add_argument("--sort-store-a", action="store_true", help="Also sort & cap Store A's 43,758-row CSV by Orders/ROI")
     args = ap.parse_args()
     if args.sort_store_a:
-        sort_and_cap_store_a_seeds(max_per_sku=1200)
+        sort_and_cap_store_a_seeds(max_per_sku=2800)
     skus = [s.strip() for s in args.skus.split(",") if s.strip()]
     if skus:
         res = discover_exact_videos(

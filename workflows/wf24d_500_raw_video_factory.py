@@ -117,8 +117,8 @@ def run_factory(
                 return {"ok": True, "skipped_locked": True}
 
         if run_discovery_first:
-            print("[WF24D] Running Stage 0: Store-A Top-1200 sort + Deep Multi-Country Discovery...", flush=True)
-            wf24c.sort_and_cap_store_a_seeds(max_per_sku=1200)
+            print("[WF24D] Running Stage 0: Store-A Top-2800 sort + Deep Multi-Country Discovery...", flush=True)
+            wf24c.sort_and_cap_store_a_seeds(max_per_sku=2800)
             disc_skus = [s for s in (skus_override or ALL_8_HERO_SKUS) if s in wf24c.DEFAULT_BING_QUERIES]
             if disc_skus:
                 wf24c.discover_exact_videos(disc_skus, video_scrolls=6, meta_scrolls=8)
@@ -126,6 +126,7 @@ def run_factory(
         all_results: list[dict] = []
         target_pool = skus_override or ALL_8_HERO_SKUS
         deferred_skus: set[str] = set()
+        zero_streak: dict[str, int] = {}
 
         for w_idx in range(1, max(1, waves) + 1):
             ranked = []
@@ -143,6 +144,7 @@ def run_factory(
                     print(f"[WF24D] Triggering fresh WF24C deep discovery for deferred SKUs: {redisc}", flush=True)
                     wf24c.discover_exact_videos(redisc, video_scrolls=8, meta_scrolls=10)
                     deferred_skus.clear()
+                    zero_streak.clear()
                     for sku in target_pool:
                         rn, cn = _count_raw_and_clips(sku)
                         if rn < target_raw:
@@ -170,9 +172,14 @@ def run_factory(
                     skip_bili=True,
                     max_attempts=120,
                 )
-                if int(res.get("videos_kept_this_run") or 0) == 0 and int(res.get("fresh_pool_size") or 0) < 20:
+                kept_now = int(res.get("videos_kept_this_run") or 0)
+                if kept_now == 0:
+                    zero_streak[sku] = zero_streak.get(sku, 0) + 1
+                else:
+                    zero_streak[sku] = 0
+                if (kept_now == 0 and int(res.get("fresh_pool_size") or 0) < 20) or zero_streak.get(sku, 0) >= 2:
                     deferred_skus.add(sku)
-                    print(f"  [DEFER] {sku} exhausted fresh pool (<20); deferring until fresh WF24C discovery runs.", flush=True)
+                    print(f"  [DEFER] {sku} hit 0-keep streak ({zero_streak.get(sku, 0)}); deferring so high-yield SKUs sprint to 500.", flush=True)
                 wave_res.append(res)
                 all_results.append(res)
                 _write_progress(target_raw, wave_res)
