@@ -556,7 +556,7 @@ def run_l2_director_vlm(
                         "2. hook_visual_score (int 0-100): Are frames #1-#3 sharp, clear, hands-on, and engaging?\n"
                         "3. demo_proof_score (int 0-100): Do frames #4-#10 show clear product demonstration / cleaning / usage proof?\n"
                         "4. clean_ending_score (int 0-100): Do frames #11-#12 clearly show the product/result without black frames or broken overlays?\n"
-                        "5. severe_defect (string): Empty '' if none, else one of WRONG_PRODUCT, FOREIGN_BAKED_TEXT, BLANK_FRAME, SEVERE_BLUR.\n"
+                        "5. severe_defect (string): Empty '' if none, else one of WRONG_PRODUCT, FOREIGN_BAKED_TEXT, TIKTOK_WATERMARK, BLANK_FRAME, SEVERE_BLUR. (MUST return TIKTOK_WATERMARK if ANY frame shows a TikTok logo, '@username' watermark, or 'Unauthorised commercial use' text!)\n"
                         "6. summary_zh (string): One real Chinese sentence summarizing the actual visuals seen.\n"
                         "Return strict JSON with keys: product_match, hook_visual_score, demo_proof_score, clean_ending_score, severe_defect, summary_zh."
                     )
@@ -571,7 +571,7 @@ def run_l2_director_vlm(
                         l0_4080 = []
                         if not prod_ok or sev == "WRONG_PRODUCT":
                             l0_4080.append("WRONG_PRODUCT")
-                        elif sev in ("FOREIGN_BAKED_TEXT", "BLANK_FRAME"):
+                        elif sev in ("FOREIGN_BAKED_TEXT", "TIKTOK_WATERMARK", "BLANK_FRAME"):
                             l0_4080.append(sev)
                         # Calibrate honestly from real 4080 visual measurements (capped at A-grade 89 when cloud is offline!)
                         d1 = min(23, round((0.6 * h_sc + 0.4 * v_score) * 0.25))
