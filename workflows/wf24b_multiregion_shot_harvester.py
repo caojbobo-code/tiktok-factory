@@ -880,7 +880,7 @@ def harvest_sku(sku: str, max_new_videos: int = 20, target_clips: int = 300, wor
             with lock:
                 yt_consec_fail = 0
         # For short 3.4-6.9s clean single-shot clips (e.g. Codex 4s MAGI-2/Muse shots), classify single keyframe directly!
-        is_aff = c.get("platform") in ("tt_aff", "fm_seed", "local_raw", "local_exact")
+        is_aff = c.get("platform") in ("tt_aff", "local_exact")
         dur_probe = wf24._probe_duration(raw_mp4)
         if is_aff and 3.2 <= dur_probe < 7.0:
             keep, plan, reason = True, [{"ss": 0.0, "dur": round(min(4.8, dur_probe - 0.05), 2), "slot": "02_action_demo"}], "clean_short_exact_4s"
