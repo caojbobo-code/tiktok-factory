@@ -101,7 +101,7 @@ BODIES = {
 }
 OFFERS = {
     CLOTH: ('Mười miếng giá mười chín nghìn', 'Hai mươi miếng giá ba mươi tư nghìn', 'Năm mươi miếng giá sáu mươi lăm nghìn'),
-    PAD: ('Một miếng giá hai mươi hai nghìn', 'Hai miếng giá ba mươi bảy nghìn', 'Ba miếng giá bốn mươi chín nghìn'),
+    PAD: ('Một miếng giá mười bảy nghìn chín trăm', 'Hai miếng giá ba mươi bảy nghìn', 'Ba miếng giá bốn mươi chín nghìn'),
     BROW: ('Một cây giá mười bảy nghìn', 'Hai cây giá ba mươi hai nghìn')
 }
 

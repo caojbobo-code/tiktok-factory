@@ -15,7 +15,7 @@ from wf17c_codex_lane_factory import ROOT, FF, CLOTH, PAD, BROW, ledger, read, s
 gate = importlib.import_module('engine.07_output_auditor_agent')
 slicer = gate._load_slicer()
 EXPECTED = {CLOTH: 'single layer silver mesh dishcloth (10/19K, 20/34K, 50/65K)',
-            PAD: 'gray cleaning pad with green core (1/22K, 2/37K, 3/49K)',
+            PAD: 'gray cleaning pad with green core (1/17.9K, 2/37K, 3/49K)',
             BROW: 'lavender dual-ended eyebrow razor, not a pencil or pink razor (1/17K, 2/32K)'}
 
 
