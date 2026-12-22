@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 """
-WF24C: Zero-Paywall Global Exact-Product Video Discovery Engine
-(Stage 1: Bing -> Exact 9:16 TikTok Video URLs + Stage 2: Meta Ad Library Exact-Phrase HD MP4s).
+WF24C v2.0: Deep Multi-Page Multi-Country Zero-Paywall Exact-Product Video Discovery Engine.
 
-Feeds `config/wf24b_fastmoss_video_seeds.json` and `config/wf24b_meta_adlib_seeds.json`
-directly into `workflows/wf24b_multiregion_shot_harvester.py` for RTX 4080 VLM screening
-and 5-slot silent slicing onto E-drive.
+Discovers 500-1,000+ exact-product video URLs per SKU across 10+ countries/languages:
+  - Stage 1: Bing Multi-Page (`first=1, 31, 61, 91`) -> Exact 9:16 TikTok Video URLs
+  - Stage 2: Meta Ad Library Deep-Scroll (`keyword_exact_phrase`, VN/US/GB/AU/ID/TH/MY/ALL)
+  - Stage 3: Store A Local 43,758-Creative Vault Top-1,200-by-Orders/ROI Extractor (for shared SKUs)
+
+Outputs cleanly merged seeds into `config/wf24b_fastmoss_video_seeds.json` and
+`config/wf24b_meta_adlib_seeds.json` for `WF24B` + `WF24D` 500-Raw-Video-Per-SKU Factory.
 """
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import json
 from pathlib import Path
@@ -27,50 +31,186 @@ DEFAULT_BING_QUERIES: dict[str, list[str]] = {
         "site:tiktok.com lược tạo phồng chân tóc",
         "site:tiktok.com lược làm phồng tóc",
         "site:tiktok.com lược bán nguyệt tạo phồng",
+        "site:tiktok.com lược chải tóc tạo phồng",
+        "site:tiktok.com lược răng phân tầng",
+        "site:tiktok.com lược nâng chân tóc mái",
         "site:tiktok.com hair volume comb root lift",
+        "site:tiktok.com curved vented hair brush volume",
+        "site:tiktok.com fluffy hair root comb hack",
+        "site:tiktok.com sisir volume rambut akar",
+        "site:tiktok.com sisir penambah volume rambut",
+        "site:tiktok.com หวีเพิ่มวอลลุ่มผม",
+        "site:tiktok.com cepillo volumen raiz cabello",
+        "site:tiktok.com escova volume raiz cabelo",
     ],
     "nano_hair_remover_vn": [
         "site:tiktok.com tẩy lông thủy tinh nano",
         "site:tiktok.com cục tẩy lông nano",
+        "site:tiktok.com đá tẩy lông nano không đau",
+        "site:tiktok.com dụng cụ tẩy lông vật lý nano",
         "site:tiktok.com crystal hair eraser legs",
+        "site:tiktok.com crystal hair eraser review",
         "site:tiktok.com nano glass hair remover painless",
+        "site:tiktok.com painless hair removal stone legs",
         "site:tiktok.com penghilang bulu kristal nano",
+        "site:tiktok.com batu penghilang bulu tanpa sakit",
+        "site:tiktok.com หินขัดขน นาโน",
+        "site:tiktok.com borrador de vello cristal nano",
+        "site:tiktok.com depilador cristal nano indolor",
+        "site:tiktok.com gomme epilatoire cristal",
     ],
     "pu_lotion_applicator_vn": [
         "site:tiktok.com mút thoa kem body",
         "site:tiktok.com bông thoa kem body",
         "site:tiktok.com mút bôi kem dưỡng thể",
+        "site:tiktok.com miếng mút thoa kem chống thấm",
+        "site:tiktok.com mút tán kem body không hút kem",
         "site:tiktok.com body lotion applicator puff",
+        "site:tiktok.com body lotion applicator sponge",
+        "site:tiktok.com self tan lotion applicator mitt",
+        "site:tiktok.com sunscreen applicator sponge puff",
+        "site:tiktok.com spons aplikator body lotion",
+        "site:tiktok.com puff aplikator lotion badan",
+        "site:tiktok.com พัฟทาโลชั่น ทาผิว",
+        "site:tiktok.com aplicador crema corporal esponja",
+        "site:tiktok.com esponja aplicadora hidratante corporal",
     ],
     "bathroom_magic_eraser_vn": [
         "site:tiktok.com mút tẩy cặn canxi kính nhà tắm",
         "site:tiktok.com tẩy cặn canxi vách kính",
+        "site:tiktok.com miếng bọt biển tẩy cặn canxi",
+        "site:tiktok.com mút nhám tẩy ố vòi sen inox",
+        "site:tiktok.com vệ sinh vách kính nhà tắm bị ố",
         "site:tiktok.com shower glass hard water sponge eraser",
+        "site:tiktok.com magic eraser shower glass limescale",
+        "site:tiktok.com hard water stains glass door hack",
+        "site:tiktok.com emery sponge bathroom faucet cleaning",
+        "site:tiktok.com bersihkan kerak air kaca kamar mandi spons",
+        "site:tiktok.com spons ajaib kerak keran air",
+        "site:tiktok.com ขัดคราบหินปูนกระจกห้องน้ำ ฟองน้ำ",
+        "site:tiktok.com limpiar sarro mampara ducha esponja",
     ],
 }
 
 DEFAULT_META_EXACT_QUERIES: dict[str, list[tuple[str, str]]] = {
     "volume_magic_comb_vn": [
         ("ALL", "volume comb"),
+        ("ALL", "root lifting comb"),
+        ("ALL", "fluffy hair comb"),
         ("VN", "lược chải tóc làm phồng"),
+        ("VN", "lược tạo phồng"),
+        ("TH", "หวีเพิ่มวอลลุ่ม"),
+        ("ID", "sisir volume"),
     ],
     "nano_hair_remover_vn": [
-        ("VN", "tẩy lông nano"),
         ("US", "crystal hair eraser"),
+        ("GB", "crystal hair eraser"),
+        ("AU", "crystal hair eraser"),
         ("ALL", "crystal hair eraser"),
+        ("ALL", "nano hair remover"),
+        ("VN", "tẩy lông nano"),
+        ("VN", "tẩy lông thủy tinh"),
+        ("ID", "penghilang bulu kristal"),
     ],
     "pu_lotion_applicator_vn": [
-        ("VN", "thoa kem body"),
-        ("US", "lotion applicator"),
+        ("US", "body lotion applicator"),
+        ("GB", "body lotion applicator"),
+        ("AU", "lotion applicator"),
         ("ALL", "body lotion applicator"),
+        ("ALL", "lotion applicator"),
+        ("VN", "thoa kem body"),
+        ("VN", "mút thoa kem"),
+        ("ID", "aplikator body lotion"),
     ],
     "bathroom_magic_eraser_vn": [
         ("VN", "tẩy cặn canxi"),
+        ("VN", "vách kính nhà tắm"),
+        ("US", "shower glass hard water"),
+        ("ALL", "hard water stains"),
+        ("ID", "kerak kaca kamar mandi"),
     ],
 }
 
 
-def discover_exact_videos(skus: list[str], scrolls: int = 2) -> dict[str, dict[str, int]]:
+def sort_and_cap_store_a_seeds(max_per_sku: int = 1200) -> dict[str, int]:
+    """Extract Top-N highest-converting VIDEO-only TikTok IDs from Store A's 43,758-row audit CSV."""
+    csv_hits = list(Path(r"E:\TK_Video_Asset_Center\06_StoreA_Audit_20261219").rglob("素材与计划绑定.csv"))
+    if not csv_hits:
+        return {}
+    csv_path = csv_hits[0]
+    sku_rules = {
+        "dishcloth_zero_vn": ["抹布", "洗碗", "khăn lưới", "rửa chén", "1736207558"],
+        "eyebrow_razor_fulltest": ["修眉刀", "dao tỉa", "lông mày", "1736383984"],
+        "oval_face_sponge_vn": ["洗脸", "bông rửa mặt", "bọt biển rửa mặt", "1737974311"],
+        "laptop_stand_mini_vn": ["支架", "giá đỡ laptop", "đế tản nhiệt"],
+        "bathroom_magic_eraser_vn": ["海绵砂", "水垢", "cặn canxi", "1738522367", "1738522414"],
+    }
+    scored: dict[str, dict[str, tuple[float, float, float, dict]]] = {k: {} for k in sku_rules}
+
+    def _flt(s: str) -> float:
+        try:
+            return float(re.sub(r"[^0-9.\-]", "", str(s or "")) or 0.0)
+        except Exception:
+            return 0.0
+
+    with csv_path.open("r", encoding="utf-8-sig", errors="ignore") as f:
+        r = csv.reader(f)
+        hdr = next(r, [])
+        for row in r:
+            if len(row) < 17:
+                continue
+            ctype = str(row[10] or "").lower()
+            if "图" in ctype or "photo" in ctype or "carousel" in ctype:
+                continue
+            vid = row[3].strip()
+            if not re.fullmatch(r"7\d{18}", vid):
+                continue
+            blob = (row[6] + " " + row[7] + " " + row[8] + " " + row[4]).lower()
+            handle = (row[9] or "").lstrip("@").strip() or "tiktok"
+            orders = _flt(row[13])
+            roi = _flt(row[16])
+            views = _flt(row[35]) if len(row) > 35 else _flt(row[17])
+            for sku, kws in sku_rules.items():
+                if any(kw.lower() in blob for kw in kws):
+                    if sku == "laptop_stand_mini_vn" and "手机" in blob and "laptop" not in blob and "电脑" not in blob and "支架" not in row[6]:
+                        continue
+                    prev = scored[sku].get(vid)
+                    key = (orders, roi, views)
+                    if prev is None or key > prev[:3]:
+                        scored[sku][vid] = (
+                            orders,
+                            roi,
+                            views,
+                            {
+                                "video_id": vid,
+                                "url": f"https://www.tiktok.com/@{handle}/video/{vid}",
+                                "author": handle,
+                                "title": f"[Ord:{int(orders)} ROI:{roi:.1f}] {(row[4] or row[6])[:60]}",
+                                "source": "store_a_top_winner",
+                            },
+                        )
+
+    existing = json.loads(TIKTOK_SEEDS_PATH.read_text(encoding="utf-8")) if TIKTOK_SEEDS_PATH.exists() else {}
+    summary: dict[str, int] = {}
+    for sku, vmap in scored.items():
+        ranked = sorted(vmap.values(), key=lambda x: x[:3], reverse=True)[:max_per_sku]
+        # Keep non-StoreA seeds (e.g. bing_tiktok_exact) appended after top StoreA winners
+        out_list = [x[3] for x in ranked]
+        seen_ids = {x["video_id"] for x in out_list}
+        for old in (existing.get(sku) or []):
+            vid = str(old.get("video_id") or "")
+            if vid and vid not in seen_ids and old.get("source") != "store_a_csv_exact":
+                out_list.append(old)
+                seen_ids.add(vid)
+        existing[sku] = out_list
+        summary[sku] = len(out_list)
+        print(f"  [STORE-A TOP] {sku:26s} -> {len(out_list):4d} sorted video-only seeds (top orders={int(ranked[0][0]) if ranked else 0})", flush=True)
+
+    TIKTOK_SEEDS_PATH.write_text(json.dumps(existing, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return summary
+
+
+def discover_exact_videos(skus: list[str], bing_pages: int = 3, meta_scrolls: int = 6) -> dict[str, dict[str, int]]:
     existing_tt = json.loads(TIKTOK_SEEDS_PATH.read_text(encoding="utf-8")) if TIKTOK_SEEDS_PATH.exists() else {}
     existing_meta = json.loads(META_SEEDS_PATH.read_text(encoding="utf-8")) if META_SEEDS_PATH.exists() else {}
 
@@ -86,18 +226,18 @@ def discover_exact_videos(skus: list[str], scrolls: int = 2) -> dict[str, dict[s
         )
         page = ctx.new_page()
 
-        # Stage 1: Bing -> exact tiktok.com/@user/video/<18-20 digit> URLs
+        # Stage 1: Multi-Page Bing Web + Video -> Exact 9:16 TikTok Video URLs
         for sku in skus:
             for q in DEFAULT_BING_QUERIES.get(sku, []):
-                for ep in (
-                    f"https://www.bing.com/search?q={urllib.parse.quote(q)}&count=30",
-                    f"https://www.bing.com/videos/search?q={urllib.parse.quote(q)}",
-                ):
+                q_hits = 0
+                for pg in range(max(1, bing_pages)):
+                    first = pg * 30 + 1
+                    ep = f"https://www.bing.com/search?q={urllib.parse.quote(q)}&count=30&first={first}"
                     try:
-                        page.goto(ep, wait_until="domcontentloaded", timeout=20000)
-                        page.wait_for_timeout(1600)
+                        page.goto(ep, wait_until="domcontentloaded", timeout=18000)
+                        page.wait_for_timeout(1200)
                         html = page.content()
-                        hits = 0
+                        pg_hits = 0
                         for blob in (html, urllib.parse.unquote(html)):
                             for m in re.finditer(r"https?://(?:www\.)?tiktok\.com/@([A-Za-z0-9._-]+)/video/(\d{18,20})", blob):
                                 handle, vid = m.group(1), m.group(2)
@@ -107,15 +247,18 @@ def discover_exact_videos(skus: list[str], scrolls: int = 2) -> dict[str, dict[s
                                         "url": f"https://www.tiktok.com/@{handle}/video/{vid}",
                                         "author": handle,
                                         "keyword": q,
-                                        "source": "bing_tiktok_exact",
+                                        "source": "bing_tiktok_deep",
                                     }
-                                    hits += 1
-                        if hits:
-                            print(f"  [BING-TT] {sku:24s} | {q[:36]:36s} -> +{hits} TikTok URLs", flush=True)
+                                    pg_hits += 1
+                        q_hits += pg_hits
+                        if pg_hits == 0 and pg >= 1:
+                            break
                     except Exception:
-                        pass
+                        break
+                if q_hits:
+                    print(f"  [BING-DEEP] {sku:24s} | {q[:38]:38s} -> +{q_hits} (total={len(tt_by_sku[sku])})", flush=True)
 
-        # Stage 2: Meta Ad Library strict exact phrase (`keyword_exact_phrase`)
+        # Stage 2: Meta Ad Library Deep-Scroll Exact Phrase
         for sku in skus:
             for country, kw in DEFAULT_META_EXACT_QUERIES.get(sku, []):
                 url = (
@@ -125,8 +268,8 @@ def discover_exact_videos(skus: list[str], scrolls: int = 2) -> dict[str, dict[s
                 )
                 try:
                     page.goto(url, wait_until="load", timeout=30000)
-                    page.wait_for_timeout(3500)
-                    for _ in range(scrolls):
+                    page.wait_for_timeout(3200)
+                    for _ in range(meta_scrolls):
                         page.evaluate("window.scrollTo(0, (document.body || document.documentElement).scrollHeight || 4000)")
                         page.wait_for_timeout(1400)
                     vids = page.evaluate(
@@ -156,10 +299,11 @@ def discover_exact_videos(skus: list[str], scrolls: int = 2) -> dict[str, dict[s
                                 "title": v["title"][:90],
                                 "region": country,
                                 "keyword": kw,
-                                "source": f"meta_exact_{country}",
+                                "source": f"meta_deep_{country}",
                             }
                             added += 1
-                    print(f"  [META-EXACT] {sku:24s} | {country:3s} | \"{kw}\" -> +{added} new", flush=True)
+                    if added:
+                        print(f"  [META-DEEP] {sku:24s} | {country:3s} | \"{kw}\" -> +{added} (total={len(meta_by_sku[sku])})", flush=True)
                 except Exception:
                     pass
         br.close()
@@ -178,13 +322,18 @@ def discover_exact_videos(skus: list[str], scrolls: int = 2) -> dict[str, dict[s
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="WF24C Zero-Paywall Exact TikTok + Meta Ad Library Video Discovery")
+    ap = argparse.ArgumentParser(description="WF24C v2.0 Deep Multi-Country Exact Video Discovery")
     ap.add_argument("--skus", default=",".join(DEFAULT_BING_QUERIES.keys()))
-    ap.add_argument("--scrolls", type=int, default=2)
+    ap.add_argument("--bing-pages", type=int, default=3)
+    ap.add_argument("--meta-scrolls", type=int, default=6)
+    ap.add_argument("--sort-store-a", action="store_true", help="Also sort & cap Store A's 43,758-row CSV by Orders/ROI")
     args = ap.parse_args()
+    if args.sort_store_a:
+        sort_and_cap_store_a_seeds(max_per_sku=1200)
     skus = [s.strip() for s in args.skus.split(",") if s.strip()]
-    res = discover_exact_videos(skus, scrolls=args.scrolls)
-    print(json.dumps(res, ensure_ascii=False, indent=2), flush=True)
+    if skus:
+        res = discover_exact_videos(skus, bing_pages=args.bing_pages, meta_scrolls=args.meta_scrolls)
+        print(json.dumps(res, ensure_ascii=False, indent=2), flush=True)
     return 0
 
 

@@ -716,13 +716,14 @@ def _screen_and_classify_per_frame_4080(
             f"Image 1 is our target product. Image 2 shows 6 frames indexed 0..5 at timestamps {ts_list}.\n"
             "Judge strictly and classify each usable hands-on frame:\n"
             "- relevant (bool): Does Image 2 show real hands-on usage demo, before/after result, OR real product closeup/packshot "
-            "matching our target product (reject pure talking-head, cartoons, unrelated items, or videos plastered with '@username' watermarks / 'Unauthorised commercial use' banners)?\n"
-            "- frame_slots (array of objects): For EACH visually clean frame (ZERO '@username' watermark, ZERO TikTok/Bilibili logo, ZERO Chinese characters 中文汉字 baked into the frame, ZERO giant baked text banner blocking action), output "
+            "matching our target product (reject pure talking-head, cartoons, unrelated items)?\n"
+            "- has_heavy_text_or_watermark (bool): true if ANY frame has visible Chinese characters (中文汉字), large English/Vietnamese/Indonesian baked text captions/subtitles covering the middle/bottom, comment stickers, brand stamps, or '@username'/TikTok/Bilibili watermarks; false ONLY if visuals are clean.\n"
+            "- frame_slots (array of objects): For EACH visually clean frame (ZERO '@username' watermark, ZERO TikTok/Bilibili logo, ZERO Chinese/English baked subtitles or banners), output "
             '{"idx": <0-5>, "slot": "<one of 01_hook_pain, 02_action_demo, 03_proof_result, 04_product_closeup, 05_ending_packshot>"}.\n'
-            "  Slot guide: 01_hook_pain=dirty/stained/before problem; 02_action_demo=active wiping/foaming/shaving/folding; "
-            "03_proof_result=sparkling clean/before-after/rinse payoff; 04_product_closeup=macro texture/blade/sponge detail; 05_ending_packshot=holding bundle/multi-pack/product display.\n"
+            "  Slot guide: 01_hook_pain=dirty/stained/before problem; 02_action_demo=active wiping/foaming/shaving/folding/combing/rubbing/applying; "
+            "03_proof_result=sparkling clean/smooth skin/fluffy volume/before-after payoff; 04_product_closeup=macro texture/blade/sponge/comb/pad detail; 05_ending_packshot=holding bundle/multi-pack/product display.\n"
             "- reason_zh (string): 15字内中文理由.\n"
-            "Return strict JSON with keys: relevant, frame_slots, reason_zh."
+            "Return strict JSON with keys: relevant, has_heavy_text_or_watermark, frame_slots, reason_zh."
         )
     try:
         with _VLM_LOCK:
@@ -737,8 +738,9 @@ def _screen_and_classify_per_frame_4080(
     if is_exact_affiliate:
         if parsed.get("is_cartoon_or_black") is True:
             return False, [], str(parsed.get("reason_zh") or "cartoon_or_black")
-    elif not parsed.get("relevant"):
-        return False, [], str(parsed.get("reason_zh") or "irrelevant")
+    elif (not parsed.get("relevant")) or (parsed.get("has_heavy_text_or_watermark") is True):
+        rej_tag = "heavy_text_or_watermark" if parsed.get("has_heavy_text_or_watermark") is True else "irrelevant"
+        return False, [], str(parsed.get("reason_zh") or rej_tag)
 
     fslots = parsed.get("frame_slots") or []
     plan: list[dict] = []
@@ -807,7 +809,15 @@ def _export_master_catalog() -> Path:
     return xlsx_e
 
 
-def harvest_sku(sku: str, max_new_videos: int = 20, target_clips: int = 300, workers: int = 4, skip_yt: bool = False) -> dict:
+def harvest_sku(
+    sku: str,
+    max_new_videos: int = 20,
+    target_clips: int = 300,
+    workers: int = 4,
+    skip_yt: bool = False,
+    target_raw_videos: int = 0,
+    skip_bili: bool = False,
+) -> dict:
     prof = MULTIREGION_PROFILES.get(sku)
     if not prof:
         return {"ok": False, "error": f"Unknown SKU {sku}"}
@@ -819,7 +829,11 @@ def harvest_sku(sku: str, max_new_videos: int = 20, target_clips: int = 300, wor
     proxy = _detect_proxy()
 
     cur_total = sum(len(list((bank_dir / sl).glob("*.mp4"))) for sl in SLOTS)
-    print(f"\n=== [WF24B E盘补镜] {sku} ({prof['name_zh']}) | 当前={cur_total} | 目标={target_clips} | proxy={proxy or 'direct'} ===", flush=True)
+    cur_raw = len(list(raw_dir.glob("*.mp4")))
+    if target_raw_videos > 0 and cur_raw >= target_raw_videos:
+        print(f"=== [SKIP DONE] {sku}: raw_videos={cur_raw} >= target_raw={target_raw_videos} ===", flush=True)
+        return {"ok": True, "sku": sku, "raw_videos_archived": cur_raw, "videos_kept_this_run": 0, "clips_added_this_run": 0, "total_clips": cur_total}
+    print(f"\n=== [WF24B E盘补镜] {sku} ({prof['name_zh']}) | 原片={cur_raw}/{target_raw_videos or '-'} | 切片={cur_total}/{target_clips} | proxy={proxy or 'direct'} ===", flush=True)
 
     # 0) First recover any orphaned `.f*.mp4` & queue unsliced local raw videos already in `00_raw_videos/`
     for alt in list(raw_dir.glob("*.f*.mp4")):
@@ -852,8 +866,8 @@ def harvest_sku(sku: str, max_new_videos: int = 20, target_clips: int = 300, wor
     # 1) Own shop authorized TikTok affiliate videos (100% exact product!)
     aff_hits = _collect_shop_affiliate_candidates(sku, limit=max(120, max_new_videos * 2))
     cands.extend(aff_hits)
-    # 1A) Bilibili exact-product clean hands-on demos (zero proxy, zero 403; strictly 4080-screened for zero Chinese text!)
-    bili_qs = prof.get("bili_queries") or []
+    # 1A) Bilibili exact-product clean hands-on demos (optional, skip when skip_bili=True)
+    bili_qs = [] if skip_bili else (prof.get("bili_queries") or [])
     if bili_qs:
         per_b = max(6, int((max_new_videos * 2) / max(1, len(bili_qs))))
         for bq in bili_qs:
@@ -997,8 +1011,10 @@ def harvest_sku(sku: str, max_new_videos: int = 20, target_clips: int = 300, wor
             if added_here > 0:
                 kept_vids += 1
                 clips_added += added_here
-                print(f"  [KEEP 4080 -> E盘] {safe_id} -> +{added_here} clips ({[p['slot'][:2] for p in plan]}) | {reason}", flush=True)
-                if kept_vids >= max_new_videos or (cur_total + clips_added) >= target_clips:
+                print(f"  [KEEP 4080 -> E盘] {safe_id} -> +{added_here} clips ({[p['slot'][:2] for p in plan]}) | raw={cur_raw + kept_vids} | {reason}", flush=True)
+                hit_raw_goal = (target_raw_videos > 0 and (cur_raw + kept_vids) >= target_raw_videos)
+                hit_clip_goal = (target_raw_videos <= 0 and (cur_total + clips_added) >= target_clips)
+                if kept_vids >= max_new_videos or hit_raw_goal or hit_clip_goal:
                     stop_flag.set()
             else:
                 if not c.get("local_path"):
@@ -1040,14 +1056,26 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="WF24B v2.0 E-Drive Multi-Region Mass Shot-Bank Builder (4080 $0 QC)")
     ap.add_argument("--skus", default="bathroom_magic_eraser_vn,oval_face_sponge_vn,laptop_stand_mini_vn,dishcloth_zero_vn,eyebrow_razor_fulltest")
     ap.add_argument("--max-videos", type=int, default=20, help="Max kept source videos per SKU per run")
-    ap.add_argument("--target-clips", type=int, default=350, help="Target total clean clips per SKU on E-drive")
+    ap.add_argument("--target-clips", type=int, default=350, help="Target total clean clips per SKU on E-drive (used when --target-raw-videos=0)")
+    ap.add_argument("--target-raw-videos", type=int, default=0, help="Target archived clean raw videos per SKU (e.g. 500; overrides clip cap)")
     ap.add_argument("--workers", type=int, default=4, help="Parallel download+slice workers")
     ap.add_argument("--skip-yt", action="store_true", help="Skip YouTube Shorts search (zero bot-check fast mode)")
+    ap.add_argument("--skip-bili", action="store_true", help="Skip Bilibili search (focus purely on TikTok + Meta exact feeds)")
     args = ap.parse_args()
 
     results = []
     for sku in [s.strip() for s in args.skus.split(",") if s.strip()]:
-        results.append(harvest_sku(sku, max_new_videos=args.max_videos, target_clips=args.target_clips, workers=args.workers, skip_yt=args.skip_yt))
+        results.append(
+            harvest_sku(
+                sku,
+                max_new_videos=args.max_videos,
+                target_clips=args.target_clips,
+                workers=args.workers,
+                skip_yt=args.skip_yt,
+                target_raw_videos=args.target_raw_videos,
+                skip_bili=args.skip_bili,
+            )
+        )
     cat_xlsx = _export_master_catalog()
     print(json.dumps({"ok": True, "catalog_excel": str(cat_xlsx), "results": results}, ensure_ascii=False, indent=2), flush=True)
     return 0
