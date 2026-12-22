@@ -403,11 +403,15 @@ def _collect_fastmoss_seed_candidates(sku: str) -> list[dict]:
     3) TikTok Creative Center direct 720p MP4s (`wf24b_cc_direct_seeds.json`)."""
     out: list[dict] = []
     # 1) Exact vertical 9:16 TikTok Video URLs (Bing-TikTok + Store A)
+    high_prec_tt: list[dict] = []
+    bing_tt: list[dict] = []
+    meta_list: list[dict] = []
     if FASTMOSS_SEEDS_PATH.exists():
         try:
             raw = json.loads(FASTMOSS_SEEDS_PATH.read_text(encoding="utf-8"))
             entries = raw.get(sku) if isinstance(raw, dict) else []
             for it in (entries or []):
+                src_tag = ""
                 if isinstance(it, str):
                     s = it.strip()
                     m = re.search(r"(\d{15,22})", s)
@@ -417,6 +421,7 @@ def _collect_fastmoss_seed_candidates(sku: str) -> list[dict]:
                 elif isinstance(it, dict):
                     vid = str(it.get("video_id") or it.get("id") or "").strip()
                     url = str(it.get("url") or it.get("source_url") or "").strip()
+                    src_tag = str(it.get("source") or "")
                     if not vid and url:
                         m = re.search(r"(\d{15,22})", url)
                         vid = m.group(1) if m else ""
@@ -427,15 +432,19 @@ def _collect_fastmoss_seed_candidates(sku: str) -> list[dict]:
                 else:
                     continue
                 if vid and url:
-                    out.append({
+                    rec = {
                         "platform": "fm_seed",
                         "external_id": vid,
                         "source_url": url,
                         "title": title,
-                    })
+                    }
+                    if src_tag in ("store_a_top_winner", "store_a_csv_exact", "fastmoss_exact", ""):
+                        high_prec_tt.append(rec)
+                    else:
+                        bing_tt.append(rec)
         except Exception:
             pass
-    # 2) Meta Ad Library exact-phrase HD watermark-free product ad MP4s
+    # 2) Meta Ad Library exact-phrase HD watermark-free product ad MP4s (high precision + 0.5s direct CDN -> run BEFORE Bing!)
     if META_SEEDS_PATH.exists():
         try:
             raw_meta = json.loads(META_SEEDS_PATH.read_text(encoding="utf-8"))
@@ -443,7 +452,7 @@ def _collect_fastmoss_seed_candidates(sku: str) -> list[dict]:
                 vid = str(it.get("video_id") or "").strip()
                 surl = str(it.get("video_stream_url") or it.get("url") or "").strip()
                 if vid and surl.startswith("http"):
-                    out.append({
+                    meta_list.append({
                         "platform": "meta_adlib",
                         "external_id": vid,
                         "video_stream_url": surl,
@@ -452,6 +461,9 @@ def _collect_fastmoss_seed_candidates(sku: str) -> list[dict]:
                     })
         except Exception:
             pass
+    out.extend(high_prec_tt)
+    out.extend(meta_list)
+    out.extend(bing_tt)
     # 3) Direct TikTok Creative Center 720p watermark-free MP4 seeds (if present)
     if CC_SEEDS_PATH.exists():
         try:
@@ -817,6 +829,7 @@ def harvest_sku(
     skip_yt: bool = False,
     target_raw_videos: int = 0,
     skip_bili: bool = False,
+    max_attempts: int = 0,
 ) -> dict:
     prof = MULTIREGION_PROFILES.get(sku)
     if not prof:
@@ -900,17 +913,27 @@ def harvest_sku(
         local_seen.add(eid)
         fresh.append((eid, c))
 
-    print(f"  [CANDIDATES] aff={len(aff_hits)} | local_arc={len(arc_hits)} | total_fresh={len(fresh)} (cap={max_new_videos} kept videos)", flush=True)
+    attempt_cap = max_attempts if max_attempts > 0 else max(120, max_new_videos * 6)
+    batch_items = fresh[:attempt_cap]
+    print(f"  [CANDIDATES] aff={len(aff_hits)} | local_arc={len(arc_hits)} | total_fresh={len(fresh)} | wave_batch={len(batch_items)} (cap={max_new_videos} kept)", flush=True)
 
     kept_vids = 0
     clips_added = 0
     dl_fail = 0
+    processed_cnt = 0
     yt_consec_fail = 0
     lock = threading.Lock()
     stop_flag = threading.Event()
 
+    def _flush_ledger_locked() -> None:
+        ledger["harvested_ids"] = sorted(seen)
+        ledger["updated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        tmp_l = ledger_p.with_suffix(".json.tmp")
+        tmp_l.write_text(json.dumps(ledger, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp_l.replace(ledger_p)
+
     def _process_one(item: tuple[str, dict]) -> int:
-        nonlocal kept_vids, clips_added, dl_fail, yt_consec_fail
+        nonlocal kept_vids, clips_added, dl_fail, yt_consec_fail, processed_cnt
         if stop_flag.is_set():
             return 0
         eid, c = item
@@ -968,6 +991,9 @@ def harvest_sku(
                 raw_mp4.unlink(missing_ok=True)
             with lock:
                 seen.add(eid)
+                processed_cnt += 1
+                if processed_cnt % 30 == 0:
+                    _flush_ledger_locked()
             print(f"  [REJECT 4080] {safe_id}: {reason}", flush=True)
             return 0
 
@@ -1022,7 +1048,7 @@ def harvest_sku(
         return added_here
 
     with ThreadPoolExecutor(max_workers=max(1, min(6, workers))) as ex:
-        futs = [ex.submit(_process_one, it) for it in fresh[: max(len(fresh), max_new_videos * 5)]]
+        futs = [ex.submit(_process_one, it) for it in batch_items]
         for fut in as_completed(futs):
             try:
                 fut.result()
@@ -1031,9 +1057,8 @@ def harvest_sku(
             if stop_flag.is_set():
                 break
 
-    ledger["harvested_ids"] = sorted(seen)
-    ledger["updated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    ledger_p.write_text(json.dumps(ledger, ensure_ascii=False, indent=2), encoding="utf-8")
+    with lock:
+        _flush_ledger_locked()
 
     counts = {sl: len(list((bank_dir / sl).glob("*.mp4"))) for sl in SLOTS}
     raw_cnt = len(list(raw_dir.glob("*.mp4")))
@@ -1045,6 +1070,8 @@ def harvest_sku(
         "videos_kept_this_run": kept_vids,
         "clips_added_this_run": clips_added,
         "dl_fail_this_run": dl_fail,
+        "fresh_pool_size": len(fresh),
+        "wave_batch_size": len(batch_items),
         "total_clips": sum(counts.values()),
         "bank_after": counts,
     }

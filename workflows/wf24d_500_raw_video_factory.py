@@ -168,10 +168,11 @@ def run_factory(
                     skip_yt=True,
                     target_raw_videos=target_raw,
                     skip_bili=True,
+                    max_attempts=120,
                 )
-                if int(res.get("videos_kept_this_run") or 0) == 0 and int(res.get("dl_fail_this_run") or 0) <= 3:
+                if int(res.get("videos_kept_this_run") or 0) == 0 and int(res.get("fresh_pool_size") or 0) < 20:
                     deferred_skus.add(sku)
-                    print(f"  [DEFER] {sku} yielded 0 new videos; deferring until fresh WF24C discovery runs.", flush=True)
+                    print(f"  [DEFER] {sku} exhausted fresh pool (<20); deferring until fresh WF24C discovery runs.", flush=True)
                 wave_res.append(res)
                 all_results.append(res)
                 _write_progress(target_raw, wave_res)
