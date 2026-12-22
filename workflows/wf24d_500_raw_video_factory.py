@@ -121,21 +121,35 @@ def run_factory(
             wf24c.sort_and_cap_store_a_seeds(max_per_sku=1200)
             disc_skus = [s for s in (skus_override or ALL_8_HERO_SKUS) if s in wf24c.DEFAULT_BING_QUERIES]
             if disc_skus:
-                wf24c.discover_exact_videos(disc_skus, bing_pages=3, meta_scrolls=6)
+                wf24c.discover_exact_videos(disc_skus, video_scrolls=6, meta_scrolls=8)
 
         all_results: list[dict] = []
         target_pool = skus_override or ALL_8_HERO_SKUS
+        deferred_skus: set[str] = set()
 
         for w_idx in range(1, max(1, waves) + 1):
             ranked = []
             for sku in target_pool:
+                if sku in deferred_skus:
+                    continue
                 rn, cn = _count_raw_and_clips(sku)
                 if rn >= target_raw:
                     continue
                 ranked.append((rn / max(1, target_raw), rn, sku, cn))
+            if not ranked and deferred_skus:
+                # Re-discover deferred SKUs once before retrying
+                redisc = [s for s in sorted(deferred_skus) if s in wf24c.DEFAULT_BING_QUERIES]
+                if redisc:
+                    print(f"[WF24D] Triggering fresh WF24C deep discovery for deferred SKUs: {redisc}", flush=True)
+                    wf24c.discover_exact_videos(redisc, video_scrolls=8, meta_scrolls=10)
+                    deferred_skus.clear()
+                    for sku in target_pool:
+                        rn, cn = _count_raw_and_clips(sku)
+                        if rn < target_raw:
+                            ranked.append((rn / max(1, target_raw), rn, sku, cn))
             ranked.sort()
             if not ranked:
-                print(f"[WF24D] ALL {len(target_pool)} SKUs reached target {target_raw} clean raw videos!", flush=True)
+                print(f"[WF24D] ALL {len(target_pool)} SKUs reached target {target_raw} clean raw videos (or exhausted pools)!", flush=True)
                 break
 
             pick = ranked[:max_skus_per_wave]
@@ -155,6 +169,9 @@ def run_factory(
                     target_raw_videos=target_raw,
                     skip_bili=True,
                 )
+                if int(res.get("videos_kept_this_run") or 0) == 0 and int(res.get("dl_fail_this_run") or 0) <= 3:
+                    deferred_skus.add(sku)
+                    print(f"  [DEFER] {sku} yielded 0 new videos; deferring until fresh WF24C discovery runs.", flush=True)
                 wave_res.append(res)
                 all_results.append(res)
                 _write_progress(target_raw, wave_res)

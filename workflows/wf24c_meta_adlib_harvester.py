@@ -210,15 +210,45 @@ def sort_and_cap_store_a_seeds(max_per_sku: int = 1200) -> dict[str, int]:
     return summary
 
 
-def discover_exact_videos(skus: list[str], bing_pages: int = 3, meta_scrolls: int = 6) -> dict[str, dict[str, int]]:
+def _atomic_write_json(path: Path, data: dict) -> None:
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(path)
+
+
+def _detect_local_proxy() -> str:
+    import socket
+    for port in (7897, 7890, 10809):
+        try:
+            with socket.create_connection(("127.0.0.1", port), timeout=0.4):
+                return f"http://127.0.0.1:{port}"
+        except OSError:
+            pass
+    return ""
+
+
+def discover_exact_videos(
+    skus: list[str],
+    bing_pages: int = 6,
+    meta_scrolls: int = 8,
+    video_scrolls: int | None = None,
+) -> dict[str, dict[str, int]]:
+    scrolls_bing = max(3, int(video_scrolls if video_scrolls is not None else bing_pages))
     existing_tt = json.loads(TIKTOK_SEEDS_PATH.read_text(encoding="utf-8")) if TIKTOK_SEEDS_PATH.exists() else {}
     existing_meta = json.loads(META_SEEDS_PATH.read_text(encoding="utf-8")) if META_SEEDS_PATH.exists() else {}
 
     tt_by_sku = {s: {str(x.get("video_id") or ""): x for x in (existing_tt.get(s) or []) if x.get("video_id")} for s in skus}
     meta_by_sku = {s: {str(x.get("video_id") or ""): x for x in (existing_meta.get(s) or []) if x.get("video_id")} for s in skus}
 
+    proxy_url = _detect_local_proxy()
+    launch_kw: dict = {"channel": "chrome", "headless": True}
+    if proxy_url:
+        launch_kw["proxy"] = {"server": proxy_url}
+    print(f"[WF24C v2.1] Proxy={proxy_url or 'direct'} | video_scrolls={scrolls_bing} | meta_scrolls={meta_scrolls} | skus={skus}", flush=True)
+
+    summary: dict[str, dict[str, int]] = {}
     with sync_playwright() as p:
-        br = p.chromium.launch(channel="chrome", headless=True)
+        br = p.chromium.launch(**launch_kw)
         ctx = br.new_context(
             viewport={"width": 1440, "height": 900},
             locale="en-US",
@@ -226,40 +256,41 @@ def discover_exact_videos(skus: list[str], bing_pages: int = 3, meta_scrolls: in
         )
         page = ctx.new_page()
 
-        # Stage 1: Multi-Page Bing Web + Video -> Exact 9:16 TikTok Video URLs
         for sku in skus:
+            # Stage 1: Bing VIDEOS Infinite-Scroll (`bing.com/videos/search`) -> 100-170+ Exact 9:16 TikTok URLs/query!
             for q in DEFAULT_BING_QUERIES.get(sku, []):
-                q_hits = 0
-                for pg in range(max(1, bing_pages)):
-                    first = pg * 30 + 1
-                    ep = f"https://www.bing.com/search?q={urllib.parse.quote(q)}&count=30&first={first}"
-                    try:
-                        page.goto(ep, wait_until="domcontentloaded", timeout=18000)
-                        page.wait_for_timeout(1200)
-                        html = page.content()
-                        pg_hits = 0
-                        for blob in (html, urllib.parse.unquote(html)):
-                            for m in re.finditer(r"https?://(?:www\.)?tiktok\.com/@([A-Za-z0-9._-]+)/video/(\d{18,20})", blob):
-                                handle, vid = m.group(1), m.group(2)
-                                if vid not in tt_by_sku[sku]:
-                                    tt_by_sku[sku][vid] = {
-                                        "video_id": vid,
-                                        "url": f"https://www.tiktok.com/@{handle}/video/{vid}",
-                                        "author": handle,
-                                        "keyword": q,
-                                        "source": "bing_tiktok_deep",
-                                    }
-                                    pg_hits += 1
-                        q_hits += pg_hits
-                        if pg_hits == 0 and pg >= 1:
-                            break
-                    except Exception:
-                        break
-                if q_hits:
-                    print(f"  [BING-DEEP] {sku:24s} | {q[:38]:38s} -> +{q_hits} (total={len(tt_by_sku[sku])})", flush=True)
+                ep = f"https://www.bing.com/videos/search?q={urllib.parse.quote(q)}"
+                try:
+                    page.goto(ep, wait_until="domcontentloaded", timeout=22000)
+                    page.wait_for_timeout(1400)
+                    for _ in range(scrolls_bing):
+                        page.evaluate("window.scrollTo(0, (document.body || document.documentElement).scrollHeight || 5000)")
+                        page.wait_for_timeout(850)
+                    html = page.content()
+                    q_hits = 0
+                    for blob in (html, urllib.parse.unquote(html)):
+                        for m in re.finditer(r"https?://(?:www\.)?tiktok\.com/@([A-Za-z0-9._-]+)/video/(\d{18,20})", blob):
+                            handle, vid = m.group(1), m.group(2)
+                            if vid not in tt_by_sku[sku]:
+                                tt_by_sku[sku][vid] = {
+                                    "video_id": vid,
+                                    "url": f"https://www.tiktok.com/@{handle}/video/{vid}",
+                                    "author": handle,
+                                    "keyword": q,
+                                    "source": "bing_videos_deep",
+                                }
+                                q_hits += 1
+                    if q_hits:
+                        print(f"  [BING-VID] {sku:24s} | {q[:38]:38s} -> +{q_hits:3d} (total={len(tt_by_sku[sku])})", flush=True)
+                except Exception:
+                    pass
 
-        # Stage 2: Meta Ad Library Deep-Scroll Exact Phrase
-        for sku in skus:
+            # Flush TikTok seeds immediately per SKU so live WF24D waves pick them up without waiting!
+            cur_tt = json.loads(TIKTOK_SEEDS_PATH.read_text(encoding="utf-8")) if TIKTOK_SEEDS_PATH.exists() else {}
+            cur_tt[sku] = list(tt_by_sku[sku].values())
+            _atomic_write_json(TIKTOK_SEEDS_PATH, cur_tt)
+
+            # Stage 2: Meta Ad Library Deep-Scroll Exact Phrase (via Clash proxy)
             for country, kw in DEFAULT_META_EXACT_QUERIES.get(sku, []):
                 url = (
                     "https://www.facebook.com/ads/library/"
@@ -267,10 +298,10 @@ def discover_exact_videos(skus: list[str], bing_pages: int = 3, meta_scrolls: in
                     f"&q={urllib.parse.quote(kw)}&media_type=video&search_type=keyword_exact_phrase"
                 )
                 try:
-                    page.goto(url, wait_until="load", timeout=30000)
-                    page.wait_for_timeout(3200)
+                    page.goto(url, wait_until="domcontentloaded", timeout=30000)
+                    page.wait_for_timeout(5500)
                     for _ in range(meta_scrolls):
-                        page.evaluate("window.scrollTo(0, (document.body || document.documentElement).scrollHeight || 4000)")
+                        page.evaluate("window.scrollTo(0, (document.body || document.documentElement).scrollHeight || 5000)")
                         page.wait_for_timeout(1400)
                     vids = page.evaluate(
                         """() => {
@@ -303,36 +334,38 @@ def discover_exact_videos(skus: list[str], bing_pages: int = 3, meta_scrolls: in
                             }
                             added += 1
                     if added:
-                        print(f"  [META-DEEP] {sku:24s} | {country:3s} | \"{kw}\" -> +{added} (total={len(meta_by_sku[sku])})", flush=True)
+                        print(f"  [META-DEEP] {sku:24s} | {country:3s} | \"{kw}\" -> +{added:3d} (total={len(meta_by_sku[sku])})", flush=True)
                 except Exception:
                     pass
+
+            # Flush Meta seeds immediately per SKU
+            cur_meta = json.loads(META_SEEDS_PATH.read_text(encoding="utf-8")) if META_SEEDS_PATH.exists() else {}
+            cur_meta[sku] = list(meta_by_sku[sku].values())
+            _atomic_write_json(META_SEEDS_PATH, cur_meta)
+            summary[sku] = {"tiktok_exact": len(tt_by_sku[sku]), "meta_exact": len(meta_by_sku[sku])}
+            print(f"=== [WF24C SKU DONE] {sku:24s} -> TikTok={len(tt_by_sku[sku])} | Meta={len(meta_by_sku[sku])} ===", flush=True)
         br.close()
-
-    merged_tt = dict(existing_tt)
-    merged_meta = dict(existing_meta)
-    summary: dict[str, dict[str, int]] = {}
-    for sku in skus:
-        merged_tt[sku] = list(tt_by_sku[sku].values())
-        merged_meta[sku] = list(meta_by_sku[sku].values())
-        summary[sku] = {"tiktok_exact": len(merged_tt[sku]), "meta_exact": len(merged_meta[sku])}
-
-    TIKTOK_SEEDS_PATH.write_text(json.dumps(merged_tt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    META_SEEDS_PATH.write_text(json.dumps(merged_meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return summary
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="WF24C v2.0 Deep Multi-Country Exact Video Discovery")
+    ap = argparse.ArgumentParser(description="WF24C v2.1 Deep Multi-Country Exact Video Discovery (Bing Videos + Meta Exact + Proxy)")
     ap.add_argument("--skus", default=",".join(DEFAULT_BING_QUERIES.keys()))
-    ap.add_argument("--bing-pages", type=int, default=3)
-    ap.add_argument("--meta-scrolls", type=int, default=6)
+    ap.add_argument("--bing-pages", type=int, default=6, help="Alias for --video-scrolls (kept for WF0 cron compatibility)")
+    ap.add_argument("--video-scrolls", type=int, default=None, help="Infinite-scroll steps on bing.com/videos/search")
+    ap.add_argument("--meta-scrolls", type=int, default=8)
     ap.add_argument("--sort-store-a", action="store_true", help="Also sort & cap Store A's 43,758-row CSV by Orders/ROI")
     args = ap.parse_args()
     if args.sort_store_a:
         sort_and_cap_store_a_seeds(max_per_sku=1200)
     skus = [s.strip() for s in args.skus.split(",") if s.strip()]
     if skus:
-        res = discover_exact_videos(skus, bing_pages=args.bing_pages, meta_scrolls=args.meta_scrolls)
+        res = discover_exact_videos(
+            skus,
+            bing_pages=args.bing_pages,
+            meta_scrolls=args.meta_scrolls,
+            video_scrolls=args.video_scrolls,
+        )
         print(json.dumps(res, ensure_ascii=False, indent=2), flush=True)
     return 0
 
