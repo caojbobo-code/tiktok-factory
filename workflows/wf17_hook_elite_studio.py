@@ -61,6 +61,7 @@ try:
     import silent_win  # noqa: F401
 except Exception:
     pass
+import clip_usage_ledger as clip_ledger
 
 W, H = 720, 1280
 FPS = 30
@@ -1866,147 +1867,190 @@ def select_clips_for_variant(
     locked_body_clips: list[dict] | None = None,
     clip_usage: dict[str, int] | None = None,
     v3_native_long: bool = False,
+    sku_name: str = "",
+    global_ledger: dict | None = None,
 ) -> list[dict]:
-    """Select 5 crisp, non-blacklisted, high-motion, scene-coherent clips ensuring unique 0.15s opening thumbnail
-    AND strict cross-video LRU anti-reuse so the same clips are never spammed repeatedly!
+    """Select 5 crisp, non-blacklisted, high-motion, scene-coherent clips enforcing:
+    1. Global Cross-Lane SHA-256 Clip Usage Ledger (S1<=2/7d, S2&S3<=3/3d, S4<=4/2d, S5<=3/3d, total<=4)
+    2. Hard ban on static 1-file packshots (`packshot_vn.mp4`) + Result-First S1 borrowing from S2/S3
+    3. Whole-video combo uniqueness (<=1 shared clip with ANY historical Lane A/B video, 0 repeated pairs)
+    4. Physical anti-dedup micro-variation spec attached to every clip!
     """
+    ledger_data = global_ledger if global_ledger is not None else clip_ledger.load_ledger()
     usage = clip_usage if clip_usage is not None else {}
-    chosen: list[dict] = []
-    used_in_this_video: set[str] = set()
-    hook_group = ""
-    hook_mean = 128.0
+    target_sku = sku_name or "unknown_sku"
 
-    for b_idx, (slot, _text) in enumerate(spec["beats"]):
-        if b_idx > 0 and locked_body_clips and (b_idx - 1) < len(locked_body_clips):
-            lk = locked_body_clips[b_idx - 1]
-            if lk and lk.get("name") not in blacklisted_names and lk.get("name") not in used_in_this_video and Path(lk["path"]).exists():
-                chosen.append(lk)
-                used_in_this_video.add(lk["name"])
-                continue
-        # Final beat (CTA) uses best clean action/closeup/proof shot (never blank ending card)
-        pool_slots = [slot]
-        if b_idx == 0:
-            fb = spec.get("hook_slot_fallback")
-            if fb and fb not in pool_slots:
-                pool_slots.append(fb)
-            pool_slots += ["01_hook_pain", "02_action_demo", "03_proof_result"]
-        elif slot == "05_cta_final":
-            pool_slots = ["04_product_closeup", "03_proof_result", "02_action_demo"]
-        else:
-            pool_slots += ["02_action_demo", "03_proof_result", "04_product_closeup"]
+    def _is_ai_generated(clip_obj: dict) -> bool:
+        nm = str(clip_obj.get("name") or "").lower()
+        return bool(clip_obj.get("is_ai_hook")) or nm.startswith("ai_hook_") or "muse_" in nm
 
-        def _is_ai_generated(clip_obj: dict) -> bool:
-            nm = str(clip_obj.get("name") or "").lower()
-            return bool(clip_obj.get("is_ai_hook")) or nm.startswith("ai_hook_") or "muse_" in nm
+    combo_blacklisted_hashes: set[str] = set()
+    last_combo_err = ""
 
-        cands: list[dict] = []
-        for ps in pool_slots:
-            for c in bank.get(ps, []):
-                if c["name"] in blacklisted_names or c["name"] in used_in_this_video:
-                    continue
-                if v3_native_long and _is_ai_generated(c):
-                    continue
-                if b_idx == 0 and c["motion"] < 6.5:
-                    continue
-                if v3_native_long and float(c.get("dur") or 0.0) < 3.35:
-                    continue
-                cands.append(c)
-            if cands and b_idx > 0:
+    for attempt in range(8):
+        chosen: list[dict] = []
+        used_in_this_video: set[str] = set()
+        used_hashes_in_this_video: set[str] = set()
+        hook_group = ""
+        hook_mean = 128.0
+        failed_slot = ""
+
+        for b_idx, (slot, _text) in enumerate(spec["beats"]):
+            norm_slot = clip_ledger.normalize_slot("01_hook_pain" if b_idx == 0 else slot)
+            if b_idx > 0 and locked_body_clips and (b_idx - 1) < len(locked_body_clips):
+                lk = locked_body_clips[b_idx - 1]
+                if lk and lk.get("name") not in blacklisted_names and lk.get("name") not in used_in_this_video and Path(lk["path"]).exists():
+                    ok_lk, _, info_lk = clip_ledger.check_clip_eligibility(target_sku, lk["path"], norm_slot, ledger_data)
+                    if ok_lk and info_lk["sha256"] not in used_hashes_in_this_video:
+                        lk_copy = dict(lk)
+                        lk_copy["sha256"] = info_lk["sha256"]
+                        lk_copy["dedup_spec"] = clip_ledger.compute_physical_dedup_spec(
+                            info_lk["sha256"], info_lk["total_uses"], norm_slot,
+                            float(lk.get("dur") or 5.0), 5.5, borrowed_from_slot=str(lk.get("slot") or "")
+                        )
+                        chosen.append(lk_copy)
+                        used_in_this_video.add(lk["name"])
+                        used_hashes_in_this_video.add(info_lk["sha256"])
+                        continue
+
+            # Slot pool order (unlocks S2/S3 Result-First hooks for S1 & dynamic handheld endings for S5!)
+            pool_slots = list(clip_ledger.ALLOWED_SOURCE_SLOTS.get(norm_slot, (norm_slot,)))
+            if b_idx == 0:
+                fb = spec.get("hook_slot_fallback")
+                if fb and fb in pool_slots:
+                    pool_slots.remove(fb)
+                    pool_slots.insert(1, fb)
+            elif slot == "05_cta_final":
+                pool_slots = ["04_product_closeup", "03_proof_result", "02_action_demo", "05_ending_packshot"]
+
+            def _gather_eligible(relax_motion: bool = False, relax_dur: bool = False) -> list[tuple[dict, dict]]:
+                out_cands: list[tuple[dict, dict]] = []
+                seen_h: set[str] = set()
+                for ps in pool_slots:
+                    for c in bank.get(ps, []):
+                        if c["name"] in blacklisted_names or c["name"] in used_in_this_video:
+                            continue
+                        if clip_ledger.is_banned_static_clip(c["path"]):
+                            continue
+                        if v3_native_long and _is_ai_generated(c):
+                            continue
+                        if b_idx == 0 and not relax_motion and c["motion"] < 6.5:
+                            continue
+                        if v3_native_long and not relax_dur and float(c.get("dur") or 0.0) < 3.35:
+                            continue
+                        ok_el, _, info_el = clip_ledger.check_clip_eligibility(target_sku, c["path"], norm_slot, ledger_data)
+                        if not ok_el:
+                            continue
+                        ch = info_el["sha256"]
+                        if ch in used_hashes_in_this_video or ch in seen_h or ch in combo_blacklisted_hashes:
+                            continue
+                        seen_h.add(ch)
+                        out_cands.append((c, info_el))
+                return out_cands
+
+            cands = _gather_eligible(relax_motion=False, relax_dur=False)
+            if not cands:
+                cands = _gather_eligible(relax_motion=True, relax_dur=False)
+            if not cands:
+                cands = _gather_eligible(relax_motion=True, relax_dur=True)
+            if not cands:
+                failed_slot = norm_slot
                 break
 
-        if not cands:
-            # Relax motion threshold only if completely exhausted (still strictly real-footage in v3_native_long!)
-            for ps in ["02_action_demo", "03_proof_result", "04_product_closeup", "01_hook_pain"]:
-                for c in bank.get(ps, []):
-                    if c["name"] not in blacklisted_names and c["name"] not in used_in_this_video:
-                        if v3_native_long and _is_ai_generated(c):
-                            continue
-                        if not v3_native_long or float(c.get("dur") or 0.0) >= 3.2:
-                            cands.append(c)
-        if not cands:
-            for ps in ["02_action_demo", "03_proof_result", "04_product_closeup", "01_hook_pain"]:
-                for c in bank.get(ps, []):
-                    if c["name"] not in blacklisted_names and c["name"] not in used_in_this_video:
-                        if v3_native_long and _is_ai_generated(c):
-                            continue
-                        cands.append(c)
+            if b_idx == 0:
+                all_script_lo0 = " ".join(t for _, t in (spec.get("beats") or [])).lower()
+                req_hook_ev: list[str] = []
+                if any(k in all_script_lo0 for k in ("chảo cháy", "dầu ớt", "chảo chống dính")):
+                    req_hook_ev.extend(["burnt", "nonstick", "chili", "221916", "222522", "dp01", "dp05"])
+                if any(k in all_script_lo0 for k in ("miếng lưới đỏ", "lưới đỏ")):
+                    req_hook_ev.extend(["red_net", "dp13", "redmesh", "080509"])
+                unique_cands = [
+                    pair for pair in cands
+                    if all(dhash_similarity(pair[0]["dhash"], h) < 0.78 for h in used_hook_dhashes)
+                ]
+                if unique_cands:
+                    cands = unique_cands
+                # Strictly prioritize virgin clips (total_uses == 0) first!
+                virgin_cands = [pair for pair in cands if int(pair[1]["total_uses"]) == 0]
+                if virgin_cands:
+                    cands = virgin_cands
+                kws = spec.get("prefer_hook_keywords") or []
 
-        if b_idx == 0:
-            # Mandatory visual evidence match on Slot 1 for dishcloth L0 rules (burnt/chili/red_net)
-            all_script_lo0 = " ".join(t for _, t in (spec.get("beats") or [])).lower()
-            req_hook_ev: list[str] = []
-            if any(k in all_script_lo0 for k in ("chảo cháy", "dầu ớt", "chảo chống dính")):
-                req_hook_ev.extend(["burnt", "nonstick", "chili", "221916", "222522", "dp01", "dp05"])
-            if any(k in all_script_lo0 for k in ("miếng lưới đỏ", "lưới đỏ")):
-                req_hook_ev.extend(["red_net", "dp13", "redmesh", "080509"])
-            # Enforce opening-frame dHash uniqueness (< 0.78) against already-approved hooks!
-            unique_cands = [
-                c for c in cands
-                if all(dhash_similarity(c["dhash"], h) < 0.78 for h in used_hook_dhashes)
-            ]
-            if unique_cands:
-                cands = unique_cands
-            # Strict LRU anti-reuse (always preserve mandatory visual evidence clips!)
-            min_u = min((int(usage.get(c["name"], 0)) for c in cands), default=0)
-            fresh_cands = [
-                c for c in cands
-                if int(usage.get(c["name"], 0)) <= min_u + 1
-                or (req_hook_ev and any(k in c["name"].lower() for k in req_hook_ev))
-            ]
-            if fresh_cands:
-                cands = fresh_cands
-            kws = spec.get("prefer_hook_keywords") or []
-            def _hook_score(c):
-                u_cnt = int(usage.get(c["name"], 0))
-                icuts = int(c.get("internal_cuts") or 0)
-                smooth_adj = (24.0 if icuts == 0 else -55.0 * icuts) if v3_native_long else 0.0
-                kw_bonus = (14.0 if u_cnt == 0 else 4.0) if any(k.lower() in c["name"].lower() for k in kws) else 0.0
-                ev_bonus = 60.0 if (req_hook_ev and any(k in c["name"].lower() for k in req_hook_ev)) else 0.0
-                ai_bonus = 0.0 if v3_native_long else (8.0 if (c["is_ai_hook"] and round_idx == 1 and u_cnt == 0) else 0.0)
-                reuse_penalty = u_cnt * 20.0
-                return kw_bonus + ev_bonus + ai_bonus + smooth_adj - reuse_penalty + c["motion"] * (1.8 + 0.5 * round_idx) + c["std"] * 0.35 + rng.uniform(0, 8)
-            cands.sort(key=_hook_score, reverse=True)
-            pick = cands[0]
-            hook_group = _clip_source_group(pick["name"])
-            hook_mean = float(pick.get("mean") or 128.0)
-        else:
-            # V2.3/V3.0 Native-UGC Scene Coherence (1092-video anti-stitching!) + Mandatory Visual Evidence Match
-            all_script_lo = " ".join(t for _, t in (spec.get("beats") or [])).lower()
-            req_evidence_kws: list[str] = []
-            if b_idx in (0, 1):
-                if any(k in all_script_lo for k in ("chảo cháy", "dầu ớt", "chảo chống dính")):
-                    req_evidence_kws.extend(["burnt", "nonstick", "chili", "221916", "222522", "dp01", "dp05"])
-                if any(k in all_script_lo for k in ("miếng lưới đỏ", "lưới đỏ")):
-                    req_evidence_kws.extend(["red_net", "dp13", "redmesh", "080509"])
-            min_u = min((int(usage.get(c["name"], 0)) for c in cands), default=0)
-            fresh_cands = [
-                c for c in cands
-                if int(usage.get(c["name"], 0)) <= min_u + 1
-                or (req_evidence_kws and any(k in c["name"].lower() for k in req_evidence_kws))
-            ]
-            if fresh_cands:
-                cands = fresh_cands
-            def _body_score(c):
-                u_cnt = int(usage.get(c["name"], 0))
-                icuts = int(c.get("internal_cuts") or 0)
-                smooth_adj = (24.0 if icuts == 0 else -55.0 * icuts) if v3_native_long else 0.0
-                same_src = (26.0 if v3_native_long else 10.0) if (hook_group and _clip_source_group(c["name"]) == hook_group) else 0.0
-                light_diff = abs(float(c.get("mean") or 128.0) - hook_mean)
-                light_bonus = max(0.0, 10.0 - light_diff * 0.16)
-                reuse_penalty = u_cnt * 20.0
-                dur_bonus = min(14.0, float(c.get("dur") or 0.0) * 2.2) if v3_native_long else 0.0
-                s2_kws = spec.get("prefer_slot2_keywords") or []
-                s2_bonus = 18.0 if (v3_native_long and b_idx == 1 and any(k.lower() in c["name"].lower() for k in s2_kws)) else 0.0
-                ev_bonus = 48.0 if (req_evidence_kws and any(k in c["name"].lower() for k in req_evidence_kws)) else 0.0
-                return same_src + light_bonus + dur_bonus + s2_bonus + ev_bonus + smooth_adj - reuse_penalty + float(c.get("motion") or 0.0) * 0.8 + rng.uniform(0, 6.0)
-            cands.sort(key=_body_score, reverse=True)
-            top_k = cands[: min(3 if req_evidence_kws else 5, len(cands))]
-            pick = rng.choice(top_k)
+                def _hook_score(pair):
+                    c, info_el = pair
+                    u_cnt = int(info_el["total_uses"])
+                    s_cnt = int(info_el["slot_uses"])
+                    icuts = int(c.get("internal_cuts") or 0)
+                    smooth_adj = (24.0 if icuts == 0 else -55.0 * icuts) if v3_native_long else 0.0
+                    native_s1_bonus = 8.0 if c.get("slot") == "01_hook_pain" else 0.0
+                    kw_bonus = (14.0 if u_cnt == 0 else 4.0) if any(k.lower() in c["name"].lower() for k in kws) else 0.0
+                    ev_bonus = 60.0 if (req_hook_ev and any(k in c["name"].lower() for k in req_hook_ev)) else 0.0
+                    reuse_penalty = u_cnt * 45.0 + s_cnt * 35.0
+                    return native_s1_bonus + kw_bonus + ev_bonus + smooth_adj - reuse_penalty + c["motion"] * (1.8 + 0.5 * round_idx) + c["std"] * 0.35 + rng.uniform(0, 8)
 
-        chosen.append(pick)
-        used_in_this_video.add(pick["name"])
-        usage[pick["name"]] = int(usage.get(pick["name"], 0)) + 1
-    return chosen
+                cands.sort(key=_hook_score, reverse=True)
+                pick, pick_info = cands[0]
+                hook_group = _clip_source_group(pick["name"])
+                hook_mean = float(pick.get("mean") or 128.0)
+            else:
+                all_script_lo = " ".join(t for _, t in (spec.get("beats") or [])).lower()
+                req_evidence_kws: list[str] = []
+                if b_idx in (0, 1):
+                    if any(k in all_script_lo for k in ("chảo cháy", "dầu ớt", "chảo chống dính")):
+                        req_evidence_kws.extend(["burnt", "nonstick", "chili", "221916", "222522", "dp01", "dp05"])
+                    if any(k in all_script_lo for k in ("miếng lưới đỏ", "lưới đỏ")):
+                        req_evidence_kws.extend(["red_net", "dp13", "redmesh", "080509"])
+                virgin_cands = [pair for pair in cands if int(pair[1]["total_uses"]) == 0]
+                if virgin_cands and len(virgin_cands) >= 2:
+                    cands = virgin_cands
+
+                def _body_score(pair):
+                    c, info_el = pair
+                    u_cnt = int(info_el["total_uses"])
+                    s_cnt = int(info_el["slot_uses"])
+                    icuts = int(c.get("internal_cuts") or 0)
+                    smooth_adj = (24.0 if icuts == 0 else -55.0 * icuts) if v3_native_long else 0.0
+                    same_src = (22.0 if v3_native_long else 10.0) if (hook_group and _clip_source_group(c["name"]) == hook_group) else 0.0
+                    light_diff = abs(float(c.get("mean") or 128.0) - hook_mean)
+                    light_bonus = max(0.0, 10.0 - light_diff * 0.16)
+                    reuse_penalty = u_cnt * 45.0 + s_cnt * 30.0
+                    dur_bonus = min(14.0, float(c.get("dur") or 0.0) * 2.2) if v3_native_long else 0.0
+                    s2_kws = spec.get("prefer_slot2_keywords") or []
+                    s2_bonus = 18.0 if (v3_native_long and b_idx == 1 and any(k.lower() in c["name"].lower() for k in s2_kws)) else 0.0
+                    ev_bonus = 48.0 if (req_evidence_kws and any(k in c["name"].lower() for k in req_evidence_kws)) else 0.0
+                    return same_src + light_bonus + dur_bonus + s2_bonus + ev_bonus + smooth_adj - reuse_penalty + float(c.get("motion") or 0.0) * 0.8 + rng.uniform(0, 6.0)
+
+                cands.sort(key=_body_score, reverse=True)
+                top_k = cands[: min(3 if req_evidence_kws else 6, len(cands))]
+                pick, pick_info = rng.choice(top_k)
+
+            pick_copy = dict(pick)
+            pick_copy["sha256"] = pick_info["sha256"]
+            pick_copy["ledger_total_uses"] = int(pick_info["total_uses"])
+            pick_copy["dedup_spec"] = clip_ledger.compute_physical_dedup_spec(
+                pick_info["sha256"],
+                int(pick_info["total_uses"]),
+                norm_slot,
+                float(pick.get("dur") or 5.0),
+                5.5 if v3_native_long else 4.2,
+                borrowed_from_slot=str(pick.get("slot") or ""),
+            )
+            chosen.append(pick_copy)
+            used_in_this_video.add(pick["name"])
+            used_hashes_in_this_video.add(pick_info["sha256"])
+
+        if failed_slot:
+            raise RuntimeError(f"CLIP_AMMO_EXHAUSTED: no eligible non-retired/off-cooldown clip for {target_sku}:{failed_slot}")
+
+        ok_combo, combo_reason = clip_ledger.check_video_combo_dedup(target_sku, [c["sha256"] for c in chosen], ledger_data)
+        if ok_combo:
+            return chosen
+        last_combo_err = combo_reason
+        # Rotate away from the highest-used clip in this colliding combo and retry!
+        worst = max(chosen, key=lambda c: (int(c.get("ledger_total_uses") or 0), rng.random()))
+        combo_blacklisted_hashes.add(worst["sha256"])
+
+    raise RuntimeError(f"CLIP_AMMO_EXHAUSTED: combo dedup could not find <=1-overlap set ({last_combo_err})")
 
 
 def _encode_single_piece(
@@ -2018,27 +2062,39 @@ def _encode_single_piece(
     zoom_strength: float = 1.09,
     seed: int = 0,
     slow_ratio: float = 1.0,
+    dedup_spec: dict | None = None,
 ) -> None:
-    """Encode ONE strictly forward-moving video piece (ZERO -stream_loop jump-backs!)."""
-    hue_shift = ((seed % 5) - 2) * 0.9
-    eq_sat = 1.08 + (seed % 3) * 0.02
-    eq_con = 1.04
-    pts_prefix = f"setpts={slow_ratio:.3f}*(PTS-STARTPTS)," if slow_ratio > 1.01 else "setpts=PTS-STARTPTS,"
+    """Encode ONE strictly forward-moving video piece with physical anti-dedup variation (ZERO loop-backs!)."""
+    ds = dedup_spec or {}
+    hue_shift = float(ds.get("hue_deg", ((seed % 5) - 2) * 0.9))
+    eq_sat = float(ds.get("saturation", 1.08 + (seed % 3) * 0.02))
+    eq_con = float(ds.get("contrast", 1.04))
+    eq_bri = float(ds.get("brightness", 0.01 if is_hook else 0.0))
+    speed_f = float(ds.get("speed_factor", 1.0))
+    eff_pts = round(slow_ratio / max(0.85, min(1.15, speed_f)), 4)
+    pts_prefix = f"setpts={eff_pts:.4f}*(PTS-STARTPTS)," if abs(eff_pts - 1.0) > 0.008 else "setpts=PTS-STARTPTS,"
+    cx = float(ds.get("crop_x_frac", 0.50))
+    cy = float(ds.get("crop_y_frac", 0.50))
 
     if is_hook:
-        z_delta = max(0.05, zoom_strength - 1.0)
+        base_z = max(float(ds.get("zoom_scale", 1.03)), zoom_strength)
+        z_delta = max(0.05, base_z - 1.0)
         vf = (
             f"{pts_prefix}fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
             f"scale='trunc(iw*(1+{z_delta:.3f}*min(t/{max(0.5, dur):.2f},1))/2)*2':"
             f"'trunc(ih*(1+{z_delta:.3f}*min(t/{max(0.5, dur):.2f},1))/2)*2':eval=frame,"
-            f"crop={W}:{H}:'(iw-{W})/2':'(ih-{H})/2',"
-            f"eq=contrast={eq_con:.2f}:saturation={eq_sat:.2f}:brightness=0.01,hue=h={hue_shift:.1f},"
+            f"crop={W}:{H}:'(iw-{W})*{cx:.2f}':'(ih-{H})*{cy:.2f}',"
+            f"eq=contrast={eq_con:.2f}:saturation={eq_sat:.3f}:brightness={eq_bri:.3f},hue=h={hue_shift:.2f},"
             f"unsharp=3:3:0.5:3:3:0.0,setsar=1,format=yuv420p"
         )
     else:
+        z_sc = max(1.03, float(ds.get("zoom_scale", 1.03)))
+        sw = int(round(W * z_sc / 2.0)) * 2
+        sh = int(round(H * z_sc / 2.0)) * 2
         vf = (
-            f"{pts_prefix}scale={W+16}:{H+28}:force_original_aspect_ratio=increase,crop={W}:{H},"
-            f"fps={FPS},eq=contrast={eq_con:.2f}:saturation={eq_sat:.2f},hue=h={hue_shift:.1f},"
+            f"{pts_prefix}scale={sw}:{sh}:force_original_aspect_ratio=increase,"
+            f"crop={W}:{H}:'(iw-{W})*{cx:.2f}':'(ih-{H})*{cy:.2f}',"
+            f"fps={FPS},eq=contrast={eq_con:.2f}:saturation={eq_sat:.3f}:brightness={eq_bri:.3f},hue=h={hue_shift:.2f},"
             f"unsharp=3:3:0.4:3:3:0.0,setsar=1,format=yuv420p"
         )
 
@@ -2046,7 +2102,7 @@ def _encode_single_piece(
         FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
         "-ss", f"{ss:.2f}", "-i", str(src_mp4),
         "-t", f"{dur:.3f}", "-vf", vf,
-        "-c:v", "h264_nvenc", "-preset", "p4", "-cq", "20", "-r", str(FPS), "-video_track_timescale", "30000", "-an", str(out_mp4),
+        "-c:v", "h264_nvenc", "-preset", "p4", "-cq", "20", "-r", str(FPS), "-video_track_timescale", "30000", "-map_metadata", "-1", "-an", str(out_mp4),
     ]
     r = subprocess.run(cmd_nv, capture_output=True)
     if r.returncode != 0 or not out_mp4.exists() or out_mp4.stat().st_size < 10000:
@@ -2054,7 +2110,7 @@ def _encode_single_piece(
             FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
             "-ss", f"{ss:.2f}", "-i", str(src_mp4),
             "-t", f"{dur:.3f}", "-vf", vf,
-            "-c:v", "libx264", "-preset", "fast", "-crf", "19", "-r", str(FPS), "-video_track_timescale", "30000", "-an", str(out_mp4),
+            "-c:v", "libx264", "-preset", "fast", "-crf", "19", "-r", str(FPS), "-video_track_timescale", "30000", "-map_metadata", "-1", "-an", str(out_mp4),
         ]
         subprocess.run(cmd_cpu, check=True)
 
@@ -2069,17 +2125,21 @@ def encode_video_clip_segment(
     fallback_clips: list[dict] | None = None,
     used_names: set[str] | None = None,
     prefer_single_shot: bool = False,
+    dedup_spec: dict | None = None,
 ) -> None:
-    """Trim/splice & grade a single 720x1280@30fps beat segment with ZERO 0-2s repeat looping!
-    In V3.0 (`prefer_single_shot=True`), allows smooth subtle slow-down up to 1.48x so a >=3.5s long shot
-    spans the full 5-6.5s beat as ONE unbroken continuous evidence shot instead of fragmenting!
+    """Trim/splice & grade a single 720x1280@30fps beat segment with ZERO 0-2s repeat looping
+    and deterministic physical anti-dedup start-offset/zoom/speed variation on reuse!
     """
     src_dur = max(0.8, probe_duration(src_mp4))
-    ss = 0.12 if src_dur > target_dur + 0.35 else (0.06 if src_dur > 1.5 else 0.0)
+    ds = dedup_spec or {}
+    req_ss = float(ds.get("start_offset_s", 0.12 if src_dur > target_dur + 0.35 else (0.06 if src_dur > 1.5 else 0.0)))
+    # Keep start offset strictly inside safe headroom so we never truncate below required duration
+    max_safe_ss = max(0.0, src_dur - min(target_dur, max(3.3, src_dur * 0.72)) - 0.08)
+    ss = round(min(req_ss, max_safe_ss), 2)
     avail = max(0.5, src_dur - ss - 0.05)
 
     if avail >= target_dur - 0.05:
-        _encode_single_piece(src_mp4, ss, target_dur, out_mp4, is_hook=is_hook, zoom_strength=zoom_strength, seed=seed)
+        _encode_single_piece(src_mp4, ss, target_dur, out_mp4, is_hook=is_hook, zoom_strength=zoom_strength, seed=seed, dedup_spec=ds)
         return
 
     max_slow = 1.48 if prefer_single_shot else 1.18
@@ -2088,6 +2148,7 @@ def encode_video_clip_segment(
             src_mp4, ss, target_dur, out_mp4,
             is_hook=is_hook, zoom_strength=zoom_strength, seed=seed,
             slow_ratio=round(target_dur / max(0.5, avail), 3),
+            dedup_spec=ds,
         )
         return
 
@@ -2098,16 +2159,16 @@ def encode_video_clip_segment(
     rem = round(target_dur - d1, 3)
 
     if rem < 0.35 and (target_dur / max(0.5, avail)) <= 1.18:
-        # Tiny <=18% gap: smooth micro-slow instead of awkward 0.2s flash cut or repeat loop
         _encode_single_piece(
             src_mp4, ss, target_dur, out_mp4,
             is_hook=is_hook, zoom_strength=zoom_strength, seed=seed,
             slow_ratio=round(target_dur / max(0.5, avail), 3),
+            dedup_spec=ds,
         )
         return
 
     p1 = work_dir / f"{out_mp4.stem}_a.mp4"
-    _encode_single_piece(src_mp4, ss, d1, p1, is_hook=is_hook, zoom_strength=zoom_strength, seed=seed)
+    _encode_single_piece(src_mp4, ss, d1, p1, is_hook=is_hook, zoom_strength=zoom_strength, seed=seed, dedup_spec=ds)
     pieces.append(p1)
 
     pool = list(fallback_clips or [])
@@ -2316,6 +2377,7 @@ def render_elite_video(
                     fallback_clips=broll_pool,
                     used_names=used_seg_names,
                     prefer_single_shot=is_v3,
+                    dedup_spec=clip.get("dedup_spec"),
                 )
             seg_mp4s.append(sp)
 
@@ -2351,17 +2413,8 @@ def render_elite_video(
             mix_labels.append(f"[v{idx}]")
         next_in = len(beat_wavs)
 
-        # Preserve real physical ASMR from any source clip that carries its own audio track (35% blend!)
-        if ugc_native:
-            import vn_voice_bank as vvb
-            for idx, (clip, st, sd) in enumerate(zip(clips, exact_starts, seg_actual_durs)):
-                raw_a = work / f"clip_asmr_{idx}.wav"
-                if vvb.extract_clip_asmr_audio(clip["path"], 0.08, sd, raw_a):
-                    af_inputs += ["-i", str(raw_a)]
-                    ms = int(round(st * 1000))
-                    af_chains.append(f"[{next_in}:a]adelay={ms}|{ms},volume=0.36[ca{idx}]")
-                    mix_labels.append(f"[ca{idx}]")
-                    next_in += 1
+        # 100% original audio replacement (anti-dedup rule: ZERO source-clip competitor audio bleed;
+        # we rely exclusively on clean Gemini 3.8 VN narration + synthesized physical ASMR foley bed!)
 
         bgm_idx = next_in
         af_inputs += ["-i", str(bgm_wav)]
@@ -2745,6 +2798,19 @@ def main():
     sb_dir.mkdir(parents=True, exist_ok=True)
 
     print(f"[ELITE_STUDIO] SKU={canon_sku} | hooks={len(active_hooks)} | Scanning shot bank: {shot_bank}", flush=True)
+    target_sku_name_init = args.enqueue_sku or sku_dir.name
+    ammo_health = clip_ledger.get_sku_ammo_health(target_sku_name_init, shot_bank)
+    print(
+        f"[CLIP-LEDGER] SKU={target_sku_name_init} | unique={ammo_health['total_unique_clips']} "
+        f"virgin={ammo_health['virgin_clips']} eligS1={ammo_health['eligible_s1_now']} "
+        f"eligS5={ammo_health['eligible_s5_now']} cd={ammo_health['cooldown_clips']} ret={ammo_health['retired_clips']} "
+        f"| safeNow={ammo_health['safe_videos_now']} safeLife={ammo_health['safe_videos_lifetime']} "
+        f"[{'AUTO_BRAKE' if ammo_health['auto_brake'] else ('LOW_HARVEST' if ammo_health['needs_harvest'] else 'HEALTHY')}]",
+        flush=True,
+    )
+    if ammo_health["auto_brake"]:
+        print(f"[CLIP-LEDGER AUTO-BRAKE] {target_sku_name_init} has 0 safe non-duplicate video capacity! Halting to protect GMV Max pool (run WF24B to harvest fresh clips).", flush=True)
+        return
     bank = scan_clean_shot_bank(shot_bank)
     identity_img = Image.open(identity_png).convert("RGB")
     slicer = load_vlm_slicer()
@@ -2780,17 +2846,23 @@ def main():
             sb_jpg = sb_dir / f"sb_{spec['id'].lower()}_r{r_idx}.jpg"
 
             clip_usage_map = load_clip_usage(sku_dir)
-            clips = select_clips_for_variant(
-                spec,
-                bank,
-                global_blacklist | slot_blacklist,
-                approved_dhashes,
-                round_idx=r_idx,
-                rng=rng,
-                clip_usage=clip_usage_map,
-                v3_native_long=v3_mode or bool(spec.get("v3_native_long")),
-            )
-            save_clip_usage(sku_dir, clip_usage_map)
+            global_ledger = clip_ledger.load_ledger()
+            try:
+                clips = select_clips_for_variant(
+                    spec,
+                    bank,
+                    global_blacklist | slot_blacklist,
+                    approved_dhashes,
+                    round_idx=r_idx,
+                    rng=rng,
+                    clip_usage=clip_usage_map,
+                    v3_native_long=v3_mode or bool(spec.get("v3_native_long")),
+                    sku_name=target_sku_name_init,
+                    global_ledger=global_ledger,
+                )
+            except RuntimeError as _ammo_err:
+                print(f"  [R{r_idx} CLIP-LEDGER BRAKE] {_ammo_err}", flush=True)
+                break
             t0 = time.time()
             try:
                 meta = render_elite_video(
@@ -2892,6 +2964,18 @@ def main():
             )
             if accept_pass:
                 cdl.reserve_caption(target_sku_name, out_mp4.name, cap_obj["caption_vi"], cap_obj["caption_zh"], archetype=spec["archetype"])
+                # Record APPROVED clips into Global Cross-Lane SHA-256 Usage Ledger (enforces S1<=2/7d, S2&S3<=3/3d, S4<=4/2d, S5<=3/3d!)
+                try:
+                    slot_clip_pairs = [
+                        (clip_ledger.normalize_slot("01_hook_pain" if bi == 0 else b_slot), c["path"])
+                        for bi, ((b_slot, _), c) in enumerate(zip(spec["beats"], clips))
+                    ]
+                    clip_ledger.record_video_usage(target_sku_name, "lane_a_ag", out_mp4.name, slot_clip_pairs)
+                    for c in clips:
+                        clip_usage_map[c["name"]] = int(clip_usage_map.get(c["name"], 0)) + 1
+                    save_clip_usage(sku_dir, clip_usage_map)
+                except Exception as _led_err:
+                    print(f"  [WARN] Clip ledger record failed: {_led_err}", flush=True)
                 v2_res["history"] = history
                 _dmod.upsert_lab_record(v2_res)
                 passed_rec = {

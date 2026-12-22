@@ -29,8 +29,10 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "workflows"))
 sys.path.insert(0, str(ROOT / "tri_agent_hub"))
+from engine import clip_usage_ledger as clip_ledger
 
 QUOTA_PATH = ROOT / "config" / "video_daily_quota.json"
 QUEUE_PATH = ROOT / "config" / "gmvmax_publish_queue.json"
@@ -128,21 +130,29 @@ def pick_skus_for_wave(quota_cfg: dict, today_counts: dict[str, dict], skus_over
     return [(sku, done, q) for _, _, sku, done, q in cands[:max_skus]]
 
 
-def ensure_shot_bank_ready(sku: str, min_total_clips: int = 8) -> int:
-    sb = ROOT / "products" / sku / "shot_bank"
-    total = sum(len(list((sb / s).glob("*.mp4"))) for s in ("01_hook_pain", "02_action_demo", "03_proof_result", "04_product_closeup", "05_ending_packshot") if (sb / s).exists())
-    if total < min_total_clips:
-        print(f"[WF17B] {sku} shot_bank thin ({total} < {min_total_clips}), running WF24 auto-replenish (max 150s)...", flush=True)
+def ensure_shot_bank_ready(sku: str, min_safe_videos: int = 2) -> dict:
+    ammo = clip_ledger.get_sku_ammo_health(sku)
+    if ammo["safe_videos_now"] < min_safe_videos:
+        print(
+            f"[WF17B][AMMO-HARVEST] {sku} safe_videos_now={ammo['safe_videos_now']} (< {min_safe_videos}) "
+            f"| unique={ammo['total_unique_clips']} virgin={ammo['virgin_clips']} cd={ammo['cooldown_clips']} ret={ammo['retired_clips']} "
+            f"-> triggering WF24B/WF24 shot replenish (max 150s)...",
+            flush=True,
+        )
+        harvester = ROOT / "workflows" / "wf24b_multiregion_shot_harvester.py"
+        cmd = (
+            [sys.executable, "-u", str(harvester), "--skus", sku, "--max-videos", "4"]
+            if harvester.exists()
+            else [sys.executable, "-u", str(ROOT / "workflows" / "wf24_shot_bank_replenisher.py"), "--skus", sku, "--max-videos", "3"]
+        )
         try:
-            subprocess.run(
-                [sys.executable, "-u", str(ROOT / "workflows" / "wf24_shot_bank_replenisher.py"), "--skus", sku, "--max-videos", "3"],
-                cwd=str(ROOT),
-                timeout=150,
-            )
+            subprocess.run(cmd, cwd=str(ROOT), timeout=150)
         except subprocess.TimeoutExpired:
-            print(f"[WF17B][WARN] WF24 timed out for {sku}; proceeding with existing {total} clean clips.", flush=True)
-        total = sum(len(list((sb / s).glob("*.mp4"))) for s in ("01_hook_pain", "02_action_demo", "03_proof_result", "04_product_closeup", "05_ending_packshot") if (sb / s).exists())
-    return total
+            print(f"[WF17B][WARN] Shot harvester timed out for {sku}; re-checking clean ammo.", flush=True)
+        except Exception as exc:
+            print(f"[WF17B][WARN] Shot harvester failed for {sku}: {exc}", flush=True)
+        ammo = clip_ledger.get_sku_ammo_health(sku)
+    return ammo
 
 
 def run_balanced_wave(
@@ -178,7 +188,19 @@ def run_balanced_wave(
         need = min(slots_per_sku, max(1, daily_q - done_before))
         persona = _pick_sku_persona(sku, wave_idx + i + done_before)
         seed_off = (wave_idx * 7 + i * 3 + done_before) % 997 + 1
-        clips_n = ensure_shot_bank_ready(sku)
+        ammo = ensure_shot_bank_ready(sku, min_safe_videos=1)
+        if ammo["auto_brake"] or ammo["safe_videos_now"] < 1:
+            print(
+                f"\n  [AUTO-BRAKE] {sku} clean non-duplicate ammo exhausted "
+                f"(unique={ammo['total_unique_clips']} virgin={ammo['virgin_clips']} cd={ammo['cooldown_clips']} ret={ammo['retired_clips']} safeNow=0) -> skipping wave to prevent platform dedup!",
+                flush=True,
+            )
+            results.append({"sku": sku, "rc": 0, "requested": need, "added": 0, "auto_brake": True, "ammo": ammo})
+            continue
+        if need > ammo["safe_videos_now"]:
+            print(f"  [AMMO-CAP] {sku} scaling wave target {need} -> {ammo['safe_videos_now']} to match clean unique ammo.", flush=True)
+            need = int(ammo["safe_videos_now"])
+        clips_n = int(ammo["total_unique_clips"])
         sku_dir = ROOT / "products" / sku
 
         cmd = [

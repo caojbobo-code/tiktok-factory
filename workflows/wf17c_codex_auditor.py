@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from PIL import Image
 import wf17c_codex_lane_factory as factory
-from wf17c_codex_lane_factory import ROOT, FF, CLOTH, PAD, BROW, ledger, read, save, digest
+from wf17c_codex_lane_factory import ROOT, FF, CLOTH, PAD, BROW, ledger, clip_ledger, read, save, digest
 
 gate = importlib.import_module('engine.07_output_auditor_agent')
 slicer = gate._load_slicer()
@@ -101,6 +101,7 @@ def enqueue(record):
                                    grade='S' if record['score'] >= 90 else 'A',
                                    added_at=factory.now().strftime('%Y-%m-%d %H:%M:%S')))
         save(factory.QUEUE, queue, queue_bytes)
+    clip_ledger.record_video_usage(record['sku'], factory.LANE, path.name, list(zip(factory.SLOTS, record['clips'])))
     if (path.name not in read(factory.RACE)['lanes'][factory.LANE]['registered_files']
             or not any(item.get('file') == path.name and item.get('lane') == factory.LANE for item in read(factory.QUEUE)['items'])
             or not any(entry.get('video_file') == path.name and entry['caption_vi'] == record['caption']

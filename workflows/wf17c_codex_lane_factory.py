@@ -21,7 +21,7 @@ import imageio_ffmpeg
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from engine import caption_dedup_ledger as ledger, vn_voice_bank as voices
+from engine import caption_dedup_ledger as ledger, clip_usage_ledger as clip_ledger, vn_voice_bank as voices
 
 TEMP = Path('D:/CodexData/Temp/wf17c/v2')
 CACHE = Path('D:/CodexData/Cache/wf17c')
@@ -184,32 +184,96 @@ def probe(path):
         cap.release()
 
 
-def select_shots(bank, history, day, seed):
-    rng = random.Random(seed)
-    used = {item['shots'][1]['key'] for item in history if item['day'] == day}
+def select_shots(sku, bank, history, day, seed, global_ledger=None):
+    """Select 5 non-colliding shots enforcing Global Cross-Lane SHA-256 Clip Usage Ledger:
+    - S1<=2/7d, S2&S3<=3/3d, S4<=4/2d, S5<=3/3d, total<=4; static packshot hard-banned
+    - Unlocks Result-First S1 hooks from S2/S3 & dynamic handheld S5 endings from S4/S3/S2
+    - Strictly <=1 shared clip across ALL historical Lane A & Lane B videos + 0 repeated pairs!
+    """
+    ledger_data = global_ledger if global_ledger is not None else clip_ledger.load_ledger()
+    bank_by_slot = dict(zip(SLOTS, bank))
+    used_today_main = {item['shots'][1]['key'] for item in history if item['day'] == day and len(item.get('shots', [])) > 1}
     blocked = {key for item in history for key in item.get('blocked', [])}
-    selected = []
-    for index, files in enumerate(bank):
-        recent = {item['shots'][index]['source']: rank for rank, item in enumerate(history, 1)}
-        choices = sorted(files, key=lambda path: (recent.get(str(path), 0), rng.random()))
-        for path in choices:
-            shot = probe(path)
-            if not shot or shot['key'] in blocked or shot in selected:
-                continue
-            if index == 1 and shot['key'] in used:
-                continue
-            if any(prev['key'] == shot['key'] for prev in selected):
-                continue
-            selected.append(shot)
-            break
-        else:
-            raise RuntimeError('No eligible shot: ' + SLOTS[index])
-    if any([shot['key'] for shot in item['shots']] == [shot['key'] for shot in selected] for item in history):
-        raise RuntimeError('Repeated combination')
-    return selected
+    combo_ban_hashes = set()
+    last_err = ''
+
+    for attempt in range(12):
+        rng = random.Random(f'{seed}:{attempt}')
+        selected = []
+        used_ledger_hashes = set()
+        used_keys = set()
+        failed_slot = None
+        for index, target_slot in enumerate(SLOTS):
+            recent = {item['shots'][index]['source']: rank for rank, item in enumerate(history, 1) if len(item.get('shots', [])) > index}
+            source_slots = clip_ledger.ALLOWED_SOURCE_SLOTS.get(target_slot, (target_slot,))
+            eligible_pool = []
+            seen_h = set()
+            for s_slot in source_slots:
+                for path in bank_by_slot.get(s_slot, []):
+                    if clip_ledger.is_banned_static_clip(path):
+                        continue
+                    ok_el, _, info_el = clip_ledger.check_clip_eligibility(sku, path, target_slot, ledger_data)
+                    if not ok_el:
+                        continue
+                    lh = info_el['sha256']
+                    if lh in used_ledger_hashes or lh in seen_h or lh in combo_ban_hashes:
+                        continue
+                    seen_h.add(lh)
+                    native_rank = 0 if s_slot == target_slot else 1
+                    eligible_pool.append((
+                        int(info_el['total_uses']),
+                        -float(info_el['days_since']),
+                        native_rank,
+                        recent.get(str(path), 0),
+                        rng.random(),
+                        path,
+                        s_slot,
+                        info_el,
+                    ))
+            eligible_pool.sort(key=lambda x: x[:5])
+            picked = None
+            for _, _, _, _, _, path, s_slot, info_el in eligible_pool:
+                shot = probe(path)
+                if not shot or shot['key'] in blocked or shot['key'] in used_keys:
+                    continue
+                if index == 1 and shot['key'] in used_today_main:
+                    continue
+                shot_copy = dict(shot)
+                shot_copy['ledger_hash'] = info_el['sha256']
+                shot_copy['ledger_uses'] = int(info_el['total_uses'])
+                shot_copy['source_slot'] = s_slot
+                shot_copy['target_slot'] = target_slot
+                shot_copy['dedup_spec'] = clip_ledger.compute_physical_dedup_spec(
+                    info_el['sha256'],
+                    int(info_el['total_uses']),
+                    target_slot,
+                    float(shot['seconds']),
+                    5.3,
+                    borrowed_from_slot=s_slot,
+                )
+                picked = shot_copy
+                break
+            if not picked:
+                failed_slot = target_slot
+                break
+            selected.append(picked)
+            used_ledger_hashes.add(picked['ledger_hash'])
+            used_keys.add(picked['key'])
+
+        if failed_slot:
+            raise RuntimeError('CLIP_AMMO_EXHAUSTED: no eligible shot for ' + failed_slot)
+
+        ok_combo, combo_reason = clip_ledger.check_video_combo_dedup(sku, [s['ledger_hash'] for s in selected], ledger_data)
+        if ok_combo and not any([s['key'] for s in item['shots']] == [s['key'] for s in selected] for item in history):
+            return selected
+        last_err = combo_reason
+        worst = max(selected, key=lambda s: (s['ledger_uses'], rng.random()))
+        combo_ban_hashes.add(worst['ledger_hash'])
+
+    raise RuntimeError(f'CLIP_AMMO_EXHAUSTED: combo dedup ({last_err})')
 
 
-def plan_next(sku, day, bank, history, names):
+def plan_next(sku, day, bank, history, names, global_ledger=None):
     pool = list(scripts(sku))
     recent = {item['script']: rank for rank, item in enumerate(history, 1) if not item.get('blocked')}
     for script in sorted(pool, key=lambda item: (recent.get(item['script'], 0), item['script'])):
@@ -225,7 +289,7 @@ def plan_next(sku, day, bank, history, names):
         while f'{prefix}{number:03}.mp4' in names:
             number += 1
         name = f'{prefix}{number:03}.mp4'
-        shots = select_shots(bank, history, day, name)
+        shots = select_shots(sku, bank, history, day, name, global_ledger=global_ledger)
         return dict(**script, sku=sku, day=day, shots=shots, clips=[shot['source'] for shot in shots],
                     path=str(OUTPUT / sku / name), duration=20 if sku == BROW else 26.5)
     raise RuntimeError('No unique script/caption available')
@@ -240,7 +304,11 @@ def render(plan):
     checks = dict(total_dur_ok=15 <= duration <= 22 if plan['sku'] == BROW else 26 <= duration <= 42,
                   avg_shot_ok=length >= 4, all_clips_long_ok=all(shot['seconds'] >= 3.3 for shot in plan['shots']),
                   no_hardad_overlay_ok=True, live_price_ok=any(offer in plan['text'] for offer in OFFERS[plan['sku']]),
-                  visual_match_ok=all(Path(source).parent.name == slot for source, slot in zip(plan['clips'], SLOTS, strict=True)))
+                  visual_match_ok=all(
+                      Path(source).parent.name in clip_ledger.ALLOWED_SOURCE_SLOTS[slot]
+                      and not clip_ledger.is_banned_static_clip(source)
+                      for source, slot in zip(plan['clips'], SLOTS, strict=True)
+                  ))
     checks['gate_verdict'] = 'PASS' if all(checks.values()) else 'FAIL'
     with (folder / 'pre_render_audit.csv').open('w', newline='', encoding='utf-8-sig') as stream:
         writer = csv.DictWriter(stream, fieldnames=checks)
@@ -266,16 +334,36 @@ def render(plan):
     args = [FF, '-v', 'error', '-y', '-filter_complex_threads', '3']
     filters = []
     for index, shot in enumerate(plan['shots']):
-        take = min(length, shot['seconds'] - .08)
-        args.extend(['-threads', '2', '-t', str(take), '-i', shot['source']])
-        filters.append(f'[{index}:v]setpts=(PTS-STARTPTS)*{length/take},fps=30,scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,setsar=1,format=yuv420p,tpad=stop_mode=clone:stop_duration=0.2,trim=duration={length}[v{index}]')
+        ds = shot.get('dedup_spec') or {}
+        req_ss = float(ds.get('start_offset_s', 0.0))
+        max_ss = max(0.0, shot['seconds'] - min(length, max(3.2, shot['seconds'] * 0.72)) - 0.08)
+        ss = round(min(req_ss, max_ss), 2)
+        avail = max(0.5, shot['seconds'] - ss - 0.08)
+        take = min(length, avail)
+        z_sc = max(1.03, float(ds.get('zoom_scale', 1.03)))
+        sw = int(round(720 * z_sc / 2.0)) * 2
+        sh = int(round(1280 * z_sc / 2.0)) * 2
+        cx = float(ds.get('crop_x_frac', 0.50))
+        cy = float(ds.get('crop_y_frac', 0.50))
+        con = float(ds.get('contrast', 1.02))
+        sat = float(ds.get('saturation', 1.04))
+        bri = float(ds.get('brightness', 0.0))
+        hue = float(ds.get('hue_deg', 0.0))
+        args.extend(['-threads', '2', '-ss', f'{ss:.2f}', '-t', str(take), '-i', shot['source']])
+        filters.append(
+            f"[{index}:v]setpts=(PTS-STARTPTS)*{length/take:.4f},fps=30,"
+            f"scale={sw}:{sh}:force_original_aspect_ratio=increase,"
+            f"crop=720:1280:'(iw-720)*{cx:.2f}':'(ih-1280)*{cy:.2f}',"
+            f"eq=contrast={con:.2f}:saturation={sat:.3f}:brightness={bri:.3f},hue=h={hue:.2f},"
+            f"setsar=1,format=yuv420p,tpad=stop_mode=clone:stop_duration=0.2,trim=duration={length}[v{index}]"
+        )
     chain = ''.join(f'[v{index}]' for index in range(5))
     filters.append(chain+"concat=n=5:v=1:a=0,subtitles=voice.srt:force_style='Fontname=Arial,Fontsize=12,Bold=1,MarginV=62,Outline=1'[out]")
     temp = folder / 'render.mp4'
     subprocess.run(args + ['-i', str(audio), '-filter_complex', ';'.join(filters), '-map', '[out]', '-map', '5:a',
                    '-af', f'atempo={speed},apad=pad_dur=0.5,loudnorm=I=-14:TP=-1.5:LRA=7,aresample=48000',
                    '-t', str(duration), '-c:a', 'aac', '-c:v', 'h264_nvenc', '-preset', 'p4', '-cq', '19',
-                   '-movflags', '+faststart', str(temp)], cwd=folder, check=True, timeout=180)
+                   '-movflags', '+faststart', '-map_metadata', '-1', str(temp)], cwd=folder, check=True, timeout=180)
     plan['voice'] = meta
     save(path.with_suffix('.json'), plan)
     os.link(temp, path)
@@ -310,15 +398,22 @@ def run_sku(sku, day, limit, dry, auditor):
             else:
                 counted.discard(path.name)
     goal = max(0, min(limit, cap - len(counted)))
+    ammo = clip_ledger.get_sku_ammo_health(sku)
+    if ammo['auto_brake'] or ammo['safe_videos_now'] < 1:
+        print(sku, day, '[WF17C AUTO-BRAKE] safe_videos_now=0 unique=', ammo['total_unique_clips'], 'cd=', ammo['cooldown_clips'], 'ret=', ammo['retired_clips'], flush=True)
+        return
+    if goal > ammo['safe_videos_now']:
+        print(sku, day, f"[WF17C AMMO-CAP] scaling goal {goal} -> {ammo['safe_videos_now']}", flush=True)
+        goal = int(ammo['safe_videos_now'])
     bank = [sorted((ROOT / 'products' / sku / 'shot_bank' / slot).glob('*.mp4')) for slot in SLOTS]
-    print(sku, day, 'slots=', list(map(len, bank)), 'count=', len(counted), 'cap=', cap, 'target=', goal, 'dry=', dry)
+    print(sku, day, 'slots=', list(map(len, bank)), 'safeNow=', ammo['safe_videos_now'], 'virgin=', ammo['virgin_clips'], 'count=', len(counted), 'cap=', cap, 'target=', goal, 'dry=', dry)
     completed = 0
     for attempt in range(goal * 3):
         if completed >= goal:
             break
         if not active(read(RACE)) or now().strftime('%Y%m%d') != day:
             raise RuntimeError('Race or Vietnam day changed')
-        plan = plan_next(sku, day, bank, history, names)
+        plan = plan_next(sku, day, bank, history, names, global_ledger=clip_ledger.load_ledger())
         path = Path(plan['path'])
         history.append(plan)
         names.add(path.name)
