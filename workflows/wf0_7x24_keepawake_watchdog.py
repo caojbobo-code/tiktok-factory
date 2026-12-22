@@ -42,6 +42,15 @@ CRON_LEDGER_FILE = ROOT / "config/wf0_cron_ledger.json"
 ALERTS_FILE = ROOT / "config/wf0_alerts.json"
 OUTREACH_PAUSE_FLAG = ROOT / "config/wf3_outreach_paused.flag"
 GAME_MODE_PAUSE_FLAG = ROOT / "config/wf0_game_mode_paused.flag"
+VIDEO_ONLY_ACTIVE_FLAG = ROOT / "config/wf0_video_only_active.flag"
+VIDEO_ONLY_CRON_JOBS = {
+    "wf17b_daily_video_rd",
+    "wf17c_codex_lane_daily",
+    "wf24b_multiregion_shots",
+    "wf27b_multicat_virals",
+    "wf27c_nightly_4080_vlm",
+    "wf27c_nightly_4080_report",
+}
 OUTREACH_CRON_JOBS = {
     "wf3b_jackcao",
     "wf3g_vip_repeat_binder",
@@ -59,6 +68,10 @@ def _is_outreach_paused() -> bool:
 
 def _is_game_mode_paused() -> bool:
     return GAME_MODE_PAUSE_FLAG.exists()
+
+
+def _is_video_only_active() -> bool:
+    return VIDEO_ONLY_ACTIVE_FLAG.exists()
 VN_TZ = timezone(timedelta(hours=7))
 CORE4_SKUS = "eyebrow_razor_fulltest,laptop_stand_mini_vn,oval_face_sponge_vn,dishcloth_zero_vn,bathroom_magic_eraser_vn"
 CORE4_PIDS = "1739046694427854222,1739046736000812430,1739227277968115086,1739046218178463118"
@@ -283,7 +296,7 @@ def _save_cron_ledger(d: dict) -> None:
     os.replace(tmp, CRON_LEDGER_FILE)
 
 
-def _run_zero_token_crons(py: str) -> list[str]:
+def _run_zero_token_crons(py: str, allowed_jobs: set[str] | None = None) -> list[str]:
     """Execute all deterministic scheduled workflows locally at ZERO LLM token cost (Vietnam Time UTC+7).
     Each job runs at most once per scheduled window and spawns detached so WF0's 15s web guard never stalls.
     """
@@ -327,6 +340,8 @@ def _run_zero_token_crons(py: str) -> list[str]:
     dirty = False
     outreach_paused = _is_outreach_paused()
     for job_id, slots, win_m, cmd, dup_pat in jobs:
+        if allowed_jobs is not None and job_id not in allowed_jobs:
+            continue
         if outreach_paused and job_id in OUTREACH_CRON_JOBS:
             continue
         for sh, sm in slots:
@@ -443,25 +458,66 @@ def main():
             ts = time.strftime("%Y-%m-%d %H:%M:%S")
             actions: list[str] = []
 
-            # ── GAME MODE PAUSE GATE (Boss Gaming Mode: ZERO page ops / ZERO GPU heal) ─
+            # ── GAME MODE PAUSE GATE (supports optional Video-Only Autopilot via wf0_video_only_active.flag!) ─
             if _is_game_mode_paused():
+                video_only = _is_video_only_active()
+                gpu_info = vlm4080_mod.gpu_telemetry()
+                vlm4080_up = vlm4080_mod.is_healthy(1.2)
+                web_up = http_ok("http://127.0.0.1:8788/api/health", timeout=1.5)
+                hub_up = http_ok("http://127.0.0.1:8799/api/health", timeout=1.5)
+                if video_only and (now - last_heavy_lane) >= 60:
+                    last_heavy_lane = now
+                    try:
+                        # 1) Keep RTX 4080 Local VLM alive (<78C) for GPU video auditing!
+                        if (not vlm4080_up) and (not vlm4080_mod.comfyui_busy()) and (now - last_vlm4080_heal) >= 120:
+                            temp_c = int(gpu_info.get("temp_c") or 0)
+                            if temp_c < 78:
+                                last_vlm4080_heal = now
+                                res_vlm = vlm4080_mod.ensure_started(wait_s=90.0)
+                                if res_vlm.get("ok"):
+                                    vlm4080_up = True
+                                    restarts["vlm4080"] += 1
+                                    actions.append(f"video_only:healed_vlm4080({res_vlm.get('startup_s', 0)}s)")
+                        # 2) Run ONLY Video Production / Shot Harvesting 0-Token Crons (WF17B/WF17C/WF24B/WF27B/WF27C)
+                        cron_hits = _run_zero_token_crons(py, allowed_jobs=VIDEO_ONLY_CRON_JOBS)
+                        if cron_hits:
+                            actions.extend(cron_hits)
+                        # 3) Drain WF5 Creative Upload Queue on 9222 whenever approved videos > 0 (0 outreach / 0 Zalo!)
+                        if hub_up:
+                            st_v = http_json("http://127.0.0.1:8799/api/workflows/status")
+                            wfs_v = st_v.get("workflows") or {}
+                            wf5_running = bool((wfs_v.get("wf5") or {}).get("running"))
+                            qmap_v = st_v.get("queue_by_sku") or {}
+                            pending_total = sum(int(v or 0) for v in qmap_v.values())
+                            if (not wf5_running) and pending_total > 0 and (now - last_wf5) >= 900:
+                                res5 = http_json(
+                                    "http://127.0.0.1:8799/api/workflows/run",
+                                    {"wf_id": "wf5", "skus": CORE4_SKUS, "batch_size": 10, "max_per_sku": 20, "include_razor": True},
+                                )
+                                if res5.get("ok"):
+                                    last_wf5 = now
+                                    actions.append(f"video_only:started_wf5_9222(pending={pending_total})")
+                                    wf5_running = True
+                    except Exception as v_exc:
+                        actions.append(f"video_only_err:{str(v_exc)[:80]}")
                 d_cur = disk_janitor._drive_stats(ROOT)
                 save_state({
                     "pid": os.getpid(),
                     "updated_at": ts,
                     "windows_awake_lock": awake_ok,
                     "game_mode_paused": True,
+                    "video_only_active": video_only,
                     "outreach_paused": _is_outreach_paused(),
-                    "web8788_up": http_ok("http://127.0.0.1:8788/api/health", timeout=1.5),
-                    "hub8799_up": http_ok("http://127.0.0.1:8799/api/health", timeout=1.5),
+                    "web8788_up": web_up,
+                    "hub8799_up": hub_up,
                     "wf31_zalo_cs_running": False,
                     "wf3_running_9223": False,
                     "wf4_running_gpu": False,
-                    "wf5_running_9222": False,
+                    "wf5_running_9222": wf5_running if video_only else False,
                     "wf6_running_9223": False,
                     "wf7_running_4080": False,
-                    "vlm4080_up": vlm4080_mod.is_healthy(1.0),
-                    "gpu_4080": vlm4080_mod.gpu_telemetry(),
+                    "vlm4080_up": vlm4080_up,
+                    "gpu_4080": gpu_info,
                     "wf10_running_patrol": False,
                     "cdp9222_seller_up": http_ok("http://127.0.0.1:9222/json/version", timeout=1.5),
                     "cdp9223_affiliate_up": http_ok("http://127.0.0.1:9223/json/version", timeout=1.5),
@@ -472,11 +528,13 @@ def main():
                     "disk_free_gb": d_cur["free_gb"],
                     "disk_level": d_cur["level"],
                     "restarts": restarts,
-                    "last_actions": ["game_mode_paused_idle"],
+                    "last_actions": actions if actions else (["video_only_active_guarding"] if video_only else ["game_mode_paused_idle"]),
                 })
-                # Reset timers so exiting Game Mode immediately resumes normal checks on next tick
+                if actions:
+                    _log(f"[VIDEO_ONLY] {actions} | vlm4080={vlm4080_up} | pending={pending_total}")
                 last_wf31_check = 0.0
-                last_heavy_lane = 0.0
+                if not video_only:
+                    last_heavy_lane = 0.0
                 time.sleep(10)
                 continue
 
