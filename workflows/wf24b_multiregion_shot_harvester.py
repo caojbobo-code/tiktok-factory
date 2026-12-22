@@ -392,44 +392,83 @@ CORPUS_CAT_MAP: dict[str, list[str]] = {
 }
 
 FASTMOSS_SEEDS_PATH = ROOT / "config" / "wf24b_fastmoss_video_seeds.json"
+CC_SEEDS_PATH = ROOT / "config" / "wf24b_cc_direct_seeds.json"
+META_SEEDS_PATH = ROOT / "config" / "wf24b_meta_adlib_seeds.json"
 
 
 def _collect_fastmoss_seed_candidates(sku: str) -> list[dict]:
-    """Load exact-product multi-region TikTok Video IDs harvested from FastMoss (`config/wf24b_fastmoss_video_seeds.json`)."""
-    if not FASTMOSS_SEEDS_PATH.exists():
-        return []
+    """Load exact-product multi-region video seeds in priority order:
+    1) Exact vertical 9:16 TikTok Video URLs (`wf24b_fastmoss_video_seeds.json` — Bing-TikTok + Store A)
+    2) Meta Ad Library exact-phrase HD MP4s (`wf24b_meta_adlib_seeds.json`)
+    3) TikTok Creative Center direct 720p MP4s (`wf24b_cc_direct_seeds.json`)."""
     out: list[dict] = []
-    try:
-        raw = json.loads(FASTMOSS_SEEDS_PATH.read_text(encoding="utf-8"))
-        entries = raw.get(sku) if isinstance(raw, dict) else []
-        for it in (entries or []):
-            if isinstance(it, str):
-                s = it.strip()
-                m = re.search(r"(\d{15,22})", s)
-                vid = m.group(1) if m else ""
-                url = s if s.startswith("http") else (f"https://www.tiktok.com/@tiktok/video/{vid}" if vid else "")
-                title = vid
-            elif isinstance(it, dict):
-                vid = str(it.get("video_id") or it.get("id") or "").strip()
-                url = str(it.get("url") or it.get("source_url") or "").strip()
-                if not vid and url:
-                    m = re.search(r"(\d{15,22})", url)
+    # 1) Exact vertical 9:16 TikTok Video URLs (Bing-TikTok + Store A)
+    if FASTMOSS_SEEDS_PATH.exists():
+        try:
+            raw = json.loads(FASTMOSS_SEEDS_PATH.read_text(encoding="utf-8"))
+            entries = raw.get(sku) if isinstance(raw, dict) else []
+            for it in (entries or []):
+                if isinstance(it, str):
+                    s = it.strip()
+                    m = re.search(r"(\d{15,22})", s)
                     vid = m.group(1) if m else ""
-                if not url and vid:
-                    handle = str(it.get("author") or it.get("handle") or "tiktok").lstrip("@").strip() or "tiktok"
-                    url = f"https://www.tiktok.com/@{handle}/video/{vid}"
-                title = str(it.get("title") or vid)[:80]
-            else:
-                continue
-            if vid and url:
-                out.append({
-                    "platform": "fm_seed",
-                    "external_id": vid,
-                    "source_url": url,
-                    "title": title,
-                })
-    except Exception:
-        pass
+                    url = s if s.startswith("http") else (f"https://www.tiktok.com/@tiktok/video/{vid}" if vid else "")
+                    title = vid
+                elif isinstance(it, dict):
+                    vid = str(it.get("video_id") or it.get("id") or "").strip()
+                    url = str(it.get("url") or it.get("source_url") or "").strip()
+                    if not vid and url:
+                        m = re.search(r"(\d{15,22})", url)
+                        vid = m.group(1) if m else ""
+                    if not url and vid:
+                        handle = str(it.get("author") or it.get("handle") or "tiktok").lstrip("@").strip() or "tiktok"
+                        url = f"https://www.tiktok.com/@{handle}/video/{vid}"
+                    title = str(it.get("title") or vid)[:80]
+                else:
+                    continue
+                if vid and url:
+                    out.append({
+                        "platform": "fm_seed",
+                        "external_id": vid,
+                        "source_url": url,
+                        "title": title,
+                    })
+        except Exception:
+            pass
+    # 2) Meta Ad Library exact-phrase HD watermark-free product ad MP4s
+    if META_SEEDS_PATH.exists():
+        try:
+            raw_meta = json.loads(META_SEEDS_PATH.read_text(encoding="utf-8"))
+            for it in (raw_meta.get(sku) or []):
+                vid = str(it.get("video_id") or "").strip()
+                surl = str(it.get("video_stream_url") or it.get("url") or "").strip()
+                if vid and surl.startswith("http"):
+                    out.append({
+                        "platform": "meta_adlib",
+                        "external_id": vid,
+                        "video_stream_url": surl,
+                        "source_url": surl,
+                        "title": str(it.get("title") or vid)[:80],
+                    })
+        except Exception:
+            pass
+    # 3) Direct TikTok Creative Center 720p watermark-free MP4 seeds (if present)
+    if CC_SEEDS_PATH.exists():
+        try:
+            raw_cc = json.loads(CC_SEEDS_PATH.read_text(encoding="utf-8"))
+            for it in (raw_cc.get(sku) or []):
+                vid = str(it.get("video_id") or "").strip()
+                surl = str(it.get("video_stream_url") or it.get("url") or "").strip()
+                if vid and surl.startswith("http"):
+                    out.append({
+                        "platform": "tt_cc",
+                        "external_id": vid,
+                        "video_stream_url": surl,
+                        "source_url": surl,
+                        "title": str(it.get("title") or vid)[:80],
+                    })
+        except Exception:
+            pass
     return out
 
 CODEX_DISHCLOTH_CLEAN_DIRS = [
@@ -558,7 +597,7 @@ def _download_with_proxy(cand: dict, dest: Path, proxy: str) -> bool:
             if proxy:
                 cmd += ["--proxy", proxy]
             cmd += [
-                "-f", "b[ext=mp4]/bv*[ext=mp4][height<=1080]/b",
+                "-f", "b[ext=mp4][vcodec!=none]/bv*[ext=mp4][vcodec!=none][height<=1080]",
                 "--no-playlist",
                 "--no-warnings",
                 "-o", str(dest),
@@ -676,8 +715,8 @@ def _screen_and_classify_per_frame_4080(
             f"You are an RTX 4080 e-commerce shot-bank classifier for: {prof['product_match_en']}.\n"
             f"Image 1 is our target product. Image 2 shows 6 frames indexed 0..5 at timestamps {ts_list}.\n"
             "Judge strictly and classify each usable hands-on frame:\n"
-            "- relevant (bool): Does Image 2 show real hands-on cleaning/grooming/product demo OR real product closeup/packshot "
-            "matching our product category (reject pure talking-head, cartoons, unrelated items, or videos plastered with '@username' watermarks / 'Unauthorised commercial use' banners)?\n"
+            "- relevant (bool): Does Image 2 show real hands-on usage demo, before/after result, OR real product closeup/packshot "
+            "matching our target product (reject pure talking-head, cartoons, unrelated items, or videos plastered with '@username' watermarks / 'Unauthorised commercial use' banners)?\n"
             "- frame_slots (array of objects): For EACH visually clean frame (ZERO '@username' watermark, ZERO TikTok/Bilibili logo, ZERO Chinese characters 中文汉字 baked into the frame, ZERO giant baked text banner blocking action), output "
             '{"idx": <0-5>, "slot": "<one of 01_hook_pain, 02_action_demo, 03_proof_result, 04_product_closeup, 05_ending_packshot>"}.\n'
             "  Slot guide: 01_hook_pain=dirty/stained/before problem; 02_action_demo=active wiping/foaming/shaving/folding; "
