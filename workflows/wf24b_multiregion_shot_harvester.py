@@ -53,6 +53,7 @@ HUB_SHARED = ROOT / "tri_agent_hub" / "shared_files"
 sys.path.insert(0, str(ROOT / "workflows"))
 sys.path.insert(0, str(ROOT / "engine"))
 import silent_win  # noqa: F401
+import clip_usage_ledger as clip_ledger
 import wf21_cross_platform_voc_radar as wf21
 import wf24_shot_bank_replenisher as wf24
 
@@ -73,6 +74,9 @@ E_FOLDER_MAP: dict[str, str] = {
     "eyebrow_razor_fulltest": "03_eyebrow_razor_fulltest_修眉刀",
     "oval_face_sponge_vn": "04_oval_face_sponge_vn_洗脸扑",
     "laptop_stand_mini_vn": "05_laptop_stand_mini_vn_笔记本支架",
+    "nano_hair_remover_vn": "06_nano_hair_remover_vn_纳米玻璃脱毛器",
+    "volume_magic_comb_vn": "07_volume_magic_comb_vn_高颅顶魔力梳",
+    "pu_lotion_applicator_vn": "08_pu_lotion_applicator_vn_PU身体乳涂抹扑",
 }
 
 MULTIREGION_PROFILES: dict[str, dict] = {
@@ -99,6 +103,12 @@ MULTIREGION_PROFILES: dict[str, dict] = {
             "浴室 水垢 魔力擦 清洁 玻璃 #shorts",
             "お風呂 鏡 ウロコ取り スポンジ #shorts",
             "욕실 물때 제거 스펀지 #shorts",
+        ],
+        "bili_queries": [
+            "浴室 玻璃 水垢 魔力擦 清洁",
+            "鱼缸 玻璃 除水垢 抛光擦 实测",
+            "水龙头 花洒 水垢 清洁擦 对比",
+            "金刚砂 海绵擦 浴室 水垢",
         ],
     },
     "dishcloth_zero_vn": {
@@ -168,6 +178,75 @@ MULTIREGION_PROFILES: dict[str, dict] = {
             "ノートパソコン スタンド ミニ 折りたたみ #shorts",
         ],
     },
+    "nano_hair_remover_vn": {
+        "name_zh": "纳米玻璃无痛物理脱毛器 (#N8)",
+        "product_match_en": (
+            "nano crystal glass hair remover / painless crystal hair eraser stone rubbing gently in circular "
+            "motions on legs or arms to remove body hair and exfoliate smooth skin"
+        ),
+        "yt_queries": [
+            "crystal hair eraser painless leg hair removal #shorts",
+            "nano glass hair remover before after demo #shorts",
+            "crystal hair eraser test arms legs #shorts",
+            "dụng cụ tẩy lông thủy tinh nano không đau #shorts",
+            "cục tẩy lông nano thủy tinh review #shorts",
+            "penghilang bulu kristal nano tanpa sakit #shorts",
+            "หินขัดขน นาโน ไม่เจ็บ #shorts",
+            "纳米玻璃 脱毛器 无痛 物理脱毛 #shorts",
+        ],
+        "bili_queries": [
+            "纳米玻璃 脱毛器 测评 腿毛",
+            "物理脱毛 魔力磨毛器 玻璃脱毛",
+            "无痛 玻璃 脱毛石 实测 手臂",
+            "磨毛器 物理脱毛 对比",
+        ],
+    },
+    "volume_magic_comb_vn": {
+        "name_zh": "透灰双层高颅顶魔力梳 (#06)",
+        "product_match_en": (
+            "curved dual-layer hair volume comb / root lifting styling brush lifting flat hair roots "
+            "to create high crown volume and fluffy bangs on real hair"
+        ),
+        "yt_queries": [
+            "hair volume root lifting comb tutorial #shorts",
+            "fluffy hair root comb hack flat hair #shorts",
+            "curved detangling volume comb hair styling #shorts",
+            "lược tạo phồng chân tóc bồng bềnh #shorts",
+            "lược chải tóc làm phồng chân tóc mái #shorts",
+            "sisir penambah volume rambut akar #shorts",
+            "หวีเพิ่มวอลลุ่มผม ยกโคนผม #shorts",
+            "高颅顶 魔力梳 蓬松梳 发根蓬松 #shorts",
+        ],
+        "bili_queries": [
+            "高颅顶 蓬松梳 魔力梳 实测",
+            "发根 蓬松 弯月梳 教程",
+            "颅顶 增高 梳子 贴头皮 测评",
+            "排骨梳 弧形 蓬松梳 刘海",
+        ],
+    },
+    "pu_lotion_applicator_vn": {
+        "name_zh": "纯色防水PU身体乳涂抹扑 (#04)",
+        "product_match_en": (
+            "waterproof PU leather body lotion applicator pad / non-absorbing body cream sponge puff "
+            "applying white body lotion or body tone-up cream smoothly on arms or legs without messy hands"
+        ),
+        "yt_queries": [
+            "body lotion applicator puff sponge no messy hands #shorts",
+            "waterproof body cream applicator pad review #shorts",
+            "sunscreen lotion applicator puff legs arms #shorts",
+            "mút thoa kem dưỡng thể không thấm kem #shorts",
+            "miếng mút bôi kem body chống thấm #shorts",
+            "spons aplikator body lotion anti menyerap #shorts",
+            "พัฟทาโลชั่น ไม่กินเนื้อครีม #shorts",
+            "身体乳 涂抹扑 不吃粉 不沾手 素颜霜 #shorts",
+        ],
+        "bili_queries": [
+            "身体乳 涂抹扑 身体素颜霜 粉扑",
+            "身体乳 粉扑 不吃粉 实测",
+            "大号 身体素颜霜 涂抹 粉扑 手臂",
+            "防水 PU 身体乳 粉扑 测评",
+        ],
+    },
 }
 
 _SLICER = None
@@ -212,6 +291,44 @@ def _e_sku_paths(sku: str) -> tuple[Path, Path, Path]:
         except Exception:
             pass
     return root, raw_dir, bank_dir
+
+
+def _search_bilibili_clean(query: str, max_vids: int) -> list[dict]:
+    """Search Bilibili directly (zero proxy, zero 403, fast local HD) — later strictly 4080-screened for zero Chinese text!"""
+    cmd = wf21._get_ytdlp_cmd() + [
+        f"bilisearch{max_vids * 2}:{query}",
+        "--dump-json",
+        "--flat-playlist",
+        "--no-warnings",
+        "--skip-download",
+    ]
+    out: list[dict] = []
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=35, creationflags=_NOWIN)
+        for ln in (res.stdout or "").splitlines():
+            ln = ln.strip()
+            if not ln.startswith("{"):
+                continue
+            try:
+                d = json.loads(ln)
+            except Exception:
+                continue
+            vid = str(d.get("id") or "")
+            dur = float(d.get("duration") or 0)
+            if not vid or (dur > 0 and (dur < 8 or dur > 240)):
+                continue
+            url = str(d.get("url") or f"https://www.bilibili.com/video/av{vid}")
+            out.append({
+                "platform": "bili_cn",
+                "external_id": vid,
+                "source_url": url,
+                "title": str(d.get("title") or "")[:90],
+            })
+            if len(out) >= max_vids:
+                break
+    except Exception:
+        pass
+    return out
 
 
 def _search_yt_shorts_global(query: str, max_vids: int, proxy: str) -> list[dict]:
@@ -262,6 +379,9 @@ BENCH_DIR_MAP: dict[str, str] = {
     "eyebrow_razor_fulltest": "03_Beauty_EyebrowRazor",
     "oval_face_sponge_vn": "04_Beauty_FaceSponge",
     "laptop_stand_mini_vn": "05_3C_LaptopStand",
+    "pu_lotion_applicator_vn": "06_New_Categories/pu_lotion_applicator_vn",
+    "volume_magic_comb_vn": "06_New_Categories/volume_magic_comb_vn",
+    "nano_hair_remover_vn": "06_New_Categories/nano_hair_remover_vn",
 }
 
 CORPUS_CAT_MAP: dict[str, list[str]] = {
@@ -270,6 +390,47 @@ CORPUS_CAT_MAP: dict[str, list[str]] = {
     "oval_face_sponge_vn": ["02_美妆个护工具"],
     "laptop_stand_mini_vn": ["05_3C数码办公"],
 }
+
+FASTMOSS_SEEDS_PATH = ROOT / "config" / "wf24b_fastmoss_video_seeds.json"
+
+
+def _collect_fastmoss_seed_candidates(sku: str) -> list[dict]:
+    """Load exact-product multi-region TikTok Video IDs harvested from FastMoss (`config/wf24b_fastmoss_video_seeds.json`)."""
+    if not FASTMOSS_SEEDS_PATH.exists():
+        return []
+    out: list[dict] = []
+    try:
+        raw = json.loads(FASTMOSS_SEEDS_PATH.read_text(encoding="utf-8"))
+        entries = raw.get(sku) if isinstance(raw, dict) else []
+        for it in (entries or []):
+            if isinstance(it, str):
+                s = it.strip()
+                m = re.search(r"(\d{15,22})", s)
+                vid = m.group(1) if m else ""
+                url = s if s.startswith("http") else (f"https://www.tiktok.com/@tiktok/video/{vid}" if vid else "")
+                title = vid
+            elif isinstance(it, dict):
+                vid = str(it.get("video_id") or it.get("id") or "").strip()
+                url = str(it.get("url") or it.get("source_url") or "").strip()
+                if not vid and url:
+                    m = re.search(r"(\d{15,22})", url)
+                    vid = m.group(1) if m else ""
+                if not url and vid:
+                    handle = str(it.get("author") or it.get("handle") or "tiktok").lstrip("@").strip() or "tiktok"
+                    url = f"https://www.tiktok.com/@{handle}/video/{vid}"
+                title = str(it.get("title") or vid)[:80]
+            else:
+                continue
+            if vid and url:
+                out.append({
+                    "platform": "fm_seed",
+                    "external_id": vid,
+                    "source_url": url,
+                    "title": title,
+                })
+    except Exception:
+        pass
+    return out
 
 CODEX_DISHCLOTH_CLEAN_DIRS = [
     Path(r"D:\CodexProjects\ChatGPT\精选\TK72_20261212\Muse_银丝洗碗布_V08\Muse直出"),
@@ -390,8 +551,25 @@ def _download_with_proxy(cand: dict, dest: Path, proxy: str) -> bool:
             pass
         tmp.unlink(missing_ok=True)
 
-    # 2) TikTok no-watermark via tikwm public API (with proxy!)
+    # 2) Direct yt-dlp FIRST for TikTok URLs (clean watermark-free HD MP4, zero Cloudflare 403!)
     if "tiktok.com/" in src_url:
+        try:
+            cmd = wf21._get_ytdlp_cmd()
+            if proxy:
+                cmd += ["--proxy", proxy]
+            cmd += [
+                "-f", "b[ext=mp4]/bv*[ext=mp4][height<=1080]/b",
+                "--no-playlist",
+                "--no-warnings",
+                "-o", str(dest),
+                src_url,
+            ]
+            subprocess.run(cmd, capture_output=True, timeout=55, creationflags=_NOWIN)
+            if dest.exists() and dest.stat().st_size >= 100_000:
+                return True
+        except Exception:
+            pass
+        # Fallback: tikwm public API
         try:
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({"http": proxy, "https": proxy} if proxy else {}))
             api = "https://www.tikwm.com/api/?url=" + urllib.parse.quote(src_url, safe="")
@@ -410,12 +588,13 @@ def _download_with_proxy(cand: dict, dest: Path, proxy: str) -> bool:
         except Exception:
             pass
         tmp.unlink(missing_ok=True)
+        return False
 
-    # 3) yt-dlp with Clash proxy — single-stream MP4 (zero ffmpeg mux needed since shot_bank is silent -an!)
+    # 3) Direct yt-dlp for Bilibili (NO proxy needed, fast CN CDN!) or YouTube/generic
     if src_url:
         try:
             cmd = wf21._get_ytdlp_cmd()
-            if proxy:
+            if proxy and "bilibili.com" not in src_url:
                 cmd += ["--proxy", proxy]
             cmd += [
                 "-f", "bv*[ext=mp4][vcodec^=avc1][height<=1080]/bv*[ext=mp4][height<=1080]/b[ext=mp4]/b",
@@ -483,8 +662,8 @@ def _screen_and_classify_per_frame_4080(
             f"You are an RTX 4080 shot-bank SLOT CLASSIFIER for our ALREADY-VERIFIED exact product: {prof['product_match_en']}.\n"
             f"Image 1 is our product. Image 2 shows 6 frames indexed 0..5 at timestamps {ts_list}.\n"
             "Do NOT reject real product closeups, packaging/bundles, or hands-on footage. Your ONLY job is to classify each usable frame into one of the 5 folders:\n"
-            "- is_cartoon_or_black (bool): true ONLY if the video is a cartoon/anime/completely black/corrupt screen; otherwise ALWAYS false.\n"
-            "- frame_slots (array of objects): For EACH clear real-footage frame (0..5), output "
+            "- is_cartoon_or_black (bool): true ONLY if the video is a cartoon/anime/completely black/corrupt screen OR has a giant baked-in TikTok '@username' watermark / 'Unauthorised commercial use' overlay across the video.\n"
+            "- frame_slots (array of objects): For EACH clean real-footage frame (0..5) WITHOUT visible '@username' watermarks, TikTok logos, or giant baked yellow/black text banners covering the product, output "
             '{"idx": <0-5>, "slot": "<one of 01_hook_pain, 02_action_demo, 03_proof_result, 04_product_closeup, 05_ending_packshot>"}.\n'
             "  Slot guide: 01_hook_pain=dirty/stained/old/before problem; 02_action_demo=active wiping/scrubbing/foaming/washing/folding; "
             "03_proof_result=clean/shiny/rinse/before-after result; 04_product_closeup=macro texture/mesh/sponge/stand/packaging detail; "
@@ -498,8 +677,8 @@ def _screen_and_classify_per_frame_4080(
             f"Image 1 is our target product. Image 2 shows 6 frames indexed 0..5 at timestamps {ts_list}.\n"
             "Judge strictly and classify each usable hands-on frame:\n"
             "- relevant (bool): Does Image 2 show real hands-on cleaning/grooming/product demo OR real product closeup/packshot "
-            "matching our product category (reject pure talking-head, cartoons, unrelated items)?\n"
-            "- frame_slots (array of objects): For EACH visually clean frame (no giant center banner blocking action), output "
+            "matching our product category (reject pure talking-head, cartoons, unrelated items, or videos plastered with '@username' watermarks / 'Unauthorised commercial use' banners)?\n"
+            "- frame_slots (array of objects): For EACH visually clean frame (ZERO '@username' watermark, ZERO TikTok/Bilibili logo, ZERO Chinese characters 中文汉字 baked into the frame, ZERO giant baked text banner blocking action), output "
             '{"idx": <0-5>, "slot": "<one of 01_hook_pain, 02_action_demo, 03_proof_result, 04_product_closeup, 05_ending_packshot>"}.\n'
             "  Slot guide: 01_hook_pain=dirty/stained/before problem; 02_action_demo=active wiping/foaming/shaving/folding; "
             "03_proof_result=sparkling clean/before-after/rinse payoff; 04_product_closeup=macro texture/blade/sponge detail; 05_ending_packshot=holding bundle/multi-pack/product display.\n"
@@ -628,9 +807,18 @@ def harvest_sku(sku: str, max_new_videos: int = 20, target_clips: int = 300, wor
                 "title": stem,
             })
 
+    # 0.5) Exact-product FastMoss & Store A multi-region video seeds (highest visual accuracy!)
+    fm_hits = _collect_fastmoss_seed_candidates(sku)
+    cands.extend(fm_hits)
     # 1) Own shop authorized TikTok affiliate videos (100% exact product!)
     aff_hits = _collect_shop_affiliate_candidates(sku, limit=max(120, max_new_videos * 2))
     cands.extend(aff_hits)
+    # 1A) Bilibili exact-product clean hands-on demos (zero proxy, zero 403; strictly 4080-screened for zero Chinese text!)
+    bili_qs = prof.get("bili_queries") or []
+    if bili_qs:
+        per_b = max(6, int((max_new_videos * 2) / max(1, len(bili_qs))))
+        for bq in bili_qs:
+            cands.extend(_search_bilibili_clean(bq, max_vids=per_b))
     # 1B) Verified local archives (01_Benchmark_Originals + Codex MAGI-2/Muse + corpus_1000.db category MP4s)
     arc_hits = _collect_local_archive_candidates(sku)
     cands.extend(arc_hits)
@@ -639,6 +827,16 @@ def harvest_sku(sku: str, max_new_videos: int = 20, target_clips: int = 300, wor
         per_q = max(6, int((max_new_videos * 2) / max(1, len(prof["yt_queries"]))))
         for q in prof["yt_queries"]:
             cands.extend(_search_yt_shorts_global(q, max_vids=per_q, proxy=proxy))
+
+    # Build SHA-256 hash set of ALL existing + quarantined clips so we NEVER save duplicate clips!
+    existing_hashes: set[str] = set()
+    for scan_dir in [bank_dir / sl for sl in SLOTS] + [bank_dir / "_quarantined_bad_clips"]:
+        if scan_dir.exists():
+            for existing_f in scan_dir.glob("*.mp4"):
+                try:
+                    existing_hashes.add(clip_ledger.clip_sha256(existing_f))
+                except Exception:
+                    pass
 
     fresh: list[tuple[str, dict]] = []
     local_seen: set[str] = set()
@@ -682,7 +880,7 @@ def harvest_sku(sku: str, max_new_videos: int = 20, target_clips: int = 300, wor
             with lock:
                 yt_consec_fail = 0
         # For short 3.4-6.9s clean single-shot clips (e.g. Codex 4s MAGI-2/Muse shots), classify single keyframe directly!
-        is_aff = c.get("platform") in ("tt_aff", "local_raw", "local_exact")
+        is_aff = c.get("platform") in ("tt_aff", "fm_seed", "local_raw", "local_exact")
         dur_probe = wf24._probe_duration(raw_mp4)
         if is_aff and 3.2 <= dur_probe < 7.0:
             keep, plan, reason = True, [{"ss": 0.0, "dur": round(min(4.8, dur_probe - 0.05), 2), "slot": "02_action_demo"}], "clean_short_exact_4s"
@@ -730,7 +928,7 @@ def harvest_sku(sku: str, max_new_videos: int = 20, target_clips: int = 300, wor
                 "-ss", f"{seg['ss']:.2f}", "-t", f"{seg['dur']:.2f}", "-i", str(raw_mp4),
                 "-vf", "scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,fps=30,setsar=1",
                 "-c:v", "h264_nvenc", "-preset", "p4", "-cq", "20", "-pix_fmt", "yuv420p",
-                "-an", "-movflags", "+faststart", str(out_mp4),
+                "-an", "-movflags", "+faststart", "-map_metadata", "-1", str(out_mp4),
             ], capture_output=True, timeout=45, creationflags=_NOWIN)
             if r.returncode != 0 or not out_mp4.exists() or out_mp4.stat().st_size < 60_000:
                 subprocess.run([
@@ -738,10 +936,19 @@ def harvest_sku(sku: str, max_new_videos: int = 20, target_clips: int = 300, wor
                     "-ss", f"{seg['ss']:.2f}", "-t", f"{seg['dur']:.2f}", "-i", str(raw_mp4),
                     "-vf", "scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,fps=30,setsar=1",
                     "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p",
-                    "-an", "-movflags", "+faststart", str(out_mp4),
+                    "-an", "-movflags", "+faststart", "-map_metadata", "-1", str(out_mp4),
                 ], capture_output=True, timeout=45, creationflags=_NOWIN)
             ok_qc, _ = wf24._passes_visual_qc(out_mp4)
             if ok_qc:
+                try:
+                    chash = clip_ledger.clip_sha256(out_mp4)
+                    with lock:
+                        if chash in existing_hashes:
+                            out_mp4.unlink(missing_ok=True)
+                            continue
+                        existing_hashes.add(chash)
+                except Exception:
+                    pass
                 added_here += 1
             else:
                 out_mp4.unlink(missing_ok=True)
