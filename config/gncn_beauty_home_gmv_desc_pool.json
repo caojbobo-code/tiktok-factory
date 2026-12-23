@@ -1,0 +1,832 @@
+{
+  "rule": "Strict Beauty + Home Store A proven creators sorted by GMV DESC (>=500K VND, excluding 115 already invited)",
+  "fresh_count": 67,
+  "combined_priority_handles": [
+    "0maimai123",
+    "huongchiase74",
+    "0taphoamaimai",
+    "beaubybim",
+    "giadinhchin",
+    "bimbeauty.vn",
+    "cl.socialbiz",
+    "em.trang908",
+    "iflytek02",
+    "leuleukikihaha",
+    "thuymahong1931",
+    "meeminhanh",
+    "benhoxiu_review",
+    "ngocanh.28review_",
+    "mehenry0896",
+    ".m.bm742",
+    "tranmylinh1999",
+    "emnguyentaphoa28",
+    "watch.em_",
+    "thienkim2335",
+    "huyn07712",
+    "chauyenkha",
+    "mindethuong1801",
+    "trc.mai754",
+    "qwecchh",
+    "anhnhianh69",
+    "nganngo2601",
+    "taphoaquyenquyen95",
+    "ducduy_official",
+    "tham_lun_review",
+    "khanhtaphoa93",
+    "vutrhieu1209",
+    "bachhoamini92",
+    "kimthanh20051988",
+    "tammatcha1",
+    "hathanhlk",
+    "giadungquangha1661",
+    "cohanhacua",
+    "meubeuhonghot",
+    "mymummim1998",
+    "phuchaycuoi01",
+    "vuong.haotrung",
+    "vantyty62",
+    "emthuytaphoa76",
+    "thuthu.891",
+    "hungbeo.shop",
+    "taphoacongkhang",
+    "linhtaphoa93",
+    "nguyettaphoa92",
+    "medonthan922",
+    "sangthao9999",
+    "kemnamaingoc",
+    "yen_sinhdoi",
+    "cogaikhmer97",
+    "ngocngayngan87",
+    "kimphuong27294",
+    "phukiencacanhreview",
+    "trangcooking",
+    "ny.sanseo98",
+    "messagedbagel07",
+    "vanvuive6262",
+    "thaonam2k",
+    "hoang.nhung940",
+    "lansusam",
+    "68tuyenle",
+    "kenny.review",
+    "chinhmattron"
+  ],
+  "items": [
+    {
+      "handle": "0maimai123",
+      "gmv_vnd": 165649015.0,
+      "orders": 8225,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "huongchiase74",
+      "gmv_vnd": 97370527.0,
+      "orders": 4756,
+      "cats": [
+        "家居厨卫",
+        "美妆个护"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1",
+        "个护-鹰嘴指甲钳"
+      ]
+    },
+    {
+      "handle": "0taphoamaimai",
+      "gmv_vnd": 55727685.0,
+      "orders": 3103,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "beaubybim",
+      "gmv_vnd": 31511769.0,
+      "orders": 1757,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "giadinhchin",
+      "gmv_vnd": 30339743.0,
+      "orders": 1538,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "bimbeauty.vn",
+      "gmv_vnd": 19267220.0,
+      "orders": 947,
+      "cats": [
+        "美妆个护",
+        "家居厨卫"
+      ],
+      "prods": [
+        "美妆-双头修眉刀",
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "cl.socialbiz",
+      "gmv_vnd": 18194512.0,
+      "orders": 1064,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1",
+        "家居-银丝洗碗巾2"
+      ]
+    },
+    {
+      "handle": "em.trang908",
+      "gmv_vnd": 16380206.0,
+      "orders": 852,
+      "cats": [
+        "美妆个护",
+        "家居厨卫"
+      ],
+      "prods": [
+        "美妆-双头修眉刀",
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "iflytek02",
+      "gmv_vnd": 13175305.0,
+      "orders": 582,
+      "cats": [
+        "美妆个护",
+        "家居厨卫"
+      ],
+      "prods": [
+        "美妆-双头修眉刀",
+        "家居-银丝洗碗巾1",
+        "个护-鹰嘴指甲钳",
+        "美妆-气囊梳",
+        "家居-水龙头过滤棉",
+        "美妆-带手带洗脸扑1",
+        "美妆-带手带洗脸扑2",
+        "家居-折叠漱口杯",
+        "家居-银丝洗碗巾2"
+      ]
+    },
+    {
+      "handle": "leuleukikihaha",
+      "gmv_vnd": 12067556.0,
+      "orders": 665,
+      "cats": [
+        "美妆个护"
+      ],
+      "prods": [
+        "美妆-双头修眉刀"
+      ]
+    },
+    {
+      "handle": "thuymahong1931",
+      "gmv_vnd": 9885583.0,
+      "orders": 260,
+      "cats": [
+        "美妆个护"
+      ],
+      "prods": [
+        "个护-鹰嘴指甲钳"
+      ]
+    },
+    {
+      "handle": "meeminhanh",
+      "gmv_vnd": 8120585.0,
+      "orders": 415,
+      "cats": [
+        "美妆个护"
+      ],
+      "prods": [
+        "美妆-双头修眉刀"
+      ]
+    },
+    {
+      "handle": "benhoxiu_review",
+      "gmv_vnd": 7910150.0,
+      "orders": 384,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "ngocanh.28review_",
+      "gmv_vnd": 6653309.0,
+      "orders": 332,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-折叠漱口杯"
+      ]
+    },
+    {
+      "handle": "mehenry0896",
+      "gmv_vnd": 6355011.0,
+      "orders": 347,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": ".m.bm742",
+      "gmv_vnd": 6062770.0,
+      "orders": 261,
+      "cats": [
+        "美妆个护"
+      ],
+      "prods": [
+        "美妆-双头修眉刀"
+      ]
+    },
+    {
+      "handle": "tranmylinh1999",
+      "gmv_vnd": 5614404.0,
+      "orders": 294,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "emnguyentaphoa28",
+      "gmv_vnd": 5544473.0,
+      "orders": 294,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-水龙头过滤棉"
+      ]
+    },
+    {
+      "handle": "watch.em_",
+      "gmv_vnd": 4985003.0,
+      "orders": 289,
+      "cats": [
+        "美妆个护"
+      ],
+      "prods": [
+        "美妆-双头修眉刀"
+      ]
+    },
+    {
+      "handle": "thienkim2335",
+      "gmv_vnd": 4808965.0,
+      "orders": 279,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "huyn07712",
+      "gmv_vnd": 4593874.0,
+      "orders": 236,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "chauyenkha",
+      "gmv_vnd": 4484754.0,
+      "orders": 206,
+      "cats": [
+        "美妆个护"
+      ],
+      "prods": [
+        "美妆-双头修眉刀"
+      ]
+    },
+    {
+      "handle": "mindethuong1801",
+      "gmv_vnd": 3978661.0,
+      "orders": 145,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "trc.mai754",
+      "gmv_vnd": 3889012.0,
+      "orders": 218,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "qwecchh",
+      "gmv_vnd": 3785459.0,
+      "orders": 195,
+      "cats": [
+        "美妆个护"
+      ],
+      "prods": [
+        "美妆-双头修眉刀"
+      ]
+    },
+    {
+      "handle": "anhnhianh69",
+      "gmv_vnd": 3559899.0,
+      "orders": 185,
+      "cats": [
+        "美妆个护"
+      ],
+      "prods": [
+        "美妆-双头修眉刀"
+      ]
+    },
+    {
+      "handle": "nganngo2601",
+      "gmv_vnd": 3460442.0,
+      "orders": 145,
+      "cats": [
+        "美妆个护"
+      ],
+      "prods": [
+        "美妆-带手带洗脸扑2"
+      ]
+    },
+    {
+      "handle": "taphoaquyenquyen95",
+      "gmv_vnd": 3266939.0,
+      "orders": 147,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "ducduy_official",
+      "gmv_vnd": 3256970.0,
+      "orders": 186,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "tham_lun_review",
+      "gmv_vnd": 3100466.0,
+      "orders": 132,
+      "cats": [
+        "美妆个护"
+      ],
+      "prods": [
+        "美妆-椭圆洗脸扑3"
+      ]
+    },
+    {
+      "handle": "khanhtaphoa93",
+      "gmv_vnd": 3058099.0,
+      "orders": 130,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "vutrhieu1209",
+      "gmv_vnd": 2721368.0,
+      "orders": 4,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "bachhoamini92",
+      "gmv_vnd": 2682810.0,
+      "orders": 132,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "kimthanh20051988",
+      "gmv_vnd": 2620364.0,
+      "orders": 138,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "tammatcha1",
+      "gmv_vnd": 2538091.0,
+      "orders": 141,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "hathanhlk",
+      "gmv_vnd": 2487107.0,
+      "orders": 100,
+      "cats": [
+        "美妆个护"
+      ],
+      "prods": [
+        "美妆-椭圆洗脸扑3"
+      ]
+    },
+    {
+      "handle": "giadungquangha1661",
+      "gmv_vnd": 2395678.0,
+      "orders": 83,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "cohanhacua",
+      "gmv_vnd": 2375904.0,
+      "orders": 134,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "meubeuhonghot",
+      "gmv_vnd": 2307064.0,
+      "orders": 127,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "mymummim1998",
+      "gmv_vnd": 2285532.0,
+      "orders": 116,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "phuchaycuoi01",
+      "gmv_vnd": 2214962.0,
+      "orders": 112,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "vuong.haotrung",
+      "gmv_vnd": 2198707.0,
+      "orders": 129,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "vantyty62",
+      "gmv_vnd": 2065895.0,
+      "orders": 58,
+      "cats": [
+        "美妆个护"
+      ],
+      "prods": [
+        "个护-鹰嘴指甲钳"
+      ]
+    },
+    {
+      "handle": "emthuytaphoa76",
+      "gmv_vnd": 1993904.0,
+      "orders": 102,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "thuthu.891",
+      "gmv_vnd": 1943629.0,
+      "orders": 122,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "hungbeo.shop",
+      "gmv_vnd": 1939821.0,
+      "orders": 71,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "taphoacongkhang",
+      "gmv_vnd": 1888857.0,
+      "orders": 102,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "linhtaphoa93",
+      "gmv_vnd": 1873078.0,
+      "orders": 54,
+      "cats": [
+        "美妆个护"
+      ],
+      "prods": [
+        "个护-鹰嘴指甲钳"
+      ]
+    },
+    {
+      "handle": "nguyettaphoa92",
+      "gmv_vnd": 1769995.0,
+      "orders": 90,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾1"
+      ]
+    },
+    {
+      "handle": "medonthan922",
+      "gmv_vnd": 1613609.0,
+      "orders": 44,
+      "cats": [
+        "美妆个护"
+      ],
+      "prods": [
+        "个护-鹰嘴指甲钳"
+      ]
+    },
+    {
+      "handle": "sangthao9999",
+      "gmv_vnd": 1417370.0,
+      "orders": 57,
+      "cats": [
+        "美妆个护"
+      ],
+      "prods": [
+        "美妆-带手带洗脸扑1"
+      ]
+    },
+    {
+      "handle": "kemnamaingoc",
+      "gmv_vnd": 1359016.0,
+      "orders": 55,
+      "cats": [
+        "美妆个护"
+      ],
+      "prods": [
+        "美妆-椭圆洗脸扑3"
+      ]
+    },
+    {
+      "handle": "yen_sinhdoi",
+      "gmv_vnd": 1258016.0,
+      "orders": 33,
+      "cats": [
+        "美妆个护"
+      ],
+      "prods": [
+        "个护-鹰嘴指甲钳"
+      ]
+    },
+    {
+      "handle": "cogaikhmer97",
+      "gmv_vnd": 1102914.0,
+      "orders": 50,
+      "cats": [
+        "美妆个护"
+      ],
+      "prods": [
+        "美妆-椭圆洗脸扑3"
+      ]
+    },
+    {
+      "handle": "ngocngayngan87",
+      "gmv_vnd": 1068080.0,
+      "orders": 26,
+      "cats": [
+        "美妆个护"
+      ],
+      "prods": [
+        "个护-鹰嘴指甲钳"
+      ]
+    },
+    {
+      "handle": "kimphuong27294",
+      "gmv_vnd": 1027079.0,
+      "orders": 27,
+      "cats": [
+        "美妆个护"
+      ],
+      "prods": [
+        "个护-鹰嘴指甲钳"
+      ]
+    },
+    {
+      "handle": "phukiencacanhreview",
+      "gmv_vnd": 927275.0,
+      "orders": 40,
+      "cats": [
+        "美妆个护"
+      ],
+      "prods": [
+        "美妆-椭圆洗脸扑3"
+      ]
+    },
+    {
+      "handle": "trangcooking",
+      "gmv_vnd": 860563.0,
+      "orders": 42,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾2"
+      ]
+    },
+    {
+      "handle": "ny.sanseo98",
+      "gmv_vnd": 767733.0,
+      "orders": 20,
+      "cats": [
+        "美妆个护"
+      ],
+      "prods": [
+        "个护-鹰嘴指甲钳"
+      ]
+    },
+    {
+      "handle": "messagedbagel07",
+      "gmv_vnd": 718670.0,
+      "orders": 26,
+      "cats": [
+        "美妆个护",
+        "家居厨卫"
+      ],
+      "prods": [
+        "个护-鹰嘴指甲钳",
+        "美妆-气囊梳",
+        "家居-水龙头过滤棉",
+        "美妆-带手带洗脸扑1"
+      ]
+    },
+    {
+      "handle": "vanvuive6262",
+      "gmv_vnd": 643628.0,
+      "orders": 40,
+      "cats": [
+        "美妆个护"
+      ],
+      "prods": [
+        "个护-鹰嘴指甲钳"
+      ]
+    },
+    {
+      "handle": "thaonam2k",
+      "gmv_vnd": 628402.0,
+      "orders": 30,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾2"
+      ]
+    },
+    {
+      "handle": "hoang.nhung940",
+      "gmv_vnd": 563104.0,
+      "orders": 31,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾2"
+      ]
+    },
+    {
+      "handle": "lansusam",
+      "gmv_vnd": 552376.0,
+      "orders": 16,
+      "cats": [
+        "美妆个护"
+      ],
+      "prods": [
+        "个护-鹰嘴指甲钳"
+      ]
+    },
+    {
+      "handle": "68tuyenle",
+      "gmv_vnd": 540091.0,
+      "orders": 13,
+      "cats": [
+        "美妆个护"
+      ],
+      "prods": [
+        "个护-鹰嘴指甲钳"
+      ]
+    },
+    {
+      "handle": "kenny.review",
+      "gmv_vnd": 522508.0,
+      "orders": 16,
+      "cats": [
+        "美妆个护"
+      ],
+      "prods": [
+        "个护-鹰嘴指甲钳"
+      ]
+    },
+    {
+      "handle": "chinhmattron",
+      "gmv_vnd": 504408.0,
+      "orders": 23,
+      "cats": [
+        "家居厨卫"
+      ],
+      "prods": [
+        "家居-银丝洗碗巾2"
+      ]
+    }
+  ]
+}

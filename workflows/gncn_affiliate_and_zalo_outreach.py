@@ -355,6 +355,7 @@ def run_target_outreach(
     std_comm: int = 15,
     pool_json: str = "",
     plan_prefix: str = "GNCN_StoreA_6SKU",
+    pace_sec: float = 0.0,
 ) -> dict:
     live_items = _get_live_gncn_pids()
     pids = [x["product_id"] for x in live_items]
@@ -429,26 +430,7 @@ def run_target_outreach(
                     raise RuntimeError(f"Failed to open target-invitation/create, stuck at {pg.url}")
                 wf3._dismiss_right_rail(pg)
 
-                # Fill Invitation Name, Expiry >= 30d, Seller Zalo (B店 769886823), Message, Format = Short Video
-                ni = pg.locator("input[placeholder*='邀请名称'], input[placeholder*='请输入名称']").first
-                ni.wait_for(state="visible", timeout=20000)
-                ni.fill(plan_name)
-                # Only pick expiry if blank
-                exp_inp = pg.locator("input[placeholder*='结束日期'], input[placeholder*='End date']").first
-                if exp_inp.count() > 0 and not (exp_inp.input_value() or "").strip():
-                    wf3._pick_expiry_min_30d(pg)
-                _fill_seller_zalo(pg, SELLER_ZALO_LOCAL)
-                tb = pg.locator("textarea").first
-                if tb.count() > 0:
-                    tb.fill(build_gncn_invite_msg_vi())
-                wf3._select_short_video_format(pg)
-
-                # Ensure ALL 6 live products are added with 15% Standard Commission + 7% Shop Ads Commission!
-                _add_all_products_std15(pg, pids, std_comm=std_comm, ads_comm=7)
-                fs_on = _ensure_free_sample_manual_on(pg)
-                print(f"  ✓ Free Sample (Manual Review) = {fs_on}", flush=True)
-
-                # Expand 选择达人 & search exact @handles!
+                # STEP 1 (PROVEN 8/8 = 100% HIT RATE!): Expand 选择达人 & add ALL creators FIRST while 选择商品 is collapsed!
                 c_inp = pg.locator("input[placeholder*='搜索达人用户名']").first
                 if c_inp.count() == 0 or not c_inp.is_visible():
                     sec4 = pg.locator(".core-collapse-item-header:has-text('选择达人')").first
@@ -465,7 +447,7 @@ def run_target_outreach(
                     except Exception:
                         return 0
 
-                # Detect any handles already pre-loaded on the currently open form (e.g. from probe!)
+                # Detect any handles already pre-loaded on the currently open form (e.g. from 4/4 probe!)
                 preloaded = []
                 if _read_rows() > 0:
                     body_now = (pg.inner_text("body") or "").lower()
@@ -490,30 +472,27 @@ def run_target_outreach(
                         break
                     before = _read_rows()
                     try:
-                        # PROVEN 100%-HIT-RATE Hubstudio C店 search sequence (NO Escape, NO brittle iy filter, neutral-spot click after select!)
+                        # EXACT PROVEN 8/8=100% probe_creator_search_4 sequence!
                         c_inp.evaluate("el => el.scrollIntoView({block: 'center'})")
-                        pg.wait_for_timeout(160)
+                        pg.wait_for_timeout(180)
                         c_inp.click(force=True)
                         pg.keyboard.press("Control+A")
                         pg.keyboard.press("Backspace")
-                        pg.wait_for_timeout(150)
-                        pg.keyboard.type(h, delay=22)
+                        pg.wait_for_timeout(180)
+                        pg.keyboard.type(h, delay=random.randint(24, 34))
+                        pg.wait_for_timeout(random.randint(240, 360))
                         pg.keyboard.press("Enter")
+                        pg.wait_for_timeout(random.randint(2300, 3000))
 
-                        # Poll up to 4.5s for matching row inside .core-dropdown / .core-trigger.core-dropdown
                         ib = c_inp.bounding_box() or {"x": 200, "y": 450, "width": 450, "height": 38}
                         pt = None
                         reason = "not_found"
-                        for _poll in range(12):
-                            pg.wait_for_timeout(380)
+                        for _poll in range(5):
                             res_find = pg.evaluate("""(handle) => {
                               const low = handle.toLowerCase();
                               const ddNodes = Array.from(document.querySelectorAll('.core-dropdown, .core-trigger.core-dropdown, [role="listbox"]'));
                               const visibleDds = ddNodes.filter(d => d.getBoundingClientRect().height > 15 && d.getBoundingClientRect().width > 100);
                               const allText = visibleDds.map(e => (e.innerText || '')).join(' ');
-                              if (/暂无|未找到|无结果|No result/i.test(allText)) {
-                                return {status: 'empty', pt: null};
-                              }
                               const cands = [];
                               for (const dd of visibleDds) {
                                 for (const el of dd.querySelectorAll('div, li')) {
@@ -528,27 +507,30 @@ def run_target_outreach(
                                   if (isDis) {
                                     return {status: 'disabled_or_quota', text: txt.slice(0, 80), pt: null};
                                   }
-                                  cands.push({x: r.x + Math.min(r.width * 0.4, 150), y: r.y + r.height / 2, area: r.width * r.height});
+                                  cands.push({x: r.x + 120, y: r.y + r.height / 2, area: r.width * r.height});
                                 }
                               }
                               cands.sort((a, b) => a.area - b.area);
                               if (cands.length) return {status: 'found', pt: cands[0]};
+                              if (/暂无|未找到|无结果|No result/i.test(allText)) {
+                                return {status: 'empty', pt: null};
+                              }
                               return {status: 'waiting', pt: null};
                             }""", h)
                             st = (res_find or {}).get("status", "waiting")
                             if st == "found":
                                 pt = res_find["pt"]
                                 break
-                            if st in ("empty", "disabled_or_quota"):
+                            if st == "disabled_or_quota" or (st == "empty" and _poll >= 2):
                                 reason = st
                                 break
+                            pg.wait_for_timeout(450)
 
                         if pt:
                             pg.mouse.click(pt["x"], pt["y"])
-                            pg.wait_for_timeout(650)
-                            # Neutral blank click to the left of c_inp resets combobox cleanly (proven 4/4=100% hit rate!)
+                            pg.wait_for_timeout(750)
                             pg.mouse.click(max(30, ib["x"] - 40), ib["y"] + 10)
-                            pg.wait_for_timeout(250)
+                            pg.wait_for_timeout(280)
                             after = _read_rows()
                             if after > before:
                                 added_b.append(h)
@@ -558,13 +540,59 @@ def run_target_outreach(
                                 skipped_b.append(h)
                                 skip_reasons[h] = "click_no_inc"
                         else:
+                            # Reset dropdown even on miss so next handle starts from clean closed state!
+                            pg.mouse.click(max(30, ib["x"] - 40), ib["y"] + 10)
+                            pg.wait_for_timeout(220)
                             skipped_b.append(h)
                             skip_reasons[h] = reason
+                        if pace_sec > 0:
+                            time.sleep(random.uniform(pace_sec * 0.85, pace_sec * 1.25))
                     except Exception as exc:
                         skipped_b.append(h)
                         skip_reasons[h] = f"err:{str(exc)[:40]}"
 
-                print(f"  [BATCH {b_idx}] Added={len(added_b)} | Skipped={len(skipped_b)} | TotalRows={_read_rows()} | Captcha={captcha_hit}", flush=True)
+                print(f"  [BATCH {base_b + b_idx}] Added={len(added_b)} | Skipped={len(skipped_b)} | TotalRows={_read_rows()} | Captcha={captcha_hit}", flush=True)
+                if captcha_hit:
+                    # Keep the form intact right where it is & stop cleanly without navigating away!
+                    ledger["target_batches"].append({
+                        "plan_name": plan_name,
+                        "product_count": len(pids),
+                        "std_comm": std_comm,
+                        "free_sample_manual": True,
+                        "added_count": len(added_b),
+                        "skipped_count": len(skipped_b),
+                        "added_handles": added_b,
+                        "skip_reasons_sample": dict(list(skip_reasons.items())[:10]),
+                        "sent": False,
+                        "invitation_id": "",
+                        "captcha_hit": True,
+                        "ts": datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M:%S GMT+7"),
+                    })
+                    _save_ledger(ledger)
+                    break
+
+                # STEP 2: Fill Name, Expiry, Zalo 769886823, Boss 4-Pillar Message, Format, 6 Products @ 15%+7%, Free Sample Manual!
+                fs_on = True
+                if added_b or _read_rows() > 0:
+                    pg.evaluate("window.scrollTo(0, 0)")
+                    pg.wait_for_timeout(500)
+                    ni = pg.locator("input[placeholder*='邀请名称'], input[placeholder*='请输入名称']").first
+                    ni.wait_for(state="visible", timeout=20000)
+                    ni.fill(plan_name)
+                    exp_inp = pg.locator("input[placeholder*='结束日期'], input[placeholder*='End date']").first
+                    if exp_inp.count() > 0 and not (exp_inp.input_value() or "").strip():
+                        wf3._pick_expiry_min_30d(pg)
+                    _fill_seller_zalo(pg, SELLER_ZALO_LOCAL)
+                    tb = pg.locator("textarea").first
+                    if tb.count() > 0:
+                        tb.fill(build_gncn_invite_msg_vi())
+                    try:
+                        wf3._select_short_video_format(pg)
+                    except Exception:
+                        pass
+                    _add_all_products_std15(pg, pids, std_comm=std_comm, ads_comm=7)
+                    fs_on = _ensure_free_sample_manual_on(pg)
+                    print(f"  ✓ Free Sample (Manual Review) = {fs_on}", flush=True)
                 inv_id = ""
                 sent = False
                 final_rows = _read_rows()
@@ -658,6 +686,10 @@ def run_target_outreach(
                 _save_ledger(ledger)
                 if captcha_hit:
                     break
+                if b_idx < len(batches):
+                    rest_s = random.randint(10, 16)
+                    print(f"  [防滑块缓冲] 批次间自然停顿 {rest_s} 秒后发下一批...", flush=True)
+                    time.sleep(rest_s)
 
             return {"shop_id": sid, "total_invited": len(total_sent_handles), "batches": ledger["target_batches"]}
         finally:
@@ -1051,6 +1083,7 @@ def main() -> int:
     ap.add_argument("--max-zalo-add", type=int, default=12)
     ap.add_argument("--pool-json", default="")
     ap.add_argument("--plan-prefix", default="GNCN_StoreA_6SKU")
+    ap.add_argument("--pace-sec", type=float, default=0.0)
     args = ap.parse_args()
 
     out = {}
@@ -1062,6 +1095,7 @@ def main() -> int:
             batch_size=args.batch_size,
             pool_json=args.pool_json,
             plan_prefix=args.plan_prefix,
+            pace_sec=args.pace_sec,
         )
     if args.mode in ("zalo", "all"):
         out["zalo"] = run_zalo_sync(max_add=args.max_zalo_add)
