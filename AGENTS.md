@@ -43,4 +43,10 @@
 - **原窗口 B (`79917fde-25ef-4bfe-b842-a1bf75f9e863`)**：已归档停用 (`MERGED_STAND_DOWN`)，不再执行任何后台写操作或定时任务。
 - **浏览器与代码规范**：仍统一使用 `workflows/cdp_lock.py` 浏览器锁与 `config/ops_change_log.json` 台账；`git push origin main` 前先 `git pull --rebase origin main`。
 
+## 店铺统一简称（老板 2026-12-23 拍板固定 · 全员通用）
+- **A店（本土店A）**：标杆对标本土老店（达人出单母池来源）。
+- **B店**：`Kim Cát Tâm Điện`（老本土店，`shop_id=7494953502464379278`，Chrome `9222/9223`）。
+- **C店**：`Góc Nhà Của Nàng`（新本土店，`shop_id=7495154641057121753`，Hubstudio `新建环境2`，平阳仓 `7722401668760241928`；**L0 红线：严禁触碰或点进广告户**）。
+
+
 

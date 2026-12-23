@@ -1,0 +1,25 @@
+{
+  "updated_at": "2026-12-23 20:21:00 +08:00",
+  "owner_directive": "老板 2026-12-23 拍板固定店铺代号",
+  "shops": {
+    "A店": {
+      "role": "benchmark_reference_local_store",
+      "description": "本土店A（标杆对标老店 / 447位实拍出单达人母池来源）"
+    },
+    "B店": {
+      "shop_name": "Kim Cát Tâm Điện",
+      "shop_id": "7494953502464379278",
+      "browser_cdp": "Chrome 9222 (Seller) / 9223 (Affiliate)",
+      "role": "existing_local_store"
+    },
+    "C店": {
+      "shop_name": "Góc Nhà Của Nàng",
+      "shop_id": "7495154641057121753",
+      "warehouse_id": "7722401668760241928",
+      "warehouse_name": "Kho Binh Duong Unitown",
+      "browser_cdp": "Hubstudio 新建环境2 (dynamic remote-debugging-port)",
+      "l0_redline": "STRICTLY ZERO ADS — NEVER touch or click into Ads / Ad Account / GMV Max",
+      "role": "new_local_store_v5"
+    }
+  }
+}

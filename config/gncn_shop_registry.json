@@ -1,0 +1,331 @@
+{
+  "shop_alias": "C店",
+  "shop_name": "Góc Nhà Của Nàng",
+  "shop_id": "7495154641057121753",
+  "warehouse_id": "7722401668760241928",
+  "warehouse_name": "Kho Binh Duong Unitown",
+  "ads_touched": false,
+  "products": {
+    "gncn_01_nano_hair_remover": {
+      "slug": "gncn_01_nano_hair_remover",
+      "code": "#N8",
+      "title_vi": "Đá Tẩy Lông Thủy Tinh Nano Trắng Mịn Da Không Đau Dụng Cụ Triệt Lông Tay Chân Tái Sử Dụng Góc Nhà Của Nàng",
+      "category": "美妆个护 - 沐浴和身体护理 - 沐浴配件 - 丝瓜络、海绵和浴球",
+      "submitted": true,
+      "product_id": "1739316723105105369",
+      "filled_skus": [
+        {
+          "label": "1 Cái Trắng Sứ",
+          "original_price_vnd": 128000,
+          "sale_price_vnd": 64000,
+          "stock": 500
+        },
+        {
+          "label": "1 Cái Trắng Sứ (K2)",
+          "original_price_vnd": 140000,
+          "sale_price_vnd": 70000,
+          "stock": 0
+        },
+        {
+          "label": "Combo 2 Cái - Nên mua",
+          "original_price_vnd": 214000,
+          "sale_price_vnd": 107000,
+          "stock": 500
+        },
+        {
+          "label": "Combo 2 Cái (K2)",
+          "original_price_vnd": 234000,
+          "sale_price_vnd": 117000,
+          "stock": 0
+        }
+      ],
+      "manage_row_verified": "Đá Tẩy Lông Thủy Tinh Nano Trắng Mịn Da Không Đau Dụng Cụ Triệt Lông Tay Chân Tái Sử Dụng Góc Nhà Của Nàng ID:1739316723105105369 -- 提高曝光度 在售 25 分钟前 1,000 128.000₫ - 234.000₫",
+      "status": "在售"
+    },
+    "gncn_04_glass_polishing_pad": {
+      "slug": "gncn_04_glass_polishing_pad",
+      "code": "#01B",
+      "title_vi": "Miếng Đánh Bóng Tẩy Cặn Canxi Vách Kính Nhà Tắm 2 Mặt Trắng Lõi Xanh Đánh Sạch Ố Vòi Sen Gương Góc Nhà Của Nàng",
+      "category": "家居用品 - 家居护理用品 - 海绵与百洁布",
+      "attr_notes": [
+        "brand=无品牌",
+        "* 原产国/原产地=中国大陆",
+        "* 制造商/贸易商名称=Goc Nha Cua Nang",
+        "* 制造商/经销商地址=Binh Duong"
+      ],
+      "filled_skus": [
+        {
+          "label": "Combo 2 Miếng",
+          "original_price_vnd": 62000,
+          "sale_price_vnd": 31000,
+          "stock": 500,
+          "seller_sku": "GN01B01"
+        },
+        {
+          "label": "Combo 2 Miếng (K2)",
+          "original_price_vnd": 68000,
+          "sale_price_vnd": 34000,
+          "stock": 0,
+          "seller_sku": "GN01B02"
+        },
+        {
+          "label": "Bộ 3 Miếng (Chủ lực)",
+          "original_price_vnd": 84000,
+          "sale_price_vnd": 42000,
+          "stock": 500,
+          "seller_sku": "GN01B03"
+        },
+        {
+          "label": "Bộ 3 Miếng (K2)",
+          "original_price_vnd": 92000,
+          "sale_price_vnd": 46000,
+          "stock": 0,
+          "seller_sku": "GN01B04"
+        },
+        {
+          "label": "Bộ 5 Miếng - Nên mua",
+          "original_price_vnd": 128000,
+          "sale_price_vnd": 64000,
+          "stock": 500,
+          "seller_sku": "GN01B05"
+        },
+        {
+          "label": "Bộ 5 Miếng (K2)",
+          "original_price_vnd": 140000,
+          "sale_price_vnd": 70000,
+          "stock": 0,
+          "seller_sku": "GN01B06"
+        }
+      ],
+      "submitted": true,
+      "product_id": "1739317132773983705",
+      "submit_errors": [],
+      "manage_row_verified": "Miếng Đánh Bóng Tẩy Cặn Canxi Vách Kính Nhà Tắm 2 Mặt Trắng Lõi Xanh Đánh Sạch Ố Vòi Sen Gương Góc Nhà Của Nàng ID:1739317132773983705 -- 提高曝光度 在售 19 分钟前 1,500 62.000₫ - 140.000₫",
+      "status": "在售"
+    },
+    "gncn_05_crevice_brush_black": {
+      "slug": "gncn_05_crevice_brush_black",
+      "code": "#14",
+      "title_vi": "Combo 10-20 Cây Bàn Chải Cọ Khe Hở Lông Cứng Nẹp Hợp Kim 23cm Vệ Sinh Ron Gạch Ray Cửa Sổ Bếp Góc Nhà Của Nàng",
+      "category": "家居用品 - 家居护理用品 - 刮水刷",
+      "attr_notes": [
+        "brand=无品牌",
+        "* 原产国/原产地=中国大陆",
+        "* 制造商/贸易商名称=Goc Nha Cua Nang",
+        "* 制造商/经销商地址=Binh Duong"
+      ],
+      "filled_skus": [
+        {
+          "label": "Combo 10 Cây",
+          "original_price_vnd": 84000,
+          "sale_price_vnd": 42000,
+          "stock": 500,
+          "seller_sku": "GN1401"
+        },
+        {
+          "label": "Combo 10 Cây (K2)",
+          "original_price_vnd": 92000,
+          "sale_price_vnd": 46000,
+          "stock": 0,
+          "seller_sku": "GN1402"
+        },
+        {
+          "label": "Bộ 15 Cây (Chủ lực)",
+          "original_price_vnd": 118000,
+          "sale_price_vnd": 59000,
+          "stock": 500,
+          "seller_sku": "GN1403"
+        },
+        {
+          "label": "Bộ 15 Cây (K2)",
+          "original_price_vnd": 130000,
+          "sale_price_vnd": 65000,
+          "stock": 0,
+          "seller_sku": "GN1404"
+        },
+        {
+          "label": "Bộ 20 Cây - Nên mua",
+          "original_price_vnd": 150000,
+          "sale_price_vnd": 75000,
+          "stock": 500,
+          "seller_sku": "GN1405"
+        },
+        {
+          "label": "Bộ 20 Cây (K2)",
+          "original_price_vnd": 162000,
+          "sale_price_vnd": 81000,
+          "stock": 0,
+          "seller_sku": "GN1406"
+        }
+      ],
+      "submitted": true,
+      "product_id": "1739317084282324441",
+      "submit_errors": [],
+      "manage_row_verified": "Combo 10-20 Cây Bàn Chải Cọ Khe Hở Lông Cứng Nẹp Hợp Kim 23cm Vệ Sinh Ron Gạch Ray Cửa Sổ Bếp Góc Nhà Của Nàng ID:1739317084282324441 -- 提高曝光度 在售 17 分钟前 1,500 84.000₫ - 162.000₫",
+      "status": "在售"
+    },
+    "gncn_06_stainless_peeler_y": {
+      "slug": "gncn_06_stainless_peeler_y",
+      "code": "#07",
+      "title_vi": "Dao Bào Gọt Vỏ Rau Củ Quả Inox Nguyên Khối Chữ Y Bản Rộng 5.3cm Sắc Bén Chống Gỉ Dày Dặn Góc Nhà Của Nàng",
+      "category": "厨具 - 厨房用具与小工具 - 削皮器和切具",
+      "attr_notes": [
+        "brand=无品牌",
+        "* 原产国/原产地=中国大陆",
+        "* 制造商/贸易商名称=Goc Nha Cua Nang",
+        "* 制造商/经销商地址=Binh Duong"
+      ],
+      "filled_skus": [
+        {
+          "label": "1 Chiếc Inox Nguyên Khối",
+          "original_price_vnd": 84000,
+          "sale_price_vnd": 42000,
+          "stock": 500,
+          "seller_sku": "GN0701"
+        },
+        {
+          "label": "1 Chiếc Inox (K2)",
+          "original_price_vnd": 92000,
+          "sale_price_vnd": 46000,
+          "stock": 0,
+          "seller_sku": "GN0702"
+        },
+        {
+          "label": "Combo 2 Chiếc - Nên mua",
+          "original_price_vnd": 140000,
+          "sale_price_vnd": 70000,
+          "stock": 500,
+          "seller_sku": "GN0703"
+        },
+        {
+          "label": "Combo 2 Chiếc (K2)",
+          "original_price_vnd": 154000,
+          "sale_price_vnd": 77000,
+          "stock": 0,
+          "seller_sku": "GN0704"
+        }
+      ],
+      "submitted": true,
+      "product_id": "1739317285828134361",
+      "submit_errors": [],
+      "manage_row_verified": "Dao Bào Gọt Vỏ Rau Củ Quả Inox Nguyên Khối Chữ Y Bản Rộng 5.3cm Sắc Bén Chống Gỉ Dày Dặn Góc Nhà Của Nàng ID:1739317285828134361 -- 提高曝光度 在售 15 分钟前 1,000 84.000₫ - 154.000₫",
+      "status": "在售"
+    },
+    "gncn_02_volume_magic_comb": {
+      "slug": "gncn_02_volume_magic_comb",
+      "code": "#06",
+      "title_vi": "Lược Sấy Tạo Phồng Chân Tóc Xám Khói 2 Tầng Răng Gỡ Rối Massage Da Đầu Chống Xẹp Mái Góc Nhà Của Nàng",
+      "category": "美妆个护 - 护发和造型 - 发刷和梳子",
+      "attr_notes": [
+        "brand=无品牌",
+        "* 原产国/原产地=中国大陆",
+        "* 制造商/贸易商名称=Goc Nha Cua Nang",
+        "* 制造商/经销商地址=Binh Duong"
+      ],
+      "filled_skus": [
+        {
+          "label": "1 Cây Xám Khói (Hộp riêng)",
+          "original_price_vnd": 84000,
+          "sale_price_vnd": 42000,
+          "stock": 500,
+          "seller_sku": "GN0601"
+        },
+        {
+          "label": "1 Cây Xám Khói (K2)",
+          "original_price_vnd": 92000,
+          "sale_price_vnd": 46000,
+          "stock": 0,
+          "seller_sku": "GN0602"
+        },
+        {
+          "label": "Combo 2 Cây (Chủ lực)",
+          "original_price_vnd": 140000,
+          "sale_price_vnd": 70000,
+          "stock": 500,
+          "seller_sku": "GN0603"
+        },
+        {
+          "label": "Combo 2 Cây (K2)",
+          "original_price_vnd": 154000,
+          "sale_price_vnd": 77000,
+          "stock": 0,
+          "seller_sku": "GN0604"
+        },
+        {
+          "label": "Bộ 3 Cây (K2)",
+          "original_price_vnd": 210000,
+          "sale_price_vnd": 105000,
+          "stock": 0,
+          "seller_sku": "GN0606"
+        },
+        {
+          "label": "Bộ 3 Cây - Nên mua",
+          "original_price_vnd": 192000,
+          "sale_price_vnd": 96000,
+          "stock": 500,
+          "seller_sku": "GN0605"
+        }
+      ],
+      "submitted": true,
+      "product_id": "1739317249046185433",
+      "submit_errors": [],
+      "manage_row_verified": "Lược Sấy Tạo Phồng Chân Tóc Xám Khói 2 Tầng Răng Gỡ Rối Massage Da Đầu Chống Xẹp Mái Góc Nhà Của Nàng ID:1739317249046185433 -- 提高曝光度 在售 12 分钟前 1,500 84.000₫ - 210.000₫",
+      "status": "在售"
+    },
+    "gncn_03_pu_lotion_applicator": {
+      "slug": "gncn_03_pu_lotion_applicator",
+      "code": "#04",
+      "title_vi": "Bông Mút Da PU Cỡ Đại 10x15cm Thoa Kem Dưỡng Thể Chống Thấm Không Hút Kem Có Quai Đeo Tay Góc Nhà Của Nàng",
+      "category": "美妆个护 - 美妆香水 - 美妆工具 - 美妆工具套装",
+      "submitted": true,
+      "product_id": "1739317419875796441",
+      "filled_skus": [
+        {
+          "label": "1 Miếng - Vàng Chanh",
+          "original_price_vnd": 128000,
+          "sale_price_vnd": 64000,
+          "stock": 500
+        },
+        {
+          "label": "1 Miếng - Đỏ Tươi",
+          "original_price_vnd": 128000,
+          "sale_price_vnd": 64000,
+          "stock": 500
+        },
+        {
+          "label": "1 Miếng - Xanh Lá",
+          "original_price_vnd": 128000,
+          "sale_price_vnd": 64000,
+          "stock": 500
+        },
+        {
+          "label": "1 Miếng (K2)",
+          "original_price_vnd": 140000,
+          "sale_price_vnd": 70000,
+          "stock": 0
+        },
+        {
+          "label": "Combo 2 Miếng (2 Màu)",
+          "original_price_vnd": 214000,
+          "sale_price_vnd": 107000,
+          "stock": 500
+        },
+        {
+          "label": "Set 3 Màu - Nên mua",
+          "original_price_vnd": 300000,
+          "sale_price_vnd": 150000,
+          "stock": 500
+        },
+        {
+          "label": "Set 3 Màu (K2)",
+          "original_price_vnd": 330000,
+          "sale_price_vnd": 165000,
+          "stock": 0
+        }
+      ],
+      "manage_row_verified": "Bông Mút Da PU Cỡ Đại 10x15cm Thoa Kem Dưỡng Thể Chống Thấm Không Hút Kem Có Quai Đeo Tay Góc Nhà Của Nàng ID:1739317419875796441 -- 在售 2,500 128.000₫ - 330.000₫",
+      "status": "在售"
+    }
+  },
+  "updated_at": "2026-12-23 17:14:48 GMT+7"
+}
