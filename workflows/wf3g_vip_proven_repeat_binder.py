@@ -34,6 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "workflows"))
 import silent_win  # noqa: F401
 from cdp_lock import acquire_cdp_lock
+from koc_trust_pack import IMG_08_TIKTOK_IM_SAFE, send_tiktok_im_safe_image
 
 VN_TZ = timezone(timedelta(hours=7))
 FUNNEL_PATH = ROOT / "config" / "wf27_live_video_funnel_latest.json"
@@ -278,9 +279,14 @@ def send_existing_im_pitches(vips: list[dict], max_send: int = 8, cdp_port: int 
                     page.wait_for_timeout(500)
                     page.keyboard.press("Enter")
                     page.wait_for_timeout(1500)
+                    img_ok = False
+                    safe_map: dict = state.setdefault("safe_card_sent", {})
+                    if acc not in safe_map and send_tiktok_im_safe_image(page, IMG_08_TIKTOK_IM_SAFE):
+                        safe_map[acc] = _now_vn()
+                        img_ok = True
                     sent_ok.append(acc)
                     sent_map[acc] = _now_vn()
-                    print(f"  [✅ VIP IM SENT (0 quota)] {acc} ({v['orders']} ord, CTR {v['max_ctr_pct']}%)", flush=True)
+                    print(f"  [✅ VIP IM SENT (0 quota)] {acc} ({v['orders']} ord, CTR {v['max_ctr_pct']}% | safe_card={img_ok})", flush=True)
                 except Exception as exc:
                     print(f"  [WARN VIP IM] {acc}: {exc}", flush=True)
                     not_found.append(acc)

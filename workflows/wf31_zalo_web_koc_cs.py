@@ -33,13 +33,17 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "workflows"))
 from cdp_lock import acquire_cdp_lock  # noqa: E402
+from koc_trust_pack import (  # noqa: E402
+    IMG_09_4HERO_CATALOG,
+    plan_zalo_trust_images,
+)
 from wf30_koc_zalo_crm import DB_PATH, init_db, upsert_creator  # noqa: E402
 
 PROFILE_DIR = ROOT / "config" / "zalo_web_profile"
 STATE_PATH = ROOT / "config" / "wf31_zalo_cs_state.json"
 LOOP_LOCK_PATH = ROOT / "config" / "wf31_zalo_loop.lock"
 COMMITMENTS_PATH = ROOT / "config" / "zalo_vip_commitments.json"
-CATALOG_POSTER_PATH = ROOT / "tri_agent_hub" / "shared_files" / "koc_4hero_v5_catalog_card_vi.jpg"
+CATALOG_POSTER_PATH = IMG_09_4HERO_CATALOG if IMG_09_4HERO_CATALOG.exists() else (ROOT / "tri_agent_hub" / "shared_files" / "koc_4hero_v5_catalog_card_vi.jpg")
 AI_VISION_CFG_PATH = ROOT / "config" / "ai_vision.json"
 ZALO_URL = "https://chat.zalo.me/"
 VN_TZ = timezone(timedelta(hours=7))
@@ -660,49 +664,47 @@ def _alert_boss_hub(zalo_name: str, msg_text: str, handle: str = "") -> None:
 SKIP_ZALO_TITLES = {"my documents", "cloud của tôi", "truyền file", "zalo", "media box", "thông báo", "zalo pay", "zalopay", "oa"}
 
 
+def _upload_zalo_image(page, img_path: Path) -> bool:
+    """Upload and send a single local image into the currently open Zalo Web chat."""
+    btn = page.locator('[title="Gửi hình ảnh"], i.fa-Photo_24_Line').first
+    if btn.count() == 0:
+        return False
+    with page.expect_file_chooser(timeout=8000) as fc_info:
+        btn.click(force=True)
+    fc_info.value.set_files(str(img_path))
+    page.wait_for_timeout(1600)
+    send_btn = page.locator('[data-id="btn_Send"], [title="Gửi"], .z--btn--v2:has-text("Gửi")').last
+    if send_btn.count() > 0 and send_btn.is_visible():
+        try:
+            send_btn.click(force=True, timeout=2500)
+            page.wait_for_timeout(1200)
+        except Exception:
+            pass
+    return True
+
+
 def _send_catalog_poster_once(page, zalo_name: str, state: dict, trigger_text: str = "", force: bool = False, stage: str = "S2_RAPPORT") -> bool:
-    """Send our 5-SKU Catalog Poster at most ONCE per creator — STRICTLY ONLY in S3/S4 when they ask to see products!"""
-    if not CATALOG_POSTER_PATH.exists():
-        return False
-    if (not force) and stage not in ("S3_SOFT_VALUE", "S4_COLLAB_CLOSE"):
-        return False
+    """Send Boss-approved staged Zalo Trust Pack v1 (0 images in S0/S1; S2_RAPPORT -> [图7+图2]; S3/S4 -> [图9+图6]; strict dedup)."""
     zkey = (zalo_name or "").replace("\u00a0", " ").strip().lower()
-    if not zkey:
+    bucket_key, imgs = plan_zalo_trust_images(stage=stage, trigger_text=trigger_text, state=state, zkey=zkey, force=force)
+    if not bucket_key or not imgs:
         return False
-    sent_map: dict = state.setdefault("catalog_poster_sent", {})
-    if zkey in sent_map:
-        return False
-    low = (trigger_text or "").lower()
-    wants_visual = force or any(
-        k in low
-        for k in (
-            "xem trước", "xem sản phẩm", "xem mẫu", "cho xem", "gửi hình", "gửi ảnh", "hình ảnh",
-            "sản phẩm mẫu", "có những mã nào", "mã nào", "mặt hàng", "sản phẩm gì", "link sp", "xem thử",
-        )
-    )
-    if not wants_visual:
-        return False
+    sent_files: list[str] = []
     try:
-        btn = page.locator('[title="Gửi hình ảnh"], i.fa-Photo_24_Line').first
-        if btn.count() == 0:
+        for idx, img_p in enumerate(imgs):
+            if _upload_zalo_image(page, img_p):
+                sent_files.append(img_p.name)
+                if idx + 1 < len(imgs):
+                    page.wait_for_timeout(1300)
+        if not sent_files:
             return False
-        with page.expect_file_chooser(timeout=8000) as fc_info:
-            btn.click(force=True)
-        fc_info.value.set_files(str(CATALOG_POSTER_PATH))
-        page.wait_for_timeout(1800)
-        send_btn = page.locator('[data-id="btn_Send"], [title="Gửi"], .z--btn--v2:has-text("Gửi")').last
-        if send_btn.count() > 0 and send_btn.is_visible():
-            try:
-                send_btn.click(force=True, timeout=2500)
-                page.wait_for_timeout(1200)
-            except Exception:
-                pass
-        sent_map[zkey] = _now_vn()
+        sent_map: dict = state.setdefault(bucket_key, {})
+        sent_map[zkey] = {"at_vn": _now_vn(), "stage": stage, "files": sent_files}
         _save_state_atomic(state)
-        print(f"  [🖼️ CATALOG POSTER SENT] {zalo_name} -> {CATALOG_POSTER_PATH.name}", flush=True)
+        print(f"  [🖼️ TRUST PACK SENT | {bucket_key}] {zalo_name} -> {sent_files}", flush=True)
         return True
     except Exception as exc:
-        print(f"  [WF31 POSTER WARN] {zalo_name}: {exc}", flush=True)
+        print(f"  [WF31 TRUST PACK WARN] {zalo_name}: {exc}", flush=True)
         return False
 
 

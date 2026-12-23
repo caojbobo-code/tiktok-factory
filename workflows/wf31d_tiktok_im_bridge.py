@@ -27,7 +27,8 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "workflows"))
-from cdp_lock import acquire_cdp_lock, ensure_cdp_browser, install_bytedance_blocker  # noqa: E402
+from cdp_lock import acquire_cdp_lock, ensure_cdp_browser, install_bytedance_blocker
+from koc_trust_pack import IMG_08_TIKTOK_IM_SAFE, send_tiktok_im_safe_image  # noqa: E402
 from wf30_koc_zalo_crm import DB_PATH, init_db  # noqa: E402
 
 VN_TZ = timezone(timedelta(hours=7))
@@ -202,11 +203,16 @@ def run_bridge(
                     if found_existing:
                         print(f"  [PATH-A ZERO-QUOTA IM] Found existing thread for @{handle} ({zname})!", flush=True)
                         if apply and _send_im_in_active_thread(page, msg_vi):
-                            ledger["sent"][handle] = {"at_vn": _now_vn(), "path": "existing_im", "zalo_name": zname}
+                            img_ok = False
+                            img_sent_map = ledger.setdefault("safe_card_sent", {})
+                            if handle not in img_sent_map and send_tiktok_im_safe_image(page, IMG_08_TIKTOK_IM_SAFE):
+                                img_sent_map[handle] = _now_vn()
+                                img_ok = True
+                            ledger["sent"][handle] = {"at_vn": _now_vn(), "path": "existing_im", "zalo_name": zname, "safe_card": img_ok}
                             ledger["queued_quota"].pop(handle, None)
-                            ledger["history"].append({"at_vn": _now_vn(), "handle": handle, "status": "sent_existing_im"})
+                            ledger["history"].append({"at_vn": _now_vn(), "handle": handle, "status": "sent_existing_im", "safe_card": img_ok})
                             sent_now.append(handle)
-                            print(f"  [✅ SENT TIKTOK IM] @{handle} (Path A)", flush=True)
+                            print(f"  [✅ SENT TIKTOK IM] @{handle} (Path A | safe_card={img_ok})", flush=True)
                         continue
 
                     # Path B: Check Creator Detail Message icon (enabled for Lv0-2 unlimited OR when Lv3-8 quota > 0)
@@ -264,11 +270,16 @@ def run_bridge(
                             d_pg.wait_for_timeout(4500)
                             im2 = ctx.pages[-1] if len(ctx.pages) > p_b2 else d_pg
                             if apply and _send_im_in_active_thread(im2, msg_vi):
-                                ledger["sent"][handle] = {"at_vn": _now_vn(), "path": "creator_detail_im", "zalo_name": zname}
+                                img_ok = False
+                                img_sent_map = ledger.setdefault("safe_card_sent", {})
+                                if handle not in img_sent_map and send_tiktok_im_safe_image(im2, IMG_08_TIKTOK_IM_SAFE):
+                                    img_sent_map[handle] = _now_vn()
+                                    img_ok = True
+                                ledger["sent"][handle] = {"at_vn": _now_vn(), "path": "creator_detail_im", "zalo_name": zname, "safe_card": img_ok}
                                 ledger["queued_quota"].pop(handle, None)
-                                ledger["history"].append({"at_vn": _now_vn(), "handle": handle, "status": "sent_detail_im"})
+                                ledger["history"].append({"at_vn": _now_vn(), "handle": handle, "status": "sent_detail_im", "safe_card": img_ok})
                                 sent_now.append(handle)
-                                print(f"  [✅ SENT TIKTOK IM] @{handle} (Path B)", flush=True)
+                                print(f"  [✅ SENT TIKTOK IM] @{handle} (Path B | safe_card={img_ok})", flush=True)
                             if im2 not in (d_pg, page):
                                 im2.close()
                     finally:
