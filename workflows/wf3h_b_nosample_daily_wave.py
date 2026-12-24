@@ -245,23 +245,63 @@ def run_wave(max_batches: int = 2, batch_size: int = 40, cdp_port: int = 9223) -
                                 overlap_removed = int(m_ov.group(1))
                         except Exception:
                             pass
-                        page.get_by_text("从此邀请中移除达人", exact=False).first.click(force=True)
-                        page.wait_for_timeout(800)
-                        try:
-                            with page.expect_response(
-                                lambda r: ("invitation_group/create" in r.url or "target_collaboration" in r.url) and r.request.method == "POST",
-                                timeout=20000,
-                            ) as ri2:
-                                page.get_by_role("button", name="发送", exact=True).last.evaluate("el => el.click()")
-                            resp_data = ri2.value.json()
-                        except Exception:
-                            page.wait_for_timeout(3000)
+                        page.evaluate(
+                            """() => {
+                                for (const el of document.querySelectorAll('label, div, span')) {
+                                    const t = (el.innerText || '').trim();
+                                    if (t.startsWith('从此邀请中移除达人') && t.length < 40) {
+                                        (el.querySelector('input[type="radio"]') || el.closest('label') || el).click();
+                                        break;
+                                    }
+                                }
+                            }"""
+                        )
+                        page.wait_for_timeout(600)
+                        go_btn = page.locator("button:has-text('去解决')").last
+                        if go_btn.count() > 0:
+                            go_btn.evaluate("el => el.click()")
+                            page.wait_for_timeout(1200)
+                            rm_btn = page.locator("button").filter(has_text=re.compile(r"^移除$")).last
+                            if rm_btn.count() > 0:
+                                try:
+                                    with page.expect_response(
+                                        lambda r: ("invitation_group/create" in r.url or "target_collaboration" in r.url) and r.request.method == "POST",
+                                        timeout=15000,
+                                    ) as r2:
+                                        rm_btn.evaluate("el => el.click()")
+                                    resp_data = r2.value.json()
+                                except Exception:
+                                    page.wait_for_timeout(2500)
+                        if "target-invitation/create" in (page.url or ""):
+                            try:
+                                with page.expect_response(
+                                    lambda r: ("invitation_group/create" in r.url or "target_collaboration" in r.url) and r.request.method == "POST",
+                                    timeout=15000,
+                                ) as r3:
+                                    send_btn.evaluate("el => el.click()")
+                                resp_data = r3.value.json()
+                            except Exception:
+                                page.wait_for_timeout(2500)
 
-                    sent_cnt = max(0, len(picked) - overlap_removed)
                     inv_id = ""
                     if isinstance(resp_data, dict):
-                        inv_id = str((resp_data.get("data") or {}).get("invitation_group_id") or (resp_data.get("data") or {}).get("id") or "")
-                    sent_ok = bool(inv_id) or ("/target-invitation/create" not in page.url)
+                        inv_id = str(
+                            ((resp_data.get("data") or {}).get("invitation") or {}).get("id")
+                            or (resp_data.get("data") or {}).get("invitation_group_id")
+                            or (resp_data.get("data") or {}).get("id")
+                            or ""
+                        )
+                    sent_ok = bool(inv_id) or ("/target-invitation/create" not in (page.url or ""))
+                    sent_cnt = max(0, len(picked) - overlap_removed) if sent_ok else 0
+                    form_err = ""
+                    if not sent_ok:
+                        try:
+                            form_err = page.evaluate(
+                                """() => Array.from(document.querySelectorAll('[class*="error"], [role="alert"], .arco-form-message')).map(e => (e.innerText||'').trim()).filter(Boolean).slice(0,5).join(' | ')"""
+                            )[:220]
+                            page.screenshot(path=str(ROOT / "config/_wf3h_debug.png"), timeout=5000)
+                        except Exception:
+                            pass
 
                     rec = {
                         "sku": cfg["sku"],
@@ -276,6 +316,8 @@ def run_wave(max_batches: int = 2, batch_size: int = 40, cdp_port: int = 9223) -
                         "std_comm": cfg["std_comm"],
                         "ads_comm": cfg["ads_comm"],
                         "comm_verified": comm_res,
+                        "form_err": form_err,
+                        "resp_code": resp_data.get("code") if isinstance(resp_data, dict) else None,
                     }
                     results.append(rec)
                     if sent_ok:
