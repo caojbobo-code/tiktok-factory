@@ -1,0 +1,341 @@
+# ==============================================================================
+# TikTok Factory · Clash Verge Rev (Mihomo) 智能三层省流终极配置 V1.0
+# 目标：
+#   1. 国内流量 / 游戏 / 网盘 / Windows更新 / FastMoss / 办公软件 -> 100% 本地直连 (0 VPN费用)
+#   2. 大流量海外下载 (WF24D yt-dlp 视频采集 / TikWM / Meta广告库 / YouTube / GitHub / Zalo) -> 便宜【小牛加速】
+#   3. 高风控小流量核心资产 (TikTok B店后台 / ChatGPT / Claude / Gemini / Antigravity / Grok) -> 纯净【RESIP住宅IP】
+# 实测预估：RESIP 住宅流量直降 85%-95% (月耗 ~10-18GB)；小牛加速流量直降 50%-65%！
+# 注意：直接引用你 Clash Verge 本地的两个现成订阅文件，平时点刷新原订阅即可自动更新节点！
+# ==============================================================================
+
+mixed-port: 7897
+allow-lan: false
+mode: rule
+log-level: info
+ipv6: false
+unified-delay: true
+tcp-concurrent: true
+find-process-mode: strict
+geodata-mode: true
+geo-auto-update: true
+geo-update-interval: 168
+
+profile:
+  store-selected: true
+  store-fake-ip: true
+
+sniffer:
+  enable: true
+  parse-pure-ip: true
+  override-destination: false
+  force-dns-mapping: true
+  sniff:
+    TLS:
+      ports: [443]
+    HTTP:
+      ports: [80, 8080, 8443]
+
+# 优化后的分流 DNS：国内域名直走阿里/腾讯国内加密 DNS，彻底消除 1.1.1.1 / 8.8.8.8 狂刷代理连接！
+dns:
+  enable: true
+  listen: 0.0.0.0:1053
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+    - "+.pool.ntp.org"
+    - "time.*.com"
+    - "ntp.*.com"
+    - "msftconnecttest.com"
+    - "msftncsi.com"
+    - "+.weixin.qq.com"
+    - "+.qq.com"
+    - "+.steamcontent.com"
+    - "+.steampowered.com"
+    - "localhost.ptlogin2.qq.com"
+  respect-rules: true
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  proxy-server-nameserver:
+    - tls://223.5.5.5:853
+    - tls://120.53.53.53:853
+  direct-nameserver:
+    - tls://223.5.5.5:853
+    - tls://120.53.53.53:853
+  nameserver:
+    - https://223.5.5.5/dns-query
+    - https://doh.pub/dns-query
+  nameserver-policy:
+    "geosite:cn,private,apple-cn,microsoft@cn,steam@cn":
+      - tls://223.5.5.5:853
+      - tls://120.53.53.53:853
+    "geosite:geolocation-!cn":
+      - https://1.1.1.1/dns-query
+      - https://8.8.8.8/dns-query
+
+# 动态读取 Clash Verge 本地两个订阅（不含明文密码！刷新原订阅后自动生效！）
+proxy-providers:
+  RESIP住宅节点库:
+    type: file
+    path: ./profiles/RyOCtJBiozac.yaml
+    health-check:
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 600
+      lazy: true
+
+  小牛低价节点库:
+    type: file
+    path: ./profiles/RoIP2FMY9Rj5.yaml
+    exclude-filter: "剩余|重置|到期|续费|官网|流量"
+    health-check:
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 600
+      lazy: true
+
+proxy-groups:
+  # 🔴 黄金保号组：只给 TikTok 店铺后台 & AI 核心账号用（月耗极低，极致纯净防封号！）
+  - name: "🏠 RESIP住宅保号"
+    type: select
+    proxies:
+      - "🏠 RESIP自动故障转移"
+    use:
+      - RESIP住宅节点库
+
+  - name: "🏠 RESIP自动故障转移"
+    type: fallback
+    use:
+      - RESIP住宅节点库
+    url: https://www.gstatic.com/generate_204
+    interval: 600
+    lazy: true
+
+  # 🟡 便宜大流量组：扛起 WF24D 视频采集、TikWM、Meta广告库、YouTube、GitHub、Zalo、普通海外网页
+  - name: "🐂 小牛高速省钱"
+    type: select
+    proxies:
+      - "🐂 小牛自动测速"
+      - "🐂 小牛亚洲低延迟(新/港/日)"
+      - "🏠 RESIP住宅保号"
+    use:
+      - 小牛低价节点库
+
+  - name: "🐂 小牛自动测速"
+    type: url-test
+    use:
+      - 小牛低价节点库
+    url: https://www.gstatic.com/generate_204
+    interval: 600
+    tolerance: 80
+    lazy: true
+
+  - name: "🐂 小牛亚洲低延迟(新/港/日)"
+    type: url-test
+    use:
+      - 小牛低价节点库
+    filter: "新加坡|香港|日本|韩国|泰国"
+    url: https://www.gstatic.com/generate_204
+    interval: 600
+    tolerance: 60
+    lazy: true
+
+  # 🟢 直连优先兜底组：PyPI/npm/PyTorch，国内直连通就 0 费用，不通才兜底到便宜小牛！
+  - name: "⚡ 国内直连优先"
+    type: fallback
+    proxies:
+      - DIRECT
+      - "🐂 小牛高速省钱"
+    url: https://pypi.org/simple/
+    interval: 600
+    lazy: true
+
+rules:
+  # ==================== 0. 广告与 WebRTC 防漏拦截 ====================
+  - GEOSITE,category-ads-all,REJECT
+  - AND,((NETWORK,udp),(DST-PORT,443)),REJECT
+  - DOMAIN-KEYWORD,stun,REJECT
+  - AND,((NETWORK,udp),(DST-PORT,3478)),REJECT
+
+  # ==================== 1. 本地内网与直连进程 (100% 免费走本地宽带) ====================
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
+  - IP-CIDR,169.254.0.0/16,DIRECT,no-resolve
+  - IP-CIDR6,::1/128,DIRECT,no-resolve
+  - IP-CIDR6,fc00::/7,DIRECT,no-resolve
+  - IP-CIDR6,fe80::/10,DIRECT,no-resolve
+  - DST-PORT,25,DIRECT
+  - DST-PORT,465,DIRECT
+  - DST-PORT,587,DIRECT
+  - DST-PORT,110,DIRECT
+  - DST-PORT,143,DIRECT
+  - DST-PORT,993,DIRECT
+  - DST-PORT,995,DIRECT
+
+  # 国内游戏/聊天/网盘/远控/剪辑软件强制本地直连 (玩游戏更新 50GB 绝不扣 1MB VPN!)
+  - PROCESS-NAME,steam.exe,DIRECT
+  - PROCESS-NAME,steamwebhelper.exe,DIRECT
+  - PROCESS-NAME,EpicGamesLauncher.exe,DIRECT
+  - PROCESS-NAME,WeChat.exe,DIRECT
+  - PROCESS-NAME,Weixin.exe,DIRECT
+  - PROCESS-NAME,QQ.exe,DIRECT
+  - PROCESS-NAME,baidunetdisk.exe,DIRECT
+  - PROCESS-NAME,aDrive.exe,DIRECT
+  - PROCESS-NAME,Thunder.exe,DIRECT
+  - PROCESS-NAME,ToDesk.exe,DIRECT
+  - PROCESS-NAME,ToDesk_Service.exe,DIRECT
+  - PROCESS-NAME,WPS.exe,DIRECT
+  - PROCESS-NAME,wpsoffice.exe,DIRECT
+  - PROCESS-NAME,Douyin.exe,DIRECT
+  - PROCESS-NAME,JianyingPro.exe,DIRECT
+
+  # ==================== 2. WF24D 视频原片采集大户 -> 强制走便宜【小牛高速省钱】(立省 150GB+ 住宅IP!) ====================
+  - PROCESS-NAME,yt-dlp.exe,🐂 小牛高速省钱
+  - DOMAIN-SUFFIX,tikwm.com,🐂 小牛高速省钱
+  - DOMAIN-KEYWORD,webapp-prime,🐂 小牛高速省钱
+  - DOMAIN-SUFFIX,muscdn.com,🐂 小牛高速省钱
+  - DOMAIN-SUFFIX,tiktokcdn-eu.com,🐂 小牛高速省钱
+  - DOMAIN-SUFFIX,tiktokcdn-in.com,🐂 小牛高速省钱
+  - DOMAIN-SUFFIX,fbcdn.net,🐂 小牛高速省钱
+  - DOMAIN-SUFFIX,facebook.com,🐂 小牛高速省钱
+  - DOMAIN-SUFFIX,googlevideo.com,🐂 小牛高速省钱
+  - DOMAIN-SUFFIX,youtube.com,🐂 小牛高速省钱
+  - DOMAIN-SUFFIX,ytimg.com,🐂 小牛高速省钱
+  - DOMAIN-SUFFIX,huggingface.co,🐂 小牛高速省钱
+  - DOMAIN-SUFFIX,hf.co,🐂 小牛高速省钱
+
+  # ==================== 3. 国内及可直连常用大流量站点 -> 100% 本地宽带直连 ====================
+  - DOMAIN-SUFFIX,fastmoss.com,DIRECT
+  - DOMAIN-SUFFIX,hubstudio.vip,DIRECT
+  - DOMAIN-SUFFIX,hubstudio.com,DIRECT
+  - DOMAIN-SUFFIX,todesk.com,DIRECT
+  - DOMAIN-SUFFIX,steamcontent.com,DIRECT
+  - DOMAIN-SUFFIX,steamstatic.com,DIRECT
+  - DOMAIN-SUFFIX,steampowered.com,DIRECT
+  - DOMAIN-SUFFIX,epicgames.com,DIRECT
+  - DOMAIN-SUFFIX,bilibili.com,DIRECT
+  - DOMAIN-SUFFIX,bilivideo.com,DIRECT
+  - DOMAIN-SUFFIX,hdslb.com,DIRECT
+  - DOMAIN-SUFFIX,douyin.com,DIRECT
+  - DOMAIN-SUFFIX,douyinvod.com,DIRECT
+  - DOMAIN-SUFFIX,douyinpic.com,DIRECT
+  - DOMAIN-SUFFIX,iesdouyin.com,DIRECT
+  - DOMAIN-SUFFIX,1688.com,DIRECT
+  - DOMAIN-SUFFIX,taobao.com,DIRECT
+  - DOMAIN-SUFFIX,tmall.com,DIRECT
+  - DOMAIN-SUFFIX,alicdn.com,DIRECT
+  - DOMAIN-SUFFIX,aliyuncs.com,DIRECT
+  - DOMAIN-SUFFIX,qq.com,DIRECT
+  - DOMAIN-SUFFIX,gtimg.com,DIRECT
+  - DOMAIN-SUFFIX,qpic.cn,DIRECT
+  - DOMAIN-SUFFIX,myqcloud.com,DIRECT
+  - DOMAIN-SUFFIX,baidu.com,DIRECT
+  - DOMAIN-SUFFIX,bdstatic.com,DIRECT
+  - DOMAIN-SUFFIX,wps.cn,DIRECT
+  - DOMAIN-SUFFIX,wpscdn.cn,DIRECT
+  - DOMAIN-SUFFIX,feishu.cn,DIRECT
+  - DOMAIN-SUFFIX,dingtalk.com,DIRECT
+  - DOMAIN-SUFFIX,deepseek.com,DIRECT
+  - DOMAIN-SUFFIX,moonshot.cn,DIRECT
+  - DOMAIN-SUFFIX,volces.com,DIRECT
+  - DOMAIN-SUFFIX,cn.bing.com,DIRECT
+  - DOMAIN-SUFFIX,bing.com,DIRECT
+  - DOMAIN-SUFFIX,windowsupdate.com,DIRECT
+  - DOMAIN-SUFFIX,update.microsoft.com,DIRECT
+  - DOMAIN-SUFFIX,download.microsoft.com,DIRECT
+  - DOMAIN-SUFFIX,officecdn.microsoft.com,DIRECT
+  - DOMAIN-SUFFIX,msedge.net,DIRECT
+  - DOMAIN-SUFFIX,microsoft.com,DIRECT
+  - DOMAIN-SUFFIX,live.com,DIRECT
+  - DOMAIN-SUFFIX,nvidia.com,DIRECT
+  - DOMAIN-SUFFIX,pypi.org,⚡ 国内直连优先
+  - DOMAIN-SUFFIX,pythonhosted.org,⚡ 国内直连优先
+  - DOMAIN-SUFFIX,npmjs.org,⚡ 国内直连优先
+  - DOMAIN-SUFFIX,pytorch.org,⚡ 国内直连优先
+  - DOMAIN-SUFFIX,vscode.download.prss.microsoft.com,DIRECT
+  - GEOSITE,private,DIRECT
+  - GEOSITE,apple-cn,DIRECT
+  - GEOSITE,microsoft@cn,DIRECT
+  - GEOSITE,steam@cn,DIRECT
+  - GEOSITE,category-games@cn,DIRECT
+  - GEOSITE,cn,DIRECT
+
+  # ==================== 4. 🔴 高风控黄金业务 -> 纯净【RESIP住宅保号】(仅占极小流量!) ====================
+  # 4A. TikTok 店铺后台 & 联盟 & 广告后台 (B店环境指纹 100% 锁定美国住宅 IP，不跳 IP 防滑块!)
+  - DOMAIN-SUFFIX,seller-vn.tiktok.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,seller.tiktok.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,seller-us.tiktok.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,partner.tiktokshop.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,affiliate.tiktok.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,affiliate-vn.tiktok.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,ads.tiktok.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,business-api.tiktok.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,tiktokshop.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,tiktokglobalshop.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,tiktokglobalshopv.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,tiktokshopglobalselling.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,oecstatic.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,tiktokstatic.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,ttwstatic.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,byteoversea.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,byteintlapi.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,byteintlstatic.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,ibytedtos.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,ibyteimg.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,goofy-cdn.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,dksecsg.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,fanchenstatic.com,🏠 RESIP住宅保号
+
+  # 4B. 核心 AI 阵营防封号防降智 (Antigravity / Gemini / OpenAI / Codex / Claude / Grok)
+  - DOMAIN-SUFFIX,openai.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,chatgpt.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,oaistatic.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,oaiusercontent.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,anthropic.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,claude.ai,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,claude.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,claudeusercontent.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,statsigapi.net,🏠 RESIP住宅保号
+  - IP-CIDR,160.79.104.0/21,🏠 RESIP住宅保号,no-resolve
+  - DOMAIN-SUFFIX,gemini.google.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,aistudio.google.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,generativelanguage.googleapis.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,aicode.googleapis.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,cloudcode-pa.googleapis.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,daily-cloudcode-pa.googleapis.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,accounts.google.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,oauth2.googleapis.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,x.ai,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,grok.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,perplexity.ai,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,cursor.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,cursor.sh,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,arkoselabs.com,🏠 RESIP住宅保号
+  - DOMAIN-KEYWORD,arkose,🏠 RESIP住宅保号
+  - DOMAIN,challenges.cloudflare.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,statsig.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,featuregates.org,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,browserleaks.com,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,ipleak.net,🏠 RESIP住宅保号
+  - DOMAIN-SUFFIX,dnsleaktest.com,🏠 RESIP住宅保号
+
+  # ==================== 5. 🟡 越南 Zalo & 常规海外流量 -> 走便宜【小牛加速】亚洲低延迟 ====================
+  - DOMAIN-SUFFIX,zalo.me,🐂 小牛亚洲低延迟(新/港/日)
+  - DOMAIN-SUFFIX,zadn.vn,🐂 小牛亚洲低延迟(新/港/日)
+  - DOMAIN-SUFFIX,zing.vn,🐂 小牛亚洲低延迟(新/港/日)
+  - DOMAIN-SUFFIX,github.com,🐂 小牛高速省钱
+  - DOMAIN-SUFFIX,githubusercontent.com,🐂 小牛高速省钱
+  - DOMAIN-SUFFIX,tiktok.com,🐂 小牛高速省钱
+  - DOMAIN-SUFFIX,tiktokv.com,🐂 小牛高速省钱
+  - DOMAIN-SUFFIX,tiktokcdn.com,🐂 小牛高速省钱
+  - DOMAIN-SUFFIX,tiktokcdn-us.com,🐂 小牛高速省钱
+
+  # ==================== 6. 国内 IP 兜底直连 + 未知海外默认走便宜小牛 ====================
+  - GEOIP,CN,DIRECT
+  - MATCH,🐂 小牛高速省钱

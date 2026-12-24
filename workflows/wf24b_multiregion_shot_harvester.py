@@ -609,7 +609,7 @@ def _download_with_proxy(cand: dict, dest: Path, proxy: str) -> bool:
             if proxy:
                 cmd += ["--proxy", proxy]
             cmd += [
-                "-f", "b[ext=mp4][vcodec!=none]/bv*[ext=mp4][vcodec!=none][height<=1080]",
+                "-f", "b[ext=mp4][vcodec!=none][height<=720]/bv*[ext=mp4][vcodec!=none][height<=720]/b[ext=mp4][vcodec!=none]",
                 "--no-playlist",
                 "--no-warnings",
                 "-o", str(dest),
@@ -648,7 +648,7 @@ def _download_with_proxy(cand: dict, dest: Path, proxy: str) -> bool:
             if proxy and "bilibili.com" not in src_url:
                 cmd += ["--proxy", proxy]
             cmd += [
-                "-f", "bv*[ext=mp4][vcodec^=avc1][height<=1080]/bv*[ext=mp4][height<=1080]/b[ext=mp4]/b",
+                "-f", "bv*[ext=mp4][vcodec^=avc1][height<=720]/bv*[ext=mp4][height<=720]/b[ext=mp4][height<=720]/b[ext=mp4]/b",
                 "--no-playlist",
                 "--no-warnings",
                 "-o", str(dest),
