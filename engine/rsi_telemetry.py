@@ -112,6 +112,7 @@ def _normalize_msg(msg: str) -> str:
     s = re.sub(r"\b\d{10,22}\b", "<ID>", s)
     s = re.sub(r"0x[0-9a-fA-F]+", "<HEX>", s)
     s = re.sub(r"\b\d+(?:\.\d+)?\s*ms\b", "<MS>ms", s, flags=re.I)
+    s = re.sub(r"\b\d+\s+times\b", "<N> times", s, flags=re.I)
     s = re.sub(r"\b(loaders|text_len|elapsed_ms|attempt)=\d+\b", r"\1=<N>", s, flags=re.I)
     s = re.sub(r"(https?://[^\s\)\"'\?]+)\?[^\s\)\"']*", r"\1?<Q>", s)
     return s[:180]

@@ -709,6 +709,13 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertEqual(res["totals"]["winners"], 9)
         self.assertEqual(res["totals"]["watchlist_day1"], 1)
 
+    def test_31_rsi_normalize_volatile_occurrence_counts(self):
+        """Meta-RSI fix (2026-12-25 00:15): sliding-window hit counts ('3 times' vs '7 times')
+        must normalize to one deterministic fingerprint so open_green_count never duplicates."""
+        fp3 = rsi.make_fingerprint("video_factory_07b", "recurring_l0_audio_visual_mismatch", "CLIP_QA_REJECT", "CLIP_QA_REJECT", "loc", "07b Auditor triggered AUDIO_VISUAL_MISMATCH 3 times in last 40 renders")
+        fp7 = rsi.make_fingerprint("video_factory_07b", "recurring_l0_audio_visual_mismatch", "CLIP_QA_REJECT", "CLIP_QA_REJECT", "loc", "07b Auditor triggered AUDIO_VISUAL_MISMATCH 7 times in last 40 renders")
+        self.assertEqual(fp3, fp7)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
