@@ -288,24 +288,26 @@ def run_wave(wave_id: int, cdp_port: int = 9222, force: bool = False) -> dict[st
                     page.wait_for_timeout(4500)
                     body_txt = (page.evaluate("() => (document.body.innerText || '').slice(0, 1800)") or "")
                     low_b = body_txt.lower()
-                    has_paid_badge = any(b in body_txt for b in ("普通会员", "标准版", "专业版", "旗舰版"))
+                    has_paid_badge = any(b in body_txt for b in ("标准版", "专业版", "旗舰版"))
                     if (not has_paid_badge) and any(tok.lower() in low_b for tok in VIP_EXPIRED_TOKENS):
-                        if ("您当前是游客" in body_txt) or ("会员已过期" in body_txt) or ("试用已结束" in body_txt) or ("登录/注册" in body_txt):
+                        if ("您当前是游客" in body_txt) or ("会员已过期" in body_txt) or ("试用已结束" in body_txt) or ("登录/注册" in body_txt) or ("普通版用户" in body_txt):
                             vip_expired = True
                             vip_reason = "检测到 FastMoss 会员到期或登录失效，请老板更换新账号！"
                             break
 
-                    # Explicitly switch FastMoss country dropdown from 美国 -> 越南 if not yet on 越南!
+                    # Explicitly switch FastMoss country dropdown from 美国/全球 -> 越南 if not yet on 越南!
                     try:
-                        if "国家\n美国" in body_txt or "\nZH\n美国\n" in body_txt:
-                            us_btn = page.locator("header :text-is('美国'), [class*='header'] :text-is('美国'), :text-is('美国')").first
-                            if us_btn.count() > 0:
-                                us_btn.click(force=True, timeout=2500)
-                                page.wait_for_timeout(1200)
-                                vn_opt = page.locator("text=越南").first
-                                if vn_opt.count() > 0:
-                                    vn_opt.click(force=True, timeout=2500)
-                                    page.wait_for_timeout(3000)
+                        for reg_lbl in ("美国", "全球"):
+                            if f"国家\n{reg_lbl}" in body_txt or f"\nZH\n{reg_lbl}\n" in body_txt:
+                                reg_btn = page.locator(f"header :text-is('{reg_lbl}'), [class*='header'] :text-is('{reg_lbl}'), :text-is('{reg_lbl}')").first
+                                if reg_btn.count() > 0:
+                                    reg_btn.click(force=True, timeout=2500)
+                                    page.wait_for_timeout(1200)
+                                    vn_opt = page.locator("text=越南").first
+                                    if vn_opt.count() > 0:
+                                        vn_opt.click(force=True, timeout=2500)
+                                        page.wait_for_timeout(3000)
+                                        break
                         vn_chip = page.locator("span, a, div").filter(has_text=re.compile(r"^越南$")).first
                         if vn_chip.count() > 0 and vn_chip.is_visible():
                             vn_chip.click(force=True, timeout=2000)
