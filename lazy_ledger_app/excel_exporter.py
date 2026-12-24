@@ -161,7 +161,15 @@ def _write_customer_template_sheet(
 
         row_max_h = 0
         col_positions = ["A", "C"]
-        for v_idx, vf in enumerate(vouchers):
+        img_vouchers = [vf for vf in vouchers if not str(vf.get("filename", "")).lower().endswith(".pdf")]
+        pdf_vouchers = [vf for vf in vouchers if str(vf.get("filename", "")).lower().endswith(".pdf")]
+        for pv in pdf_vouchers:
+            ws.merge_cells(start_row=cursor_row, start_column=1, end_row=cursor_row, end_column=4)
+            ws.row_dimensions[cursor_row].height = 20
+            pc = ws.cell(row=cursor_row, column=1, value=f"📄 附 PDF 原件：{pv.get('original_name') or pv.get('filename')}")
+            pc.font = Font(name="微软雅黑", size=10, color="1D4ED8")
+            cursor_row += 1
+        for v_idx, vf in enumerate(img_vouchers):
             if v_idx > 0 and v_idx % 2 == 0:
                 cursor_row += max(6, int(row_max_h / 20) + 2)
                 row_max_h = 0
@@ -171,7 +179,10 @@ def _write_customer_template_sheet(
                 xl_img, _, nh = res
                 ws.add_image(xl_img, f"{anchor_col}{cursor_row}")
                 row_max_h = max(row_max_h, nh)
-        cursor_row += max(6, int(row_max_h / 20) + 2)
+        if img_vouchers:
+            cursor_row += max(6, int(row_max_h / 20) + 2)
+        else:
+            cursor_row += 1
 
 
 def build_excel_bytes(snapshot: dict[str, Any], single_customer: str | None = None) -> bytes:

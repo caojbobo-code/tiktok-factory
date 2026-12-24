@@ -33,8 +33,9 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "public_domain": "https://124.223.179.99:8443",
     "access_password": "",
     "api_token": "",
+    "vlm_provider": "gemini",
     "vlm_base_url": "",
-    "vlm_model": "",
+    "vlm_model": "gemini-3.5-flash-lite",
     "vlm_api_key": "",
 }
 

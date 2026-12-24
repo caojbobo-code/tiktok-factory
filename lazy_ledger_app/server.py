@@ -108,17 +108,24 @@ def _is_authenticated(request: web.Request) -> bool:
     return False
 
 
-def _save_voucher_bytes(img_bytes: bytes, orig_name: str, mime_type: str) -> dict[str, str]:
+def _save_voucher_bytes(raw_bytes: bytes | bytearray, orig_name: str, mime_type: str) -> dict[str, str]:
     db.VOUCHERS_DIR.mkdir(parents=True, exist_ok=True)
+    b = bytes(raw_bytes)
+    is_pdf = b[:5] == b"%PDF-" or (orig_name or "").lower().endswith(".pdf") or "pdf" in (mime_type or "").lower()
     ext = Path(orig_name).suffix.lower() if orig_name else ""
-    if ext not in (".jpg", ".jpeg", ".png", ".webp", ".heic"):
-        ext = ".png" if "png" in (mime_type or "").lower() else ".jpg"
+    if is_pdf:
+        ext = ".pdf"
+        final_mime = "application/pdf"
+    else:
+        if ext not in (".jpg", ".jpeg", ".png", ".webp", ".heic"):
+            ext = ".png" if "png" in (mime_type or "").lower() else ".jpg"
+        final_mime = mime_type or mimetypes.guess_type(f"a{ext}")[0] or "image/jpeg"
     fname = f"{datetime.now().strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:8]}{ext}"
-    (db.VOUCHERS_DIR / fname).write_bytes(img_bytes)
+    (db.VOUCHERS_DIR / fname).write_bytes(b)
     return {
         "filename": fname,
         "original_name": orig_name or fname,
-        "mime_type": mime_type or mimetypes.guess_type(fname)[0] or "image/jpeg",
+        "mime_type": final_mime,
     }
 
 
@@ -128,8 +135,8 @@ def _process_images_sync(
     customer_hint: str = "",
     sync_wps: bool = True,
 ) -> dict[str, Any]:
-    raw_bytes_list = [b for b, _, _ in images]
-    extracted = vision_extractor.extract_from_images(raw_bytes_list)
+    clean_files = [(bytes(b), str(fn or "upload.jpg"), str(mt or "application/octet-stream")) for b, fn, mt in images]
+    extracted = vision_extractor.extract_from_files(clean_files)
 
     # Resolve target customer ('邦哥', 'q', etc.) from user hint first, fallback to image text
     fallback_text = " ".join(
@@ -345,9 +352,9 @@ async def handle_ingest(request: web.Request) -> web.Response:
                 if val:
                     customer_hint = val
             elif part.filename or part.name in ("file", "files", "image", "images", "photo", "photos"):
-                data = await part.read(decode=False)
+                data = bytes(await part.read(decode=False))
                 if data:
-                    images.append((data, part.filename or f"upload_{len(images)+1}.jpg", part.headers.get("Content-Type", "image/jpeg")))
+                    images.append((data, part.filename or f"upload_{len(images)+1}.jpg", part.headers.get("Content-Type", "application/octet-stream")))
     elif "application/json" in ctype:
         body = await request.json()
         if body.get("source"):
@@ -372,13 +379,17 @@ async def handle_ingest(request: web.Request) -> web.Response:
             mime = "image/jpeg"
             if s.startswith("data:") and "," in s:
                 header, s = s.split(",", 1)
-                if "png" in header.lower():
+                if "pdf" in header.lower():
+                    mime = "application/pdf"
+                elif "png" in header.lower():
                     mime = "image/png"
             s = "".join(s.split())
             try:
                 raw_b = base64.b64decode(s)
                 if raw_b:
-                    images.append((raw_b, f"shortcut_{idx}.jpg", mime))
+                    is_pdf = raw_b[:5] == b"%PDF-" or mime == "application/pdf"
+                    ext = "pdf" if is_pdf else "jpg"
+                    images.append((bytes(raw_b), f"shortcut_{idx}.{ext}", "application/pdf" if is_pdf else mime))
             except Exception as e:
                 return web.json_response({"ok": False, "error": f"第 {idx} 张 Base64 图片解码失败: {e}"}, status=400)
     else:
@@ -419,7 +430,7 @@ async def handle_stage_upload(request: web.Request) -> web.Response:
         if part.name == "batch_key":
             batch_key = (await part.text()).strip()
         elif part.filename or part.name in ("file", "image"):
-            file_bytes = await part.read(decode=False)
+            file_bytes = bytes(await part.read(decode=False))
             file_name = part.filename or file_name
 
     if not batch_key:
@@ -432,7 +443,9 @@ async def handle_stage_upload(request: web.Request) -> web.Response:
     target_dir.mkdir(parents=True, exist_ok=True)
     idx = len(list(target_dir.glob("*"))) + 1
     ext = Path(file_name).suffix.lower() if Path(file_name).suffix else ".jpg"
-    if ext not in (".jpg", ".jpeg", ".png", ".webp"):
+    if file_bytes[:5] == b"%PDF-":
+        ext = ".pdf"
+    elif ext not in (".jpg", ".jpeg", ".png", ".webp", ".pdf"):
         ext = ".jpg"
     (target_dir / f"{idx:02d}_{uuid.uuid4().hex[:6]}{ext}").write_bytes(file_bytes)
     return web.json_response({"ok": True, "batch_key": safe_key, "staged_count": idx})
@@ -564,6 +577,19 @@ async def handle_get_wps_script(request: web.Request) -> web.Response:
     return web.json_response({"ok": True, "script": wps_sync.get_airscript_source()})
 
 
+async def handle_vlm_test(request: web.Request) -> web.Response:
+    if not _is_authenticated(request):
+        return _unauthorized_response(request)
+    body = await request.json()
+    settings = db.get_settings()
+    prov = str(body.get("vlm_provider") or settings.get("vlm_provider") or "gemini")
+    url = str(body.get("vlm_base_url") or settings.get("vlm_base_url") or "")
+    model = str(body.get("vlm_model") or settings.get("vlm_model") or "gemini-3.5-flash-lite")
+    key = str(body.get("vlm_api_key") or settings.get("vlm_api_key") or "")
+    ok, msg = await asyncio.to_thread(vision_extractor.test_vlm_connection, prov, url, model, key)
+    return web.json_response({"ok": ok, "message": msg})
+
+
 async def handle_wps_test(request: web.Request) -> web.Response:
     if not _is_authenticated(request):
         return _unauthorized_response(request)
@@ -628,6 +654,7 @@ def create_app() -> web.Application:
     app.router.add_get("/api/wps/script", handle_get_wps_script)
     app.router.add_post("/api/wps/test", handle_wps_test)
     app.router.add_post("/api/wps/sync-all", handle_wps_sync_all)
+    app.router.add_post("/api/vlm/test", handle_vlm_test)
     app.router.add_get("/vouchers/{filename}", handle_voucher_file)
     app.router.add_static("/static", STATIC_DIR, show_index=False)
     return app

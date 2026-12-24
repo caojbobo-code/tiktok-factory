@@ -353,11 +353,29 @@
 
     .toast {
       position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
-      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
-      font-size: 13.5px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      background: #0f172a; color: #fff; padding: 11px 16px; border-radius: 14px;
+      max-width: min(92vw, 460px); word-break: break-word; line-height: 1.5;
+      font-size: 13.5px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.28);
       z-index: 200; display: none;
     }
     .toast.show { display: block; }
+    .inline-alert {
+      display: none; margin-top: 12px; padding: 11px 14px; border-radius: 12px;
+      font-size: 13px; line-height: 1.55; word-break: break-word;
+    }
+    .inline-alert.show { display: block; }
+    .inline-alert.err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    .inline-alert.info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+    .pdf-thumb {
+      width: 100%; height: 100%; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 6px;
+      background: #fef2f2; color: #b91c1c; font-size: 11px; font-weight: 700; text-align: center;
+    }
+    .pdf-card-link {
+      display: flex; align-items: center; gap: 10px; padding: 14px;
+      background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px;
+      color: #991b1b; text-decoration: none; font-weight: 700; font-size: 13.5px;
+    }
   </style>
 </head>
 <body>
@@ -413,17 +431,18 @@
           <button class="btn btn-sm btn-light" id="addCustomerQuickBtn">➕ 新客户</button>
         </div>
 
-        <input type="file" id="fileInput" accept="image/*" multiple style="display:none;" />
+        <input type="file" id="fileInput" accept="image/*,.pdf,application/pdf" multiple style="display:none;" />
         <div class="dropzone" id="dropzone">
-          <div class="dropzone-icon">🧾 ➕ 💸</div>
-          <div class="dropzone-title" id="dropzoneTitle">点这里选图 → 自动记入【邦哥】账本</div>
+          <div class="dropzone-icon">🧾 ➕ 💸 ➕ 📄</div>
+          <div class="dropzone-title" id="dropzoneTitle">点这里选图 / PDF 合同 → 自动记入【邦哥】账本</div>
           <div class="dropzone-sub">
-            手机相册可一次多选（销售单 + 微信转账截图一起发，自动核对金额！）<br />
-            电脑端支持 <strong>拖拽图片</strong> 或直接 <strong>Ctrl + V 粘贴微信截图</strong>
+            支持 <strong>销售单图片 + 微信转账截图 + PDF 合同/发票/回单</strong> 一次多选自动核对！<br />
+            电脑端支持 <strong>拖拽文件</strong> 或直接 <strong>Ctrl + V 粘贴微信截图</strong>
           </div>
         </div>
 
         <div class="preview-strip" id="previewStrip"></div>
+        <div class="inline-alert" id="uploadAlertBox"></div>
 
         <div class="upload-actions" id="uploadActions" style="display:none;">
           <button class="btn btn-primary" id="submitBtn" style="flex:1;">⚡ AI 识图入账并汇报</button>
@@ -542,6 +561,41 @@
           <button class="btn btn-primary" id="saveSettingsBtn">💾 保存配置</button>
           <button class="btn btn-blue" id="testWpsBtn">🧪 测试连通金山文档</button>
           <button class="btn btn-light" id="syncAllWpsBtn2">🚀 全量分表同步到金山文档</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>🤖 高级 AI 识图与合同解析引擎（可选增强）</h2>
+        </div>
+        <div class="step-box">
+          • <strong>当前默认</strong>：已内置免费离线高精度中文 <code>PyMuPDF + RapidOCR</code> 引擎（$0 费用，国内服务器 1.9 秒直出，支持电子/扫描 PDF、销售单表格、合同条款与微信转账截图）。<br />
+          • <strong>如需用你的谷歌付费 Gemini API 深度解析复杂长合同/手写单</strong>：只需在新加坡服务器或 Cloudflare 配一条转发地址填在下方（详见 <code>deploy/gemini_relay_nginx.conf</code>），或填入任意国内大模型（如阿里百炼 Qwen-VL / 火山方舟），保存即刻生效！
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>AI 接口协议</label>
+            <select id="vlmProviderInput">
+              <option value="gemini">Google Gemini 原生协议（支持直传 PDF 合同）</option>
+              <option value="openai">OpenAI 兼容协议（阿里百炼 / 火山方舟 / 硅基流动）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>模型名称</label>
+            <input id="vlmModelInput" placeholder="gemini-3.5-flash-lite 或 qwen-vl-max" />
+          </div>
+          <div class="field">
+            <label>API Base URL（留空则使用免费离线引擎）</label>
+            <input id="vlmBaseUrlInput" placeholder="例如 https://gemini.vnoms88.cfd/v1beta 或国内百炼地址" />
+          </div>
+          <div class="field">
+            <label>API Key（留空则使用免费离线引擎）</label>
+            <input id="vlmApiKeyInput" type="password" placeholder="粘贴你的 Gemini / 百炼 API Key" />
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+          <button class="btn btn-primary" id="saveVlmBtn">💾 保存 AI 引擎配置</button>
+          <button class="btn btn-blue" id="testVlmBtn">🧪 测试 AI 通道连通</button>
         </div>
       </div>
 
@@ -817,6 +871,10 @@
       document.getElementById("apiTokenInput").value = cfg.api_token || "";
       document.getElementById("bankAccountLine").value = cfg.bank_account_line || "";
       document.getElementById("bankHolderLine").value = cfg.bank_holder_line || "";
+      document.getElementById("vlmProviderInput").value = cfg.vlm_provider || "gemini";
+      document.getElementById("vlmModelInput").value = cfg.vlm_model || "gemini-3.5-flash-lite";
+      document.getElementById("vlmBaseUrlInput").value = cfg.vlm_base_url || "";
+      document.getElementById("vlmApiKeyInput").value = cfg.vlm_api_key || "";
 
       const openWpsBtn = document.getElementById("openWpsTopBtn");
       if (cfg.wps_doc_url) {
@@ -916,9 +974,13 @@
         return;
       }
       box.innerHTML = state.batches.map((b) => {
-        const thumbs = (b.vouchers || []).map((v) =>
-          `<img src="/vouchers/${encodeURIComponent(v.filename)}" alt="凭证" onclick="showBatchVouchers(${b.id})" />`
-        ).join("");
+        const thumbs = (b.vouchers || []).map((v) => {
+          const isPdf = String(v.filename || "").toLowerCase().endsWith(".pdf");
+          if (isPdf) {
+            return `<a class="pdf-card-link" style="padding:8px 12px;font-size:12px;" href="/vouchers/${encodeURIComponent(v.filename)}" target="_blank">📄 ${esc(v.original_name || v.filename)}</a>`;
+          }
+          return `<img src="/vouchers/${encodeURIComponent(v.filename)}" alt="凭证" onclick="showBatchVouchers(${b.id})" />`;
+        }).join("");
         return `
           <div class="batch-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
@@ -939,9 +1001,14 @@
         `单价 ¥${fmtMoney(it.unit_price)} × 数量 ${fmtMoney(it.quantity)} = <strong>¥${fmtMoney(it.line_total)}</strong>` +
         (it.order_no ? ` ｜ 单号：${esc(it.order_no)}` : "") +
         (it.transfer_amount != null ? ` ｜ 转账：¥${fmtMoney(it.transfer_amount)}（${esc(it.transfer_account || "")}）` : "");
-      document.getElementById("voucherModalImgs").innerHTML = it.vouchers.map((v) =>
-        `<div><div style="font-size:12px;color:#64748b;margin-bottom:4px;">${v.doc_type === "sales_order" ? "🧾 销售单" : v.doc_type === "transfer" ? "💸 转账记录" : "📎 凭证图"}</div><a href="/vouchers/${encodeURIComponent(v.filename)}" target="_blank"><img src="/vouchers/${encodeURIComponent(v.filename)}" /></a></div>`
-      ).join("");
+      document.getElementById("voucherModalImgs").innerHTML = it.vouchers.map((v) => {
+        const isPdf = String(v.filename || "").toLowerCase().endsWith(".pdf");
+        const label = v.doc_type === "contract" ? "📑 合同 PDF" : v.doc_type === "sales_order" ? "🧾 销售单" : v.doc_type === "transfer" ? "💸 转账记录" : "📎 凭证";
+        if (isPdf) {
+          return `<div><div style="font-size:12px;color:#64748b;margin-bottom:4px;">${label}</div><a class="pdf-card-link" href="/vouchers/${encodeURIComponent(v.filename)}" target="_blank">📄 点击查看 / 下载原件：${esc(v.original_name || v.filename)}</a></div>`;
+        }
+        return `<div><div style="font-size:12px;color:#64748b;margin-bottom:4px;">${label}</div><a href="/vouchers/${encodeURIComponent(v.filename)}" target="_blank"><img src="/vouchers/${encodeURIComponent(v.filename)}" /></a></div>`;
+      }).join("");
       openModal("voucherModal");
     };
 
@@ -950,9 +1017,13 @@
       if (!b) return;
       document.getElementById("voucherModalTitle").textContent = `【${b.customer_tag || "待归属"}】批次 #${b.id} 原始凭证`;
       document.getElementById("voucherModalMeta").textContent = b.match_note || "";
-      document.getElementById("voucherModalImgs").innerHTML = (b.vouchers || []).map((v) =>
-        `<a href="/vouchers/${encodeURIComponent(v.filename)}" target="_blank"><img src="/vouchers/${encodeURIComponent(v.filename)}" /></a>`
-      ).join("");
+      document.getElementById("voucherModalImgs").innerHTML = (b.vouchers || []).map((v) => {
+        const isPdf = String(v.filename || "").toLowerCase().endsWith(".pdf");
+        if (isPdf) {
+          return `<a class="pdf-card-link" href="/vouchers/${encodeURIComponent(v.filename)}" target="_blank">📄 打开 PDF 原件：${esc(v.original_name || v.filename)}</a>`;
+        }
+        return `<a href="/vouchers/${encodeURIComponent(v.filename)}" target="_blank"><img src="/vouchers/${encodeURIComponent(v.filename)}" /></a>`;
+      }).join("");
       openModal("voucherModal");
     };
 
@@ -984,7 +1055,7 @@
     dropzone.addEventListener("drop", (e) => {
       e.preventDefault();
       dropzone.classList.remove("dragover");
-      addFiles(Array.from(e.dataTransfer.files || []).filter((f) => f.type.startsWith("image/")));
+      addFiles(Array.from(e.dataTransfer.files || []).filter((f) => f.type.startsWith("image/") || f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf")));
     });
     document.addEventListener("paste", (e) => {
       const imgs = [];
@@ -997,9 +1068,20 @@
       if (imgs.length) { addFiles(imgs); showToast(`已粘贴 ${imgs.length} 张截图`); }
     });
 
+    function showUploadAlert(msg, kind = "info") {
+      const el = document.getElementById("uploadAlertBox");
+      if (!msg) { el.className = "inline-alert"; el.textContent = ""; return; }
+      el.className = `inline-alert show ${kind}`;
+      el.textContent = msg;
+    }
+
     function addFiles(files) {
       if (!files.length) return;
-      selectedFiles.push(...files);
+      showUploadAlert("");
+      files.forEach((f) => {
+        const exists = selectedFiles.some((x) => x.name === f.name && x.size === f.size && x.lastModified === f.lastModified);
+        if (!exists) selectedFiles.push(f);
+      });
       renderPreviews();
       if (document.getElementById("autoSubmitToggle").checked) submitSelectedFiles();
     }
@@ -1011,34 +1093,47 @@
       selectedFiles.forEach((f, idx) => {
         const div = document.createElement("div");
         div.className = "preview-item";
-        const img = document.createElement("img");
-        img.src = URL.createObjectURL(f);
+        const isPdf = f.type === "application/pdf" || (f.name || "").toLowerCase().endsWith(".pdf");
+        if (isPdf) {
+          const pd = document.createElement("div");
+          pd.className = "pdf-thumb";
+          pd.innerHTML = `<div style="font-size:24px;">📄</div><div style="overflow:hidden;text-overflow:ellipsis;max-width:70px;white-space:nowrap;">${esc(f.name || "合同.pdf")}</div>`;
+          div.appendChild(pd);
+        } else {
+          const img = document.createElement("img");
+          img.src = URL.createObjectURL(f);
+          div.appendChild(img);
+        }
         const rm = document.createElement("button");
         rm.className = "preview-rm";
         rm.textContent = "×";
         rm.onclick = () => { selectedFiles.splice(idx, 1); renderPreviews(); };
-        div.appendChild(img);
         div.appendChild(rm);
         strip.appendChild(div);
       });
       bar.style.display = selectedFiles.length ? "flex" : "none";
     }
-    document.getElementById("clearFilesBtn").onclick = () => { selectedFiles = []; renderPreviews(); };
+    document.getElementById("clearFilesBtn").onclick = () => { selectedFiles = []; showUploadAlert(""); renderPreviews(); };
 
     async function submitSelectedFiles() {
-      if (!selectedFiles.length) return showToast("请先选择图片");
+      if (!selectedFiles.length) return showToast("请先选择图片或 PDF 文件");
       const targetCustomer = getEffectiveUploadCustomer();
       const btn = document.getElementById("submitBtn");
       btn.disabled = true;
-      btn.textContent = `⏳ 正在识图并记入【${targetCustomer}】...`;
+      btn.textContent = `⏳ 正在识别并记入【${targetCustomer}】...`;
+      showUploadAlert(`⏳ 正在识别 ${selectedFiles.length} 个文件并核对金额（归属：${targetCustomer}），通常 2~5 秒完成...`, "info");
       try {
         const fd = new FormData();
         fd.append("source", "pwa");
         fd.append("customer", targetCustomer);
-        selectedFiles.forEach((f, i) => fd.append("files", f, f.name || `photo_${i+1}.jpg`));
+        selectedFiles.forEach((f, i) => fd.append("files", f, f.name || `upload_${i+1}.jpg`));
         const res = await fetch(`/api/ingest?source=pwa&customer=${encodeURIComponent(targetCustomer)}`, { method: "POST", body: fd });
         const data = await res.json();
-        if (!data.ok) return showToast(data.error || "识别失败");
+        if (!data.ok) {
+          showUploadAlert("❌ " + (data.error || "识别失败，请点重试或检查图片清晰度"), "err");
+          return;
+        }
+        showUploadAlert("");
         document.getElementById("reportPre").textContent = data.report_text;
         document.getElementById("reportBox").classList.add("show");
         selectedFiles = [];
@@ -1047,7 +1142,7 @@
         await loadLedger();
         showToast(`✅ 已记入【${data.customer_tag}】并更新表格！`);
       } catch (e) {
-        showToast("上传失败：" + e.message);
+        showUploadAlert("❌ 上传失败：" + e.message, "err");
       } finally {
         btn.disabled = false;
         btn.textContent = "⚡ AI 识图入账并汇报";
@@ -1134,6 +1229,10 @@
         api_token: document.getElementById("apiTokenInput").value.trim(),
         bank_account_line: document.getElementById("bankAccountLine").value.trim(),
         bank_holder_line: document.getElementById("bankHolderLine").value.trim(),
+        vlm_provider: document.getElementById("vlmProviderInput").value,
+        vlm_model: document.getElementById("vlmModelInput").value.trim(),
+        vlm_base_url: document.getElementById("vlmBaseUrlInput").value.trim(),
+        vlm_api_key: document.getElementById("vlmApiKeyInput").value.trim(),
       };
       const res = await fetch("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const data = await res.json();
@@ -1145,6 +1244,23 @@
         await loadLedger();
         showToast("✅ 配置已保存！");
       }
+    };
+
+    document.getElementById("saveVlmBtn").onclick = () => document.getElementById("saveSettingsBtn").click();
+    document.getElementById("testVlmBtn").onclick = async () => {
+      showToast("⏳ 正在测试 AI 通道...");
+      const res = await fetch("/api/vlm/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          vlm_provider: document.getElementById("vlmProviderInput").value,
+          vlm_model: document.getElementById("vlmModelInput").value.trim(),
+          vlm_base_url: document.getElementById("vlmBaseUrlInput").value.trim(),
+          vlm_api_key: document.getElementById("vlmApiKeyInput").value.trim(),
+        }),
+      });
+      const data = await res.json();
+      showToast((data.ok ? "✅ " : "❌ ") + data.message);
     };
 
     document.getElementById("testWpsBtn").onclick = async () => {

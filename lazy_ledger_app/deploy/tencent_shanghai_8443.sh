@@ -18,9 +18,9 @@ if [ ! -d "${APP_DIR}/.venv" ]; then
   python3 -m venv "${APP_DIR}/.venv"
 fi
 
-echo "[2/5] 从国内清华源极速安装依赖 (--no-cache-dir 省磁盘，强制 headless 避免缺 libGL)..."
+echo "[2/5] 从国内清华源极速安装依赖 (--no-cache-dir 省磁盘，强制 headless 避免缺 libGL，含 PyMuPDF 合同解析)..."
 "${APP_DIR}/.venv/bin/pip" install --no-cache-dir -i https://pypi.tuna.tsinghua.edu.cn/simple \
-  aiohttp openpyxl Pillow rapidocr-onnxruntime
+  aiohttp openpyxl Pillow rapidocr-onnxruntime "pymupdf==1.25.5"
 "${APP_DIR}/.venv/bin/pip" uninstall -y opencv-python >/dev/null 2>&1 || true
 "${APP_DIR}/.venv/bin/pip" install --no-cache-dir -i https://pypi.tuna.tsinghua.edu.cn/simple opencv-python-headless
 
