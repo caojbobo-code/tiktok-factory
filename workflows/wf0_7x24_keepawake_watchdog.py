@@ -59,9 +59,10 @@ OUTREACH_CRON_JOBS = {
     "wf3g_vip_repeat_binder",
     "wf3e_fastmoss_creators",
     "wf3f_affiliate_zalo",
-    "wf31_zalo_add_batch",
     "wf31d_tiktok_im_bridge",
 }
+# B店 Free-Sample Auto-Approver gate (stays paused while B店 has negative balance; only active if flag exists)
+B_SAMPLES_ENABLED_FLAG = ROOT / "config/b_shop_samples_enabled.flag"
 LOG_FILE = ROOT / "config/logs/wf0_watchdog.log"
 
 
@@ -318,14 +319,26 @@ def _run_zero_token_crons(py: str, allowed_jobs: set[str] | None = None) -> list
         ("wf6c_sample_review", [(9, 0), (12, 0), (15, 25)], 12, [py, "-u", str(ROOT / "workflows/wf6c_auto_sample_approver.py"), "--apply", "--cdp-port", "9222"], r"wf6c_auto_sample_approver\.py"),
         ("wf6_aff_inbox", [(11, 0), (16, 0)], 12, [py, "-u", str(ROOT / "workflows/wf6_affiliate_inbox_and_followup.py"), "--cdp-port", "9222"], r"wf6_affiliate_inbox_and_followup\.py"),
         ("wf6d_video_harvest", [(11, 30), (19, 30)], 12, [py, "-u", str(ROOT / "workflows/wf6d_creator_video_tracker.py")], r"wf6d_creator_video_tracker\.py"),
-        ("wf31_zalo_add_batch", [(9, 30), (11, 30), (13, 30), (15, 30), (17, 30), (19, 30)], 12, [py, "-u", str(ROOT / "workflows/wf31_zalo_web_koc_cs.py"), "--add-batch", "--max-add", "5", "--apply"], r"wf31_zalo_web_koc_cs\.py.*--add-batch"),
+        ("wf31_zalo_add_batch", [(9, 30), (11, 30), (14, 30), (17, 30)], 12, [py, "-u", str(ROOT / "workflows/wf31_zalo_web_koc_cs.py"), "--add-batch", "--max-add", "5", "--apply"], r"wf31_zalo_web_koc_cs\.py.*--add-batch"),
         ("wf31b_vip9_fulfill", [(h, m) for h in range(24) for m in (10, 40)], 12, [py, "-u", str(ROOT / "workflows/wf31b_vip9_fulfillment.py"), "--from-commitments", "--apply", "--notify-zalo", "--cdp-port", "9222"], r"wf31b_vip9_fulfillment\.py"),
         ("wf31d_tiktok_im_bridge", [(h, m) for h in range(24) for m in (20, 50)], 12, [py, "-u", str(ROOT / "workflows/wf31d_tiktok_im_bridge.py"), "--apply", "--max-targets", "5", "--cdp-port", "9222"], r"wf31d_tiktok_im_bridge\.py"),
         ("wf3b_jackcao", [(10, 0), (16, 0)], 12, [py, "-u", str(ROOT / "workflows/wf3b_jackcao_outreach.py"), "--cdp-port", "9224"], r"wf3b_jackcao_outreach\.py"),
+        # FastMoss Vietnam 5-Wave Daily Blue-Ocean Product Scouting (09:15 / 11:15 / 13:15 / 15:15 / 17:15 VN) + 18:45 Summary
+        ("wf22b_fastmoss_w1", [(9, 15)], 15, [py, "-u", str(ROOT / "workflows/wf22b_fastmoss_blueocean_5wave.py"), "--wave", "1", "--cdp-port", "9222"], r"wf22b_fastmoss_blueocean_5wave\.py"),
+        ("wf22b_fastmoss_w2", [(11, 15)], 15, [py, "-u", str(ROOT / "workflows/wf22b_fastmoss_blueocean_5wave.py"), "--wave", "2", "--cdp-port", "9222"], r"wf22b_fastmoss_blueocean_5wave\.py"),
+        ("wf22b_fastmoss_w3", [(13, 15)], 15, [py, "-u", str(ROOT / "workflows/wf22b_fastmoss_blueocean_5wave.py"), "--wave", "3", "--cdp-port", "9222"], r"wf22b_fastmoss_blueocean_5wave\.py"),
+        ("wf22b_fastmoss_w4", [(15, 15)], 15, [py, "-u", str(ROOT / "workflows/wf22b_fastmoss_blueocean_5wave.py"), "--wave", "4", "--cdp-port", "9222"], r"wf22b_fastmoss_blueocean_5wave\.py"),
+        ("wf22b_fastmoss_w5", [(17, 15)], 15, [py, "-u", str(ROOT / "workflows/wf22b_fastmoss_blueocean_5wave.py"), "--wave", "5", "--cdp-port", "9222"], r"wf22b_fastmoss_blueocean_5wave\.py"),
+        ("wf22b_fastmoss_summary", [(18, 45)], 15, [py, "-u", str(ROOT / "workflows/wf22b_fastmoss_blueocean_5wave.py"), "--summary"], r"wf22b_fastmoss_blueocean_5wave\.py"),
+        # C店 (Góc Nhà Của Nàng) 2x Daily Ops Patrol (Manual Sample Alert + Buyer IM + 50% Promo | 0 Ad Touch) & 3x Daily A-Creator Wave (<=25/wave)
+        ("wf_c_ops_patrol_2x", [(9, 40), (19, 40)], 15, [py, "-u", str(ROOT / "workflows/wf_c_shop_ops_guard.py"), "--mode", "patrol"], r"wf_c_shop_ops_guard\.py"),
+        ("wf_c_a_outreach_3x", [(10, 40), (14, 40), (18, 40)], 15, [py, "-u", str(ROOT / "workflows/wf_c_shop_ops_guard.py"), "--mode", "outreach-wave", "--max-creators", "25"], r"wf_c_shop_ops_guard\.py"),
+        # B店 Zero-Sample Competitor-Creator 15% + 7% Ads Daily Wave (Chrome 9223)
+        ("wf3h_b_nosample_15_7", [(11, 10), (15, 10), (19, 10)], 15, [py, "-u", str(ROOT / "workflows/wf3h_b_nosample_daily_wave.py"), "--max-batches", "2", "--batch-size", "40", "--cdp-port", "9223"], r"wf3h_b_nosample_daily_wave\.py"),
         ("wf22_scout", [(9, 45), (11, 45), (13, 45), (15, 45), (17, 45)], 12, [py, "-u", str(ROOT / "workflows/wf22_standalone_cod_scout.py"), "--wave", "auto"], r"wf22_standalone_cod_scout\.py"),
         ("wf9g_pc_matrix_audit", [(10, 0)], 12, [py, "-u", str(ROOT / "workflows/wf9g_pc_matrix_gmvmax_auditor.py"), "--cdp-port", "9222"], r"wf9g_pc_matrix_gmvmax_auditor\.py"),
         ("wf9i_rolling_flash_72h", [(14, 50)], 15, [py, "-u", str(ROOT / "workflows/wf9i_rolling_flash_deal.py"), "--publish", "--hours", "72", "--cdp-port", "9222"], r"wf9i_rolling_flash_deal\.py"),
-        ("wf17b_daily_video_rd", [(9, 30), (13, 30), (17, 30)], 15, [py, "-u", str(ROOT / "workflows/wf17b_balanced_5sku_factory.py"), "--max-skus", "3", "--slots-per-sku", "2", "--max-rounds", "2", "--voice-engine", "ugc", "--mode", "v3_native_long"], r"wf17b_balanced_5sku_factory\.py"),
+        ("wf17b_daily_video_rd", [(9, 30), (13, 30), (17, 30)], 15, [py, "-u", str(ROOT / "workflows/wf17b_balanced_5sku_factory.py"), "--max-skus", "3", "--slots-per-sku", "2", "--max-rounds", "2", "--voice-engine", "ugc", "--mode", "hybrid_mix"], r"wf17b_balanced_5sku_factory\.py"),
         ("wf17c_codex_lane_daily", [(10, 30), (14, 30), (18, 30)], 15, [py, "-u", str(ROOT / "workflows/wf17c_codex_lane_factory.py"), "--max-per-sku", "2"], r"wf17c_codex_lane_factory\.py"),
         ("wf3d_creator_assets", [(15, 0)], 12, [py, "-u", str(ROOT / "workflows/wf3d_proven_creator_cross_invite.py"), "--export-only"], r"wf3d_proven_creator_cross_invite\.py"),
         ("wf3g_vip_repeat_binder", [(15, 5)], 12, [py, "-u", str(ROOT / "workflows/wf3g_vip_proven_repeat_binder.py"), "--send-existing-im", "--max-send", "10", "--apply", "--cdp-port", "9223"], r"wf3g_vip_proven_repeat_binder\.py"),
@@ -349,6 +362,8 @@ def _run_zero_token_crons(py: str, allowed_jobs: set[str] | None = None) -> list
         if allowed_jobs is not None and job_id not in allowed_jobs:
             continue
         if outreach_paused and job_id in OUTREACH_CRON_JOBS:
+            continue
+        if job_id == "wf6c_sample_review" and not B_SAMPLES_ENABLED_FLAG.exists():
             continue
         for sh, sm in slots:
             slot_min = sh * 60 + sm
@@ -585,14 +600,15 @@ def main():
                     except Exception as exc:
                         actions.append(f"cdp9225_heal_err:{exc}")
                 if http_ok("http://127.0.0.1:9225/json/version", timeout=2.0):
-                    wf31_running = _has_running_python_cmd(r"wf31_zalo_web_koc_cs\.py.*--loop")
+                    # Guard Boss-approved C店 15s Zalo Instant-Reply Daemon (never spawn legacy B店 wf31 --loop to avoid 9225 conflict!)
+                    wf31_running = _has_running_python_cmd(r"gncn_zalo_instant_reply_daemon\.py")
                     if not wf31_running:
                         spawn_detached(
-                            [py, "-u", str(ROOT / "workflows/wf31_zalo_web_koc_cs.py"), "--apply", "--loop", "--interval-s", "5"],
-                            "wf31_zalo_cs.log",
+                            [py, "-u", str(ROOT / "workflows/gncn_zalo_instant_reply_daemon.py")],
+                            "gncn_zalo_instant_reply.log",
                         )
                         restarts["wf31"] += 1
-                        actions.append("restarted_wf31_zalo_realtime_5s")
+                        actions.append("restarted_gncn_zalo_instant_15s")
                         wf31_running = True
                 else:
                     wf31_running = False

@@ -31,6 +31,8 @@ import gncn_zalo_friends_c_push as zpush  # noqa: E402
 import gncn_zalo_instant_reply_daemon as zdaemon  # noqa: E402
 import wf29e_half_card_remix_studio as wf29e  # noqa: E402
 import wf17_sku_packs as wf17_packs  # noqa: E402
+import wf22b_fastmoss_blueocean_5wave as wf22b  # noqa: E402
+import wf3h_b_nosample_daily_wave as wf3h  # noqa: E402
 
 
 class TestRSIMetaTelemetry(unittest.TestCase):
@@ -184,6 +186,20 @@ class TestZaloAntiSpamAndLinkMatching(unittest.TestCase):
             self.assertEqual(act, "matched_links", f"Missed real creator inquiry from {cname}: {msg}")
             self.assertEqual(nums, [1, 2, 3, 4, 5, 6])
             self.assertIn("shop.tiktok.com", reply)
+
+    def test_18_fastmoss_5wave_blueocean_filter_and_b_nosample_15_7_config(self):
+        # Must exclude already-sold SKUs & heavy/clothing items, while keeping sweet-spot blue-ocean light goods
+        ok_bad, _, _ = wf22b.score_blue_ocean_candidate({"title": "Khăn lưới rửa bát 20x20cm", "price_vnd": 65000, "sold_7d": 1200, "creators": 10})
+        self.assertFalse(ok_bad)
+        ok_good, sc, gr = wf22b.score_blue_ocean_candidate({"title": "Kẹp gắp đồ nóng inox mini nhà bếp", "price_vnd": 79000, "sold_7d": 1600, "creators": 8})
+        self.assertTrue(ok_good)
+        self.assertGreaterEqual(sc, 80.0)
+        self.assertIn(gr, ("S+", "S"))
+        # Verify ALL B店 zero-sample poach SKUs strictly use 15% std + 7% ads commission
+        self.assertGreaterEqual(len(wf3h.B_NOSAMPLE_SKUS), 5)
+        for cfg in wf3h.B_NOSAMPLE_SKUS:
+            self.assertEqual(cfg["std_comm"], 15)
+            self.assertEqual(cfg["ads_comm"], 7)
 
 
 class TestVideoFactoryAndHalfCardQA(unittest.TestCase):

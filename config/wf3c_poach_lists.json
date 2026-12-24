@@ -1,0 +1,4061 @@
+{
+  "bentu_cloth_count": 12,
+  "bentu_razor_count": 18,
+  "store2_count": 227,
+  "cloth_pool_total": 237,
+  "razor_bentu_total": 18,
+  "razor_expanded_total": 60,
+  "cloth_pool": [
+    {
+      "tier": "S",
+      "handle": "huongchiase74",
+      "nick": "Hương Chia Sẻ",
+      "level": "7",
+      "gmv_vnd": 265470807.0,
+      "units": 8806,
+      "videos": 24,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "taphoagiare70",
+      "nick": "tạp hóa giá rẻ",
+      "level": "7",
+      "gmv_vnd": 181888211.0,
+      "units": 6397,
+      "videos": 120,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "duyenkjmi_24",
+      "nick": "Mẹ bánh mì 🥖",
+      "level": "7",
+      "gmv_vnd": 177277213.0,
+      "units": 8774,
+      "videos": 272,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "handle": "0maimai123",
+      "nick": "Mai Mai",
+      "gmv_vnd": 165649015.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "tier": "S",
+      "handle": "tthuytrangg97",
+      "nick": "TRANG NÈ",
+      "level": "6",
+      "gmv_vnd": 128893504.0,
+      "units": 6920,
+      "videos": 92,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "vy_san_seoo",
+      "nick": "Vy Săn Seoo",
+      "level": "7",
+      "gmv_vnd": 105372568.0,
+      "units": 5319,
+      "videos": 503,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "tieulinh180ne",
+      "nick": "Em LINH 🪸",
+      "level": "7",
+      "gmv_vnd": 100722032.0,
+      "units": 4379,
+      "videos": 85,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "huunhonreview",
+      "nick": "Hữu Nhơn 66",
+      "level": "6",
+      "gmv_vnd": 98923927.0,
+      "units": 4724,
+      "videos": 137,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "emthaitaphoashop",
+      "nick": "Em Thái Tạp Hoá",
+      "level": "7",
+      "gmv_vnd": 90773844.0,
+      "units": 1183,
+      "videos": 13,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "gocphomuasam.vn",
+      "nick": "TẠP HÓA VIỆT 24H ✅",
+      "level": "6",
+      "gmv_vnd": 87791610.0,
+      "units": 2934,
+      "videos": 39,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "xoan.nguyen20",
+      "nick": "Em XOAN",
+      "level": "7",
+      "gmv_vnd": 64705738.0,
+      "units": 1586,
+      "videos": 4,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "handle": "ngoc_tuyen72",
+      "nick": "Ngọc tuyền 🍀",
+      "gmv_vnd": 63080089.0,
+      "zalo": "0357374943",
+      "src": "本土店A"
+    },
+    {
+      "tier": "S",
+      "handle": "ydat.27",
+      "nick": "Y DAT 2288",
+      "level": "7",
+      "gmv_vnd": 61543909.0,
+      "units": 3431,
+      "videos": 78,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "handle": "shop.quan.linh.2",
+      "nick": "Shop Quân Linh",
+      "gmv_vnd": 59047098.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "0taphoamaimai",
+      "nick": "Tạp Hoá Mai Mai",
+      "gmv_vnd": 55727685.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "mebeca95",
+      "nick": "Mẹ Bé Ca",
+      "gmv_vnd": 53627699.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "meeriviu2026",
+      "nick": "✨ Mee Rì Viu ✨",
+      "gmv_vnd": 49780469.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "xuantaphoa97",
+      "nick": "Xuân Tạp Hoá",
+      "gmv_vnd": 49288402.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "tier": "S",
+      "handle": "taphoathu28",
+      "nick": "Thư Gia Dụng 🌼",
+      "level": "7",
+      "gmv_vnd": 47122476.0,
+      "units": 1925,
+      "videos": 57,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "khogiadungkimloan",
+      "nick": "Shop Loan",
+      "level": "6",
+      "gmv_vnd": 45028936.0,
+      "units": 1375,
+      "videos": 31,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "thubinh_90",
+      "nick": "Bình Bánh Bèo",
+      "level": "7",
+      "gmv_vnd": 43028302.0,
+      "units": 2289,
+      "videos": 24,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "binhbo3894",
+      "nick": "Bình Bơ",
+      "level": "7",
+      "gmv_vnd": 41520161.0,
+      "units": 3326,
+      "videos": 56,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "chinhchanhchua86",
+      "nick": "Chinh Chanh Chua 🍋",
+      "level": "7",
+      "gmv_vnd": 40289841.0,
+      "units": 1710,
+      "videos": 3,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "dieugiadung92",
+      "nick": "Điều gia dụng",
+      "level": "5",
+      "gmv_vnd": 32034579.0,
+      "units": 1256,
+      "videos": 102,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "handle": "beaubybim",
+      "nick": "Bim Beauty 🩷",
+      "gmv_vnd": 31511769.0,
+      "zalo": "0916821814",
+      "src": "本土店A"
+    },
+    {
+      "handle": "giadinhchin",
+      "nick": "Mẹ Chin Review",
+      "gmv_vnd": 30339743.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "tier": "S",
+      "handle": "thuyphamreview99",
+      "nick": "Thuý Phạm Review",
+      "level": "6",
+      "gmv_vnd": 29873751.0,
+      "units": 733,
+      "videos": 178,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "a.kittymm",
+      "nick": "Kitty🐾",
+      "level": "3",
+      "gmv_vnd": 28648019.0,
+      "units": 1771,
+      "videos": 1,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "thutienich79",
+      "nick": "Nhà Nông 4.0 ✅",
+      "level": "5",
+      "gmv_vnd": 28220232.0,
+      "units": 883,
+      "videos": 50,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "decorcoemlo",
+      "nick": "Decor có em lo",
+      "level": "6",
+      "gmv_vnd": 27717827.0,
+      "units": 1361,
+      "videos": 6,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "linhhh_877",
+      "nick": "linhhh_877",
+      "level": "4",
+      "gmv_vnd": 27209326.0,
+      "units": 1738,
+      "videos": 9,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "taphoamoba18",
+      "nick": "Tạp hóa mợ ba",
+      "level": "6",
+      "gmv_vnd": 26698000.0,
+      "units": 1367,
+      "videos": 18,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "huyengiadung3979",
+      "nick": "Huyền gia dụng 3979",
+      "level": "6",
+      "gmv_vnd": 25174698.0,
+      "units": 853,
+      "videos": 199,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "handle": "buithinhuhue1",
+      "nick": "Kênh của Huệ",
+      "gmv_vnd": 25009508.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "tier": "S",
+      "handle": "kenhmedung2k1",
+      "nick": "Kênh Mẹ Dung",
+      "level": "5",
+      "gmv_vnd": 24488980.0,
+      "units": 1244,
+      "videos": 132,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "binhbaushop68",
+      "nick": "Bìnhbầushop68",
+      "level": "7",
+      "gmv_vnd": 23726824.0,
+      "units": 738,
+      "videos": 21,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "phamquyen980",
+      "nick": "Phạm Quyên Shop",
+      "level": "7",
+      "gmv_vnd": 22940605.0,
+      "units": 619,
+      "videos": 21,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "con.luoi.ham.an",
+      "nick": "Con lười ham ăn",
+      "level": "6",
+      "gmv_vnd": 21496885.0,
+      "units": 1357,
+      "videos": 36,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "giatrang87333",
+      "nick": "Hạnh Dung",
+      "level": "5",
+      "gmv_vnd": 19782741.0,
+      "units": 1119,
+      "videos": 30,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "giadungtienichmoinha06",
+      "nick": "Gia dụng tiện ích mỗi nhà",
+      "level": "2",
+      "gmv_vnd": 19387252.0,
+      "units": 1087,
+      "videos": 11,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "thanhsansale991",
+      "nick": "Thanh Săn Sale 991 ✅",
+      "level": "5",
+      "gmv_vnd": 17903446.0,
+      "units": 657,
+      "videos": 31,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "duyen141997",
+      "nick": "Duyên Duyên",
+      "level": "5",
+      "gmv_vnd": 16560725.0,
+      "units": 418,
+      "videos": 26,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "vth789",
+      "nick": "Vũ Thu Hiền",
+      "level": "6",
+      "gmv_vnd": 13767706.0,
+      "units": 737,
+      "videos": 48,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "bch.ho.tng.hp603",
+      "nick": "Bách hoá tổng hợp",
+      "level": "4",
+      "gmv_vnd": 13244070.0,
+      "units": 436,
+      "videos": 18,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "giatricuocsong.68",
+      "nick": "Giá trị cuộc sống",
+      "level": "5",
+      "gmv_vnd": 12740605.0,
+      "units": 1891,
+      "videos": 51,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "tiem.nha.monmin",
+      "nick": "Tiệm nhà Mon",
+      "level": "5",
+      "gmv_vnd": 12278833.0,
+      "units": 476,
+      "videos": 216,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "luutruong9x",
+      "nick": "Lưu Trường",
+      "level": "7",
+      "gmv_vnd": 11991626.0,
+      "units": 1231,
+      "videos": 24,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "manhthichreview2k",
+      "nick": "Nguyễn Hoàng Mạnh",
+      "level": "7",
+      "gmv_vnd": 11840016.0,
+      "units": 383,
+      "videos": 18,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "shopaocuatoi",
+      "nick": "TỔNG KHO PHÂN PHỐI VIỆT",
+      "level": "6",
+      "gmv_vnd": 11219386.0,
+      "units": 182,
+      "videos": 9,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "em.in99",
+      "nick": "Em ín",
+      "level": "7",
+      "gmv_vnd": 11108675.0,
+      "units": 617,
+      "videos": 140,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "tanghuy.123",
+      "nick": "Huy Lá Ngón ☘️",
+      "level": "6",
+      "gmv_vnd": 10921048.0,
+      "units": 569,
+      "videos": 79,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "toruc94",
+      "nick": "Trúc NGhiêm Túc",
+      "level": "7",
+      "gmv_vnd": 10113428.0,
+      "units": 593,
+      "videos": 28,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "phong110520",
+      "nick": "Em Phong 86",
+      "level": "6",
+      "gmv_vnd": 9530049.0,
+      "units": 450,
+      "videos": 64,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "cofercooth",
+      "nick": "Nhà Của Nàng",
+      "level": "5",
+      "gmv_vnd": 8980313.0,
+      "units": 451,
+      "videos": 17,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "pemit89",
+      "nick": "Pé Mít",
+      "level": "6",
+      "gmv_vnd": 8838458.0,
+      "units": 493,
+      "videos": 31,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "minhluongreview",
+      "nick": "Lượng Wao Chờ",
+      "level": "6",
+      "gmv_vnd": 8644813.0,
+      "units": 262,
+      "videos": 13,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "nhabunbon1",
+      "nick": "Nhà Bún Bon",
+      "level": "4",
+      "gmv_vnd": 8305246.0,
+      "units": 406,
+      "videos": 226,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "sandealcungngan",
+      "nick": "Săn Deal Cùng Ngân",
+      "level": "3",
+      "gmv_vnd": 8257415.0,
+      "units": 248,
+      "videos": 108,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": ".lin.y8",
+      "nick": "Liên mèo nè",
+      "level": "7",
+      "gmv_vnd": 8236452.0,
+      "units": 255,
+      "videos": 39,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "chuctamsanseo.28",
+      "nick": "Chúc Tâm Săn Seo",
+      "level": "4",
+      "gmv_vnd": 8208209.0,
+      "units": 113,
+      "videos": 98,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "baonhi_baongoc.com",
+      "nick": "giadinhbaonhi",
+      "level": "7",
+      "gmv_vnd": 7943962.0,
+      "units": 256,
+      "videos": 24,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "dungdung6591",
+      "nick": "nguyễn dung",
+      "level": "",
+      "gmv_vnd": 7782745.0,
+      "units": 404,
+      "videos": 7,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "habui_94",
+      "nick": "Phương Hà 94",
+      "level": "4",
+      "gmv_vnd": 7644709.0,
+      "units": 423,
+      "videos": 92,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "khanhtrang_9",
+      "nick": "Mẹ Bé Bơ",
+      "level": "5",
+      "gmv_vnd": 7503268.0,
+      "units": 337,
+      "videos": 131,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "daiviettrainghiemthiet",
+      "nick": "Đại Việt Trải Nghiệm Thiệt",
+      "level": "7",
+      "gmv_vnd": 6978447.0,
+      "units": 224,
+      "videos": 18,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "dat96review",
+      "nick": "Đạt 96 Review",
+      "level": "8",
+      "gmv_vnd": 6833570.0,
+      "units": 217,
+      "videos": 12,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "vandat.20",
+      "nick": "Văn Đạt Review",
+      "level": "2",
+      "gmv_vnd": 6573718.0,
+      "units": 451,
+      "videos": 60,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "testtiktok1998",
+      "nick": "testtiktok",
+      "level": "6",
+      "gmv_vnd": 6377819.0,
+      "units": 279,
+      "videos": 14,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "cc.m6210",
+      "nick": "EM MÊ SẠC",
+      "level": "7",
+      "gmv_vnd": 6250947.0,
+      "units": 321,
+      "videos": 12,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "huong.tap.hoa89",
+      "nick": "Em Hương 89",
+      "level": "5",
+      "gmv_vnd": 6092127.0,
+      "units": 155,
+      "videos": 13,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "homnayangi567",
+      "nick": "Hôm nay ăn gì",
+      "level": "3",
+      "gmv_vnd": 6060156.0,
+      "units": 381,
+      "videos": 52,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "tongkho2025",
+      "nick": "TỔNG KHO GIA DỤNG",
+      "level": "3",
+      "gmv_vnd": 5890589.0,
+      "units": 314,
+      "videos": 16,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "tongkhogiatot247",
+      "nick": "TỔNG KHO GIÁ TỐT",
+      "level": "5",
+      "gmv_vnd": 5636760.0,
+      "units": 139,
+      "videos": 5,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "giadunvananh",
+      "nick": "VÂN ANH 2k",
+      "level": "7",
+      "gmv_vnd": 5423662.0,
+      "units": 217,
+      "videos": 82,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "me3changtrai3",
+      "nick": "Mẹ 3 chàng trai",
+      "level": "5",
+      "gmv_vnd": 5017358.0,
+      "units": 139,
+      "videos": 38,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "congnguyenrrview",
+      "nick": "CÔNG NGUYỄN REVIEW",
+      "level": "5",
+      "gmv_vnd": 4762467.0,
+      "units": 134,
+      "videos": 25,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "cobavuonnha91",
+      "nick": "Cô Ba Vườn Nhà",
+      "level": "7",
+      "gmv_vnd": 4730436.0,
+      "units": 50,
+      "videos": 18,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "minhanhdaily1997",
+      "nick": "Minh Anh Daily",
+      "level": "7",
+      "gmv_vnd": 4554849.0,
+      "units": 183,
+      "videos": 18,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "lienlanhle",
+      "nick": "Liên Lanh Lẹ",
+      "level": "7",
+      "gmv_vnd": 4475425.0,
+      "units": 186,
+      "videos": 21,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "nganthao4713",
+      "nick": "Thảo Ngân (Mẹ Bảo Ngọc)",
+      "level": "4",
+      "gmv_vnd": 4312374.0,
+      "units": 227,
+      "videos": 9,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "nguyenvuongsansale",
+      "nick": "Nguyễn Vượng Săn Sale",
+      "level": "6",
+      "gmv_vnd": 4303459.0,
+      "units": 212,
+      "videos": 14,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "misun196",
+      "nick": "misun",
+      "level": "6",
+      "gmv_vnd": 4272959.0,
+      "units": 139,
+      "videos": 1,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "reviewsanpham46",
+      "nick": "Review sản phẩm",
+      "level": "5",
+      "gmv_vnd": 4206275.0,
+      "units": 57,
+      "videos": 44,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "bong.041120",
+      "nick": "Em Ý Bến Tre 🌴",
+      "level": "5",
+      "gmv_vnd": 4076774.0,
+      "units": 229,
+      "videos": 135,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "kha.san.sale",
+      "nick": "Kha Săn Sale",
+      "level": "5",
+      "gmv_vnd": 3961083.0,
+      "units": 350,
+      "videos": 45,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "youarehao",
+      "nick": "cô bé bán tạp hoá",
+      "level": "3",
+      "gmv_vnd": 3911970.0,
+      "units": 219,
+      "videos": 26,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "giadunggiare234",
+      "nick": "GIA DỤNG GIÁ RẺ 6868",
+      "level": "5",
+      "gmv_vnd": 3850028.0,
+      "units": 346,
+      "videos": 4,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "xusanseoo",
+      "nick": "Xù Săn Seoo",
+      "level": "5",
+      "gmv_vnd": 3828129.0,
+      "units": 50,
+      "videos": 59,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "trannhatanh1996",
+      "nick": "Cô Nàng Tạp Hoá",
+      "level": "5",
+      "gmv_vnd": 3811891.0,
+      "units": 177,
+      "videos": 10,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "hangthanhhoa36",
+      "nick": "Hằng Thanh Hoá",
+      "level": "6",
+      "gmv_vnd": 3811028.0,
+      "units": 258,
+      "videos": 19,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "nhanbebe90",
+      "nick": "Nhản Bé Bé",
+      "level": "7",
+      "gmv_vnd": 3798222.0,
+      "units": 39,
+      "videos": 14,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "hoangphuc.486",
+      "nick": "hoangphuc.486",
+      "level": "5",
+      "gmv_vnd": 3722490.0,
+      "units": 124,
+      "videos": 37,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "chautaphoa90",
+      "nick": "châu tạp hóa",
+      "level": "6",
+      "gmv_vnd": 3634725.0,
+      "units": 139,
+      "videos": 31,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "bedautravinh",
+      "nick": "Bé Dâu Trà Vinh",
+      "level": "5",
+      "gmv_vnd": 3593336.0,
+      "units": 202,
+      "videos": 31,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "thanhhong7227",
+      "nick": "Hồng săn seo",
+      "level": "3",
+      "gmv_vnd": 3517763.0,
+      "units": 39,
+      "videos": 23,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "lythithu.1101",
+      "nick": "Thư Em",
+      "level": "6",
+      "gmv_vnd": 3504950.0,
+      "units": 121,
+      "videos": 18,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "emthodien2",
+      "nick": "Tổng Kho Gia Dụng",
+      "level": "5",
+      "gmv_vnd": 3461267.0,
+      "units": 95,
+      "videos": 24,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "nguyenthuhang_8912",
+      "nick": "Đồ gia dụng & tiện ích",
+      "level": "4",
+      "gmv_vnd": 3412738.0,
+      "units": 159,
+      "videos": 9,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "hhhehe2042",
+      "nick": "Hêhhehe",
+      "level": "3",
+      "gmv_vnd": 3411145.0,
+      "units": 196,
+      "videos": 4,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "phongthuytamduc6226",
+      "nick": "Phong thuỷ Tâm Đức 6226",
+      "level": "4",
+      "gmv_vnd": 3323440.0,
+      "units": 184,
+      "videos": 47,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "bachhoatc",
+      "nick": "Bách Hoá TC ✅",
+      "level": "5",
+      "gmv_vnd": 3288179.0,
+      "units": 82,
+      "videos": 38,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "tiemnhamelinh",
+      "nick": "Cửa hàng mẹ Linh❤️",
+      "level": "4",
+      "gmv_vnd": 3279546.0,
+      "units": 137,
+      "videos": 38,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "vuive.227",
+      "nick": "Ba Đồng 🌊",
+      "level": "5",
+      "gmv_vnd": 3224720.0,
+      "units": 151,
+      "videos": 37,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "thinhsandeal",
+      "nick": "Thịnh Săn Deal",
+      "level": "7",
+      "gmv_vnd": 3214212.0,
+      "units": 78,
+      "videos": 90,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "bch.khng46",
+      "nick": "Bích Khương",
+      "level": "3",
+      "gmv_vnd": 3178551.0,
+      "units": 154,
+      "videos": 7,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "cotuphuongbinhphuoc",
+      "nick": "Cô Tư Phương",
+      "level": "7",
+      "gmv_vnd": 3116364.0,
+      "units": 123,
+      "videos": 39,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "khau.trang.gia.dinh.998",
+      "nick": "HẠNH KHÓ TÍNH M65 🍀",
+      "level": "7",
+      "gmv_vnd": 3029179.0,
+      "units": 95,
+      "videos": 4,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "thuongcongnghe",
+      "nick": "thuongtichcuc",
+      "level": "5",
+      "gmv_vnd": 2997456.0,
+      "units": 33,
+      "videos": 15,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "ngoclamshop60",
+      "nick": "NGỌC LÂM SHOP",
+      "level": "5",
+      "gmv_vnd": 2892106.0,
+      "units": 194,
+      "videos": 96,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "meshinrewiu",
+      "nick": "Điệp Ngô Chuyên Sỉ",
+      "level": "7",
+      "gmv_vnd": 2889089.0,
+      "units": 61,
+      "videos": 21,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "thichmientay95",
+      "nick": "ÚT TÂM 🌾",
+      "level": "6",
+      "gmv_vnd": 2880390.0,
+      "units": 76,
+      "videos": 7,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "daobep85",
+      "nick": "daobep85",
+      "level": "3",
+      "gmv_vnd": 2775074.0,
+      "units": 142,
+      "videos": 7,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "ninhbanduthu",
+      "nick": "Ninh Bùi",
+      "level": "6",
+      "gmv_vnd": 2708293.0,
+      "units": 89,
+      "videos": 36,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "thanhdat_12503",
+      "nick": "Điện Nước Dân Dụng",
+      "level": "3",
+      "gmv_vnd": 2683658.0,
+      "units": 80,
+      "videos": 59,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "hiuhiu718",
+      "nick": "ehehehe",
+      "level": "6",
+      "gmv_vnd": 2655097.0,
+      "units": 173,
+      "videos": 3,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "chuhiu_review",
+      "nick": "Chú Híu review",
+      "level": "5",
+      "gmv_vnd": 2629648.0,
+      "units": 33,
+      "videos": 16,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "hamiu194",
+      "nick": "Hamiu",
+      "level": "5",
+      "gmv_vnd": 2617189.0,
+      "units": 157,
+      "videos": 27,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "mo_hon_cute",
+      "nick": "Mỏ Hỗn Cute 😍",
+      "level": "7",
+      "gmv_vnd": 2608193.0,
+      "units": 94,
+      "videos": 5,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "nghiemankhanh",
+      "nick": "An Khánh Nghiêm",
+      "level": "6",
+      "gmv_vnd": 2590272.0,
+      "units": 332,
+      "videos": 10,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "huyeninday",
+      "nick": "Huyền Ỉn Đây",
+      "level": "6",
+      "gmv_vnd": 2569001.0,
+      "units": 159,
+      "videos": 11,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "yensanseo1",
+      "nick": "Yến săn seo",
+      "level": "6",
+      "gmv_vnd": 2452024.0,
+      "units": 170,
+      "videos": 41,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "uyendan3939",
+      "nick": "Uyên Đan 💕",
+      "level": "7",
+      "gmv_vnd": 2429601.0,
+      "units": 73,
+      "videos": 62,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "lyly.gia.dng2",
+      "nick": "Lyly88lket@",
+      "level": "4",
+      "gmv_vnd": 2384055.0,
+      "units": 84,
+      "videos": 55,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "store99966",
+      "nick": "thanh doan review",
+      "level": "6",
+      "gmv_vnd": 2360016.0,
+      "units": 86,
+      "videos": 60,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "binhbanhbeo90",
+      "nick": "Bình Bánh Bèo 2",
+      "level": "6",
+      "gmv_vnd": 2347858.0,
+      "units": 159,
+      "videos": 3,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "truong.ngoc.lan905",
+      "nick": "Gia dụng cô Lan",
+      "level": "5",
+      "gmv_vnd": 2338201.0,
+      "units": 70,
+      "videos": 83,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "mebaoboi918",
+      "nick": "Mẹ Bảo Bối🐣",
+      "level": "6",
+      "gmv_vnd": 2288849.0,
+      "units": 97,
+      "videos": 39,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "thienduonggiare",
+      "nick": "Thiên Đường Giá Rẻ",
+      "level": "5",
+      "gmv_vnd": 2286491.0,
+      "units": 105,
+      "videos": 8,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "huyn07712",
+      "nick": "Huyền đây nè",
+      "level": "6",
+      "gmv_vnd": 2263622.0,
+      "units": 143,
+      "videos": 4,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "hainhaque94",
+      "nick": "hainhaque94",
+      "level": "7",
+      "gmv_vnd": 2215195.0,
+      "units": 93,
+      "videos": 27,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "hiensansale686",
+      "nick": "Hiên Hiên Săn Sale",
+      "level": "6",
+      "gmv_vnd": 2187900.0,
+      "units": 82,
+      "videos": 54,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "vutram9123",
+      "nick": "Trâm Đây!",
+      "level": "7",
+      "gmv_vnd": 2178992.0,
+      "units": 68,
+      "videos": 21,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "havanphuongshop",
+      "nick": "Hà Văn Phương shop",
+      "level": "4",
+      "gmv_vnd": 2175538.0,
+      "units": 113,
+      "videos": 75,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "hoangbachchi",
+      "nick": "Bách hoá săn Deal 🇻🇳",
+      "level": "4",
+      "gmv_vnd": 2127991.0,
+      "units": 73,
+      "videos": 264,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "hongngat021",
+      "nick": "Wendy Hồng Ngát",
+      "level": "5",
+      "gmv_vnd": 2111549.0,
+      "units": 119,
+      "videos": 124,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "linhtaphoa93",
+      "nick": "Linh Tạp Hoá 93",
+      "level": "7",
+      "gmv_vnd": 2106675.0,
+      "units": 60,
+      "videos": 52,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "tongkholinh",
+      "nick": "Tổng Kho Linh",
+      "level": "6",
+      "gmv_vnd": 2098770.0,
+      "units": 50,
+      "videos": 5,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "taphoacohuongvpp",
+      "nick": "Tạp Hoá Cô Hường✅",
+      "level": "4",
+      "gmv_vnd": 2077211.0,
+      "units": 79,
+      "videos": 6,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "gi.xinh6801",
+      "nick": "Mai le",
+      "level": "5",
+      "gmv_vnd": 2062672.0,
+      "units": 126,
+      "videos": 3,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "_iamloan97",
+      "nick": "Em Loan Tạp Hoá",
+      "level": "5",
+      "gmv_vnd": 2052546.0,
+      "units": 114,
+      "videos": 7,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "_user.2839",
+      "nick": "Kunk Vlog✨",
+      "level": "5",
+      "gmv_vnd": 2023552.0,
+      "units": 125,
+      "videos": 5,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "dunggiadung19",
+      "nick": "Dung Gia Dụng",
+      "level": "4",
+      "gmv_vnd": 2012070.0,
+      "units": 107,
+      "videos": 75,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "angiadung68",
+      "nick": "An Nguyễn",
+      "level": "6",
+      "gmv_vnd": 1992825.0,
+      "units": 126,
+      "videos": 27,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "chauhien89",
+      "nick": "TÂM AN",
+      "level": "5",
+      "gmv_vnd": 1990258.0,
+      "units": 96,
+      "videos": 29,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "tmtrn9549",
+      "nick": "Giang Gia Dụng🌾🌾",
+      "level": "4",
+      "gmv_vnd": 1969992.0,
+      "units": 24,
+      "videos": 17,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "phamquynhtram85",
+      "nick": "Tạp hoá Phạm Trâm",
+      "level": "5",
+      "gmv_vnd": 1933461.0,
+      "units": 55,
+      "videos": 45,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "emty_72",
+      "nick": "Ty Hà",
+      "level": "5",
+      "gmv_vnd": 1922358.0,
+      "units": 134,
+      "videos": 41,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "hienhayhay86",
+      "nick": "Hiền Hay Hay",
+      "level": "5",
+      "gmv_vnd": 1876534.0,
+      "units": 72,
+      "videos": 63,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "haingan.shop",
+      "nick": "Gia Đình Hải Ngân",
+      "level": "5",
+      "gmv_vnd": 1861181.0,
+      "units": 63,
+      "videos": 58,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "em.vy.ne",
+      "nick": "🎀 Em Vy Nè 🎀",
+      "level": "4",
+      "gmv_vnd": 1821617.0,
+      "units": 100,
+      "videos": 27,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "thuogriviu",
+      "nick": "Thươg Rì Viu",
+      "level": "6",
+      "gmv_vnd": 1812338.0,
+      "units": 80,
+      "videos": 2,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "nh.ca.duy.tr",
+      "nick": "Nhà của Duy Trí 431",
+      "level": "6",
+      "gmv_vnd": 1805715.0,
+      "units": 44,
+      "videos": 25,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "quyengiadung2000",
+      "nick": "Quyền Gia Dụng 68",
+      "level": "6",
+      "gmv_vnd": 1793873.0,
+      "units": 99,
+      "videos": 33,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "xin.chao.8386",
+      "nick": "Tiệm Nhà An",
+      "level": "4",
+      "gmv_vnd": 1772278.0,
+      "units": 89,
+      "videos": 10,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "bach.hoa.tong.hop.1998",
+      "nick": "BÁCH HOÁ TỔNG HỢP 1998",
+      "level": "6",
+      "gmv_vnd": 1742754.0,
+      "units": 118,
+      "videos": 48,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "emnguyentaphoa28",
+      "nick": "Em Nguyên Tạp Hoá",
+      "level": "6",
+      "gmv_vnd": 1730467.0,
+      "units": 99,
+      "videos": 44,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "shopnghivuong",
+      "nick": "Shop Nghi Vương",
+      "level": "5",
+      "gmv_vnd": 1725983.0,
+      "units": 62,
+      "videos": 70,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "tiensanvoucher",
+      "nick": "Tiến Săn Voucher",
+      "level": "6",
+      "gmv_vnd": 1718520.0,
+      "units": 36,
+      "videos": 53,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "shopdonam116",
+      "nick": "Shop Đồ Nam 116 ✅",
+      "level": "3",
+      "gmv_vnd": 1659750.0,
+      "units": 50,
+      "videos": 18,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "yriviu2003",
+      "nick": "Ý Rì Viu",
+      "level": "3",
+      "gmv_vnd": 1655444.0,
+      "units": 62,
+      "videos": 61,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "h1518124",
+      "nick": "h1Hoa6968❤️",
+      "level": "3",
+      "gmv_vnd": 1622092.0,
+      "units": 56,
+      "videos": 26,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "huyenem_202",
+      "nick": "Huyền 202 98",
+      "level": "4",
+      "gmv_vnd": 1620505.0,
+      "units": 86,
+      "videos": 104,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "mekhoi71",
+      "nick": "Tạp hoá mẹ khôi",
+      "level": "3",
+      "gmv_vnd": 1614004.0,
+      "units": 96,
+      "videos": 30,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "dealngonmoingay8896",
+      "nick": "Deal Ngon Mỗi Ngày",
+      "level": "4",
+      "gmv_vnd": 1595135.0,
+      "units": 55,
+      "videos": 20,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "nhanhdoan2203",
+      "nick": "Nhanh Đoàn",
+      "level": "7",
+      "gmv_vnd": 1585103.0,
+      "units": 62,
+      "videos": 49,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "taphoanhaduyen04",
+      "nick": "Em Duyên tạp hóa ☘️",
+      "level": "2",
+      "gmv_vnd": 1564827.0,
+      "units": 42,
+      "videos": 90,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "thaophukien123",
+      "nick": "Thảo Phụ Kiện",
+      "level": "7",
+      "gmv_vnd": 1543288.0,
+      "units": 88,
+      "videos": 24,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "thuynhi1606",
+      "nick": "Thuý Nhi(Mẹ Tây)",
+      "level": "5",
+      "gmv_vnd": 1525563.0,
+      "units": 60,
+      "videos": 41,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "emhoaigiadung",
+      "nick": "Em Hoài Gia Dụng",
+      "level": "4",
+      "gmv_vnd": 1524412.0,
+      "units": 38,
+      "videos": 13,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "giadungtienich.23",
+      "nick": "Gia Dụng Tiện Ích",
+      "level": "7",
+      "gmv_vnd": 1523649.0,
+      "units": 46,
+      "videos": 31,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "hoang.nhung940",
+      "nick": "hoang.nhung940",
+      "level": "6",
+      "gmv_vnd": 1500657.0,
+      "units": 62,
+      "videos": 14,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "nguyenhien935",
+      "nick": "Nguyễn Hiền",
+      "level": "6",
+      "gmv_vnd": 1494262.0,
+      "units": 75,
+      "videos": 10,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "mai.trang3917",
+      "nick": "Trang săn seo",
+      "level": "5",
+      "gmv_vnd": 1460204.0,
+      "units": 44,
+      "videos": 28,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "bnh.bao0519",
+      "nick": "Bánh Bao",
+      "level": "3",
+      "gmv_vnd": 1448590.0,
+      "units": 50,
+      "videos": 3,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "dieuthanhyeudoi",
+      "nick": "Diệu Thanh Yêu Đời ☘️",
+      "level": "3",
+      "gmv_vnd": 1442600.0,
+      "units": 47,
+      "videos": 9,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "ngocyentruongthi",
+      "nick": "Trương Thị Ngọc Yến",
+      "level": "4",
+      "gmv_vnd": 1438697.0,
+      "units": 64,
+      "videos": 13,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "httramngoc",
+      "nick": "Huỳnh Thị Ngọc Trâmm",
+      "level": "3",
+      "gmv_vnd": 1434954.0,
+      "units": 88,
+      "videos": 52,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "giadungchungcu",
+      "nick": "Thế Giới Gia Dụng 247",
+      "level": "5",
+      "gmv_vnd": 1426266.0,
+      "units": 34,
+      "videos": 5,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "gamover125",
+      "nick": "over",
+      "level": "5",
+      "gmv_vnd": 1419335.0,
+      "units": 16,
+      "videos": 7,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "minhquan7788",
+      "nick": "Ông Chú U30",
+      "level": "7",
+      "gmv_vnd": 1419226.0,
+      "units": 37,
+      "videos": 14,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "kimloan.1002kl",
+      "nick": "Tạp hoá nhà Bơ🥑",
+      "level": "3",
+      "gmv_vnd": 1392589.0,
+      "units": 77,
+      "videos": 12,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "hong_tuoi_4134",
+      "nick": "Hồng Tươi 4134@",
+      "level": "5",
+      "gmv_vnd": 1391017.0,
+      "units": 42,
+      "videos": 24,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "dogiadung2552",
+      "nick": "Đồ Gia Dụng Gia Đình",
+      "level": "4",
+      "gmv_vnd": 1374735.0,
+      "units": 15,
+      "videos": 8,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "hphongrv",
+      "nick": "hphongrv",
+      "level": "6",
+      "gmv_vnd": 1355543.0,
+      "units": 43,
+      "videos": 34,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "tongkhogiadung653",
+      "nick": "Tổng Kho Gia Dụng",
+      "level": "2",
+      "gmv_vnd": 1326975.0,
+      "units": 57,
+      "videos": 10,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "quynhtaphoa8",
+      "nick": "Quỳnh Tạp Hoá",
+      "level": "6",
+      "gmv_vnd": 1322912.0,
+      "units": 52,
+      "videos": 15,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "meconnhagoldfamyly",
+      "nick": "Mẹ Con Nhà Bé Gold 😘❤️",
+      "level": "4",
+      "gmv_vnd": 1319226.0,
+      "units": 35,
+      "videos": 15,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "bachhoatonghop_92",
+      "nick": "Bách Hoá Tổng Hơp_92",
+      "level": "5",
+      "gmv_vnd": 1319106.0,
+      "units": 68,
+      "videos": 30,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "vuongbca",
+      "nick": "Vương Bích Ca",
+      "level": "4",
+      "gmv_vnd": 1317813.0,
+      "units": 41,
+      "videos": 92,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "phuong_phuong999",
+      "nick": "Phương Phương",
+      "level": "8",
+      "gmv_vnd": 1310921.0,
+      "units": 62,
+      "videos": 5,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "besureview",
+      "nick": "Tổng Kho 3 Miền",
+      "level": "4",
+      "gmv_vnd": 1308983.0,
+      "units": 42,
+      "videos": 24,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "k.chychy",
+      "nick": "Nguyễn Kim Chi",
+      "level": "7",
+      "gmv_vnd": 1298939.0,
+      "units": 32,
+      "videos": 1,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "loanloanloan91",
+      "nick": "MẸ CAM REVIEW 🍊",
+      "level": "3",
+      "gmv_vnd": 1298676.0,
+      "units": 75,
+      "videos": 11,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "giadinhkiwi2",
+      "nick": "Shop nhà Kiwi 🥝",
+      "level": "7",
+      "gmv_vnd": 1293972.0,
+      "units": 47,
+      "videos": 4,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "mecua68",
+      "nick": "Mẹ Cua 68",
+      "level": "7",
+      "gmv_vnd": 1285444.0,
+      "units": 51,
+      "videos": 24,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "anvatngon180",
+      "nick": "ĂN VẶT NGON",
+      "level": "2",
+      "gmv_vnd": 1269676.0,
+      "units": 39,
+      "videos": 44,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "chuhuytienit",
+      "nick": "CHÚ HUY TIỆN ÍT",
+      "level": "7",
+      "gmv_vnd": 1258044.0,
+      "units": 16,
+      "videos": 22,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "trangtongkho94",
+      "nick": "Trang Tổng Kho",
+      "level": "6",
+      "gmv_vnd": 1251436.0,
+      "units": 15,
+      "videos": 3,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "trathinga1194",
+      "nick": "Trà Nga (Mẹ Cà Phê)",
+      "level": "6",
+      "gmv_vnd": 1245689.0,
+      "units": 82,
+      "videos": 16,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "hungbeo.shop",
+      "nick": "Hùng Beo Shop",
+      "level": "7",
+      "gmv_vnd": 1236886.0,
+      "units": 48,
+      "videos": 17,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "lanhluon1992",
+      "nick": "lanhluon1992",
+      "level": "2",
+      "gmv_vnd": 1233002.0,
+      "units": 59,
+      "videos": 13,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "emnhitaphoa4",
+      "nick": "Em Nhi tạp hóa",
+      "level": "4",
+      "gmv_vnd": 1232401.0,
+      "units": 33,
+      "videos": 20,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "hanhhanhshop95",
+      "nick": "Hạnh Hạnh Shop",
+      "level": "6",
+      "gmv_vnd": 1229165.0,
+      "units": 73,
+      "videos": 24,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "odaygicungcoluona",
+      "nick": "Ở đây gì cũng có luôn ạ",
+      "level": "7",
+      "gmv_vnd": 1227559.0,
+      "units": 30,
+      "videos": 38,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "tiemnhoxinh79",
+      "nick": "Tiệm Nhỏ Xinh 🎀",
+      "level": "4",
+      "gmv_vnd": 1223813.0,
+      "units": 53,
+      "videos": 14,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "tientamtien68",
+      "nick": "Tiến Tâm Tiên",
+      "level": "6",
+      "gmv_vnd": 1215638.0,
+      "units": 32,
+      "videos": 41,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "kenny.review",
+      "nick": "VoVanReview",
+      "level": "4",
+      "gmv_vnd": 1192763.0,
+      "units": 35,
+      "videos": 41,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "xun.diu390",
+      "nick": "Xuân Diệu",
+      "level": "4",
+      "gmv_vnd": 1184479.0,
+      "units": 57,
+      "videos": 8,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "nguyenhoaixinhtuoi",
+      "nick": "Nguyễn Hoài Xinh Tươi",
+      "level": "5",
+      "gmv_vnd": 1182357.0,
+      "units": 29,
+      "videos": 18,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "phng.anh.88",
+      "nick": "Phương Anh 88",
+      "level": "4",
+      "gmv_vnd": 1180500.0,
+      "units": 40,
+      "videos": 24,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "khanhlinhgiadung02",
+      "nick": "Khánh Linh Gia Dụng",
+      "level": "5",
+      "gmv_vnd": 1172824.0,
+      "units": 36,
+      "videos": 7,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "kaibanreview2406",
+      "nick": "kAi Bận Review",
+      "level": "5",
+      "gmv_vnd": 1171800.0,
+      "units": 68,
+      "videos": 21,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "hien_reviewgiadung",
+      "nick": "Hiển Review Gia Dụng 🌟",
+      "level": "5",
+      "gmv_vnd": 1168803.0,
+      "units": 16,
+      "videos": 2,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "hoatienshop20",
+      "nick": "HOA TIÊN SHOP",
+      "level": "6",
+      "gmv_vnd": 1152961.0,
+      "units": 62,
+      "videos": 3,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "megau1802",
+      "nick": "Bé Hai",
+      "level": "3",
+      "gmv_vnd": 1144183.0,
+      "units": 37,
+      "videos": 18,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "sieuthigiatot24h",
+      "nick": "Siêu Thị Giá Tốt 24H",
+      "level": "5",
+      "gmv_vnd": 1142034.0,
+      "units": 26,
+      "videos": 6,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "taphoa.68",
+      "nick": "Tạp Hoá 68",
+      "level": "4",
+      "gmv_vnd": 1141199.0,
+      "units": 57,
+      "videos": 106,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "tungne8686",
+      "nick": "Tùng nè 8686",
+      "level": "5",
+      "gmv_vnd": 1134293.0,
+      "units": 52,
+      "videos": 42,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "phuongthichbanle",
+      "nick": "Phương á nha",
+      "level": "6",
+      "gmv_vnd": 1133886.0,
+      "units": 58,
+      "videos": 6,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "truongchuyendonam",
+      "nick": "TRƯỜNG CHUYÊN ĐỒ NAM",
+      "level": "3",
+      "gmv_vnd": 1132620.0,
+      "units": 42,
+      "videos": 19,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "taphoanhami68",
+      "nick": "Tạp Hoá Nhà Mì",
+      "level": "3",
+      "gmv_vnd": 1124683.0,
+      "units": 48,
+      "videos": 19,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "lucchudao789",
+      "nick": "Lực Chu Đáo",
+      "level": "7",
+      "gmv_vnd": 1114465.0,
+      "units": 34,
+      "videos": 21,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "heohipriviu",
+      "nick": "Heo Híp Riviu🐷",
+      "level": "3",
+      "gmv_vnd": 1106315.0,
+      "units": 61,
+      "videos": 78,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "tran.thungan0",
+      "nick": "Bé Bông1205",
+      "level": "5",
+      "gmv_vnd": 1105373.0,
+      "units": 50,
+      "videos": 24,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "hothanh2000",
+      "nick": "Thanh Mẹ 🍓( đồ gia dụng)",
+      "level": "4",
+      "gmv_vnd": 1100425.0,
+      "units": 65,
+      "videos": 0,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "ngocrubygiadung",
+      "nick": "Ngọc Ruby",
+      "level": "5",
+      "gmv_vnd": 1094962.0,
+      "units": 33,
+      "videos": 53,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "ton.mai067",
+      "nick": "Toàn Mai",
+      "level": "3",
+      "gmv_vnd": 1072949.0,
+      "units": 66,
+      "videos": 161,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "datbali",
+      "nick": "Đạt BaLi",
+      "level": "6",
+      "gmv_vnd": 1057975.0,
+      "units": 63,
+      "videos": 25,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "goxinchao",
+      "nick": "Go Xin Chào",
+      "level": "6",
+      "gmv_vnd": 1053055.0,
+      "units": 23,
+      "videos": 68,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "taphoasanseo8",
+      "nick": "Tạp hoá săn seo",
+      "level": "2",
+      "gmv_vnd": 1050552.0,
+      "units": 42,
+      "videos": 15,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "vilinh_99",
+      "nick": "Vi Linh Shop",
+      "level": "4",
+      "gmv_vnd": 1033463.0,
+      "units": 56,
+      "videos": 14,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "nhatquynh0508",
+      "nick": "hocvancoquynh",
+      "level": "3",
+      "gmv_vnd": 1031245.0,
+      "units": 44,
+      "videos": 7,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "taphoanhabap07",
+      "nick": "Tạp hóa nhà bắp",
+      "level": "7",
+      "gmv_vnd": 1023438.0,
+      "units": 54,
+      "videos": 79,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "shopthodung1995",
+      "nick": "SỚP THỢ ĐỤNG",
+      "level": "6",
+      "gmv_vnd": 1020790.0,
+      "units": 62,
+      "videos": 6,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "taphoacomon",
+      "nick": "TIỆM CÔ MON",
+      "level": "6",
+      "gmv_vnd": 1019463.0,
+      "units": 29,
+      "videos": 16,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "mydung.1999",
+      "nick": "Mỹ Dung 99",
+      "level": "5",
+      "gmv_vnd": 1010666.0,
+      "units": 31,
+      "videos": 13,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "A",
+      "handle": "nhacualien1",
+      "nick": "nhacualien1",
+      "level": "6",
+      "gmv_vnd": 1008813.0,
+      "units": 56,
+      "videos": 7,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    }
+  ],
+  "razor_pool_bentu": [
+    {
+      "handle": "365tuhoctiengtrung",
+      "nick": "Tít học tiếng Trung",
+      "gmv_vnd": 146826319.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "trang.day.roi1993",
+      "nick": "Trang Đây Rồiii",
+      "gmv_vnd": 132503798.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "30ktipslamdep",
+      "nick": "30K Tips Làm Đẹp",
+      "gmv_vnd": 125590171.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "unboxnha1",
+      "nick": "𐙚★୨ৎ Tí hon babi ୨ৎ★𐙚",
+      "gmv_vnd": 111589359.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "buithinhuhue1",
+      "nick": "Kênh của Huệ",
+      "gmv_vnd": 73166437.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "hang.review31",
+      "nick": "Hằng review mét 62",
+      "gmv_vnd": 68626617.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "lytrainghiem",
+      "nick": "lytrainghiem",
+      "gmv_vnd": 63559100.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "idip095",
+      "nick": "Kể chuyện mỗi ngày",
+      "gmv_vnd": 54944979.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "phuongnhi220920",
+      "nick": "Hằng DoVilla",
+      "gmv_vnd": 53554458.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "_xiangg__",
+      "nick": "Xiang.Affiliate",
+      "gmv_vnd": 51472536.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "me4besu",
+      "nick": "Trang nè (mẹ 4 con)",
+      "gmv_vnd": 50015189.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "odaythisao273",
+      "nick": "TT",
+      "gmv_vnd": 42669581.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "minhoanhne1001",
+      "nick": "Ghét Ăn Hành Lá",
+      "gmv_vnd": 34082331.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "rangsxinh",
+      "nick": "Ráng Xinh",
+      "gmv_vnd": 33896487.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "luongquynhnhu14722",
+      "nick": "Lương Quỳnh Như",
+      "gmv_vnd": 30741451.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "hanghohi",
+      "nick": "Tiệm Nhà Tí Tít",
+      "gmv_vnd": 25453803.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "momayman99",
+      "nick": "Tạp Hoá Kun",
+      "gmv_vnd": 21897090.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "nguyen.tuan.anh.sang.m",
+      "nick": "NguyenTuanAnhSangEm",
+      "gmv_vnd": 19758579.0,
+      "zalo": "",
+      "src": "本土店A"
+    }
+  ],
+  "razor_pool_expanded": [
+    {
+      "tier": "S",
+      "handle": "huongchiase74",
+      "nick": "Hương Chia Sẻ",
+      "level": "7",
+      "gmv_vnd": 265470807.0,
+      "units": 8806,
+      "videos": 24,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "taphoagiare70",
+      "nick": "tạp hóa giá rẻ",
+      "level": "7",
+      "gmv_vnd": 181888211.0,
+      "units": 6397,
+      "videos": 120,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "duyenkjmi_24",
+      "nick": "Mẹ bánh mì 🥖",
+      "level": "7",
+      "gmv_vnd": 177277213.0,
+      "units": 8774,
+      "videos": 272,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "handle": "365tuhoctiengtrung",
+      "nick": "Tít học tiếng Trung",
+      "gmv_vnd": 146826319.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "trang.day.roi1993",
+      "nick": "Trang Đây Rồiii",
+      "gmv_vnd": 132503798.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "tier": "S",
+      "handle": "tthuytrangg97",
+      "nick": "TRANG NÈ",
+      "level": "6",
+      "gmv_vnd": 128893504.0,
+      "units": 6920,
+      "videos": 92,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "handle": "30ktipslamdep",
+      "nick": "30K Tips Làm Đẹp",
+      "gmv_vnd": 125590171.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "unboxnha1",
+      "nick": "𐙚★୨ৎ Tí hon babi ୨ৎ★𐙚",
+      "gmv_vnd": 111589359.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "tier": "S",
+      "handle": "vy_san_seoo",
+      "nick": "Vy Săn Seoo",
+      "level": "7",
+      "gmv_vnd": 105372568.0,
+      "units": 5319,
+      "videos": 503,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "tieulinh180ne",
+      "nick": "Em LINH 🪸",
+      "level": "7",
+      "gmv_vnd": 100722032.0,
+      "units": 4379,
+      "videos": 85,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "huunhonreview",
+      "nick": "Hữu Nhơn 66",
+      "level": "6",
+      "gmv_vnd": 98923927.0,
+      "units": 4724,
+      "videos": 137,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "emthaitaphoashop",
+      "nick": "Em Thái Tạp Hoá",
+      "level": "7",
+      "gmv_vnd": 90773844.0,
+      "units": 1183,
+      "videos": 13,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "gocphomuasam.vn",
+      "nick": "TẠP HÓA VIỆT 24H ✅",
+      "level": "6",
+      "gmv_vnd": 87791610.0,
+      "units": 2934,
+      "videos": 39,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "handle": "buithinhuhue1",
+      "nick": "Kênh của Huệ",
+      "gmv_vnd": 73166437.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "hang.review31",
+      "nick": "Hằng review mét 62",
+      "gmv_vnd": 68626617.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "tier": "S",
+      "handle": "xoan.nguyen20",
+      "nick": "Em XOAN",
+      "level": "7",
+      "gmv_vnd": 64705738.0,
+      "units": 1586,
+      "videos": 4,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "handle": "lytrainghiem",
+      "nick": "lytrainghiem",
+      "gmv_vnd": 63559100.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "tier": "S",
+      "handle": "ydat.27",
+      "nick": "Y DAT 2288",
+      "level": "7",
+      "gmv_vnd": 61543909.0,
+      "units": 3431,
+      "videos": 78,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "handle": "idip095",
+      "nick": "Kể chuyện mỗi ngày",
+      "gmv_vnd": 54944979.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "phuongnhi220920",
+      "nick": "Hằng DoVilla",
+      "gmv_vnd": 53554458.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "_xiangg__",
+      "nick": "Xiang.Affiliate",
+      "gmv_vnd": 51472536.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "me4besu",
+      "nick": "Trang nè (mẹ 4 con)",
+      "gmv_vnd": 50015189.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "tier": "S",
+      "handle": "taphoathu28",
+      "nick": "Thư Gia Dụng 🌼",
+      "level": "7",
+      "gmv_vnd": 47122476.0,
+      "units": 1925,
+      "videos": 57,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "khogiadungkimloan",
+      "nick": "Shop Loan",
+      "level": "6",
+      "gmv_vnd": 45028936.0,
+      "units": 1375,
+      "videos": 31,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "thubinh_90",
+      "nick": "Bình Bánh Bèo",
+      "level": "7",
+      "gmv_vnd": 43028302.0,
+      "units": 2289,
+      "videos": 24,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "handle": "odaythisao273",
+      "nick": "TT",
+      "gmv_vnd": 42669581.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "tier": "S",
+      "handle": "binhbo3894",
+      "nick": "Bình Bơ",
+      "level": "7",
+      "gmv_vnd": 41520161.0,
+      "units": 3326,
+      "videos": 56,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "chinhchanhchua86",
+      "nick": "Chinh Chanh Chua 🍋",
+      "level": "7",
+      "gmv_vnd": 40289841.0,
+      "units": 1710,
+      "videos": 3,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "handle": "minhoanhne1001",
+      "nick": "Ghét Ăn Hành Lá",
+      "gmv_vnd": 34082331.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "rangsxinh",
+      "nick": "Ráng Xinh",
+      "gmv_vnd": 33896487.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "tier": "S",
+      "handle": "dieugiadung92",
+      "nick": "Điều gia dụng",
+      "level": "5",
+      "gmv_vnd": 32034579.0,
+      "units": 1256,
+      "videos": 102,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "handle": "luongquynhnhu14722",
+      "nick": "Lương Quỳnh Như",
+      "gmv_vnd": 30741451.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "tier": "S",
+      "handle": "thuyphamreview99",
+      "nick": "Thuý Phạm Review",
+      "level": "6",
+      "gmv_vnd": 29873751.0,
+      "units": 733,
+      "videos": 178,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "a.kittymm",
+      "nick": "Kitty🐾",
+      "level": "3",
+      "gmv_vnd": 28648019.0,
+      "units": 1771,
+      "videos": 1,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "thutienich79",
+      "nick": "Nhà Nông 4.0 ✅",
+      "level": "5",
+      "gmv_vnd": 28220232.0,
+      "units": 883,
+      "videos": 50,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "decorcoemlo",
+      "nick": "Decor có em lo",
+      "level": "6",
+      "gmv_vnd": 27717827.0,
+      "units": 1361,
+      "videos": 6,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "linhhh_877",
+      "nick": "linhhh_877",
+      "level": "4",
+      "gmv_vnd": 27209326.0,
+      "units": 1738,
+      "videos": 9,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "taphoamoba18",
+      "nick": "Tạp hóa mợ ba",
+      "level": "6",
+      "gmv_vnd": 26698000.0,
+      "units": 1367,
+      "videos": 18,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "handle": "hanghohi",
+      "nick": "Tiệm Nhà Tí Tít",
+      "gmv_vnd": 25453803.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "tier": "S",
+      "handle": "huyengiadung3979",
+      "nick": "Huyền gia dụng 3979",
+      "level": "6",
+      "gmv_vnd": 25174698.0,
+      "units": 853,
+      "videos": 199,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "kenhmedung2k1",
+      "nick": "Kênh Mẹ Dung",
+      "level": "5",
+      "gmv_vnd": 24488980.0,
+      "units": 1244,
+      "videos": 132,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "binhbaushop68",
+      "nick": "Bìnhbầushop68",
+      "level": "7",
+      "gmv_vnd": 23726824.0,
+      "units": 738,
+      "videos": 21,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "phamquyen980",
+      "nick": "Phạm Quyên Shop",
+      "level": "7",
+      "gmv_vnd": 22940605.0,
+      "units": 619,
+      "videos": 21,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "handle": "momayman99",
+      "nick": "Tạp Hoá Kun",
+      "gmv_vnd": 21897090.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "tier": "S",
+      "handle": "con.luoi.ham.an",
+      "nick": "Con lười ham ăn",
+      "level": "6",
+      "gmv_vnd": 21496885.0,
+      "units": 1357,
+      "videos": 36,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "giatrang87333",
+      "nick": "Hạnh Dung",
+      "level": "5",
+      "gmv_vnd": 19782741.0,
+      "units": 1119,
+      "videos": 30,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "handle": "nguyen.tuan.anh.sang.m",
+      "nick": "NguyenTuanAnhSangEm",
+      "gmv_vnd": 19758579.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "tier": "S",
+      "handle": "giadungtienichmoinha06",
+      "nick": "Gia dụng tiện ích mỗi nhà",
+      "level": "2",
+      "gmv_vnd": 19387252.0,
+      "units": 1087,
+      "videos": 11,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "thanhsansale991",
+      "nick": "Thanh Săn Sale 991 ✅",
+      "level": "5",
+      "gmv_vnd": 17903446.0,
+      "units": 657,
+      "videos": 31,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "duyen141997",
+      "nick": "Duyên Duyên",
+      "level": "5",
+      "gmv_vnd": 16560725.0,
+      "units": 418,
+      "videos": 26,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "vth789",
+      "nick": "Vũ Thu Hiền",
+      "level": "6",
+      "gmv_vnd": 13767706.0,
+      "units": 737,
+      "videos": 48,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "bch.ho.tng.hp603",
+      "nick": "Bách hoá tổng hợp",
+      "level": "4",
+      "gmv_vnd": 13244070.0,
+      "units": 436,
+      "videos": 18,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "giatricuocsong.68",
+      "nick": "Giá trị cuộc sống",
+      "level": "5",
+      "gmv_vnd": 12740605.0,
+      "units": 1891,
+      "videos": 51,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "tiem.nha.monmin",
+      "nick": "Tiệm nhà Mon",
+      "level": "5",
+      "gmv_vnd": 12278833.0,
+      "units": 476,
+      "videos": 216,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "luutruong9x",
+      "nick": "Lưu Trường",
+      "level": "7",
+      "gmv_vnd": 11991626.0,
+      "units": 1231,
+      "videos": 24,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "manhthichreview2k",
+      "nick": "Nguyễn Hoàng Mạnh",
+      "level": "7",
+      "gmv_vnd": 11840016.0,
+      "units": 383,
+      "videos": 18,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "shopaocuatoi",
+      "nick": "TỔNG KHO PHÂN PHỐI VIỆT",
+      "level": "6",
+      "gmv_vnd": 11219386.0,
+      "units": 182,
+      "videos": 9,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "em.in99",
+      "nick": "Em ín",
+      "level": "7",
+      "gmv_vnd": 11108675.0,
+      "units": 617,
+      "videos": 140,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "tanghuy.123",
+      "nick": "Huy Lá Ngón ☘️",
+      "level": "6",
+      "gmv_vnd": 10921048.0,
+      "units": 569,
+      "videos": 79,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    },
+    {
+      "tier": "S",
+      "handle": "toruc94",
+      "nick": "Trúc NGhiêm Túc",
+      "level": "7",
+      "gmv_vnd": 10113428.0,
+      "units": 593,
+      "videos": 28,
+      "zalo": "",
+      "src": "2000单抹布店(ThếGiớiDụngCụPin)"
+    }
+  ],
+  "stand_pool_bentu": [
+    {
+      "handle": "truongtrinh0610",
+      "nick": "Trườngcute",
+      "gmv_vnd": 90967170.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "munmun.congnghe",
+      "nick": "Mun Mun Công Nghệ",
+      "gmv_vnd": 73802131.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "thichmacdep138",
+      "nick": "✨Bún rì viu 🍉",
+      "gmv_vnd": 48255926.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "dohaymoingay168",
+      "nick": "Đồ Hay Mỗi Ngày",
+      "gmv_vnd": 47151062.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "nhanadunggi",
+      "nick": "Nhà Na Dùng Gì?",
+      "gmv_vnd": 43911017.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "tramy.2056",
+      "nick": "Ghét trời mưa",
+      "gmv_vnd": 37541746.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "phukien.genz",
+      "nick": "Phụ kiện GenZ",
+      "gmv_vnd": 25075467.0,
+      "zalo": "",
+      "src": "本土店A"
+    },
+    {
+      "handle": "tyty.cng.ngh",
+      "nick": "Tyty Công Nghệ",
+      "gmv_vnd": 21267079.0,
+      "zalo": "",
+      "src": "本土店A"
+    }
+  ],
+  "fastmoss_razor_pool": [
+    {
+      "handle": "365tuhoctiengtrung",
+      "nick": "Tít học tiếng Trung",
+      "followers": 85577,
+      "sold": 15280,
+      "from_prod": "1736383984333259931",
+      "src": "FastMoss同款修眉刀"
+    },
+    {
+      "handle": "lytrainghiem",
+      "nick": "lytrainghiem",
+      "followers": 110863,
+      "sold": 11602,
+      "from_prod": "1736383984333259931",
+      "src": "FastMoss同款修眉刀"
+    },
+    {
+      "handle": "fakewzzzz",
+      "nick": "Vinh Rì Viu",
+      "followers": 40082,
+      "sold": 10302,
+      "from_prod": "1736383984333259931",
+      "src": "FastMoss同款修眉刀"
+    },
+    {
+      "handle": "khanhtrang_9",
+      "nick": "Mẹ Bé Bơ",
+      "followers": 4039,
+      "sold": 10115,
+      "from_prod": "1736383984333259931",
+      "src": "FastMoss同款修眉刀"
+    },
+    {
+      "handle": "idip095",
+      "nick": "Kể chuyện mỗi ngày",
+      "followers": 9401,
+      "sold": 8336,
+      "from_prod": "1736383984333259931",
+      "src": "FastMoss同款修眉刀"
+    },
+    {
+      "handle": "30ktipslamdep",
+      "nick": "30K Tips Làm Đẹp",
+      "followers": 3496,
+      "sold": 7556,
+      "from_prod": "1736383984333259931",
+      "src": "FastMoss同款修眉刀"
+    },
+    {
+      "handle": "taphoavananhh",
+      "nick": "Tạp Hoá Vân Anh",
+      "followers": 4426,
+      "sold": 7479,
+      "from_prod": "1733116286568007338",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "trucnong11",
+      "nick": "Trúc Nọng",
+      "followers": 113115,
+      "sold": 7231,
+      "from_prod": "1736383984333259931",
+      "src": "FastMoss同款修眉刀"
+    },
+    {
+      "handle": "_xiangg__",
+      "nick": "Xiang.Affiliate",
+      "followers": 386223,
+      "sold": 6984,
+      "from_prod": "1736383984333259931",
+      "src": "FastMoss同款修眉刀"
+    },
+    {
+      "handle": "nguyen97_hb",
+      "nick": "Nguyên 97",
+      "followers": 28118,
+      "sold": 6534,
+      "from_prod": "1736383984333259931",
+      "src": "FastMoss同款修眉刀"
+    },
+    {
+      "handle": "nhungmiu0401",
+      "nick": "Nhungmiu🌸",
+      "followers": 6927,
+      "sold": 3641,
+      "from_prod": "1730991607695510034",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "tradaocamsaaaaaaaa",
+      "nick": "Trà Đào Cam Sả",
+      "followers": 29715,
+      "sold": 3612,
+      "from_prod": "1736383984333259931",
+      "src": "FastMoss同款修眉刀"
+    },
+    {
+      "handle": "unboxnha1",
+      "nick": "𐙚★୨ৎ Tí hon babi ୨ৎ★𐙚",
+      "followers": 9017,
+      "sold": 3590,
+      "from_prod": "1736383984333259931",
+      "src": "FastMoss同款修眉刀"
+    },
+    {
+      "handle": "buithinhuhue1",
+      "nick": "Kênh của Huệ",
+      "followers": 7393,
+      "sold": 3356,
+      "from_prod": "1736383984333259931",
+      "src": "FastMoss同款修眉刀"
+    },
+    {
+      "handle": "phuongnhi220920",
+      "nick": "Hằng DoVilla",
+      "followers": 58486,
+      "sold": 3353,
+      "from_prod": "1736383984333259931",
+      "src": "FastMoss同款修眉刀"
+    },
+    {
+      "handle": "mykimmohon",
+      "nick": "Mỏ hỗn là tao",
+      "followers": 357786,
+      "sold": 3173,
+      "from_prod": "1736383984333259931",
+      "src": "FastMoss同款修眉刀"
+    },
+    {
+      "handle": "me4besu",
+      "nick": "Trang nè (mẹ 4 con)",
+      "followers": 18305,
+      "sold": 3068,
+      "from_prod": "1736383984333259931",
+      "src": "FastMoss同款修眉刀"
+    },
+    {
+      "handle": "chip211",
+      "nick": "Bảo Anh Tiệm",
+      "followers": 5459,
+      "sold": 1803,
+      "from_prod": "1733116286568007338",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "ngochuyen.033",
+      "nick": "dứa 🛍️",
+      "followers": 1996,
+      "sold": 1036,
+      "from_prod": "1733116286568007338",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "mai.ngoc5952",
+      "nick": "Mai Ngọc",
+      "followers": 50991,
+      "sold": 1032,
+      "from_prod": "1733116286568007338",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "shoptienich.2025",
+      "nick": "shop tiện ích  2025",
+      "followers": 55743,
+      "sold": 981,
+      "from_prod": "1730991607695510034",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "truongtung1997",
+      "nick": "Em",
+      "followers": 2255,
+      "sold": 698,
+      "from_prod": "1733116286568007338",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "huyendiep096",
+      "nick": "HUYỀN DIỆP🌼",
+      "followers": 13110,
+      "sold": 599,
+      "from_prod": "1730991607695510034",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "nhuy_8.9",
+      "nick": "🎀Trần Như Ý🎀",
+      "followers": 2241,
+      "sold": 326,
+      "from_prod": "1733116286568007338",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "samunbox93",
+      "nick": "Hà 🌽",
+      "followers": 2474,
+      "sold": 280,
+      "from_prod": "1733116286568007338",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "dung_thu_pham",
+      "nick": "Dung_ tạp hoá _đồ chơi",
+      "followers": 1374,
+      "sold": 263,
+      "from_prod": "1730991607695510034",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "shopmymy.93",
+      "nick": "mẹ Mai Mì",
+      "followers": 2215,
+      "sold": 261,
+      "from_prod": "1733116286568007338",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "ameereview_",
+      "nick": "Amee 💋",
+      "followers": 3589,
+      "sold": 249,
+      "from_prod": "1730991607695510034",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "mepin19",
+      "nick": "mepin19",
+      "followers": 3181,
+      "sold": 215,
+      "from_prod": "1730991607695510034",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "emtrang_daylive_92",
+      "nick": "☘️Mẹ bé Na☘️",
+      "followers": 179174,
+      "sold": 208,
+      "from_prod": "1733116286568007338",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "me3embeiu",
+      "nick": "Mẹ 3 em Bé iu",
+      "followers": 1045,
+      "sold": 207,
+      "from_prod": "1733116286568007338",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "nguyenhong_review",
+      "nick": "nguyenhong review",
+      "followers": 25666,
+      "sold": 192,
+      "from_prod": "1733116286568007338",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "laurezduzyr",
+      "nick": "laurezduzyr",
+      "followers": 1259,
+      "sold": 183,
+      "from_prod": "1730991607695510034",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "ltp_yen",
+      "nick": "Phi Yến",
+      "followers": 4873,
+      "sold": 178,
+      "from_prod": "1730991607695510034",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "hoahuongduong0902",
+      "nick": "Hoa Hướng Dương",
+      "followers": 2749,
+      "sold": 168,
+      "from_prod": "1733116286568007338",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "shoptaphoa.2025",
+      "nick": "Shop Tạp Hoá 2025",
+      "followers": 48318,
+      "sold": 156,
+      "from_prod": "1730991607695510034",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "gaobac.real",
+      "nick": "Gao Bạc",
+      "followers": 5546,
+      "sold": 144,
+      "from_prod": "1730991607695510034",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "nguyt.minh.chu",
+      "nick": "Nguyệt Minh Châu",
+      "followers": 6219,
+      "sold": 117,
+      "from_prod": "1733116286568007338",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "tran9929",
+      "nick": "oanh trần",
+      "followers": 2659,
+      "sold": 116,
+      "from_prod": "1730991607695510034",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "hlinh21",
+      "nick": "Hà Linh - mẹ Subin review",
+      "followers": 622,
+      "sold": 115,
+      "from_prod": "1730991607695510034",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "chiicaavv",
+      "nick": "Lily Shop",
+      "followers": 5639,
+      "sold": 105,
+      "from_prod": "1733483166816765948",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "tieutieu_shop",
+      "nick": "Tiêu Nhi",
+      "followers": 11596,
+      "sold": 99,
+      "from_prod": "1733116286568007338",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "tiem.tien.ich",
+      "nick": "Tiệm Tiện Ích",
+      "followers": 10953,
+      "sold": 74,
+      "from_prod": "1730991607695510034",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "banhmi_unbox",
+      "nick": "Bánh Mì Unbox & Review 🌷🫶✨",
+      "followers": 5671,
+      "sold": 72,
+      "from_prod": "1730991607695510034",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "thuykieu23201",
+      "nick": "Em Kiều Trà Vinh",
+      "followers": 4372,
+      "sold": 68,
+      "from_prod": "1733483166816765948",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "nguyenngoclinh23121991",
+      "nick": "Kênh Nhà Linh",
+      "followers": 8201,
+      "sold": 62,
+      "from_prod": "1733483166816765948",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "lediemhoainhuu",
+      "nick": "LÊ DIỄM HOÀI NHƯ2",
+      "followers": 65823,
+      "sold": 17,
+      "from_prod": "1733483166816765948",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "hienmun86",
+      "nick": "Hiền Tạp Hoá",
+      "followers": 3013,
+      "sold": 13,
+      "from_prod": "1733483166816765948",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "laken.off",
+      "nick": "Gia dụng LAKEN",
+      "followers": 3439,
+      "sold": 12,
+      "from_prod": "1733185258039969788",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "baoboi23052025",
+      "nick": "Bảo Bối Nè 💋",
+      "followers": 1006,
+      "sold": 12,
+      "from_prod": "1733483166816765948",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "thaonguyen_tng",
+      "nick": "Thảo Nguyên",
+      "followers": 1680,
+      "sold": 10,
+      "from_prod": "1733483166816765948",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "nochotdon",
+      "nick": "Nô Chốt Đơn ✅",
+      "followers": 4459,
+      "sold": 6,
+      "from_prod": "1733185258039969788",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "luongkiemphi",
+      "nick": "Phi (Phụ kiện điện thoại📲)",
+      "followers": 991,
+      "sold": 5,
+      "from_prod": "1733185258039969788",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "ngocdieuudayy",
+      "nick": "🥑Mẹ Bơ🥑🥑",
+      "followers": 3087,
+      "sold": 5,
+      "from_prod": "1733483166816765948",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "emantaphoa68",
+      "nick": "Em An tạp hoá",
+      "followers": 4898,
+      "sold": 4,
+      "from_prod": "1733483166816765948",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "taphoa_200",
+      "nick": "Kim Ngân",
+      "followers": 1526,
+      "sold": 4,
+      "from_prod": "1733483166816765948",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "trumbaogia",
+      "nick": "Trùm Báo Giá",
+      "followers": 1797,
+      "sold": 3,
+      "from_prod": "1733185258039969788",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "thangsodat",
+      "nick": "Tổng Kho Gia Dụng 3 Miền",
+      "followers": 12658,
+      "sold": 3,
+      "from_prod": "1733185258039969788",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "buithituoi1197",
+      "nick": "Tươi Bùi",
+      "followers": 39799,
+      "sold": 3,
+      "from_prod": "1733185258039969788",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "bacsansale",
+      "nick": "Bắc Săn sale",
+      "followers": 10569,
+      "sold": 3,
+      "from_prod": "1733185258039969788",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "sunny87746",
+      "nick": "Phương",
+      "followers": 4882,
+      "sold": 3,
+      "from_prod": "1733483166816765948",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "ngoc.han.shop2",
+      "nick": "Ngọc Hân Shop",
+      "followers": 1416,
+      "sold": 3,
+      "from_prod": "1733483166816765948",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "emgaitongkho",
+      "nick": "Em Gái Tổng Kho",
+      "followers": 18829,
+      "sold": 2,
+      "from_prod": "1733185258039969788",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "user_n419",
+      "nick": "Mini BD",
+      "followers": 5330,
+      "sold": 2,
+      "from_prod": "1733185258039969788",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "loctienich",
+      "nick": "Lộc Tiện Ích",
+      "followers": 3587,
+      "sold": 2,
+      "from_prod": "1733185258039969788",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "tra_my996",
+      "nick": "Trà My",
+      "followers": 3437,
+      "sold": 2,
+      "from_prod": "1733483166816765948",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "minh.984",
+      "nick": "Minh Review",
+      "followers": 28304,
+      "sold": 2,
+      "from_prod": "1733483166816765948",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "thuygiadunggg",
+      "nick": "Em Thuỷ Gia Dụng",
+      "followers": 2166,
+      "sold": 1,
+      "from_prod": "1733185258039969788",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "lthutuyen",
+      "nick": "chăm sóc cá nhân",
+      "followers": 1123,
+      "sold": 1,
+      "from_prod": "1733185258039969788",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "mio.hihi",
+      "nick": "Dâu Tây",
+      "followers": 3552,
+      "sold": 1,
+      "from_prod": "1733185258039969788",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "rubyshop279",
+      "nick": "KIM NGÂN",
+      "followers": 6144,
+      "sold": 1,
+      "from_prod": "1733185258039969788",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "me3mchongithe",
+      "nick": "Mẹ 3M Chọn Gì Thế?",
+      "followers": 1423,
+      "sold": 1,
+      "from_prod": "1733185258039969788",
+      "src": "FastMoss全网同款修眉刀"
+    },
+    {
+      "handle": "phantien026",
+      "nick": "Phan Tiên 🛍️",
+      "followers": 1279,
+      "sold": 1,
+      "from_prod": "1733483166816765948",
+      "src": "FastMoss全网同款修眉刀"
+    }
+  ],
+  "fastmoss_cloth_pool": [
+    {
+      "handle": "bimbeauty.vn",
+      "nick": "Bim Beauty 💜",
+      "followers": 39092,
+      "sold": 10267,
+      "from_prod": "1736126356035962011",
+      "src": "FastMoss本土店A抹布"
+    },
+    {
+      "handle": "em.trang908",
+      "nick": "Trang Tiện Ích",
+      "followers": 21398,
+      "sold": 8694,
+      "from_prod": "1736126356035962011",
+      "src": "FastMoss本土店A抹布"
+    },
+    {
+      "handle": "cl.socialbiz",
+      "nick": "Du Hành TikTok",
+      "followers": 1204396,
+      "sold": 7721,
+      "from_prod": "1736126356035962011",
+      "src": "FastMoss本土店A抹布"
+    },
+    {
+      "handle": "ducduy_official",
+      "nick": "ĐỨC DUY",
+      "followers": 523994,
+      "sold": 6551,
+      "from_prod": "1736126356035962011",
+      "src": "FastMoss本土店A抹布"
+    },
+    {
+      "handle": "lan.dotbien",
+      "nick": "Lan đột biến",
+      "followers": 18936,
+      "sold": 6083,
+      "from_prod": "1736126356035962011",
+      "src": "FastMoss本土店A抹布"
+    },
+    {
+      "handle": "nguyettaphoa92",
+      "nick": "Nguyệt Tạp Hóa",
+      "followers": 35949,
+      "sold": 4945,
+      "from_prod": "1736126356035962011",
+      "src": "FastMoss本土店A抹布"
+    },
+    {
+      "handle": "0maimai123",
+      "nick": "Mai Mai",
+      "followers": 27714,
+      "sold": 4941,
+      "from_prod": "1736126356035962011",
+      "src": "FastMoss本土店A抹布"
+    },
+    {
+      "handle": "thienthichriviu",
+      "nick": "Thiện riviu",
+      "followers": 66823,
+      "sold": 4791,
+      "from_prod": "1736126356035962011",
+      "src": "FastMoss本土店A抹布"
+    },
+    {
+      "handle": "duyenmexoaimit",
+      "nick": "Duyên - Mẹ Xoài Mít",
+      "followers": 128196,
+      "sold": 4521,
+      "from_prod": "1736126356035962011",
+      "src": "FastMoss本土店A抹布"
+    },
+    {
+      "handle": "trc.mai754",
+      "nick": "Trúc Mai Gia Dụng",
+      "followers": 88311,
+      "sold": 4398,
+      "from_prod": "1736126356035962011",
+      "src": "FastMoss本土店A抹布"
+    },
+    {
+      "handle": "buithinhuhue1",
+      "nick": "Kênh của Huệ",
+      "followers": 7393,
+      "sold": 4159,
+      "from_prod": "1736126356035962011",
+      "src": "FastMoss本土店A抹布"
+    },
+    {
+      "handle": "mymummim1998",
+      "nick": "My mũm mĩm",
+      "followers": 19114,
+      "sold": 4048,
+      "from_prod": "1736126356035962011",
+      "src": "FastMoss本土店A抹布"
+    },
+    {
+      "handle": "quynhtaphoa8",
+      "nick": "Quỳnh Tạp Hoá",
+      "followers": 22195,
+      "sold": 3554,
+      "from_prod": "1736126356035962011",
+      "src": "FastMoss本土店A抹布"
+    },
+    {
+      "handle": "0taphoamaimai",
+      "nick": "Tạp Hoá Mai Mai",
+      "followers": 62828,
+      "sold": 3442,
+      "from_prod": "1736126356035962011",
+      "src": "FastMoss本土店A抹布"
+    },
+    {
+      "handle": "nhienboimom0411",
+      "nick": "Mẹ Nhiên & Bối ❤️",
+      "followers": 116533,
+      "sold": 3006,
+      "from_prod": "1736126356035962011",
+      "src": "FastMoss本土店A抹布"
+    }
+  ]
+}
