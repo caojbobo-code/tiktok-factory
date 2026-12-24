@@ -91,7 +91,11 @@
         }
       ],
       "source_1688_ref_image": "tri_agent_hub/shared_files/d_shop_jackcao_wave2_miaoshou/real_1688_refs/ref_N3_boss_crop_80pc.jpg",
-      "visual_alignment_verified": true
+      "visual_alignment_verified": true,
+      "live_product_id_d_shop": "1739336097867269427",
+      "live_status_d_shop": "LIVE_ON_SALE",
+      "live_price_vnd": "69000-149000",
+      "live_stock": 1500
     },
     {
       "code": "#N11",
@@ -180,7 +184,8 @@
         }
       ],
       "source_1688_ref_image": "tri_agent_hub/shared_files/d_shop_jackcao_wave2_miaoshou/real_1688_refs/ref_N11_1688_1.jpg",
-      "visual_alignment_verified": true
+      "visual_alignment_verified": true,
+      "live_status_d_shop": "PAUSED_CATEGORY_LOCKED_IN_MIAOSHOU_BOX"
     },
     {
       "code": "#N7",
@@ -247,7 +252,8 @@
         }
       ],
       "source_1688_ref_image": "tri_agent_hub/shared_files/d_shop_jackcao_wave2_miaoshou/real_1688_refs/ref_N7_1688_2.jpg",
-      "visual_alignment_verified": true
+      "visual_alignment_verified": true,
+      "live_status_d_shop": "PAUSED_CATEGORY_LOCKED_IN_MIAOSHOU_BOX"
     },
     {
       "code": "#N1",
@@ -314,8 +320,10 @@
         }
       ],
       "source_1688_ref_image": "tri_agent_hub/shared_files/d_shop_jackcao_wave2_miaoshou/real_1688_refs/ref_N1_1688_2.jpg",
-      "visual_alignment_verified": true
+      "visual_alignment_verified": true,
+      "live_status_d_shop": "PAUSED_CATEGORY_LOCKED_IN_MIAOSHOU_BOX"
     }
   ],
-  "visual_alignment_rule": "L0_1_TO_1_REAL_1688_REF_ANCHORED"
+  "visual_alignment_rule": "L0_1_TO_1_REAL_1688_REF_ANCHORED",
+  "d_shop_enabled_root_category": "600001 家居用品 (128 leaves); 601450 美妆个护 & 605248 时尚配饰 disabled on jackcao"
 }
