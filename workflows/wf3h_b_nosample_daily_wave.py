@@ -147,6 +147,9 @@ def _save_state(st: dict[str, Any]) -> None:
     STATE_PATH.write_text(json.dumps(st, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+B_UNLIMITED_LEVELS: list[str] = ["0 级", "1 级", "2 级", "3 级", "4 级"]
+
+
 def run_wave(max_batches: int = 2, batch_size: int = 40, cdp_port: int = 9223) -> dict[str, Any]:
     t0 = time.time()
     st = _load_state()
@@ -170,7 +173,7 @@ def run_wave(max_batches: int = 2, batch_size: int = 40, cdp_port: int = 9223) -
                     pr = bp.setdefault(pid, {"total_invited": 0, "invited_handles": []})
                     known_handles = set(pr.get("invited_handles") or [])
 
-                    print(f"\n>>> [WF3H B店零寄样15%+7%] {cfg['name_zh']} | kw='{kw}' | 0-6级...", flush=True)
+                    print(f"\n>>> [WF3H B店零寄样15%+7%] {cfg['name_zh']} | kw='{kw}' | 0-4级无限额...", flush=True)
                     page.goto(wf3c.FIND_CREATORS_URL, wait_until="domcontentloaded", timeout=45000)
                     page.wait_for_timeout(3500)
                     if "login" in page.url.lower():
@@ -180,12 +183,12 @@ def run_wave(max_batches: int = 2, batch_size: int = 40, cdp_port: int = 9223) -
                     wf3._apply_filters(
                         page,
                         categories=[],
-                        levels=["0 级", "1 级", "2 级", "3 级", "4 级", "5 级", "6 级"],
+                        levels=B_UNLIMITED_LEVELS,
                         video_only=False,
                         sort_by="相关性",
                         search_keyword=kw,
                     )
-                    picked, _ = wf3._select_fresh_creators(page, need=batch_size, known_handles=known_handles, check_quota=False)
+                    picked, _ = wf3._select_fresh_creators(page, need=batch_size, known_handles=known_handles, check_quota=True)
                     if not picked:
                         results.append({"sku": cfg["sku"], "keyword": kw, "sent": False, "note": "no_fresh_creators"})
                         continue
@@ -193,6 +196,9 @@ def run_wave(max_batches: int = 2, batch_size: int = 40, cdp_port: int = 9223) -
                     wf3._dismiss_right_rail(page)
                     batch_btn = page.locator("button:has-text('批量邀请')").first
                     batch_btn.wait_for(state="visible", timeout=8000)
+                    if batch_btn.is_disabled():
+                        results.append({"sku": cfg["sku"], "keyword": kw, "sent": False, "note": "batch_btn_disabled_quota"})
+                        continue
                     batch_btn.evaluate("el => el.click()")
                     page.wait_for_timeout(1500)
                     modal = page.locator("[role='dialog'], .arco-modal, body > div").last

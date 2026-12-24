@@ -195,8 +195,9 @@ class TestZaloAntiSpamAndLinkMatching(unittest.TestCase):
         self.assertTrue(ok_good)
         self.assertGreaterEqual(sc, 80.0)
         self.assertIn(gr, ("S+", "S"))
-        # Verify ALL B店 zero-sample poach SKUs strictly use 15% std + 7% ads commission
+        # Verify ALL B店 zero-sample poach SKUs strictly use 15% std + 7% ads commission & Level 0-4 unlimited quota!
         self.assertGreaterEqual(len(wf3h.B_NOSAMPLE_SKUS), 5)
+        self.assertEqual(wf3h.B_UNLIMITED_LEVELS, ["0 级", "1 级", "2 级", "3 级", "4 级"])
         for cfg in wf3h.B_NOSAMPLE_SKUS:
             self.assertEqual(cfg["std_comm"], 15)
             self.assertEqual(cfg["ads_comm"], 7)
