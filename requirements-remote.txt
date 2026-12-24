@@ -1,0 +1,7 @@
+# Minimal cross-platform Python dependencies for Google Antigravity Remote Agent (Linux Cloud Sandbox)
+# Keeps cloud boot under 10 seconds — excludes Windows-only/GPU/Playwright local-browser runtime packages.
+pillow>=10.0.0
+numpy>=1.26.0
+openpyxl>=3.1.2
+requests>=2.31.0
+pydantic>=2.6.0

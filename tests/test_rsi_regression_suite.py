@@ -326,6 +326,32 @@ class TestZaloAntiSpamAndLinkMatching(unittest.TestCase):
         wf6_src = (ROOT / "workflows" / "wf6_affiliate_inbox_and_followup.py").read_text(encoding="utf-8")
         self.assertNotIn('wait_until="commit"', wf6_src)
 
+    def test_23_d_shop_hero_images_bind_real_1688_refs_and_remote_env_ready(self):
+        # 1) L0 Anti-Hallucination Gate: EVERY D-shop Wave-2 product MUST bind an existing real 1688 reference photo!
+        manifest_path = ROOT / "tri_agent_hub" / "shared_files" / "d_shop_jackcao_wave2_miaoshou" / "D店_jackcao_4款S+蓝海_上架包清单.json"
+        if manifest_path.exists():
+            data = json.loads(manifest_path.read_text(encoding="utf-8"))
+            self.assertEqual(data.get("visual_alignment_rule"), "L0_1_TO_1_REAL_1688_REF_ANCHORED")
+            self.assertEqual(len(data.get("products") or []), 4)
+            for prod in data["products"]:
+                ref_rel = prod.get("source_1688_ref_image") or ""
+                self.assertTrue(ref_rel, f"Missing source_1688_ref_image for {prod.get('code')}!")
+                self.assertTrue(prod.get("visual_alignment_verified"), f"Visual alignment not verified for {prod.get('code')}!")
+                self.assertTrue((ROOT / ref_rel).exists(), f"Bound 1688 ref image missing on disk: {ref_rel}")
+                hero_p = manifest_path.parent / (prod.get("hero_img") or "")
+                self.assertTrue(hero_p.exists(), f"Hero image missing on disk: {hero_p}")
+                if prod["code"] == "#N7":
+                    self.assertNotIn("túi vải", (prod.get("title_vi") or "").lower(), "#N7 uses blue sliding box, NOT cloth pouch!")
+                    self.assertIn("hộp đựng", (prod.get("title_vi") or "").lower())
+        # 2) Antigravity Remote Agent cloud sandbox config files must exist
+        req_remote = ROOT / "requirements-remote.txt"
+        setup_sh = ROOT / "scripts" / "remote_env_setup.sh"
+        self.assertTrue(req_remote.exists())
+        self.assertTrue(setup_sh.exists())
+        req_txt = req_remote.read_text(encoding="utf-8").lower()
+        for pkg in ("pillow", "numpy", "openpyxl"):
+            self.assertIn(pkg, req_txt)
+
 
 class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
     """Locks down PIL alpha-blending integrity, dishcloth 1-layer rule, AI-clip ban, and SKU routing."""

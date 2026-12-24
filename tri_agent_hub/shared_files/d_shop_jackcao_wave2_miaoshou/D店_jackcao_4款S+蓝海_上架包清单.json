@@ -1,5 +1,5 @@
 {
-  "generated_at_vn": "2026-12-24 14:04:59 GMT+7",
+  "generated_at_vn": "2026-12-24 15:11:15 GMT+7",
   "shop": "D店 (jackcao · 7494941859874899251 · Chrome 9224)",
   "fulfillment": "1688采购 -> 妙手ERP -> 文华货代代打包 (¥1.50/单)",
   "test_budget_rule": "单品日预算 $10-$15，标准商品GMV Max（禁无出价手动加热），连测3-5天；ROI>=保本且>=10单直晋平阳仓！",
@@ -7,8 +7,8 @@
     {
       "code": "#N3",
       "priority": "🥇 P1 首测必爆 (真需求1,733实评)",
-      "name_zh": "洗衣机防串色吸色片 (50片盒装 · 干货无纺布)",
-      "title_vi": "Giấy Hút Màu Quần Áo Khi Giặt Máy Hộp 50 Tờ Chống Lem Màu Bảo Vệ Áo Trắng Sạch Bóng (Tiện Lợi)",
+      "name_zh": "洗衣机防串色吸色片 (金华茗恬原盒 Colour&Dirt Capture 80片盒装)",
+      "title_vi": "Giấy Hút Màu Quần Áo Khi Giặt Máy Hộp 80 Tờ Chống Lem Màu Bảo Vệ Áo Trắng Sạch Bóng (Tiện Lợi)",
       "category_vi": "Chăm sóc nhà cửa > Giặt giũ > Giấy hút màu quần áo",
       "benchmark_pid": "1731441686567028031",
       "benchmark_note": "总销5.61万 · 7天2,177单 · 4.7分(1,733评) · 大盘均价79K₫(1盒30片)",
@@ -19,22 +19,22 @@
       "unit_weight_g": 60,
       "pack_dim_cm": "15x11x4",
       "hero_img": "v5_hero_N3_color_catcher.png",
-      "risk_note": "🟢 绿灯必测：极强前后对比视频视觉，高复购刚需，建议主推 2盒装(100片) 79K₫ 与 3盒装(150片) 99K₫ 拉高客单摊薄文华¥1.50！",
+      "risk_note": "🟢 绿灯必测：主图已1:1对齐金华茗恬白盒蓝波浪80片实物！下单核对1688对应80片盒装SKU，主推2盒装(89K₫)与3盒装(119K₫)摊薄文华¥1.50！",
       "skus": [
         {
-          "sku_vi": "1 Hộp (50 Tờ Dùng Thử)",
+          "sku_vi": "1 Hộp (80 Tờ Dùng Thử)",
           "qty": 1,
           "sell_vnd": 59000,
           "dom_ship": 0.5
         },
         {
-          "sku_vi": "Combo 2 Hộp (100 Tờ - Nên Mua)",
+          "sku_vi": "Combo 2 Hộp (160 Tờ - Nên Mua)",
           "qty": 2,
           "sell_vnd": 89000,
           "dom_ship": 0.7
         },
         {
-          "sku_vi": "Combo 3 Hộp (150 Tờ - Tiết Kiệm)",
+          "sku_vi": "Combo 3 Hộp (180 Tờ - Tiết Kiệm)",
           "qty": 3,
           "sell_vnd": 119000,
           "dom_ship": 0.9
@@ -42,7 +42,7 @@
       ],
       "sku_pricing": [
         {
-          "sku_vi": "1 Hộp (50 Tờ Dùng Thử)",
+          "sku_vi": "1 Hộp (80 Tờ Dùng Thử)",
           "qty": 1,
           "sell_vnd": 59000,
           "dom_ship": 0.5,
@@ -58,7 +58,7 @@
           "tot_weight_g": 60
         },
         {
-          "sku_vi": "Combo 2 Hộp (100 Tờ - Nên Mua)",
+          "sku_vi": "Combo 2 Hộp (160 Tờ - Nên Mua)",
           "qty": 2,
           "sell_vnd": 89000,
           "dom_ship": 0.7,
@@ -74,7 +74,7 @@
           "tot_weight_g": 120
         },
         {
-          "sku_vi": "Combo 3 Hộp (150 Tờ - Tiết Kiệm)",
+          "sku_vi": "Combo 3 Hộp (180 Tờ - Tiết Kiệm)",
           "qty": 3,
           "sell_vnd": 119000,
           "dom_ship": 0.9,
@@ -89,13 +89,15 @@
           "verdict": "GREEN_IDEAL_TEST",
           "tot_weight_g": 180
         }
-      ]
+      ],
+      "source_1688_ref_image": "tri_agent_hub/shared_files/d_shop_jackcao_wave2_miaoshou/real_1688_refs/ref_N3_boss_crop_80pc.jpg",
+      "visual_alignment_verified": true
     },
     {
       "code": "#N11",
       "priority": "🥈 P2 极早期空白蓝海 (仅5达人 · 96.9%商品卡)",
-      "name_zh": "可折叠空顶大檐防晒遮阳帽 (黑胶UPF50+ · 含防风绳)",
-      "title_vi": "Mũ Chống Nắng Hở Chóp Vành Rộng Phủ Đen UPF50+ Gấp Gọn Có Dây Chống Bay Đi Xe Máy Nữ",
+      "name_zh": "可折叠草编空顶大檐防晒遮阳帽 (14cm黑胶UPF50+ · 黑白双杠发箍)",
+      "title_vi": "Mũ Cói Đan Chống Nắng Hở Chóp Vành Rộng 14cm Phủ Đen UPF50+ Gấp Gọn Đi Biển Đi Xe Máy Nữ",
       "category_vi": "Phụ kiện thời trang > Mũ & Nón > Mũ chống nắng hở chóp",
       "benchmark_pid": "1738587177672869378",
       "benchmark_note": "上架18天7天827单 · 商品卡96.9% · 仅5达人 · 广告ROAS 3.36 · 2顶装98K₫",
@@ -109,19 +111,19 @@
       "risk_note": "🟢 绿灯必测：越南摩托车防晒强刚需+仅5达人竞争空白！注意避开1688限购2件活动坑，按标准大货价¥3.10核算，主推单顶79K & 双顶闺蜜装119K！",
       "skus": [
         {
-          "sku_vi": "1 Mũ Màu Be Kem (Có Dây Chống Bay)",
+          "sku_vi": "1 Mũ Cói Be Kem Viền Đen (Phủ Đen UPF50+)",
           "qty": 1,
           "sell_vnd": 79000,
           "dom_ship": 0.6
         },
         {
-          "sku_vi": "1 Mũ Màu Đen Tuyền (Có Dây Chống Bay)",
+          "sku_vi": "1 Mũ Cói Nâu Khaki Viền Đen (Phủ Đen UPF50+)",
           "qty": 1,
           "sell_vnd": 79000,
           "dom_ship": 0.6
         },
         {
-          "sku_vi": "Combo 2 Mũ (Be + Đen - Siêu Hời)",
+          "sku_vi": "Combo 2 Mũ Cói Phủ Đen Gấp Gọn (Siêu Hời)",
           "qty": 2,
           "sell_vnd": 119000,
           "dom_ship": 0.9
@@ -129,7 +131,7 @@
       ],
       "sku_pricing": [
         {
-          "sku_vi": "1 Mũ Màu Be Kem (Có Dây Chống Bay)",
+          "sku_vi": "1 Mũ Cói Be Kem Viền Đen (Phủ Đen UPF50+)",
           "qty": 1,
           "sell_vnd": 79000,
           "dom_ship": 0.6,
@@ -145,7 +147,7 @@
           "tot_weight_g": 120
         },
         {
-          "sku_vi": "1 Mũ Màu Đen Tuyền (Có Dây Chống Bay)",
+          "sku_vi": "1 Mũ Cói Nâu Khaki Viền Đen (Phủ Đen UPF50+)",
           "qty": 1,
           "sell_vnd": 79000,
           "dom_ship": 0.6,
@@ -161,7 +163,7 @@
           "tot_weight_g": 120
         },
         {
-          "sku_vi": "Combo 2 Mũ (Be + Đen - Siêu Hời)",
+          "sku_vi": "Combo 2 Mũ Cói Phủ Đen Gấp Gọn (Siêu Hời)",
           "qty": 2,
           "sell_vnd": 119000,
           "dom_ship": 0.9,
@@ -176,13 +178,15 @@
           "verdict": "GREEN_IDEAL_TEST",
           "tot_weight_g": 240
         }
-      ]
+      ],
+      "source_1688_ref_image": "tri_agent_hub/shared_files/d_shop_jackcao_wave2_miaoshou/real_1688_refs/ref_N11_1688_1.jpg",
+      "visual_alignment_verified": true
     },
     {
       "code": "#N7",
       "priority": "🥉 P3 解压ASMR高ROAS神品 (ROAS 5.14 · 仅8达人)",
-      "name_zh": "8件套竹柄鹅毛不锈钢采耳套装 (布袋/OPP轻小装)",
-      "title_vi": "Bộ Lấy Ráy Tai 8 Món Cán Tre Tự Nhiên Kèm Lông Ngỗng Siêu Êm & Inox 304 Không Gỉ Tặng Túi Vải",
+      "name_zh": "8件套竹柄鹅毛不锈钢采耳套装 (蓝白抽屉收纳盒装)",
+      "title_vi": "Bộ Lấy Ráy Tai 8 Món Cán Tre Tự Nhiên Kèm Lông Ngỗng Siêu Êm & Inox 304 Kèm Hộp Đựng Cao Cấp",
       "category_vi": "Làm đẹp & Chăm sóc cá nhân > Dụng cụ chăm sóc cá nhân > Bộ lấy ráy tai",
       "benchmark_pid": "1738249444436116906",
       "benchmark_note": "7天1,568单 · 4.8分 · 商品卡94.4% · 仅8达人 · 广告ROAS 5.14!!",
@@ -196,7 +200,7 @@
       "risk_note": "🟡 控价测爆：千万避开¥8.5-10木盒款！严控货本≤¥3.50(圣金源可压至¥3.00)，1套定79K₫(保本2.36) / 2套家庭装119K₫(保本2.22)，靠高ROAS轻松盈利！",
       "skus": [
         {
-          "sku_vi": "1 Bộ 8 Món Cán Tre + Lông Ngỗng (Túi Vải)",
+          "sku_vi": "1 Bộ 8 Món Cán Tre + Lông Ngỗng (Kèm Hộp Đựng)",
           "qty": 1,
           "sell_vnd": 79000,
           "dom_ship": 0.5
@@ -210,7 +214,7 @@
       ],
       "sku_pricing": [
         {
-          "sku_vi": "1 Bộ 8 Món Cán Tre + Lông Ngỗng (Túi Vải)",
+          "sku_vi": "1 Bộ 8 Món Cán Tre + Lông Ngỗng (Kèm Hộp Đựng)",
           "qty": 1,
           "sell_vnd": 79000,
           "dom_ship": 0.5,
@@ -241,13 +245,15 @@
           "verdict": "YELLOW_OK_USE_COMBO",
           "tot_weight_g": 110
         }
-      ]
+      ],
+      "source_1688_ref_image": "tri_agent_hub/shared_files/d_shop_jackcao_wave2_miaoshou/real_1688_refs/ref_N7_1688_2.jpg",
+      "visual_alignment_verified": true
     },
     {
       "code": "#N1",
       "priority": "🧪 P4 极低本多支装测品 (附法医防坑警示!)",
-      "name_zh": "月牙形硅胶眼线/睫毛挡板 (多支组合装防低客单亏损)",
-      "title_vi": "Combo 3-5 Khuôn Kẻ Mắt Silicone 4 Trong 1 Hỗ Trợ Kẻ Eyeliner Chuốt Mi Không Lem Cho Người Mới",
+      "name_zh": "长柄鱼尾硅胶眼线/睫毛辅助器 (白柄多色 · Combo 3-5支装)",
+      "title_vi": "Combo 3-5 Khuôn Kẻ Mắt Silicone Cán Cầm 4 Trong 1 Hỗ Trợ Kẻ Eyeliner Chuốt Mi Không Lem Cho Người Mới",
       "category_vi": "Làm đẹp & Chăm sóc cá nhân > Dụng cụ trang điểm > Khuôn kẻ mắt",
       "benchmark_pid": "1738807128478811486",
       "benchmark_note": "⚠️ 法医提醒：原78K单支榜为0评刷单虚高价(单支大盘真价17-38K)，故D店强制只卖3支/5支组合装！",
@@ -306,7 +312,10 @@
           "verdict": "GREEN_IDEAL_TEST",
           "tot_weight_g": 45
         }
-      ]
+      ],
+      "source_1688_ref_image": "tri_agent_hub/shared_files/d_shop_jackcao_wave2_miaoshou/real_1688_refs/ref_N1_1688_2.jpg",
+      "visual_alignment_verified": true
     }
-  ]
+  ],
+  "visual_alignment_rule": "L0_1_TO_1_REAL_1688_REF_ANCHORED"
 }
