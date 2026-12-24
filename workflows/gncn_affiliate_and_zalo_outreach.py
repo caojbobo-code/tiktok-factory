@@ -165,13 +165,12 @@ def _detect_gncn_shop_id(ctx) -> str:
 
 
 def build_gncn_invite_msg_vi() -> str:
-    # Boss-approved high-conviction pitch for quality creators:
-    # Direct FREE Sample (0₫, 2-6 SKUs combined) + Big Warehouse + High Comm (15%+7%) + Ad Budget Support! (NO 3-order refund mention for VIPs!)
+    # Boss-approved high-conviction pitch + Passive Zalo 0769.886.823 10-Min Priority Approval Hook (<=495 chars!)
     msg = (
-        "Góc Nhà Của Nàng (kho tổng quy mô lớn tại Bình Dương, sẵn hàng giao nhanh 24h) mời hợp tác dài hạn!\n"
-        "• TẶNG MẪU MIỄN PHÍ 0Đ — bạn đăng ký gộp 2-6 mã hot gửi chung 1 kiện quay nhiều clip: Đá tẩy lông Nano, Lược tạo phồng 2 tầng, Mút PU thoa kem, Mút chà cặn kính, Bộ 10-20 cọ khe, Dao bào Inox.\n"
-        "• Hoa hồng cao 15% + Hoa hồng Ads 7% (cao hơn mặt bằng 5%!) + giá đã sale 50% siêu dễ chốt đơn.\n"
-        "• Shop có ngân sách Ads hỗ trợ đẩy view & đơn cho clip tốt — bật Ủy quyền hàng loạt Ads nha ✨"
+        "Góc Nhà Của Nàng (kho lớn Bình Dương, sẵn hàng giao nhanh 24h) mời hợp tác dài hạn!\n"
+        "• TẶNG MẪU MIỄN PHÍ 0Đ (gộp 2-6 mã hot gửi 1 kiện: Đá tẩy lông Nano, Lược tạo phồng, Mút PU, Mút cặn kính, Cọ khe, Dao bào).\n"
+        "• Hoa hồng 22% (15% chuẩn + 7% Ads) + giá sale 50% siêu dễ chốt + hỗ trợ ngân sách Ads đẩy clip tốt.\n"
+        "• Nhắn Zalo 0769.886.823 gửi @ID để được 10 PHÚT DUYỆT MẪU 0Đ ƯU TIÊN & gửi trọn link nhận mẫu ngay nha ✨"
     )
     return msg[:495]
 

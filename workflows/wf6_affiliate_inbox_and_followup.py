@@ -45,38 +45,28 @@ STATE_PATH = ROOT / "config/wf6_inbox_state.json"
 # Graded Vietnamese Reply Templates (tailored to Kim Cát Tâm Điện 5,000m² Bình Dương warehouse + 15% comm + GMV Max Ads)
 REPLY_TEMPLATES: dict[str, str] = {
     "S": (
-        "Chào {handle} ạ ❤️ Shop Kim Cát Tâm Điện rất ấn tượng với lượt xem & sức ảnh hưởng trên kênh của bạn! "
-        "Shop đã đánh dấu ƯU TIÊN DUYỆT MẪU MIỄN PHÍ cho bạn từ kho 5.000m² Bình Dương (hoa hồng cao 15%). "
-        "Khi nhận được mẫu, bạn chỉ cần quay video ngắn 15–25s cận cảnh test trực tiếp sản phẩm, "
-        "Shop cam kết bơm ngân sách Ads GMV Max 300K–500K₫/ngày đẩy view mạnh cho clip đẹp nhé! "
-        "Bạn xác nhận giúp Shop mã sản phẩm bạn muốn nhận mẫu để kho đóng gói gửi hỏa tốc hôm nay nha!"
+        "Chào {handle} ạ ❤️ Shop rất ấn tượng với lượt xem & sức ảnh hưởng trên kênh của bạn! "
+        "Bên mình mở ưu đãi HOA HỒNG 22% (15% chuẩn + 7% Ads GMV Max) từ kho lớn Bình Dương & hỗ trợ ngân sách Ads đẩy view mạnh cho clip đẹp! "
+        "Bạn nhắn ngay Zalo 0769.886.823 gửi @ID để được 10 PHÚT DUYỆT MẪU 0Đ ƯU TIÊN (gộp 2–6 mã) & nhận lịch bơm Ads nhanh nhất nhé ✨"
     ),
     "A": (
-        "Cảm ơn {handle} nhiều ạ 🥰 Shop Kim Cát Tâm Điện rất vui được đồng hành lâu dài cùng bạn! "
-        "Các mã chủ lực của Shop đều mở hoa hồng 15% + kho Việt Nam giao cực nhanh. "
-        "Mẹo lên clip dễ cắn đề xuất & được Shop bơm Ads GMV Max: 3 giây đầu quay cận cảnh công dụng thật, "
-        "10 giây giữa test trực tiếp rõ nét, 5 giây cuối chốt combo giá mềm trong giỏ hàng cam nhé. "
-        "Cần gợi ý kịch bản quay hoặc nhận thêm mẫu mới cứ nhắn Shop hỗ trợ liền ạ!"
+        "Cảm ơn {handle} nhiều ạ 🥰 Bên mình rất vui được đồng hành lâu dài cùng bạn! "
+        "Các mã chủ lực kho Bình Dương đều mở hoa hồng 22% (15% chuẩn + 7% Ads) + giá sale 50% cực dễ chốt. "
+        "Bạn kết bạn Zalo 0769.886.823 gửi @ID để được 10 phút duyệt mẫu 0Đ ưu tiên & nhận hỗ trợ quỹ Ads đẩy clip liền nhé ✨"
     ),
     "B": (
-        "Dạ cảm ơn {handle} đã phản hồi Shop ạ ❤️ Bạn có thể gắn trước 4 mã bán chạy nhất của Shop "
-        "(Khăn rửa bát lưới bạc, Dao tỉa lông mày, Bọt biển rửa mặt oval, Giá đỡ laptop mini – hoa hồng 15%) "
-        "vào giỏ hàng/trưng bày để bắt đầu lên clip nhé. Khi video có tương tác tốt Shop sẽ ưu tiên gửi mẫu miễn phí "
-        "các mã mới & bơm Ads đẩy view cùng bạn ạ!"
+        "Dạ cảm ơn {handle} đã phản hồi ạ ❤️ Bạn có thể gắn ngay các mã hot kho Bình Dương (hoa hồng cao 15% + 7% Ads = 22%) vào giỏ hàng để lên clip nhé. "
+        "Cần nhận ưu tiên duyệt mẫu 0Đ trong 10 phút & hỗ trợ đẩy Ads, bạn nhắn Zalo 0769.886.823 gửi @ID để bên mình hỗ trợ liền ạ ✨"
     ),
     "NUDGE": (
-        "Chào {handle} ạ 🌸 Không biết bạn đã nhận được kiện mẫu từ Shop Kim Cát Tâm Điện chưa ạ? "
-        "Nếu đã nhận hàng, bạn tranh thủ lên sớm 1 clip ngắn 15–20s quay cận cảnh test thực tế sản phẩm nha – "
-        "tháng 12 đơn đang rất nóng, clip nào lên sớm & rõ nét Shop sẽ ưu tiên bơm Ads GMV Max kéo view + hoa hồng 15% ngay cho bạn nhé! "
-        "Nếu cần gợi ý góc quay hay hỗ trợ đơn mẫu cứ nhắn Shop nha ❤️"
+        "Chào {handle} ạ 🌸 Không biết bạn đã nhận được kiện mẫu từ kho Bình Dương chưa ạ? "
+        "Tranh thủ lên sớm 1 clip ngắn 15–20s test thực tế nhé — clip lên sớm & bật Ủy quyền Ads sẽ được bơm quỹ GMV Max kéo view + ăn trọn 15%+7% Ads! "
+        "Cần gợi ý kịch bản hoặc nhận thêm mẫu mới 0Đ ưu tiên trong 10 phút, bạn nhắn Zalo 0769.886.823 nha ❤️"
     ),
     "VIP_REPEAT": (
-        "Chào anh/chị {handle} ạ ❤️ Shop Kim Cát Tâm Điện cực kỳ ấn tượng với video vừa rồi của kênh – "
-        "quay quá chân thực và đã bắt đầu ra đơn siêu tốt luôn ạ! 🎉 "
-        "Shop rất mong được hợp tác sâu dài hạn cùng kênh: "
-        "1) Anh/chị quay giúp Shop thêm 2–3 video góc quay/kịch bản mới (vd: test cọ chảo cháy khét không xước / xả nước trôi dầu 3 giây / mở combo 20 miếng siêu hời) – Shop sẽ ưu tiên bơm trực tiếp ngân sách Ads GMV Max 500K₫/ngày vào clip mới của kênh để kéo view & nhân đôi hoa hồng!\n"
-        "2) Shop xin mở riêng quyền lợi VIP (ưu tiên tặng MẪU MIỄN PHÍ toàn bộ các mã hot khác tại kho Bình Dương: Bọt biển rửa mặt oval, Dao tỉa lông mày 2 đầu, Giá đỡ laptop 7mm + thêm combo khăn lưới bạc, cùng mức hoa hồng cao ưu đãi riêng cho kênh).\n"
-        "Anh/chị nhắn Shop biết mã muốn nhận thêm mẫu để kho gửi hỏa tốc hôm nay nha! Cảm ơn anh/chị rất nhiều ❤️"
+        "Chào anh/chị {handle} ạ ❤️ Bên mình cực kỳ ấn tượng với video vừa rồi của kênh — quay quá chân thực và lên đơn siêu tốt! 🎉 "
+        "1) Anh/chị quay thêm 2–3 góc mới & bật Ủy quyền Ads để Shop bơm quỹ GMV Max đẩy view ăn trọn 22% hoa hồng (15%+7% Ads)!\n"
+        "2) Anh/chị nhắn thẳng Zalo 0769.886.823 gửi @ID để kho Bình Dương ưu tiên duyệt trong 10 phút gửi hỏa tốc bộ mẫu 0Đ các mã hot mới nhất hôm nay nha ❤️"
     ),
 }
 

@@ -58,7 +58,6 @@ OUTREACH_CRON_JOBS = {
     "wf3b_jackcao",
     "wf3g_vip_repeat_binder",
     "wf3e_fastmoss_creators",
-    "wf3f_affiliate_zalo",
     "wf31d_tiktok_im_bridge",
 }
 # B店 Free-Sample Auto-Approver gate (stays paused while B店 has negative balance; only active if flag exists)
@@ -320,7 +319,7 @@ def _run_zero_token_crons(py: str, allowed_jobs: set[str] | None = None) -> list
         ("wf6c_sample_review", [(9, 0), (12, 0), (15, 25)], 12, [py, "-u", str(ROOT / "workflows/wf6c_auto_sample_approver.py"), "--apply", "--cdp-port", "9222"], r"wf6c_auto_sample_approver\.py"),
         ("wf6_aff_inbox", [(11, 0), (16, 0)], 12, [py, "-u", str(ROOT / "workflows/wf6_affiliate_inbox_and_followup.py"), "--cdp-port", "9222"], r"wf6_affiliate_inbox_and_followup\.py"),
         ("wf6d_video_harvest", [(11, 30), (19, 30)], 12, [py, "-u", str(ROOT / "workflows/wf6d_creator_video_tracker.py")], r"wf6d_creator_video_tracker\.py"),
-        ("wf31_zalo_add_batch", [(9, 30), (11, 30), (14, 30), (17, 30)], 12, [py, "-u", str(ROOT / "workflows/wf31_zalo_web_koc_cs.py"), "--add-batch", "--max-add", "5", "--apply"], r"wf31_zalo_web_koc_cs\.py.*--add-batch"),
+        ("wf31_zalo_add_batch", [(9, 30), (11, 30), (14, 30), (17, 0), (19, 30)], 12, [py, "-u", str(ROOT / "workflows/wf31_zalo_web_koc_cs.py"), "--add-batch", "--max-add", "6", "--apply"], r"wf31_zalo_web_koc_cs\.py.*--add-batch"),
         ("wf31b_vip9_fulfill", [(10, 10), (16, 10)], 12, [py, "-u", str(ROOT / "workflows/wf31b_vip9_fulfillment.py"), "--from-commitments", "--apply", "--notify-zalo", "--cdp-port", "9222"], r"wf31b_vip9_fulfillment\.py"),
         ("wf31d_tiktok_im_bridge", [(h, m) for h in range(24) for m in (20, 50)], 12, [py, "-u", str(ROOT / "workflows/wf31d_tiktok_im_bridge.py"), "--apply", "--max-targets", "5", "--cdp-port", "9222"], r"wf31d_tiktok_im_bridge\.py"),
         ("wf3b_jackcao", [(10, 0), (16, 0)], 12, [py, "-u", str(ROOT / "workflows/wf3b_jackcao_outreach.py"), "--cdp-port", "9224"], r"wf3b_jackcao_outreach\.py"),
@@ -344,7 +343,7 @@ def _run_zero_token_crons(py: str, allowed_jobs: set[str] | None = None) -> list
         ("wf3d_creator_assets", [(15, 0)], 12, [py, "-u", str(ROOT / "workflows/wf3d_proven_creator_cross_invite.py"), "--export-only"], r"wf3d_proven_creator_cross_invite\.py"),
         ("wf3g_vip_repeat_binder", [(15, 5)], 12, [py, "-u", str(ROOT / "workflows/wf3g_vip_proven_repeat_binder.py"), "--send-existing-im", "--max-send", "10", "--apply", "--cdp-port", "9223"], r"wf3g_vip_proven_repeat_binder\.py"),
         ("wf3e_fastmoss_creators", [(15, 15)], 12, [py, "-u", str(ROOT / "workflows/wf3e_fastmoss_creator_asset_builder.py"), "--cdp-port", "9222", "--max-pages", "2"], r"wf3e_fastmoss_creator_asset_builder\.py"),
-        ("wf3f_affiliate_zalo", [(10, 15), (15, 35), (19, 0)], 15, [py, "-u", str(ROOT / "workflows/wf3f_affiliate_zalo_harvester.py"), "--cdp-port", "9222", "--max-inspect", "30"], r"wf3f_affiliate_zalo_harvester\.py"),
+        ("wf3f_affiliate_zalo", [(10, 15), (16, 15)], 15, [py, "-u", str(ROOT / "workflows/wf3f_affiliate_zalo_harvester.py"), "--cdp-port", "9223", "--max-inspect", "30"], r"wf3f_affiliate_zalo_harvester\.py"),
         ("wf22_daily_excel", [(18, 30)], 12, [py, "-u", str(ROOT / "workflows/wf22_standalone_cod_scout.py"), "--export-excel"], r"wf22_standalone_cod_scout\.py.*--export-excel"),
         ("wf27b_multicat_virals", [(19, 30)], 15, [py, "-u", str(ROOT / "workflows/wf27b_multicat_viral_harvester.py"), "--download-seeds"], r"wf27b_multicat_viral_harvester\.py"),
         ("wf27_video_asset_backfill", [(20, 0)], 15, [py, "-u", str(ROOT / "workflows/wf27_video_asset_iteration_engine.py"), "--pull-live", "--cdp-port", "9222"], r"wf27_video_asset_iteration_engine\.py"),

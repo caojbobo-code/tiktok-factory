@@ -67,11 +67,11 @@ DIRECT_SHOWCASE_LINKS_VI = (
 )
 
 # ── 6-Stage Domestic Private-Domain Warm Templates (ZERO hard-sell ads in S0/S1/S2!) ──
-# Stage 0: Zero-ad, polite, human friend-request notes (<140 chars, rotated for anti-spam safety)
+# Stage 0: High-Conversion Value-First Booking Friend-Request Notes (<=145 chars, Boss 2026-12-24 upgrade!)
 FRIEND_REQUEST_GREETINGS_VI = [
-    "Chào {name} ạ, mình bên team đồ gia dụng ở Bình Dương, thấy kênh bạn quay review tự nhiên quá nên kết bạn làm quen nha 🌸",
-    "Chào {name} nhé, mình bên kho gia dụng Kim Cát, hay xem clip review của bạn thấy rất có duyên, mình kết bạn trao đổi nhé 😊",
-    "Chào {name} ạ, mình là nhân sự bên kho đồ tiện ích Bình Dương, muốn kết bạn làm quen và kết nối hỗ trợ kênh bạn nha ạ!",
+    "Chào {name} ạ, mình bên kho tổng Bình Dương tặng MẪU 0Đ + hoa hồng 22% (15%+7% Ads, có bơm view), kết bạn gửi mã hot nha 🌸",
+    "Chào {name} nhé, bên mình kho Bình Dương mời hợp tác tặng mẫu 0Đ (gộp 2-6 mã) + HH 15%+7% Ads đẩy clip, kết bạn nhận link ạ!",
+    "Chào {name}, thích clip kênh bạn quá! Kho Bình Dương tặng mẫu miễn phí 0Đ + HH 22% & hỗ trợ Ads đẩy đơn, kết bạn trao đổi nha ✨",
 ]
 
 # Stage 1: Warm 2-3 sentence icebreaker upon friend accept (ZERO prices, ZERO commissions, ZERO IDs, ZERO poster!)
@@ -1209,9 +1209,9 @@ def run_realtime_loop(apply_replies: bool = True, cdp_port: int = 9225, interval
 
 def add_friend_batch(
     apply_adds: bool = False,
-    max_add: int = 5,
+    max_add: int = 6,
     cdp_port: int = 9225,
-    daily_hard_cap: int = 30,
+    daily_hard_cap: int = 28,
 ) -> dict:
     """
     Safe, strictly daily-capped (`<=25/day`, 5 dispersed waves x 5) human-paced Zalo friend-add batch for S/A creators in `koc_zalo_crm.db`.

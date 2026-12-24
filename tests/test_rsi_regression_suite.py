@@ -33,6 +33,8 @@ import wf29e_half_card_remix_studio as wf29e  # noqa: E402
 import wf17_sku_packs as wf17_packs  # noqa: E402
 import wf22b_fastmoss_blueocean_5wave as wf22b  # noqa: E402
 import wf3h_b_nosample_daily_wave as wf3h  # noqa: E402
+import wf31_zalo_web_koc_cs as wf31  # noqa: E402
+import wf6_affiliate_inbox_and_followup as wf6  # noqa: E402
 import d_shop_wenhua_pricing as d_price  # noqa: E402
 
 
@@ -227,6 +229,27 @@ class TestZaloAntiSpamAndLinkMatching(unittest.TestCase):
         good = d_price.recommend_d_shop_price(2.5, target_be_roi=2.25)
         self.assertEqual(good["verdict"], "GREEN_IDEAL_TEST")
         self.assertLessEqual(good["breakeven_roi"], 2.35)
+
+    def test_21_zalo_growth_hooks_and_char_limits(self):
+        # 1) WF31 friend-request notes must be <=145 chars and highlight 0Đ free sample + 22%/15%+7%
+        for tpl in wf31.FRIEND_REQUEST_GREETINGS_VI:
+            sample = tpl.format(name="Trang")
+            self.assertLessEqual(len(sample), 145, f"Zalo greeting too long ({len(sample)}): {sample}")
+            self.assertIn("0Đ", sample)
+            self.assertTrue(("22%" in sample) or ("15%+7%" in sample))
+        # 2) C-shop invite msg must be <=495 chars, include passive Zalo 0769.886.823 hook, zero Kim Cat!
+        c_msg = gncn.build_gncn_invite_msg_vi()
+        self.assertLessEqual(len(c_msg), 495)
+        self.assertIn("0769.886.823", c_msg)
+        self.assertIn("10 PHÚT", c_msg)
+        self.assertNotIn("kim cát", c_msg.lower())
+        # 3) All B-shop WF3H msgs must be <=495 chars and include Zalo 0769.886.823 hook
+        for cfg in wf3h.B_NOSAMPLE_SKUS:
+            self.assertLessEqual(len(cfg["msg_vi"]), 495, f"WF3H msg too long for {cfg['sku']}")
+            self.assertIn("0769.886.823", cfg["msg_vi"])
+        # 4) All WF6 Affiliate IM templates must include Zalo 0769.886.823 hook
+        for k, tpl in wf6.REPLY_TEMPLATES.items():
+            self.assertIn("0769.886.823", tpl, f"WF6 template {k} missing passive Zalo hook!")
 
 
 class TestVideoFactoryAndHalfCardQA(unittest.TestCase):

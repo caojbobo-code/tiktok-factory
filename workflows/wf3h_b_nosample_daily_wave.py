@@ -55,10 +55,9 @@ B_NOSAMPLE_SKUS: list[dict[str, Any]] = [
         "keywords": ["tẩy cặn canxi", "mút chà kính", "vệ sinh nhà tắm"],
         "msg_vi": (
             "Chào bạn! Thấy kênh bạn quay clip dọn nhà tắm/tẩy cặn canxi cực nét!\n"
-            "Shop Kim Cát (kho Bình Dương) mời bạn gắn trực tiếp link Mút Chà Cặn Canxi 2 Mặt (không cần chờ mẫu — bạn có sẵn mẫu/tư liệu quay đăng liền):\n"
-            "• Hoa hồng chuẩn 15% + Hoa hồng Ads GMV Max 7% (tổng 22%, cao hơn mặt bằng 5%!).\n"
-            "• Giá đã sale 50% chỉ 17.9K–49K + Voucher Xtra Freeship cực dễ nổ đơn!\n"
-            "• Bật Ủy quyền hàng loạt Ads — Shop sẵn quỹ GMV Max bơm đẩy view cho clip chất lượng ngay nha ❤️"
+            "Shop Kim Cát (kho Bình Dương) mời gắn link Mút Chà Cặn Canxi 2 Mặt (bạn có sẵn mẫu/clip đăng liền không cần chờ mẫu):\n"
+            "• Hoa hồng 22% (15% chuẩn + 7% Ads GMV Max) + giá sale 50% (17.9K-49K) + Freeship.\n"
+            "• Nhắn Zalo 0769.886.823 gửi @ID để nhận ưu tiên 22% HH & hỗ trợ ngân sách Ads đẩy clip ngay nha ❤️"
         ),
     },
     {
@@ -71,10 +70,9 @@ B_NOSAMPLE_SKUS: list[dict[str, Any]] = [
         "keywords": ["dao tỉa lông mày", "tỉa chân mày", "cạo lông mặt"],
         "msg_vi": (
             "Chào bạn! Mình thấy bạn có nhiều clip beauty/tỉa lông mày cực cuốn!\n"
-            "Không cần chờ gửi mẫu — nếu bạn đã có sẵn dao tỉa mày/clip cũ chỉ cần gắn link Shop Kim Cát (kho Bình Dương) & bật Ủy quyền hàng loạt Ads:\n"
-            "• Hoa hồng chuẩn 15% + Hoa hồng Ads GMV Max 7% (tổng 22%, +2% cao hơn shop lớn!).\n"
-            "• Giá dễ chốt 17K/1 cây, 32K/2 cây + Voucher Xtra Freeship!\n"
-            "• Shop bơm ngân sách GMV Max đẩy thẳng vào clip của bạn để ăn trọn 7% hoa hồng Ads nha ❤️"
+            "Bạn đã có sẵn dao tỉa mày/clip cũ chỉ cần gắn link Shop Kim Cát (kho Bình Dương) & bật Ủy quyền Ads:\n"
+            "• Hoa hồng 22% (15% chuẩn + 7% Ads, cao hơn shop lớn!) + giá dễ chốt 17K-32K + Freeship.\n"
+            "• Nhắn Zalo 0769.886.823 gửi @ID để nhận ưu tiên 22% HH & hỗ trợ quỹ GMV Max đẩy view ngay nha ❤️"
         ),
     },
     {
@@ -87,10 +85,9 @@ B_NOSAMPLE_SKUS: list[dict[str, Any]] = [
         "keywords": ["khăn lưới rửa bát", "miếng rửa chén", "đồ dùng nhà bếp"],
         "msg_vi": (
             "Chào bạn! Thấy kênh bạn bán cực chạy đồ bếp & khăn lưới rửa chén!\n"
-            "Không cần chờ gửi mẫu — bạn đã có sẵn hàng/clip cũ chỉ cần gắn link Shop Kim Cát (kho Bình Dương) & bật Ủy quyền hàng loạt Ads:\n"
-            "• Hoa hồng chuẩn 15% + Hoa hồng Ads GMV Max 7% (tổng 22%!).\n"
-            "• Giá dễ chốt 19K/10 miếng, 34K/20 miếng + Voucher Xtra Freeship!\n"
-            "• Clip tốt Shop bơm quỹ GMV Max đẩy view nổ đơn ngay ạ ❤️"
+            "Bạn đã có sẵn hàng/clip cũ chỉ cần gắn link Shop Kim Cát (kho Bình Dương) & bật Ủy quyền Ads:\n"
+            "• Hoa hồng 22% (15% chuẩn + 7% Ads) + giá dễ chốt 19K/10 miếng, 34K/20 miếng + Freeship.\n"
+            "• Nhắn Zalo 0769.886.823 gửi @ID để nhận ưu tiên 22% HH & bơm ngân sách GMV Max đẩy đơn ngay nha ❤️"
         ),
     },
     {
@@ -103,10 +100,9 @@ B_NOSAMPLE_SKUS: list[dict[str, Any]] = [
         "keywords": ["đá tẩy lông", "tẩy lông nano", "triệt lông tay chân"],
         "msg_vi": (
             "Chào bạn! Thấy kênh bạn review làm đẹp & chăm sóc body rất xịn!\n"
-            "Nếu bạn đã có sẵn Đá Tẩy Lông Nano/tư liệu quay sẵn, mời gắn ngay link Shop Kim Cát (kho Bình Dương) kiếm hoa hồng liền:\n"
-            "• Hoa hồng chuẩn 15% + Hoa hồng Ads GMV Max 7% (tổng 22%!).\n"
-            "• Giá đã sale 50% + Voucher Xtra Freeship cực dễ chốt đơn!\n"
-            "• Bật Ủy quyền Ads để Shop bơm GMV Max đẩy đơn ngay nhé ❤️"
+            "Bạn có sẵn Đá Tẩy Lông Nano/tư liệu quay sẵn mời gắn ngay link Shop Kim Cát (kho Bình Dương):\n"
+            "• Hoa hồng 22% (15% chuẩn + 7% Ads) + giá sale 50% + Freeship siêu dễ chốt.\n"
+            "• Nhắn Zalo 0769.886.823 gửi @ID để nhận ưu tiên 22% HH & hỗ trợ quỹ Ads đẩy clip ngay nhé ❤️"
         ),
     },
     {
@@ -119,10 +115,9 @@ B_NOSAMPLE_SKUS: list[dict[str, Any]] = [
         "keywords": ["lược tạo phồng", "lược gỡ rối", "chăm sóc tóc"],
         "msg_vi": (
             "Chào bạn! Thấy kênh bạn làm clip tóc đẹp & lược tạo phồng cực hút view!\n"
-            "Nếu bạn đã có sẵn lược/tư liệu tóc chỉ cần gắn link Shop Kim Cát (kho Bình Dương) & bật Ủy quyền Ads:\n"
-            "• Hoa hồng chuẩn 15% + Hoa hồng Ads GMV Max 7% (tổng 22%!).\n"
-            "• Giá sale 50% chỉ 44K/cây, 70K/2 cây + Voucher Xtra Freeship!\n"
-            "• Shop sẵn quỹ GMV Max bơm thẳng vào clip chất lượng để nổ đơn nhé ❤️"
+            "Bạn có sẵn lược/tư liệu tóc mời gắn ngay link Shop Kim Cát (kho Bình Dương) & bật Ủy quyền Ads:\n"
+            "• Hoa hồng 22% (15% chuẩn + 7% Ads) + giá sale 50% chỉ 44K/cây, 70K/2 cây + Freeship.\n"
+            "• Nhắn Zalo 0769.886.823 gửi @ID để nhận ưu tiên 22% HH & bơm ngân sách Ads đẩy clip ngay nhé ❤️"
         ),
     },
 ]
