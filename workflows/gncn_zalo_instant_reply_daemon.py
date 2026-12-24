@@ -94,9 +94,23 @@ def _save_state(st: dict) -> None:
     STATE_PATH.write_text(json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+def is_zalo_me_class(class_str: str) -> bool:
+    """Exact token check for Zalo outgoing bubbles. NEVER match substring 'me' inside 'message-frame'!"""
+    tokens = set(re.split(r"\s+", (class_str or "").strip().lower()))
+    return bool(tokens & {"me", "self", "is-me", "chat-item--me"})
+
+
+def _clean_zalo_bubble_text(raw: str) -> str:
+    s = (raw or "").replace("\u00a0", " ")
+    # Strip Zalo reaction tooltip strip & trailing HH:MM timestamp
+    s = re.sub(r"/-strong\s*/-heart.*", "", s)
+    s = re.sub(r"\b\d{1,2}:\d{2}\b", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
 def _classify_and_build_reply(cname: str, last_in: str, ledger: dict) -> tuple[str, str, list[int]]:
     """Returns (action_type, reply_text, matched_nums)."""
-    clean = re.sub(r"\s+", " ", (last_in or "").replace("\u00a0", " ")).strip()
+    clean = _clean_zalo_bubble_text(last_in)
     low = clean.lower()
     if not clean or POLITE_ONLY_RE.match(clean):
         return "ignore_polite", "", []
@@ -121,7 +135,18 @@ def _classify_and_build_reply(cname: str, last_in: str, ledger: dict) -> tuple[s
         )
         return "confirm_review", msg, []
 
-    # 3) Check common creator FAQs (new shop / free shipping / how many videos / how to apply)
+    # 3) Off-platform / external sample shipping inquiry ('đi đơn ngoài', 'ship ngoài', 'gửi ngoài')
+    if any(k in low for k in ("đơn ngoài", "don ngoai", "đi ngoài", "di ngoai", "ship ngoài", "ship ngoai", "gửi ngoài", "gui ngoai")):
+        links_block = "" if already_nums else ("\n\n" + zpush.build_matched_links_vi([1, 2, 3, 4, 5, 6]))
+        msg = (
+            "Dạ để đảm bảo nhận mẫu MIỄN PHÍ 0Đ (không mất tiền hàng & phí ship) và tự động cộng hoa hồng cao 15% + 7% Ads trên hệ thống, bên mình ưu tiên duyệt mẫu trực tiếp qua TikTok Shop ạ 🌸\n"
+            "• Bạn chỉ cần bấm Yêu cầu mẫu miễn phí ở link bên dưới (gộp 2–6 mã gửi chung 1 kiện được luôn), quản lý bên mình duyệt trong ngày ạ!\n"
+            "• Nếu kênh bạn chưa bật giỏ hàng hoặc cần hỗ trợ gửi lời mời trực tiếp, bạn nhắn mình @ID TikTok để mình hỗ trợ ngay nha ✨"
+            + links_block
+        )
+        return ("matched_links" if not already_nums else "faq_reply"), msg, ([] if already_nums else [1, 2, 3, 4, 5, 6])
+
+    # 4) Common creator FAQs (new shop / free shipping / how many videos / how to apply)
     if any(k in low for k in ("shop mới", "shop moi", "phí ship", "phi ship", "mất phí", "mat phi", "miễn phí thật", "mấy clip", "may clip", "mấy video", "làm sao", "lam sao", "cách nhận", "cach nhan", "gửi thế nào")):
         msg = (
             "Dạ bên em là kho tổng mới mở chi nhánh Góc Nhà Của Nàng tại Bình Dương nên đang đẩy mạnh tặng mẫu MIỄN PHÍ 0Đ hoàn toàn qua hệ thống TikTok Shop (không tốn tiền hàng hay phí ship ạ) 🌸\n"
@@ -130,10 +155,21 @@ def _classify_and_build_reply(cname: str, last_in: str, ledger: dict) -> tuple[s
         )
         return "faq_reply", msg, []
 
-    # 4) Generic warm interest ("cho e xem", "e quan tâm", "nhận mẫu", "xin link") -> send all 6 links if not yet sent!
-    if any(k in low for k in ("quan tâm", "quan tam", "nhận mẫu", "nhan mau", "xin mẫu", "xin mau", "đăng ký", "dang ky", "ok shop", "dạ gửi", "gui e", "gửi e", "gửi chị", "gui chi", "cho e", "cho mình")):
+    # 5) Product catalog / link / reference interest ('tham khảo', 'sản phẩm gì', 'spham gì', 'mặt hàng nào', 'xin link', 'gửi sản phẩm')
+    if any(k in low for k in (
+        "quan tâm", "quan tam", "nhận mẫu", "nhan mau", "xin mẫu", "xin mau", "đăng ký", "dang ky",
+        "ok shop", "dạ gửi", "gui e", "gửi e", "gửi chị", "gui chi", "cho e", "cho mình", "cho minh",
+        "tham khảo", "tham khao", "sản phẩm gì", "san pham gi", "spham", "sp gì", "sp gi",
+        "mặt hàng", "mat hang", "xin link", "gửi link", "gui link", "gửi sản phẩm", "gui san pham",
+        "xem mẫu", "xem mau", "có những gì", "co nhung gi", "mẫu nào", "mau nao", "link vs", "link với",
+    )):
         if not already_nums:
             return "matched_links", zpush.build_matched_links_vi([1, 2, 3, 4, 5, 6]), [1, 2, 3, 4, 5, 6]
+        msg = (
+            "Dạ em gửi đầy đủ 6 link sản phẩm ở ngay phía trên rồi đó ạ 🌸 "
+            "Chị ưng mã nào cứ bấm trực tiếp vào link để Yêu cầu mẫu miễn phí 0Đ trên TikTok Shop (hoặc nhắn em @ID TikTok để em gửi lời mời thẳng vào hộp thư duyệt nhanh cho mình nha ✨)"
+        )
+        return "faq_reply", msg, []
 
     return "no_auto_match", "", []
 
@@ -228,14 +264,14 @@ def run_daemon() -> int:
                       const hdr = (document.querySelector('#header, .header-info, .chat-header')?.innerText || '').toLowerCase();
                       const isGroup = hdr.includes('thành viên') || hdr.includes('members');
                       const fullText = (box.innerText || '').replace(/\\u00a0/g, ' ').trim();
-                      const msgs = Array.from(box.querySelectorAll('.chat-item, [data-id^="div_Msg"], .message-item, .card'));
+                      const msgs = Array.from(box.querySelectorAll('.chat-item'));
                       let lastIn = '';
                       let lastIsMe = false;
-                      for (const m of msgs.slice(-10)) {
-                        const cls = (m.className || '') + ' ' + (m.parentElement?.className || '');
+                      for (const m of msgs.slice(-12)) {
+                        const isMe = m.classList.contains('me') || m.classList.contains('self') || m.classList.contains('chat-item--me');
                         const t = (m.innerText || '').replace(/\\u00a0/g, ' ').replace(/\\s+/g, ' ').trim();
                         if (!t) continue;
-                        if (cls.includes('me') || cls.includes('self') || cls.includes('send')) {
+                        if (isMe) {
                           lastIsMe = true;
                         } else {
                           lastIsMe = false;
@@ -291,6 +327,14 @@ def run_daemon() -> int:
                                 print(f"  ⚡ {ev}", flush=True)
                                 time.sleep(random.uniform(2.5, 4.5))
                         else:
+                            if act == "no_auto_match" and rsi is not None:
+                                rsi.record_event(
+                                    "gncn_zalo_instant_reply_daemon",
+                                    "unmatched_creator_intent",
+                                    f"Unmatched Zalo reply from {cname}: {last_in[:120]}",
+                                    category="ZALO_UNMATCHED_INTENT",
+                                    severity="P2",
+                                )
                             ledger["replied_fingerprints"][cname] = fp_side
                             zpush._save_ledger(ledger)
 

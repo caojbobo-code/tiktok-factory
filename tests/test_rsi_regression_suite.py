@@ -28,6 +28,7 @@ import rsi_telemetry as rsi  # noqa: E402
 import clip_usage_ledger as clip_ledger  # noqa: E402
 import gncn_affiliate_and_zalo_outreach as gncn  # noqa: E402
 import gncn_zalo_friends_c_push as zpush  # noqa: E402
+import gncn_zalo_instant_reply_daemon as zdaemon  # noqa: E402
 import wf29e_half_card_remix_studio as wf29e  # noqa: E402
 import wf17_sku_packs as wf17_packs  # noqa: E402
 
@@ -161,6 +162,28 @@ class TestZaloAntiSpamAndLinkMatching(unittest.TestCase):
         self.assertEqual(zpush.detect_requested_nums("Em lấy cả 6 mã luôn nhé shop"), [1, 2, 3, 4, 5, 6])
         # Must NOT misread '24h' or '15%' or '10x15cm' as product numbers 1-6!
         self.assertEqual(zpush.detect_requested_nums("Giao 24h hoa hồng 15% nha"), [])
+
+    def test_16_zalo_me_class_never_false_matches_message_frame(self):
+        # Real Zalo incoming bubble DOM class contains 'message-frame' (contains substring 'me'!)
+        incoming_cls = "pin-react last-msg card shadow-bubble message-frame focused-item"
+        outgoing_cls = "chat-item flx chat-item-audit chat-item-spacing --s2 me"
+        self.assertFalse(zdaemon.is_zalo_me_class(incoming_cls))
+        self.assertTrue(zdaemon.is_zalo_me_class(outgoing_cls))
+
+    def test_17_zalo_instant_reply_matches_all_real_creator_inquiries(self):
+        empty_ledger = {"matched_links_sent": {}}
+        samples = [
+            ("Nguyễn Nhi", "Cho mình tham khảo được không 13:28 /-strong /-heart :> :o :-(( :-h"),
+            ("Linh Chi", "Bên bạn hỗ trợ đi đơn ngoài không ạ 13:12 /-strong /-heart :> :o :-(( :-h"),
+            ("Thùy Dương", "Gửi sản phẩm cho mình tham khảo nha 12:58 /-strong /-heart :> :o :-(( :-h"),
+            ("Nguyễn Mai Sương", "Bên shop mìn có những mặt hàng nào ạ 12:46 /-strong /-heart :> :o :-(( :-h"),
+            ("Hồng Nhung", "Dạ bên mjh spham gì ak Cho e xin link vs ak 12:43 /-strong /-heart :> :o :-(( :-h"),
+        ]
+        for cname, msg in samples:
+            act, reply, nums = zdaemon._classify_and_build_reply(cname, msg, empty_ledger)
+            self.assertEqual(act, "matched_links", f"Missed real creator inquiry from {cname}: {msg}")
+            self.assertEqual(nums, [1, 2, 3, 4, 5, 6])
+            self.assertIn("shop.tiktok.com", reply)
 
 
 class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
