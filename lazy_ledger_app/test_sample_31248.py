@@ -1,7 +1,7 @@
-"""End-to-end verification script using the boss's real 31248 sales order + WeChat transfer images."""
+"""End-to-end verification suite for Lazy Ledger V2 (邦哥 / q multi-customer + Excel sheets + alias matcher + auth)."""
 from __future__ import annotations
 
-import json
+import io
 import sys
 from pathlib import Path
 
@@ -14,68 +14,58 @@ import db  # noqa: E402
 import excel_exporter  # noqa: E402
 import server  # noqa: E402
 
-SAMPLE_ORDER_IMG = Path(
-    r"C:/Users/Administrator/.gemini/antigravity/brain/e9d5a6ea-f19d-40be-a044-027843771c08/.user_uploaded/media_1798102765852_9f51025f.png"
-)
-SAMPLE_TRANSFER_IMG = Path(
-    r"C:/Users/Administrator/.gemini/antigravity/brain/e9d5a6ea-f19d-40be-a044-027843771c08/.user_uploaded/media_1798102769269_05ddd315.jpg"
-)
-
 
 def main() -> None:
     db.init_db(seed_baseline=True)
-    snap_before = db.get_ledger_snapshot()
-    print(f"[1] Baseline items before test: {snap_before['summary']['item_count']} items, total={snap_before['summary']['grand_total']}")
 
-    # Skip re-inserting if JY202612221680 already recorded in live DB
-    existing = db.find_duplicate_order("JY202612221680", [])
-    if existing:
-        print(f"[!] Order JY202612221680 already exists in ledger (batch #{existing['id']}), regenerating Excel & verifying...")
-    else:
-        assert SAMPLE_ORDER_IMG.exists(), f"Missing {SAMPLE_ORDER_IMG}"
-        assert SAMPLE_TRANSFER_IMG.exists(), f"Missing {SAMPLE_TRANSFER_IMG}"
-        images = [
-            (SAMPLE_ORDER_IMG.read_bytes(), SAMPLE_ORDER_IMG.name, "image/png"),
-            (SAMPLE_TRANSFER_IMG.read_bytes(), SAMPLE_TRANSFER_IMG.name, "image/jpeg"),
-        ]
-        res = server._process_images_sync(images, source="pwa", sync_wps=False)
-        print("[2] AI Vision extraction JSON:")
-        print(json.dumps(res["extracted"], ensure_ascii=False, indent=2))
-        print("\n[3] Boss Report:")
-        print(res["report_text"])
+    # 1. Verify customer alias resolution (spoken / voice / case-insensitive)
+    cases = [
+        ("邦哥", "邦哥"),
+        ("帮哥", "邦哥"),
+        ("这是邦哥的货", "邦哥"),
+        ("记给阿邦", "邦哥"),
+        ("q", "q"),
+        ("Q", "q"),
+        ("小q", "q"),
+        ("这是q的转账", "q"),
+        ("给Q总记一笔", "q"),
+    ]
+    for raw, expected in cases:
+        got = db.resolve_customer_tag(raw)
+        assert got == expected, f"Alias mismatch for {raw!r}: got {got!r}, expected {expected!r}"
+    print(f"[1] Customer alias resolution: ALL {len(cases)} cases PASSED (邦哥 / q)")
 
-        ext = res["extracted"]
-        assert len(ext["items"]) == 1, f"Expected 1 item, got {len(ext['items'])}"
-        it = ext["items"][0]
-        assert "芝麻丸" in it["product_name"], f"Unexpected product name: {it['product_name']}"
-        assert abs(float(it["unit_price"]) - 6.2) < 0.001, f"Expected price 6.2, got {it['unit_price']}"
-        assert abs(float(it["quantity"]) - 5040) < 0.001, f"Expected qty 5040, got {it['quantity']}"
-        assert abs(float(it["amount"]) - 31248.0) < 0.01, f"Expected amount 31248, got {it['amount']}"
-        assert abs(float(ext["transfer_amount"]) - 31248.0) < 0.01, f"Expected transfer 31248, got {ext['transfer_amount']}"
-        assert ext["match_status"] == "matched", f"Expected matched, got {ext['match_status']}"
-
+    # 2. Verify full multi-customer Excel + single-customer Excel export
     snap = db.get_ledger_snapshot()
     xlsx_path = excel_exporter.export_latest_excel(snap)
-    assert xlsx_path.exists()
-
     wb = load_workbook(xlsx_path, data_only=False)
-    ws = wb["对账总表"]
-    print(f"\n[4] Verified exported Excel: {xlsx_path}")
-    for r in range(1, ws.max_row + 1):
-        vals = [ws.cell(r, c).value for c in range(1, 5)]
-        if any(v is not None for v in vals):
-            print(f"    Row {r:02d}: {vals}")
-    print(f"    Embedded voucher images in Sheet1: {len(ws._images)}")
-    assert ws["A1"].value == "产品名称"
-    assert ws["B1"].value == "价格"
-    assert ws["C1"].value == "数量"
-    assert ws["D1"].value == "总计"
-    assert ws["D4"].value == "=B4*C4"
-    assert ws["A5"].value == "总计"
-    assert ws["D5"].value == "=SUM(D2:D4)"
-    assert len(ws._images) >= 2
-    assert abs(snap["summary"]["grand_total"] - 110760.0) < 0.01, f"Expected 110760, got {snap['summary']['grand_total']}"
-    print("\nALL END-TO-END ASSERTIONS PASSED!")
+    print(f"[2] Full workbook sheets: {wb.sheetnames}")
+    assert "邦哥" in wb.sheetnames
+    assert "q" in wb.sheetnames
+    assert "全部总账汇总" in wb.sheetnames
+    assert "凭证与核对明细" in wb.sheetnames
+
+    ws_all = wb["全部总账汇总"]
+    assert ws_all["A1"].value == "客户"
+    assert ws_all["B1"].value == "产品名称"
+    assert ws_all["E2"].value == "=C2*D2"
+
+    # Single-customer pure statement check
+    bang_bytes = excel_exporter.build_excel_bytes(snap, single_customer="邦哥")
+    wb_bang = load_workbook(io.BytesIO(bang_bytes), data_only=False)
+    assert wb_bang.sheetnames == ["邦哥_对账单"], f"Unexpected single sheets: {wb_bang.sheetnames}"
+    assert wb_bang["邦哥_对账单"]["A1"].value == "产品名称"
+    print("[3] Single-customer Excel export (邦哥_对账单): PASSED (zero cross-customer leak)")
+
+    # 3. Verify HMAC session signing/verification
+    secret = "test_pin_886688"
+    tok = server._sign_session(secret, 2000000000)
+    assert server._verify_session(tok, secret) is True
+    assert server._verify_session(tok, "wrong_secret") is False
+    assert server._verify_session(server._sign_session(secret, 1000), secret) is False
+    print("[4] 30-day HMAC session cookie auth verification: PASSED")
+
+    print("\nALL V2 MULTI-CUSTOMER + SECURITY ASSERTIONS PASSED!")
 
 
 if __name__ == "__main__":

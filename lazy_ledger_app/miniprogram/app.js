@@ -1,7 +1,7 @@
 App({
   globalData: {
-    // 局域网测试默认连电脑 IP；挂公网 HTTPS 后改为你的域名即可发体验版/正式版
-    apiBase: "http://192.168.10.167:8899",
+    // 默认指向你的新加坡 24 小时 HTTPS 二级域名（不干扰主站 ERP）
+    apiBase: "https://jz.vnoms88.cfd",
     apiToken: ""
   },
   onLaunch() {

@@ -1,0 +1,9 @@
+# 如果你的新加坡服务器使用 Caddy，只需在现有 Caddyfile 末尾追加以下 6 行并 reload，自动签发 HTTPS！
+jz.vnoms88.cfd {
+    encode gzip
+    reverse_proxy 127.0.0.1:8899 {
+        transport http {
+            read_timeout 120s
+        }
+    }
+}

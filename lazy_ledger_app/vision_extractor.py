@@ -6,14 +6,15 @@ import io
 import json
 import os
 import re
-import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
 
 from PIL import Image
 
-ROOT_DIR = Path(__file__).resolve().parent.parent
+APP_DIR = Path(__file__).resolve().parent
+ROOT_DIR = APP_DIR.parent
+VPS_VISION_CFG_PATH = APP_DIR / "data" / "vision_config.json"
 AI_VISION_CFG_PATH = ROOT_DIR / "config" / "ai_vision.json"
 
 EXTRACTION_PROMPT = """你是一位极其严谨的中文批发贸易财务会计助手。
@@ -25,7 +26,7 @@ EXTRACTION_PROMPT = """你是一位极其严谨的中文批发贸易财务会计
   "image_types": ["sales_order" 或 "transfer" 或 "both" 或 "other"],
   "order_date": "下单日期，格式 YYYY-MM-DD，没有则留空字符串",
   "order_no": "系统订单编号/单号，没有则留空字符串",
-  "customer_name": "客户/供应商/往来方名称，没有则留空字符串",
+  "customer_name": "单据上的客户/供应商/往来方名称，没有则留空字符串",
   "warehouse": "发货仓库或物流备注，没有则留空字符串",
   "items": [
     {
@@ -56,26 +57,28 @@ EXTRACTION_PROMPT = """你是一位极其严谨的中文批发贸易财务会计
 
 def _load_vision_chain() -> list[dict[str, Any]]:
     cfg: dict[str, Any] = {}
-    if AI_VISION_CFG_PATH.exists():
-        try:
-            cfg = json.loads(AI_VISION_CFG_PATH.read_text(encoding="utf-8"))
-        except Exception:
-            cfg = {}
+    for p in (VPS_VISION_CFG_PATH, AI_VISION_CFG_PATH):
+        if p.exists():
+            try:
+                cfg = json.loads(p.read_text(encoding="utf-8"))
+                if cfg.get("api_key"):
+                    break
+            except Exception:
+                continue
 
     chain: list[dict[str, Any]] = []
-    if cfg.get("api_key") or os.environ.get("GEMINI_API_KEY"):
+    api_key = str(os.environ.get("GEMINI_API_KEY") or cfg.get("api_key") or "").strip()
+    if api_key:
         provider = str(cfg.get("provider") or "gemini").strip()
-        model = str(cfg.get("model") or "gemini-3.5-flash-lite").strip()
+        model = str(os.environ.get("GEMINI_MODEL") or cfg.get("model") or "gemini-3.5-flash-lite").strip()
         base_url = str(cfg.get("base_url") or "https://generativelanguage.googleapis.com/v1beta").strip()
-        api_key = str(cfg.get("api_key") or os.environ.get("GEMINI_API_KEY") or "").strip()
         if provider == "gemini" and model in ("", "gemini-2.0-flash", "gemini-1.5-flash", "gemini-2.5-flash"):
             model = "gemini-3.5-flash-lite"
         chain.append({"provider": provider, "model": model, "base_url": base_url, "api_key": api_key})
-        # Secondary Gemini flagship fallback if lite fails
-        if provider == "gemini" and model != "gemini-2.5-flash-lite":
+        if provider == "gemini" and model != "gemini-flash-latest":
             chain.append({"provider": "gemini", "model": "gemini-flash-latest", "base_url": base_url, "api_key": api_key})
 
-    # Local RTX 4080 llama-server Qwen2.5-VL-7B fallback
+    # Optional local fallbacks (ignored automatically on VPS if not listening)
     chain.append(
         {
             "provider": "local_vlm_4080",
@@ -85,7 +88,6 @@ def _load_vision_chain() -> list[dict[str, Any]]:
             "_local": True,
         }
     )
-    # Local Ollama fallback
     chain.append(
         {
             "provider": "ollama",
@@ -100,9 +102,7 @@ def _load_vision_chain() -> list[dict[str, Any]]:
 
 def _encode_image_for_vlm(img_bytes: bytes, max_width: int = 1600) -> str:
     im = Image.open(io.BytesIO(img_bytes))
-    if im.mode not in ("RGB", "L"):
-        im = im.convert("RGB")
-    elif im.mode == "L":
+    if im.mode != "RGB":
         im = im.convert("RGB")
     if im.width > max_width:
         new_h = max(1, int(im.height * (max_width / float(im.width))))
@@ -141,10 +141,7 @@ def _call_single_provider(images_b64: list[str], cfg: dict[str, Any], timeout: i
             parts.append({"inline_data": {"mime_type": "image/jpeg", "data": b64}})
         payload = {
             "contents": [{"role": "user", "parts": parts}],
-            "generationConfig": {
-                "temperature": 0.05,
-                "responseMimeType": "application/json",
-            },
+            "generationConfig": {"temperature": 0.05, "responseMimeType": "application/json"},
         }
         req = urllib.request.Request(
             url,
@@ -160,7 +157,6 @@ def _call_single_provider(images_b64: list[str], cfg: dict[str, Any], timeout: i
         text_parts = [p.get("text", "") for p in cands[0].get("content", {}).get("parts", []) if "text" in p]
         return _extract_json_object("\n".join(text_parts))
 
-    # OpenAI-compatible (Local 4080 / Ollama / DashScope)
     content: list[dict[str, Any]] = [{"type": "text", "text": EXTRACTION_PROMPT}]
     for idx, b64 in enumerate(images_b64, 1):
         content.append({"type": "text", "text": f"[图片 {idx}]"})
@@ -173,10 +169,7 @@ def _call_single_provider(images_b64: list[str], cfg: dict[str, Any], timeout: i
     req = urllib.request.Request(
         base_url,
         data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {api_key}",
-        },
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"},
         method="POST",
     )
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({})) if cfg.get("_local") else urllib.request.build_opener()
@@ -214,7 +207,6 @@ def _normalize_and_verify(raw: dict[str, Any], image_count: int, provider_used: 
         if not name and price is None and qty is None and amt is None:
             continue
 
-        # Self-heal missing price/qty/amount
         if price is None and qty and qty > 0 and amt is not None:
             price = round(amt / qty, 4)
         if qty is None and price and price > 0 and amt is not None:
@@ -248,7 +240,6 @@ def _normalize_and_verify(raw: dict[str, Any], image_count: int, provider_used: 
     customer_name = str(raw.get("customer_name") or "").strip()
     warehouse = str(raw.get("warehouse") or "").strip()
 
-    # If ONLY a transfer screenshot was sent (no items), create a placeholder line so it isn't lost
     if not cleaned_items and transfer_amount is not None and transfer_amount > 0:
         label = f"转账待补品名（{transfer_account or transfer_channel or '转账'}）"
         cleaned_items.append(
@@ -325,17 +316,23 @@ def extract_from_images(image_bytes_list: list[bytes]) -> dict[str, Any]:
 
 def format_boss_report(
     *,
+    customer_tag: str,
     extracted: dict[str, Any],
-    grand_total: float,
-    total_item_count: int,
+    customer_total: float,
+    customer_item_count: int,
+    all_grand_total: float,
+    all_item_count: int,
     wps_msg: str = "",
     duplicate_warn: dict[str, Any] | None = None,
 ) -> str:
-    lines: list[str] = ["✅ 懒人记账完成，已写入对账表！"]
+    lines: list[str] = [f"✅ 已记入【{customer_tag}】对账表！"]
     if duplicate_warn:
-        lines.append(f"⚠️ 提醒：检测到疑似重复单（原记录时间 {duplicate_warn.get('created_at', '')}），本次仍已入账，如重复可在表格中一键删除。")
+        lines.append(
+            f"⚠️ 提醒：检测到疑似重复单（原归属「{duplicate_warn.get('customer_tag', '')}」{duplicate_warn.get('created_at', '')}），本次仍已入账，如重复可一键删除。"
+        )
 
     lines.append("━━━━━━━━━━━━━━")
+    lines.append(f"👤 归属客户：{customer_tag}")
     for idx, it in enumerate(extracted.get("items") or [], 1):
         prefix = f"{idx}. " if len(extracted.get("items") or []) > 1 else ""
         unit = it.get("unit") or ""
@@ -347,10 +344,12 @@ def format_boss_report(
             lines.append(f"📐 箱规：{it['box_spec']}")
 
     if extracted.get("order_no") or extracted.get("order_date"):
-        meta = " ｜ ".join(x for x in [extracted.get("order_date"), f"单号 {extracted['order_no']}" if extracted.get("order_no") else ""] if x)
+        meta = " ｜ ".join(
+            x for x in [extracted.get("order_date"), f"单号 {extracted['order_no']}" if extracted.get("order_no") else ""] if x
+        )
         lines.append(f"📋 单据：{meta}")
     if extracted.get("customer_name"):
-        lines.append(f"🏢 往来：{extracted['customer_name']}")
+        lines.append(f"🏢 发货/单据抬头：{extracted['customer_name']}")
 
     status_icon = {
         "matched": "✅",
@@ -361,7 +360,8 @@ def format_boss_report(
     t_acct = f"（{extracted['transfer_account']}）" if extracted.get("transfer_account") else ""
     lines.append(f"💳 核对：{status_icon} {extracted.get('match_note', '')}{t_acct}")
     lines.append("━━━━━━━━━━━━━━")
-    lines.append(f"📊 当前总账共 {total_item_count} 条明细，累计总计：¥{grand_total:,.2f}")
+    lines.append(f"📊 【{customer_tag}】累计 {customer_item_count} 条，小计：¥{customer_total:,.2f}")
+    lines.append(f"🏦 全部客户共 {all_item_count} 条，全盘总计：¥{all_grand_total:,.2f}")
     if wps_msg:
         lines.append(f"☁️ 金山文档：{wps_msg}")
     return "\n".join(lines)

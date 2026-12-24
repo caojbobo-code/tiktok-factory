@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>懒人AI记账助手 · 在线对账表</title>
+  <title>懒人AI记账助手 · 邦哥 / q 分客对账表</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="懒人记账" />
@@ -23,9 +23,7 @@
       --brand-soft: #ecfdf5;
       --accent: #2563eb;
       --warn: #d97706;
-      --warn-soft: #fef3c7;
       --danger: #dc2626;
-      --danger-soft: #fef2f2;
       --radius: 16px;
       --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
     }
@@ -37,6 +35,45 @@
       color: var(--ink);
       padding-bottom: calc(82px + env(safe-area-inset-bottom));
     }
+
+    /* Lock screen */
+    .lock-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: linear-gradient(155deg, #0f172a 0%, #064e3b 100%);
+      color: #fff;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lock-screen.show { display: flex; }
+    .lock-card {
+      width: 100%;
+      max-width: 360px;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 22px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+    .lock-logo {
+      width: 60px; height: 60px; margin: 0 auto 14px; border-radius: 18px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 30px; font-weight: 800;
+    }
+    .lock-card input {
+      width: 100%; padding: 13px 14px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.25); background: rgba(15,23,42,0.55);
+      color: #fff; font-size: 16px; text-align: center; letter-spacing: 2px;
+      margin: 14px 0 12px; outline: none;
+    }
+    .lock-err { color: #fca5a5; font-size: 13px; min-height: 20px; margin-bottom: 8px; }
+
     header.topbar {
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       color: #fff;
@@ -47,7 +84,7 @@
       box-shadow: 0 2px 12px rgba(15, 23, 42, 0.22);
     }
     .topbar-inner {
-      max-width: 1080px;
+      max-width: 1120px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -59,9 +96,9 @@
       width: 38px; height: 38px; border-radius: 11px;
       background: linear-gradient(135deg, #10b981, #059669);
       display: flex; align-items: center; justify-content: center;
-      font-size: 20px; font-weight: 800; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+      font-size: 20px; font-weight: 800;
     }
-    .brand-title h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0.3px; }
+    .brand-title h1 { margin: 0; font-size: 17px; font-weight: 700; }
     .brand-title p { margin: 2px 0 0; font-size: 11.5px; color: #94a3b8; }
     .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .pill-btn {
@@ -78,40 +115,35 @@
       align-items: center;
       gap: 5px;
     }
-    .pill-btn:hover { background: rgba(255,255,255,0.2); }
-    .pill-btn.green { background: #10b981; border-color: #10b981; color: #fff; }
-    .pill-btn.green:hover { background: #059669; }
+    .pill-btn.green { background: #10b981; border-color: #10b981; }
 
-    .container {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 16px;
-    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 16px; }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    /* Summary KPI strip */
-    .kpi-grid {
+    /* Customer KPI strip */
+    .cust-kpi-strip {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
       gap: 10px;
       margin-bottom: 14px;
     }
-    @media (max-width: 720px) {
-      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-    }
     .kpi {
       background: var(--card);
-      border: 1px solid var(--border);
+      border: 2px solid var(--border);
       border-radius: 14px;
       padding: 12px 14px;
       box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.12s;
     }
-    .kpi .label { font-size: 12px; color: var(--muted); }
-    .kpi .val { font-size: 20px; font-weight: 800; margin-top: 4px; color: var(--ink); }
+    .kpi:hover { transform: translateY(-1px); }
+    .kpi.selected { border-color: var(--brand); background: #f0fdf4; }
+    .kpi .label { font-size: 12px; color: var(--muted); display: flex; align-items: center; justify-content: space-between; }
+    .kpi .val { font-size: 20px; font-weight: 800; margin-top: 4px; color: var(--ink); font-variant-numeric: tabular-nums; }
     .kpi .val.money { color: var(--brand-dark); }
+    .kpi .sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
-    /* Cards */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -130,361 +162,261 @@
     }
     .card-head h2 { margin: 0; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
 
-    /* Upload dropzone */
+    /* Customer Picker Pills */
+    .cust-picker-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .cust-pill {
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .cust-pill.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
+    }
+    .cust-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .voice-hint-ipt {
+      flex: 1;
+      min-width: 180px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      font-size: 13.5px;
+      background: #fff;
+    }
+
     .dropzone {
       border: 2px dashed #10b981;
       background: linear-gradient(180deg, #ecfdf5 0%, #f8fafc 100%);
       border-radius: 16px;
-      padding: 20px 14px;
+      padding: 18px 14px;
       text-align: center;
       cursor: pointer;
       transition: all 0.18s ease;
     }
     .dropzone.dragover { background: #d1fae5; border-color: #047857; transform: scale(1.01); }
-    .dropzone-icon { font-size: 34px; line-height: 1; }
-    .dropzone-title { font-size: 16px; font-weight: 700; margin-top: 8px; color: #065f46; }
-    .dropzone-sub { font-size: 12.5px; color: var(--muted); margin-top: 5px; line-height: 1.5; }
-    .preview-strip {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 12px;
-    }
+    .dropzone-icon { font-size: 30px; line-height: 1; }
+    .dropzone-title { font-size: 15.5px; font-weight: 700; margin-top: 8px; color: #065f46; }
+    .dropzone-sub { font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+    .preview-strip { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
     .preview-item {
-      position: relative;
-      width: 82px;
-      height: 82px;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: #fff;
+      position: relative; width: 78px; height: 78px;
+      border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: #fff;
     }
     .preview-item img { width: 100%; height: 100%; object-fit: cover; }
     .preview-rm {
-      position: absolute; top: 3px; right: 3px;
-      width: 22px; height: 22px; border-radius: 50%;
-      border: none; background: rgba(15,23,42,0.75); color: #fff;
-      font-size: 13px; cursor: pointer; line-height: 22px; padding: 0;
+      position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; border-radius: 50%;
+      border: none; background: rgba(15,23,42,0.75); color: #fff; font-size: 13px; cursor: pointer; padding: 0;
     }
-    .upload-actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 12px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
+    .upload-actions { display: flex; gap: 10px; margin-top: 12px; align-items: center; flex-wrap: wrap; }
+
     .btn {
-      border: none;
-      border-radius: 12px;
-      padding: 11px 16px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: opacity 0.15s, transform 0.1s;
+      border: none; border-radius: 12px; padding: 11px 16px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none;
     }
-    .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 4px 12px rgba(5,150,105,0.28); }
+    .btn-primary { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
     .btn-blue { background: #2563eb; color: #fff; }
     .btn-light { background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; }
     .btn-danger { background: #fee2e2; color: #b91c1c; }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; font-weight: 600; }
 
-    /* Report Box */
     .report-box {
-      display: none;
-      margin-top: 14px;
-      background: #0f172a;
-      color: #f8fafc;
-      border-radius: 14px;
-      padding: 14px 16px;
-      position: relative;
+      display: none; margin-top: 14px; background: #0f172a; color: #f8fafc;
+      border-radius: 14px; padding: 14px 16px;
     }
     .report-box.show { display: block; }
-    .report-pre {
-      margin: 0;
-      white-space: pre-wrap;
-      font-family: inherit;
-      font-size: 13.5px;
-      line-height: 1.65;
-    }
+    .report-pre { margin: 0; white-space: pre-wrap; font-family: inherit; font-size: 13.5px; line-height: 1.65; }
     .report-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(255,255,255,0.12);
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.12);
     }
 
-    /* Online Spreadsheet Table */
-    .sheet-wrap {
-      overflow-x: auto;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      background: #fff;
+    /* Filter tabs above table */
+    .filter-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .ftab {
+      border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;
+      border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
     }
-    table.ledger-table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 600px;
-      font-size: 14px;
-    }
+    .ftab.active { background: #059669; border-color: #059669; color: #fff; }
+
+    .sheet-wrap { overflow-x: auto; border: 1px solid #cbd5e1; border-radius: 12px; background: #fff; }
+    table.ledger-table { width: 100%; border-collapse: collapse; min-width: 680px; font-size: 14px; }
     table.ledger-table thead th {
-      background: #1e293b;
-      color: #fff;
-      padding: 11px 12px;
-      font-weight: 700;
-      text-align: left;
-      white-space: nowrap;
-      border-right: 1px solid #334155;
+      background: #1e293b; color: #fff; padding: 11px 12px; font-weight: 700;
+      text-align: left; white-space: nowrap; border-right: 1px solid #334155;
     }
     table.ledger-table thead th.num,
     table.ledger-table tbody td.num,
     table.ledger-table tfoot td.num { text-align: right; font-variant-numeric: tabular-nums; }
     table.ledger-table tbody td {
-      padding: 10px 12px;
-      border-bottom: 1px solid #e2e8f0;
-      border-right: 1px solid #f1f5f9;
-      vertical-align: middle;
+      padding: 10px 12px; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #f1f5f9; vertical-align: middle;
     }
     table.ledger-table tbody tr:hover { background: #f8fafc; }
     table.ledger-table tfoot td {
-      background: #fef3c7;
-      color: #92400e;
-      font-weight: 800;
-      font-size: 15px;
-      padding: 12px;
-      border-top: 2px solid #f59e0b;
+      background: #fef3c7; color: #92400e; font-weight: 800; font-size: 15px;
+      padding: 12px; border-top: 2px solid #f59e0b;
+    }
+    .inline-cust-sel {
+      border: 1px solid #cbd5e1; border-radius: 999px; padding: 4px 8px;
+      font-size: 12.5px; font-weight: 700; background: #f8fafc; color: #0f172a; cursor: pointer;
     }
     .prod-cell .sub-meta {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-top: 3px;
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      align-items: center;
+      font-size: 11.5px; color: var(--muted); margin-top: 3px;
+      display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
     }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-    }
+    .badge { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .badge.ok { background: #dcfce7; color: #166534; }
     .badge.warn { background: #fef3c7; color: #92400e; }
     .badge.info { background: #e0f2fe; color: #075985; }
     .badge.gray { background: #f1f5f9; color: #475569; }
     .voucher-chip {
-      cursor: pointer;
-      background: #eff6ff;
-      color: #1d4ed8;
-      border: 1px solid #bfdbfe;
-      border-radius: 999px;
-      padding: 2px 8px;
-      font-size: 11px;
-      font-weight: 700;
+      cursor: pointer; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+      border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 700;
     }
     .bank-footer {
-      margin-top: 12px;
-      padding: 12px 14px;
-      background: #f8fafc;
-      border: 1px dashed #cbd5e1;
-      border-radius: 10px;
-      font-size: 13.5px;
-      font-weight: 600;
-      color: #1e293b;
-      line-height: 1.7;
+      margin-top: 12px; padding: 12px 14px; background: #f8fafc;
+      border: 1px dashed #cbd5e1; border-radius: 10px;
+      font-size: 13.5px; font-weight: 600; color: #1e293b; line-height: 1.7;
     }
 
-    /* Form controls */
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     @media (max-width: 680px) { .form-grid { grid-template-columns: 1fr; } }
     .field label { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 5px; }
-    .field input, .field textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 14px;
-      font-family: inherit;
-      background: #fff;
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+      font-size: 14px; font-family: inherit; background: #fff;
     }
     .field textarea.code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px;
-      background: #0f172a;
-      color: #e2e8f0;
-      min-height: 240px;
+      font-size: 12px; background: #0f172a; color: #e2e8f0; min-height: 240px;
     }
     .step-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
-      font-size: 13.5px;
-      line-height: 1.7;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 12px; font-size: 13.5px; line-height: 1.7;
     }
     .step-box code {
-      background: #e2e8f0;
-      padding: 2px 6px;
-      border-radius: 6px;
-      font-size: 12.5px;
-      word-break: break-all;
+      background: #e2e8f0; padding: 2px 6px; border-radius: 6px; font-size: 12.5px; word-break: break-all;
     }
 
-    /* History list */
-    .batch-card {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-      background: #fff;
-    }
+    .batch-card { border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; background: #fff; }
     .batch-thumbs { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
-    .batch-thumbs img {
-      width: 96px; height: 96px; object-fit: cover;
-      border-radius: 10px; border: 1px solid var(--border); cursor: pointer;
-    }
+    .batch-thumbs img { width: 96px; height: 96px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); cursor: pointer; }
 
-    /* Bottom Navigation */
     nav.bottom-nav {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-      z-index: 50;
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); z-index: 50;
     }
     .nav-btn {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 600;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      padding: 4px 10px;
-      cursor: pointer;
-      border-radius: 10px;
+      background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 4px 10px; cursor: pointer; border-radius: 10px;
     }
     .nav-btn span.ico { font-size: 20px; }
     .nav-btn.active { color: var(--brand-dark); background: var(--brand-soft); }
 
-    /* Modal */
     .modal-mask {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.72);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72);
+      z-index: 100; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-mask.open { display: flex; }
     .modal-box {
-      background: #fff;
-      border-radius: 16px;
-      max-width: 780px;
-      width: 100%;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 18px;
+      background: #fff; border-radius: 16px; max-width: 780px; width: 100%;
+      max-height: 90vh; overflow-y: auto; padding: 18px;
     }
     .lightbox-imgs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
     .lightbox-imgs img { width: 100%; border-radius: 10px; border: 1px solid var(--border); }
 
     .toast {
-      position: fixed;
-      top: 76px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0f172a;
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 13.5px;
-      font-weight: 600;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
-      z-index: 200;
-      display: none;
+      position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 13.5px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      z-index: 200; display: none;
     }
     .toast.show { display: block; }
   </style>
 </head>
 <body>
+  <!-- PUBLIC AUTH LOCK SCREEN -->
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-card">
+      <div class="lock-logo">账</div>
+      <h2 style="margin:0;font-size:20px;">懒人AI记账助手</h2>
+      <p style="margin:6px 0 0;font-size:13px;color:#cbd5e1;">输入私人访问口令（本机记住 30 天免重复输）</p>
+      <input type="password" id="lockPasswordIpt" placeholder="请输入访问口令" autocomplete="current-password" />
+      <div class="lock-err" id="lockErr"></div>
+      <button class="btn btn-primary" id="unlockBtn" style="width:100%;">🔓 解锁进入账本</button>
+    </div>
+  </div>
+
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-title">
         <div class="brand-logo">账</div>
         <div>
           <h1>懒人AI记账助手</h1>
-          <p id="topSub">发销售单/转账图 · 自动填表算总计 · 同步金山文档</p>
+          <p id="topSub">邦哥 / q 分客记账 · 发图秒填表 · 同步金山在线文档</p>
         </div>
       </div>
       <div class="top-actions">
         <a id="openWpsTopBtn" href="#" target="_blank" class="pill-btn" style="display:none;">🔗 打开金山文档</a>
-        <a href="/api/export/xlsx" class="pill-btn green">📥 导出 Excel</a>
+        <a id="topExportBtn" href="/api/export/xlsx" class="pill-btn green">📥 导出 Excel</a>
       </div>
     </div>
   </header>
 
   <div class="toast" id="toast"></div>
 
-  <main class="container">
-    <!-- TAB 1: HOME (UPLOAD + ONLINE SPREADSHEET) -->
+  <main class="container" id="mainApp" style="visibility:hidden;">
+    <!-- TAB 1: HOME -->
     <section id="tab-home" class="tab-panel active">
-      <div class="kpi-grid">
-        <div class="kpi">
-          <div class="label">累计总计金额</div>
-          <div class="val money" id="kpiTotal">¥0</div>
-        </div>
-        <div class="kpi">
-          <div class="label">表格明细条数</div>
-          <div class="val" id="kpiCount">0 条</div>
-        </div>
-        <div class="kpi">
-          <div class="label">累计货品数量</div>
-          <div class="val" id="kpiQty">0</div>
-        </div>
-        <div class="kpi">
-          <div class="label">单据×转账核对一致</div>
-          <div class="val" id="kpiMatched">0 批</div>
-        </div>
-      </div>
+      <!-- PER-CUSTOMER ROLLUP CARDS -->
+      <div class="cust-kpi-strip" id="custKpiStrip"></div>
 
-      <!-- UPLOAD CARD -->
+      <!-- UPLOAD CARD WITH 1-TAP CUSTOMER SELECTOR -->
       <div class="card">
         <div class="card-head">
-          <h2>📸 一键发图记账（支持多图同传）</h2>
+          <h2>📸 发图秒记账（先点客户，再选截图）</h2>
           <label style="font-size:12.5px;color:#475569;display:flex;align-items:center;gap:6px;cursor:pointer;">
             <input type="checkbox" id="autoSubmitToggle" checked /> 选完图自动识图入账
           </label>
         </div>
 
+        <div class="cust-picker-row">
+          <span style="font-size:13px;font-weight:700;color:#475569;">记给哪位客户：</span>
+          <div id="uploadCustomerPills" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+          <input id="customerVoiceInput" class="voice-hint-ipt" placeholder="或直接输入/语音说客户名（如：邦哥 / q）" />
+          <button class="btn btn-sm btn-light" id="addCustomerQuickBtn">➕ 新客户</button>
+        </div>
+
         <input type="file" id="fileInput" accept="image/*" multiple style="display:none;" />
         <div class="dropzone" id="dropzone">
           <div class="dropzone-icon">🧾 ➕ 💸</div>
-          <div class="dropzone-title">点这里选择「销售单 + 转账截图」</div>
+          <div class="dropzone-title" id="dropzoneTitle">点这里选图 → 自动记入【邦哥】账本</div>
           <div class="dropzone-sub">
             手机相册可一次多选（销售单 + 微信转账截图一起发，自动核对金额！）<br />
             电脑端支持 <strong>拖拽图片</strong> 或直接 <strong>Ctrl + V 粘贴微信截图</strong>
@@ -494,7 +426,7 @@
         <div class="preview-strip" id="previewStrip"></div>
 
         <div class="upload-actions" id="uploadActions" style="display:none;">
-          <button class="btn btn-primary" id="submitBtn" style="flex:1;">⚡ AI 识图填表并汇报</button>
+          <button class="btn btn-primary" id="submitBtn" style="flex:1;">⚡ AI 识图入账并汇报</button>
           <button class="btn btn-light" id="clearFilesBtn">清空重选</button>
         </div>
 
@@ -510,31 +442,32 @@
       <!-- ONLINE SPREADSHEET CARD -->
       <div class="card">
         <div class="card-head">
-          <h2>📊 在线对账总表（严格按你的表格格式）</h2>
+          <h2 id="tableHeading">📊 在线对账表</h2>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn btn-sm btn-light" id="manualAddBtn">➕ 手动补录</button>
             <button class="btn btn-sm btn-blue" id="syncAllWpsBtn">☁️ 全量同步金山文档</button>
-            <a href="/api/export/xlsx" class="btn btn-sm btn-primary" style="text-decoration:none;">📥 下载原样 Excel</a>
+            <a id="exportCurrentBtn" href="/api/export/xlsx" class="btn btn-sm btn-primary">📥 导出当前 Excel</a>
           </div>
         </div>
+
+        <div class="filter-tabs" id="customerFilterTabs"></div>
 
         <div class="sheet-wrap">
           <table class="ledger-table">
             <thead>
               <tr>
-                <th style="min-width:210px;">产品名称</th>
-                <th class="num" style="width:95px;">价格</th>
+                <th style="width:96px;">客户</th>
+                <th style="min-width:200px;">产品名称</th>
+                <th class="num" style="width:90px;">价格</th>
                 <th class="num" style="width:95px;">数量</th>
-                <th class="num" style="width:125px;">总计</th>
-                <th style="width:120px;">操作</th>
+                <th class="num" style="width:120px;">总计</th>
+                <th style="width:108px;">操作</th>
               </tr>
             </thead>
             <tbody id="ledgerBody"></tbody>
             <tfoot>
               <tr>
-                <td>总计</td>
-                <td></td>
-                <td></td>
+                <td id="tableTotalLabel" colspan="4">总计</td>
                 <td class="num" id="tableGrandTotal">0</td>
                 <td></td>
               </tr>
@@ -546,29 +479,28 @@
       </div>
     </section>
 
-    <!-- TAB 2: HISTORY & VOUCHERS -->
+    <!-- TAB 2: HISTORY -->
     <section id="tab-history" class="tab-panel">
       <div class="card">
         <div class="card-head">
           <h2>📜 AI 记账汇报历史 &amp; 原始凭证库</h2>
-          <span style="font-size:12px;color:var(--muted);">点图片可放大对照原始销售单与转账记录</span>
+          <span style="font-size:12px;color:var(--muted);">按客户自动归档，点击原图放大核对</span>
         </div>
         <div id="historyList"></div>
       </div>
     </section>
 
-    <!-- TAB 3: WPS / JINSHAN DOC SYNC -->
+    <!-- TAB 3: WPS & SECURITY SETTINGS -->
     <section id="tab-wps" class="tab-panel">
       <div class="card">
         <div class="card-head">
-          <h2>☁️ 绑定 WPS / 金山文档在线表格（微信内直接打开看）</h2>
+          <h2>☁️ 绑定 WPS / 金山文档 &amp; 公网安全配置</h2>
         </div>
 
         <div class="step-box">
-          <strong>30 秒一次性绑定步骤：</strong><br />
-          1. 在手机或电脑打开 <strong>金山文档 / WPS</strong>，新建一个空白在线表格（或直接上传刚才导出的 <code>懒人采购对账总表.xlsx</code>）。<br />
-          2. 顶部菜单点 <strong>「效率」→「高级开发」→「AirScript 脚本编辑器」→ 新建脚本</strong>，把下方脚本全文粘贴进去并保存。<br />
-          3. 在脚本编辑器右上角打开 <strong>「Webhook」开关</strong>，把生成的 <code>Webhook 地址</code> 和 <code>AirScript-Token</code> 贴进下面输入框并点保存，以后每发一次照片自动实时写入你的金山在线文档！
+          <strong>分客自动写入金山文档（邦哥 / q 各自独立分表 + 凭证核对明细）：</strong><br />
+          1. 打开你的金山文档在线表格，点 <strong>「效率 → 高级开发 → AirScript 脚本编辑器 → 新建脚本」</strong>，粘贴下方脚本并保存。<br />
+          2. 打开右上角 <strong>「Webhook」开关</strong>，把 <code>Webhook 地址</code> 和 <code>AirScript-Token</code> 填入下面并保存即可！
         </div>
 
         <div class="form-grid">
@@ -581,12 +513,20 @@
             <input id="wpsToken" placeholder="在金山文档 Webhook 面板复制 Token" />
           </div>
           <div class="field">
-            <label>你的金山在线文档分享链接（选填，填完首页出现一键直达按钮）</label>
+            <label>金山在线文档分享链接（选填，首页直达按钮）</label>
             <input id="wpsDocUrl" placeholder="https://www.kdocs.cn/l/xxxxxxxx" />
           </div>
           <div class="field">
-            <label>公网访问密钥（选填，局域网可留空；挂公网时防陌生人访问）</label>
-            <input id="apiTokenInput" placeholder="留空表示局域网免密直连" />
+            <label>公网域名地址（默认你的新加坡二级域名）</label>
+            <input id="publicDomainInput" placeholder="https://jz.vnoms88.cfd" />
+          </div>
+          <div class="field">
+            <label>网页访问口令（公网必设！iPhone 登一次记住 30 天）</label>
+            <input id="accessPasswordInput" placeholder="留空表示免密；公网部署强烈建议设置如 886688" />
+          </div>
+          <div class="field">
+            <label>快捷指令 / 小程序 API Token（选填，不填则复用访问口令）</label>
+            <input id="apiTokenInput" placeholder="用于快捷指令 URL 参数 ?token=xxx" />
           </div>
           <div class="field">
             <label>表底第 1 行（收款账号）</label>
@@ -601,13 +541,13 @@
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
           <button class="btn btn-primary" id="saveSettingsBtn">💾 保存配置</button>
           <button class="btn btn-blue" id="testWpsBtn">🧪 测试连通金山文档</button>
-          <button class="btn btn-light" id="syncAllWpsBtn2">🚀 把当前全部账目推送到金山文档</button>
+          <button class="btn btn-light" id="syncAllWpsBtn2">🚀 全量分表同步到金山文档</button>
         </div>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <h2>📝 金山文档 AirScript 脚本（一键复制粘贴即用）</h2>
+          <h2>📝 金山文档 AirScript 分客脚本（一键复制）</h2>
           <button class="btn btn-sm btn-primary" id="copyAirScriptBtn">📋 一键复制脚本</button>
         </div>
         <div class="field">
@@ -616,58 +556,56 @@
       </div>
     </section>
 
-    <!-- TAB 4: iPHONE SHORTCUT & WECHAT MINIPROGRAM -->
+    <!-- TAB 4: iPHONE SHORTCUT & VPS & MINIPROGRAM -->
     <section id="tab-mobile" class="tab-panel">
       <div class="card">
         <div class="card-head">
-          <h2>📱 方式一：iPhone 添加到桌面（秒变原生苹果 App）</h2>
+          <h2>🌍 新加坡服务器 24 小时公网地址（不干扰 ERP）</h2>
         </div>
         <div class="step-box">
-          1. 保证 iPhone 和这台电脑连在同一个 Wi-Fi，用 <strong>Safari 浏览器</strong>打开：<br />
-          <code id="lanUrlText">http://192.168.10.167:8899</code>
-          <button class="btn btn-sm btn-light" id="copyLanUrlBtn" style="margin-left:6px;">复制地址</button><br />
-          2. 点 Safari 底部中间的 <strong>「分享按钮 ⬆️」→「添加到主屏幕」</strong>。<br />
-          3. 桌面立刻出现「懒人记账」图标，全屏打开像原生苹果软件一样，发图 3 秒入表！
+          • 你的 ERP 继续跑在 <code>https://vnoms88.cfd</code><br />
+          • 记账助手独立跑在：<code id="pubUrlDisplay">https://jz.vnoms88.cfd</code>（本机测试地址：<code id="lanUrlText">http://192.168.10.167:8899</code>）<br />
+          • 新加坡服务器一键部署脚本与 Nginx/Caddy 反代配置已生成在本机：<code>d:\tk视频工作站\lazy_ledger_app\deploy\</code>
         </div>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <h2>⚡ 方式二：苹果「快捷指令」共享菜单一键记账（最懒神技！）</h2>
+          <h2>⚡ iPhone「快捷指令」共享菜单 · 一键选「邦哥 / q」记账</h2>
         </div>
         <div class="step-box">
-          配好后，你在<strong>微信或相册</strong>看到销售单和转账截图，直接点<strong>「分享 → 一键记账」</strong>，连 App 都不用打开！<br /><br />
-          <strong>在 iPhone「快捷指令」App 新建指令（仅 4 步）：</strong><br />
-          ① 顶部点详情 ⓘ → 打开 <strong>「在共享表单中显示」</strong> → 仅勾选 <strong>「图像」</strong>。<br />
-          ② 添加操作：<strong>「Base64 编码」</strong>（输入设为「快捷指令输入」）。<br />
-          ③ 添加操作：<strong>「获取 URL 内容」</strong>：<br />
-          &nbsp;&nbsp;• URL 填：<code id="shortcutApiUrl">http://192.168.10.167:8899/api/ingest?source=ios_shortcut&amp;format=text</code>
+          在微信/相册看到销售单与转账图，点 <strong>「分享 → 一键记账」</strong>，手机直接弹出菜单让你点一下 <strong>「邦哥」或「q」</strong>，3 秒自动填表汇报！<br /><br />
+          <strong>快捷指令 5 步配置：</strong><br />
+          ① 点 ⓘ 开启 <strong>「在共享表单中显示」</strong>（只勾选「图像」）。<br />
+          ② 添加操作：<strong>「Base64 编码」</strong>（输入：`快捷指令输入`）。<br />
+          ③ 添加操作：<strong>「从列表中选取」</strong>（先放一个「列表」包含 <code>邦哥</code> 和 <code>q</code>，或用「听写文本」直接语音说出客户名）。<br />
+          ④ 添加操作：<strong>「获取 URL 内容」</strong>：<br />
+          &nbsp;&nbsp;• URL：<code id="shortcutApiUrl">https://jz.vnoms88.cfd/api/ingest?source=ios_shortcut&amp;format=text</code>
           <button class="btn btn-sm btn-light" id="copyShortcutUrlBtn" style="margin-left:6px;">复制接口</button><br />
-          &nbsp;&nbsp;• 方法选 <strong>POST</strong>，请求体选 <strong>JSON</strong>，添加一个文本字段：键 <code>images_base64</code>，值选上一步的「Base64 编码」。<br />
-          ④ 添加操作：<strong>「显示结果」</strong>（或「显示通知」），传入「URL 的内容」——直接弹出完整记账汇报！
+          &nbsp;&nbsp;• 方法选 <strong>POST</strong>，请求体选 <strong>JSON</strong>，添加 2 个文本字段：<br />
+          &nbsp;&nbsp;&nbsp;&nbsp;1) 键 <code>images_base64</code> → 值选第 ② 步「Base64 编码」<br />
+          &nbsp;&nbsp;&nbsp;&nbsp;2) 键 <code>customer</code> → 值选第 ③ 步「所选项目（邦哥/q）」<br />
+          ⑤ 添加操作：<strong>「显示结果」</strong>（输入：`URL 的内容`），直接弹出记账汇报！
         </div>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <h2>💬 方式三：附赠微信小程序源码（已同步生成）</h2>
+          <h2>💬 附赠微信小程序源码（已升级支持 邦哥 / q 分客）</h2>
         </div>
         <div class="step-box">
-          完整微信小程序工程已保存在本机目录：<br />
-          <code>d:\tk视频工作站\lazy_ledger_app\miniprogram\</code><br /><br />
-          • 用 <strong>微信开发者工具</strong>直接导入该目录即可预览/发体验版。<br />
-          • 开发/局域网调试时，在微信开发者工具右上角「详情 → 本地设置」勾选<strong>「不校验合法域名」</strong>，把 <code>app.js</code> 里的 <code>apiBase</code> 改为你的局域网或公网 HTTPS 地址即可在微信内直接多选照片记账！
+          目录：<code>d:\tk视频工作站\lazy_ledger_app\miniprogram\</code><br />
+          等 <code>https://jz.vnoms88.cfd</code> 挂上 HTTPS 后，把该域名加入微信小程序后台「request 合法域名 / uploadFile 合法域名」，即可微信内随时用！
         </div>
       </div>
     </section>
   </main>
 
-  <!-- BOTTOM NAV -->
   <nav class="bottom-nav">
     <button class="nav-btn active" data-tab="tab-home"><span class="ico">📸</span><span>记账与表格</span></button>
     <button class="nav-btn" data-tab="tab-history"><span class="ico">📜</span><span>汇报与凭证</span></button>
-    <button class="nav-btn" data-tab="tab-wps"><span class="ico">☁️</span><span>金山文档</span></button>
-    <button class="nav-btn" data-tab="tab-mobile"><span class="ico">📱</span><span>苹果/小程序</span></button>
+    <button class="nav-btn" data-tab="tab-wps"><span class="ico">☁️</span><span>金山与安全</span></button>
+    <button class="nav-btn" data-tab="tab-mobile"><span class="ico">📱</span><span>苹果/公网</span></button>
   </nav>
 
   <!-- EDIT / ADD ITEM MODAL -->
@@ -679,32 +617,24 @@
       </div>
       <input type="hidden" id="editItemId" />
       <div class="field" style="margin-bottom:10px;">
+        <label>归属客户</label>
+        <select id="editCustomer"></select>
+      </div>
+      <div class="field" style="margin-bottom:10px;">
         <label>产品名称</label>
         <input id="editName" placeholder="例如：乐奈爆浆芝麻丸100g白盒" />
       </div>
       <div class="form-grid" style="margin-bottom:10px;">
-        <div class="field">
-          <label>价格（单价）</label>
-          <input id="editPrice" type="number" step="any" placeholder="6.2" />
-        </div>
-        <div class="field">
-          <label>数量</label>
-          <input id="editQty" type="number" step="any" placeholder="5040" />
-        </div>
+        <div class="field"><label>价格（单价）</label><input id="editPrice" type="number" step="any" /></div>
+        <div class="field"><label>数量</label><input id="editQty" type="number" step="any" /></div>
       </div>
       <div class="form-grid" style="margin-bottom:10px;">
-        <div class="field">
-          <label>单位（选填）</label>
-          <input id="editUnit" placeholder="盒 / 件 / 箱" />
-        </div>
-        <div class="field">
-          <label>下单日期（选填）</label>
-          <input id="editDate" placeholder="2026-12-22" />
-        </div>
+        <div class="field"><label>单位（选填）</label><input id="editUnit" placeholder="盒 / 件 / 箱" /></div>
+        <div class="field"><label>下单日期（选填）</label><input id="editDate" placeholder="2026-12-22" /></div>
       </div>
       <div class="field" style="margin-bottom:14px;">
         <label>备注（选填）</label>
-        <input id="editNote" placeholder="备注信息" />
+        <input id="editNote" />
       </div>
       <button class="btn btn-primary" id="saveItemModalBtn" style="width:100%;">保存修改</button>
     </div>
@@ -727,13 +657,12 @@
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
 
-    let state = { items: [], batches: [], summary: {}, settings: {}, lan_url: "" };
+    let state = { customers: [], customer_summaries: [], items: [], batches: [], summary: {}, settings: {}, lan_url: "" };
+    let activeFilter = "全部";
+    let uploadCustomer = localStorage.getItem("ll_upload_customer") || "邦哥";
     let selectedFiles = [];
 
-    const fmtMoney = (n) => {
-      const v = Number(n || 0);
-      return v.toLocaleString("zh-CN", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
-    };
+    const fmtMoney = (n) => Number(n || 0).toLocaleString("zh-CN", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
     function showToast(msg) {
@@ -741,13 +670,12 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+      el._t = setTimeout(() => el.classList.remove("show"), 2800);
     }
 
     function openModal(id) { document.getElementById(id).classList.add("open"); }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-    // Tabs
     document.querySelectorAll(".nav-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
@@ -758,8 +686,45 @@
       });
     });
 
+    async function checkAuthAndBoot() {
+      const res = await fetch("/api/auth/status");
+      const data = await res.json();
+      if (data.auth_required && !data.authenticated) {
+        document.getElementById("lockScreen").classList.add("show");
+        document.getElementById("mainApp").style.visibility = "hidden";
+        document.getElementById("lockPasswordIpt").focus();
+        return;
+      }
+      document.getElementById("lockScreen").classList.remove("show");
+      document.getElementById("mainApp").style.visibility = "visible";
+      await loadLedger();
+      await loadAirScript();
+    }
+
+    async function tryUnlock() {
+      const pw = document.getElementById("lockPasswordIpt").value.trim();
+      const errEl = document.getElementById("lockErr");
+      errEl.textContent = "";
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: pw }),
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        errEl.textContent = data.error || "口令错误";
+        return;
+      }
+      document.getElementById("lockPasswordIpt").value = "";
+      await checkAuthAndBoot();
+    }
+    document.getElementById("unlockBtn").onclick = tryUnlock;
+    document.getElementById("lockPasswordIpt").addEventListener("keydown", (e) => { if (e.key === "Enter") tryUnlock(); });
+
     async function loadLedger() {
-      const res = await fetch("/api/ledger");
+      const q = activeFilter && activeFilter !== "全部" ? `?customer=${encodeURIComponent(activeFilter)}` : "";
+      const res = await fetch(`/api/ledger${q}`);
+      if (res.status === 401) return checkAuthAndBoot();
       const data = await res.json();
       if (!data.ok) return showToast(data.error || "加载失败");
       state = data;
@@ -768,26 +733,87 @@
 
     async function loadAirScript() {
       const res = await fetch("/api/wps/script");
+      if (res.status === 401) return;
       const data = await res.json();
       if (data.ok) document.getElementById("airscriptBox").value = data.script;
     }
 
-    function renderAll() {
-      const s = state.summary || {};
-      document.getElementById("kpiTotal").textContent = "¥" + fmtMoney(s.grand_total);
-      document.getElementById("kpiCount").textContent = (s.item_count || 0) + " 条";
-      document.getElementById("kpiQty").textContent = fmtMoney(s.total_quantity);
-      document.getElementById("kpiMatched").textContent = (s.matched_batches || 0) + " 批";
-      document.getElementById("tableGrandTotal").textContent = fmtMoney(s.grand_total);
+    function getEffectiveUploadCustomer() {
+      const typed = document.getElementById("customerVoiceInput").value.trim();
+      return typed || uploadCustomer || "邦哥";
+    }
 
+    function updateDropzoneHint() {
+      const target = getEffectiveUploadCustomer();
+      document.getElementById("dropzoneTitle").textContent = `点这里选图 → 自动记入【${target}】账本`;
+    }
+    document.getElementById("customerVoiceInput").addEventListener("input", updateDropzoneHint);
+
+    function renderAll() {
       const cfg = state.settings || {};
+      const custs = state.customers || [];
+      if (custs.length && !custs.some((c) => c.name === uploadCustomer) && uploadCustomer !== "待归属") {
+        uploadCustomer = custs[0].name;
+      }
+
+      // 1. Customer KPI Strip
+      const strip = document.getElementById("custKpiStrip");
+      const allSum = state.summary || {};
+      let kpiHtml = `
+        <div class="kpi ${activeFilter === "全部" ? "selected" : ""}" onclick="setFilter('全部')">
+          <div class="label"><span>🏦 全部客户总计</span><span>${allSum.all_item_count || 0} 条</span></div>
+          <div class="val money">¥${fmtMoney(allSum.all_grand_total)}</div>
+          <div class="sub">点此看全盘账目</div>
+        </div>`;
+      (state.customer_summaries || []).forEach((cs) => {
+        if (cs.name === "待归属" && cs.item_count === 0) return;
+        kpiHtml += `
+          <div class="kpi ${activeFilter === cs.name ? "selected" : ""}" onclick="setFilter('${esc(cs.name)}')">
+            <div class="label">
+              <span><span class="cust-dot" style="background:${esc(cs.color)};margin-right:5px;"></span>${esc(cs.name)}</span>
+              <span>${cs.item_count} 条</span>
+            </div>
+            <div class="val">¥${fmtMoney(cs.grand_total)}</div>
+            <div class="sub">共 ${fmtMoney(cs.total_quantity)} 件/盒</div>
+          </div>`;
+      });
+      strip.innerHTML = kpiHtml;
+
+      // 2. Upload Customer Pills
+      document.getElementById("uploadCustomerPills").innerHTML = custs.map((c) => `
+        <button type="button" class="cust-pill ${uploadCustomer === c.name ? "active" : ""}" onclick="selectUploadCustomer('${esc(c.name)}')">
+          <span class="cust-dot" style="background:${esc(c.color)}"></span>${esc(c.name)}
+        </button>`).join("");
+      updateDropzoneHint();
+
+      // 3. Filter Tabs above table
+      const filterNames = ["全部", ...custs.map((c) => c.name)];
+      if ((state.customer_summaries || []).some((x) => x.name === "待归属" && x.item_count > 0)) {
+        filterNames.push("待归属");
+      }
+      document.getElementById("customerFilterTabs").innerHTML = filterNames.map((n) => `
+        <button type="button" class="ftab ${activeFilter === n ? "active" : ""}" onclick="setFilter('${esc(n)}')">${n === "全部" ? "全部总账" : "👤 " + esc(n)}</button>`).join("");
+
+      // Table title & export button
+      const isSingle = activeFilter !== "全部";
+      document.getElementById("tableHeading").textContent = isSingle ? `📊 【${activeFilter}】专属对账表` : "📊 全部客户对账总表";
+      document.getElementById("tableTotalLabel").textContent = isSingle ? `【${activeFilter}】总计` : "全部客户总计";
+      document.getElementById("tableGrandTotal").textContent = fmtMoney(allSum.grand_total);
+
+      const exportUrl = isSingle ? `/api/export/xlsx?customer=${encodeURIComponent(activeFilter)}` : "/api/export/xlsx";
+      document.getElementById("exportCurrentBtn").href = exportUrl;
+      document.getElementById("exportCurrentBtn").textContent = isSingle ? `📥 下载「${activeFilter}」专属 Excel` : "📥 下载全客户总表 Excel";
+      document.getElementById("topExportBtn").href = exportUrl;
+
       document.getElementById("bankFooterBox").innerHTML =
         `<div>${esc(cfg.bank_account_line || "")}</div><div>${esc(cfg.bank_holder_line || "")}</div>`;
 
-      // Settings form fill
+      // Settings fields
       document.getElementById("wpsWebhookUrl").value = cfg.wps_webhook_url || "";
       document.getElementById("wpsToken").value = cfg.wps_airscript_token || "";
       document.getElementById("wpsDocUrl").value = cfg.wps_doc_url || "";
+      document.getElementById("publicDomainInput").value = cfg.public_domain || "https://jz.vnoms88.cfd";
+      document.getElementById("accessPasswordInput").value = cfg.access_password || "";
       document.getElementById("apiTokenInput").value = cfg.api_token || "";
       document.getElementById("bankAccountLine").value = cfg.bank_account_line || "";
       document.getElementById("bankHolderLine").value = cfg.bank_holder_line || "";
@@ -800,19 +826,33 @@
         openWpsBtn.style.display = "none";
       }
 
-      if (state.lan_url) {
-        document.getElementById("lanUrlText").textContent = state.lan_url;
-        document.getElementById("shortcutApiUrl").textContent = `${state.lan_url}/api/ingest?source=ios_shortcut&format=text`;
-      }
+      const pubDomain = (cfg.public_domain || "https://jz.vnoms88.cfd").replace(/\/+$/, "");
+      const tokParam = (cfg.api_token || cfg.access_password) ? `&token=${encodeURIComponent(cfg.api_token || cfg.access_password)}` : "";
+      document.getElementById("pubUrlDisplay").textContent = pubDomain;
+      if (state.lan_url) document.getElementById("lanUrlText").textContent = state.lan_url;
+      document.getElementById("shortcutApiUrl").textContent = `${pubDomain}/api/ingest?source=ios_shortcut&format=text${tokParam}`;
 
       renderTable();
       renderHistory();
     }
 
+    window.selectUploadCustomer = function(name) {
+      uploadCustomer = name;
+      localStorage.setItem("ll_upload_customer", name);
+      document.getElementById("customerVoiceInput").value = "";
+      renderAll();
+    };
+
+    window.setFilter = function(name) {
+      activeFilter = name;
+      loadLedger();
+    };
+
     function renderTable() {
       const tbody = document.getElementById("ledgerBody");
+      const custOptions = [...(state.customers || []).map((c) => c.name), "待归属"];
       if (!state.items.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:28px;">暂无明细，快发一张销售单试试！</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:28px;">当前视图暂无明细，点上方选客户发图即可自动入账！</td></tr>`;
         return;
       }
       const statusBadge = (it) => {
@@ -826,12 +866,19 @@
 
       tbody.innerHTML = state.items.map((it) => {
         const vCount = (it.vouchers || []).length;
+        const cTag = it.customer_tag || "待归属";
+        const optsHtml = [...new Set([...custOptions, cTag])].map((opt) =>
+          `<option value="${esc(opt)}" ${opt === cTag ? "selected" : ""}>${esc(opt)}</option>`
+        ).join("");
         const metaBits = [statusBadge(it)];
         if (it.order_date) metaBits.push(`<span>${esc(it.order_date)}</span>`);
         if (it.order_no) metaBits.push(`<span>#${esc(it.order_no)}</span>`);
         if (vCount > 0) metaBits.push(`<button class="voucher-chip" onclick="showItemVouchers(${it.id})">📎 ${vCount}张凭证</button>`);
         return `
           <tr>
+            <td>
+              <select class="inline-cust-sel" onchange="reassignCustomer(${it.id}, this.value)">${optsHtml}</select>
+            </td>
             <td class="prod-cell">
               <div style="font-weight:700;">${esc(it.product_name)}</div>
               <div class="sub-meta">${metaBits.join("")}</div>
@@ -849,10 +896,23 @@
       }).join("");
     }
 
+    window.reassignCustomer = async function(itemId, newTag) {
+      const res = await fetch(`/api/items/${itemId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ customer_tag: newTag }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        await loadLedger();
+        showToast(`✅ 已划归给【${newTag}】`);
+      }
+    };
+
     function renderHistory() {
       const box = document.getElementById("historyList");
       if (!state.batches.length) {
-        box.innerHTML = `<div style="text-align:center;color:#94a3b8;padding:30px;">还没有 AI 识图入账记录，上传销售单和转账截图后会在这里自动留档汇报。</div>`;
+        box.innerHTML = `<div style="text-align:center;color:#94a3b8;padding:30px;">暂无 AI 识图入账历史。</div>`;
         return;
       }
       box.innerHTML = state.batches.map((b) => {
@@ -862,7 +922,7 @@
         return `
           <div class="batch-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-              <strong>批次 #${b.id} · ${esc(b.created_at)}</strong>
+              <strong>👤 ${esc(b.customer_tag || "待归属")} · 批次 #${b.id} · ${esc(b.created_at)}</strong>
               <span class="badge ${b.match_status === "matched" ? "ok" : "warn"}">${esc(b.match_note || b.match_status)}</span>
             </div>
             <pre class="report-pre" style="background:#f8fafc;color:#1e293b;padding:10px 12px;border-radius:10px;border:1px solid #e2e8f0;">${esc(b.report_text)}</pre>
@@ -871,11 +931,10 @@
       }).join("");
     }
 
-    // Voucher lightbox
     window.showItemVouchers = function(itemId) {
       const it = state.items.find((x) => x.id === itemId);
       if (!it || !it.vouchers.length) return;
-      document.getElementById("voucherModalTitle").textContent = `凭证原图 · ${it.product_name}`;
+      document.getElementById("voucherModalTitle").textContent = `【${it.customer_tag || "待归属"}】凭证原图 · ${it.product_name}`;
       document.getElementById("voucherModalMeta").innerHTML =
         `单价 ¥${fmtMoney(it.unit_price)} × 数量 ${fmtMoney(it.quantity)} = <strong>¥${fmtMoney(it.line_total)}</strong>` +
         (it.order_no ? ` ｜ 单号：${esc(it.order_no)}` : "") +
@@ -889,7 +948,7 @@
     window.showBatchVouchers = function(batchId) {
       const b = state.batches.find((x) => x.id === batchId);
       if (!b) return;
-      document.getElementById("voucherModalTitle").textContent = `批次 #${b.id} 原始凭证`;
+      document.getElementById("voucherModalTitle").textContent = `【${b.customer_tag || "待归属"}】批次 #${b.id} 原始凭证`;
       document.getElementById("voucherModalMeta").textContent = b.match_note || "";
       document.getElementById("voucherModalImgs").innerHTML = (b.vouchers || []).map((v) =>
         `<a href="/vouchers/${encodeURIComponent(v.filename)}" target="_blank"><img src="/vouchers/${encodeURIComponent(v.filename)}" /></a>`
@@ -897,15 +956,29 @@
       openModal("voucherModal");
     };
 
-    // File select / drop / paste
+    // Quick add new customer
+    document.getElementById("addCustomerQuickBtn").onclick = async () => {
+      const name = (prompt("输入新客户简称（例如：老王 / 阿明）：") || "").trim();
+      if (!name) return;
+      const res = await fetch("/api/customers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        uploadCustomer = name;
+        localStorage.setItem("ll_upload_customer", name);
+        await loadLedger();
+        showToast(`✅ 已新增客户【${name}】`);
+      }
+    };
+
+    // Upload handling
     const fileInput = document.getElementById("fileInput");
     const dropzone = document.getElementById("dropzone");
-
     dropzone.addEventListener("click", () => fileInput.click());
-    fileInput.addEventListener("change", (e) => {
-      addFiles(Array.from(e.target.files || []));
-      fileInput.value = "";
-    });
+    fileInput.addEventListener("change", (e) => { addFiles(Array.from(e.target.files || [])); fileInput.value = ""; });
     dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
     dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
     dropzone.addEventListener("drop", (e) => {
@@ -921,19 +994,14 @@
           if (f) imgs.push(f);
         }
       }
-      if (imgs.length) {
-        addFiles(imgs);
-        showToast(`已粘贴 ${imgs.length} 张截图`);
-      }
+      if (imgs.length) { addFiles(imgs); showToast(`已粘贴 ${imgs.length} 张截图`); }
     });
 
     function addFiles(files) {
       if (!files.length) return;
       selectedFiles.push(...files);
       renderPreviews();
-      if (document.getElementById("autoSubmitToggle").checked) {
-        submitSelectedFiles();
-      }
+      if (document.getElementById("autoSubmitToggle").checked) submitSelectedFiles();
     }
 
     function renderPreviews() {
@@ -955,51 +1023,53 @@
       });
       bar.style.display = selectedFiles.length ? "flex" : "none";
     }
-
-    document.getElementById("clearFilesBtn").onclick = () => {
-      selectedFiles = [];
-      renderPreviews();
-    };
+    document.getElementById("clearFilesBtn").onclick = () => { selectedFiles = []; renderPreviews(); };
 
     async function submitSelectedFiles() {
       if (!selectedFiles.length) return showToast("请先选择图片");
+      const targetCustomer = getEffectiveUploadCustomer();
       const btn = document.getElementById("submitBtn");
       btn.disabled = true;
-      btn.textContent = "⏳ AI 正在识别单据并核对转账...";
+      btn.textContent = `⏳ 正在识图并记入【${targetCustomer}】...`;
       try {
         const fd = new FormData();
         fd.append("source", "pwa");
+        fd.append("customer", targetCustomer);
         selectedFiles.forEach((f, i) => fd.append("files", f, f.name || `photo_${i+1}.jpg`));
-        const res = await fetch("/api/ingest?source=pwa", { method: "POST", body: fd });
+        const res = await fetch(`/api/ingest?source=pwa&customer=${encodeURIComponent(targetCustomer)}`, { method: "POST", body: fd });
         const data = await res.json();
-        if (!data.ok) {
-          showToast(data.error || "识别失败");
-          return;
-        }
+        if (!data.ok) return showToast(data.error || "识别失败");
         document.getElementById("reportPre").textContent = data.report_text;
         document.getElementById("reportBox").classList.add("show");
         selectedFiles = [];
+        document.getElementById("customerVoiceInput").value = "";
         renderPreviews();
         await loadLedger();
-        showToast("✅ 已识别入账并更新表格！");
+        showToast(`✅ 已记入【${data.customer_tag}】并更新表格！`);
       } catch (e) {
         showToast("上传失败：" + e.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "⚡ AI 识图填表并汇报";
+        btn.textContent = "⚡ AI 识图入账并汇报";
       }
     }
     document.getElementById("submitBtn").onclick = submitSelectedFiles;
-
     document.getElementById("copyReportBtn").onclick = async () => {
       await navigator.clipboard.writeText(document.getElementById("reportPre").textContent);
       showToast("已复制汇报，可直接粘贴发微信");
     };
 
-    // Edit / Add / Delete items
+    // Modal edit/add
+    function populateCustomerSelect(selectedVal) {
+      const sel = document.getElementById("editCustomer");
+      const names = [...new Set([...(state.customers || []).map((c) => c.name), "待归属", selectedVal].filter(Boolean))];
+      sel.innerHTML = names.map((n) => `<option value="${esc(n)}" ${n === selectedVal ? "selected" : ""}>${esc(n)}</option>`).join("");
+    }
+
     document.getElementById("manualAddBtn").onclick = () => {
       document.getElementById("itemModalTitle").textContent = "手动补录一行";
       document.getElementById("editItemId").value = "";
+      populateCustomerSelect(activeFilter !== "全部" ? activeFilter : uploadCustomer);
       document.getElementById("editName").value = "";
       document.getElementById("editPrice").value = "";
       document.getElementById("editQty").value = "";
@@ -1014,6 +1084,7 @@
       if (!it) return;
       document.getElementById("itemModalTitle").textContent = "编辑货品明细";
       document.getElementById("editItemId").value = String(it.id);
+      populateCustomerSelect(it.customer_tag || "待归属");
       document.getElementById("editName").value = it.product_name || "";
       document.getElementById("editPrice").value = it.unit_price ?? "";
       document.getElementById("editQty").value = it.quantity ?? "";
@@ -1026,6 +1097,7 @@
     document.getElementById("saveItemModalBtn").onclick = async () => {
       const id = document.getElementById("editItemId").value;
       const payload = {
+        customer_tag: document.getElementById("editCustomer").value,
         product_name: document.getElementById("editName").value.trim(),
         unit_price: Number(document.getElementById("editPrice").value || 0),
         quantity: Number(document.getElementById("editQty").value || 0),
@@ -1048,18 +1120,17 @@
       if (!confirm("确定从表格中删除这一行吗？")) return;
       const res = await fetch(`/api/items/${id}`, { method: "DELETE" });
       const data = await res.json();
-      if (data.ok) {
-        await loadLedger();
-        showToast("已删除该行");
-      }
+      if (data.ok) { await loadLedger(); showToast("已删除该行"); }
     };
 
-    // Settings & WPS sync
+    // Settings & WPS
     document.getElementById("saveSettingsBtn").onclick = async () => {
       const payload = {
         wps_webhook_url: document.getElementById("wpsWebhookUrl").value.trim(),
         wps_airscript_token: document.getElementById("wpsToken").value.trim(),
         wps_doc_url: document.getElementById("wpsDocUrl").value.trim(),
+        public_domain: document.getElementById("publicDomainInput").value.trim() || "https://jz.vnoms88.cfd",
+        access_password: document.getElementById("accessPasswordInput").value.trim(),
         api_token: document.getElementById("apiTokenInput").value.trim(),
         bank_account_line: document.getElementById("bankAccountLine").value.trim(),
         bank_holder_line: document.getElementById("bankHolderLine").value.trim(),
@@ -1067,6 +1138,10 @@
       const res = await fetch("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const data = await res.json();
       if (data.ok) {
+        if (payload.access_password) {
+          // Auto-issue session cookie for current browser so saving password doesn't kick out the owner
+          await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: payload.access_password }) });
+        }
         await loadLedger();
         showToast("✅ 配置已保存！");
       }
@@ -1086,7 +1161,7 @@
     };
 
     async function runFullWpsSync() {
-      showToast("⏳ 正在全量推送到金山文档...");
+      showToast("⏳ 正在按客户分表推送到金山文档...");
       const res = await fetch("/api/wps/sync-all", { method: "POST" });
       const data = await res.json();
       showToast((data.ok ? "✅ " : "⚠️ ") + data.message);
@@ -1097,19 +1172,14 @@
 
     document.getElementById("copyAirScriptBtn").onclick = async () => {
       await navigator.clipboard.writeText(document.getElementById("airscriptBox").value);
-      showToast("✅ 已复制金山文档 AirScript 脚本！");
-    };
-    document.getElementById("copyLanUrlBtn").onclick = async () => {
-      await navigator.clipboard.writeText(document.getElementById("lanUrlText").textContent);
-      showToast("已复制手机访问网址");
+      showToast("✅ 已复制金山文档分客脚本！");
     };
     document.getElementById("copyShortcutUrlBtn").onclick = async () => {
       await navigator.clipboard.writeText(document.getElementById("shortcutApiUrl").textContent);
       showToast("已复制苹果快捷指令接口地址");
     };
 
-    loadLedger();
-    loadAirScript();
+    checkAuthAndBoot();
   </script>
 </body>
 </html>

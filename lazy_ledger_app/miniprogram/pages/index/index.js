@@ -12,6 +12,9 @@ Page({
     showSettings: false,
     uploading: false,
     lastReport: "",
+    customers: [{ name: "邦哥" }, { name: "q" }],
+    uploadCustomer: "邦哥",
+    activeFilter: "全部",
     items: [],
     summary: { item_count: 0, grand_total_fmt: "0" },
     settings: {}
@@ -41,6 +44,14 @@ Page({
     this.setData({ apiToken: e.detail.value.trim() });
   },
 
+  pickUploadCustomer(e) {
+    this.setData({ uploadCustomer: e.currentTarget.dataset.name });
+  },
+
+  switchFilter(e) {
+    this.setData({ activeFilter: e.currentTarget.dataset.name }, () => this.fetchLedger());
+  },
+
   saveApiConfig() {
     const base = this.data.apiBase.replace(/\/+$/, "");
     app.globalData.apiBase = base;
@@ -53,10 +64,11 @@ Page({
   },
 
   fetchLedger() {
-    const { apiBase, apiToken } = this.data;
+    const { apiBase, apiToken, activeFilter } = this.data;
+    const q = activeFilter && activeFilter !== "全部" ? `?customer=${encodeURIComponent(activeFilter)}` : "";
     return new Promise((resolve) => {
       wx.request({
-        url: `${apiBase}/api/ledger`,
+        url: `${apiBase}/api/ledger${q}`,
         method: "GET",
         header: apiToken ? { "X-API-Token": apiToken } : {},
         success: (res) => {
@@ -71,18 +83,19 @@ Page({
             };
             const latestBatch = (res.data.batches || [])[0];
             this.setData({
+              customers: res.data.customers && res.data.customers.length ? res.data.customers : this.data.customers,
               items,
               summary,
               settings: res.data.settings || {},
               lastReport: this.data.lastReport || (latestBatch ? latestBatch.report_text : "")
             });
           } else {
-            wx.showToast({ title: (res.data && res.data.error) || "获取失败", icon: "none" });
+            wx.showToast({ title: (res.data && res.data.error) || "获取失败，请检查口令", icon: "none" });
           }
           resolve();
         },
         fail: () => {
-          wx.showToast({ title: "无法连接服务器，请检查接口设置", icon: "none" });
+          wx.showToast({ title: "无法连接服务器，请检查地址", icon: "none" });
           resolve();
         }
       });
@@ -102,11 +115,11 @@ Page({
   },
 
   async uploadBatch(filePaths) {
-    const { apiBase, apiToken } = this.data;
+    const { apiBase, apiToken, uploadCustomer } = this.data;
     const headers = apiToken ? { "X-API-Token": apiToken } : {};
     const batchKey = "mp_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
     this.setData({ uploading: true });
-    wx.showLoading({ title: "AI识图核对中...", mask: true });
+    wx.showLoading({ title: `识图记入【${uploadCustomer}】...`, mask: true });
 
     try {
       for (let i = 0; i < filePaths.length; i++) {
@@ -132,7 +145,7 @@ Page({
           url: `${apiBase}/api/stage/commit`,
           method: "POST",
           header: { "Content-Type": "application/json", ...headers },
-          data: { batch_key: batchKey, source: "miniprogram" },
+          data: { batch_key: batchKey, source: "miniprogram", customer: uploadCustomer },
           success: (r) => {
             if (r.data && r.data.ok) resolve(r.data);
             else reject(new Error((r.data && r.data.error) || "AI识别失败"));
@@ -143,7 +156,7 @@ Page({
 
       this.setData({ lastReport: result.report_text || "" });
       await this.fetchLedger();
-      wx.showToast({ title: "入账成功！", icon: "success" });
+      wx.showToast({ title: `已记入${uploadCustomer}！`, icon: "success" });
     } catch (err) {
       wx.showModal({
         title: "记账失败",
