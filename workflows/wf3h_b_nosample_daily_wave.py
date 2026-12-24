@@ -190,9 +190,19 @@ def run_wave(max_batches: int = 2, batch_size: int = 40, cdp_port: int = 9223) -
                         results.append({"sku": cfg["sku"], "keyword": kw, "sent": False, "note": "no_fresh_creators"})
                         continue
 
+                    wf3._dismiss_right_rail(page)
                     batch_btn = page.locator("button:has-text('批量邀请')").first
-                    if batch_btn.count() > 0:
-                        batch_btn.evaluate("el => el.click()")
+                    batch_btn.wait_for(state="visible", timeout=8000)
+                    batch_btn.evaluate("el => el.click()")
+                    page.wait_for_timeout(1500)
+                    modal = page.locator("[role='dialog'], .arco-modal, body > div").last
+                    create_tab = modal.get_by_text("创建新邀请", exact=True)
+                    if create_tab.count() > 0:
+                        create_tab.evaluate("el => el.click()")
+                        page.wait_for_timeout(800)
+                    modal_inv_btn = modal.get_by_role("button", name="邀请", exact=True)
+                    if modal_inv_btn.count() > 0:
+                        modal_inv_btn.evaluate("el => el.click()")
                     else:
                         page.get_by_role("button", name="邀请", exact=True).last.evaluate("el => el.click()")
                     page.wait_for_url("**/target-invitation/create**", timeout=25000)
