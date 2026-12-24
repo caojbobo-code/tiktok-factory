@@ -643,6 +643,11 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn("Batch invite", wf3h_src)
         self.assertIn("oval_face_sponge_vn", wf3h_src)
         self.assertIn("laptop_stand_mini_vn", wf3h_src)
+        self.assertNotIn("text=创建新邀请, text=", wf3h_src, "Invalid Playwright comma-separated text= selector!")
+
+        wf22b_src = (ROOT / "workflows" / "wf22b_fastmoss_blueocean_5wave.py").read_text(encoding="utf-8")
+        self.assertNotIn('"普通会员"', wf22b_src, "Free tier '普通会员' must not be treated as paid VIP badge")
+        self.assertIn("mark_resolved", wf22b_src)
 
         wf31_src = (ROOT / "workflows" / "wf31_zalo_web_koc_cs.py").read_text(encoding="utf-8")
         self.assertIn("fetch_limit = max(remaining_quota * 3", wf31_src)
