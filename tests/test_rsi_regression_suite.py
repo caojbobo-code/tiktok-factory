@@ -1,0 +1,215 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+TikTok Factory Engineering RSI V1.0 — Automated Anti-Regression Test Suite
+(`tests/test_rsi_regression_suite.py`).
+
+Locks down EVERY real production bug we encountered across C店, B店, Zalo, and Video Factory
+so the same bug can NEVER regress silently — plus meta-tests verifying the RSI telemetry collector itself!
+Runs in <3 seconds with ZERO browser or network dependencies.
+"""
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "engine"))
+sys.path.insert(0, str(ROOT / "workflows"))
+
+import rsi_telemetry as rsi  # noqa: E402
+import gncn_affiliate_and_zalo_outreach as gncn  # noqa: E402
+import gncn_zalo_friends_c_push as zpush  # noqa: E402
+import wf29e_half_card_remix_studio as wf29e  # noqa: E402
+import wf17_sku_packs as wf17_packs  # noqa: E402
+
+
+class TestRSIMetaTelemetry(unittest.TestCase):
+    """Meta-tests: verify the error-collector ITSELF doesn't lose concurrent logs or double-count (AI Change 4.6.2!)."""
+
+    def test_01_concurrent_writes_zero_loss_and_exact_dedup(self):
+        with tempfile.TemporaryDirectory() as td:
+            db = Path(td) / "meta_test.db"
+            errs = []
+
+            def _worker(idx: int):
+                try:
+                    for k in range(5):
+                        rsi.record_event(
+                            "unit_wf", "step_a",
+                            f"Timeout waiting for element id 77225170194763794{idx}{k}",
+                            category="UI_TIMEOUT", severity="P1", db_path=db,
+                        )
+                except Exception as exc:
+                    errs.append(exc)
+
+            threads = [threading.Thread(target=_worker, args=(i,)) for i in range(6)]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join()
+
+            self.assertEqual(errs, [], f"Concurrent telemetry write failed: {errs}")
+            chk = rsi.self_check(db)
+            self.assertTrue(chk["ok"], f"Self-check failed: {chk}")
+            issues = rsi.list_issues(db_path=db)
+            # All 30 writes share the SAME normalized root cause -> MUST dedup to 1 issue with occurrences == 30!
+            self.assertEqual(len(issues), 1)
+            self.assertEqual(issues[0]["occurrences"], 30)
+
+    def test_02_fixed_issue_auto_reopens_as_regressed(self):
+        with tempfile.TemporaryDirectory() as td:
+            db = Path(td) / "regress_test.db"
+            fp = rsi.record_event("wf_x", "parse", "KeyError: foo", db_path=db)
+            self.assertTrue(rsi.mark_resolved(fp, "Fixed missing key", "test_02", db_path=db))
+            self.assertEqual(len(rsi.list_issues(db_path=db)), 0)
+            # If the exact bug ever comes back, status MUST flip to 'regressed'!
+            rsi.record_event("wf_x", "parse", "KeyError: foo", db_path=db)
+            reopened = rsi.list_issues(db_path=db)
+            self.assertEqual(len(reopened), 1)
+            self.assertEqual(reopened[0]["status"], "regressed")
+
+    def test_03_red_zone_vs_green_zone_classification(self):
+        self.assertEqual(rsi.classify_fix_zone("gncn_outreach", "captcha", "CAPTCHA", "slider"), "HUMAN_GATE_RED")
+        self.assertEqual(rsi.classify_fix_zone("wf12", "budget", "ROI", "gmv_max roi_floor"), "HUMAN_GATE_RED")
+        self.assertEqual(rsi.classify_fix_zone("wf29e", "overlay", "CODE_EXCEPTION", "PIL alpha hole"), "AUTO_FIX_GREEN")
+
+    def test_03b_snapshot_harvester_prevents_double_counting(self):
+        with tempfile.TemporaryDirectory() as td:
+            db = Path(td) / "snap_test.db"
+            r1, fp1 = rsi.record_snapshot_event(
+                "zalo_err", "pid1|timeout_a", "zalo_daemon", "poll", "timeout_a", db_path=db
+            )
+            r2, fp2 = rsi.record_snapshot_event(
+                "zalo_err", "pid1|timeout_a", "zalo_daemon", "poll", "timeout_a", db_path=db
+            )
+            r3, fp3 = rsi.record_snapshot_event(
+                "zalo_err", "pid2|timeout_a", "zalo_daemon", "poll", "timeout_a", db_path=db
+            )
+            self.assertTrue(r1)
+            self.assertFalse(r2)
+            self.assertTrue(r3)
+            self.assertEqual(fp1, fp3)
+            self.assertEqual(fp2, "")
+            issues = rsi.list_issues(db_path=db)
+            self.assertEqual(len(issues), 1)
+            self.assertEqual(issues[0]["occurrences"], 2)
+
+
+class TestCShopSafetyAndOutreach(unittest.TestCase):
+    """Locks down C店 L0 ZERO-AD-ACCOUNT redline and parallel ledger merge safety."""
+
+    def test_04_c_shop_l0_zero_ads_guard(self):
+        for bad_url in (
+            "https://ads.tiktok.com/i18n/perf",
+            "https://seller-vn.tiktok.com/ads-creation/dashboard?shop_region=VN",
+            "https://seller-vn.tiktok.com/promotion/ads?shop_region=VN",
+            "https://seller-vn.tiktok.com/gmv-max/create",
+        ):
+            with self.assertRaises(RuntimeError):
+                gncn.assert_safe_url(bad_url)
+        # Affiliate center & seller profile MUST remain allowed
+        gncn.assert_safe_url("https://seller-vn.tiktok.com/affiliate/collaboration/target-invitation/create?shop_region=VN")
+        gncn.assert_safe_url("https://seller-vn.tiktok.com/profile/seller-profile-v2?shop_region=VN")
+
+    def test_05_parallel_ledger_save_never_overwrites_target_or_zalo(self):
+        with tempfile.TemporaryDirectory() as td:
+            orig_path = gncn.OUTREACH_LEDGER_PATH
+            try:
+                gncn.OUTREACH_LEDGER_PATH = Path(td) / "ledger.json"
+                # Process A writes target batch + invited handles
+                gncn._save_ledger({
+                    "invited_handles": ["creator_a", "creator_b"],
+                    "target_batches": [{"plan_name": "B6", "ts": "t1", "invitation_id": "111", "sent": True}],
+                    "zalo_added_phones": [],
+                })
+                # Process B (stale snapshot without B6!) writes a new Zalo phone
+                gncn._save_ledger({
+                    "invited_handles": ["creator_a"],
+                    "target_batches": [],
+                    "zalo_added_phones": ["0901234567"],
+                })
+                merged = gncn._load_ledger()
+                self.assertIn("creator_b", merged["invited_handles"])
+                self.assertIn("0901234567", merged["zalo_added_phones"])
+                self.assertEqual(len(merged["target_batches"]), 1)
+                self.assertEqual(merged["target_batches"][0]["invitation_id"], "111")
+            finally:
+                gncn.OUTREACH_LEDGER_PATH = orig_path
+
+
+class TestZaloAntiSpamAndLinkMatching(unittest.TestCase):
+    """Locks down Zalo non-breaking-space filtering and Vietnamese product number/slang matching."""
+
+    def test_06_nbsp_stranger_and_system_chats_skipped(self):
+        for raw_name in ("Tin\u00a0nhắn\u00a0từ\u00a0người\u00a0lạ", "Cloud\u00a0của\u00a0tôi", "Truyền\u00a0File"):
+            norm = raw_name.replace("\u00a0", " ").lower()
+            self.assertTrue(any(tok in norm for tok in zpush.SKIP_NAME_TOKENS), f"Failed to skip {raw_name!r}")
+
+    def test_07_vietnamese_product_interest_matching_and_no_false_numbers(self):
+        # Teen slang from real creator Trần Yến: 'Lượt th' -> #2 Comb!
+        self.assertEqual(zpush.detect_requested_nums("E chon một mau Lượt th"), [2])
+        self.assertEqual(zpush.detect_requested_nums("Cho e xin mã 1, 3 và 5 ạ"), [1, 3, 5])
+        self.assertEqual(zpush.detect_requested_nums("Em lấy cả 6 mã luôn nhé shop"), [1, 2, 3, 4, 5, 6])
+        # Must NOT misread '24h' or '15%' or '10x15cm' as product numbers 1-6!
+        self.assertEqual(zpush.detect_requested_nums("Giao 24h hoa hồng 15% nha"), [])
+
+
+class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
+    """Locks down PIL alpha-blending integrity, dishcloth 1-layer rule, AI-clip ban, and SKU routing."""
+
+    def test_08_wf29e_all_4_themes_have_zero_alpha_black_holes(self):
+        with tempfile.TemporaryDirectory() as td:
+            for sku, packs in wf29e.HALF_CARD_PACKS.items():
+                pk = packs[0]
+                out_png = Path(td) / f"{sku}_{pk['theme']}.png"
+                wf29e.render_bottom_editorial_overlay(pk, out_png)
+                arr = np.asarray(Image.open(out_png).convert("RGBA"))
+                # Bottom card zone (y=850..1260) MUST have solid alpha=255 everywhere (zero alpha-erased black holes!)
+                bottom_alpha_min = int(arr[850:1260, :, 3].min())
+                self.assertEqual(bottom_alpha_min, 255, f"Alpha hole detected in {sku}/{pk['theme']} (min={bottom_alpha_min})")
+                # Top transparent zone (y=0..690) MUST stay 100% transparent so top 65% real video shows cleanly!
+                self.assertEqual(int(arr[0:690, :, 3].max()), 0)
+
+    def test_09_dishcloth_never_claims_forbidden_2_lop_or_old_prices(self):
+        for pk in wf29e.HALF_CARD_PACKS["dishcloth_zero_vn"]:
+            blob = " ".join([pk["headline"], *pk["sublines"], *pk["beats"], pk["caption_vi"]]).lower()
+            self.assertNotIn("2 lớp", blob, "L0 Violation: 1-layer dishcloth must NEVER claim '2 lớp'!")
+            self.assertNotIn("13k", blob, "L0 Violation: disabled 5-pc 13K price detected!")
+            self.assertNotIn("25k", blob, "L0 Violation: outdated 25K price detected!")
+
+    def test_10_ai_clip_prefixes_always_blocked(self):
+        for nm in ("muse_3lock_demo_01.mp4", "dirty_4080_02.mp4", "ai_hook_03.mp4", "wf26c_test.mp4"):
+            self.assertTrue(nm.lower().startswith(wf29e.AI_PREFIXES))
+
+    def test_11_wf17_sku_packs_resolve_new_hero_skus(self):
+        k1, h1, _ = wf17_packs.resolve_sku_pack("nano_hair_remover_vn")
+        k2, h2, _ = wf17_packs.resolve_sku_pack("volume_magic_comb_vn")
+        k3, h3, _ = wf17_packs.resolve_sku_pack("bathroom_magic_eraser_vn")
+        self.assertEqual(k1, "nano_hair_remover_vn")
+        self.assertGreaterEqual(len(h1), 3)
+        self.assertEqual(k2, "volume_magic_comb_vn")
+        self.assertGreaterEqual(len(h2), 3)
+        self.assertEqual(k3, "bathroom_magic_eraser_vn")
+        self.assertGreaterEqual(len(h3), 6)
+
+    def test_12_07b_auditor_recognizes_new_beauty_skus_and_half_card_mode(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("aud07b", ROOT / "engine" / "07b_funnel_director_auditor.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        cat_n8, _ = mod.resolve_category_rulepack("nano_hair_remover_vn")
+        cat_06, _ = mod.resolve_category_rulepack("volume_magic_comb_vn")
+        self.assertEqual(cat_n8, "beauty_personal_care")
+        self.assertEqual(cat_06, "beauty_personal_care")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

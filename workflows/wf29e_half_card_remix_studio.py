@@ -62,6 +62,10 @@ except Exception:
 import clip_usage_ledger as clip_ledger  # noqa: E402
 import caption_dedup_ledger as cdl  # noqa: E402
 import vn_voice_bank as vvb  # noqa: E402
+try:
+    import rsi_telemetry as rsi  # noqa: E402
+except Exception:
+    rsi = None  # type: ignore
 
 FFMPEG = shutil.which("ffmpeg") or imageio_ffmpeg.get_ffmpeg_exe()
 VN_TZ = timezone(timedelta(hours=7))
@@ -480,6 +484,8 @@ def render_bottom_editorial_overlay(pack: dict[str, Any], out_png: Path) -> None
         f_head = _font(31, bold=True)
         hl_words = [w.upper() for w in (pack.get("highlight_words") or [])]
         head_lines = _wrap_text(draw, pack["headline"].upper(), f_head, max_w)
+        txt_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        tdraw = ImageDraw.Draw(txt_layer, "RGBA")
         y_bar_top = y_cur
         for ln in head_lines[:3]:
             x_cur = text_x
@@ -501,17 +507,17 @@ def render_bottom_editorial_overlay(pack: dict[str, Any], out_png: Path) -> None
                 else:
                     segments.append((rem, False))
                     break
-            lbb = draw.textbbox((0, 0), ln, font=f_head)
+            lbb = tdraw.textbbox((0, 0), ln, font=f_head)
             lh = lbb[3] - lbb[1]
             for seg_txt, is_hl in segments:
-                sbb = draw.textbbox((0, 0), seg_txt, font=f_head)
+                sbb = tdraw.textbbox((0, 0), seg_txt, font=f_head)
                 sw = sbb[2] - sbb[0]
                 if is_hl:
-                    draw.rounded_rectangle([x_cur - 5, y_cur - 3, x_cur + sw + 7, y_cur + lh + 7], radius=8, fill=th["hl_bg"])
-                    draw.text((x_cur, y_cur - sbb[1]), seg_txt, font=f_head, fill=th["hl_fg"])
+                    tdraw.rounded_rectangle([x_cur - 5, y_cur - 3, x_cur + sw + 7, y_cur + lh + 7], radius=8, fill=th["hl_bg"])
+                    tdraw.text((x_cur, y_cur - sbb[1]), seg_txt, font=f_head, fill=th["hl_fg"])
                 else:
-                    draw.text((x_cur + 2, y_cur + 2 - sbb[1]), seg_txt, font=f_head, fill=(0, 45, 60, 140))
-                    draw.text((x_cur, y_cur - sbb[1]), seg_txt, font=f_head, fill=th["text_fg"])
+                    tdraw.text((x_cur + 2, y_cur + 2 - sbb[1]), seg_txt, font=f_head, fill=(0, 45, 60, 140))
+                    tdraw.text((x_cur, y_cur - sbb[1]), seg_txt, font=f_head, fill=th["text_fg"])
                 x_cur += sw + 2
             y_cur += lh + 14
 
@@ -521,14 +527,15 @@ def render_bottom_editorial_overlay(pack: dict[str, Any], out_png: Path) -> None
         f_sub2 = _font(20, bold=False)
         for si, sln in enumerate(pack.get("sublines", [])[:2]):
             ft = f_sub1 if si == 0 else f_sub2
-            for wln in _wrap_text(draw, sln, ft, max_w)[:2]:
-                sbb = draw.textbbox((0, 0), wln, font=ft)
-                draw.text((text_x + 1, y_cur + 1 - sbb[1]), wln, font=ft, fill=(0, 38, 52, 130))
-                draw.text((text_x, y_cur - sbb[1]), wln, font=ft, fill=th["sub_fg"])
+            for wln in _wrap_text(tdraw, sln, ft, max_w)[:2]:
+                sbb = tdraw.textbbox((0, 0), wln, font=ft)
+                tdraw.text((text_x + 1, y_cur + 1 - sbb[1]), wln, font=ft, fill=(0, 38, 52, 130))
+                tdraw.text((text_x, y_cur - sbb[1]), wln, font=ft, fill=th["sub_fg"])
                 y_cur += (sbb[3] - sbb[1]) + 10
 
         y_bar_bot = min(1135, y_cur - 4)
-        draw.rounded_rectangle([42, y_bar_top, 50, y_bar_bot], radius=4, fill=th["bar_color"])
+        tdraw.rounded_rectangle([42, y_bar_top, 50, y_bar_bot], radius=4, fill=th["bar_color"])
+        canvas = Image.alpha_composite(canvas, txt_layer)
 
     else:
         # STYLE B / C / D: Exact Bim Beauty Soft-Shadow Rounded Editorial Tip Card!
@@ -544,49 +551,54 @@ def render_bottom_editorial_overlay(pack: dict[str, Any], out_png: Path) -> None
         halo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         ImageDraw.Draw(halo, "RGBA").rounded_rectangle([cx0 - 6, cy0 - 6, cx1 + 6, cy1 + 6], radius=32, fill=(255, 255, 255, 90))
         canvas = Image.alpha_composite(canvas, halo)
-        draw = ImageDraw.Draw(canvas, "RGBA")
 
-        # Main rounded note card
-        draw.rounded_rectangle([cx0, cy0, cx1, cy1], radius=28, fill=th["card_bg"])
+        # Main rounded note card + badges + text on dedicated RGBA layer -> alpha_composite (ZERO alpha erasure!)
+        card_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        cdraw = ImageDraw.Draw(card_layer, "RGBA")
+        cdraw.rounded_rectangle([cx0, cy0, cx1, cy1], radius=28, fill=th["card_bg"])
 
         # Top-left floating circular heart emblem + top-right floating category badge (CLEAR of headline!)
-        draw.ellipse([cx0 - 10, cy0 - 26, cx0 + 48, cy0 + 32], fill=th["icon_bg"])
+        cdraw.ellipse([cx0 - 10, cy0 - 26, cx0 + 48, cy0 + 32], fill=th["icon_bg"])
         hx, hy = cx0 + 19, cy0 + 5
-        draw.polygon([(hx, hy + 13), (hx - 13, hy - 1), (hx - 7, hy - 10), (hx, hy - 4), (hx + 7, hy - 10), (hx + 13, hy - 1)], fill=th["icon_fg"])
+        cdraw.polygon([(hx, hy + 13), (hx - 13, hy - 1), (hx - 7, hy - 10), (hx, hy - 4), (hx + 7, hy - 10), (hx + 13, hy - 1)], fill=th["icon_fg"])
 
         f_tag = _font(19, bold=True)
-        tbb = draw.textbbox((0, 0), pack["badge"], font=f_tag)
+        tbb = cdraw.textbbox((0, 0), pack["badge"], font=f_tag)
         tw, th_b = tbb[2] - tbb[0], tbb[3] - tbb[1]
-        draw.rounded_rectangle([cx1 - tw - 40, cy0 - 16, cx1 - 14, cy0 + th_b + 10], radius=16, fill=th["icon_bg"])
-        draw.text((cx1 - tw - 27, cy0 - 3 - tbb[1]), pack["badge"], font=f_tag, fill=th["icon_fg"])
+        cdraw.rounded_rectangle([cx1 - tw - 40, cy0 - 16, cx1 - 14, cy0 + th_b + 10], radius=16, fill=th["icon_bg"])
+        cdraw.text((cx1 - tw - 27, cy0 - 3 - tbb[1]), pack["badge"], font=f_tag, fill=th["icon_fg"])
 
         # Bold high-contrast pain/tip headline (plenty of breathing room below floating badges!)
         pad_x = cx0 + 28
         max_w = (cx1 - cx0) - 56
         y_cur = cy0 + 44
         f_title = _font(28, bold=True)
-        for hln in _wrap_text(draw, pack["headline"].upper(), f_title, max_w)[:2]:
-            hbb = draw.textbbox((0, 0), hln, font=f_title)
-            draw.text((pad_x, y_cur - hbb[1]), hln, font=f_title, fill=th["title_fg"])
+        for hln in _wrap_text(cdraw, pack["headline"].upper(), f_title, max_w)[:2]:
+            hbb = cdraw.textbbox((0, 0), hln, font=f_title)
+            cdraw.text((pad_x, y_cur - hbb[1]), hln, font=f_title, fill=th["title_fg"])
             y_cur += (hbb[3] - hbb[1]) + 10
+
+        canvas = Image.alpha_composite(canvas, card_layer)
 
         # Subtle divider line (properly alpha-composited)
         y_cur += 4
         div_l = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         ImageDraw.Draw(div_l, "RGBA").rectangle([pad_x, y_cur, cx1 - 28, y_cur + 2], fill=(255, 255, 255, 95))
         canvas = Image.alpha_composite(canvas, div_l)
-        draw = ImageDraw.Draw(canvas, "RGBA")
         y_cur += 14
 
-        # 3 crisp selling/proof bullet lines
+        # 3 crisp selling/proof bullet lines (alpha-composited!)
+        body_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        bdraw = ImageDraw.Draw(body_layer, "RGBA")
         f_body = _font(21, bold=False)
         for bln in pack.get("sublines", [])[:3]:
-            for wln in _wrap_text(draw, bln, f_body, max_w)[:2]:
+            for wln in _wrap_text(bdraw, bln, f_body, max_w)[:2]:
                 if y_cur > cy1 - 26:
                     break
-                bbb = draw.textbbox((0, 0), wln, font=f_body)
-                draw.text((pad_x, y_cur - bbb[1]), wln, font=f_body, fill=th["body_fg"])
+                bbb = bdraw.textbbox((0, 0), wln, font=f_body)
+                bdraw.text((pad_x, y_cur - bbb[1]), wln, font=f_body, fill=th["body_fg"])
                 y_cur += (bbb[3] - bbb[1]) + 9
+        canvas = Image.alpha_composite(canvas, body_layer)
 
     out_png.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(out_png, format="PNG")
@@ -701,6 +713,7 @@ def render_one_half_card_video(
     out_dir.mkdir(parents=True, exist_ok=True)
     sb_dir.mkdir(parents=True, exist_ok=True)
     tmp_dir.mkdir(parents=True, exist_ok=True)
+    t_start = time.time()
 
     try:
         # 1) Synthesize clean native Vietnamese 4-beat voiceover (Gemini 3.8 -> Edge fallback, 0 white noise!)
@@ -876,6 +889,24 @@ def render_one_half_card_video(
                 })
                 QUEUE_FILE.write_text(json.dumps(raw, ensure_ascii=False, indent=2), encoding="utf-8")
 
+        if rsi is not None:
+            rsi.record_run(
+                "wf29e_half_card_remix",
+                bool(passed),
+                time.time() - t_start,
+                summary=f"{sku_name}/{pack['id']} {grade}({score})",
+            )
+            if not passed:
+                vetoes = v2_res.get("l0_vetoes") or []
+                rsi.record_event(
+                    "wf29e_half_card_remix",
+                    "audit_reject",
+                    f"{sku_name}/{pack['id']} grade={grade} score={score} vetoes={vetoes}",
+                    category="CLIP_QA_REJECT",
+                    severity="P1",
+                    context={"sku": sku_name, "pack_id": pack["id"], "file": out_mp4.name, "vetoes": vetoes},
+                )
+
         return {
             "sku": sku_name,
             "pack_id": pack["id"],
@@ -893,6 +924,19 @@ def render_one_half_card_video(
             "summary_zh": (v2_res.get("l2_vlm") or {}).get("summary_zh", ""),
             "enqueued": bool(passed and enqueue),
         }
+    except Exception as exc:
+        if rsi is not None:
+            rsi.record_event(
+                "wf29e_half_card_remix",
+                "render_one_half_card_video",
+                str(exc),
+                category="CODE_EXCEPTION",
+                severity="P1",
+                exc=exc,
+                context={"sku": sku_name, "pack_id": pack.get("id", "")},
+            )
+            rsi.record_run("wf29e_half_card_remix", False, time.time() - t_start, summary=f"{sku_name}:{type(exc).__name__}")
+        raise
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)
 

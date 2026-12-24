@@ -35,9 +35,14 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "engine"))
 sys.path.insert(0, str(ROOT / "workflows"))
 import gncn_zalo_friends_c_push as zpush  # noqa: E402
 import wf31_zalo_web_koc_cs as wf31  # noqa: E402
+try:
+    import rsi_telemetry as rsi  # noqa: E402
+except Exception:
+    rsi = None  # type: ignore
 
 VN_TZ = timezone(timedelta(hours=7))
 LOCK_PATH = ROOT / "config" / "gncn_zalo_instant_reply.lock"
@@ -165,6 +170,14 @@ def run_daemon() -> int:
                 if any(k in bt for k in ("Quét mã QR", "Đăng nhập Zalo", "id.zalo.me")):
                     state["status"] = "need_qr_login"
                     _save_state(state)
+                    if rsi is not None:
+                        rsi.record_event(
+                            "gncn_zalo_instant_reply_daemon",
+                            "session_check",
+                            "Zalo Chrome 9225 requires QR login",
+                            category="SESSION_EXPIRED",
+                            severity="P1",
+                        )
                     time.sleep(30)
                     continue
 
@@ -289,6 +302,17 @@ def run_daemon() -> int:
             except Exception as exc:
                 state["last_error"] = str(exc)[:180]
                 _save_state(state)
+                if rsi is not None:
+                    cat = "UI_TIMEOUT" if "timeout" in str(exc).lower() else "CODE_EXCEPTION"
+                    rsi.record_event(
+                        "gncn_zalo_instant_reply_daemon",
+                        "poll_loop",
+                        str(exc),
+                        category=cat,
+                        severity="P1",
+                        exc=exc,
+                        context={"loops": state.get("loops", 0)},
+                    )
                 time.sleep(8)
 
             time.sleep(15)
