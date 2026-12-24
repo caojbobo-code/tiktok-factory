@@ -91,8 +91,24 @@ def _load_ledger() -> dict:
 
 def _save_ledger(data: dict) -> None:
     OUTREACH_LEDGER_PATH.parent.mkdir(parents=True, exist_ok=True)
-    data["updated_at"] = datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M:%S GMT+7")
-    OUTREACH_LEDGER_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    # Merge with latest on-disk ledger so parallel target & zalo processes never overwrite each other!
+    cur = _load_ledger()
+    merged = dict(cur)
+    merged.update(data)
+    # Union unique lists & target_batches cleanly
+    inv_seen = {h.lower(): h for h in cur.get("invited_handles", [])}
+    for h in data.get("invited_handles", []):
+        inv_seen.setdefault(h.lower(), h)
+    merged["invited_handles"] = list(inv_seen.values())
+    merged["zalo_sent_handles"] = sorted(set(cur.get("zalo_sent_handles", [])) | set(data.get("zalo_sent_handles", [])))
+    merged["zalo_added_phones"] = sorted(set(cur.get("zalo_added_phones", [])) | set(data.get("zalo_added_phones", [])))
+    b_map = {}
+    for b in list(cur.get("target_batches", [])) + list(data.get("target_batches", [])):
+        k = (b.get("plan_name"), b.get("ts"), b.get("invitation_id"))
+        b_map[k] = b
+    merged["target_batches"] = list(b_map.values())
+    merged["updated_at"] = datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M:%S GMT+7")
+    OUTREACH_LEDGER_PATH.write_text(json.dumps(merged, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def load_store_a_top_creators(limit: int = 200, require_zalo: bool = False, prefer_lv0_4: bool = False, prefer_lv5_8: bool = False) -> list[dict]:

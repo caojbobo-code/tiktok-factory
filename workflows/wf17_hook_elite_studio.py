@@ -1111,6 +1111,9 @@ def scan_clean_shot_bank(shot_bank: Path) -> dict[str, list[dict]]:
             bank[slot] = cands
             continue
         for mp4 in sorted(d.glob("*.mp4")):
+            # L0 Pure-Real Gate (Boss directive): NEVER mix legacy AI-generated clips into E-drive real-footage renders
+            if mp4.name.lower().startswith(("muse_3lock_", "dirty_4080_", "ai_hook_", "wf26c_")):
+                continue
             # Known watermark/PiP or non-SE-Asian Western-kitchen clips spotted in visual audit
             if any(bad in mp4.name for bad in (
                 "tt_embethangtu15_7674232598733917460_ai_01_pain",
@@ -3006,7 +3009,7 @@ def main():
             # --- V2 SURGICAL AUTO-ITERATION LOGIC ---
             out_mp4.unlink(missing_ok=True)
             bad_f = set((l2.get("bad_frames") or []))
-            actions = {str(d.get("action") or "") for d in (v2_res.get("diagnoses") or [])}
+            actions = {str((d.get("action") if isinstance(d, dict) else d) or "") for d in (v2_res.get("diagnoses") or [])}
             if not ga.get("pass") or (bad_f & {1, 2, 3}) or "SWAP_HOOK_CLIP_HIGH_MOTION" in actions or sc.get("d1_hook_2s", 0) < 22:
                 slot_blacklist.add(clips[0]["name"])
                 if v2_res.get("l0_vetoes"):

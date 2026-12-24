@@ -47,6 +47,20 @@ SKU_PROMO_CARDS: dict[str, dict] = {
         "price_line2": "2 MIẾNG: 37K  |  3 MIẾNG: 49K",
         "cta": "BẤM GIỎ HÀNG CHỐT COMBO >>",
     },
+    "nano_hair_remover_vn": {
+        "badge": "DEAL LÀM ĐẸP · FREESHIP",
+        "title": "Đá Tẩy Lông Thủy Tinh Nano Không Đau",
+        "price_line1": "1 CÁI TRẮNG: 64K (-50%)",
+        "price_line2": "COMBO 2 CÁI: 107K (NÊN MUA)",
+        "cta": "BẤM GIỎ HÀNG CHỐT NGAY >>",
+    },
+    "volume_magic_comb_vn": {
+        "badge": "DEAL TÓC PHỒNG · FREESHIP",
+        "title": "Lược Tạo Phồng Chân Tóc 2 Tầng Răng",
+        "price_line1": "1 CÂY CÓ HỘP: 44K (-50%)",
+        "price_line2": "2 CÂY: 70K  |  3 CÂY: 105K",
+        "cta": "BẤM GIỎ HÀNG CHỐT COMBO >>",
+    },
 }
 
 SKU_HOOK_PACKS: dict[str, list[dict]] = {
@@ -795,6 +809,200 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
             ],
         },
     ],
+
+    # =========================================================================
+    # 5. NANO HAIR REMOVER (#N8 纳米玻璃脱毛器 · 1 Cái 64K / Combo 2 Cái 107K)
+    # =========================================================================
+    "nano_hair_remover_vn": [
+        {
+            "id": "N01_PAINLESS_RUB_PROOF",
+            "archetype": "N01_PAINLESS_RUB_PROOF",
+            "psychology_engine": "P1_PAIN",
+            "comment_bubble_vi": "Chà bằng đá thủy tinh nano này có đau hay làm rát đỏ da tay chân không shop ơi?",
+            "hook_zh": "告别刮毛刺痛和黑硬毛茬！纳米玻璃打圈30秒无痛顺滑去毛",
+            "tag_text": "KHÔNG ĐAU · MỊN DA",
+            "tag_color": (225, 29, 72),
+            "hook_line1": "BỎ DAO CẠO GÂY RÁT NGỨA!",
+            "hook_line2": "XOAY NHẸ 10 GIÂY SẠCH MỊN KHÔNG ĐAU",
+            "hook_style": "alert_red",
+            "prefer_hook_keywords": ["demo", "rub", "02"],
+            "hook_slot_fallback": "02_action_demo",
+            "voice": "vi-VN-HoaiMyNeural",
+            "rate": "+14%",
+            "pitch": "+2Hz",
+            "beats": [
+                ("01_hook_pain", "Mấy bà cạo lông tay chân bằng dao thường vừa dễ trầy rát vừa mọc lại cứng đen như rễ tre đúng không?"),
+                ("02_action_demo", "Đổi sang em đá tẩy lông thủy tinh nano này đi, chỉ cần xoay tròn nhẹ nhàng trên da là lông cuộn sạch ra liền."),
+                ("03_proof_result", "Không hề đau rát hay kích ứng, chà tới đâu da tay chân mịn mướt và sáng hẳn lên tới đó luôn nè."),
+                ("04_product_closeup", "Mặt kính khắc vi điểm tái sử dụng nhiều lần, dùng xong rửa sạch dưới vòi nước năm giây là xong gọn ơ."),
+                ("05_cta_final", "Giá đang sale năm mươi phần trăm chỉ sáu mươi tư cành một cái, combo hai cái chỉ một trăm lẻ bảy cành. Bấm giỏ hàng chốt liền nha mấy bà!"),
+            ],
+            "beats_zh": [
+                "姐妹们用普通刮毛刀刮手脚毛又刺痛又长黑硬毛茬对吧？",
+                "换这款纳米玻璃物理脱毛器，在皮肤上轻轻打圈就能轻松磨净汗毛。",
+                "完全无痛不泛红，擦到哪皮肤光滑细嫩亮一度。",
+                "微刻纳米玻璃面反复水洗复用，用完水龙头冲5秒就干净。",
+                "现在5折只要64K一个，2个装仅107K，快点购物车入手吧姐妹们！",
+            ],
+        },
+        {
+            "id": "N02_SMOOTH_SKIN_NO_WAX",
+            "archetype": "N02_SMOOTH_SKIN_NO_WAX",
+            "psychology_engine": "P4_PAYOFF",
+            "hook_zh": "不用买蜡纸也不用受脱毛痛！物理去毛顺便去角质，手脚丝滑透亮",
+            "tag_text": "MỊN DA TỨC THÌ",
+            "tag_color": (16, 185, 129),
+            "hook_line1": "KHÔNG CẦN WAX ĐAU ĐIẾNG NGƯỜI!",
+            "hook_line2": "ĐÁ NANO VỪA TẨY LÔNG VỪA MỊN DA",
+            "hook_style": "emerald_proof",
+            "prefer_hook_keywords": ["02", "proof", "demo"],
+            "hook_slot_fallback": "02_action_demo",
+            "voice": "vi-VN-HoaiMyNeural",
+            "rate": "+15%",
+            "pitch": "+1Hz",
+            "beats": [
+                ("02_action_demo", "Ai sợ đau khi wax lông hay dị ứng kem tẩy mùi hắc thì xem kỹ em đá thủy tinh nano trắng sứ này nha!"),
+                ("02_action_demo", "Cầm gọn trong lòng bàn tay rồi xoay tròn đều theo một chiều trên vùng da khô hoặc ẩm nhẹ."),
+                ("03_proof_result", "Lớp lông mịn lẫn tế bào chết bay sạch trơn, thoa thêm chút kem dưỡng là da bóng mịn tự tin mặc váy ngắn liền."),
+                ("04_product_closeup", "Không cần sạc điện không phải thay lưỡi, bỏ túi mang đi du lịch biển cực kỳ tiện lợi luôn á."),
+                ("05_cta_final", "Sáu mươi tư cành một cái, rủ bạn chốt combo hai cái một trăm lẻ bảy cành quá hời. Nhấn giỏ hàng góc trái đặt ngay nha!"),
+            ],
+            "beats_zh": [
+                "怕蜜蜡撕拉痛或化学脱毛膏过敏的姐妹，快看这款纳米玻璃脱毛器！",
+                "圆润蛋形单手好握，顺着一个方向在手脚上轻轻打圈。",
+                "杂毛和老废角质一起清干净，涂点身体乳立刻穿小裙子自信出门。",
+                "不用充电不用换刀头，塞包里去海边旅行超级省心。",
+                "1个64K，拍2个组合仅107K超划算，点左下角购物车马上拍！",
+            ],
+        },
+        {
+            "id": "N03_COMBO_VALUE_REUSABLE",
+            "archetype": "N03_COMBO_VALUE_REUSABLE",
+            "psychology_engine": "P6_VALUE_BOMB",
+            "hook_zh": "买1次用一整年！64K拿1个、107K带走2个，省下几十次蜜蜡和刮刀钱",
+            "tag_text": "TÁI SỬ DỤNG LÂU DÀI",
+            "tag_color": (217, 119, 6),
+            "hook_line1": "MUA 1 LẦN DÙNG CẢ NĂM — CHỈ 64K!",
+            "hook_line2": "COMBO 2 CÁI 107K · RỬA NƯỚC DÙNG LẠI",
+            "hook_style": "price_bomb",
+            "prefer_hook_keywords": ["04", "03", "demo"],
+            "hook_slot_fallback": "02_action_demo",
+            "voice": "vi-VN-HoaiMyNeural",
+            "rate": "+15%",
+            "pitch": "+2Hz",
+            "beats": [
+                ("02_action_demo", "Tính ra mua kem tẩy với dao cạo mỗi tháng tốn mấy trăm cành mà vẫn rát da, đổi sang đá nano này tiết kiệm hẳn luôn!"),
+                ("02_action_demo", "Chà nhẹ theo vòng tròn không cần dùng sức mạnh, sạch lông tay chân nhanh gọn ngay tại nhà."),
+                ("03_proof_result", "Bề mặt tinh thể nano siêu mịn giúp lấy sạch lông mà vẫn dịu nhẹ, da nhìn láng mịn thấy rõ."),
+                ("04_product_closeup", "Rửa nước sạch sẽ phơi khô là tái sử dụng bền bỉ nhiều tháng liền, hàng sẵn kho Bình Dương giao nhanh toàn quốc."),
+                ("05_cta_final", "Đang ưu đãi sáu mươi tư cành một cái, chốt combo hai cái một trăm lẻ bảy cành để một cái ở nhà một cái đi chơi nha mấy chị!"),
+            ],
+            "beats_zh": [
+                "算下来每个月买脱毛膏和刮刀花几百K还刺激皮肤，换纳米脱毛器直接省翻！",
+                "不用使劲轻柔打圈，在家几分钟轻松清理手脚汗毛。",
+                "细腻纳米晶面温和去毛不刮伤，擦完肉眼可见丝滑透亮。",
+                "水冲晾干就能反复用好几个月，平阳仓现货全国速发。",
+                "特价64K一个，2个装107K家里放一个出门带一个刚好姐妹们！",
+            ],
+        },
+    ],
+
+    # =========================================================================
+    # 6. VOLUME MAGIC COMB (#06 透灰双层高颅顶魔力梳 · 1=44K / 2=70K / 3=105K)
+    # =========================================================================
+    "volume_magic_comb_vn": [
+        {
+            "id": "C01_FLAT_ROOT_FIX",
+            "archetype": "C01_FLAT_ROOT_FIX",
+            "psychology_engine": "P1_PAIN",
+            "comment_bubble_vi": "Tóc mỏng hay bết xẹp sát da đầu chải lược này có nâng phồng chân tóc thật không ạ?",
+            "hook_zh": "细软塌油头扁头救星！双层高低齿一梳一吹30秒蓬松高颅顶",
+            "tag_text": "CỨU TÓC XẸP BẾT",
+            "tag_color": (225, 29, 72),
+            "hook_line1": "TÓC MỎNG XẸP ĐỈNH ĐẦU? ĐỔI LƯỢC NGAY!",
+            "hook_line2": "RĂNG 2 TẦNG NÂNG PHỒNG CHÂN TÓC 30S",
+            "hook_style": "alert_red",
+            "prefer_hook_keywords": ["01", "02", "comb", "demo"],
+            "hook_slot_fallback": "02_action_demo",
+            "voice": "vi-VN-HoaiMyNeural",
+            "rate": "+14%",
+            "pitch": "+2Hz",
+            "beats": [
+                ("01_hook_pain", "Mấy bà tóc mỏng dễ bết xẹp sát đỉnh đầu nhìn mặt cứ bị to với thiếu sức sống đúng không?"),
+                ("02_action_demo", "Thử ngay cây lược tạo phồng hai tầng răng này đi, luồn ngược nhẹ chân tóc rồi sấy ấm vài giây là phồng bồng bềnh liền!"),
+                ("03_proof_result", "Nhìn đỉnh đầu cao hẳn lên tự nhiên như vừa sấy ở salon, khuôn mặt thon gọn trẻ ra mấy tuổi luôn á."),
+                ("04_product_closeup", "Bản xám khói lưng cong ôm sát đầu, đầu răng tròn gỡ rối êm ru không giật rụng tóc, mỗi cây có hộp riêng sạch sẽ."),
+                ("05_cta_final", "Chỉ bốn mươi tư cành một cây, chốt combo hai cây bảy mươi cành tính ra có ba mươi lăm cành. Bấm giỏ hàng mua liền nha mấy bà!"),
+            ],
+            "beats_zh": [
+                "姐妹们细软塌贴头皮是不是总显脸大没精神？",
+                "快试试这把双层高低齿蓬松梳，顺着发根轻轻一垫吹几秒立刻蓬起来！",
+                "颅顶瞬间自然蓬高像刚去完理发店，脸直接小一圈超显年轻。",
+                "透灰弧形背贴合头型，圆头梳齿顺滑防打结不扯发，每把独立盒装。",
+                "1把44K，2把装只要70K合35K一把，姐妹们快点购物车抢！",
+            ],
+        },
+        {
+            "id": "C02_DETANGLE_MASSAGE",
+            "archetype": "C02_DETANGLE_MASSAGE",
+            "psychology_engine": "P4_PAYOFF",
+            "hook_zh": "湿发干发一梳到底不扯断！高低双层齿+按摩圆头，护发梳头超解压",
+            "tag_text": "GỠ RỐI KHÔNG RỤNG",
+            "tag_color": (16, 185, 129),
+            "hook_line1": "CHẢI TÓC RỐI KHÔNG CÒN GÃY RỤNG!",
+            "hook_line2": "RĂNG 2 TẦNG ÊM DA ĐẦU · CÓ HỘP RIÊNG",
+            "hook_style": "emerald_proof",
+            "prefer_hook_keywords": ["02", "03", "demo"],
+            "hook_slot_fallback": "02_action_demo",
+            "voice": "vi-VN-HoaiMyNeural",
+            "rate": "+15%",
+            "pitch": "+1Hz",
+            "beats": [
+                ("02_action_demo", "Mỗi lần gội đầu xong chải tóc rụng cả nắm thì mấy chị bỏ lược thường qua lược răng hai tầng này liền nha!"),
+                ("02_action_demo", "Răng dài ngắn xen kẽ gỡ từng lọn tóc rối mượt ru từ gốc tới ngọn mà không hề kéo đau da đầu."),
+                ("03_proof_result", "Đầu răng bo tròn ôm theo đường cong đầu massage cực đã, chải xong tóc tơi mượt và phồng chân tóc tự nhiên."),
+                ("04_product_closeup", "Thiết kế màu xám khói trong mờ sang xỉu, nhẹ tay có hộp riêng dễ bỏ túi đi làm hay du lịch."),
+                ("05_cta_final", "Bốn mươi tư cành một cây, combo hai cây bảy mươi cành và bộ ba cây chỉ một trăm lẻ năm cành. Nhấn giỏ hàng chốt ngay nha!"),
+            ],
+            "beats_zh": [
+                "每次洗完头梳头发掉一把的姐妹，赶紧换这把双层高低齿顺发梳！",
+                "长短交错梳齿顺滑解开毛躁打结，从头顶一梳到底完全不扯头皮。",
+                "圆润齿尖贴合头皮弧度按摩超解压，梳完头发蓬松柔顺不毛躁。",
+                "高级透灰磨砂颜值高又轻巧，配独立包装盒通勤旅行随身带。",
+                "1把44K，2把70K，3把只要105K，快点左下角购物车下单！",
+            ],
+        },
+        {
+            "id": "C03_SALON_30S_COMBO",
+            "archetype": "C03_SALON_30S_COMBO",
+            "psychology_engine": "P6_VALUE_BOMB",
+            "hook_zh": "1把44K、2把仅70K（35K/把）带独立盒！家里放1把包包带1把随时救塌发",
+            "tag_text": "COMBO 2 CÂY 70K",
+            "tag_color": (217, 119, 6),
+            "hook_line1": "CHỈ 35K/CÂY KHI CHỐT COMBO 2 CÂY!",
+            "hook_line2": "LƯỢC TẠO PHỒNG 2 TẦNG · MỖI CÂY 1 HỘP",
+            "hook_style": "price_bomb",
+            "prefer_hook_keywords": ["04", "02", "demo"],
+            "hook_slot_fallback": "02_action_demo",
+            "voice": "vi-VN-HoaiMyNeural",
+            "rate": "+16%",
+            "pitch": "+2Hz",
+            "beats": [
+                ("02_action_demo", "Sáng đi làm chạy deadline không kịp ra tiệm sấy tóc thì thủ sẵn cây lược tạo phồng hai tầng này là chân ái!"),
+                ("02_action_demo", "Chải nâng phần mái và đỉnh đầu kết hợp máy sấy đúng ba mươi giây là tóc phồng đẹp giữ nếp cả ngày."),
+                ("03_proof_result", "Vừa gỡ rối mượt tóc vừa tạo độ phồng tự nhiên không cần kẹp nhiệt làm khô xơ tóc."),
+                ("04_product_closeup", "Mỗi cây đóng hộp riêng cực lịch sự, hàng sẵn kho Bình Dương giao hỏa tốc toàn quốc."),
+                ("05_cta_final", "Bốn mươi tư cành một cây, chốt combo hai cây bảy mươi cành một cây để bàn trang điểm một cây bỏ túi xách quá đỉnh luôn mấy bà!"),
+            ],
+            "beats_zh": [
+                "早上赶着上班没空吹造型，备一把双层蓬松梳简直救命神器！",
+                "挑起刘海和头顶发根吹30秒，自然蓬松一整天不塌不贴头皮。",
+                "顺发按摩加垫高颅顶二合一，不用卷发棒高温伤发。",
+                "每把独立盒装干净体面，平阳仓现货全国速发。",
+                "单把44K，拍2把70K梳妆台放一把包包塞一把太香了姐妹们！",
+            ],
+        },
+    ],
 }
 
 # Dedicated 1-to-1 unique bilingual caption blocks for the 3 additional SKUs
@@ -955,6 +1163,60 @@ SKU_CAPTION_POOLS: dict[str, dict] = {
             "#donnhacua #reviewgiadung #chotdon",
         ],
     },
+    "nano_hair_remover_vn": {
+        "openers": {
+            "N01_PAINLESS_RUB_PROOF": [
+                ("Bỏ dao cạo gây rát ngứa đi mấy bà! Đá tẩy lông thủy tinh nano xoay nhẹ 10s sạch mịn 0 đau", "姐妹们别用刮毛刀刮红皮肤了！纳米玻璃脱毛器打圈10秒无痛去毛"),
+                ("Test thật trên tay chân nhiều lông: chà nhẹ đá nano thủy tinh sạch trơn mà da mịn hẳn!", "手脚毛实测：纳米玻璃轻轻打圈无痛净毛皮肤立马滑溜！"),
+            ],
+            "N02_SMOOTH_SKIN_NO_WAX": [
+                ("Sợ đau khi wax lông thì sắm ngay em đá thủy tinh nano này: vừa tẩy lông vừa làm mịn da!", "怕蜜蜡痛的姐妹速入纳米玻璃脱毛器：物理去毛顺便柔嫩肌肤！"),
+                ("Không điện không hóa chất, xoay tròn nhẹ nhàng cho làn da tay chân sáng mịn tự tin mặc váy!", "无电无化学刺激，轻松打圈拥有丝滑手脚自信穿短裙！"),
+            ],
+            "N03_COMBO_VALUE_REUSABLE": [
+                ("Mua 1 lần tái sử dụng cả năm chỉ 64K, combo 2 cái 107K — rửa nước 5 giây sạch tinh mấy chị!", "买1次水洗复用一整年才64K，2个装107K冲水5秒干净姐妹们！"),
+                ("Deal sale 50%: 64K/cái đá tẩy lông nano, chốt 2 cái 107K quá hời luôn mấy bà ơi!", "5折神价：纳米脱毛器64K/个，拍2个107K巨划算！"),
+            ],
+        },
+        "closers": [
+            ("Bấm giỏ hàng góc trái chốt 1-2 cái liền nha!", "点左下角购物车马上拍1-2个！"),
+            ("Hàng sẵn kho Bình Dương giao nhanh, đang sale 50% đó mấy chị!", "平阳仓现货速发，现在5折别错过！"),
+            ("Chỉ 64K/cái · combo 2 cái 107K freeship luôn á!", "仅64K/个·2个装107K包邮哦！"),
+        ],
+        "tags": [
+            "#dataylongnano #taylongkhongdau #lamdep",
+            "#taylongtaychan #chamsocda #sandeal",
+            "#dungcutaylong #reviewlamdep #tiktokshop",
+            "#daotaylong #skincarebody #chotdon",
+        ],
+    },
+    "volume_magic_comb_vn": {
+        "openers": {
+            "C01_FLAT_ROOT_FIX": [
+                ("Tóc mỏng hay xẹp đỉnh đầu đổi ngay lược tạo phồng 2 tầng răng này — sấy 30s phồng như salon!", "细软塌扁头快换这把双层蓬松梳——吹30秒立现沙龙高颅顶！"),
+                ("Cứu tinh cho mấy bà tóc bết xẹp mái: lược xám khói 2 tầng nâng chân tóc gọn mặt hẳn luôn!", "扁塌油头救星：透灰双层齿魔力梳轻松垫高颅顶显脸小！"),
+            ],
+            "C02_DETANGLE_MASSAGE": [
+                ("Chải tóc rối không còn kéo đứt rụng nhờ lược 2 tầng răng bo tròn massage êm da đầu mấy chị!", "告别梳头拉扯断发！双层圆头按摩梳一梳到底超顺滑姐妹们！"),
+                ("Gỡ rối mượt cả tóc khô lẫn tóc ướt, bản xám khói có hộp riêng sang xỉu chỉ 44K mấy bà ơi!", "干湿发一梳顺到底，高级透灰配独立盒才44K姐妹们！"),
+            ],
+            "C03_SALON_30S_COMBO": [
+                ("1 cây 44K, combo 2 cây chỉ 70K (35K/cây) có hộp riêng — 1 để nhà 1 bỏ túi xách quá đỉnh!", "1把44K、2把装才70K（35K/把）带独立盒——家里包包各放一把！"),
+                ("30 giây tạo phồng chân tóc mỗi sáng đi làm: chốt combo 2 cây lược xám khói chỉ 70K nha!", "每天出门30秒拯救扁塌头：透灰魔力梳2把组合只要70K！"),
+            ],
+        },
+        "closers": [
+            ("Bấm giỏ hàng góc trái chốt combo 2 cây cho hời nha!", "点左下角购物车拍2把装最划算！"),
+            ("Mỗi cây có hộp riêng sẵn kho Bình Dương giao nhanh toàn quốc!", "每把独立盒装平阳仓现货全国速发！"),
+            ("44K/cây · 2 cây chỉ 70K freeship đó mấy chị!", "44K/把·2把只要70K包邮哦姐妹们！"),
+        ],
+        "tags": [
+            "#luoctaophong #chamsocdaudau #tocdep",
+            "#luocgoroi #tocphong #sandeal",
+            "#phukientoc #reviewlamdep #tiktokshop",
+            "#luoc2tang #lamdep #chotdon",
+        ],
+    },
 }
 
 
@@ -967,6 +1229,10 @@ def resolve_sku_pack(sku_key: str) -> tuple[str, list[dict], dict]:
         k = "oval_face_sponge_vn"
     elif "laptop" in s or "stand" in s:
         k = "laptop_stand_mini_vn"
+    elif "magic" in s and "comb" in s or "volume" in s or "comb" in s:
+        k = "volume_magic_comb_vn"
+    elif "nano" in s or "hair_remover" in s:
+        k = "nano_hair_remover_vn"
     elif "magic" in s or "eraser" in s or "bathroom" in s:
         k = "bathroom_magic_eraser_vn"
     else:

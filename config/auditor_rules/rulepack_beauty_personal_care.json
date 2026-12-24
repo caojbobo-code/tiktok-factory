@@ -1,10 +1,12 @@
 {
   "category": "beauty_personal_care",
-  "name_zh": "美妆个护类（双头修眉刀 / 椭圆手带洗脸扑 / 拇指粉扑）",
-  "mapped_skus": ["eyebrow_razor_fulltest", "oval_face_sponge_vn", "thumb_powder_puff_vn", "pu_body_lotion_applicator_v3"],
+  "name_zh": "美妆个护类（双头修眉刀 / 椭圆手带洗脸扑 / 纳米玻璃脱毛器 / 双层魔力梳 / PU身体乳扑）",
+  "mapped_skus": ["eyebrow_razor_fulltest", "oval_face_sponge_vn", "thumb_powder_puff_vn", "pu_body_lotion_applicator_v3", "nano_hair_remover_vn", "volume_magic_comb_vn"],
   "live_sku_prices": {
     "eyebrow_razor_fulltest": {"active_combos": "1 CÂY 17K · COMBO 2 CÂY 32K (16K/CÂY)", "disabled_combos": [], "hero_combo": "COMBO 2 CÂY 32K"},
-    "oval_face_sponge_vn": {"active_combos": "1 MIẾNG 17K · 2 MIẾNG 29K · 3 MIẾNG 39K", "disabled_combos": [], "hero_combo": "3 MIẾNG 39K"}
+    "oval_face_sponge_vn": {"active_combos": "1 MIẾNG 17K · 2 MIẾNG 29K · 3 MIẾNG 39K", "disabled_combos": [], "hero_combo": "3 MIẾNG 39K"},
+    "nano_hair_remover_vn": {"active_combos": "1 CÁI 64K (-50%) · COMBO 2 CÁI 107K", "disabled_combos": [], "hero_combo": "COMBO 2 CÁI 107K"},
+    "volume_magic_comb_vn": {"active_combos": "1 CÂY 44K (-50%) · 2 CÂY 70K · 3 CÂY 105K", "disabled_combos": [], "hero_combo": "COMBO 2 CÂY 70K"}
   },
   "priority_psychology_engines": ["P3_ITCH", "P1_PAIN", "P7_PROOF_FOMO", "P4_PAYOFF", "P6_VALUE_BOMB"],
   "ideal_duration_s": [15, 28],

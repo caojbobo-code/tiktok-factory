@@ -95,7 +95,7 @@ def resolve_category_rulepack(sku: str) -> tuple[str, dict]:
     if any(k in s for k in ("dishcloth", "brush", "drain", "strainer", "clean", "peeler")):
         p = RULES_DIR / "rulepack_kitchen_cleaning.json"
         return "kitchen_cleaning", _load_json(p, {})
-    if any(k in s for k in ("razor", "sponge", "puff", "beauty", "lotion", "comb", "curler")):
+    if any(k in s for k in ("razor", "sponge", "puff", "beauty", "lotion", "comb", "curler", "hair", "nano")):
         p = RULES_DIR / "rulepack_beauty_personal_care.json"
         return "beauty_personal_care", _load_json(p, {})
     if any(k in s for k in ("laptop", "cable", "stand", "3c", "desk")):
