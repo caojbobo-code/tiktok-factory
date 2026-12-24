@@ -1,0 +1,312 @@
+{
+  "generated_at_vn": "2026-12-24 14:04:59 GMT+7",
+  "shop": "D店 (jackcao · 7494941859874899251 · Chrome 9224)",
+  "fulfillment": "1688采购 -> 妙手ERP -> 文华货代代打包 (¥1.50/单)",
+  "test_budget_rule": "单品日预算 $10-$15，标准商品GMV Max（禁无出价手动加热），连测3-5天；ROI>=保本且>=10单直晋平阳仓！",
+  "products": [
+    {
+      "code": "#N3",
+      "priority": "🥇 P1 首测必爆 (真需求1,733实评)",
+      "name_zh": "洗衣机防串色吸色片 (50片盒装 · 干货无纺布)",
+      "title_vi": "Giấy Hút Màu Quần Áo Khi Giặt Máy Hộp 50 Tờ Chống Lem Màu Bảo Vệ Áo Trắng Sạch Bóng (Tiện Lợi)",
+      "category_vi": "Chăm sóc nhà cửa > Giặt giũ > Giấy hút màu quần áo",
+      "benchmark_pid": "1731441686567028031",
+      "benchmark_note": "总销5.61万 · 7天2,177单 · 4.7分(1,733评) · 大盘均价79K₫(1盒30片)",
+      "supplier_name": "金华茗恬超厂 (回头48.3%)",
+      "supplier_1688_url": "https://detail.1688.com/offer/979014340634.html",
+      "backup_1688_url": "",
+      "unit_cogs_rmb": 1.78,
+      "unit_weight_g": 60,
+      "pack_dim_cm": "15x11x4",
+      "hero_img": "v5_hero_N3_color_catcher.png",
+      "risk_note": "🟢 绿灯必测：极强前后对比视频视觉，高复购刚需，建议主推 2盒装(100片) 79K₫ 与 3盒装(150片) 99K₫ 拉高客单摊薄文华¥1.50！",
+      "skus": [
+        {
+          "sku_vi": "1 Hộp (50 Tờ Dùng Thử)",
+          "qty": 1,
+          "sell_vnd": 59000,
+          "dom_ship": 0.5
+        },
+        {
+          "sku_vi": "Combo 2 Hộp (100 Tờ - Nên Mua)",
+          "qty": 2,
+          "sell_vnd": 89000,
+          "dom_ship": 0.7
+        },
+        {
+          "sku_vi": "Combo 3 Hộp (150 Tờ - Tiết Kiệm)",
+          "qty": 3,
+          "sell_vnd": 119000,
+          "dom_ship": 0.9
+        }
+      ],
+      "sku_pricing": [
+        {
+          "sku_vi": "1 Hộp (50 Tờ Dùng Thử)",
+          "qty": 1,
+          "sell_vnd": 59000,
+          "dom_ship": 0.5,
+          "tot_cogs_rmb": 1.78,
+          "hard_cost_incl_wenhua_rmb": 4.58,
+          "strike_50off_vnd": 118000,
+          "margin_0pct_rmb": 6.68,
+          "margin_0pct_pct": 44.5,
+          "be_roi_0pct": 2.25,
+          "gmvmax_set_roi": 2.43,
+          "be_roi_7pct": 2.67,
+          "verdict": "YELLOW_OK_USE_COMBO",
+          "tot_weight_g": 60
+        },
+        {
+          "sku_vi": "Combo 2 Hộp (100 Tờ - Nên Mua)",
+          "qty": 2,
+          "sell_vnd": 89000,
+          "dom_ship": 0.7,
+          "tot_cogs_rmb": 3.56,
+          "hard_cost_incl_wenhua_rmb": 6.56,
+          "strike_50off_vnd": 178000,
+          "margin_0pct_rmb": 10.42,
+          "margin_0pct_pct": 46.0,
+          "be_roi_0pct": 2.17,
+          "gmvmax_set_roi": 2.34,
+          "be_roi_7pct": 2.56,
+          "verdict": "GREEN_IDEAL_TEST",
+          "tot_weight_g": 120
+        },
+        {
+          "sku_vi": "Combo 3 Hộp (150 Tờ - Tiết Kiệm)",
+          "qty": 3,
+          "sell_vnd": 119000,
+          "dom_ship": 0.9,
+          "tot_cogs_rmb": 5.34,
+          "hard_cost_incl_wenhua_rmb": 8.54,
+          "strike_50off_vnd": 238000,
+          "margin_0pct_rmb": 14.17,
+          "margin_0pct_pct": 46.8,
+          "be_roi_0pct": 2.14,
+          "gmvmax_set_roi": 2.31,
+          "be_roi_7pct": 2.51,
+          "verdict": "GREEN_IDEAL_TEST",
+          "tot_weight_g": 180
+        }
+      ]
+    },
+    {
+      "code": "#N11",
+      "priority": "🥈 P2 极早期空白蓝海 (仅5达人 · 96.9%商品卡)",
+      "name_zh": "可折叠空顶大檐防晒遮阳帽 (黑胶UPF50+ · 含防风绳)",
+      "title_vi": "Mũ Chống Nắng Hở Chóp Vành Rộng Phủ Đen UPF50+ Gấp Gọn Có Dây Chống Bay Đi Xe Máy Nữ",
+      "category_vi": "Phụ kiện thời trang > Mũ & Nón > Mũ chống nắng hở chóp",
+      "benchmark_pid": "1738587177672869378",
+      "benchmark_note": "上架18天7天827单 · 商品卡96.9% · 仅5达人 · 广告ROAS 3.36 · 2顶装98K₫",
+      "supplier_name": "义乌八宝贸易 (回头71% · 含防风绳实拍)",
+      "supplier_1688_url": "https://detail.1688.com/offer/709420426649.html",
+      "backup_1688_url": "https://detail.1688.com/offer/702309541573.html",
+      "unit_cogs_rmb": 3.1,
+      "unit_weight_g": 120,
+      "pack_dim_cm": "18x12x6",
+      "hero_img": "v5_hero_N11_sun_visor_hat.png",
+      "risk_note": "🟢 绿灯必测：越南摩托车防晒强刚需+仅5达人竞争空白！注意避开1688限购2件活动坑，按标准大货价¥3.10核算，主推单顶79K & 双顶闺蜜装119K！",
+      "skus": [
+        {
+          "sku_vi": "1 Mũ Màu Be Kem (Có Dây Chống Bay)",
+          "qty": 1,
+          "sell_vnd": 79000,
+          "dom_ship": 0.6
+        },
+        {
+          "sku_vi": "1 Mũ Màu Đen Tuyền (Có Dây Chống Bay)",
+          "qty": 1,
+          "sell_vnd": 79000,
+          "dom_ship": 0.6
+        },
+        {
+          "sku_vi": "Combo 2 Mũ (Be + Đen - Siêu Hời)",
+          "qty": 2,
+          "sell_vnd": 119000,
+          "dom_ship": 0.9
+        }
+      ],
+      "sku_pricing": [
+        {
+          "sku_vi": "1 Mũ Màu Be Kem (Có Dây Chống Bay)",
+          "qty": 1,
+          "sell_vnd": 79000,
+          "dom_ship": 0.6,
+          "tot_cogs_rmb": 3.1,
+          "hard_cost_incl_wenhua_rmb": 6.0,
+          "strike_50off_vnd": 158000,
+          "margin_0pct_rmb": 9.08,
+          "margin_0pct_pct": 45.2,
+          "be_roi_0pct": 2.21,
+          "gmvmax_set_roi": 2.39,
+          "be_roi_7pct": 2.62,
+          "verdict": "GREEN_IDEAL_TEST",
+          "tot_weight_g": 120
+        },
+        {
+          "sku_vi": "1 Mũ Màu Đen Tuyền (Có Dây Chống Bay)",
+          "qty": 1,
+          "sell_vnd": 79000,
+          "dom_ship": 0.6,
+          "tot_cogs_rmb": 3.1,
+          "hard_cost_incl_wenhua_rmb": 6.0,
+          "strike_50off_vnd": 158000,
+          "margin_0pct_rmb": 9.08,
+          "margin_0pct_pct": 45.2,
+          "be_roi_0pct": 2.21,
+          "gmvmax_set_roi": 2.39,
+          "be_roi_7pct": 2.62,
+          "verdict": "GREEN_IDEAL_TEST",
+          "tot_weight_g": 120
+        },
+        {
+          "sku_vi": "Combo 2 Mũ (Be + Đen - Siêu Hời)",
+          "qty": 2,
+          "sell_vnd": 119000,
+          "dom_ship": 0.9,
+          "tot_cogs_rmb": 6.2,
+          "hard_cost_incl_wenhua_rmb": 9.4,
+          "strike_50off_vnd": 238000,
+          "margin_0pct_rmb": 13.31,
+          "margin_0pct_pct": 44.0,
+          "be_roi_0pct": 2.27,
+          "gmvmax_set_roi": 2.45,
+          "be_roi_7pct": 2.71,
+          "verdict": "GREEN_IDEAL_TEST",
+          "tot_weight_g": 240
+        }
+      ]
+    },
+    {
+      "code": "#N7",
+      "priority": "🥉 P3 解压ASMR高ROAS神品 (ROAS 5.14 · 仅8达人)",
+      "name_zh": "8件套竹柄鹅毛不锈钢采耳套装 (布袋/OPP轻小装)",
+      "title_vi": "Bộ Lấy Ráy Tai 8 Món Cán Tre Tự Nhiên Kèm Lông Ngỗng Siêu Êm & Inox 304 Không Gỉ Tặng Túi Vải",
+      "category_vi": "Làm đẹp & Chăm sóc cá nhân > Dụng cụ chăm sóc cá nhân > Bộ lấy ráy tai",
+      "benchmark_pid": "1738249444436116906",
+      "benchmark_note": "7天1,568单 · 4.8分 · 商品卡94.4% · 仅8达人 · 广告ROAS 5.14!!",
+      "supplier_name": "阳江智洐五金 ¥3.50 (备选圣金源 ¥3.00)",
+      "supplier_1688_url": "https://detail.1688.com/offer/724039777565.html",
+      "backup_1688_url": "https://detail.1688.com/offer/695745901935.html",
+      "unit_cogs_rmb": 3.5,
+      "unit_weight_g": 55,
+      "pack_dim_cm": "17x6x2",
+      "hero_img": "v5_hero_N7_ear_pick_8pc.png",
+      "risk_note": "🟡 控价测爆：千万避开¥8.5-10木盒款！严控货本≤¥3.50(圣金源可压至¥3.00)，1套定79K₫(保本2.36) / 2套家庭装119K₫(保本2.22)，靠高ROAS轻松盈利！",
+      "skus": [
+        {
+          "sku_vi": "1 Bộ 8 Món Cán Tre + Lông Ngỗng (Túi Vải)",
+          "qty": 1,
+          "sell_vnd": 79000,
+          "dom_ship": 0.5
+        },
+        {
+          "sku_vi": "Combo 2 Bộ Gia Đình (16 Món - Tiết Kiệm)",
+          "qty": 2,
+          "sell_vnd": 119000,
+          "dom_ship": 0.7
+        }
+      ],
+      "sku_pricing": [
+        {
+          "sku_vi": "1 Bộ 8 Món Cán Tre + Lông Ngỗng (Túi Vải)",
+          "qty": 1,
+          "sell_vnd": 79000,
+          "dom_ship": 0.5,
+          "tot_cogs_rmb": 3.5,
+          "hard_cost_incl_wenhua_rmb": 6.3,
+          "strike_50off_vnd": 158000,
+          "margin_0pct_rmb": 8.78,
+          "margin_0pct_pct": 43.7,
+          "be_roi_0pct": 2.29,
+          "gmvmax_set_roi": 2.47,
+          "be_roi_7pct": 2.73,
+          "verdict": "GREEN_IDEAL_TEST",
+          "tot_weight_g": 55
+        },
+        {
+          "sku_vi": "Combo 2 Bộ Gia Đình (16 Món - Tiết Kiệm)",
+          "qty": 2,
+          "sell_vnd": 119000,
+          "dom_ship": 0.7,
+          "tot_cogs_rmb": 7.0,
+          "hard_cost_incl_wenhua_rmb": 10.0,
+          "strike_50off_vnd": 238000,
+          "margin_0pct_rmb": 12.71,
+          "margin_0pct_pct": 42.0,
+          "be_roi_0pct": 2.38,
+          "gmvmax_set_roi": 2.57,
+          "be_roi_7pct": 2.86,
+          "verdict": "YELLOW_OK_USE_COMBO",
+          "tot_weight_g": 110
+        }
+      ]
+    },
+    {
+      "code": "#N1",
+      "priority": "🧪 P4 极低本多支装测品 (附法医防坑警示!)",
+      "name_zh": "月牙形硅胶眼线/睫毛挡板 (多支组合装防低客单亏损)",
+      "title_vi": "Combo 3-5 Khuôn Kẻ Mắt Silicone 4 Trong 1 Hỗ Trợ Kẻ Eyeliner Chuốt Mi Không Lem Cho Người Mới",
+      "category_vi": "Làm đẹp & Chăm sóc cá nhân > Dụng cụ trang điểm > Khuôn kẻ mắt",
+      "benchmark_pid": "1738807128478811486",
+      "benchmark_note": "⚠️ 法医提醒：原78K单支榜为0评刷单虚高价(单支大盘真价17-38K)，故D店强制只卖3支/5支组合装！",
+      "supplier_name": "金华熙凯美妆 (回头59.6%)",
+      "supplier_1688_url": "https://detail.1688.com/offer/731189096106.html",
+      "backup_1688_url": "",
+      "unit_cogs_rmb": 0.28,
+      "unit_weight_g": 9,
+      "pack_dim_cm": "14x8x2",
+      "hero_img": "v5_hero_N1_eyeliner_stencil.png",
+      "risk_note": "⚠️ 必读预警：切忌单支卖29K(文华¥1.50会直接吃光毛利!)；改做 Combo 3支装 59K₫ (总货本仅¥0.84，含文华保本ROI仅1.97!) / 5支闺蜜装 79K₫ (保本ROI仅1.86!)，超低成本测出真实转化率！",
+      "skus": [
+        {
+          "sku_vi": "Combo 3 Chiếc (Tím + Hồng + Xanh)",
+          "qty": 3,
+          "sell_vnd": 59000,
+          "dom_ship": 0.5
+        },
+        {
+          "sku_vi": "Combo 5 Chiếc (Tặng Túi Zip Đựng Gọn)",
+          "qty": 5,
+          "sell_vnd": 79000,
+          "dom_ship": 0.6
+        }
+      ],
+      "sku_pricing": [
+        {
+          "sku_vi": "Combo 3 Chiếc (Tím + Hồng + Xanh)",
+          "qty": 3,
+          "sell_vnd": 59000,
+          "dom_ship": 0.5,
+          "tot_cogs_rmb": 0.84,
+          "hard_cost_incl_wenhua_rmb": 3.64,
+          "strike_50off_vnd": 118000,
+          "margin_0pct_rmb": 7.62,
+          "margin_0pct_pct": 50.8,
+          "be_roi_0pct": 1.97,
+          "gmvmax_set_roi": 2.13,
+          "be_roi_7pct": 2.29,
+          "verdict": "YELLOW_OK_USE_COMBO",
+          "tot_weight_g": 27
+        },
+        {
+          "sku_vi": "Combo 5 Chiếc (Tặng Túi Zip Đựng Gọn)",
+          "qty": 5,
+          "sell_vnd": 79000,
+          "dom_ship": 0.6,
+          "tot_cogs_rmb": 1.4,
+          "hard_cost_incl_wenhua_rmb": 4.3,
+          "strike_50off_vnd": 158000,
+          "margin_0pct_rmb": 10.78,
+          "margin_0pct_pct": 53.6,
+          "be_roi_0pct": 1.87,
+          "gmvmax_set_roi": 2.02,
+          "be_roi_7pct": 2.15,
+          "verdict": "GREEN_IDEAL_TEST",
+          "tot_weight_g": 45
+        }
+      ]
+    }
+  ]
+}
