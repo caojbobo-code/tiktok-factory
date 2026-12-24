@@ -309,7 +309,7 @@ def run_l0_clip_sync_checks(script_vi: str, clips: list[str] | None) -> list[dic
     return vetoes
 
 
-def run_l1_objective_gate(mp4: Path, approved_dhashes: list[int] | None = None, category: str = "") -> dict:
+def run_l1_objective_gate(mp4: Path, approved_dhashes: list[int] | None = None, category: str = "", render_mode: str = "") -> dict:
     """L1 deterministic CV + audio + timing engineering gate."""
     rubric = _load_json(RULES_DIR / "universal_funnel_rubric.json", {})
     g = rubric.get("l1_objective_gates") or {}
@@ -353,8 +353,12 @@ def run_l1_objective_gate(mp4: Path, approved_dhashes: list[int] | None = None, 
     avg_shot_s = float(rhythm.get("avg_shot_s") or 0.0)
     shot_cnt = int(rhythm.get("shot_count") or 0)
     # 1,092-video cross-category iron law: kitchen/bathroom cleaning demands >=3.5s continuous proof; beauty/3C >=2.6s
-    default_min_shot = 3.5 if category in ("kitchen_cleaning", "bathroom_cleaning") else float(g.get("min_avg_shot_s", 2.6))
-    min_avg_shot = max(default_min_shot, float(g.get("min_avg_shot_s", 2.6)))
+    # Store-A #1 half_card_remix intentionally rotates 7-9 crisp top-window clips every ~2.6-3.4s -> allow >=1.8s!
+    if render_mode == "half_card_remix":
+        min_avg_shot = 1.8
+    else:
+        default_min_shot = 3.5 if category in ("kitchen_cleaning", "bathroom_cleaning") else float(g.get("min_avg_shot_s", 2.6))
+        min_avg_shot = max(default_min_shot, float(g.get("min_avg_shot_s", 2.6)))
     if avg_shot_s > 0.0 and dur >= 16.0 and avg_shot_s < min_avg_shot:
         fails.append(f"choppy_avg_shot={avg_shot_s:.2f}s<{min_avg_shot:.1f}s(cuts={shot_cnt})")
 
@@ -402,9 +406,22 @@ def run_l2_director_vlm(
     caption_vi = meta.get("caption_vi") or ""
     script_vi = meta.get("script_vi") or ""
     archetype = meta.get("archetype") or "GENERAL"
+    is_half_card = str(meta.get("render_mode") or "") == "half_card_remix"
 
     is_dishcloth = "dishcloth" in sku.lower()
-    if is_dishcloth:
+    if is_half_card:
+        av_veto = (
+            "- WRONG_PRODUCT: Top 65% footage shows an unrelated product category instead of Image 1.\n"
+            "- THIRD_PARTY_WATERMARK_OR_PHONE: Visible competitor TikTok '@handle' watermark, phone number, Zalo hotline, or baked-in Chinese/Thai text.\n"
+            "- UGLY_HARD_LINE_OR_BROKEN_CARD: Ugly sharp black border line separating top/bottom (instead of soft feathered gradient), garbled Vietnamese text/tofu boxes, or text colliding with bottom edge (y>88%).\n"
+        )
+        d2_desc = "2. D2_bridge_4s (0-15, pass>=12): Frames #3-#6. Top 65% window clearly demonstrates Image 1's real physical usage/action matching the editorial card headline? (Multi-creator real demo clips ARE ALLOWED in this Store-A listicle format!)\n"
+        d3_desc = "3. D3_retention_psych (0-15, pass>=12): Frames #5-#10. High information density across varied real demo angles in the top 65% window while the bottom 35% feathered editorial card holds viewer attention.\n"
+        d4_desc = "4. D4_ctr_desire (0-15, pass>=12): Strong editorial aesthetic on the bottom 35% feathered gradient card (clean colors, bold readable Vietnamese hook, safe bottom/right TikTok UI margins) + vivid hands-on demo in top 65%.\n"
+        d5_desc = (
+            f"5. D5_cvr_close (0-20, pass>=16): Clear value/objection-killer copy in card + spoken script matching EXACT live price ({active_price_str}), zero outdated prices, zero forbidden '2 lớp' claim on 1-layer dishcloth.\n"
+        )
+    elif is_dishcloth:
         av_veto = (
             "- AUDIO_VISUAL_MISMATCH: Script/subtitle mentions dirty red mesh scrubber ('miếng lưới đỏ'), rusty steel wool ('búi sắt gỉ'), moldy sponge, or burnt pot ('chảo cháy khét'), yet frames #1-#6 NEVER show any dirty/rusty/burnt object (only clean bowl foaming)!\n"
             "- CLEAN_BOWL_REPEAT_NO_GREASE: More than half of frames #1-#12 repeat the same clean-bowl soap-rubbing action without real grease/burnt cleaning contrast or closing action variety (e.g., ending repeats opening soap-pour).\n"
@@ -429,6 +446,20 @@ def run_l2_director_vlm(
             f"Note: ONLY check prices against ({active_price_str}); do NOT confuse this SKU with other products!\n"
         )
 
+    l0_extra_block = (
+        "- NOTE (WHITELISTED STORE-A TOP FORMAT `half_card_remix`): This video intentionally uses the proven Store-A #1 format (3,343 orders / ROI 3.46): Top 65% multi-creator pure-real demo montage smoothly feathered into a Bottom 35% aesthetic gradient editorial tip card! Do NOT veto or penalize for multi-creator clips in the top 65% window or for the feathered bottom 35% editorial tip card — ONLY veto if WRONG_PRODUCT, FOREIGN_BAKED_TEXT, TIKTOK_WATERMARK, PRICE_MISMATCH, GARBLED_VN_TEXT, or UGLY_HARD_LINE_OR_BROKEN_CARD!\n\n"
+        if is_half_card
+        else (
+            "- PERSISTENT_CORNER_CARD_OCCLUSION: Top-right product card stays permanently frozen across middle frames #5-#10 (instead of brief pop-in 1.2-3.8s + final 4s) OR blocks hands/product.\n"
+            "- WRONG_PRODUCT, FOREIGN_BAKED_TEXT, FACE_OR_ACTION_OCCLUSION, PHONE_BORDER_OR_PIP, PRICE_MISMATCH, HARD_AD_SPLIT_OR_WHITE_CARD.\n\n"
+        )
+    )
+    anti_frank_block = (
+        ""
+        if is_half_card
+        else "- HARD PENALTY: If frames #1-#12 clearly jump across 3+ unrelated backgrounds/lighting/skin-tones ('缝合怪'), OR look overly plastic/AI-smooth, OR lack real physical before->after proof, you MUST CAP total <= 82 and emit specific `diagnoses`!\n"
+    )
+
     prompt = (
         f"You are a RUTHLESS TikTok Shop Vietnam Paid-Ad Content Director & GMV Max Funnel Auditor (V2.5 Strict).\n"
         f"Image 1 is our OFFICIAL HERO PRODUCT ({sku} | Category: {rulepack.get('name_zh', category)}).\n"
@@ -442,14 +473,13 @@ def run_l2_director_vlm(
         f"CATEGORY & LEARNED PENALTIES:\n{penalties_str}\n{learned_str}\n{boss_str}\n\n"
         f"STRICT L0 HARD VETO RULES (ANY violation = add code to l0_vetoes, cap total<=70!):\n"
         f"{av_veto}"
-        f"- PERSISTENT_CORNER_CARD_OCCLUSION: Top-right product card stays permanently frozen across middle frames #5-#10 (instead of brief pop-in 1.2-3.8s + final 4s) OR blocks hands/product.\n"
-        f"- WRONG_PRODUCT, FOREIGN_BAKED_TEXT, FACE_OR_ACTION_OCCLUSION, PHONE_BORDER_OR_PIP, PRICE_MISMATCH, HARD_AD_SPLIT_OR_WHITE_CARD.\n\n"
+        f"{l0_extra_block}"
         f"AUDIT STRICTLY ON 6 FUNNEL AXES (TOTAL 100 PTS — ANTI-INFLATION CALIBRATION V2.6!):\n"
         f"ANTI-INFLATION GRADING ANCHOR:\n"
-        f"- 72-81 (B/B+): Watchable generic video, stock/AI montage, or stitched clips from different rooms/hands/lighting.\n"
-        f"- 82-89 (A): Good commercial structure with minor continuity flaws or slightly weak 0-2s thumbstop.\n"
-        f"- 90-95 (S — TOP 10% ONLY!): Genuine single-environment handheld realism, unmistakable 0-2s scroll-stop contrast, continuous unbroken physical proof, zero cross-scene jarring jumps, exact price card alignment.\n"
-        f"- HARD PENALTY: If frames #1-#12 clearly jump across 3+ unrelated backgrounds/lighting/skin-tones ('缝合怪'), OR look overly plastic/AI-smooth, OR lack real physical before->after proof, you MUST CAP total <= 82 and emit specific `diagnoses`!\n"
+        f"- 72-81 (B/B+): Watchable generic video, stock/AI montage, or weak visual clarity.\n"
+        f"- 82-89 (A): Good commercial structure with minor flaws.\n"
+        f"- 90-95 (S — TOP 10% ONLY!): Crisp real-world footage, unmistakable 0-2s scroll-stop contrast, clean aesthetics, exact live price alignment, zero watermarks.\n"
+        f"{anti_frank_block}"
         f"1. D1_hook_2s (0-25, pass>=22): Frames #1-#4 (0-4.2s). High scroll-stop tension AND visual match to spoken hook? "
         f"DEDUCT HEAVILY (<=16) if #1 is dull, generic stock, or off-topic!\n"
         f"{d2_desc}"
@@ -721,8 +751,8 @@ def audit_video_v2(
         meta.get("clips") if isinstance(meta.get("clips"), list) else None,
     )
 
-    # L1 objective CV/audio/dHash gate (category-aware min_avg_shot_s)
-    l1 = run_l1_objective_gate(mp4, approved_dhashes=approved_dhashes, category=category)
+    # L1 objective CV/audio/dHash gate (category-aware & mode-aware min_avg_shot_s)
+    l1 = run_l1_objective_gate(mp4, approved_dhashes=approved_dhashes, category=category, render_mode=str(meta.get("render_mode") or ""))
 
     # Build 8-frame funnel contact sheet always (even on L1 fail so Boss can inspect why!)
     sb_img, sb_ts, dur = build_8frame_funnel_sheet(mp4, storyboard_jpg)

@@ -203,26 +203,45 @@ def run_balanced_wave(
         clips_n = int(ammo["total_unique_clips"])
         sku_dir = ROOT / "products" / sku
 
-        cmd = [
-            sys.executable, "-u", str(ROOT / "workflows" / "wf17_hook_elite_studio.py"),
-            "--sku-dir", str(sku_dir),
-            "--count", str(need),
-            "--target-pass", str(need),
-            "--max-rounds", str(max_rounds),
-            "--enqueue-sku", sku,
-            "--voice-engine", voice_engine,
-            "--persona", persona,
-            "--mode", mode,
-            "--seed-offset", str(seed_off),
-            "--min-grade", "A",
-        ]
-        print(f"\n  >>> [波次 {i+1}/{len(selected)}] {sku} | 目标+{need}条 (今日 {done_before}/{daily_q}) | persona={persona} | seed={seed_off} | clips={clips_n}", flush=True)
+        if mode == "half_card_remix":
+            cmd = [
+                sys.executable, "-u", str(ROOT / "workflows" / "wf29e_half_card_remix_studio.py"),
+                "--sku", sku,
+                "--count", str(min(need, 2)),
+                "--seed", str(seed_off),
+                "--enqueue",
+            ]
+        else:
+            cmd = [
+                sys.executable, "-u", str(ROOT / "workflows" / "wf17_hook_elite_studio.py"),
+                "--sku-dir", str(sku_dir),
+                "--count", str(need),
+                "--target-pass", str(need),
+                "--max-rounds", str(max_rounds),
+                "--enqueue-sku", sku,
+                "--voice-engine", voice_engine,
+                "--persona", persona,
+                "--mode", "v3_native_long" if mode == "hybrid_mix" else mode,
+                "--seed-offset", str(seed_off),
+                "--min-grade", "A",
+            ]
+        print(f"\n  >>> [波次 {i+1}/{len(selected)}] {sku} | 目标+{need}条 (今日 {done_before}/{daily_q}) | mode={mode} | persona={persona} | seed={seed_off} | clips={clips_n}", flush=True)
         if dry_run:
             results.append({"sku": sku, "need": need, "persona": persona, "dry_run": True})
             continue
 
         t0 = time.time()
         proc = subprocess.run(cmd, cwd=str(ROOT))
+        # In hybrid_mix mode, also produce Store-A #1 half_card_remix variants alongside v3_native_long!
+        if mode == "hybrid_mix":
+            hc_cmd = [
+                sys.executable, "-u", str(ROOT / "workflows" / "wf29e_half_card_remix_studio.py"),
+                "--sku", sku,
+                "--count", "1",
+                "--seed", str(seed_off + 50),
+                "--enqueue",
+            ]
+            subprocess.run(hc_cmd, cwd=str(ROOT))
         elapsed = round(time.time() - t0, 1)
 
         after_counts = count_today_vn_by_sku()
@@ -285,7 +304,7 @@ def main():
     ap.add_argument("--slots-per-sku", type=int, default=6, help="Slots per SKU per wave")
     ap.add_argument("--max-rounds", type=int, default=2, help="Max auto-iteration rounds per slot")
     ap.add_argument("--voice-engine", choices=["ugc", "edge"], default="ugc", help="ugc=Boss's 4 original Gemini VN voices (default), edge=fast zero-quota fallback")
-    ap.add_argument("--mode", choices=["auto", "v3_native_long"], default="v3_native_long")
+    ap.add_argument("--mode", choices=["auto", "v3_native_long", "half_card_remix", "hybrid_mix"], default="hybrid_mix")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
     ov = [s.strip() for s in args.skus.split(",") if s.strip()] or None

@@ -1,0 +1,298 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Góc Nhà Của Nàng (C店) — 0-Token 15-Second Zalo Instant-Reply Daemon (Chrome 9225).
+
+Boss Directive (`2026-12-24 12:39 CST`):
+  "需要的你可以挂个秒回的 这样达人的体验度会更高"
+
+What this lightweight 0-Token local daemon does on Chrome 9225 ONLY (ZERO touch on Hubstudio / B店 / Ads!):
+  1. Every ~15s checks Zalo Web (`chat.zalo.me`) for ANY unread or newly replied creator chat:
+     - Case A (Picked product numbers 1-6 or product keywords like 'lược', 'đá tẩy lông', 'cọ khe', 'cả 6', 'tất cả'):
+       Instantly sends ONLY the exact matching C店 TikTok Shop cooperation link(s) + Product ID(s) so they
+       can apply directly for 0₫ free samples for Boss's manual approval!
+     - Case B (Sent their TikTok `@ID` or confirmed 'đã gửi yêu cầu' / 'đã đăng ký' / 'bấm rồi'):
+       Instantly replies warmly confirming Boss will review & approve today, and records their `@ID` in
+       `config/gncn_zalo_vip_requests.json`.
+     - Case C (Asked FAQ: 'shop mới à', 'miễn phí thật không', 'phí ship', 'mấy clip'):
+       Instantly answers naturally in warm Vietnamese (Binh Duong big warehouse, 0₫ free sample on TikTok Shop,
+       combine 2-6 SKUs in 1 package, 15% + 7% Ads).
+     - Case D (Pure polite 'cảm ơn', 'ok', 'dạ', emoji/thumbs-up after we already replied):
+       Does NOT loop or spam! Marks seen cleanly.
+  2. Every 5 minutes checks newly accepted friends (`Bạn mới` / top chats without `"Góc Nhà Của Nàng"`) and
+     automatically sends them C店's warm 6-SKU 0₫ free-sample intro menu!
+"""
+from __future__ import annotations
+
+import json
+import os
+import random
+import re
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "workflows"))
+import gncn_zalo_friends_c_push as zpush  # noqa: E402
+import wf31_zalo_web_koc_cs as wf31  # noqa: E402
+
+VN_TZ = timezone(timedelta(hours=7))
+LOCK_PATH = ROOT / "config" / "gncn_zalo_instant_reply.lock"
+VIP_LOG_PATH = ROOT / "config" / "gncn_zalo_vip_requests.json"
+STATE_PATH = ROOT / "config" / "gncn_zalo_instant_reply_state.json"
+
+POLITE_ONLY_RE = re.compile(
+    r"^(ok+|oke+|okie+|dạ+|da+|vâng|vang|cảm ơn.*|cam on.*|thank.*|tks|ty|👍|❤️|❤|🙏|😊|🌸|✨|🥰|\s|\.|!)+$",
+    re.IGNORECASE,
+)
+
+
+def _acquire_single_instance() -> bool:
+    if LOCK_PATH.exists():
+        try:
+            old = json.loads(LOCK_PATH.read_text(encoding="utf-8"))
+            pid = int(old.get("pid") or 0)
+            if pid > 0 and pid != os.getpid():
+                # Check if PID still alive on Windows
+                out = os.popen(f'tasklist /FI "PID eq {pid}"').read()
+                if str(pid) in out:
+                    return False
+        except Exception:
+            pass
+    LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
+    LOCK_PATH.write_text(json.dumps({"pid": os.getpid(), "started_at": datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M:%S GMT+7")}), encoding="utf-8")
+    return True
+
+
+def _record_vip(name: str, text: str, handles: list[str]) -> None:
+    data = []
+    if VIP_LOG_PATH.exists():
+        try:
+            data = json.loads(VIP_LOG_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            data = []
+    data.append({
+        "name": name,
+        "handles": handles,
+        "msg": text[:200],
+        "ts_vn": datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M:%S GMT+7"),
+    })
+    VIP_LOG_PATH.write_text(json.dumps(data[-200:], ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def _save_state(st: dict) -> None:
+    st["updated_at_vn"] = datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M:%S GMT+7")
+    st["pid"] = os.getpid()
+    STATE_PATH.write_text(json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def _classify_and_build_reply(cname: str, last_in: str, ledger: dict) -> tuple[str, str, list[int]]:
+    """Returns (action_type, reply_text, matched_nums)."""
+    clean = re.sub(r"\s+", " ", (last_in or "").replace("\u00a0", " ")).strip()
+    low = clean.lower()
+    if not clean or POLITE_ONLY_RE.match(clean):
+        return "ignore_polite", "", []
+
+    # 1) Check if creator selected specific product numbers or product names!
+    nums = zpush.detect_requested_nums(clean)
+    prev_sent = ledger.get("matched_links_sent", {}).get(cname) or {}
+    already_nums = set(prev_sent.get("nums") or [])
+    new_nums = [n for n in nums if n not in already_nums]
+    if new_nums:
+        return "matched_links", zpush.build_matched_links_vi(new_nums), new_nums
+
+    # 2) Check if creator sent their @TikTok ID or confirmed they applied for sample!
+    handles = re.findall(r"@([a-zA-Z0-9._]{3,30})", clean)
+    applied = any(k in low for k in ("đã gửi", "da gui", "đăng ký rồi", "dang ky roi", "bấm rồi", "bam roi", "yêu cầu rồi", "yeu cau roi", "duyệt giúp", "duyet giup", "id của e", "id em", "kênh em", "kenh em", "tiktok.com/@"))
+    if handles or applied:
+        _record_vip(cname, clean, handles)
+        msg = (
+            "Dạ em đã nhận được thông tin của mình rồi ạ ❤️ "
+            "Để bên em báo quản lý vào TikTok Shop duyệt mẫu miễn phí 0Đ và đóng gói gửi nhanh từ kho Bình Dương ngay cho chị nha! "
+            "Khi nào nhận được hàng chị quay clip xinh xỉu gắn giỏ hàng giúp shop nhé ✨"
+        )
+        return "confirm_review", msg, []
+
+    # 3) Check common creator FAQs (new shop / free shipping / how many videos / how to apply)
+    if any(k in low for k in ("shop mới", "shop moi", "phí ship", "phi ship", "mất phí", "mat phi", "miễn phí thật", "mấy clip", "may clip", "mấy video", "làm sao", "lam sao", "cách nhận", "cach nhan", "gửi thế nào")):
+        msg = (
+            "Dạ bên em là kho tổng mới mở chi nhánh Góc Nhà Của Nàng tại Bình Dương nên đang đẩy mạnh tặng mẫu MIỄN PHÍ 0Đ hoàn toàn qua hệ thống TikTok Shop (không tốn tiền hàng hay phí ship ạ) 🌸\n"
+            "• Bạn chỉ cần chọn ưng mã số mấy (1–6), nhắn lại số mã cho mình gửi đúng link sản phẩm.\n"
+            "• Bạn bấm Yêu cầu mẫu miễn phí trực tiếp trên TikTok Shop là quản lý bên mình vào duyệt ngay, nhận hàng quay 1 clip/mã + bật Ủy quyền Ads (hoa hồng 15% + 7% Ads) là được ạ ✨"
+        )
+        return "faq_reply", msg, []
+
+    # 4) Generic warm interest ("cho e xem", "e quan tâm", "nhận mẫu", "xin link") -> send all 6 links if not yet sent!
+    if any(k in low for k in ("quan tâm", "quan tam", "nhận mẫu", "nhan mau", "xin mẫu", "xin mau", "đăng ký", "dang ky", "ok shop", "dạ gửi", "gui e", "gửi e", "gửi chị", "gui chi", "cho e", "cho mình")):
+        if not already_nums:
+            return "matched_links", zpush.build_matched_links_vi([1, 2, 3, 4, 5, 6]), [1, 2, 3, 4, 5, 6]
+
+    return "no_auto_match", "", []
+
+
+def run_daemon() -> int:
+    if not _acquire_single_instance():
+        print("[ZALO INSTANT] Another instant-reply daemon is already running; exiting cleanly.", flush=True)
+        return 0
+
+    print(f"=== ⚡ C店 Zalo 15s 秒回守护进程启动 (PID={os.getpid()} | Chrome 9225 ONLY) ===", flush=True)
+    state = {"replied_total": 0, "new_friends_greeted": 0, "last_events": [], "loops": 0}
+    _save_state(state)
+    intro_msg = zpush.build_intro_menu_vi()
+
+    with sync_playwright() as p:
+        br, pg = zpush._boot_zalo(p)
+        last_new_friend_sweep = 0.0
+
+        while True:
+            try:
+                state["loops"] += 1
+                ledger = zpush._load_ledger()
+                ledger.setdefault("replied_fingerprints", {})
+
+                # Ensure page alive & activated on Messages -> Tất cả
+                if pg.is_closed():
+                    br, pg = zpush._boot_zalo(p)
+                bt = pg.evaluate("() => (document.body.innerText || '').slice(0, 600)") or ""
+                if "Kích hoạt" in bt or "Activate" in bt:
+                    act = pg.locator("button:has-text('Kích hoạt'), div:has-text('Kích hoạt'), span:has-text('Kích hoạt')").last
+                    if act.count() > 0:
+                        act.click(force=True)
+                        pg.wait_for_timeout(3000)
+                if any(k in bt for k in ("Quét mã QR", "Đăng nhập Zalo", "id.zalo.me")):
+                    state["status"] = "need_qr_login"
+                    _save_state(state)
+                    time.sleep(30)
+                    continue
+
+                state["status"] = "watching_15s"
+
+                # Scan top 8 visible active conversations (any new incoming message in Zalo jumps straight to the top!)
+                sidebar_rows = pg.evaluate("""() => {
+                  const out = [];
+                  const nodes = Array.from(document.querySelectorAll('.msg-item, [id^="conv-item"], [data-id="div_Conv_Item"]')).filter(e => e.getBoundingClientRect().height > 20).slice(0, 8);
+                  nodes.forEach((el, idx) => {
+                    const txt = (el.innerText || '').replace(/\\u00a0/g, ' ').trim();
+                    const lines = txt.split('\\n').map(s => s.trim()).filter(Boolean);
+                    const name = lines[0] || '';
+                    const rest = lines.slice(1).join(' ');
+                    const hasUnread = !!el.querySelector('.unread-badge, [class*="unread"], .conv-item-unread, .num-unread') || /\\b\\d+\\s*$/.test(txt);
+                    const isFromMe = rest.includes('Bạn:') || rest.includes('You:');
+                    const isNewHello = rest.includes('Say hello') || rest.includes('Hãy gửi lời chào') || rest.includes('kết bạn');
+                    out.push({idx, name, rest: rest.slice(0, 120), hasUnread, isFromMe, isNewHello});
+                  });
+                  return out;
+                }""")
+
+                for row in (sidebar_rows or []):
+                    cname = (row.get("name") or "").strip()
+                    low_nm = cname.lower()
+                    if not cname or any(tok in low_nm for tok in zpush.SKIP_NAME_TOKENS) or re.search(r"\(\d+\)", cname):
+                        continue
+
+                    need_check = bool(row.get("hasUnread")) or (not row.get("isFromMe")) or bool(row.get("isNewHello"))
+                    if not need_check:
+                        continue
+
+                    # Skip if we ALREADY processed this exact sidebar preview string!
+                    fp_side = f"{cname}|{row.get('rest','')[:80]}"
+                    if ledger["replied_fingerprints"].get(cname) == fp_side:
+                        continue
+
+                    # Open chat safely (only visible items, short 5s timeout)
+                    conv_loc = pg.locator(".msg-item, [id^='conv-item'], [data-id='div_Conv_Item']").nth(int(row["idx"]))
+                    if conv_loc.count() == 0:
+                        continue
+                    conv_loc.click(force=True, timeout=5000)
+                    pg.wait_for_timeout(1200)
+
+                    chat_info = pg.evaluate("""() => {
+                      const box = document.querySelector('#messageViewScroll, .message-view__scroll');
+                      if (!box) return {text: '', last_incoming: '', last_is_me: true, is_group: false};
+                      const hdr = (document.querySelector('#header, .header-info, .chat-header')?.innerText || '').toLowerCase();
+                      const isGroup = hdr.includes('thành viên') || hdr.includes('members');
+                      const fullText = (box.innerText || '').replace(/\\u00a0/g, ' ').trim();
+                      const msgs = Array.from(box.querySelectorAll('.chat-item, [data-id^="div_Msg"], .message-item, .card'));
+                      let lastIn = '';
+                      let lastIsMe = false;
+                      for (const m of msgs.slice(-10)) {
+                        const cls = (m.className || '') + ' ' + (m.parentElement?.className || '');
+                        const t = (m.innerText || '').replace(/\\u00a0/g, ' ').replace(/\\s+/g, ' ').trim();
+                        if (!t) continue;
+                        if (cls.includes('me') || cls.includes('self') || cls.includes('send')) {
+                          lastIsMe = true;
+                        } else {
+                          lastIsMe = false;
+                          lastIn = t;
+                        }
+                      }
+                      return {text: fullText.slice(-3000), last_incoming: lastIn.slice(0, 400), last_is_me: lastIsMe, is_group: isGroup};
+                    }""")
+
+                    if chat_info.get("is_group"):
+                        ledger["replied_fingerprints"][cname] = fp_side
+                        zpush._save_ledger(ledger)
+                        continue
+
+                    full_txt = chat_info.get("text") or ""
+                    last_in = chat_info.get("last_incoming") or ""
+                    last_is_me = bool(chat_info.get("last_is_me"))
+                    has_c = "góc nhà của nàng" in full_txt.lower()
+
+                    # New accepted friend greeting!
+                    if (not has_c) and row.get("isNewHello") and (cname not in ledger["pushed_friends"]):
+                        if zpush._send_zalo_multiline(pg, intro_msg):
+                            ledger["pushed_friends"][cname] = {"source": "instant_new_friend", "ts": datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M:%S GMT+7")}
+                            ledger["replied_fingerprints"][cname] = fp_side
+                            zpush._save_ledger(ledger)
+                            state["new_friends_greeted"] += 1
+                            ev = f"[{datetime.now(VN_TZ).strftime('%H:%M:%S')}] GREET NEW FRIEND -> {cname}"
+                            state["last_events"] = (state["last_events"] + [ev])[-25:]
+                            _save_state(state)
+                            print(f"  ⚡ {ev}", flush=True)
+                            time.sleep(random.uniform(3, 5))
+                        continue
+
+                    # Incoming reply after our C店 pitch!
+                    if (not last_is_me) and last_in:
+                        act, reply_txt, matched_nums = _classify_and_build_reply(cname, last_in, ledger)
+                        if reply_txt:
+                            if zpush._send_zalo_multiline(pg, reply_txt):
+                                if act == "matched_links":
+                                    prev = ledger["matched_links_sent"].get(cname) or {"nums": []}
+                                    merged_nums = sorted(set(prev.get("nums") or []) | set(matched_nums))
+                                    ledger["matched_links_sent"][cname] = {
+                                        "nums": merged_nums,
+                                        "reply_seen": last_in[:120],
+                                        "ts": datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M:%S GMT+7"),
+                                    }
+                                ledger["replied_fingerprints"][cname] = fp_side
+                                zpush._save_ledger(ledger)
+                                state["replied_total"] += 1
+                                ev = f"[{datetime.now(VN_TZ).strftime('%H:%M:%S')}] {act.upper()} -> {cname} (nums={matched_nums}) | in='{last_in[:45]}'"
+                                state["last_events"] = (state["last_events"] + [ev])[-25:]
+                                _save_state(state)
+                                print(f"  ⚡ {ev}", flush=True)
+                                time.sleep(random.uniform(2.5, 4.5))
+                        else:
+                            ledger["replied_fingerprints"][cname] = fp_side
+                            zpush._save_ledger(ledger)
+
+                # Every 5 min update heartbeat state file cleanly
+                if time.time() - last_new_friend_sweep > 300:
+                    last_new_friend_sweep = time.time()
+                    _save_state(state)
+
+            except Exception as exc:
+                state["last_error"] = str(exc)[:180]
+                _save_state(state)
+                time.sleep(8)
+
+            time.sleep(15)
+
+
+if __name__ == "__main__":
+    raise SystemExit(run_daemon())
