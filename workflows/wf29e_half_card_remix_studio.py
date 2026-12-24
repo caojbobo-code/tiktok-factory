@@ -94,8 +94,12 @@ def _font(size: int, bold: bool = True) -> ImageFont.FreeTypeFont:
 
 
 # ---------------------------------------------------------------------------
-# 4 Store-A Proven Editorial Visual Themes (Zero ugly hard black split-lines!)
+# Boss-Approved Production Themes (2026-12-24 Boss Lock: ONLY #1 sweety_teal & #2 bim_coral!)
+# Retired #3 mint_clean & #4 salon_cream are kept in THEMES dict only for backward compatibility
+# and are strictly blocked from active HALF_CARD_PACKS.
 # ---------------------------------------------------------------------------
+BOSS_APPROVED_THEMES = ("sweety_teal", "bim_coral")
+
 THEMES: dict[str, dict[str, Any]] = {
     # Exact #1 3,343-order Sweety & You Cyan-Teal Quote Card
     "sweety_teal": {
@@ -246,8 +250,8 @@ HALF_CARD_PACKS: dict[str, list[dict[str, Any]]] = {
     ],
     "bathroom_magic_eraser_vn": [
         {
-            "id": "HC_M01_GLASS_SCALE_MINT",
-            "theme": "mint_clean",
+            "id": "HC_M01_GLASS_SCALE_CORAL",
+            "theme": "bim_coral",
             "badge": "MẸO NHÀ TẮM",
             "headline": "VÁCH KÍNH & VÒI SEN MỜ ĐỤC CẶN CANXI?",
             "highlight_words": [],
@@ -289,8 +293,8 @@ HALF_CARD_PACKS: dict[str, list[dict[str, Any]]] = {
     ],
     "volume_magic_comb_vn": [
         {
-            "id": "HC_C01_FLAT_HAIR_SALON",
-            "theme": "salon_cream",
+            "id": "HC_C01_FLAT_HAIR_CORAL",
+            "theme": "bim_coral",
             "badge": "CỨU TÓC XẸP",
             "headline": "TÓC MỎNG HAY BẾT XẸP SÁT ĐỈNH ĐẦU?",
             "highlight_words": [],
@@ -395,6 +399,26 @@ HALF_CARD_PACKS: dict[str, list[dict[str, Any]]] = {
             "caption_vi": "Bỏ khăn mặt ẩm mốc đổi ngay bọt biển rửa mặt có quai siêu mềm chỉ 17K · 3 miếng 39K #botbienruamat #skincare #trimunan",
             "caption_zh": "扔掉发霉旧毛巾！带手带蜂窝洗脸扑深层起泡速干1片17K/3片39K",
         },
+        {
+            "id": "HC_S02_TOP_FOAM_TEAL",
+            "theme": "sweety_teal",
+            "badge": "TIP RỬA MẶT",
+            "headline": "TOP 1 MẸO RỬA MẶT SẠCH SÂU GIẢM MỤN ẨN TẠI NHÀ:",
+            "highlight_words": ["TOP 1", "GIẢM MỤN ẨN"],
+            "sublines": [
+                "BỌT BIỂN OVAL CÓ QUAI XỎ NGÓN · BỌT DÀY MỊN · SIÊU NHANH KHÔ",
+                "1 miếng 17K · 2 miếng 29K · Combo 3 màu chỉ 39K (Nên mua!)",
+            ],
+            "persona_id": "vn_saigon_bestie",
+            "beats": [
+                "Top một mẹo rửa mặt sạch sâu giúp da thoáng mịn giảm hẳn mụn ẩn vùng mũi và cằm mà không cần mua máy rửa mặt tiền triệu nha mấy bà!",
+                "Chỉ cần một miếng bọt biển oval có quai xỏ ngón này nè, chấm xíu sữa rửa mặt bóp nhẹ ba giây là tạo lớp bọt bông dày mịn cực êm da.",
+                "Đi sạch kem chống nắng lẫn bã nhờn ở cánh mũi mà không gây rát đỏ, dùng xong vắt ráo treo lên là khô cong không tích tụ vi khuẩn như khăn mặt.",
+                "Chỉ mười bảy ca một miếng, chốt luôn combo ba màu ba mươi chín ca thay mới định kỳ cho sạch da. Bấm giỏ hàng săn liền nha mấy bà!",
+            ],
+            "caption_vi": "Top 1 mẹo rửa mặt sạch sâu 0 rát da chỉ 17K — bọt biển oval có quai #botbienruamat #tiplamdep #skincare",
+            "caption_zh": "在家深层洁面减闭口Top1秘诀：带手带蜂窝洗脸扑仅17K/3片39K",
+        },
     ],
 }
 
@@ -431,7 +455,10 @@ def render_bottom_editorial_overlay(pack: dict[str, Any], out_png: Path) -> None
     - y = 845..1280: Rich editorial gradient card; text locked in y=855..1125, x=42..615
       so bottom 155px & right 105px NEVER collide with TikTok yellow cart / Like / Comment buttons!
     """
-    th = THEMES[pack["theme"]]
+    theme_key = pack.get("theme", "sweety_teal")
+    if theme_key not in BOSS_APPROVED_THEMES:
+        theme_key = "sweety_teal"
+    th = THEMES[theme_key]
     arr = np.zeros((H, W, 4), dtype=np.uint8)
 
     y_start = TOP_H - FEATHER_H  # 705

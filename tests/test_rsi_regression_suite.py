@@ -165,18 +165,22 @@ class TestZaloAntiSpamAndLinkMatching(unittest.TestCase):
 class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
     """Locks down PIL alpha-blending integrity, dishcloth 1-layer rule, AI-clip ban, and SKU routing."""
 
-    def test_08_wf29e_all_4_themes_have_zero_alpha_black_holes(self):
+    def test_08_wf29e_approved_themes_only_and_zero_alpha_black_holes(self):
         with tempfile.TemporaryDirectory() as td:
             for sku, packs in wf29e.HALF_CARD_PACKS.items():
-                pk = packs[0]
-                out_png = Path(td) / f"{sku}_{pk['theme']}.png"
-                wf29e.render_bottom_editorial_overlay(pk, out_png)
-                arr = np.asarray(Image.open(out_png).convert("RGBA"))
-                # Bottom card zone (y=850..1260) MUST have solid alpha=255 everywhere (zero alpha-erased black holes!)
-                bottom_alpha_min = int(arr[850:1260, :, 3].min())
-                self.assertEqual(bottom_alpha_min, 255, f"Alpha hole detected in {sku}/{pk['theme']} (min={bottom_alpha_min})")
-                # Top transparent zone (y=0..690) MUST stay 100% transparent so top 65% real video shows cleanly!
-                self.assertEqual(int(arr[0:690, :, 3].max()), 0)
+                for pk in packs:
+                    self.assertIn(
+                        pk["theme"], wf29e.BOSS_APPROVED_THEMES,
+                        f"Retired theme {pk['theme']} found in {sku}/{pk['id']} (only {wf29e.BOSS_APPROVED_THEMES} allowed!)",
+                    )
+                    out_png = Path(td) / f"{sku}_{pk['id']}.png"
+                    wf29e.render_bottom_editorial_overlay(pk, out_png)
+                    arr = np.asarray(Image.open(out_png).convert("RGBA"))
+                    # Bottom card zone (y=850..1260) MUST have solid alpha=255 everywhere (zero alpha-erased black holes!)
+                    bottom_alpha_min = int(arr[850:1260, :, 3].min())
+                    self.assertEqual(bottom_alpha_min, 255, f"Alpha hole detected in {sku}/{pk['id']}/{pk['theme']} (min={bottom_alpha_min})")
+                    # Top transparent zone (y=0..690) MUST stay 100% transparent so top 65% real video shows cleanly!
+                    self.assertEqual(int(arr[0:690, :, 3].max()), 0)
 
     def test_09_dishcloth_never_claims_forbidden_2_lop_or_old_prices(self):
         for pk in wf29e.HALF_CARD_PACKS["dishcloth_zero_vn"]:
