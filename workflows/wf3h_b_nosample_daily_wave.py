@@ -33,7 +33,14 @@ try:
     import silent_win  # noqa: F401
 except Exception:
     pass
-from cdp_lock import acquire_cdp_lock, ensure_cdp_browser  # noqa: E402
+from cdp_lock import (  # noqa: E402
+    acquire_cdp_lock,
+    ensure_cdp_browser,
+    goto_and_wait_ready,
+    has_captcha,
+    human_pause,
+    wait_page_ready,
+)
 import wf3_auto_affiliate_outreach as wf3  # noqa: E402
 import wf3c_competitor_poach_zero_sample as wf3c  # noqa: E402
 try:
@@ -168,9 +175,27 @@ def run_wave(max_batches: int = 2, batch_size: int = 40, cdp_port: int = 9223) -
                     pr = bp.setdefault(pid, {"total_invited": 0, "invited_handles": []})
                     known_handles = set(pr.get("invited_handles") or [])
 
+                    if step > 0:
+                        human_pause(3.0, 5.5, page=page)
                     print(f"\n>>> [WF3H B店零寄样15%+7%] {cfg['name_zh']} | kw='{kw}' | 0-4级无限额...", flush=True)
-                    page.goto(wf3c.FIND_CREATORS_URL, wait_until="domcontentloaded", timeout=45000)
-                    page.wait_for_timeout(3500)
+                    ready_info = goto_and_wait_ready(
+                        page,
+                        wf3c.FIND_CREATORS_URL,
+                        ready_text_any=("查找达人", "达人", "Creator", "批量邀请"),
+                        min_text_len=80,
+                        nav_timeout_ms=45000,
+                        ready_timeout_ms=30000,
+                        settle_ms=1800,
+                        retries=1,
+                        workflow="wf3h_b_nosample_daily_wave",
+                        step="find_creators_load",
+                    )
+                    if ready_info.get("captcha") or has_captcha(page):
+                        results.append({"sku": cfg["sku"], "error": "CAPTCHA触发，已立即停手保护账号"})
+                        break
+                    if not ready_info.get("ready"):
+                        results.append({"sku": cfg["sku"], "error": f"网页未加载完成({ready_info.get('reason')})，已跳过防误操作"})
+                        continue
                     if "login" in page.url.lower():
                         results.append({"sku": cfg["sku"], "error": "B店 9223 登录失效"})
                         break
@@ -206,8 +231,22 @@ def run_wave(max_batches: int = 2, batch_size: int = 40, cdp_port: int = 9223) -
                         modal_inv_btn.evaluate("el => el.click()")
                     else:
                         page.get_by_role("button", name="邀请", exact=True).last.evaluate("el => el.click()")
-                    page.wait_for_url("**/target-invitation/create**", timeout=25000)
-                    page.wait_for_timeout(2500)
+                    page.wait_for_url("**/target-invitation/create**", timeout=30000)
+                    form_ready = wait_page_ready(
+                        page,
+                        ready_selector="input[placeholder*='邀请名称'], input[placeholder*='请输入名称']",
+                        min_text_len=60,
+                        timeout_ms=25000,
+                        settle_ms=1500,
+                        workflow="wf3h_b_nosample_daily_wave",
+                        step="target_invite_form_load",
+                    )
+                    if form_ready.get("captcha") or has_captcha(page):
+                        results.append({"sku": cfg["sku"], "error": "邀请表单触发CAPTCHA，已立即停手"})
+                        break
+                    if not form_ready.get("ready"):
+                        results.append({"sku": cfg["sku"], "error": "邀请表单未加载完成，已跳过"})
+                        continue
                     wf3._dismiss_right_rail(page)
 
                     plan_name = f"{cfg['plan_prefix']}_{datetime.now(VN_TZ).strftime('%m%d%H')}"[:30]

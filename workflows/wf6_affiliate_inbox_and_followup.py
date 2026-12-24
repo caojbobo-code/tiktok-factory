@@ -34,7 +34,7 @@ import time
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "workflows"))
-from cdp_lock import acquire_cdp_lock, ensure_cdp_browser, install_bytedance_blocker
+from cdp_lock import acquire_cdp_lock, ensure_cdp_browser, goto_and_wait_ready, has_captcha, install_bytedance_blocker
 
 SHOP_ID = "7494953502464379278"
 IM_URL = f"https://seller-vn.tiktok.com/affiliate/im?shop_region=VN&shop_id={SHOP_ID}"
@@ -195,17 +195,34 @@ def run_wf6(
         page = ctx.new_page()
         install_bytedance_blocker(page)
         try:
-            # 1) Open Affiliate IM Inbox
-            try:
-                page.goto(IM_URL, wait_until="commit", timeout=35000)
-            except Exception:
-                pass
-            time.sleep(6)
+            # 1) Open Affiliate IM Inbox (strict page-ready wait; never scrape unloaded skeleton!)
+            im_ready = goto_and_wait_ready(
+                page,
+                IM_URL,
+                ready_text_any=("未回复", "消息", "达人", "Message"),
+                min_text_len=60,
+                nav_timeout_ms=40000,
+                ready_timeout_ms=30000,
+                settle_ms=1800,
+                retries=1,
+                workflow="wf6_affiliate_inbox_and_followup",
+                step="affiliate_im_load",
+            )
+            if im_ready.get("captcha") or has_captcha(page):
+                msg = "B店 9223 达人站内 IM 触发滑块验证，已立即熔断退出。"
+                print(f"[CAPTCHA_HALT] {msg}", flush=True)
+                _save_json(STATE_PATH, {"status": "captcha_halt", "error": msg, "updated_at": now_str})
+                return {"ok": False, "error": msg}
 
             if "login" in (page.url or "").lower():
                 msg = "专用 Chrome 登录态已失效，请重新登录 Kim Cát Tâm Điện。"
                 print(f"[NEED_LOGIN] {msg}", flush=True)
                 _save_json(STATE_PATH, {"status": "need_login", "error": msg, "updated_at": now_str})
+                return {"ok": False, "error": msg}
+            if not im_ready.get("ready"):
+                msg = f"达人站内 IM 页面加载缓慢未就绪 ({im_ready.get('reason')})，本次退出不瞎操作。"
+                print(f"[SLOW_NET_HALT] {msg}", flush=True)
+                _save_json(STATE_PATH, {"status": "page_not_ready", "error": msg, "updated_at": now_str})
                 return {"ok": False, "error": msg}
 
             body_all = page.inner_text("body")
@@ -347,12 +364,23 @@ def run_wf6(
 
             # 4) Check Affiliate Overview for pending 样品申请 count
             try:
-                page.goto(AFF_HOME_URL, wait_until="commit", timeout=25000)
-                time.sleep(5)
-                htxt = page.inner_text("body")
-                sm = re.search(r"样品申请\s*\n?\s*(\d+)", htxt)
-                if sm:
-                    sample_pending_cnt = int(sm.group(1))
+                ov_ready = goto_and_wait_ready(
+                    page,
+                    AFF_HOME_URL,
+                    ready_text_any=("样品申请", "达人", "联盟"),
+                    min_text_len=60,
+                    nav_timeout_ms=35000,
+                    ready_timeout_ms=25000,
+                    settle_ms=1500,
+                    retries=1,
+                    workflow="wf6_affiliate_inbox_and_followup",
+                    step="affiliate_overview_load",
+                )
+                if ov_ready.get("ready") and not ov_ready.get("captcha"):
+                    htxt = page.inner_text("body")
+                    sm = re.search(r"样品申请\s*\n?\s*(\d+)", htxt)
+                    if sm:
+                        sample_pending_cnt = int(sm.group(1))
                 print(f"  [样品申请提醒] 当前待审核样品申请={sample_pending_cnt} 条", flush=True)
             except Exception:
                 pass
@@ -360,12 +388,25 @@ def run_wf6(
             # 4b) Official one-click 全部提醒 on 样品申请 -> 处理中 for creators >= 5 days overdue
             try:
                 sample_req_url = f"https://affiliate.tiktok.com/affiliate/sample/sample-request?shop_region=VN&shop_id={SHOP_ID}"
-                page.goto(sample_req_url, wait_until="domcontentloaded", timeout=25000)
-                time.sleep(4)
-                inprog = page.get_by_text("处理中", exact=False)
-                if inprog.count() > 0:
-                    inprog.first.click(force=True, timeout=3000)
-                    time.sleep(3)
+                sr_ready = goto_and_wait_ready(
+                    page,
+                    sample_req_url,
+                    ready_text_any=("处理中", "样品", "Sample"),
+                    min_text_len=60,
+                    nav_timeout_ms=35000,
+                    ready_timeout_ms=25000,
+                    settle_ms=1500,
+                    retries=1,
+                    workflow="wf6_affiliate_inbox_and_followup",
+                    step="sample_request_load",
+                )
+                if sr_ready.get("ready") and not sr_ready.get("captcha"):
+                    inprog = page.get_by_text("处理中", exact=False)
+                    if inprog.count() > 0:
+                        inprog.first.click(force=True, timeout=3000)
+                        time.sleep(3)
+                else:
+                    inprog = page.locator(".__never_match__")
                 body_inprog = page.inner_text("body")
                 om = re.search(r"(\d+)\s*位达人收到样品满\s*\d+\s*天", body_inprog)
                 overdue_n = int(om.group(1)) if om else 0

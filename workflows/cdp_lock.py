@@ -16,6 +16,7 @@ from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
+import random
 import subprocess
 import sys
 import time
@@ -247,3 +248,325 @@ def acquire_cdp_lock(owner: str, wait_timeout_s: int = 600, port: int = 9222):
                     lpath.unlink(missing_ok=True)
         except Exception:
             pass
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# Universal Calm-Pacing, Page-Readiness Gate & Instant-RSI CAPTCHA Circuit-Breaker
+# Boss Directive (2026-12-24):
+#   - NEVER act before page skeletons / spinners finish loading!
+#   - NEVER rush API/page calls (slow & steady > fast & buggy)!
+#   - On CAPTCHA or slow-load failure: log to RSI IMMEDIATELY (0s delay) & stop!
+#   - ABSOLUTE RULE: has_captcha() is strictly READ-ONLY; NEVER interact with/bypass CAPTCHA!
+# ══════════════════════════════════════════════════════════════════════════════
+
+CAPTCHA_TEXT_TOKENS: tuple[str, ...] = (
+    "请完成下列验证后继续",
+    "按住左边按钮拖动",
+    "拖动完成上方拼图",
+    "verify to continue",
+    "drag the slider",
+    "complete the verification",
+    "puzzle verification",
+)
+
+
+def _inline_rsi_log(
+    workflow: str,
+    step: str,
+    message: str,
+    *,
+    category: str,
+    severity: str = "P1",
+    context: dict | None = None,
+) -> None:
+    """Record browser friction/CAPTCHA immediately into SQLite RSI DB (never waits for 3h patrol)."""
+    try:
+        eng_dir = str(ROOT / "engine")
+        if eng_dir not in sys.path:
+            sys.path.insert(0, eng_dir)
+        import rsi_telemetry as rsi  # type: ignore
+
+        rsi.record_event(
+            workflow or "browser_cdp",
+            step or "page_ready",
+            message,
+            category=category,
+            severity=severity,
+            context=context or {},
+        )
+    except Exception:
+        pass
+
+
+def human_pause(min_s: float = 2.5, max_s: float = 5.5, page=None) -> float:
+    """Calm randomized human-like delay (prevents machine-gun cadence & lets network breathe)."""
+    lo = max(0.3, float(min_s))
+    hi = max(lo, float(max_s))
+    secs = random.uniform(lo, hi)
+    if page is not None:
+        try:
+            page.wait_for_timeout(int(secs * 1000))
+            return secs
+        except Exception:
+            pass
+    time.sleep(secs)
+    return secs
+
+
+def has_captcha(page) -> bool:
+    """Read-only DOM check for TikTok/ByteDance CAPTCHA or slider verification popup."""
+    try:
+        res = page.evaluate(
+            """(tokens) => {
+                const txt = ((document.body && document.body.innerText) || '').toLowerCase();
+                for (const t of tokens) {
+                    if (txt.includes(t.toLowerCase())) return true;
+                }
+                const sels = [
+                    '#captcha_container',
+                    '[id*="captcha-verify"]',
+                    '[class*="secsdk-captcha"]',
+                    '[class*="captcha_verify"]',
+                    'iframe[src*="captcha"]',
+                    'iframe[src*="verify"]'
+                ];
+                for (const s of sels) {
+                    for (const el of document.querySelectorAll(s)) {
+                        const r = el.getBoundingClientRect();
+                        const st = window.getComputedStyle(el);
+                        if (r.width > 40 && r.height > 40 && st.display !== 'none' && st.visibility !== 'hidden' && parseFloat(st.opacity || '1') > 0.05) {
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            }""",
+            list(CAPTCHA_TEXT_TOKENS),
+        )
+        return bool(res)
+    except Exception:
+        return False
+
+
+def wait_page_ready(
+    page,
+    *,
+    ready_selector: str | None = None,
+    ready_text_any: tuple[str, ...] | list[str] = (),
+    min_text_len: int = 80,
+    timeout_ms: int = 28000,
+    settle_ms: int = 1500,
+    poll_ms: int = 650,
+    workflow: str = "",
+    step: str = "page_ready",
+) -> dict:
+    """Wait patiently until skeletons/spinners vanish AND real content renders; abort immediately on CAPTCHA."""
+    t0 = time.time()
+    deadline = t0 + max(3000, int(timeout_ms)) / 1000.0
+    last_snap: dict = {}
+
+    while time.time() < deadline:
+        if has_captcha(page):
+            elapsed_ms = int((time.time() - t0) * 1000)
+            url_now = ""
+            try:
+                url_now = page.url or ""
+            except Exception:
+                pass
+            _inline_rsi_log(
+                workflow or "browser_cdp",
+                step,
+                f"CAPTCHA/Slider detected while waiting for page ready ({url_now[:140]}) -> immediate circuit-breaker halt",
+                category="CAPTCHA_RATE_LIMIT",
+                severity="P1",
+                context={"url": url_now[:200], "elapsed_ms": elapsed_ms},
+            )
+            return {
+                "ready": False,
+                "captcha": True,
+                "reason": "captcha_detected",
+                "elapsed_ms": elapsed_ms,
+                "url": url_now,
+            }
+
+        try:
+            snap = page.evaluate(
+                """(cfg) => {
+                    const rs = document.readyState || '';
+                    const txt = ((document.body && document.body.innerText) || '').trim();
+                    const textLen = txt.length;
+                    const loadingOnly = /^(加载中|loading\\.*|请稍候\\.*)$/i.test(txt);
+                    let visibleLoaders = 0;
+                    const loaderSels = [
+                        '.arco-skeleton',
+                        '[class*="skeleton-animation"]',
+                        '[class*="skeleton-image"]',
+                        '[class*="skeleton-text"]',
+                        '.arco-spin-loading',
+                        '.arco-spin-mask',
+                        '[class*="loading-mask"]',
+                        '[class*="pulse-loading"]',
+                        '[aria-busy="true"]'
+                    ];
+                    const vw = window.innerWidth || 1440;
+                    const vh = window.innerHeight || 900;
+                    for (const sel of loaderSels) {
+                        for (const el of document.querySelectorAll(sel)) {
+                            const r = el.getBoundingClientRect();
+                            if (r.width < 16 || r.height < 16) continue;
+                            if (r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) continue;
+                            const st = window.getComputedStyle(el);
+                            if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity || '1') <= 0.05) continue;
+                            visibleLoaders++;
+                        }
+                    }
+                    let selOk = true;
+                    if (cfg.ready_selector) {
+                        const m = document.querySelector(cfg.ready_selector);
+                        if (!m) {
+                            selOk = false;
+                        } else {
+                            const r = m.getBoundingClientRect();
+                            const st = window.getComputedStyle(m);
+                            selOk = r.width > 0 && r.height > 0 && st.display !== 'none' && st.visibility !== 'hidden';
+                        }
+                    }
+                    let txtOk = true;
+                    if (cfg.ready_text_any && cfg.ready_text_any.length > 0) {
+                        const low = txt.toLowerCase();
+                        txtOk = cfg.ready_text_any.some(k => low.includes(String(k).toLowerCase()));
+                    }
+                    return {
+                        ready_state: rs,
+                        text_len: textLen,
+                        loading_only: loadingOnly,
+                        visible_loaders: visibleLoaders,
+                        sel_ok: selOk,
+                        txt_ok: txtOk,
+                    };
+                }""",
+                {
+                    "ready_selector": ready_selector or "",
+                    "ready_text_any": list(ready_text_any or ()),
+                },
+            )
+            last_snap = snap or {}
+            elapsed_ms = int((time.time() - t0) * 1000)
+            rs_ok = last_snap.get("ready_state") == "complete" or (
+                last_snap.get("ready_state") == "interactive" and elapsed_ms >= 6000
+            )
+            if (
+                rs_ok
+                and not last_snap.get("loading_only")
+                and int(last_snap.get("visible_loaders") or 0) == 0
+                and int(last_snap.get("text_len") or 0) >= int(min_text_len)
+                and bool(last_snap.get("sel_ok", True))
+                and bool(last_snap.get("txt_ok", True))
+            ):
+                if settle_ms > 0:
+                    try:
+                        page.wait_for_timeout(int(settle_ms))
+                    except Exception:
+                        time.sleep(settle_ms / 1000.0)
+                if has_captcha(page):
+                    url_now = getattr(page, "url", "") or ""
+                    _inline_rsi_log(
+                        workflow or "browser_cdp",
+                        step,
+                        f"CAPTCHA appeared during settle window ({url_now[:140]}) -> immediate halt",
+                        category="CAPTCHA_RATE_LIMIT",
+                        severity="P1",
+                        context={"url": url_now[:200], "elapsed_ms": int((time.time() - t0) * 1000)},
+                    )
+                    return {
+                        "ready": False,
+                        "captcha": True,
+                        "reason": "captcha_detected_after_settle",
+                        "elapsed_ms": int((time.time() - t0) * 1000),
+                        "url": url_now,
+                    }
+                return {
+                    "ready": True,
+                    "captcha": False,
+                    "reason": "ok",
+                    "elapsed_ms": int((time.time() - t0) * 1000),
+                    **last_snap,
+                }
+        except Exception as exc:
+            last_snap = {"eval_error": str(exc)[:140]}
+
+        try:
+            page.wait_for_timeout(int(poll_ms))
+        except Exception:
+            time.sleep(poll_ms / 1000.0)
+
+    elapsed_ms = int((time.time() - t0) * 1000)
+    url_now = ""
+    try:
+        url_now = page.url or ""
+    except Exception:
+        pass
+    _inline_rsi_log(
+        workflow or "browser_cdp",
+        step,
+        f"Page not ready after {elapsed_ms}ms (loaders={last_snap.get('visible_loaders')}, text_len={last_snap.get('text_len')}, url={url_now[:120]})",
+        category="PAGE_LOAD_TIMEOUT",
+        severity="P1",
+        context={"url": url_now[:200], "elapsed_ms": elapsed_ms, "snapshot": last_snap},
+    )
+    return {
+        "ready": False,
+        "captcha": False,
+        "reason": "timeout_not_ready",
+        "elapsed_ms": elapsed_ms,
+        "url": url_now,
+        **last_snap,
+    }
+
+
+def goto_and_wait_ready(
+    page,
+    url: str,
+    *,
+    ready_selector: str | None = None,
+    ready_text_any: tuple[str, ...] | list[str] = (),
+    min_text_len: int = 80,
+    nav_timeout_ms: int = 40000,
+    ready_timeout_ms: int = 28000,
+    settle_ms: int = 1500,
+    retries: int = 1,
+    workflow: str = "",
+    step: str = "goto",
+) -> dict:
+    """Navigate with generous network tolerance, wait until truly loaded (zero skeleton), retry once on slow network, never retry CAPTCHA."""
+    last_res: dict = {"ready": False, "captcha": False, "reason": "not_started"}
+    for attempt in range(max(0, int(retries)) + 1):
+        try:
+            page.goto(url, wait_until="domcontentloaded", timeout=int(nav_timeout_ms))
+        except Exception as exc:
+            if attempt >= int(retries):
+                _inline_rsi_log(
+                    workflow or "browser_cdp",
+                    step,
+                    f"Navigation timeout/error on {url[:120]}: {str(exc)[:140]}",
+                    category="PAGE_LOAD_TIMEOUT",
+                    severity="P1",
+                    context={"url": url[:200], "attempt": attempt + 1},
+                )
+        res = wait_page_ready(
+            page,
+            ready_selector=ready_selector,
+            ready_text_any=ready_text_any,
+            min_text_len=min_text_len,
+            timeout_ms=ready_timeout_ms,
+            settle_ms=settle_ms,
+            workflow=workflow,
+            step=step,
+        )
+        last_res = res
+        if res.get("ready") or res.get("captcha"):
+            return res
+        if attempt < int(retries):
+            print(f"  [PAGE_READY RETRY] {workflow or 'cdp'} 网页尚未完全加载，冷静等待后重试一次...", flush=True)
+            human_pause(3.0, 5.0, page=page)
+    return last_res

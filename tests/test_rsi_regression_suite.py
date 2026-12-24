@@ -33,8 +33,10 @@ import wf29e_half_card_remix_studio as wf29e  # noqa: E402
 import wf17_sku_packs as wf17_packs  # noqa: E402
 import wf22b_fastmoss_blueocean_5wave as wf22b  # noqa: E402
 import wf3h_b_nosample_daily_wave as wf3h  # noqa: E402
+import wf3f_affiliate_zalo_harvester as wf3f  # noqa: E402
 import wf31_zalo_web_koc_cs as wf31  # noqa: E402
 import wf6_affiliate_inbox_and_followup as wf6  # noqa: E402
+import cdp_lock  # noqa: E402
 import d_shop_wenhua_pricing as d_price  # noqa: E402
 
 
@@ -256,6 +258,73 @@ class TestZaloAntiSpamAndLinkMatching(unittest.TestCase):
         for k, tpl in wf6.REPLY_TEMPLATES.items():
             self.assertIn("0789.350.721", tpl, f"WF6 template {k} missing passive Zalo hook!")
             self.assertNotIn("0769", tpl, f"WF6 template {k} still contains stale 0769 number!")
+
+    def test_22_cdp_page_ready_captcha_and_wf3f_calm_pacing(self):
+        # 1) WF3F calm-pacing & anti-CAPTCHA rate limits (Boss 2026-12-24 slow-and-steady rule)
+        self.assertLessEqual(wf3f.DEFAULT_MAX_INSPECT, 10)
+        self.assertGreaterEqual(wf3f.API_DELAY_SUGGEST_MS[0], 1000)
+        self.assertGreaterEqual(wf3f.API_DELAY_FIND_MS[0], 1500)
+        self.assertGreaterEqual(wf3f.API_DELAY_PROFILE_MS[0], 1000)
+        self.assertGreaterEqual(wf3f.CREATOR_DETAIL_PAUSE_S[0], 7.0)
+        self.assertLessEqual(wf3f.MAX_FIND_QUERIES_PER_RUN, 3)
+        self.assertLessEqual(wf3f.MAX_PROFILE_PRECHECKS_PER_RUN, 20)
+        self.assertGreaterEqual(wf3f.CAPTCHA_COOLDOWN_HOURS, 4)
+
+        # Cooldown helper blocks while active and releases after expiry
+        in_cd, mins = wf3f._is_in_captcha_cooldown({"cooldown_until_ts": 2000.0}, now_ts=1000.0)
+        self.assertTrue(in_cd)
+        self.assertGreater(mins, 0)
+        in_cd2, _ = wf3f._is_in_captcha_cooldown({"cooldown_until_ts": 500.0}, now_ts=1000.0)
+        self.assertFalse(in_cd2)
+
+        # 2) cdp_lock.wait_page_ready rejects grey skeleton loaders until they disappear
+        class _FakePage:
+            def __init__(self, states):
+                self.url = "https://affiliate.tiktok.com/affiliate/creator/detail?cid=123"
+                self._states = list(states)
+                self._idx = 0
+                self.waits = 0
+
+            def wait_for_timeout(self, ms):
+                self.waits += 1
+
+            def evaluate(self, js, arg=None):
+                st = self._states[min(self._idx, len(self._states) - 1)]
+                if isinstance(arg, list):  # has_captcha check
+                    return bool(st.get("captcha", False))
+                self._idx += 1
+                return st
+
+        # Tick 1: grey skeleton visible -> must wait; Tick 2: real content loaded -> ready!
+        pg_skel = _FakePage([
+            {"captcha": False, "ready_state": "complete", "text_len": 40, "loading_only": False, "visible_loaders": 4, "sel_ok": True, "txt_ok": False},
+            {"captcha": False, "ready_state": "complete", "text_len": 420, "loading_only": False, "visible_loaders": 0, "sel_ok": True, "txt_ok": True},
+        ])
+        r_ok = cdp_lock.wait_page_ready(pg_skel, ready_text_any=("样品分",), min_text_len=100, timeout_ms=5000, settle_ms=0, poll_ms=10)
+        self.assertTrue(r_ok["ready"])
+        self.assertFalse(r_ok["captcha"])
+        self.assertGreaterEqual(pg_skel.waits, 1)
+
+        # CAPTCHA popup must abort IMMEDIATELY without waiting for full timeout!
+        pg_cap = _FakePage([{"captcha": True}])
+        orig_log = cdp_lock._inline_rsi_log
+        logged = []
+        cdp_lock._inline_rsi_log = lambda *a, **kw: logged.append((a, kw))
+        try:
+            r_cap = cdp_lock.wait_page_ready(pg_cap, timeout_ms=10000, settle_ms=0, poll_ms=10, workflow="test_wf")
+        finally:
+            cdp_lock._inline_rsi_log = orig_log
+        self.assertFalse(r_cap["ready"])
+        self.assertTrue(r_cap["captcha"])
+        self.assertEqual(pg_cap.waits, 0)
+        self.assertEqual(len(logged), 1)
+        self.assertEqual(logged[0][1]["category"], "CAPTCHA_RATE_LIMIT")
+
+        # 3) WF0 schedule lowered wf3f to --max-inspect 8 & WF6 dropped wait_until="commit"
+        wf0_src = (ROOT / "workflows" / "wf0_7x24_keepawake_watchdog.py").read_text(encoding="utf-8")
+        self.assertIn('wf3f_affiliate_zalo_harvester.py"), "--cdp-port", "9223", "--max-inspect", "8"', wf0_src)
+        wf6_src = (ROOT / "workflows" / "wf6_affiliate_inbox_and_followup.py").read_text(encoding="utf-8")
+        self.assertNotIn('wait_until="commit"', wf6_src)
 
 
 class TestVideoFactoryAndHalfCardQA(unittest.TestCase):

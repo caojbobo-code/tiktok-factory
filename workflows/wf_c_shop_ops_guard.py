@@ -33,6 +33,7 @@ try:
 except Exception:
     pass
 import gncn_affiliate_and_zalo_outreach as gncn  # noqa: E402
+from cdp_lock import goto_and_wait_ready, has_captcha, human_pause  # noqa: E402
 try:
     import rsi_telemetry as rsi  # noqa: E402
 except Exception:
@@ -58,10 +59,22 @@ def _now_vn() -> str:
     return datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M:%S GMT+7")
 
 
-def _safe_goto(pg, url: str, timeout: int = 35000) -> None:
+def _safe_goto(pg, url: str, timeout: int = 40000, ready_text_any: tuple[str, ...] = ()) -> dict:
     gncn.assert_safe_url(url)
-    pg.goto(url, wait_until="domcontentloaded", timeout=timeout)
+    info = goto_and_wait_ready(
+        pg,
+        url,
+        ready_text_any=ready_text_any,
+        min_text_len=60,
+        nav_timeout_ms=timeout,
+        ready_timeout_ms=28000,
+        settle_ms=1500,
+        retries=1,
+        workflow="wf_c_shop_ops_guard",
+        step="safe_goto",
+    )
     gncn.assert_safe_url(pg.url)
+    return info
 
 
 def _load_state() -> dict[str, Any]:
