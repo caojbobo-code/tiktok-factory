@@ -332,11 +332,11 @@ def _run_zero_token_crons(py: str, allowed_jobs: set[str] | None = None) -> list
         ("wf22b_fastmoss_w4", [(15, 15)], 15, [py, "-u", str(ROOT / "workflows/wf22b_fastmoss_blueocean_5wave.py"), "--wave", "4", "--cdp-port", "9222"], r"wf22b_fastmoss_blueocean_5wave\.py"),
         ("wf22b_fastmoss_w5", [(17, 15)], 15, [py, "-u", str(ROOT / "workflows/wf22b_fastmoss_blueocean_5wave.py"), "--wave", "5", "--cdp-port", "9222"], r"wf22b_fastmoss_blueocean_5wave\.py"),
         ("wf22b_fastmoss_summary", [(18, 45)], 15, [py, "-u", str(ROOT / "workflows/wf22b_fastmoss_blueocean_5wave.py"), "--summary"], r"wf22b_fastmoss_blueocean_5wave\.py"),
-        # C店 (Góc Nhà Của Nàng) 2x Daily Ops Patrol (Manual Sample Alert + Buyer IM + 50% Promo | 0 Ad Touch) & 3x Daily A-Creator Wave (<=25/wave)
+        # C店 (Góc Nhà Của Nàng) 2x Daily Ops Patrol (Manual Sample Alert + Buyer IM + 50% Promo | 0 Ad Touch) & 4x Daily A-Creator Wave (4x22 = 88/day -> clears ~255 remaining in 3 days safely <=25/wave!)
         ("wf_c_ops_patrol_2x", [(9, 40), (19, 40)], 15, [py, "-u", str(ROOT / "workflows/wf_c_shop_ops_guard.py"), "--mode", "patrol"], r"wf_c_shop_ops_guard\.py"),
-        ("wf_c_a_outreach_3x", [(10, 40), (14, 40), (18, 40)], 15, [py, "-u", str(ROOT / "workflows/wf_c_shop_ops_guard.py"), "--mode", "outreach-wave", "--max-creators", "25"], r"wf_c_shop_ops_guard\.py"),
-        # B店 Zero-Sample Competitor-Creator 15% + 7% Ads High-Volume Daily Waves (8 waves x 2 batches x 50 = 800/day, Chrome 9223)
-        ("wf3h_b_nosample_15_7", [(9, 10), (10, 40), (12, 10), (13, 40), (15, 10), (16, 40), (18, 10), (20, 10)], 15, [py, "-u", str(ROOT / "workflows/wf3h_b_nosample_daily_wave.py"), "--max-batches", "2", "--batch-size", "50", "--cdp-port", "9223"], r"wf3h_b_nosample_daily_wave\.py"),
+        ("wf_c_a_outreach_4x", [(9, 50), (12, 50), (15, 50), (18, 50)], 15, [py, "-u", str(ROOT / "workflows/wf_c_shop_ops_guard.py"), "--mode", "outreach-wave", "--max-creators", "22"], r"wf_c_shop_ops_guard\.py"),
+        # B店 Zero-Sample Competitor-Creator 15% + 7% Ads High-Volume Daily Waves (12 hourly waves x 2 batches x 50 = 1,200/day, Chrome 9223, 3h CAPTCHA cooldown!)
+        ("wf3h_b_nosample_15_7", [(h, 30) for h in range(8, 20)], 15, [py, "-u", str(ROOT / "workflows/wf3h_b_nosample_daily_wave.py"), "--max-batches", "2", "--batch-size", "50", "--cdp-port", "9223"], r"wf3h_b_nosample_daily_wave\.py"),
         ("wf22_scout", [(9, 45), (11, 45), (13, 45), (15, 45), (17, 45)], 12, [py, "-u", str(ROOT / "workflows/wf22_standalone_cod_scout.py"), "--wave", "auto"], r"wf22_standalone_cod_scout\.py"),
         ("wf9g_pc_matrix_audit", [(10, 0)], 12, [py, "-u", str(ROOT / "workflows/wf9g_pc_matrix_gmvmax_auditor.py"), "--cdp-port", "9222"], r"wf9g_pc_matrix_gmvmax_auditor\.py"),
         ("wf9i_rolling_flash_72h", [(14, 50)], 15, [py, "-u", str(ROOT / "workflows/wf9i_rolling_flash_deal.py"), "--publish", "--hours", "72", "--cdp-port", "9222"], r"wf9i_rolling_flash_deal\.py"),
@@ -352,6 +352,8 @@ def _run_zero_token_crons(py: str, allowed_jobs: set[str] | None = None) -> list
         ("wf22_daily_excel", [(18, 30)], 12, [py, "-u", str(ROOT / "workflows/wf22_standalone_cod_scout.py"), "--export-excel"], r"wf22_standalone_cod_scout\.py.*--export-excel"),
         ("wf27b_multicat_virals", [(19, 30)], 15, [py, "-u", str(ROOT / "workflows/wf27b_multicat_viral_harvester.py"), "--download-seeds"], r"wf27b_multicat_viral_harvester\.py"),
         ("wf27_video_asset_backfill", [(20, 0)], 15, [py, "-u", str(ROOT / "workflows/wf27_video_asset_iteration_engine.py"), "--pull-live", "--cdp-port", "9222"], r"wf27_video_asset_iteration_engine\.py"),
+        # B店 Daily Weak-Video Auto-Culling & Winner-Slot Replacement (20:30 VN, right after WF27 live funnel backfill; B-shop only, 0 C-shop touch!)
+        ("wf19f_b_weak_video_cull", [(20, 30)], 15, [py, "-u", str(ROOT / "workflows/wf19f_b_shop_weak_video_culler.py"), "--apply", "--cdp-port", "9222"], r"wf19f_b_shop_weak_video_culler\.py"),
         ("wf27d_7d_horse_race", [(20, 15)], 15, [py, "-u", str(ROOT / "workflows/wf27d_ab_lane_horse_race.py"), "--post-hub"], r"wf27d_ab_lane_horse_race\.py"),
         ("wf27c_nightly_4080_vlm", [(2, 30)], 20, [py, "-u", str(ROOT / "workflows/wf27c_1000_crosscat_engine.py"), "--stage", "classify_vlm"], r"wf27c_1000_crosscat_engine\.py"),
         ("wf27c_nightly_4080_report", [(3, 15)], 20, [py, "-u", str(ROOT / "workflows/wf27c_1000_crosscat_engine.py"), "--stage", "report"], r"wf27c_1000_crosscat_engine\.py"),

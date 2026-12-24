@@ -146,6 +146,8 @@ def collect_b_shop(day: str) -> dict[str, Any]:
         if isinstance(v, dict) and _match_date(v.get("seen_at"), day)
     )
     wf19d = _load_json(CFG / "wf19d_creator_boost_guard_latest.json", {}) or {}
+    wf19f = _load_json(CFG / "wf19f_weak_video_cull_latest.json", {}) or {}
+    wf19f_tot = wf19f.get("totals") or {}
 
     return {
         "shop_alias": "B店",
@@ -194,6 +196,13 @@ def collect_b_shop(day: str) -> dict[str, Any]:
         "ops_highlights": [f"{x.get('action')}:{x.get('target')} ({x.get('after')})" for x in b_ops_today[-5:]],
         "new_negative_reviews_today": neg_today,
         "boost_guard_checked_at": wf19d.get("checked_at_vn") or "",
+        "weak_video_cull": {
+            "updated_at_vn": wf19f.get("updated_at_vn") or "",
+            "scanned": int(wf19f_tot.get("scanned") or 0),
+            "winners": int(wf19f_tot.get("winners") or 0),
+            "watchlist_day1": int(wf19f_tot.get("watchlist_day1") or 0),
+            "culled_weak": int(wf19f_tot.get("culled_weak") or 0),
+        },
     }
 
 
@@ -473,7 +482,7 @@ def render_markdown(report: dict[str, Any]) -> str:
         "### 1. B店 · `Kim Cát Tâm Điện`（本土老店 · 0佣视频 + 零寄样高佣破局）",
         f"- **投流与成交**：今日实时广告消耗 `{_fmt_vnd(b_live['ad_cost'])}` → 广告收入 `{_fmt_vnd(b_live['ad_revenue'])}`（`{_fmt_int(b_live['ad_orders'])}` 单，**实时 ROI `{b_live['ad_roi']}`**）；昨日 (`{b_yday['date']}`) GMV `{_fmt_vnd(b_yday['gmv'])}` / `{_fmt_int(b_yday['orders'])}` 单；近 7 天全店 GMV `{_fmt_vnd(b['gmv_7d'])}`（`{_fmt_int(b['orders_7d'])}` 单，联盟 GMV `{_fmt_vnd(b['aff_gmv_7d'])}`）。",
         f"- **达人建联与跟进**：`WF3H` 零寄样 15%+7% 今日运行 `{b['outreach_wf3h']['today_batches']}` 批（圈选 `{b['outreach_wf3h']['today_selected_creators']}` 人，确认发出 `{b['outreach_wf3h']['today_confirmed_sent']}` 人）；`WF6` 站内 IM 跟进 `{b['im_wf6']['today_followup_ledger']}` 人。",
-        f"- **0 佣金视频产线**：今日新产 `{b['videos']['produced_today']}` 条、已上传 GMV Max `{b['videos']['uploaded_today']}` 条（当前待传队列 `{b['videos']['queue_pending']}` 条）；500 原片素材库累计 `{b['videos']['raw_500_total_videos']}/{b['videos']['raw_500_target']}` 原片（`{b['videos']['raw_500_clips']}` 可用切片）。",
+        f"- **0 佣金视频产线 & 优胜劣汰**：今日新产 `{b['videos']['produced_today']}` 条、已上传 GMV Max `{b['videos']['uploaded_today']}` 条（当前待传队列 `{b['videos']['queue_pending']}` 条）；500 原片素材库累计 `{b['videos']['raw_500_total_videos']}/{b['videos']['raw_500_target']}` 原片（`{b['videos']['raw_500_clips']}` 可用切片）；`WF19F` 优胜劣汰扫描 `{b['weak_video_cull']['scanned']}` 条 → 赢家 `{b['weak_video_cull']['winners']}` / Day-1 观察 `{b['weak_video_cull']['watchlist_day1']}` / **淘汰弱片 `{b['weak_video_cull']['culled_weak']}`**。",
     ]
     if b["ops_highlights"]:
         lines.append(f"- **今日后台变更记录**（共 `{b['ops_actions_today']}` 项）：" + "；".join(b["ops_highlights"]))

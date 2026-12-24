@@ -182,12 +182,19 @@ def _save_state(st: dict[str, Any]) -> None:
 B_UNLIMITED_LEVELS: list[str] = ["0 级", "1 级", "2 级", "3 级", "4 级"]
 
 
-def run_wave(max_batches: int = 2, batch_size: int = 40, cdp_port: int = 9223) -> dict[str, Any]:
+def run_wave(max_batches: int = 2, batch_size: int = 50, cdp_port: int = 9223, force: bool = False) -> dict[str, Any]:
     t0 = time.time()
     st = _load_state()
+    cd_until = float(st.get("captcha_cooldown_until_ts") or 0.0)
+    if (not force) and cd_until > time.time():
+        rem_min = int((cd_until - time.time()) // 60) + 1
+        out = {"ts_vn": _now_vn(), "sent_this_wave": 0, "skipped_cooldown": True, "cooldown_remaining_min": rem_min}
+        print(json.dumps(out, ensure_ascii=False, indent=2), flush=True)
+        return out
     cursor = int(st.get("cursor") or 0)
     ledger = wf3._load_ledger()
     results: list[dict[str, Any]] = []
+    captcha_hit = False
 
     with acquire_cdp_lock("WF3H_B_NOSAMPLE_15_7", wait_timeout_s=240, port=cdp_port):
         ensure_cdp_browser(port=cdp_port, sync_from_port=9222)
@@ -221,6 +228,7 @@ def run_wave(max_batches: int = 2, batch_size: int = 40, cdp_port: int = 9223) -
                         step="find_creators_load",
                     )
                     if ready_info.get("captcha") or has_captcha(page):
+                        captcha_hit = True
                         results.append({"sku": cfg["sku"], "error": "CAPTCHA触发，已立即停手保护账号"})
                         break
                     if not ready_info.get("ready"):
@@ -317,6 +325,7 @@ def run_wave(max_batches: int = 2, batch_size: int = 40, cdp_port: int = 9223) -
                         step="target_invite_form_load",
                     )
                     if form_ready.get("captcha") or has_captcha(page):
+                        captcha_hit = True
                         results.append({"sku": cfg["sku"], "error": "邀请表单触发CAPTCHA，已立即停手"})
                         break
                     if not form_ready.get("ready"):
@@ -478,6 +487,11 @@ def run_wave(max_batches: int = 2, batch_size: int = 40, cdp_port: int = 9223) -
                 except Exception:
                     pass
 
+    if captcha_hit:
+        st["captcha_cooldown_until_ts"] = round(time.time() + 3 * 3600, 1)
+        st["captcha_cooldown_note"] = f"触发滑块于 {_now_vn()}，已自动冷静 3 小时保护 9223 账号"
+    else:
+        st.pop("captcha_cooldown_until_ts", None)
     st["cursor"] = (cursor + max_batches) % (len(B_NOSAMPLE_SKUS) * 3)
     st["history"] = (st.get("history") or [])[-20:] + [{"ts_vn": _now_vn(), "batches": results}]
     _save_state(st)

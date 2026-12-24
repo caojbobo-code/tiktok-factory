@@ -658,6 +658,57 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn('"--batch-size", "50"', wf0_src)
         self.assertIn("multi_framework", wf0_src)
 
+    def test_30_four_pillar_scaleup_and_b_shop_weak_video_auto_culler(self):
+        """Boss 4-pillar '开干' directive (2026-12-24 23:21):
+        1) B-shop WF3H expanded to 12 staggered hourly waves (1,200/day capacity) with 3h CAPTCHA cooldown.
+        2) D-shop daily 5-SKU pure Home Supplies scout wired at 09:20 VN.
+        3) C-shop A-creator outreach paced at 4x22 = 88/day (clears ~255 remaining in 3 days safely <=25/wave, 0 Ads touch).
+        4) B-shop daily weak-video auto-culler (WF19F) culls 2-day 0-conv & ROI<2.2 creatives while protecting cold-start,
+           winners, min_keep_per_sku>=10 floor, Codex campaigns, and NEVER touching C-shop!"""
+        wf0_src = (ROOT / "workflows" / "wf0_7x24_keepawake_watchdog.py").read_text(encoding="utf-8")
+        self.assertIn("range(8, 20)", wf0_src, "WF3H must be scheduled for 12 hourly waves (08:30..19:30 VN)")
+        self.assertIn("wf_c_a_outreach_4x", wf0_src)
+        self.assertIn('"--max-creators", "22"', wf0_src)
+        self.assertIn("wf_d_shop_daily5_home", wf0_src)
+        self.assertIn("wf19f_b_weak_video_cull", wf0_src)
+
+        wf3h_src = (ROOT / "workflows" / "wf3h_b_nosample_daily_wave.py").read_text(encoding="utf-8")
+        self.assertIn("captcha_cooldown_until_ts", wf3h_src)
+
+        import wf19f_b_shop_weak_video_culler as wf19f
+        # Build synthetic 13-video pool for 1 SKU so min_keep_per_sku=10 allows up to 3 culls
+        rows = [
+            # 1) 2-day consecutive 0-order creative -> MUST CULL
+            {"sku": "dishcloth_zero_vn", "product_id": "1738679748299097486", "item_id": "id_2day_zero", "source_type": "官号自产(0%佣)", "explore_status": "探索中", "impressions": 300, "clicks": 5, "cost_vnd": 0, "orders": 0, "gmv_vnd": 0, "roi": 0.0, "ctr_pct": 1.67},
+            # 2) Paid ROI < 2.2 bleed -> MUST CULL
+            {"sku": "dishcloth_zero_vn", "product_id": "1738679748299097486", "item_id": "id_low_roi", "source_type": "官号自产(0%佣)", "explore_status": "已探索", "impressions": 1200, "clicks": 15, "cost_vnd": 50000, "orders": 1, "gmv_vnd": 70000, "roi": 1.4, "ctr_pct": 1.25},
+            # 3) Cold-start video (<250 impr, 0 spend) -> MUST PROTECT
+            {"sku": "dishcloth_zero_vn", "product_id": "1738679748299097486", "item_id": "id_cold_start", "source_type": "官号自产(0%佣)", "explore_status": "探索中", "impressions": 40, "clicks": 1, "cost_vnd": 0, "orders": 0, "gmv_vnd": 0, "roi": 0.0, "ctr_pct": 2.5},
+            # 4) Day-1 0-order (not explored low-CTR) -> WATCHLIST_DAY1 (not culled yet!)
+            {"sku": "dishcloth_zero_vn", "product_id": "1738679748299097486", "item_id": "id_day1_watch", "source_type": "官号自产(0%佣)", "explore_status": "探索中", "impressions": 280, "clicks": 6, "cost_vnd": 0, "orders": 0, "gmv_vnd": 0, "roi": 0.0, "ctr_pct": 2.14},
+        ]
+        # Add 9 healthy winners so total=13 (>=10 floor)
+        for k in range(9):
+            rows.append({
+                "sku": "dishcloth_zero_vn", "product_id": "1738679748299097486", "item_id": f"id_win_{k}",
+                "source_type": "官号自产(0%佣)", "explore_status": "已探索", "impressions": 900, "clicks": 25,
+                "cost_vnd": 40000, "orders": 4, "gmv_vnd": 140000, "roi": 3.5, "ctr_pct": 2.78,
+            })
+        prev_ledger = {
+            "items": {
+                "id_2day_zero": {"last_seen_day": "2026-12-23", "consecutive_zero_order_days": 1, "status": "WATCHLIST_DAY1"}
+            }
+        }
+        res = wf19f.evaluate_creative_survival(rows, prev_ledger, today_vn="2026-12-24")
+        self.assertFalse(res["ads_touched_c_shop"])
+        culled_ids = {x["item_id"] for x in res["culled_items"]}
+        self.assertIn("id_2day_zero", culled_ids)
+        self.assertIn("id_low_roi", culled_ids)
+        self.assertNotIn("id_cold_start", culled_ids)
+        self.assertNotIn("id_day1_watch", culled_ids)
+        self.assertEqual(res["totals"]["winners"], 9)
+        self.assertEqual(res["totals"]["watchlist_day1"], 1)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
