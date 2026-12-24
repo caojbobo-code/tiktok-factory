@@ -1,0 +1,648 @@
+{
+  "shop": "jackcao",
+  "shop_id": "7494941859874899251",
+  "root_cid": "600001",
+  "count": 128,
+  "leaves": [
+    {
+      "cid": "600415",
+      "zh": "家居用品 > 卫生间用品 > 体重秤",
+      "vi": "Đồ gia dụng > Bathroom Supplies > Cân sức khỏe/Cân trọng lượng"
+    },
+    {
+      "cid": "600621",
+      "zh": "家居用品 > 家居收纳用品 > 收纳盒",
+      "vi": "Đồ gia dụng > Sắp xếp nhà cửa > Hộp & Thùng"
+    },
+    {
+      "cid": "600686",
+      "zh": "家居用品 > 家居收纳用品 > 收纳筐",
+      "vi": "Đồ gia dụng > Sắp xếp nhà cửa > Giỏ đựng đồ"
+    },
+    {
+      "cid": "600748",
+      "zh": "家居用品 > 家居收纳用品 > 衣架与衣夹",
+      "vi": "Đồ gia dụng > Sắp xếp nhà cửa > Móc treo & Kẹp"
+    },
+    {
+      "cid": "852744",
+      "zh": "家居用品 > 家居收纳用品 > 收纳袋",
+      "vi": "Đồ gia dụng > Sắp xếp nhà cửa > Túi đựng đồ"
+    },
+    {
+      "cid": "852872",
+      "zh": "家居用品 > 家居收纳用品 > 收纳架与置物架",
+      "vi": "Đồ gia dụng > Sắp xếp nhà cửa > Hộp để & Giá"
+    },
+    {
+      "cid": "853000",
+      "zh": "家居用品 > 家居收纳用品 > 储物瓶与储物罐",
+      "vi": "Đồ gia dụng > Sắp xếp nhà cửa > Chai & Lọ"
+    },
+    {
+      "cid": "853128",
+      "zh": "家居用品 > 家居收纳用品 > 挂钩和挂杆",
+      "vi": "Đồ gia dụng > Sắp xếp nhà cửa > Móc treo & thanh treo"
+    },
+    {
+      "cid": "600405",
+      "zh": "家居用品 > 卫浴用品 > 马桶刷和马桶疏通器",
+      "vi": "Đồ gia dụng > Đồ dùng phòng tắm > Cọ & dụng cụ thông bồn cầu"
+    },
+    {
+      "cid": "600406",
+      "zh": "家居用品 > 卫浴用品 > 马桶垫",
+      "vi": "Đồ gia dụng > Đồ dùng phòng tắm > Miếng bọc bệ ngồi bồn cầu"
+    },
+    {
+      "cid": "600416",
+      "zh": "家居用品 > 卫浴用品 > 皂液器",
+      "vi": "Đồ gia dụng > Đồ dùng phòng tắm > Bình đựng xà phòng"
+    },
+    {
+      "cid": "600430",
+      "zh": "家居用品 > 卫浴用品 > 浴室水杯",
+      "vi": "Đồ gia dụng > Đồ dùng phòng tắm > Cốc đựng đồ phòng tắm"
+    },
+    {
+      "cid": "600436",
+      "zh": "家居用品 > 卫浴用品 > 牙刷架",
+      "vi": "Đồ gia dụng > Đồ dùng phòng tắm > Giá đựng bàn chải đánh răng"
+    },
+    {
+      "cid": "600439",
+      "zh": "家居用品 > 卫浴用品 > 浴帘杆",
+      "vi": "Đồ gia dụng > Đồ dùng phòng tắm > Rèm phòng tắm & thanh treo rèm"
+    },
+    {
+      "cid": "600447",
+      "zh": "家居用品 > 卫浴用品 > 皂盒",
+      "vi": "Đồ gia dụng > Đồ dùng phòng tắm > Khay đựng xà phòng"
+    },
+    {
+      "cid": "600451",
+      "zh": "家居用品 > 卫浴用品 > 洗浴盆和足浴盆",
+      "vi": "Đồ gia dụng > Đồ dùng phòng tắm > Chậu giặt & chậu ngâm chân"
+    },
+    {
+      "cid": "810888",
+      "zh": "家居用品 > 卫浴用品 > 毛巾",
+      "vi": "Đồ gia dụng > Đồ dùng phòng tắm > Khăn tắm"
+    },
+    {
+      "cid": "853256",
+      "zh": "家居用品 > 卫浴用品 > 浴室小工具",
+      "vi": "Đồ gia dụng > Đồ dùng phòng tắm > Thiết bị tiện ích phòng tắm"
+    },
+    {
+      "cid": "853384",
+      "zh": "家居用品 > 卫浴用品 > 浴室套装",
+      "vi": "Đồ gia dụng > Đồ dùng phòng tắm > Bộ đồ dùng phòng tắm"
+    },
+    {
+      "cid": "853640",
+      "zh": "家居用品 > 卫浴用品 > 浴室地垫",
+      "vi": "Đồ gia dụng > Đồ dùng phòng tắm > Thảm phòng tắm"
+    },
+    {
+      "cid": "853768",
+      "zh": "家居用品 > 卫浴用品 > 浴帽",
+      "vi": "Đồ gia dụng > Đồ dùng phòng tắm > Mũ tắm"
+    },
+    {
+      "cid": "600299",
+      "zh": "家居用品 > 家装 > 雕像和塑像",
+      "vi": "Đồ gia dụng > Trang trí nhà cửa > Tượng & tượng nhỏ"
+    },
+    {
+      "cid": "600321",
+      "zh": "家居用品 > 家装 > 钟表",
+      "vi": "Đồ gia dụng > Trang trí nhà cửa > Đồng hồ"
+    },
+    {
+      "cid": "600338",
+      "zh": "家居用品 > 家装 > 装饰贴纸",
+      "vi": "Đồ gia dụng > Trang trí nhà cửa > Hình dán trang trí"
+    },
+    {
+      "cid": "600341",
+      "zh": "家居用品 > 家装 > 相框",
+      "vi": "Đồ gia dụng > Trang trí nhà cửa > Khung ảnh"
+    },
+    {
+      "cid": "600347",
+      "zh": "家居用品 > 家装 > 挂钩与搁架",
+      "vi": "Đồ gia dụng > Trang trí nhà cửa > Móc treo & kệ"
+    },
+    {
+      "cid": "700654",
+      "zh": "家居用品 > 家装 > 装饰花卉、植物与水果",
+      "vi": "Đồ gia dụng > Trang trí nhà cửa > Hoa, cây & trái cây trang trí"
+    },
+    {
+      "cid": "700655",
+      "zh": "家居用品 > 家装 > 花瓶与填充装饰",
+      "vi": "Đồ gia dụng > Trang trí nhà cửa > Bình hoa & vật liệu trang trí bình"
+    },
+    {
+      "cid": "806416",
+      "zh": "家居用品 > 家装 > 人形立牌",
+      "vi": "Đồ gia dụng > Trang trí nhà cửa > Mô hình bìa cứng"
+    },
+    {
+      "cid": "806544",
+      "zh": "家居用品 > 家装 > 八音盒",
+      "vi": "Đồ gia dụng > Trang trí nhà cửa > Hộp nhạc"
+    },
+    {
+      "cid": "853896",
+      "zh": "家居用品 > 家装 > 装饰挂毯",
+      "vi": "Đồ gia dụng > Trang trí nhà cửa > Thảm treo tường"
+    },
+    {
+      "cid": "854024",
+      "zh": "家居用品 > 家装 > 悬挂装饰",
+      "vi": "Đồ gia dụng > Trang trí nhà cửa > Đồ trang trí treo"
+    },
+    {
+      "cid": "854152",
+      "zh": "家居用品 > 家装 > 蜡烛",
+      "vi": "Đồ gia dụng > Trang trí nhà cửa > Nến"
+    },
+    {
+      "cid": "854280",
+      "zh": "家居用品 > 家装 > 烛台",
+      "vi": "Đồ gia dụng > Trang trí nhà cửa > Chân nến"
+    },
+    {
+      "cid": "854408",
+      "zh": "家居用品 > 家装 > 镜子",
+      "vi": "Đồ gia dụng > Trang trí nhà cửa > Gương"
+    },
+    {
+      "cid": "854536",
+      "zh": "家居用品 > 家装 > 冰箱贴",
+      "vi": "Đồ gia dụng > Trang trí nhà cửa > Refrigerator Magnets"
+    },
+    {
+      "cid": "854664",
+      "zh": "家居用品 > 家装 > 风水摆件",
+      "vi": "Đồ gia dụng > Trang trí nhà cửa > Đồ trang trí phong thủy"
+    },
+    {
+      "cid": "982280",
+      "zh": "家居用品 > 家装 > 牌匾和标志",
+      "vi": "Đồ gia dụng > Trang trí nhà cửa > Bảng trang trí & biển hiệu"
+    },
+    {
+      "cid": "982408",
+      "zh": "家居用品 > 家装 > 相册",
+      "vi": "Đồ gia dụng > Trang trí nhà cửa > Album ảnh"
+    },
+    {
+      "cid": "984200",
+      "zh": "家居用品 > 家装 > 存钱罐",
+      "vi": "Đồ gia dụng > Trang trí nhà cửa > Ống heo tiết kiệm"
+    },
+    {
+      "cid": "984712",
+      "zh": "家居用品 > 家装 > 手摇扇",
+      "vi": "Đồ gia dụng > Trang trí nhà cửa > Quạt cầm tay"
+    },
+    {
+      "cid": "1000072",
+      "zh": "家居用品 > 家装 > 海报和印刷品",
+      "vi": "Đồ gia dụng > Trang trí nhà cửa > Áp phích & tranh in"
+    },
+    {
+      "cid": "600378",
+      "zh": "家居用品 > 家居护理用品 > 除尘掸与掸头",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Chổi phủi bụi & đầu chổi"
+    },
+    {
+      "cid": "600396",
+      "zh": "家居用品 > 家居护理用品 > 清洁手套",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Găng tay vệ sinh"
+    },
+    {
+      "cid": "600401",
+      "zh": "家居用品 > 家居护理用品 > 垃圾袋",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Túi đựng rác"
+    },
+    {
+      "cid": "600403",
+      "zh": "家居用品 > 家居护理用品 > 垃圾桶",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Thùng rác"
+    },
+    {
+      "cid": "600409",
+      "zh": "家居用品 > 家居护理用品 > 清洁布",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Khăn lau vệ sinh"
+    },
+    {
+      "cid": "600417",
+      "zh": "家居用品 > 家居护理用品 > 扫帚",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Chổi"
+    },
+    {
+      "cid": "600418",
+      "zh": "家居用品 > 家居护理用品 > 刮水刷",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Cây gạt nước"
+    },
+    {
+      "cid": "600423",
+      "zh": "家居用品 > 家居护理用品 > 拖把",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Cây lau nhà"
+    },
+    {
+      "cid": "600427",
+      "zh": "家居用品 > 家居护理用品 > 围裙",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Tạp dề"
+    },
+    {
+      "cid": "600458",
+      "zh": "家居用品 > 家居护理用品 > 防蛀、防霉和防潮用品",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Moth, Mold & Damp Proofing"
+    },
+    {
+      "cid": "1830032",
+      "zh": "家居用品 > 家居护理用品 > 害虫与杂草防治用品 > 室内病虫害防治 > 多种昆虫",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Sản phẩm diệt côn trùng & cỏ dại > Kiểm soát côn trùng trong nhà > Diệt côn trùng tổng hợp"
+    },
+    {
+      "cid": "1830160",
+      "zh": "家居用品 > 家居护理用品 > 害虫与杂草防治用品 > 室内病虫害防治 > 飞蛾",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Sản phẩm diệt côn trùng & cỏ dại > Kiểm soát côn trùng trong nhà > Diệt mối mọt"
+    },
+    {
+      "cid": "1830288",
+      "zh": "家居用品 > 家居护理用品 > 害虫与杂草防治用品 > 室内病虫害防治 > 苍蝇",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Sản phẩm diệt côn trùng & cỏ dại > Kiểm soát côn trùng trong nhà > Diệt ruồi"
+    },
+    {
+      "cid": "1830416",
+      "zh": "家居用品 > 家居护理用品 > 害虫与杂草防治用品 > 室内病虫害防治 > 蟑螂",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Sản phẩm diệt côn trùng & cỏ dại > Kiểm soát côn trùng trong nhà > Gián"
+    },
+    {
+      "cid": "1830544",
+      "zh": "家居用品 > 家居护理用品 > 害虫与杂草防治用品 > 室内病虫害防治 > 臭虫、跳蚤和螨虫",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Sản phẩm diệt côn trùng & cỏ dại > Kiểm soát côn trùng trong nhà > Rệp giường, Bọ chét & Ve"
+    },
+    {
+      "cid": "1830672",
+      "zh": "家居用品 > 家居护理用品 > 害虫与杂草防治用品 > 室内病虫害防治 > 蚂蚁",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Sản phẩm diệt côn trùng & cỏ dại > Kiểm soát côn trùng trong nhà > Kiến"
+    },
+    {
+      "cid": "2258448",
+      "zh": "家居用品 > 家居护理用品 > 害虫与杂草防治用品 > 配件 > 喷雾器零配件",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Sản phẩm diệt côn trùng & cỏ dại > Phụ kiện > Phụ tùng & Phụ kiện bình xịt"
+    },
+    {
+      "cid": "2258576",
+      "zh": "家居用品 > 家居护理用品 > 害虫与杂草防治用品 > 配件 > 替换灯泡",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Sản phẩm diệt côn trùng & cỏ dại > Phụ kiện > Bóng đèn thay thế"
+    },
+    {
+      "cid": "2258704",
+      "zh": "家居用品 > 家居护理用品 > 害虫与杂草防治用品 > 配件 > 修理套件",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Sản phẩm diệt côn trùng & cỏ dại > Phụ kiện > Bộ dụng cụ sửa chữa"
+    },
+    {
+      "cid": "2258832",
+      "zh": "家居用品 > 家居护理用品 > 害虫与杂草防治用品 > 配件 > 补充页",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Sản phẩm diệt côn trùng & cỏ dại > Phụ kiện > Lõi thay thế"
+    },
+    {
+      "cid": "600475",
+      "zh": "家居用品 > 家居护理用品 > 甲醛清除剂",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Sản phẩm khử formaldehyde"
+    },
+    {
+      "cid": "1245584",
+      "zh": "家居用品 > 家居护理用品 > 家用香氛 > 精油",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Home Fragrances > Tinh dầu thơm"
+    },
+    {
+      "cid": "1245712",
+      "zh": "家居用品 > 家居护理用品 > 家用香氛 > 精油扩散器",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Home Fragrances > Máy khuếch tán tinh dầu thơm"
+    },
+    {
+      "cid": "1245840",
+      "zh": "家居用品 > 家居护理用品 > 家用香氛 > 香囊",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Home Fragrances > Túi thơm"
+    },
+    {
+      "cid": "1245968",
+      "zh": "家居用品 > 家居护理用品 > 家用香氛 > 干花包",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Home Fragrances > Hoa khô thơm"
+    },
+    {
+      "cid": "1246096",
+      "zh": "家居用品 > 家居护理用品 > 家用香氛 > 香薰炉",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Home Fragrances > Đèn xông tinh dầu"
+    },
+    {
+      "cid": "1246224",
+      "zh": "家居用品 > 家居护理用品 > 家用香氛 > 香薰灯环",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Home Fragrances > Vòng tỏa hương cho bóng đèn"
+    },
+    {
+      "cid": "1246352",
+      "zh": "家居用品 > 家居护理用品 > 家用香氛 > 香台",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Home Fragrances > Dụng cụ cắm nhang"
+    },
+    {
+      "cid": "1246480",
+      "zh": "家居用品 > 家居护理用品 > 家用香氛 > 线香",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Home Fragrances > Nhang"
+    },
+    {
+      "cid": "1246608",
+      "zh": "家居用品 > 家居护理用品 > 家用香氛 > 家用香薰灯",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Home Fragrances > Đèn xông hương"
+    },
+    {
+      "cid": "1246736",
+      "zh": "家居用品 > 家居护理用品 > 家用香氛 > 家用香薰配件",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Home Fragrances > Phụ kiện tạo hương thơm"
+    },
+    {
+      "cid": "1246864",
+      "zh": "家居用品 > 家居护理用品 > 家用香氛 > 家用香薰喷雾",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Home Fragrances > Xịt thơm phòng"
+    },
+    {
+      "cid": "1246992",
+      "zh": "家居用品 > 家居护理用品 > 家用香氛 > 抽屉香薰垫纸",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Home Fragrances > Tấm lót thơm cho ngăn kéo"
+    },
+    {
+      "cid": "1831312",
+      "zh": "家居用品 > 家居护理用品 > 家用香氛 > 空气清新剂 > 喷雾",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Home Fragrances > Sản phẩm làm thơm không khí > Bình xịt"
+    },
+    {
+      "cid": "1831440",
+      "zh": "家居用品 > 家居护理用品 > 家用香氛 > 空气清新剂 > 补充装",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Home Fragrances > Sản phẩm làm thơm không khí > Lõi thay thế"
+    },
+    {
+      "cid": "1831568",
+      "zh": "家居用品 > 家居护理用品 > 家用香氛 > 空气清新剂 > 插电式",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Home Fragrances > Sản phẩm làm thơm không khí > Thiết bị cắm điện"
+    },
+    {
+      "cid": "1831696",
+      "zh": "家居用品 > 家居护理用品 > 家用香氛 > 空气清新剂 > 凝胶和固体",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Home Fragrances > Sản phẩm làm thơm không khí > Gel & Chặn"
+    },
+    {
+      "cid": "1020552",
+      "zh": "家居用品 > 家居护理用品 > 家用清洁剂 > 衣物洗涤剂 > 洗衣粉",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Đồ vệ sinh nhà cửa > Chất tẩy rửa quần áo > Bột giặt"
+    },
+    {
+      "cid": "1020680",
+      "zh": "家居用品 > 家居护理用品 > 家用清洁剂 > 衣物洗涤剂 > 洗衣液",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Đồ vệ sinh nhà cửa > Chất tẩy rửa quần áo > Nước giặt"
+    },
+    {
+      "cid": "1020808",
+      "zh": "家居用品 > 家居护理用品 > 家用清洁剂 > 衣物洗涤剂 > 洗涤剂包和洗涤剂片",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Đồ vệ sinh nhà cửa > Chất tẩy rửa quần áo > Viên giặt và gói giặt"
+    },
+    {
+      "cid": "1027976",
+      "zh": "家居用品 > 家居护理用品 > 家用清洁剂 > 专业深度清洁",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Đồ vệ sinh nhà cửa > Sản phẩm làm sạch chuyên dụng và làm sạch sâu"
+    },
+    {
+      "cid": "1028104",
+      "zh": "家居用品 > 家居护理用品 > 家用清洁剂 > 宠物异味中和剂",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Đồ vệ sinh nhà cửa > Chất khử mùi thú cưng"
+    },
+    {
+      "cid": "1028232",
+      "zh": "家居用品 > 家居护理用品 > 家用清洁剂 > 洗碗清洁用品",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Đồ vệ sinh nhà cửa > Đồ dùng rửa chén"
+    },
+    {
+      "cid": "1243792",
+      "zh": "家居用品 > 家居护理用品 > 家用清洁剂 > 马桶清洁剂",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Đồ vệ sinh nhà cửa > Chất tẩy rửa bồn cầu"
+    },
+    {
+      "cid": "1243920",
+      "zh": "家居用品 > 家居护理用品 > 家用清洁剂 > 抛光剂",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Đồ vệ sinh nhà cửa > Chất đánh bóng"
+    },
+    {
+      "cid": "1244048",
+      "zh": "家居用品 > 家居护理用品 > 家用清洁剂 > 烤箱清洁剂",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Đồ vệ sinh nhà cửa > Chất tẩy rửa lò nướng"
+    },
+    {
+      "cid": "1244176",
+      "zh": "家居用品 > 家居护理用品 > 家用清洁剂 > 除霉剂",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Đồ vệ sinh nhà cửa > Chất tẩy nấm mốc"
+    },
+    {
+      "cid": "1244304",
+      "zh": "家居用品 > 家居护理用品 > 家用清洁剂 > 皮革清洁剂",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Đồ vệ sinh nhà cửa > Chất làm sạch đồ bọc da"
+    },
+    {
+      "cid": "1244432",
+      "zh": "家居用品 > 家居护理用品 > 家用清洁剂 > 厨房清洁剂",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Đồ vệ sinh nhà cửa > Chất tẩy rửa nhà bếp"
+    },
+    {
+      "cid": "1244560",
+      "zh": "家居用品 > 家居护理用品 > 家用清洁剂 > 玻璃清洁剂",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Đồ vệ sinh nhà cửa > Nước lau kính"
+    },
+    {
+      "cid": "1244688",
+      "zh": "家居用品 > 家居护理用品 > 家用清洁剂 > 地板清洁剂",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Đồ vệ sinh nhà cửa > Nước lau sàn"
+    },
+    {
+      "cid": "1244816",
+      "zh": "家居用品 > 家居护理用品 > 家用清洁剂 > 管道疏通剂",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Đồ vệ sinh nhà cửa > Chất thông cống"
+    },
+    {
+      "cid": "1244944",
+      "zh": "家居用品 > 家居护理用品 > 家用清洁剂 > 消毒喷雾、液体和湿巾",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Đồ vệ sinh nhà cửa > Bình xịt, dung dịch & khăn ướt khử khuẩn"
+    },
+    {
+      "cid": "1245072",
+      "zh": "家居用品 > 家居护理用品 > 家用清洁剂 > 除垢剂",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Đồ vệ sinh nhà cửa > Chất tẩy cặn"
+    },
+    {
+      "cid": "1245200",
+      "zh": "家居用品 > 家居护理用品 > 家用清洁剂 > 地毯清洁剂和除臭剂",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Đồ vệ sinh nhà cửa > Chất tẩy rửa & khử mùi thảm"
+    },
+    {
+      "cid": "1245328",
+      "zh": "家居用品 > 家居护理用品 > 家用清洁剂 > 浴室清洁剂",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Đồ vệ sinh nhà cửa > Chất tẩy rửa nhà tắm"
+    },
+    {
+      "cid": "1245456",
+      "zh": "家居用品 > 家居护理用品 > 家用清洁剂 > 多功能清洁剂",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Đồ vệ sinh nhà cửa > Chất tẩy rửa đa năng"
+    },
+    {
+      "cid": "600839",
+      "zh": "家居用品 > 家居护理用品 > 卫生纸和湿巾",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Giấy vệ sinh & khăn ướt"
+    },
+    {
+      "cid": "700665",
+      "zh": "家居用品 > 家居护理用品 > 防尘罩",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Tấm phủ chống bụi"
+    },
+    {
+      "cid": "817296",
+      "zh": "家居用品 > 家居护理用品 > 防溅罩",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Tấm chắn chống bắn nước"
+    },
+    {
+      "cid": "854920",
+      "zh": "家居用品 > 家居护理用品 > 水桶",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Xô"
+    },
+    {
+      "cid": "855048",
+      "zh": "家居用品 > 家居护理用品 > 海绵与百洁布",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Miếng bọt biển & miếng cọ rửa"
+    },
+    {
+      "cid": "993416",
+      "zh": "家居用品 > 家居护理用品 > 厨房用纸和湿巾",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Giấy cuộn & khăn lau nhà bếp"
+    },
+    {
+      "cid": "993544",
+      "zh": "家居用品 > 家居护理用品 > 纸巾与餐巾",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Khăn giấy & khăn ăn & khăn lau"
+    },
+    {
+      "cid": "994184",
+      "zh": "家居用品 > 家居护理用品 > 一次性鞋套",
+      "vi": "Đồ gia dụng > Đồ dùng chăm sóc nhà cửa > Bọc giày dùng một lần"
+    },
+    {
+      "cid": "600747",
+      "zh": "家居用品 > 洗衣工具与配件 > 洗衣袋",
+      "vi": "Đồ gia dụng > Dụng cụ & phụ kiện giặt giũ > Túi giặt"
+    },
+    {
+      "cid": "600750",
+      "zh": "家居用品 > 洗衣工具与配件 > 晾衣绳",
+      "vi": "Đồ gia dụng > Dụng cụ & phụ kiện giặt giũ > Dây phơi đồ"
+    },
+    {
+      "cid": "600756",
+      "zh": "家居用品 > 洗衣工具与配件 > 熨衣板",
+      "vi": "Đồ gia dụng > Dụng cụ & phụ kiện giặt giũ > Cầu là"
+    },
+    {
+      "cid": "600758",
+      "zh": "家居用品 > 洗衣工具与配件 > 晾衣架",
+      "vi": "Đồ gia dụng > Dụng cụ & phụ kiện giặt giũ > Giá phơi đồ"
+    },
+    {
+      "cid": "855176",
+      "zh": "家居用品 > 洗衣工具与配件 > 洗衣球和洗衣片",
+      "vi": "Đồ gia dụng > Dụng cụ & phụ kiện giặt giũ > Bóng giặt & đĩa giặt"
+    },
+    {
+      "cid": "855304",
+      "zh": "家居用品 > 洗衣工具与配件 > 洗衣板",
+      "vi": "Đồ gia dụng > Dụng cụ & phụ kiện giặt giũ > Bàn giặt"
+    },
+    {
+      "cid": "600009",
+      "zh": "家居用品 > 节日和派对用品 > 节日装饰",
+      "vi": "Đồ gia dụng > Đồ dùng lễ hội & tiệc tùng > Đồ trang trí lễ hội"
+    },
+    {
+      "cid": "600017",
+      "zh": "家居用品 > 节日和派对用品 > 气球",
+      "vi": "Đồ gia dụng > Đồ dùng lễ hội & tiệc tùng > Bóng bay"
+    },
+    {
+      "cid": "600019",
+      "zh": "家居用品 > 节日和派对用品 > 喷雾、彩纸和彩带",
+      "vi": "Đồ gia dụng > Đồ dùng lễ hội & tiệc tùng > Bình xịt tiệc, hoa giấy & dây giấy trang trí"
+    },
+    {
+      "cid": "855432",
+      "zh": "家居用品 > 节日和派对用品 > 背景布和横幅",
+      "vi": "Đồ gia dụng > Đồ dùng lễ hội & tiệc tùng > Phông nền & băng rôn"
+    },
+    {
+      "cid": "855688",
+      "zh": "家居用品 > 节日和派对用品 > 一次性餐具",
+      "vi": "Đồ gia dụng > Đồ dùng lễ hội & tiệc tùng > Đồ dùng bàn ăn dùng một lần"
+    },
+    {
+      "cid": "855816",
+      "zh": "家居用品 > 节日和派对用品 > 派对帽、面具和配饰",
+      "vi": "Đồ gia dụng > Đồ dùng lễ hội & tiệc tùng > Mũ tiệc, mặt nạ & phụ kiện tiệc"
+    },
+    {
+      "cid": "855944",
+      "zh": "家居用品 > 节日和派对用品 > 派对礼袋与礼品",
+      "vi": "Đồ gia dụng > Đồ dùng lễ hội & tiệc tùng > Túi & Quà tặng dự tiệc"
+    },
+    {
+      "cid": "856072",
+      "zh": "家居用品 > 节日和派对用品 > 蛋糕装饰",
+      "vi": "Đồ gia dụng > Đồ dùng lễ hội & tiệc tùng > Đồ trang trí bánh"
+    },
+    {
+      "cid": "1001736",
+      "zh": "家居用品 > 节日和派对用品 > 孔明灯",
+      "vi": "Đồ gia dụng > Đồ dùng lễ hội & tiệc tùng > Đèn trời"
+    },
+    {
+      "cid": "600569",
+      "zh": "家居用品 > 家居杂项 > 防雨布",
+      "vi": "Đồ gia dụng > Đồ gia dụng khác > Quần áo đi mưa"
+    },
+    {
+      "cid": "600570",
+      "zh": "家居用品 > 家居杂项 > 伞",
+      "vi": "Đồ gia dụng > Đồ gia dụng khác > Ô dù"
+    },
+    {
+      "cid": "600573",
+      "zh": "家居用品 > 家居杂项 > 雨衣",
+      "vi": "Đồ gia dụng > Đồ gia dụng khác > Áo mưa"
+    },
+    {
+      "cid": "600574",
+      "zh": "家居用品 > 家居杂项 > 威灵顿靴",
+      "vi": "Đồ gia dụng > Đồ gia dụng khác > Rain Shoes & Covers"
+    },
+    {
+      "cid": "856200",
+      "zh": "家居用品 > 家居杂项 > 热水袋",
+      "vi": "Đồ gia dụng > Đồ gia dụng khác > Túi chườm nóng"
+    },
+    {
+      "cid": "856456",
+      "zh": "家居用品 > 家居杂项 > 打火机配件",
+      "vi": "Đồ gia dụng > Đồ gia dụng khác > Phụ kiện bật lửa"
+    }
+  ]
+}

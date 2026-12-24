@@ -34,6 +34,7 @@ import wf17_sku_packs as wf17_packs  # noqa: E402
 import wf22b_fastmoss_blueocean_5wave as wf22b  # noqa: E402
 import wf3h_b_nosample_daily_wave as wf3h  # noqa: E402
 import wf3f_affiliate_zalo_harvester as wf3f  # noqa: E402
+import wf_d_shop_daily5_home_scout as wf_d5  # noqa: E402
 import wf31_zalo_web_koc_cs as wf31  # noqa: E402
 import wf6_affiliate_inbox_and_followup as wf6  # noqa: E402
 import cdp_lock  # noqa: E402
@@ -369,6 +370,22 @@ class TestZaloAntiSpamAndLinkMatching(unittest.TestCase):
         for sku in ("nano_hair_remover_vn", "volume_magic_comb_vn"):
             self.assertIn(sku, wf5_src)
             self.assertIn(sku, wf0_src)
+
+    def test_25_d_shop_daily5_home_scout_128_whitelist(self):
+        enabled_map = wf_d5.load_enabled_home_cids()
+        self.assertGreaterEqual(len(enabled_map), 100, "D-shop 128 enabled Home Supplies category whitelist missing!")
+        self.assertGreaterEqual(len(wf_d5.HOME_BLUEOCEAN_SEEDS), 15)
+        for seed in wf_d5.HOME_BLUEOCEAN_SEEDS:
+            ok, why = wf_d5.validate_seed_in_enabled_128(seed, enabled_map)
+            self.assertTrue(ok, f"Seed {seed['slug']} failed 128-whitelist check: {why}")
+            # Verify every combo tier has valid break-even ROI under Wenhua ¥1.50/order!
+            for sku_vi, qty, sell_vnd in seed["combo_skus"]:
+                pnl = d_price.calc_d_shop_economics(cogs_1688_rmb=round(seed["est_cogs_rmb"] * qty, 2), sell_price_vnd=sell_vnd, domestic_ship_rmb=0.5)
+                self.assertLessEqual(pnl["breakeven_roi"], 2.75, f"Unprofitable combo on {seed['slug']} / {sku_vi}: BE ROI={pnl['breakeven_roi']}")
+        # Verify scheduled in WF0 starting 2026-12-25
+        wf0_src = (ROOT / "workflows" / "wf0_7x24_keepawake_watchdog.py").read_text(encoding="utf-8")
+        self.assertIn("wf_d_shop_daily5_home_scout.py", wf0_src)
+        self.assertEqual(wf_d5.START_DATE_VN, "2026-12-25")
 
 
 class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
