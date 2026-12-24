@@ -517,8 +517,8 @@
             <input id="wpsDocUrl" placeholder="https://www.kdocs.cn/l/xxxxxxxx" />
           </div>
           <div class="field">
-            <label>公网域名地址（默认你的新加坡二级域名）</label>
-            <input id="publicDomainInput" placeholder="https://jz.vnoms88.cfd" />
+            <label>公网访问地址（默认腾讯云上海独立 HTTPS 端口）</label>
+            <input id="publicDomainInput" placeholder="https://124.223.179.99:8443" />
           </div>
           <div class="field">
             <label>网页访问口令（公网必设！iPhone 登一次记住 30 天）</label>
@@ -560,12 +560,12 @@
     <section id="tab-mobile" class="tab-panel">
       <div class="card">
         <div class="card-head">
-          <h2>🌍 新加坡服务器 24 小时公网地址（不干扰 ERP）</h2>
+          <h2>🌍 腾讯云上海 24 小时全网 HTTPS 地址（与 ERP 物理隔离）</h2>
         </div>
         <div class="step-box">
-          • 你的 ERP 继续跑在 <code>https://vnoms88.cfd</code><br />
-          • 记账助手独立跑在：<code id="pubUrlDisplay">https://jz.vnoms88.cfd</code>（本机测试地址：<code id="lanUrlText">http://192.168.10.167:8899</code>）<br />
-          • 新加坡服务器一键部署脚本与 Nginx/Caddy 反代配置已生成在本机：<code>d:\tk视频工作站\lazy_ledger_app\deploy\</code>
+          • 你的 ERP 继续独立运行在原有端口（零改动、零影响）<br />
+          • 记账助手独立运行在：<code id="pubUrlDisplay">https://124.223.179.99:8443</code>（国内 5G/Wi-Fi 毫秒级直连，内置免费离线高精度中文 OCR，无需梯子！）<br />
+          • 本机备用地址：<code id="lanUrlText">http://192.168.10.167:8899</code>
         </div>
       </div>
 
@@ -812,7 +812,7 @@
       document.getElementById("wpsWebhookUrl").value = cfg.wps_webhook_url || "";
       document.getElementById("wpsToken").value = cfg.wps_airscript_token || "";
       document.getElementById("wpsDocUrl").value = cfg.wps_doc_url || "";
-      document.getElementById("publicDomainInput").value = cfg.public_domain || "https://jz.vnoms88.cfd";
+      document.getElementById("publicDomainInput").value = cfg.public_domain || "https://124.223.179.99:8443";
       document.getElementById("accessPasswordInput").value = cfg.access_password || "";
       document.getElementById("apiTokenInput").value = cfg.api_token || "";
       document.getElementById("bankAccountLine").value = cfg.bank_account_line || "";
@@ -826,7 +826,7 @@
         openWpsBtn.style.display = "none";
       }
 
-      const pubDomain = (cfg.public_domain || "https://jz.vnoms88.cfd").replace(/\/+$/, "");
+      const pubDomain = (cfg.public_domain || "https://124.223.179.99:8443").replace(/\/+$/, "");
       const tokParam = (cfg.api_token || cfg.access_password) ? `&token=${encodeURIComponent(cfg.api_token || cfg.access_password)}` : "";
       document.getElementById("pubUrlDisplay").textContent = pubDomain;
       if (state.lan_url) document.getElementById("lanUrlText").textContent = state.lan_url;
@@ -1129,7 +1129,7 @@
         wps_webhook_url: document.getElementById("wpsWebhookUrl").value.trim(),
         wps_airscript_token: document.getElementById("wpsToken").value.trim(),
         wps_doc_url: document.getElementById("wpsDocUrl").value.trim(),
-        public_domain: document.getElementById("publicDomainInput").value.trim() || "https://jz.vnoms88.cfd",
+        public_domain: document.getElementById("publicDomainInput").value.trim() || "https://124.223.179.99:8443",
         access_password: document.getElementById("accessPasswordInput").value.trim(),
         api_token: document.getElementById("apiTokenInput").value.trim(),
         bank_account_line: document.getElementById("bankAccountLine").value.trim(),

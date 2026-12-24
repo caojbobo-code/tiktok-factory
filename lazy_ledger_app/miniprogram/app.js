@@ -1,8 +1,8 @@
 App({
   globalData: {
-    // 默认指向你的新加坡 24 小时 HTTPS 二级域名（不干扰主站 ERP）
-    apiBase: "https://jz.vnoms88.cfd",
-    apiToken: ""
+    // 默认指向你的腾讯云上海 24 小时独立 HTTPS 服务（国内毫秒直连，与 ERP 物理隔离）
+    apiBase: "https://124.223.179.99:8443",
+    apiToken: "886688"
   },
   onLaunch() {
     const savedBase = wx.getStorageSync("lazy_ledger_api_base");

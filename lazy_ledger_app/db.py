@@ -30,9 +30,12 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "wps_airscript_token": "",
     "wps_doc_url": "",
     "wps_auto_sync": True,
-    "public_domain": "https://jz.vnoms88.cfd",
+    "public_domain": "https://124.223.179.99:8443",
     "access_password": "",
     "api_token": "",
+    "vlm_base_url": "",
+    "vlm_model": "",
+    "vlm_api_key": "",
 }
 
 BASELINE_TEMPLATE_ITEMS = [
