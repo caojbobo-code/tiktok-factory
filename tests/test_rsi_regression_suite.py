@@ -571,6 +571,22 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertFalse(res_blk["ready"])
         self.assertEqual(res_blk["reason"], "timeout_not_ready")
 
+    def test_27_bcd_daily_briefing_aggregator_clean_and_zero_ads_c_shop(self):
+        """Permanent gate for 12:00 & 17:00 B/C/D daily operational briefing aggregator."""
+        import wf_bcd_daily_briefing as bcd
+
+        rep = bcd.generate_briefing(day="2026-12-24", slot="evening", write_files=False)
+        self.assertEqual(rep["b_shop"]["shop_alias"], "B店")
+        self.assertEqual(rep["c_shop"]["shop_alias"], "C店")
+        self.assertEqual(rep["d_shop"]["shop_alias"], "D店")
+        self.assertFalse(rep["c_shop"]["ads_touched"])
+        md = rep["markdown"]
+        for req in ("B店", "C店", "D店", "Zalo", "12:00" if rep["slot"] == "noon" else "17:00"):
+            self.assertIn(req, md)
+        self.assertIn("Kim Cát Tâm Điện", md)
+        self.assertIn("Góc Nhà Của Nàng", md)
+        self.assertIn("jackcao", md)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
