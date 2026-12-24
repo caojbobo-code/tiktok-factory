@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-23 20:21:00 +08:00",
-  "owner_directive": "老板 2026-12-23 拍板固定店铺代号",
+  "updated_at": "2026-12-24 15:00:00 +08:00",
+  "owner_directive": "老板 2026-12-23 / 12-24 拍板固定四店代号",
   "shops": {
     "A店": {
       "role": "benchmark_reference_local_store",
-      "description": "本土店A（标杆对标老店 / 447位实拍出单达人母池来源）"
+      "description": "本土店A（标杆对标老店 / 468位实拍出单达人母池与爆款视频来源）"
     },
     "B店": {
       "shop_name": "Kim Cát Tâm Điện",
@@ -20,6 +20,14 @@
       "browser_cdp": "Hubstudio 新建环境2 (dynamic remote-debugging-port)",
       "l0_redline": "STRICTLY ZERO ADS — NEVER touch or click into Ads / Ad Account / GMV Max",
       "role": "new_local_store_v5"
+    },
+    "D店": {
+      "shop_name": "jackcao",
+      "shop_id": "7494941859874899251",
+      "browser_cdp": "Chrome 9224 (Cross-Border Seller)",
+      "fulfillment_flow": "1688采购 -> 妙手ERP -> 文华货代代发打包",
+      "wenhua_pack_fee_rmb": 1.5,
+      "role": "crossborder_zero_inventory_test_store"
     }
   }
 }

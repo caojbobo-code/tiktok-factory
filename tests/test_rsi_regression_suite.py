@@ -33,6 +33,7 @@ import wf29e_half_card_remix_studio as wf29e  # noqa: E402
 import wf17_sku_packs as wf17_packs  # noqa: E402
 import wf22b_fastmoss_blueocean_5wave as wf22b  # noqa: E402
 import wf3h_b_nosample_daily_wave as wf3h  # noqa: E402
+import d_shop_wenhua_pricing as d_price  # noqa: E402
 
 
 class TestRSIMetaTelemetry(unittest.TestCase):
@@ -212,6 +213,20 @@ class TestZaloAntiSpamAndLinkMatching(unittest.TestCase):
         self.assertIn("gncn_zalo_instant_reply_daemon.py", wf0_src)
         self.assertIn("(now - last_wf5) >= 3600", wf0_src)
         self.assertIn("(now - last_wf6) >= 10800", wf0_src)
+
+    def test_20_d_shop_wenhua_pricing_and_alias_lock(self):
+        # 1) Shop alias D店 MUST be permanently registered in config/shop_aliases.json with ¥1.50 Wenhua fee
+        aliases = json.loads((ROOT / "config" / "shop_aliases.json").read_text(encoding="utf-8"))
+        self.assertIn("D店", aliases["shops"])
+        self.assertEqual(aliases["shops"]["D店"]["shop_id"], "7494941859874899251")
+        self.assertAlmostEqual(float(aliases["shops"]["D店"]["wenhua_pack_fee_rmb"]), 1.50, places=2)
+        # 2) Pricing engine MUST include ¥1.50 Wenhua fee & flag 39K low-price traps RED while 69K+ hits GREEN
+        trap = d_price.calc_d_shop_economics(2.5, 39_000)
+        self.assertEqual(trap["wenhua_fee_rmb"], 1.5)
+        self.assertEqual(trap["verdict"], "RED_TOO_LOW_RAISE_PRICE_OR_BUNDLE")
+        good = d_price.recommend_d_shop_price(2.5, target_be_roi=2.25)
+        self.assertEqual(good["verdict"], "GREEN_IDEAL_TEST")
+        self.assertLessEqual(good["breakeven_roi"], 2.35)
 
 
 class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
