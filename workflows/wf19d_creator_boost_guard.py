@@ -343,11 +343,15 @@ def main() -> int:
 
         if not active_sessions:
             started_ts = float(cfg.get("started_ts") or 0)
-            if started_ts > 0 and (datetime.now(timezone.utc).timestamp() - started_ts) > 26 * 3600:
+            zero_hits = int(cfg.get("zero_active_checks") or 0) + 1
+            cfg["zero_active_checks"] = zero_hits
+            expired_by_age = started_ts > 0 and (datetime.now(timezone.utc).timestamp() - started_ts) > 26 * 3600
+            # RSI fix: never loop-open Chrome tabs forever when started_ts is missing or active==0 twice in a row!
+            if expired_by_age or (started_ts == 0) or (zero_hits >= 2):
                 cfg["guard_completed"] = True
                 cfg["guard_completed_at_vn"] = _now_vn()
-                cf.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
                 camp_rep["marked_completed"] = True
+            cf.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
 
         summary["campaigns"].append(camp_rep)
         print(

@@ -235,6 +235,11 @@ def acquire_cdp_lock(owner: str, wait_timeout_s: int = 600, port: int = 9222):
     try:
         yield
     finally:
+        # Calm 3s settle breather so back-to-back tasks never snap-open/snap-close tabs in Chrome!
+        try:
+            time.sleep(3.0)
+        except Exception:
+            pass
         try:
             if lpath.exists():
                 info = json.loads(lpath.read_text(encoding="utf-8"))

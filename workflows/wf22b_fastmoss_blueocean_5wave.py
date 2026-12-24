@@ -236,10 +236,29 @@ def _save_daily(d: dict[str, Any]) -> None:
     p.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def run_wave(wave_id: int, cdp_port: int = 9222) -> dict[str, Any]:
+def run_wave(wave_id: int, cdp_port: int = 9222, force: bool = False) -> dict[str, Any]:
     t0 = time.time()
     cfg = WAVES[wave_id]
     daily = _load_daily()
+    # Calm VIP-expiry cooldown: if VIP already expired within last 4h, skip silently without opening Chrome 9222!
+    if (not force) and STATE_PATH.exists():
+        try:
+            prev_st = json.loads(STATE_PATH.read_text(encoding="utf-8"))
+            if prev_st.get("vip_ok") is False:
+                age_s = time.time() - STATE_PATH.stat().st_mtime
+                if age_s < 4 * 3600:
+                    skip = {
+                        "wave_id": wave_id,
+                        "name": cfg["name"],
+                        "ts_vn": _now_vn(),
+                        "skipped": True,
+                        "vip_ok": False,
+                        "vip_alert": prev_st.get("vip_alert") or "FastMoss 7天会员已到期，等待老板换号（避免空开网页）",
+                    }
+                    print(json.dumps(skip, ensure_ascii=False, indent=2), flush=True)
+                    return skip
+        except Exception:
+            pass
     raw_hits: list[dict[str, Any]] = []
     vip_expired = False
     vip_reason = ""
@@ -439,10 +458,11 @@ def main() -> int:
     ap.add_argument("--wave", type=int, choices=[1, 2, 3, 4, 5], default=0)
     ap.add_argument("--summary", action="store_true")
     ap.add_argument("--cdp-port", type=int, default=9222)
+    ap.add_argument("--force", action="store_true", help="Ignore VIP-expired cooldown after Boss swaps FastMoss account")
     args = ap.parse_args()
 
     if args.wave:
-        run_wave(args.wave, cdp_port=args.cdp_port)
+        run_wave(args.wave, cdp_port=args.cdp_port, force=args.force)
     if args.summary or not args.wave:
         build_daily_summary()
     return 0

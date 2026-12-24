@@ -311,16 +311,17 @@ def _run_zero_token_crons(py: str, allowed_jobs: set[str] | None = None) -> list
     triggered: list[str] = []
 
     # (job_id, [(hour_vn, min_vn), ...], window_mins, cmd_args, script_pattern_to_avoid_dup)
+    # Boss Stability Directive (2026-12-24): Staggered, calm, low-frequency B-shop browser schedule (zero rapid tab open/close!)
     jobs: list[tuple[str, list[tuple[int, int]], int, list[str], str]] = [
-        ("wf28_cs_guard", [(h, 20) for h in range(0, 24, 2)], 12, [py, "-u", str(ROOT / "workflows/wf28_compliant_cs_and_review_guard.py"), "--apply"], r"wf28_compliant_cs_and_review_guard\.py"),
-        ("wf12_roi_read", [(h, 30) for h in range(0, 24, 3)], 12, [py, "-u", str(ROOT / "workflows/wf12_gmvmax_tuner.py"), "--read"], r"wf12_gmvmax_tuner\.py"),
-        ("wf19d_boost_guard", [(h, m) for h in range(24) for m in (0, 30)], 12, [py, "-u", str(ROOT / "workflows/wf19d_creator_boost_guard.py"), "--apply", "--cdp-port", "9222"], r"wf19d_creator_boost_guard\.py"),
+        ("wf28_cs_guard", [(9, 25), (12, 25), (15, 25), (18, 25), (21, 25)], 12, [py, "-u", str(ROOT / "workflows/wf28_compliant_cs_and_review_guard.py"), "--apply"], r"wf28_compliant_cs_and_review_guard\.py"),
+        ("wf12_roi_read", [(10, 5), (15, 5), (20, 5)], 12, [py, "-u", str(ROOT / "workflows/wf12_gmvmax_tuner.py"), "--read"], r"wf12_gmvmax_tuner\.py"),
+        ("wf19d_boost_guard", [(h, 50) for h in range(9, 23, 2)], 12, [py, "-u", str(ROOT / "workflows/wf19d_creator_boost_guard.py"), "--apply", "--cdp-port", "9222"], r"wf19d_creator_boost_guard\.py"),
         ("wf13_daily_pnl", [(8, 30)], 15, [py, "-u", str(ROOT / "workflows/wf13_daily_pnl.py")], r"wf13_daily_pnl\.py"),
         ("wf6c_sample_review", [(9, 0), (12, 0), (15, 25)], 12, [py, "-u", str(ROOT / "workflows/wf6c_auto_sample_approver.py"), "--apply", "--cdp-port", "9222"], r"wf6c_auto_sample_approver\.py"),
         ("wf6_aff_inbox", [(11, 0), (16, 0)], 12, [py, "-u", str(ROOT / "workflows/wf6_affiliate_inbox_and_followup.py"), "--cdp-port", "9222"], r"wf6_affiliate_inbox_and_followup\.py"),
         ("wf6d_video_harvest", [(11, 30), (19, 30)], 12, [py, "-u", str(ROOT / "workflows/wf6d_creator_video_tracker.py")], r"wf6d_creator_video_tracker\.py"),
         ("wf31_zalo_add_batch", [(9, 30), (11, 30), (14, 30), (17, 30)], 12, [py, "-u", str(ROOT / "workflows/wf31_zalo_web_koc_cs.py"), "--add-batch", "--max-add", "5", "--apply"], r"wf31_zalo_web_koc_cs\.py.*--add-batch"),
-        ("wf31b_vip9_fulfill", [(h, m) for h in range(24) for m in (10, 40)], 12, [py, "-u", str(ROOT / "workflows/wf31b_vip9_fulfillment.py"), "--from-commitments", "--apply", "--notify-zalo", "--cdp-port", "9222"], r"wf31b_vip9_fulfillment\.py"),
+        ("wf31b_vip9_fulfill", [(10, 10), (16, 10)], 12, [py, "-u", str(ROOT / "workflows/wf31b_vip9_fulfillment.py"), "--from-commitments", "--apply", "--notify-zalo", "--cdp-port", "9222"], r"wf31b_vip9_fulfillment\.py"),
         ("wf31d_tiktok_im_bridge", [(h, m) for h in range(24) for m in (20, 50)], 12, [py, "-u", str(ROOT / "workflows/wf31d_tiktok_im_bridge.py"), "--apply", "--max-targets", "5", "--cdp-port", "9222"], r"wf31d_tiktok_im_bridge\.py"),
         ("wf3b_jackcao", [(10, 0), (16, 0)], 12, [py, "-u", str(ROOT / "workflows/wf3b_jackcao_outreach.py"), "--cdp-port", "9224"], r"wf3b_jackcao_outreach\.py"),
         # FastMoss Vietnam 5-Wave Daily Blue-Ocean Product Scouting (09:15 / 11:15 / 13:15 / 15:15 / 17:15 VN) + 18:45 Summary
@@ -363,7 +364,7 @@ def _run_zero_token_crons(py: str, allowed_jobs: set[str] | None = None) -> list
             continue
         if outreach_paused and job_id in OUTREACH_CRON_JOBS:
             continue
-        if job_id == "wf6c_sample_review" and not B_SAMPLES_ENABLED_FLAG.exists():
+        if job_id in ("wf6c_sample_review", "wf31b_vip9_fulfill") and not B_SAMPLES_ENABLED_FLAG.exists():
             continue
         for sh, sm in slots:
             slot_min = sh * 60 + sm
@@ -742,7 +743,7 @@ def main():
                         healed_pids = heal_orphan_profile_chrome()
                         if healed_pids:
                             actions.append(f"healed_orphan_chrome_9222(pids={healed_pids})")
-                    if not cdp9222_busy and pending_total > 0 and (now - last_wf5) >= 900:
+                    if not cdp9222_busy and pending_total > 0 and (now - last_wf5) >= 3600:
                         res = http_json(
                             "http://127.0.0.1:8799/api/workflows/run",
                             {"wf_id": "wf5", "skus": CORE4_SKUS, "batch_size": 10, "max_per_sku": 20, "include_razor": True},
@@ -752,10 +753,10 @@ def main():
                             actions.append(f"started_wf5_9222(pending={pending_total})")
                             wf5_running = True
 
-                    # ── LANE C (Dedicated Chrome 9223): 7x24 Affiliate Outreach + Inbox ─
+                    # ── LANE C (Dedicated Chrome 9223): Calm Staggered Affiliate Inbox (every 3h) ─
                     outreach_paused = _is_outreach_paused()
                     if ensure_cdp_browser(port=9223, sync_from_port=9222):
-                        if not wf3_running and not wf6_running and (now - last_wf6) >= 5400:
+                        if not wf3_running and not wf6_running and (now - last_wf6) >= 10800:
                             res = http_json(
                                 "http://127.0.0.1:8799/api/workflows/run",
                                 {"wf_id": "wf6", "max_replies": 20, "max_nudges": 10, "cdp_port": 9223},
@@ -785,8 +786,8 @@ def main():
                                 actions.append("started_wf3_7x24_9223")
                                 wf3_running = True
 
-                    # ── LANE D (Cross-Border jackcao Chrome 9224): Isolated Auto-Heal ─
-                    if not http_ok("http://127.0.0.1:9224/json/version", timeout=2) and (now - last_9224_heal) >= 300:
+                    # ── LANE D (Cross-Border jackcao Chrome 9224): Only auto-heal when outreach is NOT paused (avoid idle extra browser!) ─
+                    if (not outreach_paused) and (not http_ok("http://127.0.0.1:9224/json/version", timeout=2)) and (now - last_9224_heal) >= 300:
                         if ensure_cdp_browser(port=9224, sync_from_port=None):
                             restarts["cdp9224"] += 1
                             actions.append("healed_cdp_9224_jackcao")

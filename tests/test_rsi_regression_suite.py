@@ -202,6 +202,17 @@ class TestZaloAntiSpamAndLinkMatching(unittest.TestCase):
             self.assertEqual(cfg["std_comm"], 15)
             self.assertEqual(cfg["ads_comm"], 7)
 
+    def test_19_b_shop_stability_no_phantom_wf19d_or_legacy_wf31_collision(self):
+        # 1) All historical zero-active WF19 boost files must be marked guard_completed so 9222 never flashes tabs!
+        for cf in (ROOT / "config").glob("wf19_active_creator_boost_*.json"):
+            d = json.loads(cf.read_text(encoding="utf-8"))
+            self.assertTrue(d.get("guard_completed"), f"Stale boost config {cf.name} missing guard_completed=True!")
+        # 2) WF0 must guard gncn_zalo_instant_reply_daemon.py (never legacy wf31_zalo_web_koc_cs --loop) & space WF5 >= 3600s!
+        wf0_src = (ROOT / "workflows" / "wf0_7x24_keepawake_watchdog.py").read_text(encoding="utf-8")
+        self.assertIn("gncn_zalo_instant_reply_daemon.py", wf0_src)
+        self.assertIn("(now - last_wf5) >= 3600", wf0_src)
+        self.assertIn("(now - last_wf6) >= 10800", wf0_src)
+
 
 class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
     """Locks down PIL alpha-blending integrity, dishcloth 1-layer rule, AI-clip ban, and SKU routing."""
