@@ -6,8 +6,10 @@ import io
 import json
 import os
 import re
+import socket
 import statistics
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -65,9 +67,10 @@ EXTRACTION_PROMPT = """你是一位极其严谨的中文批发贸易财务会计
 
 严格要求：
 1. `image_types` 数组长度必须与传入文件数量一致。
-2. 数字字段必须是纯数字（无逗号、无¥符号）；如果没有转账记录，`transfer_amount` 返回 null。
-3. 如果是 PDF 合同：除了提取 `contract_info`，还必须把合同中的每一个产品明细行全部提取到 `items` 数组中！
-4. 务必反复核对小数点与位数（如 6.2 × 5040 = 31248），不要多写或少写 0！
+2. 数字字段必须是纯数字（无逗号、无¥/元符号）；如果没有转账记录，`transfer_amount` 返回 null。
+3. 如果是 PDF 合同：除了提取 `contract_info`（含甲方、乙方、合同期限、付款方式/收款账号、交货期、违约条款），还必须把合同中的产品明细行全部提取到 `items` 数组中（品名可合并规格如「黄芪枣 260g/罐」）。
+4. **跨文件反推数量**：如果合同表格只写了「单价」（如 10.8）和起订量/说明，没有写本次订购数量，但同时附带了银行/微信转账截图（如 21600.00元），请自动用 `转账金额 ÷ 单价` 反推出本次实际数量（如 21600 ÷ 10.8 = 2000 罐），并填好 `quantity` 与 `amount`！
+5. 务必反复核对小数点与位数（如 6.2 × 5040 = 31248、10.8 × 2000 = 21600），不要多写或少写 0！
 """
 
 
@@ -204,15 +207,31 @@ def _render_pdf_pages_for_vlm(pdf_bytes: bytes, max_pages: int = 8) -> tuple[str
     return "\n\n".join(texts), page_imgs
 
 
+def _fast_tcp_check(url: str, timeout: float = 2.5) -> None:
+    """Fail fast in <=2.5s if host is network-unreachable (e.g. direct Google API from mainland China)."""
+    parsed = urllib.parse.urlparse(url)
+    host = parsed.hostname
+    port = parsed.port or (443 if parsed.scheme == "https" else 80)
+    if not host:
+        return
+    # Skip direct TCP probe if an HTTP/HTTPS proxy env var is explicitly active
+    if os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy") or os.environ.get("HTTP_PROXY"):
+        return
+    with socket.create_connection((host, port), timeout=timeout):
+        pass
+
+
 def _call_single_provider(
     files: list[tuple[bytes, str, str]],
     cfg: dict[str, Any],
-    timeout: int = 35,
+    timeout: int = 40,
 ) -> dict[str, Any]:
     provider = str(cfg.get("provider") or "gemini").lower()
     model = str(cfg.get("model") or "gemini-3.5-flash-lite").strip()
     base_url = str(cfg.get("base_url") or "https://generativelanguage.googleapis.com/v1beta").rstrip("/")
     api_key = str(cfg.get("api_key") or "").strip()
+
+    _fast_tcp_check(base_url, timeout=2.5)
 
     is_gemini = (
         provider == "gemini"
@@ -443,11 +462,15 @@ def _group_rows(boxes: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
 
 def _classify_header_cell(text: str) -> str | None:
     t = re.sub(r"\s+", "", text)
+    if t in ("品牌",):
+        return "brand"
     if any(k in t for k in ("货品名称", "产品名称", "商品名称", "品名", "货物名称", "货品", "品项")):
         return "name"
     if t in ("序号", "编号", "项次"):
         return "seq"
-    if any(k in t for k in ("单价", "价格", "含税单价", "报价")):
+    if t in ("加工单价", "价格说明", "单价说明", "备注", "说明"):
+        return "note"
+    if t in ("单价", "价格", "含税单价", "报价") or ("单价" in t and "加工" not in t):
         return "price"
     if any(k in t for k in ("数量", "件数", "订购数")):
         return "qty"
@@ -485,9 +508,37 @@ def _parse_contract_terms(full_text: str) -> dict[str, Any]:
     if sign_date:
         sign_date = re.sub(r"[年/.]", "-", sign_date).rstrip("日")
 
-    payment_terms = _grab(r"(?:付款方式|结算方式|支付方式|货款支付|付款条款)[^:：\n]*[:：]?\s*([^\n\r。]+(?:。[^\n\r。]+)?)", 140)
-    delivery_terms = _grab(r"(?:交货时间|交货日期|交货方式|交货地点|交付条款)[^:：\n]*[:：]?\s*([^\n\r。]+)", 120)
-    key_clauses = _grab(r"(?:质保|质量标准|违约责任|开票|发票)[^:：\n]*[:：]?\s*([^\n\r。]+)", 120)
+    payment_terms = ""
+    m_pay = re.search(r"(甲方需在\s*\d+\s*个工作日内支付[^\n。]{4,120}(?:账户|费用|货款)[^\n。]{0,40})", full_text)
+    if not m_pay:
+        m_pay = re.search(r"(?:付款方式|结算方式|支付方式|货款支付|付款条款)\s*[:：]\s*([^\n\r。]+(?:。[^\n\r。]+)?)", full_text)
+    if m_pay:
+        payment_terms = m_pay.group(1).strip()[:160]
+
+    delivery_terms = ""
+    m_del = re.search(r"(乙方在收到甲方[^\n。]{4,80}完成交货[^\n。]{0,40})", full_text)
+    if not m_del:
+        m_del = re.search(r"(单批次订单[^\n。]{2,80}运费[^\n。]{0,40})", full_text)
+    if not m_del:
+        m_del = re.search(r"(?:交货时间|交货日期|交货方式|交货地点|交付条款)\s*[:：]\s*([^\n\r。]+)", full_text)
+    if m_del:
+        delivery_terms = m_del.group(1).strip()[:140]
+
+    key_clauses = ""
+    m_pen = re.search(r"(每逾期\s*\d+\s*日[^\n。]{4,100})", full_text)
+    if not m_pen:
+        m_pen = re.search(r"(?:质量标准|质保|违约责任)\s*[:：]\s*([^\n\r。]+)", full_text)
+    if m_pen:
+        key_clauses = m_pen.group(1).strip()[:140]
+    m_term = re.search(r"(20\d{2}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日起至\s*20\d{2}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日)", full_text)
+    if m_term:
+        term_str = re.sub(r"\s+", "", m_term.group(1))
+        key_clauses = (f"合同期限：{term_str}" + (f"；{key_clauses}" if key_clauses else ""))[:180]
+    if not sign_date:
+        m_sd = re.findall(r"(20\d{2}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日)", full_text)
+        if m_sd:
+            sign_date = re.sub(r"\s+", "", m_sd[-1])
+            sign_date = re.sub(r"[年月]", "-", sign_date).rstrip("日")
     total_amt = None
     m_tot = re.search(r"(?:合同总金额|合同总额|总金额|合计金额|价税合计)[^\d¥￥]{0,12}[¥￥]?\s*([\d,]+(?:\.\d{1,2})?)", full_text)
     if m_tot:
@@ -551,8 +602,9 @@ def _parse_sales_order_boxes(boxes: list[dict[str, Any]], extra_text: str = "") 
 
     if header_idx >= 0:
         ordered_cols = sorted(col_map.items(), key=lambda kv: kv[1])
-        stop_words = ("合计", "总计", "合同总金额", "客户备注", "备注", "发货仓库", "收款账号", "户名", "物流公司", "制单人", "付款方式", "交货", "一、", "二、", "三、", "第一条", "第二条")
+        stop_words = ("合计", "总计", "合同总金额", "客户备注", "备注", "发货仓库", "收款账号", "户名", "物流公司", "制单人", "付款方式", "交货", "一、", "二、", "三、", "（二）", "(二)", "第一条", "第二条")
 
+        # Handle multi-line wrapped rows inside a single contract table row (e.g. 加工单价 wrapped across 2-3 lines)
         for r in rows[header_idx + 1 :]:
             row_joined = "".join(c["text"] for c in r)
             if any(row_joined.startswith(sw) or (sw in ("合计", "总计") and any(c["text"].strip() in ("合计", "总计", "总计金额") for c in r)) for sw in stop_words):
@@ -568,23 +620,44 @@ def _parse_sales_order_boxes(boxes: list[dict[str, Any]], extra_text: str = "") 
                 row_fields.setdefault(nearest_role, []).append(cell["text"])
 
             name = " ".join(row_fields.get("name", [])).strip()
+            brand = " ".join(row_fields.get("brand", [])).strip()
             price = _to_float(" ".join(row_fields.get("price", [])))
             qty = _to_float(" ".join(row_fields.get("qty", [])))
             amt = _to_float(" ".join(row_fields.get("amount", [])))
             unit = " ".join(row_fields.get("unit", [])).strip()
-            box_parts = [x for x in [" ".join(row_fields.get("boxes", [])).strip(), " ".join(row_fields.get("spec", [])).strip()] if x]
+            spec_text = " ".join(row_fields.get("spec", [])).strip()
+            note_text = " ".join(row_fields.get("note", [])).strip()
+            box_parts = [x for x in [" ".join(row_fields.get("boxes", [])).strip(), spec_text] if x]
             box_spec = " / ".join(box_parts)
 
+            # If this visual line is ONLY continuation text in the note column for the previous item, merge it!
+            if items and not name and price is None and qty is None and amt is None and (note_text or spec_text):
+                prev = items[-1]
+                extra = " ".join(x for x in [spec_text, note_text] if x).strip()
+                prev["note"] = (prev.get("note", "") + " " + extra).strip()
+                # Re-check unit/MOQ inside merged note
+                m_moq = re.search(r"起订量\s*(\d+)\s*([罐盒件箱瓶袋包个]?)", prev["note"])
+                if m_moq and not prev.get("unit") and m_moq.group(2):
+                    prev["unit"] = m_moq.group(2)
+                continue
+
             if name or (price is not None and qty is not None) or amt is not None:
+                full_name = " ".join(x for x in [brand, name] if x).strip() or "未命名货品"
+                if spec_text and spec_text not in full_name and len(spec_text) <= 14 and "箱=" not in spec_text and "箱(" not in spec_text:
+                    full_name = f"{full_name} {spec_text}"
+                if not unit and spec_text:
+                    m_u = re.search(r"/\s*([罐盒件箱瓶袋包个支斤])", spec_text)
+                    if m_u:
+                        unit = m_u.group(1)
                 items.append(
                     {
-                        "product_name": name or "未命名货品",
+                        "product_name": full_name,
                         "unit_price": price,
                         "quantity": qty,
                         "unit": unit,
                         "amount": amt,
                         "box_spec": box_spec,
-                        "note": "",
+                        "note": note_text,
                     }
                 )
     else:
@@ -627,18 +700,43 @@ def _parse_transfer_boxes(boxes: list[dict[str, Any]]) -> dict[str, Any]:
 
     transfer_amount: float | None = None
     amt_y: float | None = None
-    for b in boxes:
-        m = re.search(r"[¥￥]\s*([\d,]+(?:\.\d{1,2})?)", b["text"])
-        if m:
-            val = _to_float(m.group(1))
-            if val is not None and (transfer_amount is None or val > transfer_amount):
-                transfer_amount = val
-                amt_y = b["yc"]
+    # 1. Explicit bank-transfer row like "转账金额   21,600.00元" (ignore 手续费 0.00元!)
+    for r in rows:
+        rtxt = " ".join(c["text"] for c in r)
+        if any(k in rtxt for k in ("转账金额", "汇款金额", "付款金额", "交易金额", "实付金额")):
+            m = re.search(r"([\d,]+(?:\.\d{1,2})?)\s*元?", rtxt.split("金额")[-1])
+            if m:
+                val = _to_float(m.group(1))
+                if val is not None and val > 0:
+                    transfer_amount = val
+                    amt_y = statistics.mean([c["yc"] for c in r])
+                    break
+    # 2. ¥ / ￥ prefixed amount (WeChat / Alipay)
+    if transfer_amount is None:
+        for b in boxes:
+            m = re.search(r"[¥￥]\s*([\d,]+(?:\.\d{1,2})?)", b["text"])
+            if m:
+                val = _to_float(m.group(1))
+                if val is not None and (transfer_amount is None or val > transfer_amount):
+                    transfer_amount = val
+                    amt_y = b["yc"]
+    # 3. Amount with trailing 元 (skip 手续费 / 0.00元)
+    if transfer_amount is None:
+        for r in rows:
+            rtxt = " ".join(c["text"] for c in r)
+            if "手续费" in rtxt:
+                continue
+            m = re.search(r"([\d,]+\.\d{2})\s*元", rtxt)
+            if m:
+                val = _to_float(m.group(1))
+                if val is not None and val > 0 and (transfer_amount is None or val > transfer_amount):
+                    transfer_amount = val
+                    amt_y = statistics.mean([c["yc"] for c in r])
     if transfer_amount is None:
         for b in boxes:
             if re.fullmatch(r"[\d,]+\.\d{2}", b["text"].replace(" ", "")):
                 val = _to_float(b["text"])
-                if val is not None and (transfer_amount is None or val > transfer_amount):
+                if val is not None and val > 0 and (transfer_amount is None or val > transfer_amount):
                     transfer_amount = val
                     amt_y = b["yc"]
 
@@ -660,13 +758,18 @@ def _parse_transfer_boxes(boxes: list[dict[str, Any]]) -> dict[str, Any]:
         if "(*" in b["text"] or "（*" in b["text"]:
             account = b["text"].strip()
             break
+    if not account:
+        # Bank transfer screenshot: capture recipient company name (e.g. 厦门市玫瑰心语食品有限公司...)
+        comp_lines = [b["text"].strip() for b in boxes if any(k in b["text"] for k in ("有限公司", "分公司", "商行", "食品厂")) or (b["x1"] > 200 and amt_y and b["yc"] < amt_y - 100 and re.search(r"[\u4e00-\u9fff]{3,}", b["text"]) and not any(bk in b["text"] for bk in ("银行", "详情", "曹剑波")))]
+        if comp_lines:
+            account = "".join(comp_lines[:3])[:48]
     if not account and amt_y is not None:
         above = [
             b
             for b in boxes
             if b["yc"] < amt_y - 10
             and amt_y - b["yc"] < 260
-            and not re.search(r"^(?:\d{1,2}:\d{2}|你收到了|完成|转账|5G|4G|!!)", b["text"])
+            and not re.search(r"^(?:\d{1,2}:\d{2}|你收到了|完成|转账|5G|4G|!!|详情|银行)", b["text"])
         ]
         if above:
             account = above[-1]["text"].strip()
@@ -842,6 +945,20 @@ def _normalize_and_verify(raw: dict[str, Any], file_count: int, provider_used: s
     customer_name = str(raw.get("customer_name") or "").strip()
     warehouse = str(raw.get("warehouse") or "").strip()
 
+    # Cross-document quantity inference:
+    # If a contract/quote has 1 item with unit_price > 0 but missing quantity (e.g. 黄芪枣 单价 10.8),
+    # and the paired transfer screenshot has transfer_amount = 21600.00 -> infer quantity = 21600 / 10.8 = 2000!
+    if len(cleaned_items) == 1 and transfer_amount is not None and transfer_amount > 0:
+        it0 = cleaned_items[0]
+        if float(it0["unit_price"] or 0) > 0 and float(it0["quantity"] or 0) <= 0:
+            ratio = transfer_amount / float(it0["unit_price"])
+            if ratio > 0 and abs(ratio - round(ratio)) < 0.001:
+                inferred_q = int(round(ratio))
+                it0["quantity"] = inferred_q
+                it0["amount"] = round(float(it0["unit_price"]) * inferred_q, 2)
+                extra_note = f"由转账 ¥{transfer_amount:,.2f} ÷ 单价 ¥{it0['unit_price']:g} 自动反推数量 {inferred_q}"
+                it0["note"] = (f"{it0['note']}；{extra_note}" if it0.get("note") else extra_note).strip("；")
+
     # If a contract had a total amount but no itemized rows, record 1 contract summary row so it isn't lost
     if not cleaned_items and contract_info.get("is_contract") and _to_float(contract_info.get("total_amount")):
         c_amt = float(_to_float(contract_info.get("total_amount")) or 0)
@@ -916,29 +1033,120 @@ def _normalize_and_verify(raw: dict[str, Any], file_count: int, provider_used: s
     }
 
 
-def extract_from_files(files: list[tuple[bytes, str, str]]) -> dict[str, Any]:
-    """Primary entry point supporting mixed Images (PNG/JPG/WebP) + PDF files (sales orders / contracts / receipts)."""
+def _is_offline_result_confident(res: dict[str, Any]) -> tuple[bool, str]:
+    """Quality gate: decide whether $0 offline PyMuPDF+RapidOCR output is 100% solid or should escalate to paid Gemini."""
+    items = res.get("items") or []
+    img_types = res.get("image_types") or []
+    has_order_or_contract = any(t in ("sales_order", "contract", "both") for t in img_types)
+    has_transfer = any(t in ("transfer", "both") for t in img_types)
+
+    if not items:
+        return False, "免费引擎未识别出货品明细，自动切换谷歌 Gemini"
+
+    if has_order_or_contract:
+        valid_items = [
+            it
+            for it in items
+            if len(str(it.get("product_name") or "").strip()) >= 2
+            and str(it.get("product_name") or "").strip() != "未命名货品"
+            and not str(it.get("product_name") or "").startswith("转账待补品名")
+            and float(it.get("unit_price") or 0) > 0
+            and float(it.get("quantity") or 0) > 0
+            and float(it.get("amount") or 0) > 0
+        ]
+        if not valid_items:
+            return False, "免费引擎缺少有效品名/单价/数量，自动切换谷歌 Gemini"
+
+        printed = res.get("order_total_printed")
+        if printed is not None and printed > 0:
+            if abs(float(res.get("order_total") or 0) - float(printed)) > max(1.0, float(printed) * 0.01):
+                return False, "免费引擎汇总金额与单据合计不一致，自动请谷歌 Gemini 复核"
+
+        if has_transfer and res.get("match_status") != "matched":
+            return False, "免费引擎单据与转账金额未对齐，自动请谷歌 Gemini 二次复核"
+
+        if "contract" in img_types:
+            ci = res.get("contract_info") or {}
+            if not ci.get("is_contract") or (not ci.get("payment_terms") and not ci.get("party_a")):
+                return False, "合同条款较复杂，自动切换谷歌 Gemini 深度抓取"
+    else:
+        # Transfer-only upload: confident if transfer_amount > 0
+        if not res.get("transfer_amount") or float(res.get("transfer_amount") or 0) <= 0:
+            return False, "免费引擎未提取到转账金额，自动切换谷歌 Gemini"
+
+    return True, "免费引擎识别校验通过（$0 费用）"
+
+
+def extract_from_files(files: list[tuple[bytes, str, str]], force_mode: str | None = None) -> dict[str, Any]:
+    """
+    Smart Cost-Saving Dual-Engine Extractor:
+    - Default strategy (`free_first`):
+      1. Run FREE offline PyMuPDF + RapidOCR ($0, ~2s) first.
+      2. Pass through deterministic Quality Gate (items, math, printed total, transfer cross-check, contract clauses).
+      3. If spotless -> return immediately ($0 cost!).
+      4. If anything is missing/blurry/handwritten/mismatched -> auto-escalate to Paid Google Gemini API!
+    - Optional strategy (`cloud_first`): call Cloud VLM first, offline RapidOCR as fallback.
+    """
     if not files:
         raise ValueError("请至少上传一个图片或 PDF 文件")
 
     clean_files = [(bytes(b), str(fn or "upload.jpg"), str(mt or "application/octet-stream")) for b, fn, mt in files]
-    errors: list[str] = []
+    strategy = force_mode
+    if not strategy:
+        try:
+            import db
 
-    # Tier 1: Cloud Multimodal VLM (Paid Gemini via Direct/Relay, or Domestic DashScope/Ark)
+            strategy = str(db.get_settings().get("vlm_strategy") or "free_first").strip()
+        except Exception:
+            strategy = "free_first"
+
+    errors: list[str] = []
     chain = _load_vision_chain()
+
+    if strategy == "cloud_first":
+        for cfg in chain:
+            try:
+                raw = _call_single_provider(clean_files, cfg, timeout=40)
+                return _normalize_and_verify(raw, len(clean_files), f"{cfg['provider']}/{cfg['model']}")
+            except Exception as exc:
+                errors.append(f"{cfg['provider']}/{cfg['model']}: {exc}")
+        try:
+            raw_ocr = _extract_with_offline_engine(clean_files)
+            return _normalize_and_verify(raw_ocr, len(clean_files), "offline/pymupdf+rapidocr")
+        except Exception as exc:
+            errors.append(f"offline_ocr: {exc}")
+        raise RuntimeError("所有识图通道均调用失败：" + " | ".join(errors))
+
+    # Default: FREE FIRST -> Quality Gate -> Auto-Escalate to Paid Google Gemini if needed!
+    offline_res: dict[str, Any] | None = None
+    escalate_reason = ""
+    if strategy != "cloud_only":
+        try:
+            raw_ocr = _extract_with_offline_engine(clean_files)
+            offline_res = _normalize_and_verify(raw_ocr, len(clean_files), "免费离线引擎(PyMuPDF+RapidOCR)")
+            ok, reason = _is_offline_result_confident(offline_res)
+            if ok or strategy == "offline_only":
+                return offline_res
+            escalate_reason = reason
+        except Exception as exc:
+            escalate_reason = f"离线引擎异常: {exc}"
+            errors.append(escalate_reason)
+
+    # Escalate to Paid Google Gemini / Configured Cloud VLM
     for cfg in chain:
         try:
             raw = _call_single_provider(clean_files, cfg, timeout=40)
-            return _normalize_and_verify(raw, len(clean_files), f"{cfg['provider']}/{cfg['model']}")
+            res = _normalize_and_verify(raw, len(clean_files), f"付费兜底({cfg['provider']}/{cfg['model']})")
+            if escalate_reason:
+                res["notes"] = (f"[自动升级谷歌AI：{escalate_reason}] " + (res.get("notes") or "")).strip()
+            return res
         except Exception as exc:
             errors.append(f"{cfg['provider']}/{cfg['model']}: {exc}")
 
-    # Tier 2: Built-in Offline Chinese Engine (PyMuPDF + RapidOCR PP-OCRv4, $0 forever)
-    try:
-        raw_ocr = _extract_with_offline_engine(clean_files)
-        return _normalize_and_verify(raw_ocr, len(clean_files), "offline/pymupdf+rapidocr")
-    except Exception as exc:
-        errors.append(f"offline_ocr: {exc}")
+    # If cloud was unreachable (e.g. direct Google without Singapore relay) but offline got partial data, return offline instead of failing!
+    if offline_res is not None:
+        offline_res["notes"] = (f"[离线结果；云端未连通：{'; '.join(errors)[:120]}] " + (offline_res.get("notes") or "")).strip()
+        return offline_res
 
     raise RuntimeError("所有识图通道均调用失败：" + " | ".join(errors))
 

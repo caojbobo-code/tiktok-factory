@@ -574,6 +574,13 @@
         </div>
         <div class="form-grid">
           <div class="field">
+            <label>识图省钱策略（默认免费优先）</label>
+            <select id="vlmStrategyInput">
+              <option value="free_first">免费优先，识别不全/合同复杂再调谷歌 API（推荐省钱）</option>
+              <option value="cloud_first">优先调谷歌 Gemini API，离线引擎兜底</option>
+            </select>
+          </div>
+          <div class="field">
             <label>AI 接口协议</label>
             <select id="vlmProviderInput">
               <option value="gemini">Google Gemini 原生协议（支持直传 PDF 合同）</option>
@@ -585,12 +592,12 @@
             <input id="vlmModelInput" placeholder="gemini-3.5-flash-lite 或 qwen-vl-max" />
           </div>
           <div class="field">
-            <label>API Base URL（留空则使用免费离线引擎）</label>
-            <input id="vlmBaseUrlInput" placeholder="例如 https://gemini.vnoms88.cfd/v1beta 或国内百炼地址" />
+            <label>API Base URL（海外/中转地址）</label>
+            <input id="vlmBaseUrlInput" placeholder="https://generativelanguage.googleapis.com/v1beta 或 https://gemini.vnoms88.cfd/v1beta" />
           </div>
-          <div class="field">
-            <label>API Key（留空则使用免费离线引擎）</label>
-            <input id="vlmApiKeyInput" type="password" placeholder="粘贴你的 Gemini / 百炼 API Key" />
+          <div class="field" style="grid-column:1 / -1;">
+            <label>Google Gemini / 云端大模型 API Key</label>
+            <input id="vlmApiKeyInput" type="password" placeholder="已支持粘贴 AQ.xxx 谷歌 API Key" />
           </div>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
@@ -871,9 +878,10 @@
       document.getElementById("apiTokenInput").value = cfg.api_token || "";
       document.getElementById("bankAccountLine").value = cfg.bank_account_line || "";
       document.getElementById("bankHolderLine").value = cfg.bank_holder_line || "";
+      document.getElementById("vlmStrategyInput").value = cfg.vlm_strategy || "free_first";
       document.getElementById("vlmProviderInput").value = cfg.vlm_provider || "gemini";
       document.getElementById("vlmModelInput").value = cfg.vlm_model || "gemini-3.5-flash-lite";
-      document.getElementById("vlmBaseUrlInput").value = cfg.vlm_base_url || "";
+      document.getElementById("vlmBaseUrlInput").value = cfg.vlm_base_url || "https://generativelanguage.googleapis.com/v1beta";
       document.getElementById("vlmApiKeyInput").value = cfg.vlm_api_key || "";
 
       const openWpsBtn = document.getElementById("openWpsTopBtn");
@@ -1229,6 +1237,7 @@
         api_token: document.getElementById("apiTokenInput").value.trim(),
         bank_account_line: document.getElementById("bankAccountLine").value.trim(),
         bank_holder_line: document.getElementById("bankHolderLine").value.trim(),
+        vlm_strategy: document.getElementById("vlmStrategyInput").value,
         vlm_provider: document.getElementById("vlmProviderInput").value,
         vlm_model: document.getElementById("vlmModelInput").value.trim(),
         vlm_base_url: document.getElementById("vlmBaseUrlInput").value.trim(),
@@ -1253,7 +1262,8 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          vlm_provider: document.getElementById("vlmProviderInput").value,
+          vlm_strategy: document.getElementById("vlmStrategyInput").value,
+        vlm_provider: document.getElementById("vlmProviderInput").value,
           vlm_model: document.getElementById("vlmModelInput").value.trim(),
           vlm_base_url: document.getElementById("vlmBaseUrlInput").value.trim(),
           vlm_api_key: document.getElementById("vlmApiKeyInput").value.trim(),
