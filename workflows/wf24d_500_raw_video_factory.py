@@ -49,6 +49,8 @@ ALL_8_HERO_SKUS: list[str] = [
     "laptop_stand_mini_vn",
     "dishcloth_zero_vn",
     "oval_face_sponge_vn",
+    "crevice_brush_vn",
+    "peeler_stainless_y_vn",
 ]
 
 

@@ -247,6 +247,48 @@ MULTIREGION_PROFILES: dict[str, dict] = {
             "防水 PU 身体乳 粉扑 测评",
         ],
     },
+    "crevice_brush_vn": {
+        "name_zh": "铁片硬毛缝隙清洁刷 (#14)",
+        "product_match_en": (
+            "slim long-handle hard bristle crevice cleaning brush scrubbing narrow tile grout lines, "
+            "window tracks, kitchen stove gaps, or bathroom faucet edges clean"
+        ),
+        "yt_queries": [
+            "hard bristle crevice cleaning brush window track grout #shorts",
+            "gap cleaning brush bathroom tile grout scrub #shorts",
+            "bàn chải cọ khe hở lông cứng vệ sinh ron gạch #shorts",
+            "cọ khe cửa sổ bếp gas siêu sạch #shorts",
+            "sikat celah jendela nat keramik bulu keras #shorts",
+            "แปรงขัดร่อง แปรงทำความสะอาดซอกมุม #shorts",
+            "缝隙刷 硬毛 清洁刷 窗户轨 瓷砖缝 #shorts",
+        ],
+        "bili_queries": [
+            "缝隙刷 硬毛 窗户凹槽 瓷砖缝 清洁",
+            "卫生间 死角 缝隙 清洁刷 实测",
+            "厨房 灶台 缝隙刷 刷子 测评",
+        ],
+    },
+    "peeler_stainless_y_vn": {
+        "name_zh": "加厚不锈钢Y型削皮刀 (#07)",
+        "product_match_en": (
+            "heavy-duty stainless steel Y-shaped vegetable and fruit peeler smoothly peeling potatoes, "
+            "carrots, mangoes, apples, or shredding cabbage in a kitchen"
+        ),
+        "yt_queries": [
+            "stainless steel Y peeler peeling potatoes carrots fast #shorts",
+            "heavy duty vegetable fruit peeler kitchen demo #shorts",
+            "dao bào gọt vỏ rau củ inox chữ Y sắc bén #shorts",
+            "gọt xoài khoai tây bằng dao bào inox #shorts",
+            "pengupas buah sayur stainless steel tajam #shorts",
+            "มีดปอกเปลือกผลไม้ สแตนเลส คมมาก #shorts",
+            "不锈钢 削皮刀 刨皮刀 土豆削皮 实测 #shorts",
+        ],
+        "bili_queries": [
+            "加厚 不锈钢 削皮刀 削土豆 实测",
+            "不锈钢 瓜刨 水果 削皮刀 测评",
+            "Y型 削皮刀 刨丝 厨房神器",
+        ],
+    },
 }
 
 _SLICER = None

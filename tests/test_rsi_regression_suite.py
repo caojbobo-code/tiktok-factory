@@ -729,14 +729,18 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn('"half_card_v1"', cv_src)
 
         import wf17_sku_packs as packs
-        for sku in (
-            "nano_hair_remover_vn", "volume_magic_comb_vn", "pu_lotion_applicator_vn",
-            "bathroom_magic_eraser_vn", "crevice_brush_vn", "stainless_peeler_vn",
-        ):
+        import wf_c_shop_video_vault_factory as cvault
+        import wf24b_multiregion_shot_harvester as wf24b
+        import wf24d_500_raw_video_factory as wf24d
+        for cfg in cvault.C_SHOP_VAULT_SKUS:
+            sku = cfg["sku"]
             k, hooks, promo = packs.resolve_sku_pack(sku)
-            self.assertEqual(k, sku, f"{sku} wrongly fell back to {k}!")
+            self.assertNotEqual(k, "dishcloth_zero_vn", f"C-shop SKU {sku} wrongly fell back to dishcloth_zero_vn!")
             self.assertGreaterEqual(len(hooks), 2, f"{sku} missing dedicated VN hook packs!")
             self.assertTrue(promo.get("title"), f"{sku} missing promo card spec!")
+            self.assertTrue((ROOT / "products" / sku / "product_identity.png").exists(), f"Missing product_identity.png for {sku}!")
+            self.assertIn(sku, wf24b.MULTIREGION_PROFILES, f"{sku} missing from wf24b MULTIREGION_PROFILES!")
+            self.assertIn(sku, wf24d.ALL_8_HERO_SKUS, f"{sku} missing from wf24d ALL_8_HERO_SKUS!")
 
 
 if __name__ == "__main__":

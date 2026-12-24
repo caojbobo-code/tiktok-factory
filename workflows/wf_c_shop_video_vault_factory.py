@@ -51,7 +51,7 @@ C_SHOP_VAULT_SKUS: list[dict[str, Any]] = [
     {"sku": "pu_lotion_applicator_vn", "code": "#04", "name_zh": "纯色防水PU身体乳涂抹扑", "personas": ["vn_genz_beauty", "vn_saigon_bestie", "vn_saigon_mom"]},
     {"sku": "bathroom_magic_eraser_vn", "code": "#01B", "name_zh": "浴室玻璃水垢魔力擦", "personas": ["vn_saigon_mom", "vn_saigon_bestie", "vn_hanoi_reviewer", "vn_husband_tester"]},
     {"sku": "crevice_brush_vn", "code": "#14", "name_zh": "铁片硬毛缝隙清洁刷", "personas": ["vn_saigon_mom", "vn_hanoi_reviewer", "vn_husband_tester"]},
-    {"sku": "stainless_peeler_vn", "code": "#07", "name_zh": "加厚不锈钢削皮刀", "personas": ["vn_saigon_mom", "vn_hanoi_reviewer", "vn_warehouse_boss"]},
+    {"sku": "peeler_stainless_y_vn", "code": "#07", "name_zh": "加厚不锈钢削皮刀", "personas": ["vn_saigon_mom", "vn_hanoi_reviewer", "vn_warehouse_boss"]},
 ]
 
 
