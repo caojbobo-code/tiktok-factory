@@ -1,0 +1,72 @@
+{
+  "version": "1.0",
+  "updated_at": "2026-12-24 12:52:57 VN",
+  "global": {
+    "sha256s": {},
+    "filenames": {},
+    "source_prefixes": {
+      "tt_leydigalvezz_": {
+        "reason": "legacy_unverified_offtopic_clip",
+        "actor": "rsi_heal_wave1",
+        "ts_vn": "2026-12-24 12:52:57 VN"
+      },
+      "tt_embethangtu15_7674232598733917460_ai_01_pain": {
+        "reason": "legacy_corrupt_ai_hook_clip",
+        "actor": "rsi_heal_wave1",
+        "ts_vn": "2026-12-24 12:52:57 VN"
+      }
+    },
+    "strikes": {}
+  },
+  "skus": {
+    "dishcloth_zero_vn": {
+      "sha256s": {},
+      "filenames": {},
+      "source_prefixes": {
+        "wf24b_arc_8df9bf3b_aff_winner_771351718": {
+          "reason": "baked_13k_price_card_and_tiktok_watermark_quyengiadung2000",
+          "actor": "rsi_heal_wave1",
+          "ts_vn": "2026-12-24 12:52:57 VN"
+        },
+        "wf24b_arc_cb2290bb_aff_winner_771292185": {
+          "reason": "tiktok_watermark_thumini9190_and_unauthorised_banner",
+          "actor": "rsi_heal_wave1",
+          "ts_vn": "2026-12-24 12:52:57 VN"
+        },
+        "clean_net_id_sea_h0tyol2lvco": {
+          "reason": "wrong_product_pink_microfiber_rag",
+          "actor": "rsi_heal_wave1",
+          "ts_vn": "2026-12-24 12:52:57 VN"
+        }
+      },
+      "strikes": {}
+    },
+    "volume_magic_comb_vn": {
+      "sha256s": {},
+      "filenames": {},
+      "source_prefixes": {
+        "wf24_facebook_ads_1838760946669479": {
+          "reason": "wrong_product_kitchen_steel_pots_and_phone_on_hat",
+          "actor": "rsi_heal_wave1",
+          "ts_vn": "2026-12-24 12:52:57 VN"
+        },
+        "wf24b_meta_adlib_fbx_96133f7276172f": {
+          "reason": "baked_english_special_offer_50pct_countdown_banner",
+          "actor": "rsi_heal_wave1",
+          "ts_vn": "2026-12-24 12:52:57 VN"
+        },
+        "wf24b_fm_seed_7366281689980570912": {
+          "reason": "baked_red_english_fluffy_hair_tutorial_banner",
+          "actor": "rsi_heal_wave1",
+          "ts_vn": "2026-12-24 12:52:57 VN"
+        },
+        "wf24b_fm_seed_7612715260813888776": {
+          "reason": "baked_tiktok_comment_reply_sticker",
+          "actor": "rsi_heal_wave1",
+          "ts_vn": "2026-12-24 12:52:57 VN"
+        }
+      },
+      "strikes": {}
+    }
+  }
+}

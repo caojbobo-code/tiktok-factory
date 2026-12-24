@@ -41,6 +41,7 @@ from uuid import uuid4
 ROOT = Path(__file__).resolve().parent.parent
 LEDGER_PATH = ROOT / "config" / "clip_usage_ledger.json"
 LOCK_PATH = ROOT / "config" / "clip_usage_ledger.lock"
+RSI_BLACKLIST_PATH = ROOT / "config" / "rsi_clip_blacklist.json"
 
 VN_TZ = timezone(timedelta(hours=7))
 
@@ -97,6 +98,189 @@ def normalize_slot(slot: str) -> str:
 
 def is_banned_static_clip(clip_path: str | Path) -> bool:
     return Path(clip_path).name.lower() in BANNED_STATIC_CLIP_NAMES
+
+
+# ---------------------------------------------------------------------------
+# Engineering RSI Persistent Cross-Factory Clip Quarantine & Auto-Blacklist
+# ---------------------------------------------------------------------------
+SEVERE_CLIP_VETO_CODES: frozenset[str] = frozenset({
+    "WRONG_PRODUCT",
+    "PRICE_MISMATCH",
+    "THIRD_PARTY_WATERMARK_OR_PHONE",
+    "AI_GENERATED_CLIP",
+})
+
+
+def load_rsi_blacklist(path: Path | None = None) -> dict[str, Any]:
+    p = path or RSI_BLACKLIST_PATH
+    if p.exists():
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+            if isinstance(d, dict):
+                d.setdefault("skus", {})
+                d.setdefault("global", {"sha256s": {}, "filenames": {}, "source_prefixes": {}})
+                return d
+        except Exception:
+            pass
+    return {
+        "version": "1.0",
+        "updated_at": "",
+        "global": {"sha256s": {}, "filenames": {}, "source_prefixes": {}},
+        "skus": {},
+    }
+
+
+def _save_rsi_blacklist(data: dict[str, Any], path: Path | None = None) -> None:
+    p = path or RSI_BLACKLIST_PATH
+    p.parent.mkdir(parents=True, exist_ok=True)
+    data["updated_at"] = datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M:%S VN")
+    tmp = p.with_name(f"{p.stem}.{os.getpid()}.{uuid4().hex[:6]}.tmp")
+    try:
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        tmp.replace(p)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def _ensure_bl_bucket(data: dict[str, Any], sku: str) -> dict[str, Any]:
+    if sku == "*":
+        b = data.setdefault("global", {})
+    else:
+        b = data.setdefault("skus", {}).setdefault(sku, {})
+    b.setdefault("sha256s", {})
+    b.setdefault("filenames", {})
+    b.setdefault("source_prefixes", {})
+    b.setdefault("strikes", {})
+    return b
+
+
+def is_rsi_blacklisted_clip(
+    sku: str,
+    clip_path: str | Path,
+    sha256: str = "",
+    blacklist_data: dict[str, Any] | None = None,
+    path: Path | None = None,
+) -> tuple[bool, str]:
+    """Check persistent RSI clip quarantine across sha256, filename, and contaminated source-video prefix."""
+    data = blacklist_data if blacklist_data is not None else load_rsi_blacklist(path)
+    nm = Path(clip_path).name.lower()
+    buckets = [data.get("global") or {}, (data.get("skus") or {}).get(sku) or {}]
+    for b in buckets:
+        if sha256 and sha256 in (b.get("sha256s") or {}):
+            info = b["sha256s"][sha256]
+            return True, f"sha:{info.get('reason', 'quarantined') if isinstance(info, dict) else info}"
+        if nm in (b.get("filenames") or {}):
+            info = b["filenames"][nm]
+            return True, f"file:{info.get('reason', 'quarantined') if isinstance(info, dict) else info}"
+        for pref, info in (b.get("source_prefixes") or {}).items():
+            if pref and pref.lower() in nm:
+                why = info.get("reason", "quarantined") if isinstance(info, dict) else info
+                return True, f"prefix({pref}):{why}"
+    return False, ""
+
+
+def blacklist_clip(
+    sku: str,
+    *,
+    clip_path: str | Path = "",
+    sha256: str = "",
+    source_prefix: str = "",
+    reason: str = "rsi_quarantine",
+    actor: str = "rsi_auto",
+    path: Path | None = None,
+) -> dict[str, Any]:
+    """Permanently quarantine a bad clip or contaminated raw-video prefix across all factories."""
+    data = load_rsi_blacklist(path)
+    b = _ensure_bl_bucket(data, sku)
+    entry = {
+        "reason": reason[:220],
+        "actor": actor,
+        "ts_vn": datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M:%S VN"),
+    }
+    if sha256:
+        b["sha256s"][sha256] = entry
+    if clip_path:
+        nm = Path(clip_path).name.lower()
+        if nm:
+            b["filenames"][nm] = entry
+        if not sha256 and Path(clip_path).exists():
+            try:
+                b["sha256s"][clip_sha256(clip_path)] = entry
+            except Exception:
+                pass
+    if source_prefix:
+        b["source_prefixes"][source_prefix.lower().strip()] = entry
+    _save_rsi_blacklist(data, path)
+    return entry
+
+
+def record_audit_veto_strike(
+    sku: str,
+    clips: list[Any],
+    l0_vetoes: list[Any],
+    *,
+    bad_frames: list[int] | set[int] | None = None,
+    video_file: str = "",
+    strike_threshold: int = 2,
+    path: Path | None = None,
+) -> list[str]:
+    """Record persistent L0 audit strikes for suspect source clips and auto-quarantine repeat offenders.
+    Returns list of newly quarantined clip filenames.
+    """
+    codes: list[str] = []
+    for v in (l0_vetoes or []):
+        c = (v.get("code") if isinstance(v, dict) else str(v)) or ""
+        if c:
+            codes.append(str(c).upper())
+    severe = [c for c in codes if c in SEVERE_CLIP_VETO_CODES]
+    if not severe or not clips:
+        return []
+
+    # Map bad_frames (1..12) to clip indices; if none supplied, strike slots 0 and 1 conservatively
+    n_clips = len(clips)
+    target_indices: set[int] = set()
+    if bad_frames:
+        for bf in bad_frames:
+            try:
+                f_i = max(1, min(12, int(bf)))
+                ci = min(n_clips - 1, int((f_i - 1) * n_clips / 12.0))
+                target_indices.add(ci)
+            except Exception:
+                pass
+    if not target_indices:
+        target_indices = {0, 1} if n_clips >= 2 else {0}
+
+    data = load_rsi_blacklist(path)
+    b = _ensure_bl_bucket(data, sku)
+    newly_banned: list[str] = []
+    reason = f"auto_strike({','.join(sorted(set(severe)))})"
+    now_s = datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M:%S VN")
+
+    for idx in sorted(target_indices):
+        item = clips[idx]
+        cpath = Path(item["path"]) if isinstance(item, dict) and item.get("path") else Path(str(item))
+        nm = cpath.name.lower()
+        if not nm:
+            continue
+        st = b["strikes"].get(nm) or {"count": 0, "codes": [], "videos": []}
+        st["count"] = int(st.get("count") or 0) + 1
+        st["codes"] = sorted(set(st.get("codes") or []) | set(severe))
+        if video_file and video_file not in (st.get("videos") or []):
+            st["videos"] = (st.get("videos") or [])[-9:] + [video_file]
+        st["last_ts_vn"] = now_s
+        b["strikes"][nm] = st
+        if st["count"] >= max(1, int(strike_threshold)) and nm not in b["filenames"]:
+            entry = {"reason": f"{reason} x{st['count']}", "actor": "rsi_auto_strike", "ts_vn": now_s}
+            b["filenames"][nm] = entry
+            if cpath.exists():
+                try:
+                    b["sha256s"][clip_sha256(cpath)] = entry
+                except Exception:
+                    pass
+            newly_banned.append(nm)
+
+    _save_rsi_blacklist(data, path)
+    return newly_banned
 
 
 def clip_sha256(clip_path: str | Path) -> str:
@@ -216,10 +400,16 @@ def check_clip_eligibility(
     p = Path(clip_path)
     if is_banned_static_clip(p):
         return False, "banned_static_packshot", {"sha256": "", "total_uses": 999, "slot_uses": 999, "days_since": 0.0}
+    bl_hit, bl_why = is_rsi_blacklisted_clip(sku, p)
+    if bl_hit:
+        return False, f"rsi_blacklisted:{bl_why}", {"sha256": "", "total_uses": 999, "slot_uses": 999, "days_since": 0.0}
     if not p.exists():
         return False, "missing_file", {"sha256": "", "total_uses": 0, "slot_uses": 0, "days_since": 999.0}
 
     h = clip_sha256(p)
+    bl_hit2, bl_why2 = is_rsi_blacklisted_clip(sku, p, sha256=h)
+    if bl_hit2:
+        return False, f"rsi_blacklisted:{bl_why2}", {"sha256": h, "total_uses": 999, "slot_uses": 999, "days_since": 0.0}
     data = ledger_data if ledger_data is not None else load_ledger()
     sku_rec = (data.get("skus") or {}).get(sku) or {}
     rec = (sku_rec.get("clips") or {}).get(h)

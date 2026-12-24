@@ -178,12 +178,25 @@ def build_report(harvested: dict[str, int], self_chk: dict[str, Any], reg: dict[
     green = [x for x in issues if x["fix_zone"] == "AUTO_FIX_GREEN"]
     red = [x for x in issues if x["fix_zone"] == "HUMAN_GATE_RED"]
 
+    bl_file = ROOT / "config" / "rsi_clip_blacklist.json"
+    bl_stats = {"blacklisted_prefixes": 0, "blacklisted_files": 0, "tracked_strikes": 0}
+    if bl_file.exists():
+        try:
+            bld = json.loads(bl_file.read_text(encoding="utf-8"))
+            for b in [bld.get("global") or {}, *(bld.get("skus") or {}).values()]:
+                bl_stats["blacklisted_prefixes"] += len(b.get("source_prefixes") or {})
+                bl_stats["blacklisted_files"] += len(b.get("filenames") or {})
+                bl_stats["tracked_strikes"] += len(b.get("strikes") or {})
+        except Exception:
+            pass
+
     lines = [
         f"# 🔁 TikTok Factory 工程 RSI 自进化诊单 ({ts_vn})",
         "",
         "## 一、元健康自检 & 自动化回归测试门禁（防退化底线）",
         f"- **报错收集库自身健康 (`rsi_telemetry.db`)**：`{'HEALTHY ✅' if self_chk['ok'] else 'DEGRADED ❌'}` | `journal_mode={self_chk['journal_mode']}` | `integrity={self_chk['integrity']}` | 库大小 `{self_chk['db_size_kb']} KB` | 累计运行记录 `{self_chk['runs_logged']}` 条",
         f"- **自动化回归测试 (`tests/test_rsi_regression_suite.py`)**：`{'ALL PASS ✅' if reg['ok'] else 'FAILED ❌'}`（通过 **`{reg['passed']}`** / 失败 **`{reg['failed']}`**）",
+        f"- **跨产线坏片自动隔离库 (`rsi_clip_blacklist.json`)**：已永久隔离 **`{bl_stats['blacklisted_prefixes']}`** 个污染源视频前缀 + **`{bl_stats['blacklisted_files']}`** 个坏切片（追踪预警 `{bl_stats['tracked_strikes']}` 条）",
         f"- **本轮自动收割信号**：`{json.dumps(harvested, ensure_ascii=False)}`",
         "",
         f"## 二、绿区待自愈项（`AUTO_FIX_GREEN` · {len(green)} 项 · AI 可直接改代码 + 补回归测试 + 交叉验收上线）",

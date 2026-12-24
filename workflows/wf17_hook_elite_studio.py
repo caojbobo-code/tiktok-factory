@@ -3009,6 +3009,16 @@ def main():
             # --- V2 SURGICAL AUTO-ITERATION LOGIC ---
             out_mp4.unlink(missing_ok=True)
             bad_f = set((l2.get("bad_frames") or []))
+            if v2_res.get("l0_vetoes"):
+                try:
+                    newly_bl = clip_ledger.record_audit_veto_strike(
+                        target_sku_name, clips, v2_res.get("l0_vetoes") or [],
+                        bad_frames=bad_f, video_file=out_mp4.name, strike_threshold=2,
+                    )
+                    if newly_bl:
+                        print(f"  [RSI AUTO-QUARANTINE] Permanently blacklisted repeat L0 clips: {newly_bl}", flush=True)
+                except Exception:
+                    pass
             actions = {str((d.get("action") if isinstance(d, dict) else d) or "") for d in (v2_res.get("diagnoses") or [])}
             if not ga.get("pass") or (bad_f & {1, 2, 3}) or "SWAP_HOOK_CLIP_HIGH_MOTION" in actions or sc.get("d1_hook_2s", 0) < 22:
                 slot_blacklist.add(clips[0]["name"])

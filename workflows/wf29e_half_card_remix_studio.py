@@ -925,6 +925,13 @@ def render_one_half_card_video(
             )
             if not passed:
                 vetoes = v2_res.get("l0_vetoes") or []
+                try:
+                    bad_f = (v2_res.get("l2_vlm") or {}).get("bad_frames") or []
+                    clip_ledger.record_audit_veto_strike(
+                        sku_name, clips, vetoes, bad_frames=bad_f, video_file=out_mp4.name, strike_threshold=2
+                    )
+                except Exception:
+                    pass
                 rsi.record_event(
                     "wf29e_half_card_remix",
                     "audit_reject",

@@ -25,6 +25,7 @@ sys.path.insert(0, str(ROOT / "engine"))
 sys.path.insert(0, str(ROOT / "workflows"))
 
 import rsi_telemetry as rsi  # noqa: E402
+import clip_usage_ledger as clip_ledger  # noqa: E402
 import gncn_affiliate_and_zalo_outreach as gncn  # noqa: E402
 import gncn_zalo_friends_c_push as zpush  # noqa: E402
 import wf29e_half_card_remix_studio as wf29e  # noqa: E402
@@ -213,6 +214,50 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         cat_06, _ = mod.resolve_category_rulepack("volume_magic_comb_vn")
         self.assertEqual(cat_n8, "beauty_personal_care")
         self.assertEqual(cat_06, "beauty_personal_care")
+
+    def test_14_rsi_persistent_clip_blacklist_blocks_across_all_factories(self):
+        with tempfile.TemporaryDirectory() as td:
+            bl = Path(td) / "rsi_bl.json"
+            clip_ledger.blacklist_clip(
+                "volume_magic_comb_vn",
+                source_prefix="wf24_facebook_ads_1838760946669479",
+                reason="wrong_product_kitchen_pots_and_phone",
+                path=bl,
+            )
+            hit, why = clip_ledger.is_rsi_blacklisted_clip(
+                "volume_magic_comb_vn",
+                Path("wf24_facebook_ads_1838760946669479_01.mp4"),
+                path=bl,
+            )
+            self.assertTrue(hit)
+            self.assertIn("kitchen_pots", why)
+            # Clean unrelated clip must NOT be blocked
+            hit_ok, _ = clip_ledger.is_rsi_blacklisted_clip(
+                "volume_magic_comb_vn",
+                Path("wf24b_fm_seed_7700513970427366662_04.mp4"),
+                path=bl,
+            )
+            self.assertFalse(hit_ok)
+
+    def test_15_rsi_audit_veto_strike_auto_quarantines_repeat_offender(self):
+        with tempfile.TemporaryDirectory() as td:
+            bl = Path(td) / "rsi_bl_strike.json"
+            clips = [{"path": Path(td) / "bad_yellow_sponge_01.mp4"}, {"path": Path(td) / "good_eraser_02.mp4"}]
+            # 1st strike -> tracked, NOT yet permanently banned
+            b1 = clip_ledger.record_audit_veto_strike(
+                "bathroom_magic_eraser_vn", clips, [{"code": "WRONG_PRODUCT"}],
+                bad_frames=[1, 2], video_file="v1.mp4", strike_threshold=2, path=bl,
+            )
+            self.assertEqual(b1, [])
+            self.assertFalse(clip_ledger.is_rsi_blacklisted_clip("bathroom_magic_eraser_vn", clips[0]["path"], path=bl)[0])
+            # 2nd strike -> auto-quarantined permanently!
+            b2 = clip_ledger.record_audit_veto_strike(
+                "bathroom_magic_eraser_vn", clips, [{"code": "WRONG_PRODUCT"}],
+                bad_frames=[1, 2], video_file="v2.mp4", strike_threshold=2, path=bl,
+            )
+            self.assertEqual(b2, ["bad_yellow_sponge_01.mp4"])
+            self.assertTrue(clip_ledger.is_rsi_blacklisted_clip("bathroom_magic_eraser_vn", clips[0]["path"], path=bl)[0])
+            self.assertFalse(clip_ledger.is_rsi_blacklisted_clip("bathroom_magic_eraser_vn", clips[1]["path"], path=bl)[0])
 
 
 if __name__ == "__main__":

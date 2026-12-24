@@ -52,6 +52,7 @@ VIDEO_ONLY_CRON_JOBS = {
     "wf27b_multicat_virals",
     "wf27c_nightly_4080_vlm",
     "wf27c_nightly_4080_report",
+    "wf_rsi_triage_3h",
 }
 OUTREACH_CRON_JOBS = {
     "wf3b_jackcao",
@@ -339,6 +340,7 @@ def _run_zero_token_crons(py: str, allowed_jobs: set[str] | None = None) -> list
         ("wf24b_multiregion_shots", [(3, 45)], 20, [py, "-u", str(ROOT / "workflows/wf24b_multiregion_shot_harvester.py"), "--skus", "bathroom_magic_eraser_vn,laptop_stand_mini_vn,dishcloth_zero_vn,oval_face_sponge_vn,eyebrow_razor_fulltest", "--max-videos", "40", "--target-clips", "500", "--workers", "4", "--skip-yt"], r"wf24b_multiregion_shot_harvester\.py"),
         ("wf24c_deep_discover", [(1, 15), (12, 15)], 20, [py, "-u", str(ROOT / "workflows/wf24c_meta_adlib_harvester.py"), "--bing-pages", "3", "--meta-scrolls", "5"], r"wf24c_meta_adlib_harvester\.py"),
         ("wf24d_500_raw_factory", [(h, 20) for h in range(0, 24, 2)], 18, [py, "-u", str(ROOT / "workflows/wf24d_500_raw_video_factory.py"), "--target-raw", "500", "--per-sku-wave", "20", "--max-skus", "4", "--waves", "1", "--workers", "4"], r"wf24d_500_raw_video_factory\.py"),
+        ("wf_rsi_triage_3h", [(h, 15) for h in range(0, 24, 3)], 15, [py, "-u", str(ROOT / "workflows/wf_rsi_triage_agent.py")], r"wf_rsi_triage_agent\.py"),
     ]
 
     dirty = False
