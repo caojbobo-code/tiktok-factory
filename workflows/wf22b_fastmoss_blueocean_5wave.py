@@ -244,7 +244,7 @@ def run_wave(wave_id: int, cdp_port: int = 9222) -> dict[str, Any]:
     vip_expired = False
     vip_reason = ""
 
-    with acquire_cdp_lock(f"WF22B_FASTMOSS_W{wave_id}", wait_timeout_s=180, port=cdp_port):
+    with acquire_cdp_lock(f"WF22B_FASTMOSS_W{wave_id}", wait_timeout_s=420, port=cdp_port):
         ensure_cdp_browser(port=cdp_port, sync_from_port=9223)
         with sync_playwright() as p:
             br = p.chromium.connect_over_cdp(f"http://127.0.0.1:{cdp_port}", timeout=20000)
