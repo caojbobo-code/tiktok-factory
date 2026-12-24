@@ -612,6 +612,46 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         fp_b = zdaemon._normalize_sidebar_fp("Huyen Nguyen", "Vâng ạ 2 giờ")
         self.assertEqual(fp_a, fp_b)
 
+    def test_29_high_velocity_b_c_video_vault_bilingual_wf3h_and_zalo_buffer(self):
+        """Boss 7-point velocity upgrade (2026-12-24 22:50):
+        1) B-shop video daily quota >= 30/SKU across 7 SKUs with strict anti-dedup.
+        2) C-shop E-drive video vault factory produces 30/SKU reserve videos with ads_touched=False & enqueued_to_ads=False.
+        3) Bilingual ZH+EN Creator level / Batch invite selectors in WF3 & WF3H (unlocking 700-800/day).
+        4) WF31 Zalo add_friend_batch uses 3x candidate buffer so skipped invalid numbers never starve daily 20-25 adds."""
+        q_cfg = json.loads((ROOT / "config" / "video_daily_quota.json").read_text(encoding="utf-8"))
+        per_sku = q_cfg.get("per_sku_daily_quota") or {}
+        self.assertGreaterEqual(len(per_sku), 7)
+        for sku, meta in per_sku.items():
+            self.assertGreaterEqual(int(meta.get("daily_quota") or 0), 30, f"{sku} daily_quota < 30")
+
+        import wf_c_shop_video_vault_factory as cvault
+        from unittest.mock import patch
+        fake_ammo = {"safe_videos_now": 5, "auto_brake": False, "virgin_clips": 50, "cooldown_clips": 0, "retired_clips": 0, "total_unique_clips": 50}
+        with tempfile.TemporaryDirectory() as td, patch.object(cvault.clip_ledger, "get_sku_ammo_health", return_value=fake_ammo):
+            st = cvault.run_vault_wave(max_skus=2, slots_per_sku=2, target_per_sku=30, dry_run=True, vault_root=Path(td))
+            self.assertFalse(st["ads_touched"])
+            self.assertFalse(st["enqueued_to_ads"])
+            self.assertEqual(st["target_per_sku"], 30)
+            self.assertGreaterEqual(len(st["per_sku_counts"]), 6)
+
+        wf3_src = (ROOT / "workflows" / "wf3_auto_affiliate_outreach.py").read_text(encoding="utf-8")
+        self.assertIn("Creator level", wf3_src)
+        self.assertIn("batch invite", wf3_src.lower())
+        self.assertIn("Previously invited", wf3_src)
+
+        wf3h_src = (ROOT / "workflows" / "wf3h_b_nosample_daily_wave.py").read_text(encoding="utf-8")
+        self.assertIn("Batch invite", wf3h_src)
+        self.assertIn("oval_face_sponge_vn", wf3h_src)
+        self.assertIn("laptop_stand_mini_vn", wf3h_src)
+
+        wf31_src = (ROOT / "workflows" / "wf31_zalo_web_koc_cs.py").read_text(encoding="utf-8")
+        self.assertIn("fetch_limit = max(remaining_quota * 3", wf31_src)
+
+        wf0_src = (ROOT / "workflows" / "wf0_7x24_keepawake_watchdog.py").read_text(encoding="utf-8")
+        self.assertIn("wf_c_shop_video_vault", wf0_src)
+        self.assertIn('"--batch-size", "50"', wf0_src)
+        self.assertIn("multi_framework", wf0_src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

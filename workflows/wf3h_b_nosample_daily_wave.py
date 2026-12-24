@@ -119,11 +119,41 @@ B_NOSAMPLE_SKUS: list[dict[str, Any]] = [
         "plan_prefix": "B_NoSamp15_7_Luoc",
         "std_comm": 15,
         "ads_comm": 7,
-        "keywords": ["lược tạo phồng", "lược gỡ rối", "chăm sóc tóc"],
+        "keywords": ["lược tạo phồng", "lược gỡ rối", "chăm sóc tóc", "tạo kiểu tóc"],
         "msg_vi": (
             "Chào bạn! Thấy kênh bạn làm clip tóc đẹp & lược tạo phồng cực hút view!\n"
             "Bạn có sẵn lược/tư liệu tóc mời gắn ngay link Shop Kim Cát (kho Bình Dương) & bật Ủy quyền Ads:\n"
             "• Hoa hồng 22% (15% chuẩn + 7% Ads) + giá sale 50% chỉ 44K/cây, 70K/2 cây + Freeship.\n"
+            "• Nhắn Zalo 0789.350.721 gửi @ID để nhận ưu tiên 22% HH & bơm ngân sách Ads đẩy clip ngay nhé ❤️"
+        ),
+    },
+    {
+        "pid": "1738967422904927630",
+        "sku": "oval_face_sponge_vn",
+        "name_zh": "椭圆带手带洗脸扑 (15%+7%零寄样)",
+        "plan_prefix": "B_NoSamp15_7_MutMat",
+        "std_comm": 15,
+        "ads_comm": 7,
+        "keywords": ["bọt biển rửa mặt", "mút rửa mặt", "skincare", "chăm sóc da"],
+        "msg_vi": (
+            "Chào bạn! Thấy kênh bạn làm clip skincare/rửa mặt rất cuốn!\n"
+            "Bạn đã có sẵn mút rửa mặt/clip skincare chỉ cần gắn link Shop Kim Cát (kho Bình Dương) & bật Ủy quyền Ads:\n"
+            "• Hoa hồng 22% (15% chuẩn + 7% Ads) + giá dễ chốt 17K-39K + Freeship.\n"
+            "• Nhắn Zalo 0789.350.721 gửi @ID để nhận ưu tiên 22% HH & hỗ trợ ngân sách GMV Max đẩy view ngay nha ❤️"
+        ),
+    },
+    {
+        "pid": "1738967337902704014",
+        "sku": "laptop_stand_mini_vn",
+        "name_zh": "7mm迷你折叠笔记本支架 (15%+7%零寄样)",
+        "plan_prefix": "B_NoSamp15_7_Laptop",
+        "std_comm": 15,
+        "ads_comm": 7,
+        "keywords": ["giá đỡ laptop", "phụ kiện máy tính", "góc làm việc", "setup bàn học"],
+        "msg_vi": (
+            "Chào bạn! Thấy kênh bạn làm clip setup bàn làm việc/công nghệ cực nét!\n"
+            "Mời bạn gắn ngay link Giá Đỡ Laptop Mini 7mm Shop Kim Cát (kho Bình Dương) & bật Ủy quyền Ads:\n"
+            "• Hoa hồng 22% (15% chuẩn + 7% Ads) + giá 37K-59K dễ ra đơn + Freeship.\n"
             "• Nhắn Zalo 0789.350.721 gửi @ID để nhận ưu tiên 22% HH & bơm ngân sách Ads đẩy clip ngay nhé ❤️"
         ),
     },
@@ -214,7 +244,7 @@ def run_wave(max_batches: int = 2, batch_size: int = 40, cdp_port: int = 9223) -
                         continue
 
                     wf3._dismiss_right_rail(page)
-                    batch_btn = page.locator("button:has-text('批量邀请')").first
+                    batch_btn = page.locator("button:has-text('批量邀请'), button:has-text('Batch invite')").first
                     batch_btn.wait_for(state="visible", timeout=8000)
                     if batch_btn.is_disabled():
                         results.append({"sku": cfg["sku"], "keyword": kw, "sent": False, "note": "batch_btn_disabled_quota"})
@@ -222,19 +252,19 @@ def run_wave(max_batches: int = 2, batch_size: int = 40, cdp_port: int = 9223) -
                     batch_btn.evaluate("el => el.click()")
                     page.wait_for_timeout(1500)
                     modal = page.locator("[role='dialog'], .arco-modal, body > div").last
-                    create_tab = modal.get_by_text("创建新邀请", exact=True)
+                    create_tab = modal.locator("text=创建新邀请, text=Create new invitation").first
                     if create_tab.count() > 0:
                         create_tab.evaluate("el => el.click()")
                         page.wait_for_timeout(800)
-                    modal_inv_btn = modal.get_by_role("button", name="邀请", exact=True)
+                    modal_inv_btn = modal.locator("button:text-is('邀请'), button:text-is('Invite')").last
                     if modal_inv_btn.count() > 0:
                         modal_inv_btn.evaluate("el => el.click()")
                     else:
-                        page.get_by_role("button", name="邀请", exact=True).last.evaluate("el => el.click()")
+                        page.locator("button:text-is('邀请'), button:text-is('Invite')").last.evaluate("el => el.click()")
                     page.wait_for_url("**/target-invitation/create**", timeout=30000)
                     form_ready = wait_page_ready(
                         page,
-                        ready_selector="input[placeholder*='邀请名称'], input[placeholder*='请输入名称']",
+                        ready_selector="input[placeholder*='邀请名称'], input[placeholder*='请输入名称'], input[placeholder*='invitation name'], input[placeholder*='Enter name']",
                         min_text_len=60,
                         timeout_ms=25000,
                         settle_ms=1500,
@@ -250,7 +280,7 @@ def run_wave(max_batches: int = 2, batch_size: int = 40, cdp_port: int = 9223) -
                     wf3._dismiss_right_rail(page)
 
                     plan_name = f"{cfg['plan_prefix']}_{datetime.now(VN_TZ).strftime('%m%d%H')}"[:30]
-                    name_inp = page.locator("input[placeholder*='邀请名称'], input[placeholder*='请输入名称']").first
+                    name_inp = page.locator("input[placeholder*='邀请名称'], input[placeholder*='请输入名称'], input[placeholder*='invitation name'], input[placeholder*='Enter name']").first
                     name_inp.wait_for(state="visible", timeout=15000)
                     name_inp.fill(plan_name)
                     wf3._pick_expiry_min_30d(page)
@@ -273,7 +303,7 @@ def run_wave(max_batches: int = 2, batch_size: int = 40, cdp_port: int = 9223) -
                     fs_off = wf3c._set_free_sample_off(page)
                     assert fs_off, "L0 SAFETY ABORT: Failed to verify 提供免费样品 == OFF on B店!"
 
-                    send_btn = page.get_by_role("button", name="发送", exact=True).last
+                    send_btn = page.locator("button:text-is('发送'), button:text-is('Send')").last
                     send_btn.scroll_into_view_if_needed()
                     page.wait_for_timeout(600)
                     resp_data = None
@@ -288,19 +318,23 @@ def run_wave(max_batches: int = 2, batch_size: int = 40, cdp_port: int = 9223) -
                         page.wait_for_timeout(3000)
 
                     overlap_removed = 0
-                    if page.get_by_text("从此邀请中移除达人", exact=False).count() > 0 or page.get_by_text("解决这些重叠问题", exact=False).count() > 0:
+                    if (
+                        page.get_by_text("从此邀请中移除达人", exact=False).count() > 0
+                        or page.get_by_text("解决这些重叠问题", exact=False).count() > 0
+                        or page.get_by_text("Remove creators from this invitation", exact=False).count() > 0
+                    ):
                         try:
                             ov_txt = page.evaluate("() => (document.body.innerText || '')")
-                            m_ov = re.search(r"已邀请\s*(\d+)\s*位达人合作", ov_txt)
+                            m_ov = re.search(r"已邀请\s*(\d+)\s*位达人合作|(\d+)\s+creators?\s+already", ov_txt, re.I)
                             if m_ov:
-                                overlap_removed = int(m_ov.group(1))
+                                overlap_removed = int(m_ov.group(1) or m_ov.group(2))
                         except Exception:
                             pass
                         page.evaluate(
                             """() => {
                                 for (const el of document.querySelectorAll('label, div, span')) {
                                     const t = (el.innerText || '').trim();
-                                    if (t.startsWith('从此邀请中移除达人') && t.length < 40) {
+                                    if ((t.startsWith('从此邀请中移除达人') || t.startsWith('Remove creators from this invitation')) && t.length < 55) {
                                         (el.querySelector('input[type="radio"]') || el.closest('label') || el).click();
                                         break;
                                     }
@@ -308,11 +342,11 @@ def run_wave(max_batches: int = 2, batch_size: int = 40, cdp_port: int = 9223) -
                             }"""
                         )
                         page.wait_for_timeout(600)
-                        go_btn = page.locator("button:has-text('去解决')").last
+                        go_btn = page.locator("button:has-text('去解决'), button:has-text('Resolve')").last
                         if go_btn.count() > 0:
                             go_btn.evaluate("el => el.click()")
                             page.wait_for_timeout(1200)
-                            rm_btn = page.locator("button").filter(has_text=re.compile(r"^移除$")).last
+                            rm_btn = page.locator("button").filter(has_text=re.compile(r"^(移除|Remove)$")).last
                             if rm_btn.count() > 0:
                                 try:
                                     with page.expect_response(
@@ -409,9 +443,9 @@ def run_wave(max_batches: int = 2, batch_size: int = 40, cdp_port: int = 9223) -
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="WF3H B店 Zero-Sample 15%+7% Ads Competitor-Creator Daily Wave")
+    ap = argparse.ArgumentParser(description="WF3H B店 Zero-Sample 15%+7% Ads Competitor-Creator Daily Wave (700-800/day)")
     ap.add_argument("--max-batches", type=int, default=2)
-    ap.add_argument("--batch-size", type=int, default=40)
+    ap.add_argument("--batch-size", type=int, default=50)
     ap.add_argument("--cdp-port", type=int, default=9223)
     args = ap.parse_args()
     run_wave(max_batches=args.max_batches, batch_size=args.batch_size, cdp_port=args.cdp_port)

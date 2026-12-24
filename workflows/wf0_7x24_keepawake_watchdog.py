@@ -319,7 +319,7 @@ def _run_zero_token_crons(py: str, allowed_jobs: set[str] | None = None) -> list
         ("wf6c_sample_review", [(9, 0), (12, 0), (15, 25)], 12, [py, "-u", str(ROOT / "workflows/wf6c_auto_sample_approver.py"), "--apply", "--cdp-port", "9222"], r"wf6c_auto_sample_approver\.py"),
         ("wf6_aff_inbox", [(11, 0), (16, 0)], 12, [py, "-u", str(ROOT / "workflows/wf6_affiliate_inbox_and_followup.py"), "--cdp-port", "9222"], r"wf6_affiliate_inbox_and_followup\.py"),
         ("wf6d_video_harvest", [(11, 30), (19, 30)], 12, [py, "-u", str(ROOT / "workflows/wf6d_creator_video_tracker.py")], r"wf6d_creator_video_tracker\.py"),
-        ("wf31_zalo_add_batch", [(9, 30), (11, 30), (14, 30), (17, 0), (19, 30)], 12, [py, "-u", str(ROOT / "workflows/wf31_zalo_web_koc_cs.py"), "--add-batch", "--max-add", "6", "--apply"], r"wf31_zalo_web_koc_cs\.py.*--add-batch"),
+        ("wf31_zalo_add_batch", [(9, 0), (11, 0), (13, 0), (15, 0), (17, 0), (19, 30)], 15, [py, "-u", str(ROOT / "workflows/wf31_zalo_web_koc_cs.py"), "--add-batch", "--max-add", "5", "--apply"], r"wf31_zalo_web_koc_cs\.py.*--add-batch"),
         ("wf31b_vip9_fulfill", [(10, 10), (16, 10)], 12, [py, "-u", str(ROOT / "workflows/wf31b_vip9_fulfillment.py"), "--from-commitments", "--apply", "--notify-zalo", "--cdp-port", "9222"], r"wf31b_vip9_fulfillment\.py"),
         ("wf31d_tiktok_im_bridge", [(h, m) for h in range(24) for m in (20, 50)], 12, [py, "-u", str(ROOT / "workflows/wf31d_tiktok_im_bridge.py"), "--apply", "--max-targets", "5", "--cdp-port", "9222"], r"wf31d_tiktok_im_bridge\.py"),
         ("wf3b_jackcao", [(10, 0), (16, 0)], 12, [py, "-u", str(ROOT / "workflows/wf3b_jackcao_outreach.py"), "--cdp-port", "9224"], r"wf3b_jackcao_outreach\.py"),
@@ -335,17 +335,20 @@ def _run_zero_token_crons(py: str, allowed_jobs: set[str] | None = None) -> list
         # C店 (Góc Nhà Của Nàng) 2x Daily Ops Patrol (Manual Sample Alert + Buyer IM + 50% Promo | 0 Ad Touch) & 3x Daily A-Creator Wave (<=25/wave)
         ("wf_c_ops_patrol_2x", [(9, 40), (19, 40)], 15, [py, "-u", str(ROOT / "workflows/wf_c_shop_ops_guard.py"), "--mode", "patrol"], r"wf_c_shop_ops_guard\.py"),
         ("wf_c_a_outreach_3x", [(10, 40), (14, 40), (18, 40)], 15, [py, "-u", str(ROOT / "workflows/wf_c_shop_ops_guard.py"), "--mode", "outreach-wave", "--max-creators", "25"], r"wf_c_shop_ops_guard\.py"),
-        # B店 Zero-Sample Competitor-Creator 15% + 7% Ads Daily Wave (Chrome 9223)
-        ("wf3h_b_nosample_15_7", [(11, 10), (15, 10), (19, 10)], 15, [py, "-u", str(ROOT / "workflows/wf3h_b_nosample_daily_wave.py"), "--max-batches", "2", "--batch-size", "40", "--cdp-port", "9223"], r"wf3h_b_nosample_daily_wave\.py"),
+        # B店 Zero-Sample Competitor-Creator 15% + 7% Ads High-Volume Daily Waves (8 waves x 2 batches x 50 = 800/day, Chrome 9223)
+        ("wf3h_b_nosample_15_7", [(9, 10), (10, 40), (12, 10), (13, 40), (15, 10), (16, 40), (18, 10), (20, 10)], 15, [py, "-u", str(ROOT / "workflows/wf3h_b_nosample_daily_wave.py"), "--max-batches", "2", "--batch-size", "50", "--cdp-port", "9223"], r"wf3h_b_nosample_daily_wave\.py"),
         ("wf22_scout", [(9, 45), (11, 45), (13, 45), (15, 45), (17, 45)], 12, [py, "-u", str(ROOT / "workflows/wf22_standalone_cod_scout.py"), "--wave", "auto"], r"wf22_standalone_cod_scout\.py"),
         ("wf9g_pc_matrix_audit", [(10, 0)], 12, [py, "-u", str(ROOT / "workflows/wf9g_pc_matrix_gmvmax_auditor.py"), "--cdp-port", "9222"], r"wf9g_pc_matrix_gmvmax_auditor\.py"),
         ("wf9i_rolling_flash_72h", [(14, 50)], 15, [py, "-u", str(ROOT / "workflows/wf9i_rolling_flash_deal.py"), "--publish", "--hours", "72", "--cdp-port", "9222"], r"wf9i_rolling_flash_deal\.py"),
-        ("wf17b_daily_video_rd", [(9, 30), (13, 30), (17, 30)], 15, [py, "-u", str(ROOT / "workflows/wf17b_balanced_5sku_factory.py"), "--max-skus", "3", "--slots-per-sku", "2", "--max-rounds", "2", "--voice-engine", "ugc", "--mode", "hybrid_mix"], r"wf17b_balanced_5sku_factory\.py"),
+        # B店 30+/SKU Multi-Framework Video Factory (12 waves/day staggered every 2h, strict clip_usage_ledger anti-dedup!)
+        ("wf17b_daily_video_rd", [(h, 30) for h in range(0, 24, 2)], 18, [py, "-u", str(ROOT / "workflows/wf17b_balanced_5sku_factory.py"), "--max-skus", "4", "--slots-per-sku", "3", "--max-rounds", "2", "--voice-engine", "ugc", "--mode", "multi_framework"], r"wf17b_balanced_5sku_factory\.py"),
+        # C店 (Góc Nhà Của Nàng) Priority E-Drive Reserve Video Vault (30+/SKU, 0 upload, 0 Ad Account touch!)
+        ("wf_c_shop_video_vault", [(h, 30) for h in range(1, 24, 2)], 18, [py, "-u", str(ROOT / "workflows/wf_c_shop_video_vault_factory.py"), "--max-skus", "3", "--slots-per-sku", "2", "--target-per-sku", "30"], r"wf_c_shop_video_vault_factory\.py"),
         ("wf17c_codex_lane_daily", [(10, 30), (14, 30), (18, 30)], 15, [py, "-u", str(ROOT / "workflows/wf17c_codex_lane_factory.py"), "--max-per-sku", "2"], r"wf17c_codex_lane_factory\.py"),
         ("wf3d_creator_assets", [(15, 0)], 12, [py, "-u", str(ROOT / "workflows/wf3d_proven_creator_cross_invite.py"), "--export-only"], r"wf3d_proven_creator_cross_invite\.py"),
         ("wf3g_vip_repeat_binder", [(15, 5)], 12, [py, "-u", str(ROOT / "workflows/wf3g_vip_proven_repeat_binder.py"), "--send-existing-im", "--max-send", "10", "--apply", "--cdp-port", "9223"], r"wf3g_vip_proven_repeat_binder\.py"),
         ("wf3e_fastmoss_creators", [(15, 15)], 12, [py, "-u", str(ROOT / "workflows/wf3e_fastmoss_creator_asset_builder.py"), "--cdp-port", "9222", "--max-pages", "2"], r"wf3e_fastmoss_creator_asset_builder\.py"),
-        ("wf3f_affiliate_zalo", [(10, 15), (16, 15)], 15, [py, "-u", str(ROOT / "workflows/wf3f_affiliate_zalo_harvester.py"), "--cdp-port", "9223", "--max-inspect", "8"], r"wf3f_affiliate_zalo_harvester\.py"),
+        ("wf3f_affiliate_zalo", [(9, 35), (12, 35), (15, 35), (18, 35)], 15, [py, "-u", str(ROOT / "workflows/wf3f_affiliate_zalo_harvester.py"), "--cdp-port", "9223", "--max-inspect", "8"], r"wf3f_affiliate_zalo_harvester\.py"),
         ("wf22_daily_excel", [(18, 30)], 12, [py, "-u", str(ROOT / "workflows/wf22_standalone_cod_scout.py"), "--export-excel"], r"wf22_standalone_cod_scout\.py.*--export-excel"),
         ("wf27b_multicat_virals", [(19, 30)], 15, [py, "-u", str(ROOT / "workflows/wf27b_multicat_viral_harvester.py"), "--download-seeds"], r"wf27b_multicat_viral_harvester\.py"),
         ("wf27_video_asset_backfill", [(20, 0)], 15, [py, "-u", str(ROOT / "workflows/wf27_video_asset_iteration_engine.py"), "--pull-live", "--cdp-port", "9222"], r"wf27_video_asset_iteration_engine\.py"),
@@ -354,7 +357,7 @@ def _run_zero_token_crons(py: str, allowed_jobs: set[str] | None = None) -> list
         ("wf27c_nightly_4080_report", [(3, 15)], 20, [py, "-u", str(ROOT / "workflows/wf27c_1000_crosscat_engine.py"), "--stage", "report"], r"wf27c_1000_crosscat_engine\.py"),
         ("wf24b_multiregion_shots", [(3, 45)], 20, [py, "-u", str(ROOT / "workflows/wf24b_multiregion_shot_harvester.py"), "--skus", "bathroom_magic_eraser_vn,laptop_stand_mini_vn,dishcloth_zero_vn,oval_face_sponge_vn,eyebrow_razor_fulltest", "--max-videos", "40", "--target-clips", "500", "--workers", "4", "--skip-yt"], r"wf24b_multiregion_shot_harvester\.py"),
         ("wf24c_deep_discover", [(1, 15), (12, 15)], 20, [py, "-u", str(ROOT / "workflows/wf24c_meta_adlib_harvester.py"), "--bing-pages", "3", "--meta-scrolls", "5"], r"wf24c_meta_adlib_harvester\.py"),
-        ("wf24d_500_raw_factory", [(h, 20) for h in range(0, 24, 2)], 18, [py, "-u", str(ROOT / "workflows/wf24d_500_raw_video_factory.py"), "--target-raw", "500", "--per-sku-wave", "20", "--max-skus", "4", "--waves", "1", "--workers", "4"], r"wf24d_500_raw_video_factory\.py"),
+        ("wf24d_500_raw_factory", [(h, 20) for h in range(0, 24, 2)], 18, [py, "-u", str(ROOT / "workflows/wf24d_500_raw_video_factory.py"), "--target-raw", "500", "--per-sku-wave", "30", "--max-skus", "6", "--waves", "1", "--workers", "5"], r"wf24d_500_raw_video_factory\.py"),
         ("wf_rsi_triage_3h", [(h, 15) for h in range(0, 24, 3)], 15, [py, "-u", str(ROOT / "workflows/wf_rsi_triage_agent.py")], r"wf_rsi_triage_agent\.py"),
     ]
 

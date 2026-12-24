@@ -1230,8 +1230,9 @@ def add_friend_batch(
         conn.close()
         return {"ok": True, "added": 0, "reason": "daily_cap_reached", "already_today": already_today}
 
-    # Prioritize our OWN VIP Repeat-Shooters + Store A Real-Shooting KOCs (GMV <= 500M VND, real sample shooters!)
-    # ahead of >1B VND mega-celebrity paid-booking agencies, AND strictly deduplicate phones already sent/added!
+    # Pull 3x candidate buffer so skipped invalid/privacy numbers ('Zalo查无此号/隐私限制') NEVER starve the wave!
+    # Loop stops the instant len(added_list) >= remaining_quota (guarantees full 20-25 REAL sent requests/day!).
+    fetch_limit = max(remaining_quota * 3, remaining_quota + 8)
     targets = conn.execute(
         """SELECT handle_lower, handle, nick, zalo_phone, products_cooperated, source, gmv_vnd
            FROM creators
@@ -1253,7 +1254,7 @@ def add_friend_batch(
                     gmv_vnd DESC,
                     CASE tier WHEN 'S' THEN 1 WHEN 'A' THEN 2 WHEN 'B' THEN 3 ELSE 4 END
            LIMIT ?""",
-        (remaining_quota,),
+        (fetch_limit,),
     ).fetchall()
 
     if not targets:
@@ -1281,10 +1282,14 @@ def add_friend_batch(
                     return {"ok": False, "login_required": True, "added": 0}
 
                 for idx, (hl, h, nick, phone, prods, src, gmv) in enumerate(targets, 1):
+                    if len(added_list) >= remaining_quota or already_today >= daily_hard_cap:
+                        break
+                    sent_this_item = False
                     # Stage S0_FRIEND_REQ: 100% ZERO-AD human greeting (<140 chars, rotated 3 variants, NO prices/commissions/links!)
                     greeting = _pick_warm_greeting(nick or h, FRIEND_REQUEST_GREETINGS_VI)[:145]
-                    print(f"  [{idx}/{len(targets)}] @{h} | phone={phone} | GMV={gmv:,}₫ | S0 greeting={greeting[:65]}...", flush=True)
+                    print(f"  [{len(added_list)+1}/{remaining_quota} | try {idx}/{len(targets)}] @{h} | phone={phone} | GMV={gmv:,}₫ | S0 greeting={greeting[:60]}...", flush=True)
                     if not apply_adds:
+                        added_list.append({"handle": h, "phone": phone, "gmv": gmv, "dry_run": True})
                         continue
 
                     # Click Zalo Web "Add Friend" icon (`data-id="btn_Main_AddFrd"`) with safe retry + per-item error guard
@@ -1349,6 +1354,7 @@ def add_friend_batch(
                             conn.commit()
                             _save_state_atomic(state)
                             added_list.append({"handle": h, "phone": phone, "gmv": gmv})
+                            sent_this_item = True
                             print(f"  [✅ 已发送好友申请] @{h} ({phone}) | 今日累计 {already_today}/{daily_hard_cap}", flush=True)
                     else:
                         # Already friend (has 'Gọi điện' or 'Thu hồi lời mời') or phone not found / privacy restricted
@@ -1366,13 +1372,13 @@ def add_friend_batch(
                         conn.commit()
                         print(f"  [SKIP] @{h} ({phone}) -> {status_tag}", flush=True)
 
-                    # Close modal cleanly and wait humanized 45-85s anti-ban delay!
+                    # Close modal cleanly: full 48-78s anti-ban delay ONLY after a REAL friend request sent; brief 7-13s pause after SKIP!
                     page.keyboard.press("Escape")
                     page.wait_for_timeout(600)
                     page.keyboard.press("Escape")
-                    if idx < len(targets):
-                        pause_s = random.randint(55, 95)
-                        print(f"  [防封拟人延时] 等待 {pause_s} 秒后处理下一位...", flush=True)
+                    if len(added_list) < remaining_quota and already_today < daily_hard_cap and idx < len(targets):
+                        pause_s = random.randint(48, 78) if sent_this_item else random.randint(7, 13)
+                        print(f"  [{'防封拟人延时' if sent_this_item else '跳过短暂缓冲'}] 等待 {pause_s} 秒后处理下一位...", flush=True)
                         time.sleep(pause_s)
     finally:
         conn.close()

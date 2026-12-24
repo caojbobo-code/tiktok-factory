@@ -43,10 +43,15 @@ VN_TZ = timezone(timedelta(hours=7))
 SKU_PERSONA_POOL: dict[str, list[str]] = {
     "dishcloth_zero_vn": ["vn_saigon_mom", "vn_saigon_bestie", "vn_hanoi_reviewer", "vn_warehouse_boss"],
     "dishcloth_race2_vn": ["vn_saigon_mom", "vn_saigon_bestie", "vn_warehouse_boss"],
-    "bathroom_magic_eraser_vn": ["vn_saigon_mom", "vn_saigon_bestie", "vn_hanoi_reviewer"],
-    "eyebrow_razor_fulltest": ["vn_genz_beauty", "vn_saigon_bestie", "vn_hanoi_reviewer"],
+    "bathroom_magic_eraser_vn": ["vn_saigon_mom", "vn_saigon_bestie", "vn_hanoi_reviewer", "vn_husband_tester"],
+    "eyebrow_razor_fulltest": ["vn_genz_beauty", "vn_saigon_bestie", "vn_hanoi_reviewer", "vn_saigon_mom"],
     "oval_face_sponge_vn": ["vn_genz_beauty", "vn_saigon_bestie", "vn_hanoi_reviewer"],
     "laptop_stand_mini_vn": ["vn_husband_tester", "vn_genz_beauty", "vn_hanoi_reviewer"],
+    "nano_hair_remover_vn": ["vn_genz_beauty", "vn_saigon_bestie", "vn_hanoi_reviewer", "vn_saigon_mom"],
+    "volume_magic_comb_vn": ["vn_genz_beauty", "vn_saigon_bestie", "vn_hanoi_reviewer"],
+    "pu_lotion_applicator_vn": ["vn_genz_beauty", "vn_saigon_bestie", "vn_saigon_mom"],
+    "crevice_brush_vn": ["vn_saigon_mom", "vn_hanoi_reviewer", "vn_husband_tester"],
+    "stainless_peeler_vn": ["vn_saigon_mom", "vn_hanoi_reviewer", "vn_warehouse_boss"],
 }
 PERSONA_ROTATION = [
     "vn_saigon_mom",
@@ -130,27 +135,29 @@ def pick_skus_for_wave(quota_cfg: dict, today_counts: dict[str, dict], skus_over
     return [(sku, done, q) for _, _, sku, done, q in cands[:max_skus]]
 
 
-def ensure_shot_bank_ready(sku: str, min_safe_videos: int = 2) -> dict:
+def ensure_shot_bank_ready(sku: str, min_safe_videos: int = 3) -> dict:
     ammo = clip_ledger.get_sku_ammo_health(sku)
     if ammo["safe_videos_now"] < min_safe_videos:
         print(
-            f"[WF17B][AMMO-HARVEST] {sku} safe_videos_now={ammo['safe_videos_now']} (< {min_safe_videos}) "
+            f"[WF17B][GLOBAL-AMMO-HARVEST] {sku} safe_videos_now={ammo['safe_videos_now']} (< {min_safe_videos}) "
             f"| unique={ammo['total_unique_clips']} virgin={ammo['virgin_clips']} cd={ammo['cooldown_clips']} ret={ammo['retired_clips']} "
-            f"-> triggering WF24B/WF24 shot replenish (max 150s)...",
+            f"-> triggering global shot replenish (WF24D/WF24B max 210s)...",
             flush=True,
         )
-        harvester = ROOT / "workflows" / "wf24b_multiregion_shot_harvester.py"
-        cmd = (
-            [sys.executable, "-u", str(harvester), "--skus", sku, "--max-videos", "4"]
-            if harvester.exists()
-            else [sys.executable, "-u", str(ROOT / "workflows" / "wf24_shot_bank_replenisher.py"), "--skus", sku, "--max-videos", "3"]
-        )
+        harvester_500 = ROOT / "workflows" / "wf24d_500_raw_video_factory.py"
+        harvester_mr = ROOT / "workflows" / "wf24b_multiregion_shot_harvester.py"
+        if harvester_500.exists():
+            cmd = [sys.executable, "-u", str(harvester_500), "--skus", sku, "--target-raw", "500", "--per-sku-wave", "15", "--waves", "1", "--workers", "4"]
+        elif harvester_mr.exists():
+            cmd = [sys.executable, "-u", str(harvester_mr), "--skus", sku, "--max-videos", "8", "--workers", "4", "--skip-yt"]
+        else:
+            cmd = [sys.executable, "-u", str(ROOT / "workflows" / "wf24_shot_bank_replenisher.py"), "--skus", sku, "--max-videos", "5"]
         try:
-            subprocess.run(cmd, cwd=str(ROOT), timeout=150)
+            subprocess.run(cmd, cwd=str(ROOT), timeout=210)
         except subprocess.TimeoutExpired:
-            print(f"[WF17B][WARN] Shot harvester timed out for {sku}; re-checking clean ammo.", flush=True)
+            print(f"[WF17B][WARN] Global shot harvester timed out for {sku}; re-checking clean ammo.", flush=True)
         except Exception as exc:
-            print(f"[WF17B][WARN] Shot harvester failed for {sku}: {exc}", flush=True)
+            print(f"[WF17B][WARN] Global shot harvester failed for {sku}: {exc}", flush=True)
         ammo = clip_ledger.get_sku_ammo_health(sku)
     return ammo
 
@@ -232,12 +239,14 @@ def run_balanced_wave(
 
         t0 = time.time()
         proc = subprocess.run(cmd, cwd=str(ROOT))
-        # In hybrid_mix mode, also produce Store-A #1 half_card_remix variants alongside v3_native_long!
-        if mode == "hybrid_mix":
+        # In hybrid_mix / multi_framework mode, diversify across Store-A half_card_remix (both teal & coral themes!)
+        # alongside v3_native_long so every SKU reaches 30+/day with genuinely diverse visual frameworks!
+        if mode in ("hybrid_mix", "multi_framework"):
+            hc_count = 2 if (mode == "multi_framework" and ammo["safe_videos_now"] >= 2) else 1
             hc_cmd = [
                 sys.executable, "-u", str(ROOT / "workflows" / "wf29e_half_card_remix_studio.py"),
                 "--sku", sku,
-                "--count", "1",
+                "--count", str(hc_count),
                 "--seed", str(seed_off + 50),
                 "--enqueue",
             ]
@@ -304,7 +313,7 @@ def main():
     ap.add_argument("--slots-per-sku", type=int, default=6, help="Slots per SKU per wave")
     ap.add_argument("--max-rounds", type=int, default=2, help="Max auto-iteration rounds per slot")
     ap.add_argument("--voice-engine", choices=["ugc", "edge"], default="ugc", help="ugc=Boss's 4 original Gemini VN voices (default), edge=fast zero-quota fallback")
-    ap.add_argument("--mode", choices=["auto", "v3_native_long", "half_card_remix", "hybrid_mix"], default="hybrid_mix")
+    ap.add_argument("--mode", choices=["auto", "v3_native_long", "half_card_remix", "hybrid_mix", "multi_framework"], default="multi_framework")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
     ov = [s.strip() for s in args.skus.split(",") if s.strip()] or None

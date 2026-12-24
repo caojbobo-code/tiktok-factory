@@ -389,40 +389,54 @@ def _apply_filters(page, categories: list[str], levels: list[str], video_only: b
     else:
         print("  ✓ 商品类目：全站全类目不限（P4大盘扩池）", flush=True)
 
-    # 3. Creator Level (`达人等级`) — click exact checkbox label inside matching option
+    # 3. Creator Level (`达人等级` / `Creator level`) — BILINGUAL ZH+EN selector (preventsLv.5-8 quota blowout when Chrome 9223 switches to EN!)
     if levels:
         try:
-            lv_btn = page.locator("button:has-text('达人等级'), [role='button']:has-text('达人等级')").first
+            en_map = {
+                "0 级": "Lv. 0", "1 级": "Lv. 1", "2 级": "Lv. 2", "3 级": "Lv. 3", "4 级": "Lv. 4",
+                "5 级": "Lv. 5", "6 级": "Lv. 6", "7 级": "Lv. 7", "8 级": "Lv. 8",
+            }
+            accepted_tokens = []
+            for lv in levels:
+                accepted_tokens.append(lv)
+                if lv in en_map:
+                    accepted_tokens.append(en_map[lv])
+                    accepted_tokens.append(en_map[lv].replace(" ", ""))
+            lv_btn = page.locator(
+                "button:has-text('达人等级'), [role='button']:has-text('达人等级'), "
+                "button:has-text('Creator level'), [role='button']:has-text('Creator level'), "
+                "div:text-is('达人等级'), div:text-is('Creator level'), span:text-is('Creator level')"
+            ).first
             if lv_btn.count() > 0:
+                lv_btn.scroll_into_view_if_needed(timeout=2000)
                 lv_btn.click(force=True, timeout=4000)
-                time.sleep(0.8)
+                time.sleep(0.9)
                 picked_lv = page.evaluate(
                     """(lvs) => {
+                        const want = new Set(lvs.map(s => String(s).trim().toLowerCase()));
                         const out = [];
-                        for (const lv of lvs) {
-                            for (const li of document.querySelectorAll('li[role="option"], li.core-select-option')) {
-                                const t = (li.innerText || '').trim();
-                                if (t === lv) {
-                                    li.scrollIntoView({block: 'nearest'});
-                                    const cb = li.querySelector('input[type="checkbox"]');
-                                    if (cb && !cb.checked) {
-                                        (cb.closest('label') || li).click();
-                                    } else if (!cb) {
-                                        li.click();
-                                    }
-                                    out.push(lv);
-                                    break;
+                        for (const li of document.querySelectorAll('li[role="option"], li.core-select-option, [role="option"], label')) {
+                            const t = (li.innerText || '').trim();
+                            if (!t || t.length > 20) continue;
+                            if (want.has(t.toLowerCase())) {
+                                li.scrollIntoView({block: 'nearest'});
+                                const cb = li.querySelector('input[type="checkbox"]');
+                                if (cb && !cb.checked) {
+                                    (cb.closest('label') || li).click();
+                                } else if (!cb) {
+                                    li.click();
                                 }
+                                if (!out.includes(t)) out.push(t);
                             }
                         }
                         return out;
                     }""",
-                    levels,
+                    accepted_tokens,
                 )
                 time.sleep(0.5)
                 page.mouse.click(12, 12)
-                time.sleep(1.0)
-                print(f"  ✓ 已筛选达人等级：{', '.join(picked_lv or levels)}", flush=True)
+                time.sleep(1.2)
+                print(f"  ✓ 已筛选达人等级（双语实选）：{', '.join(picked_lv or levels)}", flush=True)
         except Exception as exc:
             print(f"  [WARN] 达人等级筛选跳过: {exc}", flush=True)
 
@@ -529,7 +543,8 @@ def _select_fresh_creators(page, need: int, known_handles: set[str], check_quota
                 page.evaluate(
                     """() => {
                         for (const b of document.querySelectorAll('button')) {
-                            if ((b.innerText || '').trim().includes('批量邀请')) {
+                            const t = (b.innerText || '').trim();
+                            if (t.includes('批量邀请') || t.toLowerCase().includes('batch invite')) {
                                 return !!b.disabled || b.getAttribute('aria-disabled') === 'true' || b.className.includes('disabled');
                             }
                         }
@@ -582,7 +597,7 @@ def _select_fresh_creators(page, need: int, known_handles: set[str], check_quota
                     for (const tr of trs) {
                         if (picked.length >= cfg.cap) break;
                         const txt = (tr.innerText || '').trim();
-                        if (!txt || txt.includes('以前邀请过') || txt.includes('达人姓名')) continue;
+                        if (!txt || txt.includes('以前邀请过') || txt.includes('Previously invited') || txt.includes('达人姓名')) continue;
                         if (!cfg.checkQuota && txt.includes('占用次数限值')) continue;
                         const firstLine = (txt.split('\\n')[0] || txt).trim();
                         const m = firstLine.match(/@?([A-Za-z0-9._]{3,40})/);
@@ -593,7 +608,8 @@ def _select_fresh_creators(page, need: int, known_handles: set[str], check_quota
                         newSeen.push(handle);
                         let rowInvDisabled = false;
                         for (const b of tr.querySelectorAll('button')) {
-                            if ((b.innerText || '').trim() === '邀请') {
+                            const bt = (b.innerText || '').trim();
+                            if (bt === '邀请' || bt === 'Invite') {
                                 rowInvDisabled = !!b.disabled || b.getAttribute('aria-disabled') === 'true' || b.className.includes('disabled');
                                 break;
                             }

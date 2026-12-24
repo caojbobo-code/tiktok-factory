@@ -257,6 +257,12 @@ def collect_c_shop(day: str) -> dict[str, Any]:
         sum(1 for x in c_ops_today if x.get("action") in ("publish_product", "new_listing", "create_product")),
     )
 
+    # C-shop E-drive video reserve vault (0 upload, 0 Ads touch!)
+    vault_state = _load_json(CFG / "c_shop_video_vault_state.json", {}) or {}
+    vault_total = int(vault_state.get("total_vaulted") or 0)
+    vault_target = int(vault_state.get("total_target") or 180)
+    vault_per_sku = vault_state.get("per_sku_counts") or {}
+
     return {
         "shop_alias": "C店",
         "shop_name": "Góc Nhà Của Nàng",
@@ -275,6 +281,11 @@ def collect_c_shop(day: str) -> dict[str, Any]:
             "instant_links_replied_today": matched_today or int(z_daemon.get("replied_total") or 0),
             "daemon_status": z_daemon.get("status") or "unknown",
             "daemon_updated_vn": z_daemon.get("updated_at_vn") or "",
+        },
+        "video_vault_e": {
+            "total_vaulted": vault_total,
+            "total_target": vault_target,
+            "per_sku": vault_per_sku,
         },
         "ops_guard": {
             "last_patrol_vn": patrol.get("ts_vn") or "",
@@ -470,7 +481,7 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines += [
         "",
         "### 2. C店 · `Góc Nhà Của Nàng`（新本土店 · 严守 0 广告户 L0 红线）",
-        f"- **商品与转化栈**：当前在售 **`{c['live_products']}`** 款（今日新建 `{c['new_links_today']}` 款），进行中促销 `{c['ops_guard']['promos_active']}` 个，**广告户触碰记录：`{'0 次 ✅' if not c['ads_touched'] else '告警 🚨'}`**。",
+        f"- **商品与转化栈**：当前在售 **`{c['live_products']}`** 款（今日新建 `{c['new_links_today']}` 款），进行中促销 `{c['ops_guard']['promos_active']}` 个，**广告户触碰记录：`{'0 次 ✅' if not c['ads_touched'] else '告警 🚨'}`**；E盘储备视频金库 **`{c['video_vault_e']['total_vaulted']}/{c['video_vault_e']['total_target']}`** 条（只存不传）。",
         f"- **达人建联 & Zalo 15s 秒回**：今日后台定向邀约 `{c['outreach']['today_invited']}` 人（累计已邀约 `{c['outreach']['total_invited_cumulative']}` 人）；今日 Zalo 好友推送免样菜单 `{c['zalo_push']['pushed_today']}` 人（累计 `{c['zalo_push']['pushed_total']}` 人），15s 秒回精准发链 `{c['zalo_push']['instant_links_replied_today']}` 人（守护状态：`{c['zalo_push']['daemon_status']}`）。",
         f"- **客服与样品守卫**：待老板手动审核免费样品 **`{c['ops_guard']['samples_pending_manual']}`** 条，未读买家消息 **`{c['ops_guard']['buyer_im_unread']}`** 条（最近巡检：`{c['ops_guard']['last_patrol_vn'] or '--'}`）。",
         "",
