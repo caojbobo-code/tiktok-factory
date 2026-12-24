@@ -716,6 +716,28 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         fp7 = rsi.make_fingerprint("video_factory_07b", "recurring_l0_audio_visual_mismatch", "CLIP_QA_REJECT", "CLIP_QA_REJECT", "loc", "07b Auditor triggered AUDIO_VISUAL_MISMATCH 7 times in last 40 renders")
         self.assertEqual(fp3, fp7)
 
+    def test_32_half_card_top65_motion_roi_c_vault_dir_and_all6_c_sku_packs(self):
+        """RSI 03:15 self-heal (2026-12-25):
+        1) 07b L1 gate evaluates half_card_remix motion on top 65% real video ROI (static bottom 35% card never causes false static_0_1s_motion!).
+        2) C-shop E-drive video vault scans `half_card_v1` (where wf29e outputs live).
+        3) All 6 C-shop SKUs resolve to their OWN dedicated Vietnamese script packs (NEVER falling back to dishcloth_zero_vn!)."""
+        aud_src = (ROOT / "engine" / "07b_funnel_director_auditor.py").read_text(encoding="utf-8")
+        self.assertIn('render_mode == "half_card_remix"', aud_src)
+        self.assertIn("f0.shape[0] * 0.65", aud_src)
+
+        cv_src = (ROOT / "workflows" / "wf_c_shop_video_vault_factory.py").read_text(encoding="utf-8")
+        self.assertIn('"half_card_v1"', cv_src)
+
+        import wf17_sku_packs as packs
+        for sku in (
+            "nano_hair_remover_vn", "volume_magic_comb_vn", "pu_lotion_applicator_vn",
+            "bathroom_magic_eraser_vn", "crevice_brush_vn", "stainless_peeler_vn",
+        ):
+            k, hooks, promo = packs.resolve_sku_pack(sku)
+            self.assertEqual(k, sku, f"{sku} wrongly fell back to {k}!")
+            self.assertGreaterEqual(len(hooks), 2, f"{sku} missing dedicated VN hook packs!")
+            self.assertTrue(promo.get("title"), f"{sku} missing promo card spec!")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

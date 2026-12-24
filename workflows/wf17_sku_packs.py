@@ -61,6 +61,27 @@ SKU_PROMO_CARDS: dict[str, dict] = {
         "price_line2": "2 CÂY: 70K  |  3 CÂY: 105K",
         "cta": "BẤM GIỎ HÀNG CHỐT COMBO >>",
     },
+    "pu_lotion_applicator_vn": {
+        "badge": "DEAL BODY · FREESHIP",
+        "title": "Bông Mút Da PU 10x15cm Thoa Kem Body",
+        "price_line1": "1 MIẾNG CỠ ĐẠI: 64K (-50%)",
+        "price_line2": "2 MIẾNG: 107K  |  SET 3: 150K",
+        "cta": "BẤM GIỎ HÀNG CHỐT NGAY >>",
+    },
+    "crevice_brush_vn": {
+        "badge": "DEAL DỌN NHÀ · FREESHIP",
+        "title": "Bàn Chải Cọ Khe Hở Lông Cứng Nẹp Hợp Kim",
+        "price_line1": "COMBO 10 CÂY: 42K (-50%)",
+        "price_line2": "15 CÂY: 59K  |  20 CÂY: 75K",
+        "cta": "BẤM GIỎ HÀNG CHỐT COMBO >>",
+    },
+    "stainless_peeler_vn": {
+        "badge": "DEAL NHÀ BẾP · FREESHIP",
+        "title": "Dao Bào Gọt Vỏ Rau Củ Inox Chữ Y 5.3cm",
+        "price_line1": "1 CHIẾC INOX DÀY: 42K (-50%)",
+        "price_line2": "COMBO 2 CHIẾC: 70K (NÊN MUA)",
+        "cta": "BẤM GIỎ HÀNG MUA NGAY >>",
+    },
 }
 
 SKU_HOOK_PACKS: dict[str, list[dict]] = {
@@ -1003,6 +1024,207 @@ SKU_HOOK_PACKS: dict[str, list[dict]] = {
             ],
         },
     ],
+
+    # =========================================================================
+    # 7. PU LOTION APPLICATOR (#04 纯色防水PU身体乳涂抹扑 10x15cm · 1=64K / 2=107K / 3=150K)
+    # =========================================================================
+    "pu_lotion_applicator_vn": [
+        {
+            "id": "PU01_NO_STICKY_HANDS",
+            "archetype": "PU01_NO_STICKY_HANDS",
+            "psychology_engine": "P1_PAIN",
+            "comment_bubble_vi": "Thoa kem body bằng mút da PU này có bị hút hết kem tốn kem không shop ơi?",
+            "hook_zh": "用手抹身体乳黏腻又费料？10x15cm防水PU大扑不吸乳30秒抹匀全身",
+            "tag_text": "KHÔNG HÚT KEM",
+            "tag_color": (225, 29, 72),
+            "hook_line1": "BỎ THOA KEM BODY BẰNG TAY BẾT RÍT!",
+            "hook_line2": "MÚT DA PU KHÔNG HÚT KEM · MỊN ĐỀU 30S",
+            "hook_style": "alert_red",
+            "prefer_hook_keywords": ["01", "02", "demo"],
+            "hook_slot_fallback": "02_action_demo",
+            "voice": "vi-VN-HoaiMyNeural",
+            "rate": "+14%",
+            "pitch": "+2Hz",
+            "beats": [
+                ("01_hook_pain", "Mấy bà thoa kem body bằng tay vừa bết rít kẽ ngón vừa hao kem dính hết ra lòng bàn tay đúng không?"),
+                ("02_action_demo", "Đổi sang bông mút da PU cỡ đại mười nhân mười lăm xăng ti mét này đi, bề mặt mịn chống thấm không hề hút ngược kem luôn!"),
+                ("03_proof_result", "Xỏ tay vào quai rồi lướt nhẹ vài đường là kem dưỡng thể hay kem chống nắng tán đều mỏng mịn không vệt trắng."),
+                ("04_product_closeup", "Dùng xong chỉ cần lau khăn ướt hoặc rửa nước năm giây là sạch bong tái sử dụng quanh năm siêu tiết kiệm."),
+                ("05_cta_final", "Đang sale năm mươi phần trăm chỉ sáu mươi tư cành một miếng, combo hai miếng một trăm lẻ bảy cành. Bấm giỏ hàng chốt liền nha mấy bà!"),
+            ],
+            "beats_zh": [
+                "姐妹们用手抹身体乳是不是又黏腻又浪费，一半都粘手心了？",
+                "换成这款10x15cm大号防水PU涂抹扑，亲肤皮革面绝不吸走一滴乳液！",
+                "套上手带轻轻一推，身体乳素颜霜均匀贴肤不留白痕。",
+                "用完湿巾一擦或冲水5秒干干净净，反复用超省钱。",
+                "5折只要64K一个，2个装107K，姐妹们赶紧点购物车入手！",
+            ],
+        },
+        {
+            "id": "PU02_EVEN_TONE_COMBO",
+            "archetype": "PU02_EVEN_TONE_COMBO",
+            "psychology_engine": "P4_PAYOFF",
+            "hook_zh": "抹素颜霜防晒不再卡白印！加宽手带大号PU扑一抹即匀不脏手",
+            "tag_text": "TÁN KEM SIÊU ĐỀU",
+            "tag_color": (16, 185, 129),
+            "hook_line1": "THOA KEM NÂNG TÔNG KHÔNG CÒN VỆT TRẮNG!",
+            "hook_line2": "CỠ ĐẠI 10x15CM · QUAI XỎ TAY CHẮC CHẮN",
+            "hook_style": "emerald_proof",
+            "prefer_hook_keywords": ["02", "03", "demo"],
+            "hook_slot_fallback": "02_action_demo",
+            "voice": "vi-VN-HoaiMyNeural",
+            "rate": "+15%",
+            "pitch": "+1Hz",
+            "beats": [
+                ("02_action_demo", "Ai hay thoa kem nâng tông body bị loang lổ lộ vân kem thì rinh ngay miếng mút da PU cỡ đại này nè!"),
+                ("02_action_demo", "Bản to mười nhân mười lăm xăng ti mét ôm trọn tay chân, tán kem nhanh gấp ba lần thoa tay mà tay vẫn sạch khô."),
+                ("03_proof_result", "Bề mặt PU chống thấm giữ nguyên dưỡng chất trên da giúp lớp kem tiệp mịn bật tông tự nhiên cực thích."),
+                ("04_product_closeup", "Có đủ ba màu vàng chanh, đỏ tươi, xanh lá siêu xinh, sẵn kho Bình Dương giao nhanh toàn quốc."),
+                ("05_cta_final", "Sáu mươi tư cành một miếng, chốt combo hai miếng một trăm lẻ bảy cành dùng riêng cho body và chống nắng quá đỉnh luôn mấy chị!"),
+            ],
+            "beats_zh": [
+                "涂身体素颜霜总卡粉留白印的姐妹，快用这块大号PU身体乳涂抹扑！",
+                "10x15cm超大面积推开速度比手快3倍，全程不脏手不黏腻。",
+                "防水PU面零吸料，把每滴护肤品都牢牢涂在皮肤上服帖自然。",
+                "柠檬黄、正红、清新绿三色现货，平阳仓直发全国。",
+                "单买64K，拍2片107K一个涂防晒一个涂身体乳太方便啦姐妹们！",
+            ],
+        },
+    ],
+
+    # =========================================================================
+    # 8. CREVICE CLEANING BRUSH (#14 铁片硬毛缝隙清洁刷 23cm · 10=42K / 15=59K / 20=75K)
+    # =========================================================================
+    "crevice_brush_vn": [
+        {
+            "id": "CB01_BLACK_GROUT_SCRUB",
+            "archetype": "CB01_BLACK_GROUT_SCRUB",
+            "psychology_engine": "P1_PAIN",
+            "comment_bubble_vi": "Lông bàn chải này có đủ cứng để chà sạch ron gạch đen với ray cửa sổ không shop?",
+            "hook_zh": "瓷砖黑缝窗户轨擦不进去？23cm合金片硬毛缝隙刷10把只要42K",
+            "tag_text": "SẠCH KHE HỞ 3S",
+            "tag_color": (220, 38, 38),
+            "hook_line1": "RON GẠCH ĐEN KHE CỬA SỔ ĐẦY BỤI BẨN!",
+            "hook_line2": "CỌ KHE NẸP HỢP KIM · COMBO 10 CÂY 42K",
+            "hook_style": "alert_red",
+            "prefer_hook_keywords": ["01", "02", "demo", "brush"],
+            "hook_slot_fallback": "02_action_demo",
+            "voice": "vi-VN-HoaiMyNeural",
+            "rate": "+14%",
+            "pitch": "+1Hz",
+            "beats": [
+                ("01_hook_pain", "Mấy chị nhìn mấy khe ron gạch đen sì, viền bồn rửa với ray cửa sổ bám đầy đất bụi dùng khăn lau mãi không vào nổi đúng không?"),
+                ("02_action_demo", "Cầm ngay cây bàn chải cọ khe lông cứng nẹp hợp kim hai mươi ba xăng ti mét này, đầu dẹt mỏng luồn sâu vào từng ngóc ngách."),
+                ("03_proof_result", "Sợi lông cứng đàn hồi cao chà tới đâu mảng bám rêu mốc với cặn bẩn bong sạch tới đó mà không bị toè lông."),
+                ("04_product_closeup", "Cán dài có lỗ treo gọn gàng, dùng riêng cho bếp, nhà tắm, cửa sổ và khe quạt cực kỳ vệ sinh."),
+                ("05_cta_final", "Đang xả giá combo mười cây chỉ bốn mươi hai cành, mười lăm cây năm mươi chín cành tính ra có bốn cành một cây. Bấm giỏ hàng chốt liền nha!"),
+            ],
+            "beats_zh": [
+                "姐妹们看看发黑瓷砖缝、洗手台边和窗户滑槽积满灰垢，抹布根本擦不进去对吧？",
+                "拿这把23cm铁片加固硬毛缝隙刷，扁薄刷头一插到底直击死角。",
+                "高密度硬刷毛用力刷不变形不炸毛，黑垢霉斑一刷就掉。",
+                "长手柄带挂孔方便收纳，厨房浴室窗轨分区专用超卫生。",
+                "特惠10把组合只要42K、15把59K，算下来才4K一把赶紧点购物车囤！",
+            ],
+        },
+        {
+            "id": "CB02_ALL_HOUSE_COMBO20",
+            "archetype": "CB02_ALL_HOUSE_COMBO20",
+            "psychology_engine": "P6_VALUE_BOMB",
+            "hook_zh": "10把42K、20把仅75K！全屋窗缝厨房灶台卫生间一人一把用全年",
+            "tag_text": "COMBO 10-20 CÂY",
+            "tag_color": (217, 119, 6),
+            "hook_line1": "CHỈ ~3.7K/CÂY KHI CHỐT BỘ 20 CÂY CỌ KHE!",
+            "hook_line2": "LÔNG CỨNG NẸP KIM LOẠI · CỌ SẠCH CẢ NHÀ",
+            "hook_style": "price_bomb",
+            "prefer_hook_keywords": ["02", "03", "demo"],
+            "hook_slot_fallback": "02_action_demo",
+            "voice": "vi-VN-NamMinhNeural",
+            "rate": "+14%",
+            "pitch": "+0Hz",
+            "beats": [
+                ("02_action_demo", "Dọn nhà cuối tuần muốn nhanh sạch từng khe bếp gas, chân vòi nước tới khe cửa lùa thì thủ sẵn bộ bàn chải cọ khe này quá đã anh chị ơi!"),
+                ("02_action_demo", "Đầu cọ nẹp hợp kim siêu chắc chắn, lông cứng mảnh len lỏi quét bay bụi bẩn kẹt lâu ngày chỉ trong vài giây."),
+                ("03_proof_result", "Chà xong xả nước là sạch tinh, dùng xong treo gọn trên tường không chiếm chỗ."),
+                ("04_product_closeup", "Sẵn kho Bình Dương giao nhanh toàn quốc, mua một bộ chia mỗi khu vực một cây sạch sẽ không dùng chung."),
+                ("05_cta_final", "Mười cây bốn mươi hai cành, bộ hai mươi cây chỉ bảy mươi lăm cành siêu hời. Bấm giỏ hàng góc trái đặt liền nha!"),
+            ],
+            "beats_zh": [
+                "周末大扫除想把燃气灶边、水龙头根部和推拉门轨刷干净，备一套硬毛缝隙刷太省力了！",
+                "合金铁片加固不易断，细密硬毛深入死角几秒清出陈年积垢。",
+                "刷完冲水即净，挂墙收纳完全不占地。",
+                "平阳仓现货速发，一套分区域专用干净卫生不串用。",
+                "10把42K、20把只要75K超划算，点击左下角购物车马上下单！",
+            ],
+        },
+    ],
+
+    # =========================================================================
+    # 9. STAINLESS STEEL Y-PEELER (#07 加厚不锈钢削皮刀 5.3cm · 1=42K / 2=70K)
+    # =========================================================================
+    "stainless_peeler_vn": [
+        {
+            "id": "SP01_ULTRA_THIN_PEEL",
+            "archetype": "SP01_ULTRA_THIN_PEEL",
+            "psychology_engine": "P4_PAYOFF",
+            "comment_bubble_vi": "Dao bào inox này gọt khoai tây, xoài xanh với bào sợi bắp cải có ngọt mượt không shop?",
+            "hook_zh": "普通塑料削皮刀卡壳还生锈？5.3cm加厚一体不锈钢Y型刀丝滑削薄皮",
+            "tag_text": "INOX NGUYÊN KHỐI",
+            "tag_color": (16, 185, 129),
+            "hook_line1": "BỎ DAO BÀO NHỰA CÙN GỈ HAY KẸT VỎ!",
+            "hook_line2": "INOX CHỮ Y BẢN RỘNG 5.3CM · GỌT SIÊU MỎNG",
+            "hook_style": "emerald_proof",
+            "prefer_hook_keywords": ["01", "02", "demo", "peel"],
+            "hook_slot_fallback": "02_action_demo",
+            "voice": "vi-VN-HoaiMyNeural",
+            "rate": "+14%",
+            "pitch": "+1Hz",
+            "beats": [
+                ("01_hook_pain", "Mấy bà gọt khoai tây, cà rốt hay xoài xanh bằng dao bào nhựa cũ cứ bị khựng lưỡi, gọt dày mất nửa củ bực mình lắm đúng không?"),
+                ("02_action_demo", "Đổi sang cây dao bào inox nguyên khối chữ Y bản rộng năm phẩy ba xăng ti mét này đi, lưỡi thép sắc lướt một đường vỏ mỏng tang như giấy luôn!"),
+                ("03_proof_result", "Gọt bầu bí, củ quả hay bào sợi bắp cải làm gỏi đều mượt ru nhẹ tay, kèm thêm đầu khoét mắt khoai tây siêu tiện."),
+                ("04_product_closeup", "Thân inox dày dặn chống gỉ sét cầm đầm tay chắc chắn, rửa nước xong sáng bóng dùng bền mấy năm không hỏng."),
+                ("05_cta_final", "Chỉ bốn mươi hai cành một chiếc, chốt combo hai chiếc chỉ bảy mươi cành tính ra ba mươi lăm cành. Bấm giỏ hàng đặt ngay nha mấy bà!"),
+            ],
+            "beats_zh": [
+                "姐妹们用旧塑料削皮刀削土豆胡萝卜青芒总卡壳、皮削太厚超浪费对吧？",
+                "换成这把5.3cm加厚一体不锈钢Y型削皮刀，锋利摆动刀片一推薄如蝉翼！",
+                "削冬瓜水果甚至刨卷心菜丝都丝滑顺手，还带挖土豆芽孔设计。",
+                "一体加厚防锈不锈钢手感扎实，冲水即亮用几年都不会坏。",
+                "1把42K，拍2把组合只要70K合35K一把，赶紧点购物车抢购！",
+            ],
+        },
+        {
+            "id": "SP02_HEAVY_DUTY_COMBO2",
+            "archetype": "SP02_HEAVY_DUTY_COMBO2",
+            "psychology_engine": "P6_VALUE_BOMB",
+            "hook_zh": "1把42K、2把仅70K！一把削水果一把削蔬菜，一体不锈钢防锈用多年",
+            "tag_text": "COMBO 2 CHIẾC 70K",
+            "tag_color": (217, 119, 6),
+            "hook_line1": "CHỈ 35K/CHIẾC KHI CHỐT COMBO 2 DAO BÀO!",
+            "hook_line2": "INOX DÀY BẢN 5.3CM · GỌT MƯỢT MỌI RAU CỦ",
+            "hook_style": "price_bomb",
+            "prefer_hook_keywords": ["02", "03", "demo"],
+            "hook_slot_fallback": "02_action_demo",
+            "voice": "vi-VN-NamMinhNeural",
+            "rate": "+14%",
+            "pitch": "+0Hz",
+            "beats": [
+                ("02_action_demo", "Căn bếp nào cũng nên có sẵn hai cây dao bào inox nguyên khối chữ Y này: một cây gọt trái cây tươi, một cây bào rau củ nấu ăn cực sạch sẽ!"),
+                ("02_action_demo", "Lưỡi dao bản rộng năm phẩy ba xăng ti mét tự điều chỉnh theo độ cong của củ quả, gọt nhanh gọn không đau cổ tay."),
+                ("03_proof_result", "Chất liệu inox dày không gỉ không bám mùi, rửa sạch treo gọn lên giá bếp là xong."),
+                ("04_product_closeup", "Hàng sẵn kho Bình Dương đóng gói kỹ giao hỏa tốc toàn quốc."),
+                ("05_cta_final", "Bốn mươi hai cành một chiếc, lấy combo hai chiếc chỉ bảy mươi cành quá hời cho cả gian bếp. Bấm giỏ hàng góc trái chốt ngay nha!"),
+            ],
+            "beats_zh": [
+                "每家厨房都该备两把这种加厚一体不锈钢削皮刀：一把专削水果、一把削蔬菜干净不串味！",
+                "5.3cm宽刃贴合果蔬弧度，削皮飞快省力不累手腕。",
+                "厚实防锈不锈钢不留异味，冲完水一挂整洁利落。",
+                "平阳仓现货妥善包装全国速发。",
+                "1把42K，拍2把组合才70K超值，点左下角购物车马上入手！",
+            ],
+        },
+    ],
 }
 
 # Dedicated 1-to-1 unique bilingual caption blocks for the 3 additional SKUs
@@ -1217,14 +1439,65 @@ SKU_CAPTION_POOLS: dict[str, dict] = {
             "#luoc2tang #lamdep #chotdon",
         ],
     },
+    "pu_lotion_applicator_vn": {
+        "openers": {
+            "PU01_NO_STICKY_HANDS": [
+                ("Bỏ thoa kem body bằng tay bết rít hao kem đi mấy bà! Mút da PU 10x15cm chống thấm mịn đều 30s", "告别用手抹身体乳黏腻费料！10x15cm防水PU大扑不吸乳30秒抹匀"),
+            ],
+            "PU02_EVEN_TONE_COMBO": [
+                ("Thoa kem nâng tông body không còn lộ vân trắng nhờ mút da PU cỡ đại có quai xỏ tay siêu êm!", "抹身体素颜霜再不留白痕！带手带大号防水PU涂抹扑均匀服帖"),
+            ],
+        },
+        "closers": [
+            ("Bấm giỏ hàng góc trái chốt 1-2 miếng đang sale 50% nha!", "点左下角购物车趁5折拍1-2片！"),
+            ("1 miếng 64K · combo 2 miếng 107K sẵn kho Bình Dương giao nhanh!", "1片64K·2片装107K平阳仓现货速发！"),
+        ],
+        "tags": ["#mutthoakem #duongthe #skincarebody", "#bongmutpu #lamdep #tiktokshop"],
+    },
+    "crevice_brush_vn": {
+        "openers": {
+            "CB01_BLACK_GROUT_SCRUB": [
+                ("Ron gạch đen khe cửa sổ bám bẩn chà 3s sạch tinh với bàn chải cọ khe lông cứng nẹp hợp kim!", "发黑瓷砖缝窗户轨3秒刷净！合金片加固硬毛缝隙刷10把仅42K"),
+            ],
+            "CB02_ALL_HOUSE_COMBO20": [
+                ("Combo 10 cây 42K · 20 cây 75K (~3.7K/cây) cọ sạch từ bếp, nhà tắm tới ray cửa sổ quá đỉnh!", "10把42K·20把75K全屋厨房浴室窗轨分区刷净太划算了！"),
+            ],
+        },
+        "closers": [
+            ("Bấm giỏ hàng góc trái chốt combo 10-20 cây liền nha!", "点左下角购物车马上囤10-20把装！"),
+            ("Sẵn kho Bình Dương giao hỏa tốc, đang sale 50% đó mấy chị!", "平阳仓现货速发，5折特价别错过！"),
+        ],
+        "tags": ["#banchaicokhe #donnha #giadungthongminh", "#vesinhnhacua #sandeal #tiktokshop"],
+    },
+    "stainless_peeler_vn": {
+        "openers": {
+            "SP01_ULTRA_THIN_PEEL": [
+                ("Bỏ dao bào nhựa cùn gỉ đi mấy bà! Dao bào inox nguyên khối chữ Y 5.3cm gọt vỏ mỏng tang siêu ngọt", "扔掉卡壳旧塑料刨皮刀！5.3cm一体厚不锈钢Y型刀丝滑削薄皮"),
+            ],
+            "SP02_HEAVY_DUTY_COMBO2": [
+                ("1 chiếc 42K · combo 2 chiếc chỉ 70K (35K/chiếc): 1 gọt trái cây 1 bào rau củ siêu sạch sẽ!", "1把42K·2把才70K：一把削水果一把削蔬菜干净耐用！"),
+            ],
+        },
+        "closers": [
+            ("Bấm giỏ hàng góc trái chốt combo 2 chiếc siêu hời nha!", "点左下角购物车拍2把装超划算！"),
+            ("Inox dày chống gỉ sẵn kho Bình Dương giao nhanh toàn quốc!", "加厚防锈不锈钢平阳仓现货全国速发！"),
+        ],
+        "tags": ["#daobaoraucu #dungcunhabep #giadung", "#daobaoinox #nauan #tiktokshop"],
+    },
 }
 
 
 def resolve_sku_pack(sku_key: str) -> tuple[str, list[dict], dict]:
-    """Resolve canonical SKU key, 6-hook archetype list, and live promo card spec."""
+    """Resolve canonical SKU key, hook archetype list, and live promo card spec."""
     s = (sku_key or "").lower()
     if "razor" in s or "eyebrow" in s:
         k = "eyebrow_razor_fulltest"
+    elif "pu_lotion" in s or "applicator" in s:
+        k = "pu_lotion_applicator_vn"
+    elif "crevice" in s or "brush" in s:
+        k = "crevice_brush_vn"
+    elif "peeler" in s or "stainless" in s:
+        k = "stainless_peeler_vn"
     elif "sponge" in s or "oval" in s:
         k = "oval_face_sponge_vn"
     elif "laptop" in s or "stand" in s:

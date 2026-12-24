@@ -76,6 +76,7 @@ def _copy_new_audited_outputs(sku: str, since_ts: float, framework_tag: str, vau
     cand_dirs = [
         sku_dir / "elite_v3",
         sku_dir / "elite_v2",
+        sku_dir / "half_card_v1",
         sku_dir / "half_card_remix",
         sku_dir / "v3_native_long",
     ]

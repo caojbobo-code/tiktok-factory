@@ -319,9 +319,17 @@ def run_l1_objective_gate(mp4: Path, approved_dhashes: list[int] | None = None, 
     if f0 is None or f1 is None:
         return {"pass": False, "fails": ["frame_extract_failed"], "dur": dur}
 
-    mean0 = float(f0.mean())
-    std0 = float(f0.std())
-    motion01 = float(np.abs(f1.astype(np.float32) - f0.astype(np.float32)).mean())
+    if render_mode == "half_card_remix":
+        # Bottom 35% is an intentional static editorial poster card -> evaluate motion/exposure strictly on top 65% video ROI!
+        h_top = max(1, int(f0.shape[0] * 0.65))
+        f0_eval = f0[:h_top]
+        f1_eval = f1[:h_top]
+    else:
+        f0_eval = f0
+        f1_eval = f1
+    mean0 = float(f0_eval.mean())
+    std0 = float(f0_eval.std())
+    motion01 = float(np.abs(f1_eval.astype(np.float32) - f0_eval.astype(np.float32)).mean())
     dh = compute_dhash64(f0)
     max_sim = max((dhash_similarity(dh, h) for h in (approved_dhashes or [])), default=0.0)
 
