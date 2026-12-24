@@ -249,45 +249,63 @@ def run_wave(max_batches: int = 2, batch_size: int = 40, cdp_port: int = 9223) -
                     if batch_btn.is_disabled():
                         results.append({"sku": cfg["sku"], "keyword": kw, "sent": False, "note": "batch_btn_disabled_quota"})
                         continue
-                    batch_btn.evaluate("el => el.click()")
-                    page.wait_for_timeout(1500)
-                    # Strictly target visible dialog/modal (never match trailing `body > div` or table-row '邀请' buttons!)
-                    page.evaluate(
+                    batch_btn.scroll_into_view_if_needed()
+                    try:
+                        batch_btn.click(timeout=5000)
+                    except Exception:
+                        batch_btn.evaluate("el => el.click()")
+                    page.wait_for_timeout(1800)
+                    # Strictly target the REAL invite dialog (must contain 邀请/Invite text — NEVER match unrelated 查看详情 banners!)
+                    dlg_info = page.evaluate(
                         """() => {
-                            const dialogs = Array.from(document.querySelectorAll('[role="dialog"], .arco-modal, [class*="modal"]'))
-                                .filter(d => { const r = d.getBoundingClientRect(); return r.width > 200 && r.height > 120; });
+                            const dialogs = Array.from(document.querySelectorAll('[role="dialog"], .arco-modal, .arco-modal-wrapper'))
+                                .filter(d => {
+                                    const r = d.getBoundingClientRect();
+                                    const st = getComputedStyle(d);
+                                    const t = (d.innerText || '');
+                                    return r.width > 200 && r.height > 120 && st.display !== 'none' && st.visibility !== 'hidden'
+                                        && (/创建新邀请|目标邀请|定向邀请|Create new invitation|target invitation|批量邀请|Batch invite/i.test(t));
+                                });
                             const dlg = dialogs.length ? dialogs[dialogs.length - 1] : null;
-                            if (!dlg) return;
+                            if (!dlg) return {found: false, tab: '', btn: '', url: location.href};
+                            let tabClicked = '';
                             const createLabels = ['创建新邀请', 'Create new invitation', '创建新定向邀请', 'New invitation'];
                             for (const el of dlg.querySelectorAll('div, span, label, button, p')) {
                                 const t = (el.innerText || '').trim();
                                 if (createLabels.includes(t)) {
                                     el.click();
+                                    tabClicked = t;
                                     break;
                                 }
                             }
+                            return {found: true, tab: tabClicked, text: (dlg.innerText || '').slice(0, 300), url: location.href};
                         }"""
                     )
                     page.wait_for_timeout(900)
-                    # Click primary confirm button strictly inside the visible dialog
-                    dlg_clicked = page.evaluate(
-                        """() => {
-                            const dialogs = Array.from(document.querySelectorAll('[role="dialog"], .arco-modal, [class*="modal"]'))
-                                .filter(d => { const r = d.getBoundingClientRect(); return r.width > 200 && r.height > 120; });
-                            const dlg = dialogs.length ? dialogs[dialogs.length - 1] : null;
-                            if (!dlg) return '';
-                            const confirmLabels = ['邀请', 'Invite', '确定', 'Confirm', '下一步', 'Next', '继续', 'Continue'];
-                            const btns = Array.from(dlg.querySelectorAll('button')).filter(b => !b.disabled && b.getBoundingClientRect().width > 20);
-                            for (const lbl of confirmLabels) {
-                                const hit = btns.find(b => (b.innerText || '').trim() === lbl);
-                                if (hit) { hit.click(); return lbl; }
-                            }
-                            const primary = btns.find(b => /primary/i.test(b.className || ''));
-                            if (primary) { primary.click(); return (primary.innerText || '').trim(); }
-                            return '';
-                        }"""
-                    )
-                    print(f"  ✓ 批量邀请弹窗确认按钮已点击：{dlg_clicked or 'direct-nav'}", flush=True)
+                    dlg_clicked = ""
+                    if dlg_info.get("found"):
+                        dlg_clicked = page.evaluate(
+                            """() => {
+                                const dialogs = Array.from(document.querySelectorAll('[role="dialog"], .arco-modal, .arco-modal-wrapper'))
+                                    .filter(d => {
+                                        const r = d.getBoundingClientRect();
+                                        const st = getComputedStyle(d);
+                                        const t = (d.innerText || '');
+                                        return r.width > 200 && r.height > 120 && st.display !== 'none' && st.visibility !== 'hidden'
+                                            && (/创建新邀请|目标邀请|定向邀请|Create new invitation|target invitation|批量邀请|Batch invite/i.test(t));
+                                    });
+                                const dlg = dialogs.length ? dialogs[dialogs.length - 1] : null;
+                                if (!dlg) return '';
+                                const confirmLabels = ['邀请', 'Invite', '确定', 'Confirm', '下一步', 'Next', '继续', 'Continue'];
+                                const btns = Array.from(dlg.querySelectorAll('button')).filter(b => !b.disabled && b.getBoundingClientRect().width > 20);
+                                for (const lbl of confirmLabels) {
+                                    const hit = btns.find(b => (b.innerText || '').trim() === lbl);
+                                    if (hit) { hit.click(); return lbl; }
+                                }
+                                return 'NONE:' + btns.map(b => (b.innerText || '').trim()).join('|');
+                            }"""
+                        )
+                    print(f"  ✓ 批量邀请弹窗：found={dlg_info.get('found')} tab='{dlg_info.get('tab')}' btn='{dlg_clicked}' url={page.url[:80]}", flush=True)
                     page.wait_for_url("**/target-invitation/create**", timeout=35000)
                     form_ready = wait_page_ready(
                         page,
