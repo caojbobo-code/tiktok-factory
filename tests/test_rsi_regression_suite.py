@@ -644,6 +644,7 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn("oval_face_sponge_vn", wf3h_src)
         self.assertIn("laptop_stand_mini_vn", wf3h_src)
         self.assertNotIn("text=创建新邀请, text=", wf3h_src, "Invalid Playwright comma-separated text= selector!")
+        self.assertNotIn("button:text-is('发送'),", wf3h_src, "Use regex filter instead of comma-separated :text-is()")
 
         wf22b_src = (ROOT / "workflows" / "wf22b_fastmoss_blueocean_5wave.py").read_text(encoding="utf-8")
         self.assertNotIn('"普通会员"', wf22b_src, "Free tier '普通会员' must not be treated as paid VIP badge")

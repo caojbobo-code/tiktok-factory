@@ -348,8 +348,10 @@ def run_wave(max_batches: int = 2, batch_size: int = 40, cdp_port: int = 9223) -
                     fs_off = wf3c._set_free_sample_off(page)
                     assert fs_off, "L0 SAFETY ABORT: Failed to verify 提供免费样品 == OFF on B店!"
 
-                    send_btn = page.locator("button:text-is('发送'), button:text-is('Send')").last
-                    send_btn.scroll_into_view_if_needed()
+                    send_btn = page.locator("button").filter(
+                        has_text=re.compile(r"^\s*(发送|发送邀请|Send|Send invitation|提交|Submit)\s*$", re.I)
+                    ).last
+                    send_btn.scroll_into_view_if_needed(timeout=12000)
                     page.wait_for_timeout(600)
                     resp_data = None
                     try:
