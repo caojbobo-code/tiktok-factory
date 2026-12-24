@@ -57,7 +57,7 @@ B_NOSAMPLE_SKUS: list[dict[str, Any]] = [
             "Chào bạn! Thấy kênh bạn quay clip dọn nhà tắm/tẩy cặn canxi cực nét!\n"
             "Shop Kim Cát (kho Bình Dương) mời gắn link Mút Chà Cặn Canxi 2 Mặt (bạn có sẵn mẫu/clip đăng liền không cần chờ mẫu):\n"
             "• Hoa hồng 22% (15% chuẩn + 7% Ads GMV Max) + giá sale 50% (17.9K-49K) + Freeship.\n"
-            "• Nhắn Zalo 0769.886.823 gửi @ID để nhận ưu tiên 22% HH & hỗ trợ ngân sách Ads đẩy clip ngay nha ❤️"
+            "• Nhắn Zalo 0789.350.721 gửi @ID để nhận ưu tiên 22% HH & hỗ trợ ngân sách Ads đẩy clip ngay nha ❤️"
         ),
     },
     {
@@ -72,7 +72,7 @@ B_NOSAMPLE_SKUS: list[dict[str, Any]] = [
             "Chào bạn! Mình thấy bạn có nhiều clip beauty/tỉa lông mày cực cuốn!\n"
             "Bạn đã có sẵn dao tỉa mày/clip cũ chỉ cần gắn link Shop Kim Cát (kho Bình Dương) & bật Ủy quyền Ads:\n"
             "• Hoa hồng 22% (15% chuẩn + 7% Ads, cao hơn shop lớn!) + giá dễ chốt 17K-32K + Freeship.\n"
-            "• Nhắn Zalo 0769.886.823 gửi @ID để nhận ưu tiên 22% HH & hỗ trợ quỹ GMV Max đẩy view ngay nha ❤️"
+            "• Nhắn Zalo 0789.350.721 gửi @ID để nhận ưu tiên 22% HH & hỗ trợ quỹ GMV Max đẩy view ngay nha ❤️"
         ),
     },
     {
@@ -87,7 +87,7 @@ B_NOSAMPLE_SKUS: list[dict[str, Any]] = [
             "Chào bạn! Thấy kênh bạn bán cực chạy đồ bếp & khăn lưới rửa chén!\n"
             "Bạn đã có sẵn hàng/clip cũ chỉ cần gắn link Shop Kim Cát (kho Bình Dương) & bật Ủy quyền Ads:\n"
             "• Hoa hồng 22% (15% chuẩn + 7% Ads) + giá dễ chốt 19K/10 miếng, 34K/20 miếng + Freeship.\n"
-            "• Nhắn Zalo 0769.886.823 gửi @ID để nhận ưu tiên 22% HH & bơm ngân sách GMV Max đẩy đơn ngay nha ❤️"
+            "• Nhắn Zalo 0789.350.721 gửi @ID để nhận ưu tiên 22% HH & bơm ngân sách GMV Max đẩy đơn ngay nha ❤️"
         ),
     },
     {
@@ -102,7 +102,7 @@ B_NOSAMPLE_SKUS: list[dict[str, Any]] = [
             "Chào bạn! Thấy kênh bạn review làm đẹp & chăm sóc body rất xịn!\n"
             "Bạn có sẵn Đá Tẩy Lông Nano/tư liệu quay sẵn mời gắn ngay link Shop Kim Cát (kho Bình Dương):\n"
             "• Hoa hồng 22% (15% chuẩn + 7% Ads) + giá sale 50% + Freeship siêu dễ chốt.\n"
-            "• Nhắn Zalo 0769.886.823 gửi @ID để nhận ưu tiên 22% HH & hỗ trợ quỹ Ads đẩy clip ngay nhé ❤️"
+            "• Nhắn Zalo 0789.350.721 gửi @ID để nhận ưu tiên 22% HH & hỗ trợ quỹ Ads đẩy clip ngay nhé ❤️"
         ),
     },
     {
@@ -117,7 +117,7 @@ B_NOSAMPLE_SKUS: list[dict[str, Any]] = [
             "Chào bạn! Thấy kênh bạn làm clip tóc đẹp & lược tạo phồng cực hút view!\n"
             "Bạn có sẵn lược/tư liệu tóc mời gắn ngay link Shop Kim Cát (kho Bình Dương) & bật Ủy quyền Ads:\n"
             "• Hoa hồng 22% (15% chuẩn + 7% Ads) + giá sale 50% chỉ 44K/cây, 70K/2 cây + Freeship.\n"
-            "• Nhắn Zalo 0769.886.823 gửi @ID để nhận ưu tiên 22% HH & bơm ngân sách Ads đẩy clip ngay nhé ❤️"
+            "• Nhắn Zalo 0789.350.721 gửi @ID để nhận ưu tiên 22% HH & bơm ngân sách Ads đẩy clip ngay nhé ❤️"
         ),
     },
 ]
@@ -215,6 +215,17 @@ def run_wave(max_batches: int = 2, batch_size: int = 40, cdp_port: int = 9223) -
                     name_inp.wait_for(state="visible", timeout=15000)
                     name_inp.fill(plan_name)
                     wf3._pick_expiry_min_30d(page)
+                    # Override Seller Center default Zalo field with live PC 9225 Zalo (0789.350.721 -> 789350721)
+                    try:
+                        zalo_inp = page.locator("input[placeholder='输入Zalo 账号'], input[placeholder*='Zalo']").first
+                        if zalo_inp.count() > 0:
+                            zalo_inp.click(force=True)
+                            page.keyboard.press("Control+A")
+                            page.keyboard.press("Backspace")
+                            zalo_inp.fill("789350721")
+                            zalo_inp.press("Tab")
+                    except Exception:
+                        pass
                     msg_box = page.locator("textarea").first
                     if msg_box.count() > 0:
                         msg_box.fill(cfg["msg_vi"])

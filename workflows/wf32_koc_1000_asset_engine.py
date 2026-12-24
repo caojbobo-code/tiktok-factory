@@ -52,7 +52,7 @@ def _norm_phone(raw: str) -> str:
     d = re.sub(r"\D", "", raw or "")
     if d.startswith("84") and len(d) >= 11:
         d = "0" + d[2:11]
-    if len(d) == 10 and d.startswith(("03", "05", "07", "08", "09")) and d != "0769886823":
+    if len(d) == 10 and d.startswith(("03", "05", "07", "08", "09")) and d not in ("0769886823", "0789350721"):
         return d
     return ""
 

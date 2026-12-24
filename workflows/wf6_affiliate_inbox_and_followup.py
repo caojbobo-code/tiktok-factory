@@ -47,26 +47,26 @@ REPLY_TEMPLATES: dict[str, str] = {
     "S": (
         "Chào {handle} ạ ❤️ Shop rất ấn tượng với lượt xem & sức ảnh hưởng trên kênh của bạn! "
         "Bên mình mở ưu đãi HOA HỒNG 22% (15% chuẩn + 7% Ads GMV Max) từ kho lớn Bình Dương & hỗ trợ ngân sách Ads đẩy view mạnh cho clip đẹp! "
-        "Bạn nhắn ngay Zalo 0769.886.823 gửi @ID để được 10 PHÚT DUYỆT MẪU 0Đ ƯU TIÊN (gộp 2–6 mã) & nhận lịch bơm Ads nhanh nhất nhé ✨"
+        "Bạn nhắn ngay Zalo 0789.350.721 gửi @ID để được 10 PHÚT DUYỆT MẪU 0Đ ƯU TIÊN (gộp 2–6 mã) & nhận lịch bơm Ads nhanh nhất nhé ✨"
     ),
     "A": (
         "Cảm ơn {handle} nhiều ạ 🥰 Bên mình rất vui được đồng hành lâu dài cùng bạn! "
         "Các mã chủ lực kho Bình Dương đều mở hoa hồng 22% (15% chuẩn + 7% Ads) + giá sale 50% cực dễ chốt. "
-        "Bạn kết bạn Zalo 0769.886.823 gửi @ID để được 10 phút duyệt mẫu 0Đ ưu tiên & nhận hỗ trợ quỹ Ads đẩy clip liền nhé ✨"
+        "Bạn kết bạn Zalo 0789.350.721 gửi @ID để được 10 phút duyệt mẫu 0Đ ưu tiên & nhận hỗ trợ quỹ Ads đẩy clip liền nhé ✨"
     ),
     "B": (
         "Dạ cảm ơn {handle} đã phản hồi ạ ❤️ Bạn có thể gắn ngay các mã hot kho Bình Dương (hoa hồng cao 15% + 7% Ads = 22%) vào giỏ hàng để lên clip nhé. "
-        "Cần nhận ưu tiên duyệt mẫu 0Đ trong 10 phút & hỗ trợ đẩy Ads, bạn nhắn Zalo 0769.886.823 gửi @ID để bên mình hỗ trợ liền ạ ✨"
+        "Cần nhận ưu tiên duyệt mẫu 0Đ trong 10 phút & hỗ trợ đẩy Ads, bạn nhắn Zalo 0789.350.721 gửi @ID để bên mình hỗ trợ liền ạ ✨"
     ),
     "NUDGE": (
         "Chào {handle} ạ 🌸 Không biết bạn đã nhận được kiện mẫu từ kho Bình Dương chưa ạ? "
         "Tranh thủ lên sớm 1 clip ngắn 15–20s test thực tế nhé — clip lên sớm & bật Ủy quyền Ads sẽ được bơm quỹ GMV Max kéo view + ăn trọn 15%+7% Ads! "
-        "Cần gợi ý kịch bản hoặc nhận thêm mẫu mới 0Đ ưu tiên trong 10 phút, bạn nhắn Zalo 0769.886.823 nha ❤️"
+        "Cần gợi ý kịch bản hoặc nhận thêm mẫu mới 0Đ ưu tiên trong 10 phút, bạn nhắn Zalo 0789.350.721 nha ❤️"
     ),
     "VIP_REPEAT": (
         "Chào anh/chị {handle} ạ ❤️ Bên mình cực kỳ ấn tượng với video vừa rồi của kênh — quay quá chân thực và lên đơn siêu tốt! 🎉 "
         "1) Anh/chị quay thêm 2–3 góc mới & bật Ủy quyền Ads để Shop bơm quỹ GMV Max đẩy view ăn trọn 22% hoa hồng (15%+7% Ads)!\n"
-        "2) Anh/chị nhắn thẳng Zalo 0769.886.823 gửi @ID để kho Bình Dương ưu tiên duyệt trong 10 phút gửi hỏa tốc bộ mẫu 0Đ các mã hot mới nhất hôm nay nha ❤️"
+        "2) Anh/chị nhắn thẳng Zalo 0789.350.721 gửi @ID để kho Bình Dương ưu tiên duyệt trong 10 phút gửi hỏa tốc bộ mẫu 0Đ các mã hot mới nhất hôm nay nha ❤️"
     ),
 }
 

@@ -29,5 +29,13 @@
       "wenhua_pack_fee_rmb": 1.5,
       "role": "crossborder_zero_inventory_test_store"
     }
+  },
+  "zalo_pc_9225": {
+    "account_name": "Huy",
+    "phone_e164": "+84789350721",
+    "phone_vn": "0789350721",
+    "phone_formatted": "0789.350.721",
+    "phone_local_9d": "789350721",
+    "verified_at": "2026-12-24 15:10:00 +08:00"
   }
 }

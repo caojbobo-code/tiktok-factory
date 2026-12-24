@@ -165,12 +165,12 @@ def _detect_gncn_shop_id(ctx) -> str:
 
 
 def build_gncn_invite_msg_vi() -> str:
-    # Boss-approved high-conviction pitch + Passive Zalo 0769.886.823 10-Min Priority Approval Hook (<=495 chars!)
+    # Boss-approved high-conviction pitch + Passive Zalo 0789.350.721 (PC 9225 live account Huy) 10-Min Priority Hook (<=495 chars!)
     msg = (
         "Góc Nhà Của Nàng (kho lớn Bình Dương, sẵn hàng giao nhanh 24h) mời hợp tác dài hạn!\n"
         "• TẶNG MẪU MIỄN PHÍ 0Đ (gộp 2-6 mã hot gửi 1 kiện: Đá tẩy lông Nano, Lược tạo phồng, Mút PU, Mút cặn kính, Cọ khe, Dao bào).\n"
         "• Hoa hồng 22% (15% chuẩn + 7% Ads) + giá sale 50% siêu dễ chốt + hỗ trợ ngân sách Ads đẩy clip tốt.\n"
-        "• Nhắn Zalo 0769.886.823 gửi @ID để được 10 PHÚT DUYỆT MẪU 0Đ ƯU TIÊN & gửi trọn link nhận mẫu ngay nha ✨"
+        "• Nhắn Zalo 0789.350.721 gửi @ID để được 10 PHÚT DUYỆT MẪU 0Đ ƯU TIÊN & gửi trọn link nhận mẫu ngay nha ✨"
     )
     return msg[:495]
 
@@ -190,11 +190,11 @@ def build_gncn_zalo_links_msg_vi(live_items: list[dict]) -> str:
     return "\n".join(lines)
 
 
-SELLER_ZALO_LOCAL = "769886823"
+SELLER_ZALO_LOCAL = "789350721"
 
 
 def _fill_seller_zalo(page, zalo_local: str = SELLER_ZALO_LOCAL) -> str:
-    """Fill Zalo 账号 (`input[placeholder='输入Zalo 账号']`) with B店's verified Zalo number (`769886823`)."""
+    """Fill Zalo 账号 (`input[placeholder='输入Zalo 账号']`) with PC 9225 live Zalo number (`0789.350.721` -> `789350721`)."""
     z_inp = page.locator("input[placeholder='输入Zalo 账号'], input[placeholder*='Zalo']").first
     if z_inp.count() > 0:
         z_inp.evaluate("el => el.scrollIntoView({block: 'center'})")
@@ -586,7 +586,7 @@ def run_target_outreach(
                     _save_ledger(ledger)
                     break
 
-                # STEP 2: Fill Name, Expiry, Zalo 769886823, Boss 4-Pillar Message, Format, 6 Products @ 15%+7%, Free Sample Manual!
+                # STEP 2: Fill Name, Expiry, Zalo 789350721 (0789.350.721), Boss 4-Pillar Message, Format, 6 Products @ 15%+7%, Free Sample Manual!
                 fs_on = True
                 if added_b or _read_rows() > 0:
                     pg.evaluate("window.scrollTo(0, 0)")

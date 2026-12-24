@@ -11,7 +11,7 @@ STRICT GUARDRAILS:
      - 内容类型: `视频数据` (short-video order-producers only, no live-only streamers!)
      - 过去 90 天内未获邀请的达人: ON
      - 排序依据: `GMV` (Sales DESC!)
-  4. Packs ALL 6 live C店 products @ `15%` Standard Comm + `7%` Shop Ads Comm + Manual Free Sample + Zalo `769886823`
+  4. Packs ALL 6 live C店 products @ `15%` Standard Comm + `7%` Shop Ads Comm + Manual Free Sample + Zalo `789350721` (`0789.350.721`)
      using Boss's 4-pillar high-conviction script (`build_gncn_invite_msg_vi`).
   5. Reload-verifies EVERY batch on `target-invitation` to capture real `Invitation ID` (`AGENTS.md` Rule #4).
 """
@@ -411,7 +411,7 @@ def run_marketplace_blitz(waves_plan: list[tuple[str, list[str], int]]) -> dict:
                     continue
 
                 wf3._dismiss_right_rail(form_pg)
-                # Fill Name, Expiry >= 30d, Seller Zalo 769886823, Boss 4-Pillar Script, 6 Products @ 15%+7%, Manual Free Sample!
+                # Fill Name, Expiry >= 30d, Seller Zalo 789350721 (0789.350.721), Boss 4-Pillar Script, 6 Products @ 15%+7%, Manual Free Sample!
                 ni = form_pg.locator("input[placeholder*='邀请名称'], input[placeholder*='请输入名称']").first
                 ni.wait_for(state="visible", timeout=15000)
                 ni.fill(plan_name)

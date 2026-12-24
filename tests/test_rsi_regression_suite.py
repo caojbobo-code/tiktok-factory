@@ -183,6 +183,8 @@ class TestZaloAntiSpamAndLinkMatching(unittest.TestCase):
             ("Thùy Dương", "Gửi sản phẩm cho mình tham khảo nha 12:58 /-strong /-heart :> :o :-(( :-h"),
             ("Nguyễn Mai Sương", "Bên shop mìn có những mặt hàng nào ạ 12:46 /-strong /-heart :> :o :-(( :-h"),
             ("Hồng Nhung", "Dạ bên mjh spham gì ak Cho e xin link vs ak 12:43 /-strong /-heart :> :o :-(( :-h"),
+            ("Nhung Nguyen", "shop có những mẫu gì vậy ạ 14:12 /-strong /-heart :> :o :-(( :-h"),
+            ("Nhung Nguyen", "Chào shop 14:12 /-strong /-heart :> :o :-(( :-h"),
         ]
         for cname, msg in samples:
             act, reply, nums = zdaemon._classify_and_build_reply(cname, msg, empty_ledger)
@@ -237,19 +239,23 @@ class TestZaloAntiSpamAndLinkMatching(unittest.TestCase):
             self.assertLessEqual(len(sample), 145, f"Zalo greeting too long ({len(sample)}): {sample}")
             self.assertIn("0Đ", sample)
             self.assertTrue(("22%" in sample) or ("15%+7%" in sample))
-        # 2) C-shop invite msg must be <=495 chars, include passive Zalo 0769.886.823 hook, zero Kim Cat!
+        # 2) C-shop invite msg must be <=495 chars, include live PC 9225 Zalo 0789.350.721 hook, zero Kim Cat, zero stale 0769!
         c_msg = gncn.build_gncn_invite_msg_vi()
         self.assertLessEqual(len(c_msg), 495)
-        self.assertIn("0769.886.823", c_msg)
+        self.assertIn("0789.350.721", c_msg)
+        self.assertNotIn("0769", c_msg)
+        self.assertEqual(gncn.SELLER_ZALO_LOCAL, "789350721")
         self.assertIn("10 PHÚT", c_msg)
         self.assertNotIn("kim cát", c_msg.lower())
-        # 3) All B-shop WF3H msgs must be <=495 chars and include Zalo 0769.886.823 hook
+        # 3) All B-shop WF3H msgs must be <=495 chars and include live Zalo 0789.350.721 hook (zero stale 0769)
         for cfg in wf3h.B_NOSAMPLE_SKUS:
             self.assertLessEqual(len(cfg["msg_vi"]), 495, f"WF3H msg too long for {cfg['sku']}")
-            self.assertIn("0769.886.823", cfg["msg_vi"])
-        # 4) All WF6 Affiliate IM templates must include Zalo 0769.886.823 hook
+            self.assertIn("0789.350.721", cfg["msg_vi"])
+            self.assertNotIn("0769", cfg["msg_vi"])
+        # 4) All WF6 Affiliate IM templates must include live Zalo 0789.350.721 hook (zero stale 0769)
         for k, tpl in wf6.REPLY_TEMPLATES.items():
-            self.assertIn("0769.886.823", tpl, f"WF6 template {k} missing passive Zalo hook!")
+            self.assertIn("0789.350.721", tpl, f"WF6 template {k} missing passive Zalo hook!")
+            self.assertNotIn("0769", tpl, f"WF6 template {k} still contains stale 0769 number!")
 
 
 class TestVideoFactoryAndHalfCardQA(unittest.TestCase):

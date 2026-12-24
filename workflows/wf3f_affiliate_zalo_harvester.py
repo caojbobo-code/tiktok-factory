@@ -51,8 +51,8 @@ def _norm_vn_phone(raw: str) -> str:
     if d.startswith("84") and len(d) >= 11:
         d = "0" + d[2:11]
     if len(d) == 10 and d.startswith(("03", "05", "07", "08", "09")):
-        # Exclude our own store Zalo phone
-        if d in ("0769886823",):
+        # Exclude our own store Zalo phones (legacy 0769.886.823 + live PC 9225 Huy 0789.350.721)
+        if d in ("0769886823", "0789350721"):
             return ""
         return d
     return ""

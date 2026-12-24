@@ -1236,10 +1236,18 @@ def run_outreach(
                         # 2) Expiry >= 30 days (+35 days into next month!)
                         exp_val = _pick_expiry_min_30d(page)
 
-                        # 3) Product-specific Vietnamese outreach script
+                        # 3) Product-specific Vietnamese outreach script + live PC 9225 Zalo (0789.350.721 -> 789350721)
                         last_zalo = ""
-                        zalo_inp = page.locator("input[placeholder*='Zalo']").first
+                        zalo_inp = page.locator("input[placeholder='输入Zalo 账号'], input[placeholder*='Zalo']").first
                         if zalo_inp.count() > 0:
+                            try:
+                                zalo_inp.click(force=True)
+                                page.keyboard.press("Control+A")
+                                page.keyboard.press("Backspace")
+                                zalo_inp.fill("789350721")
+                                zalo_inp.press("Tab")
+                            except Exception:
+                                pass
                             last_zalo = zalo_inp.input_value()
                         msg_box = page.locator("textarea").first
                         last_message_sent = ""

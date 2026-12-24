@@ -162,6 +162,7 @@ def _classify_and_build_reply(cname: str, last_in: str, ledger: dict) -> tuple[s
         "tham khảo", "tham khao", "sản phẩm gì", "san pham gi", "spham", "sp gì", "sp gi",
         "mặt hàng", "mat hang", "xin link", "gửi link", "gui link", "gửi sản phẩm", "gui san pham",
         "xem mẫu", "xem mau", "có những gì", "co nhung gi", "mẫu nào", "mau nao", "link vs", "link với",
+        "mẫu gì", "mau gi", "những mẫu", "nhung mau", "có mẫu", "co mau", "chào shop", "chao shop",
     )):
         if not already_nums:
             return "matched_links", zpush.build_matched_links_vi([1, 2, 3, 4, 5, 6]), [1, 2, 3, 4, 5, 6]
