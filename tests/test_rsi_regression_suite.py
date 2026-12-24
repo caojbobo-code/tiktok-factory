@@ -352,6 +352,24 @@ class TestZaloAntiSpamAndLinkMatching(unittest.TestCase):
         for pkg in ("pillow", "numpy", "openpyxl"):
             self.assertIn(pkg, req_txt)
 
+    def test_24_no_background_9222_tab_storm(self):
+        # 1) hub_web background cockpit sync must be >= 180 min default, run WF14 --offline on auto ticks, never auto-run WF18
+        hub_src = (ROOT / "tri_agent_hub" / "hub_web.py").read_text(encoding="utf-8")
+        self.assertIn('"interval_min": 180', hub_src)
+        self.assertIn('wf14_cmd.append("--offline")', hub_src)
+        self.assertNotIn('if reason == "manual" or plan_stale:', hub_src)
+        # 2) WF13 must use single-tab cdp_lock + goto_and_wait_ready (ZERO 4-subprocess wait_until="commit" storm!)
+        wf13_src = (ROOT / "workflows" / "wf13_daily_pnl.py").read_text(encoding="utf-8")
+        self.assertIn('acquire_cdp_lock("WF13_DAILY_PNL"', wf13_src)
+        self.assertIn("goto_and_wait_ready(", wf13_src)
+        self.assertNotIn('wait_until="commit"', wf13_src)
+        # 3) WF5 & WF0 must include nano_hair_remover_vn & volume_magic_comb_vn so pending queue never stalls in loop!
+        wf5_src = (ROOT / "workflows" / "wf5_auto_creative_uploader.py").read_text(encoding="utf-8")
+        wf0_src = (ROOT / "workflows" / "wf0_7x24_keepawake_watchdog.py").read_text(encoding="utf-8")
+        for sku in ("nano_hair_remover_vn", "volume_magic_comb_vn"):
+            self.assertIn(sku, wf5_src)
+            self.assertIn(sku, wf0_src)
+
 
 class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
     """Locks down PIL alpha-blending integrity, dishcloth 1-layer rule, AI-clip ban, and SKU routing."""

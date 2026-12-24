@@ -140,6 +140,26 @@ SKU_PRODUCT_MAP: dict[str, dict] = {
             "Tỉa gọn lông mày tại nhà 30 giây vào form chuẩn salon không đau rát #huongdanmakeup #xuhuong",
         ],
     },
+    "nano_hair_remover_vn": {
+        "product_id": "1739227277968115086",
+        "name_zh": "#N8 纳米玻璃脱毛器",
+        "caption_vi": "Đá tẩy lông thủy tinh Nano xoay nhẹ sạch lông không đau rát mịn da tức thì #taylong #lamdep",
+        "captions_vi": [
+            "Đá tẩy lông thủy tinh Nano xoay nhẹ sạch lông không đau rát mịn da tức thì #taylong #lamdep",
+            "Không cần cạo hay wax đau rát! Đá Nano chà nhẹ 30 giây da chân tay láng mịn #chamsocda",
+            "Bí quyết mặc váy tự tin không lo lông rậm hay thâm sạm, tái sử dụng lâu dài #reviewlamdep",
+        ],
+    },
+    "volume_magic_comb_vn": {
+        "product_id": "1739046694427854222",
+        "name_zh": "#06 透灰双层高颅顶魔力梳",
+        "caption_vi": "Lược tạo phồng chân tóc 2 tầng thần thánh chải 3 giây bồng bềnh chuẩn salon #taophongtoc #lamdep",
+        "captions_vi": [
+            "Lược tạo phồng chân tóc 2 tầng thần thánh chải 3 giây bồng bềnh chuẩn salon #taophongtoc #lamdep",
+            "Tóc mỏng xẹp đỉnh đầu thử ngay lược 2 tầng chải đâu phồng đó không cần máy kẹp nhiệt #toctep",
+            "Răng lược êm không rối tóc, tạo độ phồng tự nhiên cả ngày dài chỉ từ 44K #chamsocda #lamdeptoc",
+        ],
+    },
 }
 
 DEFAULT_FOCUS_SKUS = [
@@ -147,6 +167,9 @@ DEFAULT_FOCUS_SKUS = [
     "oval_face_sponge_vn",
     "laptop_stand_mini_vn",
     "eyebrow_razor_fulltest",
+    "bathroom_magic_eraser_vn",
+    "nano_hair_remover_vn",
+    "volume_magic_comb_vn",
 ]
 
 LEGACY_UPLOADED_PREFIXES = (

@@ -33,7 +33,7 @@ DEBUG_DIR = ROOT / "config" / "logs" / "wf13"
 URLS = {
     "compass": "https://seller-vn.tiktok.com/compass/data-overview?shop_region=VN",
     "home": "https://seller-vn.tiktok.com/homepage?shop_region=VN",
-    "ads": "https://seller-vn.tiktok.com/ads-creation/dashboard?mpa=1",
+    "ads": "https://seller-vn.tiktok.com/ads-creation/dashboard?mpa=1&shop_region=VN",
     "aff": f"https://seller-vn.tiktok.com/affiliate/platform/homepage?shop_region=VN&shop_id={SHOP_ID}",
 }
 
@@ -200,91 +200,135 @@ def _merge_chart_daily(daily: dict, payload: dict, kind: str) -> None:
 
 
 def scrape() -> dict:
-    """Each page fetched in its own short-lived subprocess; retried up to 3x, then parsed from saved text + XHR JSON."""
+    """Single-tab calm read-only scrape under cdp_lock (ZERO multi-subprocess tab-flashing storm!)."""
+    from playwright.sync_api import sync_playwright
+    from cdp_lock import cdp_is_up, goto_and_wait_ready, has_captcha, human_pause
+
     DEBUG_DIR.mkdir(parents=True, exist_ok=True)
     parsers = {"compass": parse_compass, "home": parse_home, "ads": parse_ads, "aff": parse_aff}
     res: dict = {}
-    t_start = time.time()
-    for key in URLS:
-        f = DEBUG_DIR / f"{key}.txt"
-        t0 = time.time()
-        for attempt in range(3):
-            subprocess.run([sys.executable, str(Path(__file__)), "--one", key], check=False, timeout=180)
-            if f.exists() and f.stat().st_mtime >= t0:
-                break
-            print(f"[wf13] {key} attempt {attempt + 1} produced no data, retrying", flush=True)
-        if f.exists() and f.stat().st_mtime >= t0:
-            res[key] = parsers[key](f.read_text(encoding="utf-8"))
-        else:
-            res[key] = {"error": "fetch failed after 3 attempts"}
-    daily_p = DEBUG_DIR / "ads_daily.json"
-    if daily_p.exists() and daily_p.stat().st_mtime >= t_start - 5:
-        try:
-            res["ads_daily"] = json.loads(daily_p.read_text(encoding="utf-8"))
-        except Exception:
-            res["ads_daily"] = {}
-    else:
-        res["ads_daily"] = {}
+    daily_captured: dict = {}
+    port = 9222 if cdp_is_up(9222, timeout=1.5) else 9223
+    ready_anchors = {
+        "compass": ("GMV", "订单数", "访客"),
+        "home": ("GMV", "访客", "订单"),
+        "ads": ("成本", "ROI", "可用余额", "总收入", "GMV Max"),
+        "aff": ("达人", "佣金", "联盟", "GMV"),
+    }
+
+    with acquire_cdp_lock("WF13_DAILY_PNL", wait_timeout_s=120, port=port):
+        with sync_playwright() as p:
+            browser = p.chromium.connect_over_cdp(f"http://127.0.0.1:{port}", timeout=15000)
+            ctx = browser.contexts[0]
+            page = ctx.new_page()
+            try:
+                def _on_resp(resp):
+                    u = resp.url or ""
+                    if "post_overview_stat" in u:
+                        try:
+                            _merge_chart_daily(daily_captured, resp.json(), "ads")
+                        except Exception:
+                            pass
+                    elif "post_shop_overview_stat" in u:
+                        try:
+                            _merge_chart_daily(daily_captured, resp.json(), "shop")
+                        except Exception:
+                            pass
+
+                page.on("response", _on_resp)
+                for idx, (key, url) in enumerate(URLS.items()):
+                    if idx > 0:
+                        human_pause(2.0, 3.5, page=page)
+                    print(f"[wf13] -> {key} (CDP {port}, single calm tab)", flush=True)
+                    rd = goto_and_wait_ready(
+                        page,
+                        url,
+                        ready_text_any=ready_anchors.get(key, ()),
+                        min_text_len=80,
+                        nav_timeout_ms=40000,
+                        ready_timeout_ms=26000,
+                        settle_ms=1800,
+                        retries=0,
+                        workflow="wf13_daily_pnl",
+                        step=f"read_{key}",
+                    )
+                    if rd.get("captcha") or has_captcha(page):
+                        print(f"[wf13 HALT] CAPTCHA on {key} -> aborting cleanly!", flush=True)
+                        res[key] = {"error": "captcha_halt"}
+                        break
+                    txt = ""
+                    try:
+                        txt = page.inner_text("body") or ""
+                    except Exception:
+                        txt = ""
+                    extra_hdr = ""
+                    if key == "ads":
+                        try:
+                            inps = page.evaluate("() => Array.from(document.querySelectorAll('input')).map(i => (i.value||'').trim()).filter(v => /^20\\d\\d[-/]\\d\\d[-/]\\d\\d$/.test(v))")
+                            if len(inps) >= 2:
+                                extra_hdr = f"{inps[0]} - {inps[1]}\n"
+                        except Exception:
+                            pass
+                        if daily_captured:
+                            (DEBUG_DIR / "ads_daily.json").write_text(json.dumps(daily_captured, ensure_ascii=False, indent=2), encoding="utf-8")
+                    (DEBUG_DIR / f"{key}.txt").write_text(page.url + "\n" + extra_hdr + txt, encoding="utf-8")
+                    res[key] = parsers[key](extra_hdr + txt) if rd.get("ready") else {"error": rd.get("reason", "not_ready")}
+            finally:
+                try:
+                    page.close()
+                except Exception:
+                    pass
+
+    res["ads_daily"] = daily_captured
     return res
 
 
 def fetch_one(key: str) -> None:
-    """Strictly read-only fetch in an isolated tab (prefers CDP 9222, falls back to 9223)."""
+    """Single-key read-only fetch using goto_and_wait_ready under cdp_lock (kept for CLI compatibility)."""
     from playwright.sync_api import sync_playwright
-    from cdp_lock import cdp_is_up
+    from cdp_lock import cdp_is_up, goto_and_wait_ready
     url = URLS[key]
     port = 9222 if cdp_is_up(9222, timeout=1.5) else 9223
     daily_captured: dict = {}
-    with sync_playwright() as p:
-        browser = p.chromium.connect_over_cdp(f"http://127.0.0.1:{port}", timeout=12000)
-        ctx = browser.contexts[0]
-        page = ctx.new_page()
-
-        if key == "ads":
-            def _on_resp(resp):
-                u = resp.url
-                if "post_overview_stat" in u:
-                    try:
-                        _merge_chart_daily(daily_captured, resp.json(), "ads")
-                    except Exception:
-                        pass
-                elif "post_shop_overview_stat" in u:
-                    try:
-                        _merge_chart_daily(daily_captured, resp.json(), "shop")
-                    except Exception:
-                        pass
-            page.on("response", _on_resp)
-
-        print(f"[wf13] -> {key} (CDP {port})", flush=True)
-        try:
-            page.goto(url, wait_until="commit", timeout=45000)
-            txt = ""
-            for _ in range(22):
-                time.sleep(1.0)
-                try:
-                    txt = page.inner_text("body") or ""
-                except Exception:
-                    txt = ""
-                if len(txt.splitlines()) > 28 and any(k in txt for k in ("GMV", "ROI", "余额", "达人归因", "订单数", "₫")):
-                    time.sleep(2.0)
-                    txt = page.inner_text("body") or txt
-                    break
-            extra_hdr = ""
+    with acquire_cdp_lock(f"WF13_ONE_{key}", wait_timeout_s=90, port=port):
+        with sync_playwright() as p:
+            browser = p.chromium.connect_over_cdp(f"http://127.0.0.1:{port}", timeout=15000)
+            ctx = browser.contexts[0]
+            page = ctx.new_page()
             if key == "ads":
+                def _on_resp(resp):
+                    u = resp.url or ""
+                    if "post_overview_stat" in u:
+                        try:
+                            _merge_chart_daily(daily_captured, resp.json(), "ads")
+                        except Exception:
+                            pass
+                    elif "post_shop_overview_stat" in u:
+                        try:
+                            _merge_chart_daily(daily_captured, resp.json(), "shop")
+                        except Exception:
+                            pass
+                page.on("response", _on_resp)
+            print(f"[wf13] -> {key} (CDP {port})", flush=True)
+            try:
+                goto_and_wait_ready(page, url, min_text_len=80, nav_timeout_ms=40000, ready_timeout_ms=26000, settle_ms=1800, retries=0, workflow="wf13_daily_pnl", step=f"one_{key}")
+                txt = page.inner_text("body") or ""
+                extra_hdr = ""
+                if key == "ads":
+                    try:
+                        inps = page.evaluate("() => Array.from(document.querySelectorAll('input')).map(i => (i.value||'').trim()).filter(v => /^20\\d\\d[-/]\\d\\d[-/]\\d\\d$/.test(v))")
+                        if len(inps) >= 2:
+                            extra_hdr = f"{inps[0]} - {inps[1]}\n"
+                    except Exception:
+                        pass
+                    if daily_captured:
+                        (DEBUG_DIR / "ads_daily.json").write_text(json.dumps(daily_captured, ensure_ascii=False, indent=2), encoding="utf-8")
+                (DEBUG_DIR / f"{key}.txt").write_text(page.url + "\n" + extra_hdr + txt, encoding="utf-8")
+            finally:
                 try:
-                    inps = page.evaluate("() => Array.from(document.querySelectorAll('input')).map(i => (i.value||'').trim()).filter(v => /^20\\d\\d[-/]\\d\\d[-/]\\d\\d$/.test(v))")
-                    if len(inps) >= 2:
-                        extra_hdr = f"{inps[0]} - {inps[1]}\n"
+                    page.close()
                 except Exception:
                     pass
-                if daily_captured:
-                    (DEBUG_DIR / "ads_daily.json").write_text(json.dumps(daily_captured, ensure_ascii=False, indent=2), encoding="utf-8")
-            (DEBUG_DIR / f"{key}.txt").write_text(page.url + "\n" + extra_hdr + txt, encoding="utf-8")
-        finally:
-            try:
-                page.close()
-            except Exception:
-                pass
 
 
 def _extract_daily(series: list) -> dict:

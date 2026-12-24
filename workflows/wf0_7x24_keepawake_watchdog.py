@@ -76,7 +76,7 @@ def _is_game_mode_paused() -> bool:
 def _is_video_only_active() -> bool:
     return VIDEO_ONLY_ACTIVE_FLAG.exists()
 VN_TZ = timezone(timedelta(hours=7))
-CORE4_SKUS = "eyebrow_razor_fulltest,laptop_stand_mini_vn,oval_face_sponge_vn,dishcloth_zero_vn,bathroom_magic_eraser_vn"
+CORE4_SKUS = "eyebrow_razor_fulltest,laptop_stand_mini_vn,oval_face_sponge_vn,dishcloth_zero_vn,bathroom_magic_eraser_vn,nano_hair_remover_vn,volume_magic_comb_vn"
 CORE4_PIDS = "1739046694427854222,1739046736000812430,1739227277968115086,1739046218178463118"
 
 ES_CONTINUOUS = 0x80000000

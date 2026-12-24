@@ -377,7 +377,7 @@ GAME_MODE_PAUSE_FLAG = ROOT_DIR / "config" / "wf0_game_mode_paused.flag"
 COCKPIT_SYNC_LOCK = threading.Lock()
 COCKPIT_SYNC_STATE: dict = {
     "running": False,
-    "interval_min": 30,
+    "interval_min": 180,
     "last_sync_at": "",
     "last_sync_ts": 0.0,
     "next_sync_ts": 0.0,
@@ -400,7 +400,7 @@ def _load_cockpit_sync_state():
             for k in ("interval_min", "last_sync_at", "last_sync_ts", "last_duration_sec", "last_status", "last_detail", "run_count"):
                 if k in saved and saved[k] is not None:
                     COCKPIT_SYNC_STATE[k] = saved[k]
-            COCKPIT_SYNC_STATE["interval_min"] = max(5, min(180, int(COCKPIT_SYNC_STATE.get("interval_min") or 30)))
+            COCKPIT_SYNC_STATE["interval_min"] = max(60, min(360, int(COCKPIT_SYNC_STATE.get("interval_min") or 180)))
             base_ts = float(COCKPIT_SYNC_STATE.get("last_sync_ts") or 0.0)
             if base_ts <= 0 and PNL_FILE.exists():
                 base_ts = PNL_FILE.stat().st_mtime
@@ -447,19 +447,19 @@ def _cockpit_sync_worker(reason: str):
     sub_env = dict(os.environ)
     sub_env["PYTHONUTF8"] = "1"
     sub_env["PYTHONIOENCODING"] = "utf-8"
+    # Calm stability rule (Boss 2026-12-24): background auto-sync NEVER spams 9222 tabs!
+    # WF14 runs strictly --offline on auto ticks (0 tabs); WF18 runs only on explicit manual click.
+    wf14_cmd = [py, "-u", str(WF_DIR / "wf14_affiliate_funnel_and_health.py")]
+    if reason != "manual":
+        wf14_cmd.append("--offline")
     steps = [
         ("wf13_pnl", [py, "-u", str(WF_DIR / "wf13_daily_pnl.py"), "--no-share"], 180),
-        ("wf14_health", [py, "-u", str(WF_DIR / "wf14_affiliate_funnel_and_health.py")], 180),
+        ("wf14_health", wf14_cmd, 120),
         ("profit_engine", [py, "-u", str(WF_DIR / "profit_engine.py")], 45),
         ("wf15_jackcao", [py, "-u", str(WF_DIR / "wf15_product_scoring_and_funnel.py"), "--top", "15"], 90),
     ]
-    # Also refresh WF18 daily ops plan on manual sync or when older than 2 hours
-    try:
-        plan_stale = (not DAILY_OPS_PLAN_FILE.exists()) or ((time.time() - DAILY_OPS_PLAN_FILE.stat().st_mtime) > 7200)
-        if reason == "manual" or plan_stale:
-            steps.append(("wf18_plan", [py, "-u", str(WF_DIR / "wf18_daily_ops_planner.py")], 180))
-    except Exception:
-        pass
+    if reason == "manual":
+        steps.append(("wf18_plan", [py, "-u", str(WF_DIR / "wf18_daily_ops_planner.py")], 180))
     results = []
     ok_cnt = 0
     aborted_paused = False
@@ -494,7 +494,7 @@ def _cockpit_sync_worker(reason: str):
         else:
             COCKPIT_SYNC_STATE["last_status"] = "ok" if ok_cnt == len(steps) else ("partial" if ok_cnt > 0 else "error")
             COCKPIT_SYNC_STATE["last_detail"] = " · ".join(results)
-        COCKPIT_SYNC_STATE["next_sync_ts"] = now_ts + int(COCKPIT_SYNC_STATE.get("interval_min") or 30) * 60
+        COCKPIT_SYNC_STATE["next_sync_ts"] = now_ts + max(60, int(COCKPIT_SYNC_STATE.get("interval_min") or 180)) * 60
     _save_cockpit_sync_state()
 
 
