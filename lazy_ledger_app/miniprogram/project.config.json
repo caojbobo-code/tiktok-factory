@@ -1,0 +1,16 @@
+{
+  "description": "懒人AI记账助手 · 微信小程序源码（可直接导入微信开发者工具）",
+  "packOptions": {
+    "ignore": []
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "postcss": true,
+    "minified": true
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.5.0",
+  "appid": "touristappid",
+  "projectname": "lazy-ledger-miniprogram"
+}

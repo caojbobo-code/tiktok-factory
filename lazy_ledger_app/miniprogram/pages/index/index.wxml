@@ -1,0 +1,61 @@
+<view class="wrap">
+  <!-- 顶部汇总卡 -->
+  <view class="hero">
+    <view class="hero-label">累计对账总计（共 {{summary.item_count || 0}} 笔明细）</view>
+    <view class="hero-money">¥{{summary.grand_total_fmt || '0'}}</view>
+    <view class="hero-actions">
+      <button class="mini-btn" bindtap="chooseAndUpload" loading="{{uploading}}" disabled="{{uploading}}">
+        📸 选销售单 / 转账图记账
+      </button>
+    </view>
+  </view>
+
+  <!-- 实时入账汇报 -->
+  <view class="card report-card" wx:if="{{lastReport}}">
+    <view class="card-hd">
+      <text class="card-title" style="color:#34d399;">📋 最新入账汇报</text>
+      <text class="link-btn" bindtap="copyReport">复制发微信</text>
+    </view>
+    <text class="report-text" selectable="true">{{lastReport}}</text>
+  </view>
+
+  <!-- 对账表格预览 -->
+  <view class="card">
+    <view class="card-hd">
+      <text class="card-title">📊 对账总表</text>
+      <text class="link-btn" bindtap="toggleSettings">{{showSettings ? '收起设置' : '⚙️ 接口设置'}}</text>
+    </view>
+
+    <view class="settings-panel" wx:if="{{showSettings}}">
+      <input class="ipt" placeholder="后端地址，如 http://192.168.10.167:8899" value="{{apiBase}}" bindinput="onBaseInput" />
+      <input class="ipt" placeholder="API Token（局域网留空）" value="{{apiToken}}" bindinput="onTokenInput" />
+      <button class="save-btn" bindtap="saveApiConfig">保存并刷新账本</button>
+    </view>
+
+    <view class="tbl-head">
+      <text class="col-name">产品名称</text>
+      <text class="col-num">单价</text>
+      <text class="col-num">数量</text>
+      <text class="col-tot">总计</text>
+    </view>
+    <view class="tbl-row" wx:for="{{items}}" wx:key="id">
+      <view class="col-name">
+        <view class="prod-name">{{item.product_name}}</view>
+        <view class="prod-sub" wx:if="{{item.match_status === 'matched'}}">✅ 转账一致</view>
+        <view class="prod-sub warn" wx:elif="{{item.match_status === 'mismatch'}}">⚠️ 金额差异</view>
+      </view>
+      <text class="col-num">{{item.unit_price}}</text>
+      <text class="col-num">{{item.quantity}}</text>
+      <text class="col-tot">{{item.line_total_fmt}}</text>
+    </view>
+    <view class="tbl-foot">
+      <text class="col-name">总计</text>
+      <text class="col-tot">¥{{summary.grand_total_fmt || '0'}}</text>
+    </view>
+
+    <view class="bank-box" wx:if="{{settings.bank_account_line}}">
+      <view>{{settings.bank_account_line}}</view>
+      <view>{{settings.bank_holder_line}}</view>
+    </view>
+  </view>
+</view>

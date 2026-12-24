@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>懒人AI记账助手 · 在线对账表</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="懒人记账" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="/static/icon-192.png" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --brand: #059669;
+      --brand-dark: #047857;
+      --brand-soft: #ecfdf5;
+      --accent: #2563eb;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 16px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: calc(82px + env(safe-area-inset-bottom));
+    }
+    header.topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      padding: calc(14px + env(safe-area-inset-top)) 16px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.22);
+    }
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-title { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 800; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+    .brand-title h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0.3px; }
+    .brand-title p { margin: 2px 0 0; font-size: 11.5px; color: #94a3b8; }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill-btn {
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pill-btn:hover { background: rgba(255,255,255,0.2); }
+    .pill-btn.green { background: #10b981; border-color: #10b981; color: #fff; }
+    .pill-btn.green:hover { background: #059669; }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Summary KPI strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 720px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+    .kpi .label { font-size: 12px; color: var(--muted); }
+    .kpi .val { font-size: 20px; font-weight: 800; margin-top: 4px; color: var(--ink); }
+    .kpi .val.money { color: var(--brand-dark); }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .card-head h2 { margin: 0; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+
+    /* Upload dropzone */
+    .dropzone {
+      border: 2px dashed #10b981;
+      background: linear-gradient(180deg, #ecfdf5 0%, #f8fafc 100%);
+      border-radius: 16px;
+      padding: 20px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .dropzone.dragover { background: #d1fae5; border-color: #047857; transform: scale(1.01); }
+    .dropzone-icon { font-size: 34px; line-height: 1; }
+    .dropzone-title { font-size: 16px; font-weight: 700; margin-top: 8px; color: #065f46; }
+    .dropzone-sub { font-size: 12.5px; color: var(--muted); margin-top: 5px; line-height: 1.5; }
+    .preview-strip {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .preview-item {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .preview-item img { width: 100%; height: 100%; object-fit: cover; }
+    .preview-rm {
+      position: absolute; top: 3px; right: 3px;
+      width: 22px; height: 22px; border-radius: 50%;
+      border: none; background: rgba(15,23,42,0.75); color: #fff;
+      font-size: 13px; cursor: pointer; line-height: 22px; padding: 0;
+    }
+    .upload-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 4px 12px rgba(5,150,105,0.28); }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-light { background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; font-weight: 600; }
+
+    /* Report Box */
+    .report-box {
+      display: none;
+      margin-top: 14px;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 14px;
+      padding: 14px 16px;
+      position: relative;
+    }
+    .report-box.show { display: block; }
+    .report-pre {
+      margin: 0;
+      white-space: pre-wrap;
+      font-family: inherit;
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+    .report-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+
+    /* Online Spreadsheet Table */
+    .sheet-wrap {
+      overflow-x: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      background: #fff;
+    }
+    table.ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+      font-size: 14px;
+    }
+    table.ledger-table thead th {
+      background: #1e293b;
+      color: #fff;
+      padding: 11px 12px;
+      font-weight: 700;
+      text-align: left;
+      white-space: nowrap;
+      border-right: 1px solid #334155;
+    }
+    table.ledger-table thead th.num,
+    table.ledger-table tbody td.num,
+    table.ledger-table tfoot td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    table.ledger-table tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      border-right: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+    table.ledger-table tbody tr:hover { background: #f8fafc; }
+    table.ledger-table tfoot td {
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 12px;
+      border-top: 2px solid #f59e0b;
+    }
+    .prod-cell .sub-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 3px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge.ok { background: #dcfce7; color: #166534; }
+    .badge.warn { background: #fef3c7; color: #92400e; }
+    .badge.info { background: #e0f2fe; color: #075985; }
+    .badge.gray { background: #f1f5f9; color: #475569; }
+    .voucher-chip {
+      cursor: pointer;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .bank-footer {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #1e293b;
+      line-height: 1.7;
+    }
+
+    /* Form controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 680px) { .form-grid { grid-template-columns: 1fr; } }
+    .field label { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+    }
+    .field textarea.code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 240px;
+    }
+    .step-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 13.5px;
+      line-height: 1.7;
+    }
+    .step-box code {
+      background: #e2e8f0;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      word-break: break-all;
+    }
+
+    /* History list */
+    .batch-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .batch-thumbs { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .batch-thumbs img {
+      width: 96px; height: 96px; object-fit: cover;
+      border-radius: 10px; border: 1px solid var(--border); cursor: pointer;
+    }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 4px 10px;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+    .nav-btn span.ico { font-size: 20px; }
+    .nav-btn.active { color: var(--brand-dark); background: var(--brand-soft); }
+
+    /* Modal */
+    .modal-mask {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-mask.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+    }
+    .lightbox-imgs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
+    .lightbox-imgs img { width: 100%; border-radius: 10px; border: 1px solid var(--border); }
+
+    .toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      z-index: 200;
+      display: none;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-title">
+        <div class="brand-logo">账</div>
+        <div>
+          <h1>懒人AI记账助手</h1>
+          <p id="topSub">发销售单/转账图 · 自动填表算总计 · 同步金山文档</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <a id="openWpsTopBtn" href="#" target="_blank" class="pill-btn" style="display:none;">🔗 打开金山文档</a>
+        <a href="/api/export/xlsx" class="pill-btn green">📥 导出 Excel</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="toast" id="toast"></div>
+
+  <main class="container">
+    <!-- TAB 1: HOME (UPLOAD + ONLINE SPREADSHEET) -->
+    <section id="tab-home" class="tab-panel active">
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="label">累计总计金额</div>
+          <div class="val money" id="kpiTotal">¥0</div>
+        </div>
+        <div class="kpi">
+          <div class="label">表格明细条数</div>
+          <div class="val" id="kpiCount">0 条</div>
+        </div>
+        <div class="kpi">
+          <div class="label">累计货品数量</div>
+          <div class="val" id="kpiQty">0</div>
+        </div>
+        <div class="kpi">
+          <div class="label">单据×转账核对一致</div>
+          <div class="val" id="kpiMatched">0 批</div>
+        </div>
+      </div>
+
+      <!-- UPLOAD CARD -->
+      <div class="card">
+        <div class="card-head">
+          <h2>📸 一键发图记账（支持多图同传）</h2>
+          <label style="font-size:12.5px;color:#475569;display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="autoSubmitToggle" checked /> 选完图自动识图入账
+          </label>
+        </div>
+
+        <input type="file" id="fileInput" accept="image/*" multiple style="display:none;" />
+        <div class="dropzone" id="dropzone">
+          <div class="dropzone-icon">🧾 ➕ 💸</div>
+          <div class="dropzone-title">点这里选择「销售单 + 转账截图」</div>
+          <div class="dropzone-sub">
+            手机相册可一次多选（销售单 + 微信转账截图一起发，自动核对金额！）<br />
+            电脑端支持 <strong>拖拽图片</strong> 或直接 <strong>Ctrl + V 粘贴微信截图</strong>
+          </div>
+        </div>
+
+        <div class="preview-strip" id="previewStrip"></div>
+
+        <div class="upload-actions" id="uploadActions" style="display:none;">
+          <button class="btn btn-primary" id="submitBtn" style="flex:1;">⚡ AI 识图填表并汇报</button>
+          <button class="btn btn-light" id="clearFilesBtn">清空重选</button>
+        </div>
+
+        <div class="report-box" id="reportBox">
+          <div class="report-bar">
+            <strong style="font-size:13.5px;color:#34d399;">📋 记账入表汇报</strong>
+            <button class="btn btn-sm btn-light" id="copyReportBtn">📋 复制汇报</button>
+          </div>
+          <pre class="report-pre" id="reportPre"></pre>
+        </div>
+      </div>
+
+      <!-- ONLINE SPREADSHEET CARD -->
+      <div class="card">
+        <div class="card-head">
+          <h2>📊 在线对账总表（严格按你的表格格式）</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-light" id="manualAddBtn">➕ 手动补录</button>
+            <button class="btn btn-sm btn-blue" id="syncAllWpsBtn">☁️ 全量同步金山文档</button>
+            <a href="/api/export/xlsx" class="btn btn-sm btn-primary" style="text-decoration:none;">📥 下载原样 Excel</a>
+          </div>
+        </div>
+
+        <div class="sheet-wrap">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th style="min-width:210px;">产品名称</th>
+                <th class="num" style="width:95px;">价格</th>
+                <th class="num" style="width:95px;">数量</th>
+                <th class="num" style="width:125px;">总计</th>
+                <th style="width:120px;">操作</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody"></tbody>
+            <tfoot>
+              <tr>
+                <td>总计</td>
+                <td></td>
+                <td></td>
+                <td class="num" id="tableGrandTotal">0</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="bank-footer" id="bankFooterBox"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: HISTORY & VOUCHERS -->
+    <section id="tab-history" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>📜 AI 记账汇报历史 &amp; 原始凭证库</h2>
+          <span style="font-size:12px;color:var(--muted);">点图片可放大对照原始销售单与转账记录</span>
+        </div>
+        <div id="historyList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: WPS / JINSHAN DOC SYNC -->
+    <section id="tab-wps" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>☁️ 绑定 WPS / 金山文档在线表格（微信内直接打开看）</h2>
+        </div>
+
+        <div class="step-box">
+          <strong>30 秒一次性绑定步骤：</strong><br />
+          1. 在手机或电脑打开 <strong>金山文档 / WPS</strong>，新建一个空白在线表格（或直接上传刚才导出的 <code>懒人采购对账总表.xlsx</code>）。<br />
+          2. 顶部菜单点 <strong>「效率」→「高级开发」→「AirScript 脚本编辑器」→ 新建脚本</strong>，把下方脚本全文粘贴进去并保存。<br />
+          3. 在脚本编辑器右上角打开 <strong>「Webhook」开关</strong>，把生成的 <code>Webhook 地址</code> 和 <code>AirScript-Token</code> 贴进下面输入框并点保存，以后每发一次照片自动实时写入你的金山在线文档！
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>金山文档 AirScript Webhook 地址</label>
+            <input id="wpsWebhookUrl" placeholder="https://www.kdocs.cn/api/v3/ide/file/.../script/.../sync_task" />
+          </div>
+          <div class="field">
+            <label>AirScript-Token（脚本令牌）</label>
+            <input id="wpsToken" placeholder="在金山文档 Webhook 面板复制 Token" />
+          </div>
+          <div class="field">
+            <label>你的金山在线文档分享链接（选填，填完首页出现一键直达按钮）</label>
+            <input id="wpsDocUrl" placeholder="https://www.kdocs.cn/l/xxxxxxxx" />
+          </div>
+          <div class="field">
+            <label>公网访问密钥（选填，局域网可留空；挂公网时防陌生人访问）</label>
+            <input id="apiTokenInput" placeholder="留空表示局域网免密直连" />
+          </div>
+          <div class="field">
+            <label>表底第 1 行（收款账号）</label>
+            <input id="bankAccountLine" />
+          </div>
+          <div class="field">
+            <label>表底第 2 行（户名 / 开户行）</label>
+            <input id="bankHolderLine" />
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+          <button class="btn btn-primary" id="saveSettingsBtn">💾 保存配置</button>
+          <button class="btn btn-blue" id="testWpsBtn">🧪 测试连通金山文档</button>
+          <button class="btn btn-light" id="syncAllWpsBtn2">🚀 把当前全部账目推送到金山文档</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>📝 金山文档 AirScript 脚本（一键复制粘贴即用）</h2>
+          <button class="btn btn-sm btn-primary" id="copyAirScriptBtn">📋 一键复制脚本</button>
+        </div>
+        <div class="field">
+          <textarea id="airscriptBox" class="code" readonly></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: iPHONE SHORTCUT & WECHAT MINIPROGRAM -->
+    <section id="tab-mobile" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>📱 方式一：iPhone 添加到桌面（秒变原生苹果 App）</h2>
+        </div>
+        <div class="step-box">
+          1. 保证 iPhone 和这台电脑连在同一个 Wi-Fi，用 <strong>Safari 浏览器</strong>打开：<br />
+          <code id="lanUrlText">http://192.168.10.167:8899</code>
+          <button class="btn btn-sm btn-light" id="copyLanUrlBtn" style="margin-left:6px;">复制地址</button><br />
+          2. 点 Safari 底部中间的 <strong>「分享按钮 ⬆️」→「添加到主屏幕」</strong>。<br />
+          3. 桌面立刻出现「懒人记账」图标，全屏打开像原生苹果软件一样，发图 3 秒入表！
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>⚡ 方式二：苹果「快捷指令」共享菜单一键记账（最懒神技！）</h2>
+        </div>
+        <div class="step-box">
+          配好后，你在<strong>微信或相册</strong>看到销售单和转账截图，直接点<strong>「分享 → 一键记账」</strong>，连 App 都不用打开！<br /><br />
+          <strong>在 iPhone「快捷指令」App 新建指令（仅 4 步）：</strong><br />
+          ① 顶部点详情 ⓘ → 打开 <strong>「在共享表单中显示」</strong> → 仅勾选 <strong>「图像」</strong>。<br />
+          ② 添加操作：<strong>「Base64 编码」</strong>（输入设为「快捷指令输入」）。<br />
+          ③ 添加操作：<strong>「获取 URL 内容」</strong>：<br />
+          &nbsp;&nbsp;• URL 填：<code id="shortcutApiUrl">http://192.168.10.167:8899/api/ingest?source=ios_shortcut&amp;format=text</code>
+          <button class="btn btn-sm btn-light" id="copyShortcutUrlBtn" style="margin-left:6px;">复制接口</button><br />
+          &nbsp;&nbsp;• 方法选 <strong>POST</strong>，请求体选 <strong>JSON</strong>，添加一个文本字段：键 <code>images_base64</code>，值选上一步的「Base64 编码」。<br />
+          ④ 添加操作：<strong>「显示结果」</strong>（或「显示通知」），传入「URL 的内容」——直接弹出完整记账汇报！
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>💬 方式三：附赠微信小程序源码（已同步生成）</h2>
+        </div>
+        <div class="step-box">
+          完整微信小程序工程已保存在本机目录：<br />
+          <code>d:\tk视频工作站\lazy_ledger_app\miniprogram\</code><br /><br />
+          • 用 <strong>微信开发者工具</strong>直接导入该目录即可预览/发体验版。<br />
+          • 开发/局域网调试时，在微信开发者工具右上角「详情 → 本地设置」勾选<strong>「不校验合法域名」</strong>，把 <code>app.js</code> 里的 <code>apiBase</code> 改为你的局域网或公网 HTTPS 地址即可在微信内直接多选照片记账！
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="tab-home"><span class="ico">📸</span><span>记账与表格</span></button>
+    <button class="nav-btn" data-tab="tab-history"><span class="ico">📜</span><span>汇报与凭证</span></button>
+    <button class="nav-btn" data-tab="tab-wps"><span class="ico">☁️</span><span>金山文档</span></button>
+    <button class="nav-btn" data-tab="tab-mobile"><span class="ico">📱</span><span>苹果/小程序</span></button>
+  </nav>
+
+  <!-- EDIT / ADD ITEM MODAL -->
+  <div class="modal-mask" id="itemModal">
+    <div class="modal-box" style="max-width:460px;">
+      <div class="card-head">
+        <h2 id="itemModalTitle">编辑明细</h2>
+        <button class="btn btn-sm btn-light" onclick="closeModal('itemModal')">关闭</button>
+      </div>
+      <input type="hidden" id="editItemId" />
+      <div class="field" style="margin-bottom:10px;">
+        <label>产品名称</label>
+        <input id="editName" placeholder="例如：乐奈爆浆芝麻丸100g白盒" />
+      </div>
+      <div class="form-grid" style="margin-bottom:10px;">
+        <div class="field">
+          <label>价格（单价）</label>
+          <input id="editPrice" type="number" step="any" placeholder="6.2" />
+        </div>
+        <div class="field">
+          <label>数量</label>
+          <input id="editQty" type="number" step="any" placeholder="5040" />
+        </div>
+      </div>
+      <div class="form-grid" style="margin-bottom:10px;">
+        <div class="field">
+          <label>单位（选填）</label>
+          <input id="editUnit" placeholder="盒 / 件 / 箱" />
+        </div>
+        <div class="field">
+          <label>下单日期（选填）</label>
+          <input id="editDate" placeholder="2026-12-22" />
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:14px;">
+        <label>备注（选填）</label>
+        <input id="editNote" placeholder="备注信息" />
+      </div>
+      <button class="btn btn-primary" id="saveItemModalBtn" style="width:100%;">保存修改</button>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX MODAL -->
+  <div class="modal-mask" id="voucherModal">
+    <div class="modal-box">
+      <div class="card-head">
+        <h2 id="voucherModalTitle">原始凭证对照</h2>
+        <button class="btn btn-sm btn-light" onclick="closeModal('voucherModal')">关闭</button>
+      </div>
+      <div id="voucherModalMeta" style="font-size:13px;color:#475569;line-height:1.6;"></div>
+      <div class="lightbox-imgs" id="voucherModalImgs"></div>
+    </div>
+  </div>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+
+    let state = { items: [], batches: [], summary: {}, settings: {}, lan_url: "" };
+    let selectedFiles = [];
+
+    const fmtMoney = (n) => {
+      const v = Number(n || 0);
+      return v.toLocaleString("zh-CN", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    };
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    // Tabs
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    async function loadLedger() {
+      const res = await fetch("/api/ledger");
+      const data = await res.json();
+      if (!data.ok) return showToast(data.error || "加载失败");
+      state = data;
+      renderAll();
+    }
+
+    async function loadAirScript() {
+      const res = await fetch("/api/wps/script");
+      const data = await res.json();
+      if (data.ok) document.getElementById("airscriptBox").value = data.script;
+    }
+
+    function renderAll() {
+      const s = state.summary || {};
+      document.getElementById("kpiTotal").textContent = "¥" + fmtMoney(s.grand_total);
+      document.getElementById("kpiCount").textContent = (s.item_count || 0) + " 条";
+      document.getElementById("kpiQty").textContent = fmtMoney(s.total_quantity);
+      document.getElementById("kpiMatched").textContent = (s.matched_batches || 0) + " 批";
+      document.getElementById("tableGrandTotal").textContent = fmtMoney(s.grand_total);
+
+      const cfg = state.settings || {};
+      document.getElementById("bankFooterBox").innerHTML =
+        `<div>${esc(cfg.bank_account_line || "")}</div><div>${esc(cfg.bank_holder_line || "")}</div>`;
+
+      // Settings form fill
+      document.getElementById("wpsWebhookUrl").value = cfg.wps_webhook_url || "";
+      document.getElementById("wpsToken").value = cfg.wps_airscript_token || "";
+      document.getElementById("wpsDocUrl").value = cfg.wps_doc_url || "";
+      document.getElementById("apiTokenInput").value = cfg.api_token || "";
+      document.getElementById("bankAccountLine").value = cfg.bank_account_line || "";
+      document.getElementById("bankHolderLine").value = cfg.bank_holder_line || "";
+
+      const openWpsBtn = document.getElementById("openWpsTopBtn");
+      if (cfg.wps_doc_url) {
+        openWpsBtn.href = cfg.wps_doc_url;
+        openWpsBtn.style.display = "inline-flex";
+      } else {
+        openWpsBtn.style.display = "none";
+      }
+
+      if (state.lan_url) {
+        document.getElementById("lanUrlText").textContent = state.lan_url;
+        document.getElementById("shortcutApiUrl").textContent = `${state.lan_url}/api/ingest?source=ios_shortcut&format=text`;
+      }
+
+      renderTable();
+      renderHistory();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("ledgerBody");
+      if (!state.items.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:28px;">暂无明细，快发一张销售单试试！</td></tr>`;
+        return;
+      }
+      const statusBadge = (it) => {
+        if (it.match_status === "matched") return `<span class="badge ok">✅ 转账一致</span>`;
+        if (it.match_status === "mismatch") return `<span class="badge warn">⚠️ 金额差异</span>`;
+        if (it.match_status === "order_only") return `<span class="badge info">📄 已录单</span>`;
+        if (it.match_status === "transfer_only") return `<span class="badge warn">💳 待补品名</span>`;
+        if (it.is_baseline) return `<span class="badge gray">模板既有</span>`;
+        return `<span class="badge gray">手动录入</span>`;
+      };
+
+      tbody.innerHTML = state.items.map((it) => {
+        const vCount = (it.vouchers || []).length;
+        const metaBits = [statusBadge(it)];
+        if (it.order_date) metaBits.push(`<span>${esc(it.order_date)}</span>`);
+        if (it.order_no) metaBits.push(`<span>#${esc(it.order_no)}</span>`);
+        if (vCount > 0) metaBits.push(`<button class="voucher-chip" onclick="showItemVouchers(${it.id})">📎 ${vCount}张凭证</button>`);
+        return `
+          <tr>
+            <td class="prod-cell">
+              <div style="font-weight:700;">${esc(it.product_name)}</div>
+              <div class="sub-meta">${metaBits.join("")}</div>
+            </td>
+            <td class="num">${fmtMoney(it.unit_price)}</td>
+            <td class="num">${fmtMoney(it.quantity)}${it.unit ? `<span style="font-size:11px;color:#64748b;margin-left:2px;">${esc(it.unit)}</span>` : ""}</td>
+            <td class="num" style="font-weight:800;color:#0f172a;">${fmtMoney(it.line_total)}</td>
+            <td>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-sm btn-light" onclick="openEditModal(${it.id})">改</button>
+                <button class="btn btn-sm btn-danger" onclick="removeItem(${it.id})">删</button>
+              </div>
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    function renderHistory() {
+      const box = document.getElementById("historyList");
+      if (!state.batches.length) {
+        box.innerHTML = `<div style="text-align:center;color:#94a3b8;padding:30px;">还没有 AI 识图入账记录，上传销售单和转账截图后会在这里自动留档汇报。</div>`;
+        return;
+      }
+      box.innerHTML = state.batches.map((b) => {
+        const thumbs = (b.vouchers || []).map((v) =>
+          `<img src="/vouchers/${encodeURIComponent(v.filename)}" alt="凭证" onclick="showBatchVouchers(${b.id})" />`
+        ).join("");
+        return `
+          <div class="batch-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <strong>批次 #${b.id} · ${esc(b.created_at)}</strong>
+              <span class="badge ${b.match_status === "matched" ? "ok" : "warn"}">${esc(b.match_note || b.match_status)}</span>
+            </div>
+            <pre class="report-pre" style="background:#f8fafc;color:#1e293b;padding:10px 12px;border-radius:10px;border:1px solid #e2e8f0;">${esc(b.report_text)}</pre>
+            ${thumbs ? `<div class="batch-thumbs">${thumbs}</div>` : ""}
+          </div>`;
+      }).join("");
+    }
+
+    // Voucher lightbox
+    window.showItemVouchers = function(itemId) {
+      const it = state.items.find((x) => x.id === itemId);
+      if (!it || !it.vouchers.length) return;
+      document.getElementById("voucherModalTitle").textContent = `凭证原图 · ${it.product_name}`;
+      document.getElementById("voucherModalMeta").innerHTML =
+        `单价 ¥${fmtMoney(it.unit_price)} × 数量 ${fmtMoney(it.quantity)} = <strong>¥${fmtMoney(it.line_total)}</strong>` +
+        (it.order_no ? ` ｜ 单号：${esc(it.order_no)}` : "") +
+        (it.transfer_amount != null ? ` ｜ 转账：¥${fmtMoney(it.transfer_amount)}（${esc(it.transfer_account || "")}）` : "");
+      document.getElementById("voucherModalImgs").innerHTML = it.vouchers.map((v) =>
+        `<div><div style="font-size:12px;color:#64748b;margin-bottom:4px;">${v.doc_type === "sales_order" ? "🧾 销售单" : v.doc_type === "transfer" ? "💸 转账记录" : "📎 凭证图"}</div><a href="/vouchers/${encodeURIComponent(v.filename)}" target="_blank"><img src="/vouchers/${encodeURIComponent(v.filename)}" /></a></div>`
+      ).join("");
+      openModal("voucherModal");
+    };
+
+    window.showBatchVouchers = function(batchId) {
+      const b = state.batches.find((x) => x.id === batchId);
+      if (!b) return;
+      document.getElementById("voucherModalTitle").textContent = `批次 #${b.id} 原始凭证`;
+      document.getElementById("voucherModalMeta").textContent = b.match_note || "";
+      document.getElementById("voucherModalImgs").innerHTML = (b.vouchers || []).map((v) =>
+        `<a href="/vouchers/${encodeURIComponent(v.filename)}" target="_blank"><img src="/vouchers/${encodeURIComponent(v.filename)}" /></a>`
+      ).join("");
+      openModal("voucherModal");
+    };
+
+    // File select / drop / paste
+    const fileInput = document.getElementById("fileInput");
+    const dropzone = document.getElementById("dropzone");
+
+    dropzone.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => {
+      addFiles(Array.from(e.target.files || []));
+      fileInput.value = "";
+    });
+    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      addFiles(Array.from(e.dataTransfer.files || []).filter((f) => f.type.startsWith("image/")));
+    });
+    document.addEventListener("paste", (e) => {
+      const imgs = [];
+      for (const item of (e.clipboardData?.items || [])) {
+        if (item.type && item.type.startsWith("image/")) {
+          const f = item.getAsFile();
+          if (f) imgs.push(f);
+        }
+      }
+      if (imgs.length) {
+        addFiles(imgs);
+        showToast(`已粘贴 ${imgs.length} 张截图`);
+      }
+    });
+
+    function addFiles(files) {
+      if (!files.length) return;
+      selectedFiles.push(...files);
+      renderPreviews();
+      if (document.getElementById("autoSubmitToggle").checked) {
+        submitSelectedFiles();
+      }
+    }
+
+    function renderPreviews() {
+      const strip = document.getElementById("previewStrip");
+      const bar = document.getElementById("uploadActions");
+      strip.innerHTML = "";
+      selectedFiles.forEach((f, idx) => {
+        const div = document.createElement("div");
+        div.className = "preview-item";
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(f);
+        const rm = document.createElement("button");
+        rm.className = "preview-rm";
+        rm.textContent = "×";
+        rm.onclick = () => { selectedFiles.splice(idx, 1); renderPreviews(); };
+        div.appendChild(img);
+        div.appendChild(rm);
+        strip.appendChild(div);
+      });
+      bar.style.display = selectedFiles.length ? "flex" : "none";
+    }
+
+    document.getElementById("clearFilesBtn").onclick = () => {
+      selectedFiles = [];
+      renderPreviews();
+    };
+
+    async function submitSelectedFiles() {
+      if (!selectedFiles.length) return showToast("请先选择图片");
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ AI 正在识别单据并核对转账...";
+      try {
+        const fd = new FormData();
+        fd.append("source", "pwa");
+        selectedFiles.forEach((f, i) => fd.append("files", f, f.name || `photo_${i+1}.jpg`));
+        const res = await fetch("/api/ingest?source=pwa", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!data.ok) {
+          showToast(data.error || "识别失败");
+          return;
+        }
+        document.getElementById("reportPre").textContent = data.report_text;
+        document.getElementById("reportBox").classList.add("show");
+        selectedFiles = [];
+        renderPreviews();
+        await loadLedger();
+        showToast("✅ 已识别入账并更新表格！");
+      } catch (e) {
+        showToast("上传失败：" + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "⚡ AI 识图填表并汇报";
+      }
+    }
+    document.getElementById("submitBtn").onclick = submitSelectedFiles;
+
+    document.getElementById("copyReportBtn").onclick = async () => {
+      await navigator.clipboard.writeText(document.getElementById("reportPre").textContent);
+      showToast("已复制汇报，可直接粘贴发微信");
+    };
+
+    // Edit / Add / Delete items
+    document.getElementById("manualAddBtn").onclick = () => {
+      document.getElementById("itemModalTitle").textContent = "手动补录一行";
+      document.getElementById("editItemId").value = "";
+      document.getElementById("editName").value = "";
+      document.getElementById("editPrice").value = "";
+      document.getElementById("editQty").value = "";
+      document.getElementById("editUnit").value = "";
+      document.getElementById("editDate").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("editNote").value = "";
+      openModal("itemModal");
+    };
+
+    window.openEditModal = function(id) {
+      const it = state.items.find((x) => x.id === id);
+      if (!it) return;
+      document.getElementById("itemModalTitle").textContent = "编辑货品明细";
+      document.getElementById("editItemId").value = String(it.id);
+      document.getElementById("editName").value = it.product_name || "";
+      document.getElementById("editPrice").value = it.unit_price ?? "";
+      document.getElementById("editQty").value = it.quantity ?? "";
+      document.getElementById("editUnit").value = it.unit || "";
+      document.getElementById("editDate").value = it.order_date || "";
+      document.getElementById("editNote").value = it.note || "";
+      openModal("itemModal");
+    };
+
+    document.getElementById("saveItemModalBtn").onclick = async () => {
+      const id = document.getElementById("editItemId").value;
+      const payload = {
+        product_name: document.getElementById("editName").value.trim(),
+        unit_price: Number(document.getElementById("editPrice").value || 0),
+        quantity: Number(document.getElementById("editQty").value || 0),
+        unit: document.getElementById("editUnit").value.trim(),
+        order_date: document.getElementById("editDate").value.trim(),
+        note: document.getElementById("editNote").value.trim(),
+      };
+      if (!payload.product_name) return showToast("请输入产品名称");
+      const url = id ? `/api/items/${id}` : "/api/items";
+      const method = id ? "PATCH" : "POST";
+      const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const data = await res.json();
+      if (!data.ok) return showToast(data.error || "保存失败");
+      closeModal("itemModal");
+      await loadLedger();
+      showToast("已保存并更新 Excel");
+    };
+
+    window.removeItem = async function(id) {
+      if (!confirm("确定从表格中删除这一行吗？")) return;
+      const res = await fetch(`/api/items/${id}`, { method: "DELETE" });
+      const data = await res.json();
+      if (data.ok) {
+        await loadLedger();
+        showToast("已删除该行");
+      }
+    };
+
+    // Settings & WPS sync
+    document.getElementById("saveSettingsBtn").onclick = async () => {
+      const payload = {
+        wps_webhook_url: document.getElementById("wpsWebhookUrl").value.trim(),
+        wps_airscript_token: document.getElementById("wpsToken").value.trim(),
+        wps_doc_url: document.getElementById("wpsDocUrl").value.trim(),
+        api_token: document.getElementById("apiTokenInput").value.trim(),
+        bank_account_line: document.getElementById("bankAccountLine").value.trim(),
+        bank_holder_line: document.getElementById("bankHolderLine").value.trim(),
+      };
+      const res = await fetch("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const data = await res.json();
+      if (data.ok) {
+        await loadLedger();
+        showToast("✅ 配置已保存！");
+      }
+    };
+
+    document.getElementById("testWpsBtn").onclick = async () => {
+      const res = await fetch("/api/wps/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          wps_webhook_url: document.getElementById("wpsWebhookUrl").value.trim(),
+          wps_airscript_token: document.getElementById("wpsToken").value.trim(),
+        }),
+      });
+      const data = await res.json();
+      showToast((data.ok ? "✅ " : "❌ ") + data.message);
+    };
+
+    async function runFullWpsSync() {
+      showToast("⏳ 正在全量推送到金山文档...");
+      const res = await fetch("/api/wps/sync-all", { method: "POST" });
+      const data = await res.json();
+      showToast((data.ok ? "✅ " : "⚠️ ") + data.message);
+      if (data.ok) await loadLedger();
+    }
+    document.getElementById("syncAllWpsBtn").onclick = runFullWpsSync;
+    document.getElementById("syncAllWpsBtn2").onclick = runFullWpsSync;
+
+    document.getElementById("copyAirScriptBtn").onclick = async () => {
+      await navigator.clipboard.writeText(document.getElementById("airscriptBox").value);
+      showToast("✅ 已复制金山文档 AirScript 脚本！");
+    };
+    document.getElementById("copyLanUrlBtn").onclick = async () => {
+      await navigator.clipboard.writeText(document.getElementById("lanUrlText").textContent);
+      showToast("已复制手机访问网址");
+    };
+    document.getElementById("copyShortcutUrlBtn").onclick = async () => {
+      await navigator.clipboard.writeText(document.getElementById("shortcutApiUrl").textContent);
+      showToast("已复制苹果快捷指令接口地址");
+    };
+
+    loadLedger();
+    loadAirScript();
+  </script>
+</body>
+</html>
