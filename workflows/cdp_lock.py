@@ -360,10 +360,23 @@ def wait_page_ready(
     workflow: str = "",
     step: str = "page_ready",
 ) -> dict:
-    """Wait patiently until skeletons/spinners vanish AND real content renders; abort immediately on CAPTCHA."""
+    """Wait patiently until blocking masks/skeletons vanish AND real content renders; abort immediately on CAPTCHA.
+
+    RSI Fix (2026-12-24):
+      TikTok Seller/Affiliate pages often keep 1-4 background `.arco-skeleton` / `[aria-busy="true"]`
+      widgets mounted in sidebars/charts permanently even after main content is 100% interactive.
+      We distinguish hard `blocking_masks` (which ALWAYS block) from `bg_loaders`:
+        - First 5.5s: require BOTH `blocking_masks == 0` AND `visible_loaders == 0`.
+        - After >=5.5s: if `blocking_masks == 0`, `sel_ok && txt_ok`, real `text_len >= max(min_text_len, 240)`
+          has stabilized across 2 consecutive polls, and target text/selector (if provided) is visibly rendered,
+          treat as ready (`ok_with_bg_loaders`) instead of burning 30s and firing false PAGE_LOAD_TIMEOUT!
+    """
     t0 = time.time()
     deadline = t0 + max(3000, int(timeout_ms)) / 1000.0
     last_snap: dict = {}
+    prev_text_len: int = -1
+    stable_polls: int = 0
+    has_explicit_target = bool(ready_selector or (ready_text_any and len(ready_text_any) > 0))
 
     while time.time() < deadline:
         if has_captcha(page):
@@ -397,27 +410,44 @@ def wait_page_ready(
                     const textLen = txt.length;
                     const loadingOnly = /^(加载中|loading\\.*|请稍候\\.*)$/i.test(txt);
                     let visibleLoaders = 0;
+                    let blockingMasks = 0;
+                    const maskSels = [
+                        '.arco-spin-mask',
+                        '[class*="loading-mask"]',
+                        '[class*="page-loading"]'
+                    ];
                     const loaderSels = [
                         '.arco-skeleton',
                         '[class*="skeleton-animation"]',
                         '[class*="skeleton-image"]',
                         '[class*="skeleton-text"]',
                         '.arco-spin-loading',
-                        '.arco-spin-mask',
-                        '[class*="loading-mask"]',
                         '[class*="pulse-loading"]',
                         '[aria-busy="true"]'
                     ];
                     const vw = window.innerWidth || 1440;
                     const vh = window.innerHeight || 900;
+                    const isVis = (el, minW, minH) => {
+                        const r = el.getBoundingClientRect();
+                        if (r.width < minW || r.height < minH) return false;
+                        if (r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) return false;
+                        const st = window.getComputedStyle(el);
+                        if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity || '1') <= 0.05) return false;
+                        return true;
+                    };
+                    for (const sel of maskSels) {
+                        for (const el of document.querySelectorAll(sel)) {
+                            if (isVis(el, 80, 80)) blockingMasks++;
+                        }
+                    }
+                    const seen = new Set();
                     for (const sel of loaderSels) {
                         for (const el of document.querySelectorAll(sel)) {
-                            const r = el.getBoundingClientRect();
-                            if (r.width < 16 || r.height < 16) continue;
-                            if (r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) continue;
-                            const st = window.getComputedStyle(el);
-                            if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity || '1') <= 0.05) continue;
-                            visibleLoaders++;
+                            if (seen.has(el)) continue;
+                            seen.add(el);
+                            // Ignore Arco wrapper containers that already hold rendered business text!
+                            if ((el.innerText || '').trim().length >= 8) continue;
+                            if (isVis(el, 28, 20)) visibleLoaders++;
                         }
                     }
                     let selOk = true;
@@ -441,6 +471,7 @@ def wait_page_ready(
                         text_len: textLen,
                         loading_only: loadingOnly,
                         visible_loaders: visibleLoaders,
+                        blocking_masks: blockingMasks,
                         sel_ok: selOk,
                         txt_ok: txtOk,
                     };
@@ -452,17 +483,35 @@ def wait_page_ready(
             )
             last_snap = snap or {}
             elapsed_ms = int((time.time() - t0) * 1000)
+            cur_len = int(last_snap.get("text_len") or 0)
+            if cur_len > 0 and prev_text_len > 0 and abs(cur_len - prev_text_len) <= 40:
+                stable_polls += 1
+            else:
+                stable_polls = 0
+            prev_text_len = cur_len
+
             rs_ok = last_snap.get("ready_state") == "complete" or (
                 last_snap.get("ready_state") == "interactive" and elapsed_ms >= 6000
             )
-            if (
+            b_masks = int(last_snap.get("blocking_masks") or 0)
+            v_loaders = int(last_snap.get("visible_loaders") or 0)
+            content_ok = (
                 rs_ok
                 and not last_snap.get("loading_only")
-                and int(last_snap.get("visible_loaders") or 0) == 0
-                and int(last_snap.get("text_len") or 0) >= int(min_text_len)
+                and b_masks == 0
+                and cur_len >= int(min_text_len)
                 and bool(last_snap.get("sel_ok", True))
                 and bool(last_snap.get("txt_ok", True))
-            ):
+            )
+            clean_ready = content_ok and v_loaders == 0
+            bg_loader_ready = (
+                content_ok
+                and v_loaders > 0
+                and elapsed_ms >= 5500
+                and stable_polls >= 2
+                and (has_explicit_target or cur_len >= max(int(min_text_len), 260))
+            )
+            if clean_ready or bg_loader_ready:
                 if settle_ms > 0:
                     try:
                         page.wait_for_timeout(int(settle_ms))
@@ -488,7 +537,7 @@ def wait_page_ready(
                 return {
                     "ready": True,
                     "captcha": False,
-                    "reason": "ok",
+                    "reason": "ok" if clean_ready else "ok_with_bg_loaders",
                     "elapsed_ms": int((time.time() - t0) * 1000),
                     **last_snap,
                 }

@@ -484,6 +484,93 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
             self.assertTrue(clip_ledger.is_rsi_blacklisted_clip("bathroom_magic_eraser_vn", clips[0]["path"], path=bl)[0])
             self.assertFalse(clip_ledger.is_rsi_blacklisted_clip("bathroom_magic_eraser_vn", clips[1]["path"], path=bl)[0])
 
+    def test_26_cdp_bg_loader_grace_and_rsi_msg_dedup(self):
+        """RSI self-heal (2026-12-24):
+        1) Volatile ms/loaders/text_len/query-strings hash to ONE RSI fingerprint (no 33x alert spam).
+        2) wait_page_ready distinguishes hard blocking_masks (must keep waiting) from permanent
+           background sidebar loaders (returns ready='ok_with_bg_loaders' once target text stabilizes)."""
+        from unittest.mock import patch
+
+        fp1 = rsi.make_fingerprint(
+            "wf6_affiliate",
+            "overview",
+            "PAGE_LOAD_TIMEOUT",
+            "PAGE_LOAD_TIMEOUT",
+            "wf6:overview",
+            "Page not ready after 25578ms (loaders=4, text_len=1669, url=https://seller-vn.tiktok.com/affiliate/platform/homepage?shop_region=VN&shop_id=111)",
+        )
+        fp2 = rsi.make_fingerprint(
+            "wf6_affiliate",
+            "overview",
+            "PAGE_LOAD_TIMEOUT",
+            "PAGE_LOAD_TIMEOUT",
+            "wf6:overview",
+            "Page not ready after 25092ms (loaders=3, text_len=1809, url=https://seller-vn.tiktok.com/affiliate/platform/homepage?shop_region=VN&shop_id=222)",
+        )
+        self.assertEqual(fp1, fp2)
+
+        import cdp_lock
+
+        class _MockPage:
+            url = "https://seller-vn.tiktok.com/affiliate/platform/homepage?shop_region=VN"
+
+            def __init__(self, blocking_masks: int):
+                self.blocking_masks = blocking_masks
+
+            def evaluate(self, script, arg=None):
+                if isinstance(arg, list):
+                    return False  # has_captcha -> False
+                return {
+                    "ready_state": "complete",
+                    "text_len": 1680,
+                    "loading_only": False,
+                    "visible_loaders": 3,
+                    "blocking_masks": self.blocking_masks,
+                    "sel_ok": True,
+                    "txt_ok": True,
+                }
+
+            def wait_for_timeout(self, ms):
+                pass
+
+        # Case A: 3 background loaders + 0 blocking masks + stabilized target text -> ready!
+        fake_clock = [1000.0]
+
+        def _tick():
+            fake_clock[0] += 2.2
+            return fake_clock[0]
+
+        with patch.object(cdp_lock.time, "time", side_effect=_tick):
+            res_ok = cdp_lock.wait_page_ready(
+                _MockPage(blocking_masks=0),
+                ready_text_any=("联盟",),
+                min_text_len=100,
+                timeout_ms=25000,
+                settle_ms=0,
+                poll_ms=1,
+            )
+        self.assertTrue(res_ok["ready"])
+        self.assertEqual(res_ok["reason"], "ok_with_bg_loaders")
+
+        # Case B: Hard blocking_masks=1 MUST still block (never falsely ready!)
+        fake_clock2 = [2000.0]
+
+        def _tick2():
+            fake_clock2[0] += 6.0
+            return fake_clock2[0]
+
+        with patch.object(cdp_lock.time, "time", side_effect=_tick2), patch.object(cdp_lock, "_inline_rsi_log"):
+            res_blk = cdp_lock.wait_page_ready(
+                _MockPage(blocking_masks=1),
+                ready_text_any=("联盟",),
+                min_text_len=100,
+                timeout_ms=15000,
+                settle_ms=0,
+                poll_ms=1,
+            )
+        self.assertFalse(res_blk["ready"])
+        self.assertEqual(res_blk["reason"], "timeout_not_ready")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

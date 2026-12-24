@@ -106,11 +106,14 @@ def _connect(db_path: Path | None = None) -> sqlite3.Connection:
 
 
 def _normalize_msg(msg: str) -> str:
-    """Strip volatile numbers/timestamps/paths so identical root causes hash to ONE fingerprint."""
+    """Strip volatile numbers/timestamps/paths/durations/query-strings so identical root causes hash to ONE fingerprint."""
     s = re.sub(r"\s+", " ", (msg or "").strip())
     s = re.sub(r"\b\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}\b", "<TS>", s)
     s = re.sub(r"\b\d{10,22}\b", "<ID>", s)
     s = re.sub(r"0x[0-9a-fA-F]+", "<HEX>", s)
+    s = re.sub(r"\b\d+(?:\.\d+)?\s*ms\b", "<MS>ms", s, flags=re.I)
+    s = re.sub(r"\b(loaders|text_len|elapsed_ms|attempt)=\d+\b", r"\1=<N>", s, flags=re.I)
+    s = re.sub(r"(https?://[^\s\)\"'\?]+)\?[^\s\)\"']*", r"\1?<Q>", s)
     return s[:180]
 
 
