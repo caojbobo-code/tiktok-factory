@@ -50,9 +50,22 @@ VIP_LOG_PATH = ROOT / "config" / "gncn_zalo_vip_requests.json"
 STATE_PATH = ROOT / "config" / "gncn_zalo_instant_reply_state.json"
 
 POLITE_ONLY_RE = re.compile(
-    r"^(ok+|oke+|okie+|dạ+|da+|vâng|vang|cảm ơn.*|cam on.*|thank.*|tks|ty|👍|❤️|❤|🙏|😊|🌸|✨|🥰|\s|\.|!)+$",
+    r"^(ok+|oke+|okie+|dạ+|da+|vâng|vang|ạ|a|nha+|nhé|nhe|shop|ơi|oi|cảm ơn.*|cam on.*|thank.*|tks|ty|👍|❤️|❤|🙏|😊|🌸|✨|🥰|\s|\.|!|,)+$",
     re.IGNORECASE,
 )
+
+SIDEBAR_TIME_RE = re.compile(
+    r"\b(?:\d+\s*(?:giây|phút|phut|giờ|gio|ngày|ngay|tuần|tuan|mins?|hrs?|hours?|days?|secs?)|vài giây|vai giay|just now|hôm qua|hom qua|yesterday|\d{1,2}:\d{2})\b",
+    re.IGNORECASE,
+)
+
+
+def _normalize_sidebar_fp(cname: str, rest: str) -> str:
+    """Strip volatile Zalo relative timestamps ('15 phút', '2 giờ', '18:41') so sidebar previews don't re-trigger 64x."""
+    s = (rest or "").replace("\u00a0", " ")
+    s = SIDEBAR_TIME_RE.sub("", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    return f"{cname}|{s[:80]}"
 
 
 def _acquire_single_instance() -> bool:
@@ -155,7 +168,7 @@ def _classify_and_build_reply(cname: str, last_in: str, ledger: dict) -> tuple[s
         )
         return "faq_reply", msg, []
 
-    # 5) Product catalog / link / reference interest ('tham khảo', 'sản phẩm gì', 'spham gì', 'mặt hàng nào', 'xin link', 'gửi sản phẩm')
+    # 5) Product catalog / link / reference interest ('tham khảo', 'sản phẩm gì', 'spham gì', 'mặt hàng nào', 'xin link', 'gửi sản phẩm', 'link của shop', 'xem trc')
     if any(k in low for k in (
         "quan tâm", "quan tam", "nhận mẫu", "nhan mau", "xin mẫu", "xin mau", "đăng ký", "dang ky",
         "ok shop", "dạ gửi", "gui e", "gửi e", "gửi chị", "gui chi", "cho e", "cho mình", "cho minh",
@@ -163,6 +176,8 @@ def _classify_and_build_reply(cname: str, last_in: str, ledger: dict) -> tuple[s
         "mặt hàng", "mat hang", "xin link", "gửi link", "gui link", "gửi sản phẩm", "gui san pham",
         "xem mẫu", "xem mau", "có những gì", "co nhung gi", "mẫu nào", "mau nao", "link vs", "link với",
         "mẫu gì", "mau gi", "những mẫu", "nhung mau", "có mẫu", "co mau", "chào shop", "chao shop",
+        "link shop", "link của shop", "link cua shop", "link sp", "gửi giúp", "gui giup",
+        "xem trc", "xem trước", "xem truoc", "xem sp", "xem sản phẩm", "xem san pham", "cho xem", "để xem", "de xem",
     )):
         if not already_nums:
             return "matched_links", zpush.build_matched_links_vi([1, 2, 3, 4, 5, 6]), [1, 2, 3, 4, 5, 6]
@@ -247,8 +262,8 @@ def run_daemon() -> int:
                     if not need_check:
                         continue
 
-                    # Skip if we ALREADY processed this exact sidebar preview string!
-                    fp_side = f"{cname}|{row.get('rest','')[:80]}"
+                    # Skip if we ALREADY processed this exact normalized sidebar preview string!
+                    fp_side = _normalize_sidebar_fp(cname, row.get("rest", ""))
                     if ledger["replied_fingerprints"].get(cname) == fp_side:
                         continue
 
@@ -328,14 +343,18 @@ def run_daemon() -> int:
                                 print(f"  ⚡ {ev}", flush=True)
                                 time.sleep(random.uniform(2.5, 4.5))
                         else:
-                            if act == "no_auto_match" and rsi is not None:
+                            clean_in = _clean_zalo_bubble_text(last_in)
+                            unm_key = f"{cname}|{clean_in[:80]}"
+                            seen_unm = ledger.setdefault("seen_unmatched", {})
+                            if act == "no_auto_match" and rsi is not None and seen_unm.get(cname) != unm_key:
                                 rsi.record_event(
                                     "gncn_zalo_instant_reply_daemon",
                                     "unmatched_creator_intent",
-                                    f"Unmatched Zalo reply from {cname}: {last_in[:120]}",
+                                    f"Unmatched Zalo reply from {cname}: {clean_in[:120]}",
                                     category="ZALO_UNMATCHED_INTENT",
                                     severity="P2",
                                 )
+                                seen_unm[cname] = unm_key
                             ledger["replied_fingerprints"][cname] = fp_side
                             zpush._save_ledger(ledger)
 

@@ -587,6 +587,31 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn("Góc Nhà Của Nàng", md)
         self.assertIn("jackcao", md)
 
+    def test_28_zalo_daemon_link_shop_polite_and_sidebar_fp_dedup(self):
+        """RSI self-heal (2026-12-24 21:15):
+        1) 'bạn gửi giúp mình link của shop để mình xem trc nhé' MUST trigger matched_links [1..6].
+        2) 'Vâng ạ' / 'Dạ vâng ạ' MUST be ignored as polite acknowledgement (0 unmatched RSI spam).
+        3) Volatile Zalo sidebar timestamps ('15 phút' vs '2 giờ') MUST hash to the exact same fp_side."""
+        import gncn_zalo_instant_reply_daemon as zdaemon
+
+        act1, reply1, nums1 = zdaemon._classify_and_build_reply(
+            "Thuỷ Đỗ",
+            "bạn gửi giúp mình link của shop để mình xem trc nhé 18:41 /-strong /-heart",
+            {"matched_links_sent": {}},
+        )
+        self.assertEqual(act1, "matched_links")
+        self.assertEqual(nums1, [1, 2, 3, 4, 5, 6])
+        self.assertIn("https://", reply1)
+
+        for polite in ("Vâng ạ 15:48 /-strong /-heart", "Dạ vâng ạ", "Ok shop ạ!"):
+            act_p, reply_p, _ = zdaemon._classify_and_build_reply("Huyen Nguyen", polite, {"matched_links_sent": {}})
+            self.assertEqual(act_p, "ignore_polite", f"Failed polite match for: {polite}")
+            self.assertEqual(reply_p, "")
+
+        fp_a = zdaemon._normalize_sidebar_fp("Huyen Nguyen", "Vâng ạ 15 phút")
+        fp_b = zdaemon._normalize_sidebar_fp("Huyen Nguyen", "Vâng ạ 2 giờ")
+        self.assertEqual(fp_a, fp_b)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
