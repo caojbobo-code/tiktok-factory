@@ -251,17 +251,44 @@ def run_wave(max_batches: int = 2, batch_size: int = 40, cdp_port: int = 9223) -
                         continue
                     batch_btn.evaluate("el => el.click()")
                     page.wait_for_timeout(1500)
-                    modal = page.locator("[role='dialog'], .arco-modal, body > div").last
-                    create_tab = modal.locator("text=创建新邀请, text=Create new invitation").first
-                    if create_tab.count() > 0:
-                        create_tab.evaluate("el => el.click()")
-                        page.wait_for_timeout(800)
-                    modal_inv_btn = modal.locator("button:text-is('邀请'), button:text-is('Invite')").last
-                    if modal_inv_btn.count() > 0:
-                        modal_inv_btn.evaluate("el => el.click()")
-                    else:
-                        page.locator("button:text-is('邀请'), button:text-is('Invite')").last.evaluate("el => el.click()")
-                    page.wait_for_url("**/target-invitation/create**", timeout=30000)
+                    # Strictly target visible dialog/modal (never match trailing `body > div` or table-row '邀请' buttons!)
+                    page.evaluate(
+                        """() => {
+                            const dialogs = Array.from(document.querySelectorAll('[role="dialog"], .arco-modal, [class*="modal"]'))
+                                .filter(d => { const r = d.getBoundingClientRect(); return r.width > 200 && r.height > 120; });
+                            const dlg = dialogs.length ? dialogs[dialogs.length - 1] : null;
+                            if (!dlg) return;
+                            const createLabels = ['创建新邀请', 'Create new invitation', '创建新定向邀请', 'New invitation'];
+                            for (const el of dlg.querySelectorAll('div, span, label, button, p')) {
+                                const t = (el.innerText || '').trim();
+                                if (createLabels.includes(t)) {
+                                    el.click();
+                                    break;
+                                }
+                            }
+                        }"""
+                    )
+                    page.wait_for_timeout(900)
+                    # Click primary confirm button strictly inside the visible dialog
+                    dlg_clicked = page.evaluate(
+                        """() => {
+                            const dialogs = Array.from(document.querySelectorAll('[role="dialog"], .arco-modal, [class*="modal"]'))
+                                .filter(d => { const r = d.getBoundingClientRect(); return r.width > 200 && r.height > 120; });
+                            const dlg = dialogs.length ? dialogs[dialogs.length - 1] : null;
+                            if (!dlg) return '';
+                            const confirmLabels = ['邀请', 'Invite', '确定', 'Confirm', '下一步', 'Next', '继续', 'Continue'];
+                            const btns = Array.from(dlg.querySelectorAll('button')).filter(b => !b.disabled && b.getBoundingClientRect().width > 20);
+                            for (const lbl of confirmLabels) {
+                                const hit = btns.find(b => (b.innerText || '').trim() === lbl);
+                                if (hit) { hit.click(); return lbl; }
+                            }
+                            const primary = btns.find(b => /primary/i.test(b.className || ''));
+                            if (primary) { primary.click(); return (primary.innerText || '').trim(); }
+                            return '';
+                        }"""
+                    )
+                    print(f"  ✓ 批量邀请弹窗确认按钮已点击：{dlg_clicked or 'direct-nav'}", flush=True)
+                    page.wait_for_url("**/target-invitation/create**", timeout=35000)
                     form_ready = wait_page_ready(
                         page,
                         ready_selector="input[placeholder*='邀请名称'], input[placeholder*='请输入名称'], input[placeholder*='invitation name'], input[placeholder*='Enter name']",

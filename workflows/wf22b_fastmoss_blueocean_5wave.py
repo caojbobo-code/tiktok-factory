@@ -357,6 +357,20 @@ def run_wave(wave_id: int, cdp_port: int = 9222, force: bool = False) -> dict[st
         daily["vip_alert"] = vip_reason
         if rsi:
             rsi.record_event("wf22b_fastmoss_5wave", "vip_expired", vip_reason, category="SESSION_EXPIRED", severity="P0")
+    else:
+        daily["vip_ok"] = True
+        daily["vip_alert"] = ""
+        if rsi:
+            try:
+                for iss in rsi.list_issues(statuses=("open", "regressed"), limit=50):
+                    if iss.get("workflow") == "wf22b_fastmoss_5wave" and iss.get("step") == "vip_expired":
+                        rsi.mark_resolved(
+                            iss["fingerprint"],
+                            "FastMoss 标准版新账号已登录核验恢复正常 (vip_ok=True)",
+                            regression_test="wf22b_fastmoss_blueocean_5wave.py --wave 1",
+                        )
+            except Exception:
+                pass
 
     wave_rec = {
         "wave_id": wave_id,
