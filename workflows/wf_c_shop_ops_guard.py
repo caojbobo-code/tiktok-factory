@@ -45,7 +45,7 @@ ALERT_PATH = ROOT / "tri_agent_hub" / "shared_files" / "C店_每日巡检与待�
 
 SAMPLE_REQ_URL = f"https://seller-vn.tiktok.com/affiliate/sample-requests?shop_region=VN&shop_id={C_SHOP_ID}"
 BUYER_IM_URL = f"https://seller-vn.tiktok.com/chat?shop_region=VN&shop_id={C_SHOP_ID}"
-PROMO_DISC_URL = f"https://seller-vn.tiktok.com/promotion/marketing-tools/seller-discount?shop_region=VN&shop_id={C_SHOP_ID}"
+PROMO_DISC_URL = f"https://seller-vn.tiktok.com/promotion/marketing-tools/management?shop_region=VN&shop_id={C_SHOP_ID}"
 
 A_CREATOR_POOLS = [
     ROOT / "config" / "gncn_store_a_beauty_home_next150.json",
