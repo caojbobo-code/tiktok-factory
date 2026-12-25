@@ -157,7 +157,7 @@
       if (location.href.includes("7495154641057121753")) {
         return { ok: false, code: -403, message: "L0安全拦截：禁止在C店执行！" };
       }
-      const endMs = String(Date.now() + Number(p.expiry_days || 35) * 86400 * 1000);
+      const endMs = String(Date.now() + Number(p.expiry_days || 14) * 86400 * 1000);
       const stdBps = Math.round(Number(p.std_comm || 15) * 100);
       const adsBps = Math.round(Number(p.ads_comm || 7) * 100);
       const prodObj = {

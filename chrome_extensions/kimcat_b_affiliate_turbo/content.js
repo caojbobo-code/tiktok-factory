@@ -279,7 +279,7 @@
       std_comm: opts.stdComm,
       ads_comm: opts.adsComm,
       free_sample: false, // STRICT ZERO FREE SAMPLE for B-shop Turbo!
-      expiry_days: 35,
+      expiry_days: 14, // 14-day auto-expiry keeps active plans safely below TikTok's 1,000 ceiling!
       zalo_phone: (STATE.bootstrap && STATE.bootstrap.zalo_phone) || "789350721",
       creator_oec_ids: list.map((c) => c.oec_id),
     });

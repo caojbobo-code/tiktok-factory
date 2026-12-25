@@ -210,6 +210,7 @@ def _save_state(st: dict[str, Any]) -> None:
 
 B_UNLIMITED_LEVELS: list[str] = ["0 级", "1 级", "2 级", "3 级", "4 级"]
 B_SHOP_ID = "7494953502464379278"
+INVITATION_EXPIRY_DAYS = 14  # Auto-expire after 14d so B-shop never hits TikTok's 1,000 active-plan ceiling!
 
 
 def _resolve_target_sku(target_sku: str) -> dict[str, Any] | None:
@@ -336,7 +337,7 @@ def _run_turbo_api_batch(page, cfg: dict[str, Any], kw: str, batch_size: int, kn
             const overlapRm = picked.length - finalList.length;
             if (!finalList.length) return {ok: false, note: 'all_overlap', overlap_removed: overlapRm};
 
-            const endMs = String(Date.now() + 35 * 86400 * 1000);
+            const endMs = String(Date.now() + Number(p.expiry_days || 14) * 86400 * 1000);
             const cRes = await postApi('/api/v1/oec/affiliate/seller/invitation_group/create', {
                 invitation_group: {
                     name: p.plan_name,
@@ -384,6 +385,7 @@ def _run_turbo_api_batch(page, cfg: dict[str, Any], kw: str, batch_size: int, kn
             "ads_comm": int(cfg["ads_comm"]),
             "keyword": kw,
             "batch_size": int(min(50, batch_size)),
+            "expiry_days": int(INVITATION_EXPIRY_DAYS),
             "known_handles": known_list,
         },
     )
@@ -946,7 +948,7 @@ def run_monday_lv58_precision_sniper(cdp_port: int = 9223, force: bool = False, 
                                         contacts_info: [{title: '', field: 42, value: '789350721', country_code: 'VN#84'}],
                                         group_type: 1,
                                         free_sample_rule: {has_free_sample: false, is_free_sample_auto_review: false},
-                                        end_time: String(Date.now() + 35 * 86400 * 1000),
+                                        end_time: String(Date.now() + Number(p.expiry_days || 14) * 86400 * 1000),
                                         product_list: [{product_id: p.pid, target_commission: p.std_comm * 100, target_ads_commission: p.ads_comm * 100}],
                                         creator_id_list: picked.map(c => ({base_info: {creator_id: '', nick_name: '', creator_oec_id: c.oec_id}})),
                                         delivery_requirements: {content_option: 1}
@@ -962,6 +964,7 @@ def run_monday_lv58_precision_sniper(cdp_port: int = 9223, force: bool = False, 
                             "rem78": rem_78, "rem56": rem_56, "cap": min(50, max_total - total_sent),
                             "plan_name": plan_name, "msg_vi": msg_vi,
                             "std_comm": int(cfg["std_comm"]), "ads_comm": int(cfg["ads_comm"]),
+                            "expiry_days": int(INVITATION_EXPIRY_DAYS),
                         },
                     )
                     if res_js.get("captcha"):

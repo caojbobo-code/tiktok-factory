@@ -861,6 +861,46 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertEqual(nums2, [1, 2, 3, 4, 5, 6])
         self.assertIn("Góc Nhà Của Nàng", rep2)
 
+    def test_38_b_shop_14d_expiry_and_5lock_zombie_plan_cleaner(self):
+        """Boss approved (2026-12-25 15:44): prevent hitting TikTok's 1,000 active target-invitation ceiling:
+        1) New B-shop zero-sample invitations expire in 14 days (both WF3H & Chrome extension).
+        2) wf3h_b_zombie_plan_cleaner hard-locks B-shop (blocks C-shop), protects ANY plan with accepted/posted/
+           sample/sales or age<14d, verifies server-side 0-impact relation guard, and is scheduled in WF0."""
+        import wf3h_b_nosample_daily_wave as wf3h
+        import wf3h_b_zombie_plan_cleaner as zc
+        import wf0_7x24_keepawake_watchdog as wf0
+
+        self.assertEqual(wf3h.INVITATION_EXPIRY_DAYS, 14)
+        ext_content = (ROOT / "chrome_extensions" / "kimcat_b_affiliate_turbo" / "content.js").read_text(encoding="utf-8")
+        ext_main = (ROOT / "chrome_extensions" / "kimcat_b_affiliate_turbo" / "main_bridge.js").read_text(encoding="utf-8")
+        self.assertIn("expiry_days: 14", ext_content)
+        self.assertIn("p.expiry_days || 14", ext_main)
+
+        ok_c, _ = zc.validate_b_shop_only("7495154641057121753")
+        self.assertFalse(ok_c, "C-shop MUST be hard-blocked in zombie cleaner!")
+        ok_b, _ = zc.validate_b_shop_only("7494953502464379278")
+        self.assertTrue(ok_b)
+
+        now_ms = 1_800_000_000_000.0
+        d16_ms = now_ms - 16.0 * 86_400_000.0
+        d5_ms = now_ms - 5.0 * 86_400_000.0
+        # Pure 16d zombie -> eligible
+        elig, _ = zc.is_pure_zombie_plan({"group_status": 1, "start_time": str(int(d16_ms)), "creator_added_cnt": 0, "creator_posted_cnt": 0, "sample_detail": {"apply_total": 0}, "product_list": [{"item_sold": "0"}]}, now_ms)
+        self.assertTrue(elig)
+        # Accepted creator >= 1 -> MUST PROTECT
+        self.assertFalse(zc.is_pure_zombie_plan({"group_status": 1, "start_time": str(int(d16_ms)), "creator_added_cnt": 1, "creator_posted_cnt": 0}, now_ms)[0])
+        # Sample request >= 1 -> MUST PROTECT
+        self.assertFalse(zc.is_pure_zombie_plan({"group_status": 1, "start_time": str(int(d16_ms)), "creator_added_cnt": 0, "sample_detail": {"apply_total": 1}}, now_ms)[0])
+        # Age < 14d -> MUST PROTECT
+        self.assertFalse(zc.is_pure_zombie_plan({"group_status": 1, "start_time": str(int(d5_ms)), "creator_added_cnt": 0}, now_ms)[0])
+        # Server relation check guard
+        self.assertTrue(zc.is_server_relation_safe({"code": 0, "has_bind_relation": False, "has_active_sample_request": False, "impact_creator_cnt": 0, "impact_product_cnt": 0})[0])
+        self.assertFalse(zc.is_server_relation_safe({"code": 0, "has_bind_relation": True, "has_active_sample_request": False, "impact_creator_cnt": 0, "impact_product_cnt": 0})[0])
+        self.assertFalse(zc.is_server_relation_safe({"code": 0, "has_bind_relation": False, "has_active_sample_request": True, "impact_creator_cnt": 0, "impact_product_cnt": 0})[0])
+        # Scheduled in WF0 & not blocked by legacy pause flag
+        self.assertIn("wf3h_b_zombie_cleaner", wf0.B_NOSAMPLE_4TRACK_JOBS)
+        self.assertNotIn("wf3h_b_zombie_cleaner", wf0.OUTREACH_CRON_JOBS)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

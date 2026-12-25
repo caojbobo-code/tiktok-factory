@@ -68,6 +68,7 @@ B_NOSAMPLE_4TRACK_JOBS = {
     "wf3h_b_boost_06_pm",
     "wf3h_b_boost_eve",
     "wf3h_b_monday_lv58_sniper",
+    "wf3h_b_zombie_cleaner",
 }
 # B店 Free-Sample Auto-Approver gate (stays paused while B店 has negative balance; only active if flag exists)
 B_SAMPLES_ENABLED_FLAG = ROOT / "config/b_shop_samples_enabled.flag"
@@ -353,6 +354,8 @@ def _run_zero_token_crons(py: str, allowed_jobs: set[str] | None = None) -> list
         ("wf3h_b_boost_eve", [(19, 50)], 15, [py, "-u", str(ROOT / "workflows/wf3h_b_nosample_daily_wave.py"), "--target-sku", "auto_evening", "--max-batches", "4", "--batch-size", "50", "--cdp-port", "9223"], r"wf3h_b_nosample_daily_wave\.py"),
         # Track 3: Monday 09:15 VN (10:15 CST) Weekly 650 Lv.5-8 Golden Quota Sniper strictly on A-shop/competitor precision pools!
         ("wf3h_b_monday_lv58_sniper", [(9, 15)], 15, [py, "-u", str(ROOT / "workflows/wf3h_b_nosample_daily_wave.py"), "--monday-lv58-sniper", "--cdp-port", "9223"], r"wf3h_b_nosample_daily_wave\.py"),
+        # B店 Zombie Plan Capacity Guard (07:50 & 18:10 VN): when active >= 880/1000, auto-close ONLY >14d 0-accept/0-post/0-sample/0-impact zombies!
+        ("wf3h_b_zombie_cleaner", [(7, 50), (18, 10)], 15, [py, "-u", str(ROOT / "workflows/wf3h_b_zombie_plan_cleaner.py"), "--apply", "--trigger-threshold", "880", "--target-active", "760", "--min-age-days", "14", "--max-close", "80", "--cdp-port", "9223"], r"wf3h_b_zombie_plan_cleaner\.py"),
         ("wf22_scout", [(9, 45), (11, 45), (13, 45), (15, 45), (17, 45)], 12, [py, "-u", str(ROOT / "workflows/wf22_standalone_cod_scout.py"), "--wave", "auto"], r"wf22_standalone_cod_scout\.py"),
         ("wf9g_pc_matrix_audit", [(10, 0)], 12, [py, "-u", str(ROOT / "workflows/wf9g_pc_matrix_gmvmax_auditor.py"), "--cdp-port", "9222"], r"wf9g_pc_matrix_gmvmax_auditor\.py"),
         ("wf9i_rolling_flash_72h", [(14, 50)], 15, [py, "-u", str(ROOT / "workflows/wf9i_rolling_flash_deal.py"), "--publish", "--hours", "72", "--cdp-port", "9222"], r"wf9i_rolling_flash_deal\.py"),
