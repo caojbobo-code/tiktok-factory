@@ -2842,11 +2842,13 @@ def main():
         y_hook_top = 104
         slim_hook = False
         zoom_strength = 1.09
+        force_single_shot_retry = False
 
         for r_idx in range(1, args.max_rounds + 1):
             ts_tag = time.strftime("%Y%m%d_%H%M%S")
             out_mp4 = out_dir / f"elite_{spec['id'].lower()}_r{r_idx}_{ts_tag}.mp4"
             sb_jpg = sb_dir / f"sb_{spec['id'].lower()}_r{r_idx}.jpg"
+            eff_v3_long = v3_mode or bool(spec.get("v3_native_long")) or force_single_shot_retry
 
             clip_usage_map = load_clip_usage(sku_dir)
             global_ledger = clip_ledger.load_ledger()
@@ -2859,7 +2861,7 @@ def main():
                     round_idx=r_idx,
                     rng=rng,
                     clip_usage=clip_usage_map,
-                    v3_native_long=v3_mode or bool(spec.get("v3_native_long")),
+                    v3_native_long=eff_v3_long,
                     sku_name=target_sku_name_init,
                     global_ledger=global_ledger,
                 )
@@ -2886,7 +2888,7 @@ def main():
                     sku_name=canon_sku,
                     auto_dirty_top=args.auto_dirty_top,
                     used_dirty_tops=used_dirty_tops,
-                    v3_native_long=v3_mode or bool(spec.get("v3_native_long")),
+                    v3_native_long=eff_v3_long,
                     audit_csv_path=audit_csv_path,
                 )
             except RuntimeError as _pre_err:
@@ -3012,13 +3014,30 @@ def main():
             if v2_res.get("l0_vetoes"):
                 try:
                     newly_bl = clip_ledger.record_audit_veto_strike(
-                        target_sku_name, clips, v2_res.get("l0_vetoes") or [],
-                        bad_frames=bad_f, video_file=out_mp4.name, strike_threshold=2,
+                        target_sku_name,
+                        clips,
+                        v2_res.get("l0_vetoes") or [],
+                        bad_frames=bad_f,
+                        summary_text=str(v2_res.get("summary_zh") or ""),
+                        video_file=out_mp4.name,
+                        strike_threshold=2,
                     )
                     if newly_bl:
                         print(f"  [RSI AUTO-QUARANTINE] Permanently blacklisted repeat L0 clips: {newly_bl}", flush=True)
                 except Exception:
                     pass
+            l1_fails = ga.get("fails") or []
+            if any("choppy_avg_shot" in str(f) for f in l1_fails):
+                # Force single-shot long-take mode on retry & swap out all multi-cut / short clips!
+                force_single_shot_retry = True
+                choppy_culprits = [
+                    c for c in clips
+                    if int(c.get("internal_cuts") or 0) >= 1 or float(c.get("dur") or 0.0) < 4.5
+                ]
+                if not choppy_culprits:
+                    choppy_culprits = sorted(clips, key=lambda c: (-int(c.get("internal_cuts") or 0), float(c.get("dur") or 99.0)))[:2]
+                for cc in choppy_culprits:
+                    slot_blacklist.add(cc["name"])
             actions = {str((d.get("action") if isinstance(d, dict) else d) or "") for d in (v2_res.get("diagnoses") or [])}
             if not ga.get("pass") or (bad_f & {1, 2, 3}) or "SWAP_HOOK_CLIP_HIGH_MOTION" in actions or sc.get("d1_hook_2s", 0) < 22:
                 slot_blacklist.add(clips[0]["name"])

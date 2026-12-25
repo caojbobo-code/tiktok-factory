@@ -1078,6 +1078,17 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         hit_n8, _ = clip_ledger.is_rsi_blacklisted_clip("nano_hair_remover_vn", "wf24b_fm_seed_7472525813552893227_06.mp4")
         self.assertTrue(hit_n8)
 
+    def test_46_wf17_choppy_retry_swaps_choppy_clips_and_forces_single_shot(self):
+        """RSI 06:15 self-heal (2026-12-26):
+        When R1 fails L1 `choppy_avg_shot`, wf17_hook_elite_studio.py must force single-shot long-take mode
+        (`force_single_shot_retry = True`) and blacklist multi-cut / short clips before R2, AND pass
+        summary_text into record_audit_veto_strike."""
+        src = (ROOT / "workflows" / "wf17_hook_elite_studio.py").read_text(encoding="utf-8")
+        self.assertIn("force_single_shot_retry = True", src)
+        self.assertIn('any("choppy_avg_shot" in str(f) for f in l1_fails)', src)
+        self.assertIn("v3_native_long=eff_v3_long", src)
+        self.assertIn('summary_text=str(v2_res.get("summary_zh") or "")', src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
