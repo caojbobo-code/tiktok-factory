@@ -217,6 +217,18 @@ def _classify_and_build_reply(cname: str, last_in: str, ledger: dict) -> tuple[s
         )
         return ("matched_links" if not already_nums else "faq_reply"), msg, ([] if already_nums else [1, 2, 3, 4, 5, 6])
 
+    # 4d) Creator tapped Zalo's single bottom link preview card (which always shows #6 dao bao) or reports link confusion
+    if any(k in low for k in (
+        "bấm vào link", "bam vao link", "vào link", "vao link", "mở link", "mo link",
+        "link thì", "link thi", "link bị", "link bi", "link chỉ", "link chi", "nó là dao", "ra dao bào",
+    )):
+        msg = (
+            "Dạ đúng rồi chị ơi, trên Zalo khi gửi nhiều link cùng 1 tin nhắn thì ô xem trước ở dưới cùng chỉ hiện riêng link cuối (Mã 6 - Dao bào Inox) ạ 🌸\n"
+            "• Chị có thể bấm trực tiếp từng dòng link Mã 1 đến Mã 5 ở ngay phía trên, HOẶC vào thẳng gian hàng Góc Nhà Của Nàng để xem đủ cả 6 mã (gộp 2–6 mẫu miễn phí 0Đ chung 1 kiện luôn ạ).\n"
+            "• Nhanh nhất chị nhắn em @ID kênh TikTok của chị để bên em gửi thẳng lời mời hợp tác 0Đ (15% + 7% Ads) vào hộp thư TikTok Shop cho chị bấm chọn nhận mẫu 1 chạm nha ✨"
+        )
+        return "faq_reply", msg, []
+
     # 5) Product catalog / link / reference interest ('tham khảo', 'sản phẩm là gì', 'sản phẩm gì', 'spham gì', 'mặt hàng nào', 'xin link', 'gửi sản phẩm', 'link của shop', 'xem trc')
     if any(k in low for k in (
         "quan tâm", "quan tam", "nhận mẫu", "nhan mau", "xin mẫu", "xin mau", "đăng ký", "dang ky",

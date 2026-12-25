@@ -125,6 +125,10 @@ def build_matched_links_vi(nums: list[int]) -> str:
     for p in picked:
         lines.append(f"• Mã {p['num']}) {p['short_vi']}")
         lines.append(f"  ID: {p['pid']} | Link: https://shop.tiktok.com/view/product/{p['pid']}?region=VN&locale=vi-VN")
+    if len(picked) > 1:
+        lines.append(
+            "(Lưu ý: Zalo chỉ hiện ảnh xem trước của link cuối cùng, bạn bấm từng dòng link mã ở trên hoặc nhắn mình @ID kênh TikTok để shop gửi thẳng lời mời 0Đ vào hộp thư TikTok Shop nhé!)"
+        )
     lines.append(
         "Bạn bấm trực tiếp link (hoặc vào TikTok Shop Nhà sáng tạo -> Sàn sản phẩm -> dán mã ID trên) để bấm Yêu cầu mẫu miễn phí giúp mình nhé, xong nhắn mình @ID kênh TikTok để bên mình vào duyệt mẫu gửi đi ngay ạ ✨"
     )

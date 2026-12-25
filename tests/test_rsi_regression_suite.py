@@ -1024,6 +1024,24 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         blocked, _why = clip_ledger.is_rsi_blacklisted_clip("crevice_brush_vn", "wf24_facebook_ads_1487738919347872_01.mp4")
         self.assertTrue(blocked)
 
+    def test_44_zalo_daemon_explains_multi_link_preview_card_confusion(self):
+        """RSI 00:15 self-heal (2026-12-26):
+        1) When a KOC already received all 6 links and taps Zalo's single bottom preview card (#6 dao bao),
+           daemon must recognize 'Em bấm vào link thì nó là dao bào a shop ơi' and explain how to tap each link or send @ID.
+        2) build_matched_links_vi with multiple items must include the Zalo single-preview disclaimer."""
+        import gncn_zalo_instant_reply_daemon as zdaem
+        import gncn_zalo_friends_c_push as zpush
+
+        ledger = {"matched_links_sent": {"Phan Mỹ Tâm": {"nums": [1, 2, 3, 4, 5, 6]}}}
+        act, msg, nums = zdaem._classify_and_build_reply("Phan Mỹ Tâm", "Em bấm vào link thì nó là dao bào a shop ơi", ledger)
+        self.assertEqual(act, "faq_reply")
+        self.assertEqual(nums, [])
+        self.assertIn("Góc Nhà Của Nàng", msg)
+        self.assertIn("@ID", msg)
+
+        multi = zpush.build_matched_links_vi([1, 2, 3, 4, 5, 6])
+        self.assertIn("Zalo chỉ hiện ảnh xem trước", multi)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
