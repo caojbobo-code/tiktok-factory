@@ -1,16 +1,18 @@
 {
   "schema_version": "3.0",
-  "updated_at_vn": "2026-12-24 21:55:00 VN",
-  "mode": "multi_framework_30_per_sku_anti_dedup",
+  "updated_at_vn": "2026-12-25 15:40:00 VN",
+  "mode": "multi_framework_6way_diverse_30_per_sku",
   "reset_timezone": "UTC+7 (Vietnam Midnight)",
-  "total_daily_target": 210,
+  "total_daily_target": 240,
   "wave_slots_per_sku": 3,
+  "half_card_max_share_pct": 30,
   "frameworks_rotated": [
-    "v3_native_long_saigon_mom",
-    "half_card_sweety_teal",
-    "half_card_bim_coral",
-    "v3_native_long_hanoi_reviewer",
-    "codex_lane_alt"
+    "comment_bubble_native",
+    "scene_demo_v3_long",
+    "unboxing_teardown_vs",
+    "one_take_hand_demo",
+    "price_anchor_pulse",
+    "half_card_remix_capped_30pct"
   ],
   "quality_gate": {
     "min_07b_score": 85,
@@ -56,18 +58,25 @@
       "priority": 5,
       "reason": "B店美妆高毛利新品，3秒蓬松强视觉钩子"
     },
+    "pu_lotion_applicator_vn": {
+      "product_id": "1739046736000812430",
+      "name_zh": "#04 纯色防水PU身体乳涂抹扑",
+      "daily_quota": 30,
+      "priority": 6,
+      "reason": "B店高毛利身体护理新品（自然流已出单），30条/品同步投流放大"
+    },
     "oval_face_sponge_vn": {
       "product_id": "1738967422904927630",
       "name_zh": "椭圆带手带洗脸扑",
       "daily_quota": 30,
-      "priority": 6,
+      "priority": 7,
       "reason": "高毛利美妆次推品，30条/品保持创意池深度"
     },
     "laptop_stand_mini_vn": {
       "product_id": "1738967337902704014",
       "name_zh": "7mm迷你折叠笔记本支架",
       "daily_quota": 30,
-      "priority": 7,
+      "priority": 8,
       "reason": "高客单3C品，配合商品卡+多框架视频双飞轮放量"
     }
   }

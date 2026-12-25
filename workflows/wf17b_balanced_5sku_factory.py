@@ -59,6 +59,32 @@ PERSONA_ROTATION = [
     "vn_saigon_bestie",
     "vn_husband_tester",
 ]
+# Boss directive (2026-12-25 16:38) + 1,092-video cross-category empirical corpus (`knowledge_base/09_*`):
+# Half-card (teal/coral) is ONLY 1 of 6 viral frameworks (strictly capped <= 30% share)!
+VIRAL_FRAMEWORK_ROTATION = [
+    "comment_bubble_native",   # 1. 评论气泡回复型 (55.2% 大盘王牌)
+    "scene_demo_v3_long",      # 2. 场景化种草5槽长镜 (65.3% 最高胜率)
+    "unboxing_teardown_vs",    # 3. 开箱避坑对比测评型 (60.9% 胜率)
+    "one_take_hand_demo",      # 4. 一镜到底手部实操型 (29.8% 大盘占比)
+    "price_anchor_pulse",      # 5. 价格锚点脉冲型 (93.3 最高信号分)
+    "half_card_remix",         # 6. 青绿/珊瑚粉半图文卡 (硬控 <= 30% 占比)
+]
+
+
+def resolve_wf17_cli_mode(orchestrator_mode: str, wave_slot: int = 0) -> str:
+    """Map orchestrator mode (`multi_framework` / `hybrid_mix`) to a VALID wf17_hook_elite_studio CLI mode.
+    Prevents the rc=2 argparse crash when passing `multi_framework` directly to wf17_hook_elite_studio!"""
+    if orchestrator_mode in ("v3_native_long", "auto"):
+        return orchestrator_mode
+    # Rotate between full-screen v3_native_long (comment bubble / scene demo / one-take) and auto (varied hook archetypes)
+    return "v3_native_long" if (wave_slot % 3 != 2) else "auto"
+
+
+def should_add_half_card(orchestrator_mode: str, wave_slot: int, safe_videos_now: int) -> int:
+    """Strictly cap half-card remix to <= 1 video on alternating waves (~20-30% share, NEVER 100%!)."""
+    if orchestrator_mode not in ("hybrid_mix", "multi_framework") or safe_videos_now < 1:
+        return 0
+    return 1 if (wave_slot % 2 == 0) else 0
 
 
 def _pick_sku_persona(sku: str, seed_idx: int) -> str:
@@ -219,6 +245,8 @@ def run_balanced_wave(
                 "--enqueue",
             ]
         else:
+            wf17_cli_mode = resolve_wf17_cli_mode(mode, wave_idx + i + done_before)
+            fw_label = VIRAL_FRAMEWORK_ROTATION[(wave_idx + i + done_before) % 5]
             cmd = [
                 sys.executable, "-u", str(ROOT / "workflows" / "wf17_hook_elite_studio.py"),
                 "--sku-dir", str(sku_dir),
@@ -228,21 +256,20 @@ def run_balanced_wave(
                 "--enqueue-sku", sku,
                 "--voice-engine", voice_engine,
                 "--persona", persona,
-                "--mode", "v3_native_long" if mode == "hybrid_mix" else mode,
+                "--mode", wf17_cli_mode,
                 "--seed-offset", str(seed_off),
                 "--min-grade", "A",
             ]
-        print(f"\n  >>> [波次 {i+1}/{len(selected)}] {sku} | 目标+{need}条 (今日 {done_before}/{daily_q}) | mode={mode} | persona={persona} | seed={seed_off} | clips={clips_n}", flush=True)
+        print(f"\n  >>> [波次 {i+1}/{len(selected)}] {sku} | 目标+{need}条 (今日 {done_before}/{daily_q}) | mode={mode} (wf17={wf17_cli_mode if mode != 'half_card_remix' else 'hc'} / fw={fw_label if mode != 'half_card_remix' else 'half_card_remix'}) | persona={persona} | seed={seed_off} | clips={clips_n}", flush=True)
         if dry_run:
             results.append({"sku": sku, "need": need, "persona": persona, "dry_run": True})
             continue
 
         t0 = time.time()
         proc = subprocess.run(cmd, cwd=str(ROOT))
-        # In hybrid_mix / multi_framework mode, diversify across Store-A half_card_remix (both teal & coral themes!)
-        # alongside v3_native_long so every SKU reaches 30+/day with genuinely diverse visual frameworks!
-        if mode in ("hybrid_mix", "multi_framework"):
-            hc_count = 2 if (mode == "multi_framework" and ammo["safe_videos_now"] >= 2) else 1
+        # Boss directive (2026-12-25 16:38): half-card teal/coral is ONLY 1 of 6 frameworks (capped <= 30% share)!
+        hc_count = should_add_half_card(mode, wave_idx + i + done_before, int(ammo.get("safe_videos_now") or 0))
+        if hc_count > 0:
             hc_cmd = [
                 sys.executable, "-u", str(ROOT / "workflows" / "wf29e_half_card_remix_studio.py"),
                 "--sku", sku,

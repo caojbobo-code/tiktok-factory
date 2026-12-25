@@ -46,13 +46,16 @@ def _set_input_value(page, el_handle, val: str) -> None:
 def create_single_sku_gmvmax(
     product_id: str,
     campaign_name: str,
-    roi_target: float = 2.2,
+    roi_target: float = 3.4,
     daily_budget_vnd: int = 100000,
     dry_run: bool = False,
     cdp_port: int = 9222,
+    allow_below_3: bool = False,
 ) -> dict:
-    if roi_target < 2.0:
-        raise ValueError(f"GUARDRAIL BLOCK: roi_target={roi_target} < 2.0 floor!")
+    # Boss Directive (2026-12-25 16:38): New-SKU GMV Max ROI floor MUST be 3.0-4.0 ("新品投产都先设置3-4吧 2容易亏钱")!
+    min_floor = 2.0 if allow_below_3 else 3.0
+    if roi_target < min_floor:
+        raise ValueError(f"GUARDRAIL BLOCK: roi_target={roi_target} < {min_floor} floor! (Boss directive: new SKUs must start at ROI 3.0-4.0)")
     if daily_budget_vnd < 50000 or daily_budget_vnd > 500000:
         raise ValueError(f"GUARDRAIL BLOCK: daily_budget_vnd={daily_budget_vnd} outside safe [50000, 500000]")
 
@@ -232,6 +235,31 @@ def create_single_sku_gmvmax(
                     pg.wait_for_timeout(3500)
                 filled["budget"] = {"old": filled["budget_box"]["old"], "now": str(daily_budget_vnd)}
 
+            # Turn OFF TikTok's default '促销日' toggle so promo-day discounts NEVER secretly drop ROI below 3.0!
+            pg.evaluate(
+                """() => {
+                    function scanBlocks(root) {
+                        const hits = [];
+                        for (const el of root.querySelectorAll('*')) {
+                            if (el.shadowRoot) hits.push(...scanBlocks(el.shadowRoot));
+                            const txt = (el.innerText || '');
+                            if (txt.includes('促销日') && (txt.includes('高意向') || txt.includes('预估总收入')) && txt.length < 400) {
+                                const sw = el.querySelector('[role="switch"], button[aria-checked], input[type="checkbox"], [class*="switch"]');
+                                if (sw) hits.push({sw, len: txt.length});
+                            }
+                        }
+                        return hits;
+                    }
+                    const hits = scanBlocks(document);
+                    if (!hits.length) return;
+                    hits.sort((a, b) => a.len - b.len);
+                    const sw = hits[0].sw;
+                    const on = sw.getAttribute('aria-checked') === 'true' || sw.checked === true || /checked|active/i.test(String(sw.className || ''));
+                    if (on) { sw.scrollIntoView({block: 'center'}); sw.click(); }
+                }"""
+            )
+            pg.wait_for_timeout(800)
+
             # Read back LIVE DOM input values + right-hand summary card BEFORE clicking Publish!
             readback = pg.evaluate(
                 """() => {
@@ -330,8 +358,9 @@ def main():
     ap = argparse.ArgumentParser(description="WF12B Create Guarded Single-SKU GMV Max Campaign")
     ap.add_argument("--product-id", required=True)
     ap.add_argument("--name", required=True)
-    ap.add_argument("--roi", type=float, default=2.2)
+    ap.add_argument("--roi", type=float, default=3.4)
     ap.add_argument("--budget", type=int, default=100000)
+    ap.add_argument("--allow-below-3", action="store_true", help="Explicit override below Boss 3.0 new-SKU ROI floor")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--cdp-port", type=int, default=9222)
     args = ap.parse_args()
@@ -342,6 +371,7 @@ def main():
         daily_budget_vnd=args.budget,
         dry_run=args.dry_run,
         cdp_port=args.cdp_port,
+        allow_below_3=args.allow_below_3,
     )
     sys.exit(0 if res.get("ok") else 1)
 

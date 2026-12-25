@@ -901,6 +901,53 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn("wf3h_b_zombie_cleaner", wf0.B_NOSAMPLE_4TRACK_JOBS)
         self.assertNotIn("wf3h_b_zombie_cleaner", wf0.OUTREACH_CRON_JOBS)
 
+    def test_39_wf5_c_vault_hard_isolation_and_pu_lotion_b_shop_mapping(self):
+        """Boss audit (2026-12-25 16:24):
+        1) WF5 must hard-block ANY C-shop E-drive reserve vault path (`07_C_Shop_GocNha_Reserve_Vault` / `C_VAULT_`).
+        2) B-shop `#04 PU涂抹扑` (`1739046736000812430`) must be wired into WF5 SKU_PRODUCT_MAP, video_daily_quota.json, and WF0."""
+        import wf5_auto_creative_uploader as wf5
+        import wf0_7x24_keepawake_watchdog as wf0
+
+        self.assertTrue(wf5.is_forbidden_c_vault_path(r"E:\TK_Video_Asset_Center\07_C_Shop_GocNha_Reserve_Vault\nano_hair_remover_vn\C_VAULT_v3_demo.mp4"))
+        self.assertTrue(wf5.is_forbidden_c_vault_path(r"D:\tmp\C_VAULT_halfcard_test.mp4"))
+        self.assertFalse(wf5.is_forbidden_c_vault_path(r"D:\tk视频工作站\products\nano_hair_remover_vn\half_card_v1\hc_hc_n01_painless_coral.mp4"))
+
+        self.assertIn("pu_lotion_applicator_vn", wf5.SKU_PRODUCT_MAP)
+        self.assertEqual(wf5.SKU_PRODUCT_MAP["pu_lotion_applicator_vn"]["product_id"], "1739046736000812430")
+        self.assertIn("pu_lotion_applicator_vn", wf5.DEFAULT_FOCUS_SKUS)
+        self.assertIn("pu_lotion_applicator_vn", wf0.CORE4_SKUS)
+
+        qcfg = json.loads((ROOT / "config" / "video_daily_quota.json").read_text(encoding="utf-8"))
+        self.assertIn("pu_lotion_applicator_vn", qcfg.get("per_sku_daily_quota") or {})
+
+    def test_40_new_sku_roi_3to4_floor_and_6framework_video_diversification(self):
+        """Boss directive (2026-12-25 16:38):
+        1) New-SKU GMV Max ROI floor >= 3.0 (prevent ROI 2.x losses).
+        2) Fix WF17B rc=2 bug (`multi_framework` must map to valid wf17 CLI modes), cap half-card <= 30%
+           (alternating waves max 1), and equip #N8/#06/#04 with >=5 distinct non-card viral frameworks."""
+        import wf17b_balanced_5sku_factory as wf17b
+        import wf17_sku_packs as packs
+        import wf12b_create_gmvmax_campaign as wf12b
+
+        # 1) New-SKU ROI floor >= 3.0
+        with self.assertRaises(ValueError):
+            wf12b.create_single_sku_gmvmax("1739227277968115086", "test", roi_target=2.2, dry_run=True)
+
+        # 2) WF17B never passes invalid `multi_framework` to wf17_hook_elite_studio
+        for slot in range(6):
+            cli_m = wf17b.resolve_wf17_cli_mode("multi_framework", slot)
+            self.assertIn(cli_m, ("v3_native_long", "auto"))
+
+        # 3) Half-card capped to alternating waves <= 1 (<=30% share across 6 waves)
+        hc_sum = sum(wf17b.should_add_half_card("multi_framework", s, 5) for s in range(6))
+        self.assertEqual(hc_sum, 3, "Half-card must trigger max 1 video on alternating waves only!")
+        self.assertGreaterEqual(len(wf17b.VIRAL_FRAMEWORK_ROTATION), 6)
+
+        # 4) #N8, #06, #04 all have >= 5 distinct non-card viral hook packs
+        for sku in ("nano_hair_remover_vn", "volume_magic_comb_vn", "pu_lotion_applicator_vn"):
+            _, hooks, _ = packs.resolve_sku_pack(sku)
+            self.assertGreaterEqual(len(hooks), 5, f"{sku} needs >=5 diverse non-card viral frameworks!")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

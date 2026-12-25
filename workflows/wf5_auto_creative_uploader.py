@@ -160,6 +160,16 @@ SKU_PRODUCT_MAP: dict[str, dict] = {
             "Răng lược êm không rối tóc, tạo độ phồng tự nhiên cả ngày dài chỉ từ 44K #chamsocda #lamdeptoc",
         ],
     },
+    "pu_lotion_applicator_vn": {
+        "product_id": "1739046736000812430",
+        "name_zh": "#04 纯色防水PU身体乳涂抹扑",
+        "caption_vi": "Mút PU cỡ đại 10x15cm thoa kem dưỡng thể chống nắng đều mịn không hút kem dính tay #bodycare",
+        "captions_vi": [
+            "Mút PU cỡ đại 10x15cm thoa kem dưỡng thể chống nắng đều mịn không hút kem dính tay #bodycare",
+            "Bôi kem body không bết dính tay, tiết kiệm kem gấp đôi nhờ miếng mút PU chống thấm #duongda",
+            "Bản cỡ đại có quai đeo tay cầm siêu êm, tán kem chống nắng toàn thân 30 giây xong #lamdep",
+        ],
+    },
 }
 
 DEFAULT_FOCUS_SKUS = [
@@ -170,7 +180,19 @@ DEFAULT_FOCUS_SKUS = [
     "bathroom_magic_eraser_vn",
     "nano_hair_remover_vn",
     "volume_magic_comb_vn",
+    "pu_lotion_applicator_vn",
 ]
+
+# L0 HARD ISOLATION: NEVER upload C-shop E-drive reserve vault files into B-shop Ads Creative Works!
+FORBIDDEN_UPLOAD_PATH_TOKENS = (
+    "07_c_shop_gocnha_reserve_vault",
+    "c_vault_",
+)
+
+
+def is_forbidden_c_vault_path(file_path: str) -> bool:
+    low = str(file_path or "").replace("\\", "/").lower()
+    return any(tok in low for tok in FORBIDDEN_UPLOAD_PATH_TOKENS)
 
 LEGACY_UPLOADED_PREFIXES = (
     "oval_face_sponge_vn_v0007_",
@@ -522,9 +544,12 @@ def run_uploader(
     by_sku: dict[str, list[dict]] = {}
     for it in items:
         s = it.get("sku", "")
+        fp = str(it.get("path", "") or "")
         if s not in allowed_skus or s not in SKU_PRODUCT_MAP:
             continue
-        if it.get("status") == "ready_to_upload" and Path(it.get("path", "")).exists():
+        if is_forbidden_c_vault_path(fp):
+            continue
+        if it.get("status") == "ready_to_upload" and Path(fp).exists():
             by_sku.setdefault(s, []).append(it)
 
     pending_total = sum(min(len(v), max_per_sku) for v in by_sku.values())
@@ -548,9 +573,12 @@ def run_uploader(
         by_sku = {}
         for it in items:
             s = it.get("sku", "")
+            fp = str(it.get("path", "") or "")
             if s not in allowed_skus or s not in SKU_PRODUCT_MAP:
                 continue
-            if it.get("status") == "ready_to_upload" and Path(it.get("path", "")).exists():
+            if is_forbidden_c_vault_path(fp):
+                continue
+            if it.get("status") == "ready_to_upload" and Path(fp).exists():
                 by_sku.setdefault(s, []).append(it)
         if not by_sku:
             print("=== ℹ️ WF5 拿到锁后队列已被前序批次清空，直接安全退出（0 重复上传） ===", flush=True)
