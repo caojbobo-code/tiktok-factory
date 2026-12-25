@@ -373,6 +373,19 @@ def run_wave(max_batches: int = 2, batch_size: int = 50, cdp_port: int = 9223, f
                     except Exception:
                         page.wait_for_timeout(3000)
 
+                    # Check if TikTok popped a puzzle slider CAPTCHA right upon clicking 发送!
+                    if has_captcha(page):
+                        captcha_hit = True
+                        results.append({
+                            "sku": cfg["sku"],
+                            "pid": pid,
+                            "keyword": kw,
+                            "plan_name": plan_name,
+                            "sent": False,
+                            "error": "点击发送后触发TikTok拼图滑块，已立即停手并进入3h冷静保护（请老板在9223顺手滑一次）",
+                        })
+                        break
+
                     overlap_removed = 0
                     if (
                         page.get_by_text("从此邀请中移除达人", exact=False).count() > 0

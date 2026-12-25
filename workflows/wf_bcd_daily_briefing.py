@@ -328,12 +328,12 @@ def collect_d_shop(day: str) -> dict[str, Any]:
 
     # Daily 5 Home Supplies scout runs today
     d5_batches_today = [
-        b for b in (daily5.get("batches") or [])
+        b for b in (daily5.get("daily_runs") or daily5.get("batches") or [])
         if isinstance(b, dict) and (_match_date(b.get("date_vn"), day) or _match_date(b.get("ts_vn"), day))
     ]
     d5_skus_today: list[str] = []
     for b in d5_batches_today:
-        for it in (b.get("items") or b.get("products") or []):
+        for it in (b.get("slugs") or b.get("items") or b.get("products") or []):
             if isinstance(it, dict):
                 d5_skus_today.append(it.get("name_zh") or it.get("slug") or "")
             elif isinstance(it, str):
@@ -343,7 +343,7 @@ def collect_d_shop(day: str) -> dict[str, Any]:
     if isinstance(funnel.get("summary"), dict) and funnel["summary"].get("total_skus"):
         live_count = max(live_count, int(funnel["summary"]["total_skus"]))
     # Reflect verified live count (17 as of 2026-12-24 after #N3 publish)
-    if live_count < 17 and any("1739336097867269427" in str(x) for x in d_ops_today):
+    if live_count < 17 and any("1739336097867269427" in str(x) for x in ops_log):
         live_count = 17
 
     return {
