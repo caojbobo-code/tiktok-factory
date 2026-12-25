@@ -910,9 +910,22 @@ class FactoryHandler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Private-Network", "true")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self._safe_write(body)
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Private-Network", "true")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def _read_json(self) -> dict:
         n = int(self.headers.get("Content-Length", "0"))
@@ -961,6 +974,13 @@ class FactoryHandler(BaseHTTPRequestHandler):
                 "pid": os.getpid(),
                 "uptime_s": round(time.time() - _SERVER_STARTED_AT, 1),
             })
+            return
+
+        if path == "/api/b_affiliate_turbo/bootstrap":
+            shop_id = (qs.get("shop_id") or [""])[0]
+            br_mod = _load_cached_mod("b_aff_turbo_bridge", ENGINE_DIR / "b_affiliate_turbo_bridge.py")
+            res = br_mod.get_bootstrap(shop_id)
+            self._send_json(res, 200 if res.get("ok") else 403)
             return
 
         if path in ("/", "/index.html"):
@@ -1114,6 +1134,18 @@ class FactoryHandler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path
         body = self._read_json()
+
+        if path == "/api/b_affiliate_turbo/log_batch":
+            br_mod = _load_cached_mod("b_aff_turbo_bridge", ENGINE_DIR / "b_affiliate_turbo_bridge.py")
+            res = br_mod.log_batch(body)
+            self._send_json(res, 200 if res.get("ok") else 400)
+            return
+
+        if path == "/api/b_affiliate_turbo/report_captcha":
+            br_mod = _load_cached_mod("b_aff_turbo_bridge", ENGINE_DIR / "b_affiliate_turbo_bridge.py")
+            res = br_mod.report_captcha(body)
+            self._send_json(res, 200 if res.get("ok") else 400)
+            return
 
         if path == "/api/sku/create":
             sku_id = "".join(c for c in body.get("sku_id", "").strip() if c.isalnum() or c in ("_", "-"))

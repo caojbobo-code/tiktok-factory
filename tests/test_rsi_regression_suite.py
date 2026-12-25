@@ -784,6 +784,39 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
             self.assertTrue(ref_rel and (ROOT / ref_rel).exists(), f"Missing real 1688 ref file: {ref_rel}")
             self.assertTrue(hero_rel and (ROOT / hero_rel).exists(), f"Missing V5 hero file: {hero_rel}")
 
+    def test_35_kimcat_b_affiliate_turbo_extension_and_api_guard(self):
+        """Boss directive (2026-12-25 14:23): custom zero-cost B-shop Affiliate Turbo Chrome Extension + WF3H Turbo API.
+        Verifies MV3 manifest/MAIN-world bridge, strict B-shop lock (C-shop 7495154641057121753 HARD-REJECTED),
+        29,000+ local cross-channel dedup bridge, zero-free-sample lock, and CAPTCHA circuit-breaker."""
+        ext_dir = ROOT / "chrome_extensions" / "kimcat_b_affiliate_turbo"
+        manifest = json.loads((ext_dir / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest.get("manifest_version"), 3)
+        cs = manifest.get("content_scripts") or []
+        self.assertTrue(any(c.get("world") == "MAIN" and "main_bridge.js" in (c.get("js") or []) for c in cs))
+        for fname in ("background.js", "main_bridge.js", "content.js", "panel.css", "icons/icon128.png"):
+            self.assertTrue((ext_dir / fname).exists(), f"Missing extension asset: {fname}")
+
+        main_js = (ext_dir / "main_bridge.js").read_text(encoding="utf-8")
+        self.assertIn("7494953502464379278", main_js)
+        self.assertIn("7495154641057121753", main_js)
+        self.assertIn("hasDomCaptcha", main_js)
+        self.assertIn("/api/v1/oec/affiliate/seller/invitation_group/create", main_js)
+        self.assertIn("target_ads_commission", main_js)
+
+        import b_affiliate_turbo_bridge as bridge
+        ok_c, _ = bridge.validate_b_shop_only("7495154641057121753")
+        self.assertFalse(ok_c, "C-shop MUST be strictly blocked by B-shop Turbo bridge!")
+        self.assertFalse(bridge.get_bootstrap("7495154641057121753").get("ok"))
+
+        boot_b = bridge.get_bootstrap("7494953502464379278")
+        self.assertTrue(boot_b.get("ok"))
+        self.assertGreaterEqual(len(boot_b.get("skus") or []), 7)
+        self.assertGreater(int(boot_b.get("known_total_unique") or 0), 1000)
+
+        wf3h_src = (ROOT / "workflows" / "wf3h_b_nosample_daily_wave.py").read_text(encoding="utf-8")
+        self.assertIn("_run_turbo_api_batch", wf3h_src)
+        self.assertIn("has_free_sample: false", wf3h_src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

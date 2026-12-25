@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "KimCat B店达人极速建联助手 (Turbo)",
+  "version": "1.0.0",
+  "description": "专供 B店 Kim Cát Tâm Điện (7494953502464379278) 的零成本原生接口达人极速建联插件：15%+7%零寄样一键发包、2.9万+历史跨渠道去重、0-4级锁定、A店精准名单导入、遇滑块秒熔断、自动回写三店日报。",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://seller-vn.tiktok.com/*",
+    "https://affiliate.tiktok.com/*",
+    "http://127.0.0.1:8788/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://seller-vn.tiktok.com/affiliate*",
+        "https://affiliate.tiktok.com/*"
+      ],
+      "js": ["main_bridge.js"],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://seller-vn.tiktok.com/affiliate*",
+        "https://affiliate.tiktok.com/*"
+      ],
+      "js": ["content.js"],
+      "css": ["panel.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

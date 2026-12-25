@@ -150,6 +150,11 @@ def ensure_cdp_browser(
     if port == 9224:
         sync_from_port = None
     exe = _find_chrome_exe()
+    ext_flags: list[str] = []
+    if port == 9223:
+        b_ext_dir = ROOT / "chrome_extensions" / "kimcat_b_affiliate_turbo"
+        if (b_ext_dir / "manifest.json").exists():
+            ext_flags = [f"--load-extension={b_ext_dir}"]
     cmd = [
         exe,
         f"--remote-debugging-port={port}",
@@ -158,6 +163,7 @@ def ensure_cdp_browser(
         "--no-default-browser-check",
         "--disable-blink-features=AutomationControlled",
         "--window-size=1440,920",
+        *ext_flags,
         *urls,
     ]
     kwargs: dict = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL, "stdin": subprocess.DEVNULL, "close_fds": True}
