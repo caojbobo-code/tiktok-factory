@@ -194,20 +194,46 @@ def _add_product_with_std_and_ads_comm(page, product_id: str, std_comm: int, ads
             pass
     add_btn.wait_for(state="visible", timeout=15000)
     add_btn.click(force=True)
-    page.wait_for_timeout(2400)
+    # Wait patiently for drawer table rows to actually render (network latency tolerance!)
+    for _ in range(16):
+        if page.locator(f"tr:has-text('{product_id}')").count() > 0:
+            break
+        if page.locator("[role='dialog'] tbody tr, .arco-drawer tbody tr, [class*='drawer'] tbody tr").count() > 0:
+            break
+        page.wait_for_timeout(600)
+    page.wait_for_timeout(800)
 
-    # Locate product row in "从店铺添加" drawer WITHOUT searching in 商品名称 box (store has ~10 active SKUs!)
+    # Locate product row in "从店铺添加" drawer — scroll smoothly OR search by product_id if on page 2!
     row = page.locator(f"tr:has-text('{product_id}')").first
     if row.count() == 0:
-        page.evaluate(
-            """() => {
-                for (const d of document.querySelectorAll('div')) {
-                    if (d.scrollHeight > d.clientHeight + 80 && d.getBoundingClientRect().x > 400) d.scrollTop = 700;
-                }
-            }"""
-        )
-        page.wait_for_timeout(800)
-        row = page.locator(f"tr:has-text('{product_id}')").first
+        for st_y in (600, 1400, 2200):
+            page.evaluate(
+                """(sy) => {
+                    for (const d of document.querySelectorAll('div')) {
+                        if (d.scrollHeight > d.clientHeight + 80 && d.getBoundingClientRect().x > 350) d.scrollTop = sy;
+                    }
+                }""",
+                st_y,
+            )
+            page.wait_for_timeout(700)
+            row = page.locator(f"tr:has-text('{product_id}')").first
+            if row.count() > 0:
+                break
+    if row.count() == 0:
+        # Fallback: type product_id into drawer search box
+        try:
+            s_inp = page.locator("[role='dialog'] input[placeholder*='商品'], [class*='drawer'] input[placeholder*='商品'], [role='dialog'] input[placeholder*='ID'], [class*='drawer'] input[placeholder*='ID'], [role='dialog'] input[placeholder*='Search'], [class*='drawer'] input[placeholder*='Search']").first
+            if s_inp.count() > 0:
+                s_inp.click(force=True)
+                s_inp.fill(product_id)
+                s_inp.press("Enter")
+                for _ in range(10):
+                    page.wait_for_timeout(600)
+                    row = page.locator(f"tr:has-text('{product_id}')").first
+                    if row.count() > 0:
+                        break
+        except Exception:
+            pass
     assert row.count() > 0, f"Product {product_id} not found in 添加商品 drawer!"
     row.scroll_into_view_if_needed()
     cb = row.locator("input[type='checkbox']").first
