@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-25 20:17:50 VN",
+  "updated_at": "2026-12-26 02:18:50 VN",
   "global": {
     "sha256s": {},
     "filenames": {},
@@ -37,6 +37,11 @@
           "reason": "wrong_product_pink_microfiber_rag",
           "actor": "rsi_heal_wave1",
           "ts_vn": "2026-12-24 12:52:57 VN"
+        },
+        "771351718": {
+          "reason": "rsi_0315_baked_13000d_2lop_product_card_4x_cloned_video",
+          "actor": "rsi_0315_autoheal",
+          "ts_vn": "2026-12-26 02:18:50 VN"
         }
       },
       "strikes": {
@@ -79,6 +84,26 @@
             "hc_hc_d01_red_net_bacteria_20261225_083359.mp4"
           ],
           "last_ts_vn": "2026-12-25 08:34:12 VN"
+        },
+        "wf24b_fm_seed_7706141677987171604_02.mp4": {
+          "count": 1,
+          "codes": [
+            "PRICE_MISMATCH"
+          ],
+          "videos": [
+            "hc_hc_d01_red_net_bacteria_20261226_004025.mp4"
+          ],
+          "last_ts_vn": "2026-12-26 00:40:37 VN"
+        },
+        "clean_tt_geeannfinds_7713868706874445077_ai_02_closeup.mp4": {
+          "count": 1,
+          "codes": [
+            "PRICE_MISMATCH"
+          ],
+          "videos": [
+            "hc_hc_d01_red_net_bacteria_20261226_004025.mp4"
+          ],
+          "last_ts_vn": "2026-12-26 00:40:37 VN"
         }
       }
     },
@@ -141,6 +166,11 @@
           "reason": "auto_strike(WRONG_PRODUCT) x2",
           "actor": "rsi_auto_strike",
           "ts_vn": "2026-12-25 18:41:11 VN"
+        },
+        "735558efa854d124730fe1c6903608382c68336cd1c7bff6ac24508f6b855797": {
+          "reason": "auto_strike(WRONG_PRODUCT) x2",
+          "actor": "rsi_auto_strike",
+          "ts_vn": "2026-12-26 01:31:50 VN"
         }
       },
       "filenames": {
@@ -153,9 +183,65 @@
           "reason": "auto_strike(WRONG_PRODUCT) x2",
           "actor": "rsi_auto_strike",
           "ts_vn": "2026-12-25 18:41:11 VN"
+        },
+        "wf24b_fm_seed_7656040201583709461_02.mp4": {
+          "reason": "auto_strike(WRONG_PRODUCT) x2",
+          "actor": "rsi_auto_strike",
+          "ts_vn": "2026-12-26 01:31:50 VN"
         }
       },
-      "source_prefixes": {},
+      "source_prefixes": {
+        "wf24b_fm_seed_7700813214363208978": {
+          "reason": "rsi_0315_4x_av_wrong_product_n8",
+          "actor": "rsi_0315_autoheal",
+          "ts_vn": "2026-12-26 02:18:50 VN"
+        },
+        "wf24b_meta_adlib_fbx_c8f249f52e8352": {
+          "reason": "rsi_0315_4x_av_wrong_product_french_shein_dog",
+          "actor": "rsi_0315_autoheal",
+          "ts_vn": "2026-12-26 02:18:50 VN"
+        },
+        "wf24b_fm_seed_7616986585774476565": {
+          "reason": "rsi_0315_4x_av_wrong_product_n8",
+          "actor": "rsi_0315_autoheal",
+          "ts_vn": "2026-12-26 02:18:50 VN"
+        },
+        "wf24b_fm_seed_7472525813552893227": {
+          "reason": "rsi_0315_pink_wax_hair_removal_wrong_product",
+          "actor": "rsi_0315_autoheal",
+          "ts_vn": "2026-12-26 02:18:50 VN"
+        },
+        "wf24b_meta_adlib_fbx_db7cb064522d5c": {
+          "reason": "rsi_0315_street_reaction_rs_watermark_non_vn",
+          "actor": "rsi_0315_autoheal",
+          "ts_vn": "2026-12-26 02:18:50 VN"
+        },
+        "wf24b_fm_seed_7656040201583709461": {
+          "reason": "rsi_0315_wrong_product_eyebrow_razor_and_comb",
+          "actor": "rsi_0315_autoheal",
+          "ts_vn": "2026-12-26 02:18:50 VN"
+        },
+        "wf24b_fm_seed_7414951228221771014": {
+          "reason": "rsi_0315_2x_wrong_product_n8",
+          "actor": "rsi_0315_autoheal",
+          "ts_vn": "2026-12-26 02:18:50 VN"
+        },
+        "wf24b_fm_seed_7140279575065480454": {
+          "reason": "rsi_0315_2x_wrong_product_n8",
+          "actor": "rsi_0315_autoheal",
+          "ts_vn": "2026-12-26 02:18:50 VN"
+        },
+        "wf24b_fm_seed_7102195805628665134": {
+          "reason": "rsi_0315_2x_av_mismatch_french_shein_dog",
+          "actor": "rsi_0315_autoheal",
+          "ts_vn": "2026-12-26 02:18:50 VN"
+        },
+        "wf24b_meta_adlib_fbx_a1be398937db1f": {
+          "reason": "rsi_0315_2x_av_mismatch_french_shein_dog",
+          "actor": "rsi_0315_autoheal",
+          "ts_vn": "2026-12-26 02:18:50 VN"
+        }
+      },
       "strikes": {
         "wf24b_fm_seed_7119786777627462917_02.mp4": {
           "count": 1,
@@ -258,13 +344,70 @@
             "elite_n03_combo_value_reusable_r1_20261225_194039.mp4"
           ],
           "last_ts_vn": "2026-12-25 18:41:11 VN"
+        },
+        "wf24b_fm_seed_7656040201583709461_02.mp4": {
+          "count": 2,
+          "codes": [
+            "WRONG_PRODUCT"
+          ],
+          "videos": [
+            "elite_n03_combo_value_reusable_r1_20261226_014741.mp4",
+            "elite_n01_painless_rub_proof_r1_20261226_023136.mp4"
+          ],
+          "last_ts_vn": "2026-12-26 01:31:50 VN"
+        },
+        "wf24b_fm_seed_7414951228221771014_04.mp4": {
+          "count": 1,
+          "codes": [
+            "WRONG_PRODUCT"
+          ],
+          "videos": [
+            "elite_n03_combo_value_reusable_r1_20261226_014741.mp4"
+          ],
+          "last_ts_vn": "2026-12-26 00:48:20 VN"
+        },
+        "wf24b_fm_seed_7102195805628665134_03.mp4": {
+          "count": 1,
+          "codes": [
+            "WRONG_PRODUCT"
+          ],
+          "videos": [
+            "elite_n03_combo_value_reusable_r2_20261226_014820.mp4"
+          ],
+          "last_ts_vn": "2026-12-26 00:48:35 VN"
+        },
+        "wf24b_meta_adlib_fbx_a1be398937db1f_01.mp4": {
+          "count": 1,
+          "codes": [
+            "WRONG_PRODUCT"
+          ],
+          "videos": [
+            "elite_n03_combo_value_reusable_r2_20261226_014820.mp4"
+          ],
+          "last_ts_vn": "2026-12-26 00:48:35 VN"
+        },
+        "wf24b_fm_seed_7140279575065480454_01.mp4": {
+          "count": 1,
+          "codes": [
+            "WRONG_PRODUCT"
+          ],
+          "videos": [
+            "elite_n01_painless_rub_proof_r1_20261226_023136.mp4"
+          ],
+          "last_ts_vn": "2026-12-26 01:31:50 VN"
         }
       }
     },
     "pu_lotion_applicator_vn": {
       "sha256s": {},
       "filenames": {},
-      "source_prefixes": {},
+      "source_prefixes": {
+        "wf24_facebook_ads_1313426287265503": {
+          "reason": "rsi_0315_2x_audio_visual_mismatch_pu",
+          "actor": "rsi_0315_autoheal",
+          "ts_vn": "2026-12-26 02:18:50 VN"
+        }
+      },
       "strikes": {
         "wf24b_fm_seed_7718441691727793416_01.mp4": {
           "count": 1,
@@ -285,6 +428,26 @@
             "elite_v30_nonstick_husband_r1_20261225_003144.mp4"
           ],
           "last_ts_vn": "2026-12-24 23:32:09 VN"
+        },
+        "wf24_facebook_ads_1313426287265503_01.mp4": {
+          "count": 1,
+          "codes": [
+            "WRONG_PRODUCT"
+          ],
+          "videos": [
+            "elite_pu01_no_sticky_hands_r1_20261225_233024.mp4"
+          ],
+          "last_ts_vn": "2026-12-25 22:30:38 VN"
+        },
+        "wf24_facebook_ads_962364759213325_03.mp4": {
+          "count": 1,
+          "codes": [
+            "WRONG_PRODUCT"
+          ],
+          "videos": [
+            "elite_pu01_no_sticky_hands_r1_20261225_233024.mp4"
+          ],
+          "last_ts_vn": "2026-12-25 22:30:38 VN"
         }
       }
     },
@@ -296,9 +459,41 @@
           "reason": "rsi_2115_audio_visual_mismatch_5x_repeat_offender",
           "actor": "rsi_2115_autoheal",
           "ts_vn": "2026-12-25 20:17:50 VN"
+        },
+        "wf24_facebook_ads_2163706617855688": {
+          "reason": "rsi_0315_3x_audio_visual_mismatch_crevice",
+          "actor": "rsi_0315_autoheal",
+          "ts_vn": "2026-12-26 02:18:50 VN"
         }
       },
       "strikes": {}
+    },
+    "bathroom_magic_eraser_vn": {
+      "sha256s": {},
+      "filenames": {},
+      "source_prefixes": {},
+      "strikes": {
+        "wf24b_fm_seed_7211540535012560170_04.mp4": {
+          "count": 1,
+          "codes": [
+            "WRONG_PRODUCT"
+          ],
+          "videos": [
+            "elite_m03_no_chemical_safe_r1_20261226_013337.mp4"
+          ],
+          "last_ts_vn": "2026-12-26 00:34:19 VN"
+        },
+        "wf24b_fm_seed_7633611815905185044_04.mp4": {
+          "count": 1,
+          "codes": [
+            "WRONG_PRODUCT"
+          ],
+          "videos": [
+            "elite_m03_no_chemical_safe_r1_20261226_013337.mp4"
+          ],
+          "last_ts_vn": "2026-12-26 00:34:19 VN"
+        }
+      }
     }
   }
 }

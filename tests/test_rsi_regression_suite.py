@@ -1042,6 +1042,42 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         multi = zpush.build_matched_links_vi([1, 2, 3, 4, 5, 6])
         self.assertIn("Zalo chỉ hiện ảnh xem trước", multi)
 
+    def test_45_rsi_strike_parses_tail_frame_and_wf29e_logs_used_clips(self):
+        """RSI 03:15 self-heal (2026-12-26):
+        1) record_audit_veto_strike must parse tail frame (#12 / 尾帧) from summary_text and strike tail slot on PRICE_MISMATCH
+           instead of falsely striking slot 0-1 hook clips.
+        2) wf29e_half_card_remix_studio.py must pass used clip names into audit_video_v2 meta['clips'] & summary_text.
+        3) All 4 clones of 13.000₫ dishcloth video (771351718) & top dirty nano_hair_remover clips must be quarantined."""
+        with tempfile.TemporaryDirectory() as td:
+            bl = Path(td) / "bl_tail.json"
+            fake_clips = [{"path": Path(f"slot_{i}.mp4")} for i in range(6)]
+            # Strike 1 & 2 with tail-frame hint in summary_text -> must ban slot_5.mp4, NOT slot_0.mp4!
+            clip_ledger.record_audit_veto_strike(
+                "dishcloth_zero_vn", fake_clips, [{"code": "PRICE_MISMATCH"}],
+                summary_text="尾帧#12出现了已废弃的旧价格13.000đ", strike_threshold=2, path=bl
+            )
+            banned = clip_ledger.record_audit_veto_strike(
+                "dishcloth_zero_vn", fake_clips, [{"code": "PRICE_MISMATCH"}],
+                summary_text="尾帧#12出现了已废弃的旧价格13.000đ", strike_threshold=2, path=bl
+            )
+            self.assertIn("slot_5.mp4", banned)
+            self.assertNotIn("slot_0.mp4", banned)
+
+        wf29e_src = (ROOT / "workflows" / "wf29e_half_card_remix_studio.py").read_text(encoding="utf-8")
+        self.assertIn('"clips": [Path(c["path"]).name for c in clips]', wf29e_src)
+        self.assertIn('summary_text=str(v2_res.get("summary_zh") or "")', wf29e_src)
+
+        # Verify all 4 cloned prefixes of dirty 13.000₫ dishcloth video & key dirty #N8 clips are quarantined
+        for clone in (
+            "wf24b_arc_0628e75c_fm_viral_77135171866_05.mp4",
+            "wf24b_arc_ad6a90b0_fm_viral_77135171866_02.mp4",
+            "wf24b_tt_aff_7713517186681179444_05.mp4",
+        ):
+            hit, _ = clip_ledger.is_rsi_blacklisted_clip("dishcloth_zero_vn", clone)
+            self.assertTrue(hit, f"Dirty 13K dishcloth clone must be quarantined: {clone}")
+        hit_n8, _ = clip_ledger.is_rsi_blacklisted_clip("nano_hair_remover_vn", "wf24b_fm_seed_7472525813552893227_06.mp4")
+        self.assertTrue(hit_n8)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

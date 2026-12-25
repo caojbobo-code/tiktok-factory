@@ -884,6 +884,7 @@ def render_one_half_card_video(
                 "caption_vi": pack["caption_vi"],
                 "script_vi": " ".join(pack["beats"]),
                 "render_mode": "half_card_remix",
+                "clips": [Path(c["path"]).name for c in clips],
             },
             check_caption_dedup=False,
             save_to_lab=True,
@@ -928,7 +929,13 @@ def render_one_half_card_video(
                 try:
                     bad_f = (v2_res.get("l2_vlm") or {}).get("bad_frames") or []
                     clip_ledger.record_audit_veto_strike(
-                        sku_name, clips, vetoes, bad_frames=bad_f, video_file=out_mp4.name, strike_threshold=2
+                        sku_name,
+                        clips,
+                        vetoes,
+                        bad_frames=bad_f,
+                        summary_text=str(v2_res.get("summary_zh") or ""),
+                        video_file=out_mp4.name,
+                        strike_threshold=2,
                     )
                 except Exception:
                     pass

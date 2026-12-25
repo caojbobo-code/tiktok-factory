@@ -33,6 +33,7 @@ from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import time
 from typing import Any
@@ -220,6 +221,7 @@ def record_audit_veto_strike(
     l0_vetoes: list[Any],
     *,
     bad_frames: list[int] | set[int] | None = None,
+    summary_text: str = "",
     video_file: str = "",
     strike_threshold: int = 2,
     path: Path | None = None,
@@ -236,11 +238,20 @@ def record_audit_veto_strike(
     if not severe or not clips:
         return []
 
-    # Map bad_frames (1..12) to clip indices; if none supplied, strike slots 0 and 1 conservatively
+    # Map bad_frames (1..12) to clip indices; also parse frame hints from VLM summary_text (e.g. 尾帧#12 / 第9帧)
     n_clips = len(clips)
+    inferred_frames: list[int] = list(bad_frames or [])
+    if not inferred_frames and summary_text:
+        for m in re.findall(r"(?:尾帧|第|帧)\s*#?\s*(\d{1,2})", str(summary_text)):
+            fi = int(m)
+            if 1 <= fi <= 12:
+                inferred_frames.append(fi)
+        if not inferred_frames and any(k in str(summary_text) for k in ("尾帧", "末尾", "最后1帧", "最后一帧")):
+            inferred_frames.append(12)
+
     target_indices: set[int] = set()
-    if bad_frames:
-        for bf in bad_frames:
+    if inferred_frames:
+        for bf in inferred_frames:
             try:
                 f_i = max(1, min(12, int(bf)))
                 ci = min(n_clips - 1, int((f_i - 1) * n_clips / 12.0))
@@ -248,7 +259,10 @@ def record_audit_veto_strike(
             except Exception:
                 pass
     if not target_indices:
-        target_indices = {0, 1} if n_clips >= 2 else {0}
+        if any(c in ("PRICE_MISMATCH", "PERSISTENT_CORNER_CARD_OCCLUSION") for c in severe):
+            target_indices = {n_clips - 1} if n_clips >= 1 else {0}
+        else:
+            target_indices = {0, 1} if n_clips >= 2 else {0}
 
     data = load_rsi_blacklist(path)
     b = _ensure_bl_bucket(data, sku)
