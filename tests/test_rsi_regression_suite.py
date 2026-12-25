@@ -948,6 +948,36 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
             _, hooks, _ = packs.resolve_sku_pack(sku)
             self.assertGreaterEqual(len(hooks), 5, f"{sku} needs >=5 diverse non-card viral frameworks!")
 
+    def test_41_wf22b_fastmoss_auto_relogin_no_hardcoded_secrets(self):
+        """RSI 18:15 self-heal (2026-12-25):
+        1) wf22b_fastmoss_blueocean_5wave.py must auto-relogin from gitignored local config/fastmoss.json
+           when single-device session drops, using goto_and_wait_ready + strict has_captcha circuit-breaker.
+        2) config/fastmoss.json must remain gitignored and ZERO local password may appear in tracked files."""
+        import wf22b_fastmoss_blueocean_5wave as wf22b
+
+        src = (ROOT / "workflows" / "wf22b_fastmoss_blueocean_5wave.py").read_text(encoding="utf-8")
+        self.assertTrue(callable(getattr(wf22b, "load_fastmoss_creds", None)))
+        self.assertTrue(callable(getattr(wf22b, "attempt_fastmoss_auto_login", None)))
+        self.assertIn("goto_and_wait_ready", src)
+        self.assertIn("has_captcha", src)
+        self.assertIn("creds_newer", src)
+
+        gi = (ROOT / ".gitignore").read_text(encoding="utf-8")
+        self.assertIn("config/fastmoss.json", gi)
+
+        # Ensure local credentials never leak into tracked code/docs
+        creds = wf22b.load_fastmoss_creds()
+        pwd = str(creds.get("password") or "").strip()
+        if pwd:
+            for rel in (
+                "workflows/wf22b_fastmoss_blueocean_5wave.py",
+                "AGENTS.md",
+                "knowledge_base/00_老板指令与全局上下文记忆库.md",
+            ):
+                p = ROOT / rel
+                if p.exists():
+                    self.assertNotIn(pwd, p.read_text(encoding="utf-8"), f"Secret leaked into tracked file {rel}!")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

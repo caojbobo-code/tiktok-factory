@@ -36,7 +36,7 @@ try:
     import silent_win  # noqa: F401
 except Exception:
     pass
-from cdp_lock import acquire_cdp_lock, ensure_cdp_browser  # noqa: E402
+from cdp_lock import acquire_cdp_lock, ensure_cdp_browser, goto_and_wait_ready, has_captcha  # noqa: E402
 try:
     import rsi_telemetry as rsi  # noqa: E402
 except Exception:
@@ -44,6 +44,7 @@ except Exception:
 
 VN_TZ = timezone(timedelta(hours=7))
 STATE_PATH = ROOT / "config" / "fastmoss_5wave_state.json"
+CREDS_PATH = ROOT / "config" / "fastmoss.json"
 REPORT_MD = ROOT / "tri_agent_hub" / "shared_files" / "FastMoss_每日5轮蓝海选品汇总_latest.md"
 REPORT_XLSX = ROOT / "tri_agent_hub" / "shared_files" / "FastMoss_每日5轮蓝海选品汇总_latest.xlsx"
 E_SCOUT_DIR = Path(r"E:\TK_Video_Asset_Center\06_Daily_Scouting_Reports")
@@ -111,6 +112,128 @@ def _today_tag() -> str:
 
 def _daily_file() -> Path:
     return ROOT / "config" / f"fastmoss_5wave_daily_{_today_tag()}.json"
+
+
+def load_fastmoss_creds() -> dict[str, Any]:
+    """Load FastMoss credentials strictly from gitignored local `config/fastmoss.json` (never hardcoded!)."""
+    if not CREDS_PATH.exists():
+        return {}
+    try:
+        data = json.loads(CREDS_PATH.read_text(encoding="utf-8"))
+        if isinstance(data, dict) and data.get("phone") and data.get("password"):
+            return data
+    except Exception:
+        pass
+    return {}
+
+
+def attempt_fastmoss_auto_login(page, creds: dict[str, Any]) -> dict[str, Any]:
+    """Re-authenticate FastMoss on Chrome 9222 when single-device session drops.
+    Follows Boss's exact documented path: https://www.fastmoss.com/zh -> 登录/注册 -> 手机号登录/注册 -> 密码登录 (+86).
+    Strict CAPTCHA circuit-breaker: if any slider/CAPTCHA is detected, halts immediately without bypassing."""
+    phone = str(creds.get("phone") or "").strip()
+    password = str(creds.get("password") or "").strip()
+    login_url = str(creds.get("login_url") or "https://www.fastmoss.com/zh").strip()
+    if not phone or not password:
+        return {"ok": False, "captcha": False, "reason": "missing_local_creds"}
+
+    try:
+        goto_and_wait_ready(
+            page,
+            login_url,
+            ready_text_any=("FastMoss", "登录", "注册", "工作台", "商品"),
+            nav_timeout_ms=30000,
+            ready_timeout_ms=20000,
+        )
+        page.wait_for_timeout(1500)
+        if has_captcha(page):
+            return {"ok": False, "captcha": True, "reason": "captcha_on_home"}
+
+        body0 = page.evaluate("() => (document.body.innerText || '').slice(0, 1500)") or ""
+        if any(b in body0 for b in ("标准版", "专业版", "旗舰版")) and ("登录/注册" not in body0) and ("注册/登录" not in body0):
+            return {"ok": True, "captcha": False, "reason": "already_logged_in"}
+
+        # Step 1: Click 登录/注册 or 注册/登录
+        for lbl in ("注册/登录", "登录/注册", "立即登录", "登录"):
+            loc = page.get_by_text(lbl, exact=True)
+            if loc.count() > 0:
+                try:
+                    loc.first.click(timeout=3000)
+                    page.wait_for_timeout(1500)
+                    break
+                except Exception:
+                    pass
+
+        # Step 2: Click 手机号登录/注册 if modal shows method chooser
+        for lbl in ("手机号登录/注册", "手机号登录", "手机登录"):
+            loc = page.get_by_text(lbl, exact=False)
+            if loc.count() > 0:
+                try:
+                    loc.first.click(timeout=2500)
+                    page.wait_for_timeout(1000)
+                    break
+                except Exception:
+                    pass
+
+        # Step 3: Switch to 密码登录 tab
+        for lbl in ("密码登录", "账号密码登录"):
+            loc = page.get_by_text(lbl, exact=True)
+            if loc.count() > 0:
+                try:
+                    loc.first.click(timeout=2500)
+                    page.wait_for_timeout(1000)
+                    break
+                except Exception:
+                    pass
+
+        if has_captcha(page):
+            return {"ok": False, "captcha": True, "reason": "captcha_in_login_modal"}
+
+        # Step 4: Fill phone & password
+        phone_inp = page.locator("input[placeholder*='手机'], input[placeholder*='Phone'], input[type='tel'], input[name*='phone']").first
+        pwd_inp = page.locator("input[type='password']").first
+        if phone_inp.count() == 0 or pwd_inp.count() == 0:
+            return {"ok": False, "captcha": False, "reason": "login_inputs_not_found"}
+
+        phone_inp.fill(phone)
+        page.wait_for_timeout(400)
+        pwd_inp.fill(password)
+        page.wait_for_timeout(400)
+
+        # Ensure agreement checkbox is checked if present inside modal
+        try:
+            cb = page.locator("input[type='checkbox']").first
+            if cb.count() > 0 and not cb.is_checked():
+                cb.click(force=True, timeout=1500)
+                page.wait_for_timeout(300)
+        except Exception:
+            pass
+
+        # Step 5: Click submit 登录 button (prefer primary modal button)
+        submitted = False
+        for btn_sel in ("button[type='submit']", "button:has-text('登录')", "button:has-text('立即登录')"):
+            btns = page.locator(btn_sel)
+            if btns.count() > 0:
+                try:
+                    btns.last.click(timeout=3000)
+                    submitted = True
+                    break
+                except Exception:
+                    pass
+        if not submitted:
+            pwd_inp.press("Enter")
+
+        page.wait_for_timeout(4500)
+        if has_captcha(page):
+            return {"ok": False, "captcha": True, "reason": "captcha_after_submit"}
+
+        body1 = page.evaluate("() => (document.body.innerText || '').slice(0, 1800)") or ""
+        logged_ok = any(b in body1 for b in ("标准版", "专业版", "旗舰版")) or (
+            ("登录/注册" not in body1) and ("注册/登录" not in body1) and ("您当前是游客" not in body1)
+        )
+        return {"ok": bool(logged_ok), "captcha": False, "reason": "logged_in" if logged_ok else "still_guest_after_submit"}
+    except Exception as exc:
+        return {"ok": False, "captcha": False, "reason": f"exc:{str(exc)[:120]}"}
 
 
 def _parse_num(val: Any) -> float:
@@ -244,7 +367,8 @@ def run_wave(wave_id: int, cdp_port: int = 9222, force: bool = False) -> dict[st
     if (not force) and STATE_PATH.exists():
         try:
             prev_st = json.loads(STATE_PATH.read_text(encoding="utf-8"))
-            if prev_st.get("vip_ok") is False:
+            creds_newer = CREDS_PATH.exists() and (CREDS_PATH.stat().st_mtime > STATE_PATH.stat().st_mtime)
+            if prev_st.get("vip_ok") is False and not creds_newer:
                 age_s = time.time() - STATE_PATH.stat().st_mtime
                 if age_s < 4 * 3600:
                     skip = {
@@ -280,20 +404,61 @@ def run_wave(wave_id: int, cdp_port: int = 9222, force: bool = False) -> dict[st
                                 pass
 
                 page.on("response", _on_resp)
+                auto_login_tried = False
                 for url in [cfg["url"], *cfg.get("fallback_urls", [])]:
                     try:
-                        page.goto(url, wait_until="domcontentloaded", timeout=35000)
+                        goto_and_wait_ready(
+                            page,
+                            url,
+                            ready_text_any=("FastMoss", "商品", "新品榜", "销量榜", "登录"),
+                            nav_timeout_ms=35000,
+                            ready_timeout_ms=22000,
+                        )
+                    except TypeError:
+                        raise
                     except Exception:
                         pass
-                    page.wait_for_timeout(4500)
+                    page.wait_for_timeout(3000)
                     body_txt = (page.evaluate("() => (document.body.innerText || '').slice(0, 1800)") or "")
                     low_b = body_txt.lower()
                     has_paid_badge = any(b in body_txt for b in ("标准版", "专业版", "旗舰版"))
-                    if (not has_paid_badge) and any(tok.lower() in low_b for tok in VIP_EXPIRED_TOKENS):
-                        if ("您当前是游客" in body_txt) or ("会员已过期" in body_txt) or ("试用已结束" in body_txt) or ("登录/注册" in body_txt) or ("普通版用户" in body_txt):
-                            vip_expired = True
-                            vip_reason = "检测到 FastMoss 会员到期或登录失效，请老板更换新账号！"
-                            break
+                    guest_hit = (not has_paid_badge) and any(tok.lower() in low_b for tok in VIP_EXPIRED_TOKENS) and (
+                        ("您当前是游客" in body_txt) or ("会员已过期" in body_txt) or ("试用已结束" in body_txt) or ("登录/注册" in body_txt) or ("普通版用户" in body_txt)
+                    )
+                    if guest_hit and not auto_login_tried:
+                        auto_login_tried = True
+                        creds = load_fastmoss_creds()
+                        if creds:
+                            login_res = attempt_fastmoss_auto_login(page, creds)
+                            if login_res.get("ok"):
+                                raw_hits.clear()
+                                try:
+                                    goto_and_wait_ready(
+                                        page,
+                                        url,
+                                        ready_text_any=("FastMoss", "商品", "新品榜", "销量榜"),
+                                        nav_timeout_ms=35000,
+                                        ready_timeout_ms=22000,
+                                    )
+                                except TypeError:
+                                    raise
+                                except Exception:
+                                    pass
+                                page.wait_for_timeout(3500)
+                                body_txt = (page.evaluate("() => (document.body.innerText || '').slice(0, 1800)") or "")
+                                low_b = body_txt.lower()
+                                has_paid_badge = any(b in body_txt for b in ("标准版", "专业版", "旗舰版"))
+                                guest_hit = (not has_paid_badge) and any(tok.lower() in low_b for tok in VIP_EXPIRED_TOKENS) and (
+                                    ("您当前是游客" in body_txt) or ("会员已过期" in body_txt) or ("试用已结束" in body_txt) or ("登录/注册" in body_txt) or ("普通版用户" in body_txt)
+                                )
+                            elif login_res.get("captcha"):
+                                vip_expired = True
+                                vip_reason = "FastMoss 自动重登触发滑块验证（已熔断停手，请老板在 Chrome 9222 人工点一次登录）"
+                                break
+                    if guest_hit:
+                        vip_expired = True
+                        vip_reason = "检测到 FastMoss 会员到期或登录失效，请老板更换新账号！"
+                        break
 
                     # Explicitly switch FastMoss country dropdown from 美国/全球 -> 越南 if not yet on 越南!
                     try:
