@@ -932,13 +932,14 @@ def render_one_half_card_video(
                     )
                 except Exception:
                     pass
+                l1_fails = (v2_res.get("l1_objective") or {}).get("fails") or []
                 rsi.record_event(
                     "wf29e_half_card_remix",
                     "audit_reject",
-                    f"{sku_name}/{pack['id']} grade={grade} score={score} vetoes={vetoes}",
+                    f"{sku_name}/{pack['id']} grade={grade} score={score} l1={l1_fails} vetoes={vetoes}",
                     category="CLIP_QA_REJECT",
                     severity="P1",
-                    context={"sku": sku_name, "pack_id": pack["id"], "file": out_mp4.name, "vetoes": vetoes},
+                    context={"sku": sku_name, "pack_id": pack["id"], "file": out_mp4.name, "l1_fails": l1_fails, "vetoes": vetoes},
                 )
 
         return {

@@ -168,6 +168,20 @@ def _classify_and_build_reply(cname: str, last_in: str, ledger: dict) -> tuple[s
         )
         return "faq_reply", msg, []
 
+    # 4b) Creator explicitly says they didn't receive / can't see any link -> ALWAYS resend all 6 links + @ID fallback!
+    if any(k in low for k in (
+        "ko nhận được link", "không nhận được link", "chưa nhận được link", "chua nhan duoc link",
+        "ko nhan duoc link", "khong nhan duoc link", "không thấy link", "khong thay link",
+        "ko thấy link", "ko thay link", "chưa thấy link", "chua thay link", "gửi lại link", "gui lai link",
+        "đâu có link", "dau co link", "có thấy link đâu",
+    )):
+        msg = (
+            "Dạ em xin lỗi chị nhiều ạ, em gửi lại ngay bộ 6 mã sản phẩm kèm link trực tiếp bên dưới đây ạ 🌸\n\n"
+            + zpush.build_matched_links_vi([1, 2, 3, 4, 5, 6])
+            + "\n\n👉 Nếu trên Zalo bị ẩn link khó bấm, chị nhắn em @ID kênh TikTok của chị để bên em gửi thẳng lời mời hợp tác 0Đ (15% + 7% Ads) vào hộp thư TikTok Shop luôn cho tiện nhất nha ✨"
+        )
+        return "matched_links", msg, [1, 2, 3, 4, 5, 6]
+
     # 5) Product catalog / link / reference interest ('tham khảo', 'sản phẩm gì', 'spham gì', 'mặt hàng nào', 'xin link', 'gửi sản phẩm', 'link của shop', 'xem trc')
     if any(k in low for k in (
         "quan tâm", "quan tam", "nhận mẫu", "nhan mau", "xin mẫu", "xin mau", "đăng ký", "dang ky",

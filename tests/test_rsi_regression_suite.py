@@ -742,6 +742,24 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
             self.assertIn(sku, wf24b.MULTIREGION_PROFILES, f"{sku} missing from wf24b MULTIREGION_PROFILES!")
             self.assertIn(sku, wf24d.ALL_8_HERO_SKUS, f"{sku} missing from wf24d ALL_8_HERO_SKUS!")
 
+    def test_33_zalo_missing_link_resend_and_wf29e_l1_fail_logging(self):
+        """RSI 12:15 self-heal (2026-12-25):
+        1) Creator saying 'Mình ko nhận được link nào đâu ạ' MUST resend all 6 links + @ID invite fallback even if previously sent!
+        2) wf29e logs exact l1_fails into RSI telemetry so distinct L1 gates never collide on one fingerprint."""
+        import gncn_zalo_instant_reply_daemon as zdaemon
+        act, reply, nums = zdaemon._classify_and_build_reply(
+            "Thuỷ Đỗ",
+            "Mình ko nhận được link nào đâu ạ",
+            {"matched_links_sent": {"Thuỷ Đỗ": {"nums": [1, 2, 3, 4, 5, 6]}}},
+        )
+        self.assertEqual(act, "matched_links")
+        self.assertEqual(nums, [1, 2, 3, 4, 5, 6])
+        self.assertIn("1739316723105105369", reply)
+        self.assertIn("@ID", reply)
+
+        wf29e_src = (ROOT / "workflows" / "wf29e_half_card_remix_studio.py").read_text(encoding="utf-8")
+        self.assertIn("l1={l1_fails}", wf29e_src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
