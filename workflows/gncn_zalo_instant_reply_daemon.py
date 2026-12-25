@@ -202,11 +202,27 @@ def _classify_and_build_reply(cname: str, last_in: str, ledger: dict) -> tuple[s
         )
         return "matched_links", msg, [1, 2, 3, 4, 5, 6]
 
-    # 5) Product catalog / link / reference interest ('tham khảo', 'sản phẩm gì', 'spham gì', 'mặt hàng nào', 'xin link', 'gửi sản phẩm', 'link của shop', 'xem trc')
+    # 4c) Creator nudges why shop hasn't replied yet ('Sao shop k tl vậy', 'ko rep', 'shop đâu rồi')
+    if any(k in low for k in (
+        "k tl", "ko tl", "không tl", "khong tl", "k trả lời", "ko trả lời", "không trả lời",
+        "k tra loi", "ko tra loi", "khong tra loi", "k rep", "ko rep", "không rep", "khong rep",
+        "sao shop k", "sao k rep", "shop đâu rồi", "shop dau roi", "alo shop",
+    )):
+        links_block = "" if already_nums else ("\n\n" + zpush.build_matched_links_vi([1, 2, 3, 4, 5, 6]))
+        msg = (
+            "Dạ em xin lỗi chị nhiều nha, tin nhắn vừa bị trôi nên em rep chậm ạ 🙏❤️ "
+            "Bên em vẫn đang duyệt mẫu MIỄN PHÍ 0Đ (hoa hồng 15% + 7% Ads) gửi nhanh từ kho Bình Dương đây ạ! "
+            "Chị chọn ưng mã nào bấm trực tiếp Yêu cầu mẫu miễn phí bên dưới hoặc nhắn em @ID TikTok để em gửi lời mời thẳng vào hộp thư duyệt liền cho mình nha ✨"
+            + links_block
+        )
+        return ("matched_links" if not already_nums else "faq_reply"), msg, ([] if already_nums else [1, 2, 3, 4, 5, 6])
+
+    # 5) Product catalog / link / reference interest ('tham khảo', 'sản phẩm là gì', 'sản phẩm gì', 'spham gì', 'mặt hàng nào', 'xin link', 'gửi sản phẩm', 'link của shop', 'xem trc')
     if any(k in low for k in (
         "quan tâm", "quan tam", "nhận mẫu", "nhan mau", "xin mẫu", "xin mau", "đăng ký", "dang ky",
         "ok shop", "dạ gửi", "gui e", "gửi e", "gửi chị", "gui chi", "cho e", "cho mình", "cho minh",
-        "tham khảo", "tham khao", "sản phẩm gì", "san pham gi", "spham", "sp gì", "sp gi",
+        "tham khảo", "tham khao", "sản phẩm là gì", "san pham la gi", "sp là gì", "sp la gi",
+        "sản phẩm gì", "san pham gi", "spham", "sp gì", "sp gi", "bán gì", "ban gi", "bán những gì",
         "mặt hàng", "mat hang", "xin link", "gửi link", "gui link", "gửi sản phẩm", "gui san pham",
         "xem mẫu", "xem mau", "có những gì", "co nhung gi", "mẫu nào", "mau nao", "link vs", "link với",
         "mẫu gì", "mau gi", "những mẫu", "nhung mau", "có mẫu", "co mau", "chào shop", "chao shop",

@@ -1003,6 +1003,27 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertTrue(ok)
         self.assertGreaterEqual(sc, 60.0)
 
+    def test_43_zalo_daemon_matches_product_what_is_it_and_no_reply_nudge(self):
+        """RSI 21:15 self-heal (2026-12-25):
+        1) Match KOC product-catalog question 'Dạ sản phẩm là gì shop oi' (Nhie).
+        2) Match KOC no-reply follow-up nudge 'Sao shop k tl vậy' (Hằng) with warm apology + 6 links.
+        3) Verify repeat-offender crevice_brush clip prefix wf24_facebook_ads_1487738919347872 is blacklisted."""
+        import gncn_zalo_instant_reply_daemon as zdaem
+
+        ledger = {"matched_links_sent": {}}
+        act1, msg1, nums1 = zdaem._classify_and_build_reply("Nhie", "Dạ sản phẩm là gì shop oi", ledger)
+        self.assertEqual(act1, "matched_links")
+        self.assertEqual(nums1, [1, 2, 3, 4, 5, 6])
+        self.assertIn("https://", msg1)
+
+        act2, msg2, nums2 = zdaem._classify_and_build_reply("Hằng", "Sao shop k tl vậy", ledger)
+        self.assertEqual(act2, "matched_links")
+        self.assertEqual(nums2, [1, 2, 3, 4, 5, 6])
+        self.assertIn("xin lỗi", msg2.lower())
+
+        blocked, _why = clip_ledger.is_rsi_blacklisted_clip("crevice_brush_vn", "wf24_facebook_ads_1487738919347872_01.mp4")
+        self.assertTrue(blocked)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
