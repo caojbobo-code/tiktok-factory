@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sqlite3
 import sys
 from datetime import datetime, timedelta, timezone
@@ -342,9 +343,19 @@ def collect_d_shop(day: str) -> dict[str, Any]:
     live_count = len(funnel.get("skus") or [])
     if isinstance(funnel.get("summary"), dict) and funnel["summary"].get("total_skus"):
         live_count = max(live_count, int(funnel["summary"]["total_skus"]))
-    # Reflect verified live count (17 as of 2026-12-24 after #N3 publish)
-    if live_count < 17 and any("1739336097867269427" in str(x) for x in ops_log):
-        live_count = 17
+    # Count unique D-shop newly published product IDs logged in ops_change_log after the initial 16 base listings
+    d_pub_pids = set()
+    for x in ops_log:
+        if not isinstance(x, dict):
+            continue
+        if any(k in str(x.get("shop") or "") for k in ("jackcao", "D店", "7494941859874899251")):
+            if x.get("action") in ("publish_product", "new_listing", "create_product"):
+                for m in re.findall(r"\b173\d{16}\b", json.dumps(x, ensure_ascii=False)):
+                    d_pub_pids.add(m)
+            elif "1739336097867269427" in str(x):
+                d_pub_pids.add("1739336097867269427")
+    if d_pub_pids:
+        live_count = max(live_count, 16 + len(d_pub_pids))
 
     return {
         "shop_alias": "D店",

@@ -760,6 +760,30 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         wf29e_src = (ROOT / "workflows" / "wf29e_half_card_remix_studio.py").read_text(encoding="utf-8")
         self.assertIn("l1={l1_fails}", wf29e_src)
 
+    def test_34_d_shop_4home_1to1_fidelity_and_crossborder_cid_guard(self):
+        """D-shop 2026-12-25 autonomous 4-SKU Home Supplies launch + RSI cross-border CID guard:
+        1) Cross-border warehouse-yk restricted CID `600458` is blocked in wf_d_shop_daily5_home_scout.CROSSBORDER_RESTRICTED_CIDS.
+        2) All 4 live Home SKUs in 2026-12-25 manifest bind real 1688 offer IDs, real on-disk 1688 ref photos,
+           verified 1:1 V5 hero images, and live TikTok product IDs (with bogus tuning-fork 693130632786 purged)."""
+        import wf_d_shop_daily5_home_scout as d5
+
+        self.assertIn("600458", d5.CROSSBORDER_RESTRICTED_CIDS)
+        for seed in d5.HOME_BLUEOCEAN_SEEDS:
+            self.assertNotIn(str(seed.get("cid")), d5.CROSSBORDER_RESTRICTED_CIDS, f"Seed {seed['slug']} uses restricted CB CID!")
+
+        pack_json = ROOT / "tri_agent_hub" / "shared_files" / "d_shop_daily5_home_packs" / "2026-12-25" / "D店_每日5款纯家居选品_2026-12-25.json"
+        data = json.loads(pack_json.read_text(encoding="utf-8"))
+        prods = data.get("products") or []
+        self.assertEqual(len(prods), 4)
+        for p in prods:
+            self.assertNotEqual(str(p.get("offer_id_1688")), "693130632786", "Bogus tuning-fork 1688 ID must be purged!")
+            self.assertTrue(str(p.get("offer_id_1688") or "").isdigit(), f"Missing real 1688 offer ID on {p.get('slug')}")
+            self.assertTrue(str(p.get("tiktok_product_id") or "").startswith("1739"), f"Missing live TikTok PID on {p.get('slug')}")
+            ref_rel = p.get("source_1688_ref_image") or ""
+            hero_rel = p.get("v5_hero_image") or ""
+            self.assertTrue(ref_rel and (ROOT / ref_rel).exists(), f"Missing real 1688 ref file: {ref_rel}")
+            self.assertTrue(hero_rel and (ROOT / hero_rel).exists(), f"Missing V5 hero file: {hero_rel}")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

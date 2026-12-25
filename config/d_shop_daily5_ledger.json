@@ -1,0 +1,34 @@
+{
+  "used_slugs": [
+    "drawer_scented_sachet_pack",
+    "laundry_mesh_bag_set",
+    "nano_traceless_wall_hooks",
+    "wardrobe_dehumidifier_bag"
+  ],
+  "used_1688_ids": [
+    "1006265524050",
+    "622261298536",
+    "896067357089",
+    "976475434531"
+  ],
+  "daily_runs": [
+    {
+      "date_vn": "2026-12-25",
+      "count": 4,
+      "captcha_hit": true,
+      "slugs": [
+        "laundry_mesh_bag_set",
+        "wardrobe_dehumidifier_bag",
+        "nano_traceless_wall_hooks",
+        "drawer_scented_sachet_pack"
+      ]
+    }
+  ],
+  "updated_at_vn": "2026-12-25 12:58:16 GMT+7",
+  "published_live_pids": {
+    "laundry_mesh_bag_set": "1739351051978638643",
+    "wardrobe_dehumidifier_bag": "1739351073987790131",
+    "nano_traceless_wall_hooks": "1739350978739012915",
+    "drawer_scented_sachet_pack": "1739351053626803507"
+  }
+}

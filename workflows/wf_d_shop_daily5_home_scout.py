@@ -48,6 +48,10 @@ LATEST_XLSX = ROOT / "tri_agent_hub" / "shared_files" / "D店_每日5款纯家�
 START_DATE_VN = "2026-12-25"
 DAILY_TARGET_COUNT = 5
 
+# Cross-border warehouse (`yk` / 7691284813891094293) international-shipping restricted CIDs discovered live on 2026-12-25:
+# `600458` (Moth, Mold & Damp Proofing) returns "Cannot use international shipping for warehouse yk" on TikTok Shop VN CB.
+CROSSBORDER_RESTRICTED_CIDS: set[str] = {"600458"}
+
 # Curated high-velocity VN Home Supplies S+ Blue-Ocean seed pool (100% mapped to D-shop's 128 enabled 600001 leaves!)
 # Strictly dry, light (<220g), non-fragile, strong visual before/after, high repeat demand in Vietnam!
 HOME_BLUEOCEAN_SEEDS: list[dict[str, Any]] = [
@@ -70,9 +74,9 @@ HOME_BLUEOCEAN_SEEDS: list[dict[str, Any]] = [
     },
     {
         "slug": "wardrobe_dehumidifier_bag",
-        "cid": "852744",
-        "cat_zh": "家居用品 > 家居收纳用品 > 收纳袋",
-        "name_zh": "衣柜挂式氯化钙吸湿除湿袋 (集水可视防霉)",
+        "cid": "1831696",
+        "cat_zh": "家居用品 > 家居护理用品 > 家用香氛 > 空气清新剂 > 凝胶和固体",
+        "name_zh": "衣柜挂式吸湿除湿防潮除味袋 (集水可视防霉)",
         "kw_1688": "衣柜挂式除湿袋 吸湿袋 工厂批发",
         "title_vi": "Combo Túi Hút Ẩm Treo Tủ Quần Áo Chống Mốc Khử Mùi Tự Động Gom Nước Hiệu Quả (Mùa Mưa Nồm)",
         "est_cogs_rmb": 0.95,
@@ -324,6 +328,8 @@ def _save_ledger(st: dict[str, Any]) -> None:
 
 def validate_seed_in_enabled_128(seed: dict[str, Any], enabled_map: dict[str, dict]) -> tuple[bool, str]:
     cid = str(seed.get("cid") or "")
+    if cid in CROSSBORDER_RESTRICTED_CIDS:
+        return False, f"cid {cid} is restricted for international shipping from D-shop warehouse yk!"
     if enabled_map and cid not in enabled_map:
         return False, f"cid {cid} not in D-shop 128 enabled Home Supplies leaves!"
     if int(seed.get("est_weight_g") or 0) > 260:
