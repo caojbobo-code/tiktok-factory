@@ -142,10 +142,12 @@ def detect_requested_nums(reply_text: str) -> list[int]:
     for p in C_PRODUCTS:
         if any(kw in low for kw in p["keywords"]):
             found.add(p["num"])
-    # Explicit standalone numbers 1-6 (avoid phone numbers / timestamps / prices like 24h, 15%, 10x15)
-    cleaned = re.sub(r"\b\d{2,}\b", " ", low)
+    # Explicit standalone numbers 1-6 (strip @handles, bare handles like piggyshop_05, phone numbers, timestamps, prices like 24h, 15%, 10x15)
+    cleaned = re.sub(r"@[a-z0-9._]+", " ", low)
+    cleaned = re.sub(r"\b[a-z0-9._]*[a-z_][a-z0-9._]*\d+[a-z0-9._]*\b", " ", cleaned)
+    cleaned = re.sub(r"\b\d{2,}\b", " ", cleaned)
     cleaned = re.sub(r"\d+[kđ%h]", " ", cleaned)
-    for m in re.findall(r"(?:mã|số|mẫu|sp|cái)?\s*([1-6])(?:\s|,|\.|/|và|với|\+|-|$)", cleaned):
+    for m in re.findall(r"(?:^|[\s,./+&-]|(?:mã|số|mẫu|sp|cái)\s*)([1-6])(?=\s|,|\.|/|và|với|\+|-|$)", cleaned):
         found.add(int(m))
     return sorted(found)
 

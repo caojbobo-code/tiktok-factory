@@ -839,6 +839,28 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         for jid in ("wf3h_b_boost_n8_am", "wf3h_b_boost_06_pm", "wf3h_b_boost_eve", "wf3h_b_monday_lv58_sniper"):
             self.assertIn(jid, wf0_src, f"Missing scheduled job {jid} in WF0 watchdog!")
 
+    def test_37_wf0_nosample_4track_never_blocked_by_pause_flag_and_zalo_intents(self):
+        """RSI 15:15 self-heal (2026-12-25):
+        1) Legacy `wf3_outreach_paused.flag` MUST NEVER block Boss-approved B-shop zero-sample 15%+7% 4-track jobs
+           (`wf3h_b_*` must never appear in wf0.OUTREACH_CRON_JOBS).
+        2) Zalo 15s daemon must recognize bare TikTok handles after 'em gửi nhé' (e.g. 'piggyshop_05') and shop
+           confirmation questions ('Cửa hàng của shop đây phai k ạ')."""
+        import wf0_7x24_keepawake_watchdog as wf0
+        import gncn_zalo_instant_reply_daemon as zdaemon
+
+        overlap = wf0.OUTREACH_CRON_JOBS & wf0.B_NOSAMPLE_4TRACK_JOBS
+        self.assertEqual(overlap, set(), f"Zero-sample 4-track jobs wrongly blocked by OUTREACH_CRON_JOBS: {overlap}")
+        self.assertIn("wf3h_b_boost_06_pm", wf0.B_NOSAMPLE_4TRACK_JOBS)
+
+        act1, rep1, _ = zdaemon._classify_and_build_reply("Nguyễn Mai Sương", "Dạ em gửi nhé piggyshop_05", {})
+        self.assertEqual(act1, "confirm_review")
+        self.assertIn("duyệt mẫu", rep1)
+
+        act2, rep2, nums2 = zdaemon._classify_and_build_reply("Hằng", "Cửa hàng của shop đây phai k ạ", {})
+        self.assertEqual(act2, "matched_links")
+        self.assertEqual(nums2, [1, 2, 3, 4, 5, 6])
+        self.assertIn("Góc Nhà Của Nàng", rep2)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

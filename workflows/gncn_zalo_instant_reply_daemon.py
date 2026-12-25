@@ -136,8 +136,14 @@ def _classify_and_build_reply(cname: str, last_in: str, ledger: dict) -> tuple[s
     if new_nums:
         return "matched_links", zpush.build_matched_links_vi(new_nums), new_nums
 
-    # 2) Check if creator sent their @TikTok ID or confirmed they applied for sample!
+    # 2) Check if creator sent their @TikTok ID (with or without '@', e.g. 'Dạ em gửi nhé piggyshop_05') or confirmed they applied for sample!
     handles = re.findall(r"@([a-zA-Z0-9._]{3,30})", clean)
+    if not handles and any(k in low for k in ("em gửi", "e gửi", "em gui", "e gui", "mình gửi", "minh gui", "gửi shop", "gui shop", "gửi nhé", "gui nhe", "id ", "kênh", "kenh", "nick", "acc")):
+        bare_tokens = re.findall(r"\b([a-zA-Z][a-zA-Z0-9._]{2,29})\b", clean)
+        for tok in bare_tokens:
+            tl = tok.lower()
+            if ("_" in tl or re.search(r"\d", tl)) and tl not in {"tiktok", "http", "https", "www", "zalo", "shop", "0d", "15", "7"} and not tl.startswith(("http", "www.")):
+                handles.append(tok)
     applied = any(k in low for k in ("đã gửi", "da gui", "đăng ký rồi", "dang ky roi", "bấm rồi", "bam roi", "yêu cầu rồi", "yeu cau roi", "duyệt giúp", "duyet giup", "id của e", "id em", "kênh em", "kenh em", "tiktok.com/@"))
     if handles or applied:
         _record_vip(cname, clean, handles)
@@ -147,6 +153,20 @@ def _classify_and_build_reply(cname: str, last_in: str, ledger: dict) -> tuple[s
             "Khi nào nhận được hàng chị quay clip xinh xỉu gắn giỏ hàng giúp shop nhé ✨"
         )
         return "confirm_review", msg, []
+
+    # 2b) Creator asks to confirm our shop identity (e.g. 'Cửa hàng của shop đây phai k ạ')
+    if any(k in low for k in (
+        "cửa hàng của shop", "cua hang cua shop", "shop đây phải", "shop day phai", "shop đây phai",
+        "đúng shop", "dung shop", "phải shop", "phai shop", "shop này phải", "shop nay phai",
+        "shop mình đây", "shop minh day", "kênh của shop", "kenh cua shop",
+    )):
+        links_block = "" if already_nums else ("\n\n" + zpush.build_matched_links_vi([1, 2, 3, 4, 5, 6]))
+        msg = (
+            "Dạ đúng rồi chị ơi ❤️ Góc Nhà Của Nàng là chi nhánh kho tổng bên em tại Bình Dương ạ! "
+            "Chị cứ bấm trực tiếp Yêu cầu mẫu miễn phí 0Đ trên TikTok Shop (gộp 2–6 mã gửi chung 1 kiện được luôn), bên em vào duyệt nhanh trong ngày cho mình nha ✨"
+            + links_block
+        )
+        return ("matched_links" if not already_nums else "faq_reply"), msg, ([] if already_nums else [1, 2, 3, 4, 5, 6])
 
     # 3) Off-platform / external sample shipping inquiry ('đi đơn ngoài', 'ship ngoài', 'gửi ngoài')
     if any(k in low for k in ("đơn ngoài", "don ngoai", "đi ngoài", "di ngoai", "ship ngoài", "ship ngoai", "gửi ngoài", "gui ngoai")):

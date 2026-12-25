@@ -59,6 +59,10 @@ OUTREACH_CRON_JOBS = {
     "wf3g_vip_repeat_binder",
     "wf3e_fastmoss_creators",
     "wf31d_tiktok_im_bridge",
+}
+# NOTE (RSI 2026-12-25): wf3_outreach_paused.flag only pauses legacy sample-offering WF3 / old outreach jobs.
+# Boss-approved B-shop ZERO-SAMPLE 15%+7% Turbo 4-Track jobs (`wf3h_b_*`) MUST NEVER be blocked by wf3_outreach_paused.flag!
+B_NOSAMPLE_4TRACK_JOBS = {
     "wf3h_b_nosample_15_7",
     "wf3h_b_boost_n8_am",
     "wf3h_b_boost_06_pm",
