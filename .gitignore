@@ -20,6 +20,9 @@ shot_bank_cross/
 config/ai_vision.json
 config/ops_events.json
 config/tiktok_ads.json
+config/tiktok_api_secrets.json
+config/*_secrets.json
+config/*_tokens.json
 config/seller_browser_profile/
 config/seller_browser_profile_affiliate/
 config/crossborder_browser_profile/
