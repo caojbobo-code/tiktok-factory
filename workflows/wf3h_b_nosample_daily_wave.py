@@ -53,18 +53,67 @@ STATE_PATH = ROOT / "config" / "wf3h_b_nosample_state.json"
 
 B_NOSAMPLE_SKUS: list[dict[str, Any]] = [
     {
+        "pid": "1739227277968115086",
+        "sku": "nano_hair_remover_vn",
+        "name_zh": "#N8 纳米玻璃脱毛器 (15%+7%零寄样·2x急补)",
+        "plan_prefix": "B_NoSamp15_7_Nano",
+        "std_comm": 15,
+        "ads_comm": 7,
+        "weight": 2,
+        "keywords": ["đá tẩy lông", "tẩy lông nano", "triệt lông", "body care", "dưỡng da body"],
+        "msg_vi": (
+            "Chào {{user_name}}! Thấy kênh bạn review làm đẹp & chăm sóc body rất xịn!\n"
+            "Bạn có sẵn Đá Tẩy Lông Nano/tư liệu quay sẵn mời gắn ngay link Shop Kim Cát (kho Bình Dương):\n"
+            "• Hoa hồng 22% (15% chuẩn + 7% Ads) + giá sale 50% + Freeship siêu dễ chốt.\n"
+            "• Nhắn Zalo 0789.350.721 gửi @ID để nhận ưu tiên 22% HH & hỗ trợ quỹ Ads đẩy clip ngay nhé ❤️"
+        ),
+    },
+    {
+        "pid": "1739046694427854222",
+        "sku": "volume_magic_comb_vn",
+        "name_zh": "#06 透灰双层高颅顶魔力梳 (15%+7%零寄样·2x急补)",
+        "plan_prefix": "B_NoSamp15_7_Luoc",
+        "std_comm": 15,
+        "ads_comm": 7,
+        "weight": 2,
+        "keywords": ["lược gỡ rối", "lược tạo phồng", "tóc bết", "chăm sóc tóc", "tóc đẹp"],
+        "msg_vi": (
+            "Chào {{user_name}}! Thấy kênh bạn làm clip tóc đẹp & lược tạo phồng cực hút view!\n"
+            "Bạn có sẵn lược/tư liệu tóc mời gắn ngay link Shop Kim Cát (kho Bình Dương) & bật Ủy quyền Ads:\n"
+            "• Hoa hồng 22% (15% chuẩn + 7% Ads) + giá sale 50% chỉ 44K/cây, 70K/2 cây + Freeship.\n"
+            "• Nhắn Zalo 0789.350.721 gửi @ID để nhận ưu tiên 22% HH & bơm ngân sách Ads đẩy clip ngay nhé ❤️"
+        ),
+    },
+    {
         "pid": "1739046218178463118",
         "sku": "bathroom_magic_eraser_vn",
-        "name_zh": "#01B 浴室玻璃水垢魔力擦 (15%+7%零寄样)",
+        "name_zh": "#01B 浴室玻璃水垢魔力擦 (15%+7%零寄样·2x放量)",
         "plan_prefix": "B_NoSamp15_7_Canxi",
         "std_comm": 15,
         "ads_comm": 7,
-        "keywords": ["tẩy cặn canxi", "mút chà kính", "vệ sinh nhà tắm"],
+        "weight": 2,
+        "keywords": ["tẩy cặn canxi", "vệ sinh kính", "dọn nhà tắm", "mẹo vặt nhà cửa"],
         "msg_vi": (
-            "Chào bạn! Thấy kênh bạn quay clip dọn nhà tắm/tẩy cặn canxi cực nét!\n"
+            "Chào {{user_name}}! Thấy kênh bạn quay clip dọn nhà tắm/tẩy cặn canxi cực nét!\n"
             "Shop Kim Cát (kho Bình Dương) mời gắn link Mút Chà Cặn Canxi 2 Mặt (bạn có sẵn mẫu/clip đăng liền không cần chờ mẫu):\n"
             "• Hoa hồng 22% (15% chuẩn + 7% Ads GMV Max) + giá sale 50% (17.9K-49K) + Freeship.\n"
             "• Nhắn Zalo 0789.350.721 gửi @ID để nhận ưu tiên 22% HH & hỗ trợ ngân sách Ads đẩy clip ngay nha ❤️"
+        ),
+    },
+    {
+        "pid": "1739046736000812430",
+        "sku": "pu_lotion_applicator_vn",
+        "name_zh": "#04 超大号PU身体乳涂抹扑 (15%+7%零寄样·2x急补)",
+        "plan_prefix": "B_NoSamp15_7_MutPU",
+        "std_comm": 15,
+        "ads_comm": 7,
+        "weight": 2,
+        "keywords": ["mút thoa kem body", "kem dưỡng thể", "chăm sóc da body", "body care", "skincare body"],
+        "msg_vi": (
+            "Chào {{user_name}}! Thấy kênh bạn làm clip dưỡng da body & chống nắng rất cuốn!\n"
+            "Shop Kim Cát (kho Bình Dương) mời gắn link Mút PU Cỡ Đại Thoa Kem Body (không hút kem, không dính tay):\n"
+            "• Hoa hồng 22% (15% chuẩn + 7% Ads GMV Max) + giá sale 50% + Freeship siêu dễ chốt.\n"
+            "• Nhắn Zalo 0789.350.721 gửi @ID để nhận ưu tiên 22% HH & hỗ trợ quỹ Ads đẩy clip ngay nha ❤️"
         ),
     },
     {
@@ -74,9 +123,10 @@ B_NOSAMPLE_SKUS: list[dict[str, Any]] = [
         "plan_prefix": "B_NoSamp15_7_DaoMay",
         "std_comm": 15,
         "ads_comm": 7,
-        "keywords": ["dao tỉa lông mày", "tỉa chân mày", "cạo lông mặt"],
+        "weight": 1,
+        "keywords": ["dao tỉa lông mày", "tỉa chân mày", "cạo lông mặt", "săn sale", "review giá rẻ"],
         "msg_vi": (
-            "Chào bạn! Mình thấy bạn có nhiều clip beauty/tỉa lông mày cực cuốn!\n"
+            "Chào {{user_name}}! Mình thấy bạn có nhiều clip beauty/tỉa lông mày cực cuốn!\n"
             "Bạn đã có sẵn dao tỉa mày/clip cũ chỉ cần gắn link Shop Kim Cát (kho Bình Dương) & bật Ủy quyền Ads:\n"
             "• Hoa hồng 22% (15% chuẩn + 7% Ads, cao hơn shop lớn!) + giá dễ chốt 17K-32K + Freeship.\n"
             "• Nhắn Zalo 0789.350.721 gửi @ID để nhận ưu tiên 22% HH & hỗ trợ quỹ GMV Max đẩy view ngay nha ❤️"
@@ -89,42 +139,13 @@ B_NOSAMPLE_SKUS: list[dict[str, Any]] = [
         "plan_prefix": "B_NoSamp15_7_KhanBac",
         "std_comm": 15,
         "ads_comm": 7,
-        "keywords": ["khăn lưới rửa bát", "miếng rửa chén", "đồ dùng nhà bếp"],
+        "weight": 1,
+        "keywords": ["khăn lưới rửa bát", "miếng rửa chén", "đồ gia dụng tiện ích", "tạp hóa"],
         "msg_vi": (
-            "Chào bạn! Thấy kênh bạn bán cực chạy đồ bếp & khăn lưới rửa chén!\n"
+            "Chào {{user_name}}! Thấy kênh bạn bán cực chạy đồ bếp & khăn lưới rửa chén!\n"
             "Bạn đã có sẵn hàng/clip cũ chỉ cần gắn link Shop Kim Cát (kho Bình Dương) & bật Ủy quyền Ads:\n"
             "• Hoa hồng 22% (15% chuẩn + 7% Ads) + giá dễ chốt 19K/10 miếng, 34K/20 miếng + Freeship.\n"
             "• Nhắn Zalo 0789.350.721 gửi @ID để nhận ưu tiên 22% HH & bơm ngân sách GMV Max đẩy đơn ngay nha ❤️"
-        ),
-    },
-    {
-        "pid": "1739227277968115086",
-        "sku": "nano_hair_remover_vn",
-        "name_zh": "#N8 纳米玻璃脱毛器 (15%+7%零寄样)",
-        "plan_prefix": "B_NoSamp15_7_Nano",
-        "std_comm": 15,
-        "ads_comm": 7,
-        "keywords": ["đá tẩy lông", "tẩy lông nano", "triệt lông tay chân"],
-        "msg_vi": (
-            "Chào bạn! Thấy kênh bạn review làm đẹp & chăm sóc body rất xịn!\n"
-            "Bạn có sẵn Đá Tẩy Lông Nano/tư liệu quay sẵn mời gắn ngay link Shop Kim Cát (kho Bình Dương):\n"
-            "• Hoa hồng 22% (15% chuẩn + 7% Ads) + giá sale 50% + Freeship siêu dễ chốt.\n"
-            "• Nhắn Zalo 0789.350.721 gửi @ID để nhận ưu tiên 22% HH & hỗ trợ quỹ Ads đẩy clip ngay nhé ❤️"
-        ),
-    },
-    {
-        "pid": "1739046694427854222",
-        "sku": "volume_magic_comb_vn",
-        "name_zh": "#06 透灰双层高颅顶魔力梳 (15%+7%零寄样)",
-        "plan_prefix": "B_NoSamp15_7_Luoc",
-        "std_comm": 15,
-        "ads_comm": 7,
-        "keywords": ["lược tạo phồng", "lược gỡ rối", "chăm sóc tóc", "tạo kiểu tóc"],
-        "msg_vi": (
-            "Chào bạn! Thấy kênh bạn làm clip tóc đẹp & lược tạo phồng cực hút view!\n"
-            "Bạn có sẵn lược/tư liệu tóc mời gắn ngay link Shop Kim Cát (kho Bình Dương) & bật Ủy quyền Ads:\n"
-            "• Hoa hồng 22% (15% chuẩn + 7% Ads) + giá sale 50% chỉ 44K/cây, 70K/2 cây + Freeship.\n"
-            "• Nhắn Zalo 0789.350.721 gửi @ID để nhận ưu tiên 22% HH & bơm ngân sách Ads đẩy clip ngay nhé ❤️"
         ),
     },
     {
@@ -134,9 +155,10 @@ B_NOSAMPLE_SKUS: list[dict[str, Any]] = [
         "plan_prefix": "B_NoSamp15_7_MutMat",
         "std_comm": 15,
         "ads_comm": 7,
-        "keywords": ["bọt biển rửa mặt", "mút rửa mặt", "skincare", "chăm sóc da"],
+        "weight": 1,
+        "keywords": ["bọt biển rửa mặt", "mút rửa mặt", "skincare", "săn sale", "review giá rẻ"],
         "msg_vi": (
-            "Chào bạn! Thấy kênh bạn làm clip skincare/rửa mặt rất cuốn!\n"
+            "Chào {{user_name}}! Thấy kênh bạn làm clip skincare/rửa mặt rất cuốn!\n"
             "Bạn đã có sẵn mút rửa mặt/clip skincare chỉ cần gắn link Shop Kim Cát (kho Bình Dương) & bật Ủy quyền Ads:\n"
             "• Hoa hồng 22% (15% chuẩn + 7% Ads) + giá dễ chốt 17K-39K + Freeship.\n"
             "• Nhắn Zalo 0789.350.721 gửi @ID để nhận ưu tiên 22% HH & hỗ trợ ngân sách GMV Max đẩy view ngay nha ❤️"
@@ -149,15 +171,22 @@ B_NOSAMPLE_SKUS: list[dict[str, Any]] = [
         "plan_prefix": "B_NoSamp15_7_Laptop",
         "std_comm": 15,
         "ads_comm": 7,
-        "keywords": ["giá đỡ laptop", "phụ kiện máy tính", "góc làm việc", "setup bàn học"],
+        "weight": 1,
+        "keywords": ["giá đỡ laptop", "phụ kiện máy tính", "góc làm việc", "đồ gia dụng tiện ích"],
         "msg_vi": (
-            "Chào bạn! Thấy kênh bạn làm clip setup bàn làm việc/công nghệ cực nét!\n"
+            "Chào {{user_name}}! Thấy kênh bạn làm clip setup bàn làm việc/công nghệ cực nét!\n"
             "Mời bạn gắn ngay link Giá Đỡ Laptop Mini 7mm Shop Kim Cát (kho Bình Dương) & bật Ủy quyền Ads:\n"
             "• Hoa hồng 22% (15% chuẩn + 7% Ads) + giá 37K-59K dễ ra đơn + Freeship.\n"
             "• Nhắn Zalo 0789.350.721 gửi @ID để nhận ưu tiên 22% HH & bơm ngân sách Ads đẩy clip ngay nhé ❤️"
         ),
     },
 ]
+
+# 2:1 Weighted Rotation Deck (12 slots = 4 new/gap SKUs x2 + 4 core SKUs x1 -> prioritizes #N8/#06/#01B/#04!)
+B_WEIGHTED_ROTATION: list[dict[str, Any]] = []
+for _cfg in B_NOSAMPLE_SKUS:
+    for _ in range(max(1, int(_cfg.get("weight") or 1))):
+        B_WEIGHTED_ROTATION.append(_cfg)
 
 
 def _now_vn() -> str:
@@ -183,7 +212,20 @@ B_UNLIMITED_LEVELS: list[str] = ["0 级", "1 级", "2 级", "3 级", "4 级"]
 B_SHOP_ID = "7494953502464379278"
 
 
-def _run_turbo_api_batch(page, cfg: dict[str, Any], kw: str, batch_size: int, known_handles: set[str]) -> dict[str, Any]:
+def _resolve_target_sku(target_sku: str) -> dict[str, Any] | None:
+    if not target_sku:
+        return None
+    t = target_sku.strip().lower()
+    if t == "auto_evening":
+        # Alternate #01B (odd day) and #04 PU Applicator (even day) in the evening booster slot!
+        t = "bathroom_magic_eraser_vn" if (datetime.now(VN_TZ).day % 2 == 1) else "pu_lotion_applicator_vn"
+    for s in B_NOSAMPLE_SKUS:
+        if t in (s["sku"].lower(), str(s["pid"])):
+            return s
+    return None
+
+
+def _run_turbo_api_batch(page, cfg: dict[str, Any], kw: str, batch_size: int, known_handles: set[str], batch_seq: int = 1) -> dict[str, Any]:
     """Plugin-grade in-page MAIN-world API outreach (same verified protocol as KimCat B-shop Turbo Extension):
     1) POST /api/v1/oec/affiliate/creator/marketplace/find (has_invited_before_90d=true, creator_levels=[0..4])
     2) Filter against local 29,300+ historical known_handles
@@ -191,7 +233,7 @@ def _run_turbo_api_batch(page, cfg: dict[str, Any], kw: str, batch_size: int, kn
     4) POST /api/v1/oec/affiliate/seller/invitation_group/create (free_sample=false, 15%+7%, Zalo 0789.350.721)
     Returns dict with ok, sent_cnt, invitation_id, handles, overlap_removed, captcha."""
     pid = str(cfg["pid"])
-    plan_name = f"{cfg['plan_prefix']}_T{datetime.now(VN_TZ).strftime('%m%d%H')}"[:30]
+    plan_name = f"{cfg['plan_prefix'][:18]}_T{datetime.now(VN_TZ).strftime('%m%d%H')}_{batch_seq}"[:30]
     msg_vi = str(cfg["msg_vi"])
     if "{{user_name}}" not in msg_vi and msg_vi.startswith("Chào bạn!"):
         msg_vi = msg_vi.replace("Chào bạn!", "Chào {{user_name}}!", 1)
@@ -347,7 +389,14 @@ def _run_turbo_api_batch(page, cfg: dict[str, Any], kw: str, batch_size: int, kn
     )
 
 
-def run_wave(max_batches: int = 2, batch_size: int = 50, cdp_port: int = 9223, force: bool = False, turbo_api: bool = True) -> dict[str, Any]:
+def run_wave(
+    max_batches: int = 2,
+    batch_size: int = 50,
+    cdp_port: int = 9223,
+    force: bool = False,
+    turbo_api: bool = True,
+    target_sku: str = "",
+) -> dict[str, Any]:
     t0 = time.time()
     st = _load_state()
     cd_until = float(st.get("captcha_cooldown_until_ts") or 0.0)
@@ -357,6 +406,8 @@ def run_wave(max_batches: int = 2, batch_size: int = 50, cdp_port: int = 9223, f
         print(json.dumps(out, ensure_ascii=False, indent=2), flush=True)
         return out
     cursor = int(st.get("cursor") or 0)
+    forced_cfg = _resolve_target_sku(target_sku)
+    deck = B_WEIGHTED_ROTATION or B_NOSAMPLE_SKUS
     ledger = wf3._load_ledger()
     results: list[dict[str, Any]] = []
     captcha_hit = False
@@ -369,8 +420,12 @@ def run_wave(max_batches: int = 2, batch_size: int = 50, cdp_port: int = 9223, f
             page = ctx.new_page()
             try:
                 for step in range(max_batches):
-                    cfg = B_NOSAMPLE_SKUS[(cursor + step) % len(B_NOSAMPLE_SKUS)]
-                    kw = cfg["keywords"][((cursor + step) // len(B_NOSAMPLE_SKUS)) % len(cfg["keywords"])]
+                    if forced_cfg is not None:
+                        cfg = forced_cfg
+                        kw = cfg["keywords"][step % len(cfg["keywords"])]
+                    else:
+                        cfg = deck[(cursor + step) % len(deck)]
+                        kw = cfg["keywords"][((cursor + step) // len(deck)) % len(cfg["keywords"])]
                     pid = cfg["pid"]
                     bp = ledger.setdefault("by_product", {})
                     pr = bp.setdefault(pid, {"total_invited": 0, "invited_handles": []})
@@ -378,7 +433,7 @@ def run_wave(max_batches: int = 2, batch_size: int = 50, cdp_port: int = 9223, f
 
                     if step > 0:
                         human_pause(10.0, 16.0, page=page)
-                    print(f"\n>>> [WF3H B店零寄样15%+7%{'·TURBO_API' if turbo_api else ''}] {cfg['name_zh']} | kw='{kw}' | 0-4级无限额...", flush=True)
+                    print(f"\n>>> [WF3H B店零寄样15%+7%{'·TURBO_API' if turbo_api else ''}] {cfg['name_zh']} | kw='{kw}' | 0-4级无限额 (批{step+1}/{max_batches})...", flush=True)
                     if step == 0 or not turbo_api or "seller-vn.tiktok.com/affiliate" not in (page.url or ""):
                         ready_info = goto_and_wait_ready(
                             page,
@@ -404,7 +459,7 @@ def run_wave(max_batches: int = 2, batch_size: int = 50, cdp_port: int = 9223, f
                             break
 
                     if turbo_api:
-                        t_res = _run_turbo_api_batch(page, cfg, kw, batch_size, known_handles)
+                        t_res = _run_turbo_api_batch(page, cfg, kw, batch_size, known_handles, batch_seq=step + 1)
                         if t_res.get("captcha"):
                             captcha_hit = True
                             results.append({"sku": cfg["sku"], "pid": pid, "sent": False, "error": f"Turbo API 触发滑块/风控({t_res.get('message')})，已秒熔断冷静3h"})
@@ -723,31 +778,244 @@ def run_wave(max_batches: int = 2, batch_size: int = 50, cdp_port: int = 9223, f
         st["captcha_cooldown_note"] = f"触发滑块于 {_now_vn()}，已自动冷静 3 小时保护 9223 账号"
     else:
         st.pop("captcha_cooldown_until_ts", None)
-    st["cursor"] = (cursor + max_batches) % (len(B_NOSAMPLE_SKUS) * 3)
-    st["history"] = (st.get("history") or [])[-20:] + [{"ts_vn": _now_vn(), "batches": results}]
+    if forced_cfg is None:
+        st["cursor"] = (cursor + max_batches) % (len(deck) * 4)
+    st["history"] = (st.get("history") or [])[-60:] + [{"ts_vn": _now_vn(), "batches": results}]
     _save_state(st)
 
     tot_now = sum(int(r.get("sent_cnt") or 0) for r in results if r.get("sent"))
     if rsi:
-        rsi.record_run("wf3h_b_nosample_15_7", True, time.time() - t0, summary=f"sent={tot_now} batches={len(results)}")
-    print(json.dumps({"ts_vn": _now_vn(), "sent_this_wave": tot_now, "results": results}, ensure_ascii=False, indent=2), flush=True)
+        rsi.record_run("wf3h_b_nosample_15_7", True, time.time() - t0, summary=f"sent={tot_now} batches={len(results)} target={target_sku or 'weighted'}")
+    print(json.dumps({"ts_vn": _now_vn(), "sent_this_wave": tot_now, "target_sku": target_sku or "weighted_2x", "results": results}, ensure_ascii=False, indent=2), flush=True)
     return {"sent_this_wave": tot_now, "results": results}
 
 
+def _load_precision_lv58_targets() -> list[tuple[str, str]]:
+    """Load curated A-shop & competitor converting creator pools mapped to matching B-shop SKUs.
+    Returns list of (handle_lower, target_pid) — strictly ZERO generic marketplace waste for Lv.5-8 golden quota!"""
+    pairs: list[tuple[str, str]] = []
+    pool_to_pid = {
+        "cloth_pool": "1738679748299097486",
+        "fastmoss_cloth_pool": "1738679748299097486",
+        "razor_pool_bentu": "1738703397814371726",
+        "razor_pool_expanded": "1738703397814371726",
+        "fastmoss_razor_pool": "1738703397814371726",
+        "stand_pool_bentu": "1738967337902704014",
+    }
+    poach_path = ROOT / "config" / "wf3c_poach_lists.json"
+    if poach_path.exists():
+        try:
+            raw = json.loads(poach_path.read_text(encoding="utf-8"))
+            if isinstance(raw, dict):
+                for k, pid in pool_to_pid.items():
+                    for item in (raw.get(k) or []):
+                        h = (item.get("handle") or item.get("user_name") if isinstance(item, dict) else item) or ""
+                        h = str(h).strip().lstrip("@").lower()
+                        if h:
+                            pairs.append((h, pid))
+        except Exception:
+            pass
+    # Also include A-shop / Gió Mát top converting creators for #01B & #N8 & #06!
+    csv_path = ROOT / "config" / "giomat_top_creators_20261121.csv"
+    if csv_path.exists():
+        try:
+            import csv
+            with csv_path.open(encoding="utf-8", errors="ignore") as f:
+                for idx, row in enumerate(csv.DictReader(f)):
+                    h = str(row.get("handle") or row.get("creator_handle") or row.get("user_name") or "").strip().lstrip("@").lower()
+                    if h:
+                        pid = ("1739227277968115086", "1739046694427854222", "1739046218178463118")[idx % 3]
+                        pairs.append((h, pid))
+        except Exception:
+            pass
+    # Deduplicate (handle, pid) preserving order
+    seen: set[tuple[str, str]] = set()
+    out: list[tuple[str, str]] = []
+    for pair in pairs:
+        if pair not in seen:
+            seen.add(pair)
+            out.append(pair)
+    return out
+
+
+def run_monday_lv58_precision_sniper(cdp_port: int = 9223, force: bool = False, max_total: int = 200) -> dict[str, Any]:
+    """Track 3 — Monday Weekly Golden Quota Sniper (Lv.7-8 150/wk + Lv.5-6 500/wk):
+    Runs strictly on Mondays (unless --force), checks live `quota/info`, and deploys remaining Lv.5-8 golden quota
+    EXCLUSIVELY onto curated A-shop & competitor converting handles (zero broad-pool waste, 15%+7%, free_sample=false)."""
+    now_vn = datetime.now(VN_TZ)
+    if (not force) and now_vn.weekday() != 0:
+        out = {"ts_vn": _now_vn(), "skipped": True, "reason": f"not_monday(weekday={now_vn.weekday()})"}
+        print(json.dumps(out, ensure_ascii=False, indent=2), flush=True)
+        return out
+
+    st = _load_state()
+    if (not force) and float(st.get("captcha_cooldown_until_ts") or 0.0) > time.time():
+        out = {"ts_vn": _now_vn(), "skipped_cooldown": True}
+        print(json.dumps(out, ensure_ascii=False, indent=2), flush=True)
+        return out
+
+    ledger = wf3._load_ledger()
+    sku_by_pid = {str(s["pid"]): s for s in B_NOSAMPLE_SKUS}
+    targets = _load_precision_lv58_targets()
+    # Filter handles not yet invited for their mapped PID
+    by_pid_candidates: dict[str, list[str]] = {}
+    for h, pid in targets:
+        if pid not in sku_by_pid:
+            continue
+        known = set(((ledger.get("by_product") or {}).get(pid) or {}).get("invited_handles") or [])
+        if h not in known:
+            by_pid_candidates.setdefault(pid, []).append(h)
+
+    results: list[dict[str, Any]] = []
+    total_sent = 0
+    with acquire_cdp_lock("WF3H_MONDAY_LV58_SNIPER", wait_timeout_s=240, port=cdp_port):
+        ensure_cdp_browser(port=cdp_port, sync_from_port=9222)
+        with sync_playwright() as p:
+            br = p.chromium.connect_over_cdp(f"http://127.0.0.1:{cdp_port}", timeout=15000)
+            pg = br.contexts[0].new_page()
+            try:
+                rd = goto_and_wait_ready(
+                    pg, wf3c.FIND_CREATORS_URL,
+                    ready_text_any=("查找达人", "达人", "批量邀请"),
+                    min_text_len=80, nav_timeout_ms=40000, ready_timeout_ms=25000, settle_ms=1800, retries=1,
+                )
+                if rd.get("captcha") or has_captcha(pg):
+                    st["captcha_cooldown_until_ts"] = round(time.time() + 3 * 3600, 1)
+                    _save_state(st)
+                    return {"ts_vn": _now_vn(), "captcha": True, "sent": 0}
+
+                q_info = pg.evaluate(
+                    """async (shopId) => {
+                        const q = `locale=zh-CN&language=zh-CN&oec_seller_id=${shopId}&user_language=zh-CN&shop_region=VN&aid=4331&app_name=i18n_ecom_alliance`;
+                        const r = await window.fetch('/api/v1/oec/affiliate/seller/quota/info?' + q, {
+                            method: 'POST', credentials: 'include', headers: {'content-type': 'application/json'}, body: '{}'
+                        });
+                        return r.json();
+                    }""",
+                    B_SHOP_ID,
+                )
+                rem_56, rem_78 = 0, 0
+                for d in ((((q_info or {}).get("data") or {}).get("quota") or {}).get("quota_detail") or []):
+                    lvs = set(d.get("creator_level") or [])
+                    tot_q = int(d.get("period_quota_sum") or 0) + int(d.get("bonus_quota_sum") or 0)
+                    used_q = int(d.get("period_quota_used") or 0) + int(d.get("bonus_quota_used") or 0)
+                    if 7 in lvs or 8 in lvs:
+                        rem_78 = max(0, tot_q - used_q)
+                    elif 5 in lvs or 6 in lvs:
+                        rem_56 = max(0, tot_q - used_q)
+                print(f">>> [MONDAY LV5-8 SNIPER] Live Golden Quota: Lv.7-8={rem_78} | Lv.5-6={rem_56}", flush=True)
+                if rem_56 + rem_78 <= 0:
+                    return {"ts_vn": _now_vn(), "rem_78": 0, "rem_56": 0, "sent": 0, "note": "weekly_lv58_quota_exhausted"}
+
+                for pid, handles in by_pid_candidates.items():
+                    if total_sent >= max_total or (rem_56 + rem_78) <= 0:
+                        break
+                    cfg = sku_by_pid[pid]
+                    msg_vi = str(cfg["msg_vi"])
+                    plan_name = f"{cfg['plan_prefix'][:17]}_VIP{now_vn.strftime('%m%d')}"[:30]
+                    res_js = pg.evaluate(
+                        """async (p) => {
+                            const q = `locale=zh-CN&language=zh-CN&oec_seller_id=${p.shop_id}&user_language=zh-CN&shop_region=VN&aid=4331&app_name=i18n_ecom_alliance`;
+                            const sleep = ms => new Promise(r => setTimeout(r, ms));
+                            const lv78 = [], lv56 = [];
+                            let rem78 = p.rem78, rem56 = p.rem56;
+                            for (const h of p.handles.slice(0, 120)) {
+                                if (lv78.length + lv56.length >= p.cap) break;
+                                const r = await window.fetch('/api/v1/oec/affiliate/seller/invitation_group/search/creator?' + q, {
+                                    method: 'POST', credentials: 'include', headers: {'content-type': 'application/json'},
+                                    body: JSON.stringify({query: h, size: 10, offset: 0, hasMore: true, need_live_permission: true})
+                                });
+                                const j = await r.json();
+                                if (j.code === 10000 || /captcha|verify|频繁/i.test(String(j.message || ''))) return {captcha: true, msg: j.message};
+                                const cs = ((j || {}).data || {}).creators || [];
+                                const ex = cs.find(c => String(c.user_name || '').toLowerCase() === h) || cs[0];
+                                if (ex && ex.creator_oec_id && !ex.is_creator_blocked_by_shop && !ex.is_privacy_user) {
+                                    const lv = Number(ex.creator_level ?? -1);
+                                    if ((lv === 7 || lv === 8) && rem78 > 0) { lv78.push({oec_id: String(ex.creator_oec_id), handle: ex.user_name || h}); rem78--; }
+                                    else if ((lv === 5 || lv === 6) && rem56 > 0) { lv56.push({oec_id: String(ex.creator_oec_id), handle: ex.user_name || h}); rem56--; }
+                                }
+                                await sleep(500 + Math.floor(Math.random() * 400));
+                            }
+                            const picked = [...lv78, ...lv56].slice(0, 50);
+                            if (!picked.length) return {ok: false, note: 'no_lv58_matched', rem78, rem56};
+                            const cRes = await window.fetch('/api/v1/oec/affiliate/seller/invitation_group/create?' + q, {
+                                method: 'POST', credentials: 'include', headers: {'content-type': 'application/json'},
+                                body: JSON.stringify({
+                                    invitation_group: {
+                                        name: p.plan_name, message: p.msg_vi,
+                                        contacts_info: [{title: '', field: 42, value: '789350721', country_code: 'VN#84'}],
+                                        group_type: 1,
+                                        free_sample_rule: {has_free_sample: false, is_free_sample_auto_review: false},
+                                        end_time: String(Date.now() + 35 * 86400 * 1000),
+                                        product_list: [{product_id: p.pid, target_commission: p.std_comm * 100, target_ads_commission: p.ads_comm * 100}],
+                                        creator_id_list: picked.map(c => ({base_info: {creator_id: '', nick_name: '', creator_oec_id: c.oec_id}})),
+                                        delivery_requirements: {content_option: 1}
+                                    }
+                                })
+                            });
+                            const cj = await cRes.json();
+                            const invId = String((((cj || {}).data || {}).invitation || {}).id || ((cj || {}).data || {}).invitation_group_id || '');
+                            return {ok: Boolean(cj.code === 0 && invId), code: cj.code, invId, handles: picked.map(x => x.handle), used78: lv78.length, used56: lv56.length, rem78, rem56};
+                        }""",
+                        {
+                            "shop_id": B_SHOP_ID, "pid": pid, "handles": handles,
+                            "rem78": rem_78, "rem56": rem_56, "cap": min(50, max_total - total_sent),
+                            "plan_name": plan_name, "msg_vi": msg_vi,
+                            "std_comm": int(cfg["std_comm"]), "ads_comm": int(cfg["ads_comm"]),
+                        },
+                    )
+                    if res_js.get("captcha"):
+                        st["captcha_cooldown_until_ts"] = round(time.time() + 3 * 3600, 1)
+                        break
+                    rem_78 = int(res_js.get("rem78", rem_78))
+                    rem_56 = int(res_js.get("rem56", rem_56))
+                    if res_js.get("ok") and res_js.get("invId"):
+                        hs = res_js.get("handles") or []
+                        cnt = len(hs)
+                        total_sent += cnt
+                        pr = ledger.setdefault("by_product", {}).setdefault(pid, {"total_invited": 0, "invited_handles": []})
+                        pr["invited_handles"] = sorted(set(pr.get("invited_handles") or []) | set(hs))
+                        pr["total_invited"] = int(pr.get("total_invited") or 0) + cnt
+                        ledger["total_invited"] = int(ledger.get("total_invited") or 0) + cnt
+                        wf3._save_ledger(ledger)
+                        st["total_sent"] = int(st.get("total_sent") or 0) + cnt
+                        results.append({
+                            "sku": cfg["sku"], "pid": pid, "plan_name": plan_name, "sent": True,
+                            "sent_cnt": cnt, "invitation_id": res_js["invId"], "mode": "monday_lv58_sniper",
+                            "lv78": res_js.get("used78", 0), "lv56": res_js.get("used56", 0),
+                        })
+                    human_pause(8.0, 14.0, page=pg)
+            finally:
+                pg.close()
+
+    if results:
+        st["history"] = (st.get("history") or [])[-60:] + [{"ts_vn": _now_vn(), "batches": results}]
+    _save_state(st)
+    out = {"ts_vn": _now_vn(), "mode": "monday_lv58_sniper", "sent": total_sent, "results": results}
+    print(json.dumps(out, ensure_ascii=False, indent=2), flush=True)
+    return out
+
+
 def main() -> int:
-    ap = argparse.ArgumentParser(description="WF3H B店 Zero-Sample 15%+7% Ads Competitor-Creator Daily Wave (Turbo API)")
+    ap = argparse.ArgumentParser(description="WF3H B店 Zero-Sample 15%+7% Ads Competitor-Creator Daily Wave (Turbo API + 4-Track Scheduler)")
     ap.add_argument("--max-batches", type=int, default=2)
     ap.add_argument("--batch-size", type=int, default=50)
     ap.add_argument("--cdp-port", type=int, default=9223)
+    ap.add_argument("--target-sku", type=str, default="", help="Pin a specific SKU slug/PID or 'auto_evening' (#01B/#04 alternate)")
+    ap.add_argument("--monday-lv58-sniper", action="store_true", help="Track 3: Deploy weekly Lv.5-8 golden quota strictly on A-shop/competitor precision pools")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--legacy-ui", action="store_true", help="Disable Turbo in-page API and use legacy UI clicks")
     args = ap.parse_args()
+    if args.monday_lv58_sniper:
+        run_monday_lv58_precision_sniper(cdp_port=args.cdp_port, force=args.force)
+        return 0
     run_wave(
         max_batches=args.max_batches,
         batch_size=args.batch_size,
         cdp_port=args.cdp_port,
         force=args.force,
         turbo_api=not args.legacy_ui,
+        target_sku=args.target_sku,
     )
     return 0
 

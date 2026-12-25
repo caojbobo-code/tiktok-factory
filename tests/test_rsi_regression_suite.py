@@ -817,6 +817,28 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn("_run_turbo_api_batch", wf3h_src)
         self.assertIn("has_free_sample: false", wf3h_src)
 
+    def test_36_b_shop_4track_weighted_outreach_and_monday_lv58_sniper(self):
+        """Boss directive (2026-12-25 15:03): Deploy B-shop 4-Track Outreach System:
+        1) All 8 B-shop SKUs (incl. #04 PU applicator 1739046736000812430) with 2:1 priority weight for gap SKUs (#N8/#06/#01B/#04).
+        2) Track 2 staggered precision boosters (09:05 / 14:05 / 19:50 VN = +600/day -> 1,800/day total) wired in WF0.
+        3) Track 3 Monday 09:15 VN Lv.5-8 golden quota sniper strictly pulls from curated A-shop/competitor pools."""
+        import wf3h_b_nosample_daily_wave as wf3h
+
+        pids = {s["pid"] for s in wf3h.B_NOSAMPLE_SKUS}
+        self.assertEqual(len(wf3h.B_NOSAMPLE_SKUS), 8)
+        self.assertIn("1739046736000812430", pids, "#04 PU applicator must be included in B_NOSAMPLE_SKUS")
+        self.assertEqual(len(wf3h.B_WEIGHTED_ROTATION), 12, "4 gap SKUs x2 + 4 core SKUs x1 = 12 weighted slots")
+        n8_slots = sum(1 for x in wf3h.B_WEIGHTED_ROTATION if x["sku"] == "nano_hair_remover_vn")
+        dc_slots = sum(1 for x in wf3h.B_WEIGHTED_ROTATION if x["sku"] == "dishcloth_zero_vn")
+        self.assertEqual(n8_slots, 2)
+        self.assertEqual(dc_slots, 1)
+        self.assertIsNotNone(wf3h._resolve_target_sku("auto_evening"))
+        self.assertGreater(len(wf3h._load_precision_lv58_targets()), 100)
+
+        wf0_src = (ROOT / "workflows" / "wf0_7x24_keepawake_watchdog.py").read_text(encoding="utf-8")
+        for jid in ("wf3h_b_boost_n8_am", "wf3h_b_boost_06_pm", "wf3h_b_boost_eve", "wf3h_b_monday_lv58_sniper"):
+            self.assertIn(jid, wf0_src, f"Missing scheduled job {jid} in WF0 watchdog!")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
