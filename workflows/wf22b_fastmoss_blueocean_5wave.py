@@ -86,11 +86,14 @@ WAVES: dict[int, dict[str, Any]] = {
     },
 }
 
-# Hard-exclude already-sold / in-transit SKUs + heavy / liquid / electric / clothing / food / medical
+# Hard-exclude already-sold / in-transit SKUs + fake warranty/thank-you brushing cards + heavy / liquid / electric / clothing / food / medical
 EXCLUDED_TITLE_RE = re.compile(
     r"(khăn lưới|miếng rửa bát|dao tỉa lông mày|cạo lông mày|bọt biển rửa mặt|giá đỡ laptop|"
     r"mút đánh bóng|cặn canxi|tẩy lông nano|đá tẩy lông|lược tạo phồng|mút da pu|thoa kem dưỡng thể|"
     r"dao bào|nạo rau củ|cọ khe|bàn chải khe|"
+    r"thẻ bảo hành|phiếu bảo hành|thư cảm ơn|thu cam on|the bao hanh|phiếu cảm ơn|phieu cam on|"
+    r"hướng dẫn sử dụng|huong dan s|voucher giảm giá|thanh lý|nhang thần tài|hương thắp|"
+    r"dây đèn led|đèn led|chậu \+ rổ|giấy treo|giấy ăn|mỗi thùng|"
     r"áo |quần |váy |giày |dép |túi xách|balo |son |kem chống nắng|serum |sữa rửa mặt|nước hoa|"
     r"dầu gội|sữa tắm|thuốc |thực phẩm|bánh |kẹo |trà |cà phê|nồi chiên|máy sấy|máy xay|pin sạc|"
     r"quạt tích điện|bàn ủi|tủ lạnh|ghế |bàn làm việc|chăn |ga |gối |nệm)",
@@ -317,9 +320,11 @@ def score_blue_ocean_candidate(item: dict[str, Any]) -> tuple[bool, float, str]:
     sold = int(item.get("sold_7d") or 0)
     creators = int(item.get("creators") or 0)
 
-    # Price filter: allow 0 if missing in summary payload, else require 38K..185K VND sweet spot
-    if price > 0 and (price < 38_000 or price > 185_000):
+    # Price & red-ocean filter: require real sweet-spot price 38K..185K VND and creators <= 120
+    if price <= 0 or price < 38_000 or price > 185_000:
         return False, 0.0, f"price_out_of_sweet_spot({price})"
+    if creators > 120:
+        return False, 0.0, f"red_ocean_creators({creators})"
     if sold > 0 and sold < 60:
         return False, 0.0, f"low_velocity({sold})"
 

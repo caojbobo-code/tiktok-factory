@@ -978,6 +978,31 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
                 if p.exists():
                     self.assertNotIn(pwd, p.read_text(encoding="utf-8"), f"Secret leaked into tracked file {rel}!")
 
+    def test_42_wf22b_rejects_vn_fake_warranty_cards_zero_price_and_red_ocean(self):
+        """RSI 18:55 self-heal (2026-12-25):
+        WF22B blue-ocean scorer must hard-KILL Vietnam fake thank-you/warranty brushing cards,
+        zero-price rows, bulky tissue/basins/incense/LEDs, and red-ocean >120 creator items."""
+        import wf22b_fastmoss_blueocean_5wave as wf22b
+
+        junk_cases = [
+            {"title": "Thẻ Bảo Hành Sản Phẩm Phiếu Bảo Hành và Voucher Giảm Giá", "price_vnd": 60000, "sold_7d": 58626, "creators": 1},
+            {"title": "Thư cảm ơn và Thẻ bảo hành sản phẩm - 07102026", "price_vnd": 100000, "sold_7d": 45632, "creators": 0},
+            {"title": "PHIẾU CẢM ƠN, PHIẾU BẢO HÀNH CỦA SHOP", "price_vnd": 100000, "sold_7d": 1160, "creators": 0},
+            {"title": "Dây Đèn LED Kim Cương 40M 8 Kiểu Nháy", "price_vnd": 89000, "sold_7d": 2462, "creators": 5},
+            {"title": "[10 bịch] Caipiao Giấy treo gấu 10 gói mỗi thùng", "price_vnd": 79999, "sold_7d": 49096, "creators": 6612},
+            {"title": "Móc Dán Tường Siêu Chắc Inox", "price_vnd": 0, "sold_7d": 2000, "creators": 3},
+            {"title": "Móc Dán Tường Siêu Chắc Inox", "price_vnd": 69000, "sold_7d": 2000, "creators": 500},
+        ]
+        for case in junk_cases:
+            ok, _sc, _reason = wf22b.score_blue_ocean_candidate(case)
+            self.assertFalse(ok, f"Should reject junk item: {case}")
+
+        # Real blue-ocean physical item MUST pass
+        good = {"title": "Kẹp Gắp Mi Giả Thép Không Gỉ Chống Trượt Cao Cấp", "price_vnd": 69000, "sold_7d": 1200, "creators": 8}
+        ok, sc, grade = wf22b.score_blue_ocean_candidate(good)
+        self.assertTrue(ok)
+        self.assertGreaterEqual(sc, 60.0)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
