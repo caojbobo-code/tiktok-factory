@@ -23,12 +23,13 @@ import sys
 import tempfile
 import time
 from PIL import Image
+import imageio_ffmpeg
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "engine"))
 import clip_usage_ledger as clip_ledger  # noqa: E402
 
-FFMPEG = "ffmpeg"
+FFMPEG = shutil.which("ffmpeg") or imageio_ffmpeg.get_ffmpeg_exe()
 
 
 def _load_slicer():
