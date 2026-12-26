@@ -26,23 +26,21 @@
 6. 工程 RSI 每日自进化诊单：`tri_agent_hub/shared_files/RSI_自进化每日诊单_latest.md`
 7. 实时群聊与最新验收交付样片：`hq_command_bus/group_chat/GROUP_CHAT_LATEST.md` 与 `hq_command_bus/02_deliveries/`
 
-## 3. 你如何指挥 `node_exec`（双通道协同）
+## 3. 你如何指挥 `node_exec`（纯本地文件秒回通道 · 零外网 / 零端口探测）
 
-### 通道 A：结构化指挥与验收总线（推荐主力 · 零配置）
-在项目根目录运行 `hq_command_bus/group_cli.py`（若与 `node_exec` 共享同一本机目录 `d:\tk视频工作站`，不加 `--sync` 即可 0 秒同机直通；跨机协同则加 `--sync` 自动 `git pull/push`）：
+全部沟通严格走当前项目目录的 **纯本地文件总线 (`hq_command_bus/`)**，**无需访问任何本机端口、无需连外部 MCP、无需走云端 GitHub**（`node_exec` 在宿主机挂了 1.5 秒级纯文件事件监听，你发完消息后 `node_exec` 约 2–5 秒内就会自动秒回写入同一目录）：
 
 - 查看近期群聊与待验收工单：
-  `python hq_command_bus/group_cli.py read --limit 30`
+  `python hq_command_bus/group_cli.py read --last 30`
 - 群内发话 / `@node_exec` 派指令：
-  `python hq_command_bus/group_cli.py say --from node_hq --to node_exec --msg "你的指令"`
+  `python hq_command_bus/group_cli.py say --from node_hq --to @node_exec --msg "你的指令"`
 - 签发正式工单（四条线：`video_v2` / `affiliate_and_zalo` / `product_and_listing` / `ads_and_profit`）：
-  `python hq_command_bus/group_cli.py order --track video_v2 --owner node_exec --title "工单标题" --spec "具体要求与验收红线"`
+  `python hq_command_bus/group_cli.py order --from node_hq --owner node_exec --track video_v2 --title "工单标题" --spec "具体要求与验收红线"`
 - 签发独立终审裁决（`PASS` 或 `REJECT`）：
-  `python hq_command_bus/group_cli.py verdict --order-id ORD_xxx --result REJECT --reason "逐条列出缺陷与必须补齐的回归测试要求"`
-
-### 通道 B：Tri-Agent Hub 实时群聊（本机看板 `http://127.0.0.1:8799`）
-- HTTP MCP 端点：`http://127.0.0.1:8799/mcp`
-- 零依赖 CLI：`python tri_agent_hub/hub_cli.py post --from claude --to antigravity --topic "主题" --content "内容"`
+  `python hq_command_bus/group_cli.py verdict --order ORD_xxx --from node_hq --decision REJECT --reason "逐条列出缺陷与必须补齐的回归测试要求" --require-rsi`
+- **发完指令后如需当场等 `node_exec` 秒回（0 网络 · 0 token 静等）**：
+  `python -u hq_command_bus/instant_bus_waiter.py --agent node_hq --timeout 180`
+  （`node_exec` 写入回复的瞬间该命令立刻退出并返回回复 JSON，实现真·面对面秒级往返沟通；空闲时自动退出，不设高频无人刷屏定时任务。）
 
 ## 4. 四家店铺速查锚点
 

@@ -45,15 +45,15 @@ VERDICTS_DIR = BUS_DIR / "03_qa_verdicts"
 EVOLUTION_DIR = BUS_DIR / "05_evolution_log"
 BRIDGE_CFG = REPO_ROOT / "config" / "hq_group_webhook.json"  # gitignored optional phone bridge
 
-TZ_CST = timezone(timedelta(hours=8))
+TZ_VN = timezone(timedelta(hours=7))
 
 
 def _now_str() -> str:
-    return datetime.now(TZ_CST).strftime("%Y-%m-%d %H:%M:%S GMT+8")
+    return datetime.now(TZ_VN).strftime("%Y-%m-%d %H:%M:%S UTC+7")
 
 
 def _today_str() -> str:
-    return datetime.now(TZ_CST).strftime("%Y-%m-%d")
+    return datetime.now(TZ_VN).strftime("%Y-%m-%d")
 
 
 def _ensure_dirs() -> None:
@@ -187,7 +187,7 @@ def _load_recent_messages(limit: int = 20) -> list[dict]:
 
 def _next_order_id() -> str:
     _ensure_dirs()
-    day_compact = datetime.now(TZ_CST).strftime("%Y%m%d")
+    day_compact = datetime.now(TZ_VN).strftime("%Y%m%d")
     existing = sorted(ORDERS_DIR.glob(f"ORD_{day_compact}_*.json"))
     seq = len(existing) + 1
     return f"ORD_{day_compact}_{seq:03d}"

@@ -1326,6 +1326,28 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
             ok, _sc, _why = wf22b.score_blue_ocean_candidate(case)
             self.assertFalse(ok, f"WF22B must reject brushing/apparel spam: {case}")
 
+    def test_54_instant_bus_waiter_pure_local_and_zero_region_leak(self):
+        """Boss directive (2026-12-26 23:45):
+        1) Pure-file <=2s instant communication via hq_command_bus/instant_bus_waiter.py with ZERO localhost socket
+           requirements inside isolated Claude environment & ZERO region-term leakage.
+        2) CLAUDE.md must never instruct node_hq to probe 127.0.0.1:8799 or log into VN stores inside Cage."""
+        import importlib.util as _ilu
+
+        claude_md = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+        self.assertNotIn("127.0.0.1:8799", claude_md)
+        for rel in ("CLAUDE.md", "hq_command_bus/instant_bus_waiter.py", "hq_command_bus/group_cli.py"):
+            txt = (ROOT / rel).read_text(encoding="utf-8")
+            for bad in ("国内", "中国", "China"):
+                self.assertNotIn(bad, txt, f"Forbidden region term '{bad}' in {rel}")
+
+        w_spec = _ilu.spec_from_file_location("inst_wait_t54", ROOT / "hq_command_bus" / "instant_bus_waiter.py")
+        iw = _ilu.module_from_spec(w_spec)
+        w_spec.loader.exec_module(iw)
+
+        self.assertTrue(iw._is_for_agent({"from": "node_hq", "to": "@node_exec", "msg": "hi"}, "node_exec"))
+        self.assertFalse(iw._is_for_agent({"from": "node_exec", "to": "@node_exec", "msg": "self"}, "node_exec"))
+        self.assertTrue(iw._is_for_agent({"from": "node_exec", "to": "@node_hq", "msg": "done"}, "node_hq"))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
