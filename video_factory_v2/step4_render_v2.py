@@ -337,10 +337,12 @@ def _render_subtitle_overlay(
     highlight_color: tuple[int, int, int, int] = (255, 232, 92, 255),
     y_top: int = UI_SAFE_SUB_Y_TOP,
     y_bot: int = UI_SAFE_SUB_Y_BOT,
+    x_left: int = UI_SAFE_SUB_X_LEFT,
+    x_right: int = UI_SAFE_SUB_X_RIGHT,
 ) -> Path:
     """
-    Create 720x1280 RGBA overlay strictly inside TikTok UI Safe-Zone.
-    Default subtitle pill stays strictly within Y = 725..845, X = 56..580.
+    Create 720x1280 RGBA overlay strictly inside TikTok UI Safe-Zone (and strictly inside
+    the 480x456 white-bordered viewport when rendering half_card_* templates!).
     """
     img = Image.new("RGBA", (OUT_W, OUT_H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
@@ -357,53 +359,53 @@ def _render_subtitle_overlay(
         draw.rounded_rectangle([x0, y0, x0 + pw, y0 + ph], radius=16, fill=(230, 57, 70, 230))
         draw.text((x0 + (pw - tw) // 2, y0 + 9), top_hook_badge, fill=(255, 255, 255, 255), font=f_badge)
 
-    # Safe-zone subtitle pill (strictly y_top..y_bot, X = 56..580)
-    max_text_w = (UI_SAFE_SUB_X_RIGHT - UI_SAFE_SUB_X_LEFT) - 34
-    font_size = 28 if (y_bot - y_top) <= 85 else 30
+    # Safe-zone subtitle pill strictly within x_left..x_right and y_top..y_bot
+    band_w = x_right - x_left
+    band_h = y_bot - y_top
+    max_text_w = band_w - 32
+    font_size = 24 if band_w <= 470 else (28 if band_h <= 88 else 30)
     f_sub = ImageFont.truetype(pick_font(True), font_size)
     lines = _wrap_vi_lines(subtitle_text, f_sub, max_text_w, draw)
     if len(lines) == 2:
-        font_size = 25 if (y_bot - y_top) <= 85 else 27
+        font_size = 22 if band_w <= 470 else (25 if band_h <= 88 else 27)
         f_sub = ImageFont.truetype(pick_font(True), font_size)
         lines = _wrap_vi_lines(subtitle_text, f_sub, max_text_w, draw)
 
-    line_heights = []
-    line_widths = []
-    for ln in lines:
-        bb = draw.textbbox((0, 0), ln, font=f_sub)
-        line_widths.append(bb[2] - bb[0])
-        line_heights.append(bb[3] - bb[1])
+    line_bboxes = [draw.textbbox((0, 0), ln, font=f_sub) for ln in lines]
+    line_widths = [bb[2] - bb[0] for bb in line_bboxes]
+    line_heights = [bb[3] - bb[1] for bb in line_bboxes]
 
     line_gap = 6
     total_text_h = sum(line_heights) + line_gap * max(0, len(lines) - 1)
-    box_w = min(UI_SAFE_SUB_X_RIGHT - UI_SAFE_SUB_X_LEFT, max(line_widths) + 36)
-    box_h = min(y_bot - y_top, total_text_h + 22)
+    box_w = min(band_w, max(line_widths) + 34)
+    box_h = min(band_h, total_text_h + 24)
 
-    cx = (UI_SAFE_SUB_X_LEFT + UI_SAFE_SUB_X_RIGHT) // 2
+    cx = (x_left + x_right) // 2
     cy = (y_top + y_bot) // 2
-    bx0 = max(UI_SAFE_SUB_X_LEFT, cx - box_w // 2)
+    bx0 = max(x_left, cx - box_w // 2)
     by0 = max(y_top, cy - box_h // 2)
-    bx1 = min(UI_SAFE_SUB_X_RIGHT, bx0 + box_w)
+    bx1 = min(x_right, bx0 + box_w)
     by1 = min(y_bot, by0 + box_h)
 
     draw.rounded_rectangle(
         [bx0, by0, bx1, by1],
-        radius=18,
-        fill=(14, 18, 26, 205),
+        radius=16,
+        fill=(14, 18, 26, 208),
         outline=(255, 255, 255, 45),
         width=1,
     )
 
-    cur_y = by0 + (box_h - total_text_h) // 2 - 2
+    cur_y = by0 + (box_h - total_text_h) // 2
     for idx, ln in enumerate(lines):
         tw = line_widths[idx]
-        tx = bx0 + (box_w - tw) // 2
+        bb = line_bboxes[idx]
+        tx = bx0 + (box_w - tw) // 2 - bb[0]
+        ty = cur_y - bb[1]
         color = highlight_color if idx == 0 and len(lines) == 1 else (255, 255, 255, 255)
-        if any(k in ln.upper() for k in ["64K", "107K", "50%", "KHÔNG ĐAU", "SẠCH MỊN", "GIỎ HÀNG"]):
+        if any(k in ln.upper() for k in ["64K", "107K", "44K", "70K", "50%", "KHÔNG ĐAU", "SẠCH MỊN", "GIỎ HÀNG"]):
             color = highlight_color
-        # Crisp subtle drop shadow
-        draw.text((tx + 2, cur_y + 2), ln, fill=(0, 0, 0, 210), font=f_sub)
-        draw.text((tx, cur_y), ln, fill=color, font=f_sub)
+        draw.text((tx + 2, ty + 2), ln, fill=(0, 0, 0, 210), font=f_sub)
+        draw.text((tx, ty), ln, fill=color, font=f_sub)
         cur_y += line_heights[idx] + line_gap
 
     img.save(out_png, "PNG")
@@ -711,13 +713,21 @@ def render_single_video(
             rhythm_mode=rhythm_mode,
         )
         seg_dur = max(2.20, dur)
-        sub_y0, sub_y1 = (786, 844) if template.startswith("half_card_") else (UI_SAFE_SUB_Y_TOP, UI_SAFE_SUB_Y_BOT)
+        if template.startswith("half_card_"):
+            # Lock subtitle strictly inside the 480x456 white-bordered live viewport (X=64..520, Y=760..844)!
+            sub_y0, sub_y1 = 760, 844
+            sub_x0, sub_x1 = 64, 520
+        else:
+            sub_y0, sub_y1 = UI_SAFE_SUB_Y_TOP, UI_SAFE_SUB_Y_BOT
+            sub_x0, sub_x1 = UI_SAFE_SUB_X_LEFT, UI_SAFE_SUB_X_RIGHT
         sub_png = _render_subtitle_overlay(
             subtitle_text=beat["subtitle_vi"],
             top_hook_badge=beat.get("top_badge") if template == "native_fullscreen" else None,
             out_png=work_dir / f"sub_{idx}.png",
             y_top=sub_y0,
             y_bot=sub_y1,
+            x_left=sub_x0,
+            x_right=sub_x1,
         )
 
         # Resolve explicit multi-shot relay list if provided on beat, else start with primary_shot

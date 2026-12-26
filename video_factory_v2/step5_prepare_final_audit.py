@@ -115,7 +115,8 @@ def build_audit_sheet_for_video(mp4_path: Path, ref_jpg: Path, truth: dict, out_
     draw.text((196, 14), f"STEP 5 FINAL VISUAL AUDIT (UI-MASKED) — {mp4_path.stem}", fill=(255, 225, 100), font=f_big)
     draw.text((196, 46), f"SKU: {truth['batch_code']} {truth['sku']} | Template: {meta.get('template')} | Dur: {dur}s | AvgShot: {meta.get('avg_shot_sec')}s", fill=(230, 245, 255), font=f_med)
     draw.text((196, 74), f"Price Truth: {truth['pricing']['price_label_short']} | Voice: {meta.get('voice_id')}", fill=(160, 245, 195), font=f_sm)
-    draw.text((196, 102), "VETO CHECKS: (1) 100% same WHITE teardrop nano stone (2) ZERO subtitle overlap on RED TikTok UI", fill=(255, 165, 145), font=f_sm)
+    lock_short = str(truth.get("visual_identity_lock") or "exact 1:1 product match")[:62]
+    draw.text((196, 102), f"VETO CHECKS: (1) 1:1 lock: {lock_short} (2) ZERO RED UI overlap", fill=(255, 165, 145), font=f_sm)
     draw.text((196, 126), "(3) ZERO Chinese/competitor watermark/wrong price (4) Crisp Vietnamese accents & natural action flow", fill=(255, 195, 130), font=f_sm)
     draw.text((196, 152), "GREEN BOX = Safe Subtitle Band | RED ZONES = TikTok Product Card / Caption / Right Buttons", fill=(130, 255, 165), font=f_sm)
 
@@ -153,8 +154,10 @@ def build_boss_3pilot_grid(sku: str, mp4s: list[Path], out_jpg: Path) -> Path:
     ref = Image.open(ref_jpg).convert("RGB")
     ref.thumbnail((150, 150), Image.Resampling.LANCZOS)
     canvas.paste(ref, (12, 10))
+    p1k = int(truth["pricing"]["price_1pc_vnd"]) // 1000
+    p2k = int(truth["pricing"]["price_2pc_vnd"]) // 1000
     draw.text((180, 18), f"Video Factory V2 — {truth['batch_code']} 3 条精工试点样片总览（请老板 10 秒验收）", fill=(255, 230, 110), font=f_big)
-    draw.text((180, 56), f"品名: {truth['name_zh']} | 实价: 1个 64K / 2个 107K | 现货: {truth['in_stock']} (已锁禁传)", fill=(230, 245, 255), font=f_med)
+    draw.text((180, 56), f"品名: {truth['name_zh']} | 实价: 1件 {p1k}K / 2件 {p2k}K | 现货: {truth['in_stock']} (已锁禁传)", fill=(230, 245, 255), font=f_med)
     draw.text((180, 88), "已过 Step 2 视觉Agent原片验真 + Step 4 音频毫秒卡拍/UI安全区硬锁 + Step 5 视觉Agent终审", fill=(130, 255, 175), font=f_sm)
     draw.text((180, 116), "每行展示 1 条成片的 [开头钩子 0.8s] | [中段实操] | [尾段结果/促单]（红线为 TikTok 真实商品卡安全边界）", fill=(210, 225, 240), font=f_sm)
 
@@ -165,7 +168,7 @@ def build_boss_3pilot_grid(sku: str, mp4s: list[Path], out_jpg: Path) -> Path:
         meta = json.loads(meta_p.read_text(encoding="utf-8")) if meta_p.exists() else {}
         draw.rectangle([8, y, W - 8, y + ch], fill=(30, 34, 42), outline=(72, 78, 92), width=1)
         draw.rectangle([14, y + 14, label_w - 14, y + 54], fill=(0, 137, 123))
-        short_lbl = mp4.stem.replace("N8_V2_", "")
+        short_lbl = re.sub(r"^[A-Z0-9]+_V2_", "", mp4.stem)
         draw.text((20, y + 24), short_lbl, fill=(255, 255, 255), font=f_sm)
         draw.text((16, y + 72), f"模板: {meta.get('template')}", fill=(255, 225, 110), font=f_sm)
         draw.text((16, y + 98), f"时长: {dur}s ({meta.get('avg_shot_sec')}s/镜)", fill=(220, 235, 245), font=f_sm)
