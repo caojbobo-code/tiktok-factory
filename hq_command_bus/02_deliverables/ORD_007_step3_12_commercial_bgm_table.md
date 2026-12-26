@@ -1,0 +1,21 @@
+# ORD_20261226_007 Step 3 ⑦ · 12 首商用授权配乐库与人声压低混音说明 (2026-12-27 02:05:40 UTC+7)
+
+> 校验状态：`PASS` (`[]`) | 全部 12 首来自 **Incompetech (Kevin MacLeod)**，统一采用 **CC BY 4.0 International** 商用授权，明确允许商业广告/短视频使用；严禁扒取他人视频音频或未授权流行歌；原片原声 100% 剥离 (`-an`)。
+> 混音参数（`video_factory_v2/bgm_mixer_v2.py` 读 `pipeline_rules_v1.json`）：人声 `-14.0 LUFS`、配乐 `-28.0 LUFS`（低人声 `14 dB`）+ `sidechaincompress` 人声触发自动压低 + 首尾淡入淡出（`0.35s / 0.80s`）+ 限用 `同一首音乐同一品每周 ≤3 条`。
+
+| ID | 氛围档位 | 曲名 | 作者 | BPM | 来源与授权协议 | 授权页面 | 本地 Vault 文件 |
+|---|---|---|---|---:|---|---|---|
+| `bgm_home_01` | `home_soft` (居家轻柔) | **Carefree** | Kevin MacLeod | 96 | Incompetech (incompetech.com) · CC BY 4.0 (Commercial Use Permitted) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) / [Incompetech](https://incompetech.com/music/royalty-free/licenses/) | 已下载 (205.1s / 6412KB) |
+| `bgm_home_02` | `home_soft` (居家轻柔) | **Wallpaper** | Kevin MacLeod | 92 | Incompetech (incompetech.com) · CC BY 4.0 (Commercial Use Permitted) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) / [Incompetech](https://incompetech.com/music/royalty-free/licenses/) | 已下载 (220.1s / 8597KB) |
+| `bgm_home_03` | `home_soft` (居家轻柔) | **Local Forecast** | Kevin MacLeod | 93 | Incompetech (incompetech.com) · CC BY 4.0 (Commercial Use Permitted) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) / [Incompetech](https://incompetech.com/music/royalty-free/licenses/) | 已下载 (165.2s / 6456KB) |
+| `bgm_slow_01` | `slow_soft` (轻慢解说) | **Bossa Antigua** | Kevin MacLeod | 70 | Incompetech (incompetech.com) · CC BY 4.0 (Commercial Use Permitted) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) / [Incompetech](https://incompetech.com/music/royalty-free/licenses/) | 已下载 (283.4s / 8856KB) |
+| `bgm_slow_02` | `slow_soft` (轻慢解说) | **Easy Lemon** | Kevin MacLeod | 82 | Incompetech (incompetech.com) · CC BY 4.0 (Commercial Use Permitted) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) / [Incompetech](https://incompetech.com/music/royalty-free/licenses/) | 已下载 (126.4s / 4938KB) |
+| `bgm_slow_03` | `slow_soft` (轻慢解说) | **Local Forecast - Slower** | Kevin MacLeod | 77 | Incompetech (incompetech.com) · CC BY 4.0 (Commercial Use Permitted) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) / [Incompetech](https://incompetech.com/music/royalty-free/licenses/) | 已下载 (199.6s / 7797KB) |
+| `bgm_upbeat_01` | `upbeat_light` (轻快种草) | **Life of Riley** | Kevin MacLeod | 102 | Incompetech (incompetech.com) · CC BY 4.0 (Commercial Use Permitted) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) / [Incompetech](https://incompetech.com/music/royalty-free/licenses/) | 已下载 (235.4s / 7357KB) |
+| `bgm_upbeat_02` | `upbeat_light` (轻快种草) | **Daily Beetle** | Kevin MacLeod | 100 | Incompetech (incompetech.com) · CC BY 4.0 (Commercial Use Permitted) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) / [Incompetech](https://incompetech.com/music/royalty-free/licenses/) | 已下载 (316.9s / 9904KB) |
+| `bgm_upbeat_03` | `upbeat_light` (轻快种草) | **Cheery Monday** | Kevin MacLeod | 102 | Incompetech (incompetech.com) · CC BY 4.0 (Commercial Use Permitted) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) / [Incompetech](https://incompetech.com/music/royalty-free/licenses/) | 已下载 (80.2s / 2509KB) |
+| `bgm_rhythm_01` | `rhythm` (节奏报价) | **Local Forecast - Elevator** | Kevin MacLeod | 114 | Incompetech (incompetech.com) · CC BY 4.0 (Commercial Use Permitted) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) / [Incompetech](https://incompetech.com/music/royalty-free/licenses/) | 已下载 (189.2s / 7392KB) |
+| `bgm_rhythm_02` | `rhythm` (节奏报价) | **Electrodoodle** | Kevin MacLeod | 120 | Incompetech (incompetech.com) · CC BY 4.0 (Commercial Use Permitted) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) / [Incompetech](https://incompetech.com/music/royalty-free/licenses/) | 已下载 (166.1s / 6488KB) |
+| `bgm_rhythm_03` | `rhythm` (节奏报价) | **Porch Swing Days - slower** | Kevin MacLeod | 110 | Incompetech (incompetech.com) · CC BY 4.0 (Commercial Use Permitted) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) / [Incompetech](https://incompetech.com/music/royalty-free/licenses/) | 已下载 (216.3s / 8450KB) |
+
+实盘已下载入库：`12/12` 首（存放于 `E:\TK_Video_Factory_V2\00_bgm_vault\`，不进 Git 仓库）。

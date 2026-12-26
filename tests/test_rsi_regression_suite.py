@@ -1873,6 +1873,293 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn("filter_eligible_handles", gncn_src)
         self.assertIn("record_invited_handles", gncn_src)
 
+    def test_67_v2_shot_usage_caps_legacy_merge_and_no_wash_hacks(self):
+        """ORD_20261226_007 Step 2 ⑤:
+        V2 shot usage caps must enforce all pipeline_rules_v1.json limits (H: 2/7d/distinct_fw, default: 3/3d,
+        shared<=1, no repeated adjacent pairs, external source<=60%, fullscreen faces<=1, BGM<=3/wk, voice<=3/batch,
+        cross_shop_reuse=False), idempotently merge legacy clip_usage_ledger.json counts, and exclude legacy
+        micro-speed / color-shift / mirror wash tricks."""
+        import tempfile
+        import sys
+        v2_dir = str(ROOT / "video_factory_v2")
+        if v2_dir not in sys.path:
+            sys.path.insert(0, v2_dir)
+        import shot_usage_ledger_v2 as sul
+
+        # 1) Verify ZERO legacy wash tricks exist in executable code / function names of V2 modules
+        import ast
+        for fname in ("shot_usage_ledger_v2.py", "auto_shot_scheduler_v2.py"):
+            src_txt = (ROOT / "video_factory_v2" / fname).read_text(encoding="utf-8")
+            tree = ast.parse(src_txt)
+            doc_nodes = set()
+            for node in ast.walk(tree):
+                if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and node.body:
+                    first = node.body[0]
+                    if isinstance(first, ast.Expr) and isinstance(first.value, ast.Constant) and isinstance(first.value.value, str):
+                        doc_nodes.add(id(first.value))
+            exec_tokens = []
+            for node in ast.walk(tree):
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    exec_tokens.append(node.name.lower())
+                elif isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in doc_nodes:
+                    exec_tokens.append(node.value.lower())
+            blob = " ".join(exec_tokens)
+            for forbidden in ("hflip", "micro_speed", "color_shift", "hue=", "eq=brightness"):
+                self.assertNotIn(forbidden, blob, f"Legacy wash trick `{forbidden}` MUST NOT enter executable code of {fname}!")
+
+        with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            led = sul.ShotUsageLedgerV2("test_sku_v2", ledger_path=td_p / "led.json")
+            t0 = 1_798_300_000.0
+
+            s_h = {"shot_id": "H1", "role": "H", "source_id": "S1", "source_file": "fm_seed_12345.mp4", "duration": 3.0, "face": True, "person_id": "P1", "sha256": "aaa111"}
+            s_c = {"shot_id": "C1", "role": "C", "source_id": "S2", "source_file": "fm_seed_22222.mp4", "duration": 3.0, "face": False, "person_id": "none", "sha256": "bbb222"}
+            s_d = {"shot_id": "D1", "role": "D", "source_id": "S2", "source_file": "fm_seed_22222.mp4", "duration": 4.2, "face": False, "person_id": "none", "sha256": "ccc333"}
+            s_r = {"shot_id": "R1", "role": "R", "source_id": "S3", "source_file": "fm_seed_33333.mp4", "duration": 3.5, "face": True, "person_id": "P2", "sha256": "ddd444"}
+
+            # Legacy merge (exact sha256 + source lineage) must be idempotent!
+            leg_p = td_p / "legacy.json"
+            leg_p.write_text(json.dumps({
+                "skus": {
+                    "test_sku_v2": {
+                        "clips": {
+                            "aaa111": {"sha256": "aaa111", "sample_name": "old_h1.mp4", "total_uses": 1, "slot_uses": {"01_hook_pain": 1}, "last_used_ts": t0 - 10 * 86400},
+                            "fff999": {"sha256": "fff999", "sample_name": "wf24b_fm_seed_22222_01.mp4", "total_uses": 1, "slot_uses": {"04_product_closeup": 1}, "last_used_ts": t0 - 10 * 86400},
+                        }
+                    }
+                }
+            }), encoding="utf-8")
+            m1 = led.merge_historical_ledgers([s_h, s_c, s_d, s_r], legacy_global_path=leg_p, v2_old_ledger_path=td_p / "none.json", scan_v2_video_dirs=[])
+            m2 = led.merge_historical_ledgers([s_h, s_c, s_d, s_r], legacy_global_path=leg_p, v2_old_ledger_path=td_p / "none.json", scan_v2_video_dirs=[])
+            self.assertEqual(m1["matched_exact_sha256"], 1)
+            self.assertEqual(m1["matched_source_lineage"], 1)
+            self.assertEqual(led.data["shots"]["H1"]["effective_uses"], 1)
+            self.assertEqual(led.data["shots"]["C1"]["effective_uses"], 1)
+            self.assertEqual(m2["matched_exact_sha256"], 1)  # Idempotent: no double counting!
+            self.assertEqual(led.data["shots"]["H1"]["effective_uses"], 1)
+
+            # Cross-shop isolation: H1 used in B_shop -> MUST block in C_shop!
+            ok_cshop, r_cshop = led.shot_eligibility(s_h, role="H", framework="F1", shop="C_shop", ref_ts=t0)
+            self.assertFalse(ok_cshop)
+            self.assertTrue(any("cross_shop_forbidden" in x for x in r_cshop))
+
+            # Record video V1 using H1 -> C1 -> D1 in F1 at t0
+            led.record_video_usage(
+                video_id="V1", shot_sequence=["H1", "C1", "D1"], framework="F1", shop="B_shop",
+                used_ts=t0, hook_sentence="Kính mờ đục toàn cặn canxi!", title_vi="Title One",
+                bgm_track_id="bgm_home_01", shot_roles={"H1": "H", "C1": "C", "D1": "D"}, save=False,
+            )
+            # H1 now has effective_uses=2 (1 legacy + 1 V2) -> retired!
+            ok_h_ret, r_h_ret = led.shot_eligibility(s_h, role="H", framework="F2", shop="B_shop", ref_ts=t0 + 10 * 86400)
+            self.assertFalse(ok_h_ret)
+            self.assertTrue(any("H_max_uses_reached" in x for x in r_h_ret))
+
+            # Test H distinct framework + 7d cooldown on fresh H2
+            s_h2 = {"shot_id": "H2", "role": "H", "source_id": "S4", "duration": 3.0, "face": False, "person_id": "none"}
+            led.record_video_usage(video_id="V_H2", shot_sequence=["H2"], framework="F1", shop="B_shop", used_ts=t0, save=False)
+            ok_cd, r_cd = led.shot_eligibility(s_h2, role="H", framework="F2", shop="B_shop", ref_ts=t0 + 3 * 86400)
+            self.assertFalse(ok_cd)
+            self.assertTrue(any("H_cooldown_active" in x for x in r_cd))
+            ok_same_fw, r_same_fw = led.shot_eligibility(s_h2, role="H", framework="F1", shop="B_shop", ref_ts=t0 + 8 * 86400)
+            self.assertFalse(ok_same_fw)
+            self.assertTrue(any("H_same_framework_forbidden" in x for x in r_same_fw))
+            ok_diff_fw, _ = led.shot_eligibility(s_h2, role="H", framework="F2", shop="B_shop", ref_ts=t0 + 8 * 86400)
+            self.assertTrue(ok_diff_fw)
+
+            # Test D 3d cooldown & 3-use cap
+            ok_d_cd, r_d_cd = led.shot_eligibility(s_d, role="D", framework="F2", shop="B_shop", ref_ts=t0 + 1 * 86400)
+            self.assertFalse(ok_d_cd)
+            self.assertTrue(any("cooldown_active" in x for x in r_d_cd))
+
+            # Test shared shots > 1, repeated adjacent pair, external source > 60%, fullscreen faces > 1, duplicate hook/title
+            ok_bad, viols = led.validate_video_plan(
+                video_id="V2", framework="F1", template="native_fullscreen",
+                shots_with_durations=[
+                    {"shot_id": "C1", "role": "C", "source_id": "S2", "alloc_dur": 3.0, "face": True, "person_id": "P1"},
+                    {"shot_id": "D1", "role": "D", "source_id": "S2", "alloc_dur": 12.0, "face": True, "person_id": "P2"},
+                    {"shot_id": "R1", "role": "R", "source_id": "S3", "alloc_dur": 3.0, "face": False, "person_id": "none"},
+                ],
+                shop="B_shop", hook_sentence="Kính mờ đục toàn cặn canxi!", title_vi="Title One",
+                ref_ts=t0 + 10 * 86400,
+            )
+            self.assertFalse(ok_bad)
+            joined = " | ".join(viols)
+            self.assertIn("shared_shots_exceeded", joined)
+            self.assertIn("repeated_adjacent_pair", joined)
+            self.assertIn("external_source_ratio_exceeded", joined)
+            self.assertIn("fullscreen_faces_exceeded", joined)
+            self.assertIn("duplicate_hook_sentence", joined)
+            self.assertIn("duplicate_title", joined)
+
+            # F4 (half_card_b2_top65) MUST be exempt from max_faces_fullscreen=1, and self_shoot exempt from 60% ratio!
+            ok_f4, v_f4 = led.validate_video_plan(
+                video_id="V3", framework="F4", template="half_card_b2_top65",
+                shots_with_durations=[
+                    {"shot_id": "F4_1", "role": "H", "source_id": "SELF1", "is_self_shoot": True, "alloc_dur": 10.0, "face": True, "person_id": "PA"},
+                    {"shot_id": "F4_2", "role": "D", "source_id": "S9", "is_self_shoot": False, "alloc_dur": 4.0, "face": True, "person_id": "PB"},
+                ],
+                shop="B_shop", ref_ts=t0 + 10 * 86400,
+            )
+            self.assertTrue(ok_f4, f"F4 multi-face & self-shoot should pass! Got: {v_f4}")
+
+            # Voice batch cap <= 3
+            ok_vc, _ = led.validate_batch_voice_cap([{"persona_id": "vn_saigon_mom"}] * 4)
+            self.assertFalse(ok_vc)
+            ok_vc_good, _ = led.validate_batch_voice_cap([{"persona_id": "vn_saigon_mom"}] * 3 + [{"persona_id": "vn_genz_beauty"}])
+            self.assertTrue(ok_vc_good)
+
+    def test_68_v2_auto_shot_scheduler_fallback_and_machine_check(self):
+        """ORD_20261226_007 Step 3 ⑥:
+        Auto shot-scheduler must generate machine-checkable batch plans, auto-fallback on missing H/S_multi,
+        confine pain-hook-only shots strictly to role H, and reduce batch count with shoot deficit list when short."""
+        import tempfile
+        import sys
+        v2_dir = str(ROOT / "video_factory_v2")
+        if v2_dir not in sys.path:
+            sys.path.insert(0, v2_dir)
+        import auto_shot_scheduler_v2 as sched
+        import shot_usage_ledger_v2 as sul
+
+        def _make_shots(role_counts: dict[str, int], multi_s: bool = True, pain_h: int = 0) -> list[dict]:
+            out = []
+            idx = 0
+            for rl, cnt in role_counts.items():
+                for i in range(cnt):
+                    idx += 1
+                    src = f"V{(idx % 14) + 1:03d}"
+                    is_pain = (rl == "H" and i < pain_h)
+                    out.append({
+                        "shot_id": f"{src}_{rl}{i+1}",
+                        "sop_name": f"TST_{rl}_{src}_{i+1:02d}",
+                        "role": rl,
+                        "source_id": src,
+                        "source_vid": src,
+                        "source_file": f"{src}.mp4",
+                        "face": False,
+                        "person_id": "none",
+                        "duration": 4.2 if rl == "D" else 3.4,
+                        "continuous_4s": (rl == "D"),
+                        "is_multi_item": (rl == "S" and multi_s),
+                        "is_pain_hook_only": is_pain,
+                        "clean_text_free": True,
+                        "score": 9,
+                    })
+            return out
+
+        truth_mock = {"sku": "test_sched", "batch_code": "#TST", "in_stock": False, "real_shop_questions_vi": ["Có trầy kính không shop?"]}
+
+        with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            # Case A: Healthy 60-shot library -> full 6/6 machine-checkable batch
+            lib_a = td_p / "lib_a.json"
+            lib_a.write_text(json.dumps({"sku": "test_sched", "shots": _make_shots({"H": 12, "C": 8, "D": 16, "R": 10, "K": 8, "S": 6}, multi_s=True, pain_h=4)}), encoding="utf-8")
+            led_a = sul.ShotUsageLedgerV2("test_sched", ledger_path=td_p / "led_a.json")
+            res_a = sched.schedule_sku_batch("test_sched", max_videos=6, library_path=lib_a, ledger=led_a, truth=truth_mock)
+            self.assertEqual(res_a["planned_count"], 6, f"Expected 6/6 on healthy lib, got: {res_a['reduction_reasons']}")
+            self.assertTrue(res_a["batch_machine_check"]["all_passed"])
+            for v in res_a["videos"]:
+                self.assertTrue(v["machine_check"]["all_passed"])
+                self.assertTrue(v["machine_check"]["upload_blocked_until_in_stock"])
+                for sh in v["shots"]:
+                    if sh["is_pain_hook_only"]:
+                        self.assertEqual(sh["role"], "H")
+
+            # Case B: Missing H -> auto-fallback from F1 to F2/F3 (no hard fail!)
+            lib_b = td_p / "lib_b.json"
+            lib_b.write_text(json.dumps({"sku": "test_sched", "shots": _make_shots({"H": 0, "C": 8, "D": 16, "R": 10, "K": 8, "S": 6}, multi_s=True)}), encoding="utf-8")
+            led_b = sul.ShotUsageLedgerV2("test_sched", ledger_path=td_p / "led_b.json")
+            res_b = sched.schedule_sku_batch("test_sched", max_videos=4, library_path=lib_b, ledger=led_b, truth=truth_mock)
+            self.assertGreaterEqual(res_b["planned_count"], 2)
+            self.assertTrue(any(ev["requested"] == "F1" and ev["switched_to"] in ("F2", "F3") for ev in res_b["fallback_events"]))
+            self.assertTrue(res_b["batch_machine_check"]["all_passed"])
+
+            # Case C: Missing S_multi -> F6 falls back to F1
+            lib_c = td_p / "lib_c.json"
+            lib_c.write_text(json.dumps({"sku": "test_sched", "shots": _make_shots({"H": 12, "C": 8, "D": 16, "R": 10, "K": 8, "S": 6}, multi_s=False)}), encoding="utf-8")
+            led_c = sul.ShotUsageLedgerV2("test_sched", ledger_path=td_p / "led_c.json")
+            res_c = sched.schedule_sku_batch("test_sched", max_videos=6, library_path=lib_c, ledger=led_c, truth=truth_mock)
+            self.assertTrue(any(ev["requested"] == "F6" and ev["switched_to"] == "F1" for ev in res_c["fallback_events"]))
+            self.assertTrue(res_c["batch_machine_check"]["all_passed"])
+
+            # Case D: Sparse library -> honestly reduces count + writes deficit shoot list
+            lib_d = td_p / "lib_d.json"
+            lib_d.write_text(json.dumps({"sku": "test_sched", "shots": _make_shots({"H": 1, "C": 1, "D": 1, "R": 0, "K": 0, "S": 0})}), encoding="utf-8")
+            led_d = sul.ShotUsageLedgerV2("test_sched", ledger_path=td_p / "led_d.json")
+            res_d = sched.schedule_sku_batch("test_sched", max_videos=6, library_path=lib_d, ledger=led_d, truth=truth_mock)
+            self.assertEqual(res_d["planned_count"], 0)
+            self.assertGreater(len(res_d["deficit_shoot_list"]), 0)
+
+    def test_69_v2_commercial_bgm_ducking_and_inventory_dashboard(self):
+        """ORD_20261226_007 Step 3 ⑦ & ⑧:
+        12-track commercial BGM registry must pass strict license audit (3 per mood, zero ripped audio),
+        ducking mixer must enforce -14 LUFS voice / -14 dB BGM sidechain ducking & run end-to-end FFmpeg mix,
+        and daily 08:00 inventory dashboard must report all 4 SKUs against pipeline_rules_v1.json buffers."""
+        import subprocess
+        import tempfile
+        import sys
+        v2_dir = str(ROOT / "video_factory_v2")
+        if v2_dir not in sys.path:
+            sys.path.insert(0, v2_dir)
+        import bgm_mixer_v2 as bgm
+        import config as v2cfg
+        import inventory_dashboard_v2 as dash
+
+        # 1) Commercial 12-track registry validation
+        reg = bgm.load_bgm_registry()
+        ok, errs = bgm.validate_bgm_registry(reg)
+        self.assertTrue(ok, f"BGM registry validation failed: {errs}")
+        self.assertGreaterEqual(len(reg["tracks"]), 12)
+
+        # Weekly track cap <= 3
+        t1 = bgm.pick_bgm_track(["upbeat_light"], recent_track_counts={"bgm_upbeat_01": 3, "bgm_upbeat_02": 3, "bgm_upbeat_03": 3}, max_uses_per_week=3, registry=reg)
+        self.assertIsNone(t1)
+        t2 = bgm.pick_bgm_track(["upbeat_light"], recent_track_counts={"bgm_upbeat_01": 3}, max_uses_per_week=3, registry=reg)
+        self.assertIsNotNone(t2)
+        self.assertNotEqual(t2["track_id"], "bgm_upbeat_01")
+
+        # 2) Ducking filter string & real 2s FFmpeg audio-ducking mix smoke test
+        fc = bgm.build_ducking_filter_complex(duration_sec=2.0, voice_lufs=-14.0, bgm_below_voice_db=14.0, ducking=True)
+        self.assertIn("loudnorm=I=-14.0", fc)
+        self.assertIn("loudnorm=I=-28.0", fc)
+        self.assertIn("sidechaincompress", fc)
+
+        with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            vin = td_p / "voice_in.mp4"
+            bgm_wav = td_p / "bgm_in.wav"
+            vout = td_p / "mixed_out.mp4"
+            subprocess.run(
+                [v2cfg.FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+                 "-f", "lavfi", "-i", "color=c=black:s=160x160:d=2:r=15",
+                 "-f", "lavfi", "-i", "sine=frequency=440:duration=2",
+                 "-c:v", "libx264", "-c:a", "aac", "-shortest", str(vin)],
+                check=True,
+            )
+            subprocess.run(
+                [v2cfg.FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+                 "-f", "lavfi", "-i", "sine=frequency=220:duration=2", str(bgm_wav)],
+                check=True,
+            )
+            # Reject non-commercial track
+            with self.assertRaises(ValueError):
+                bgm.mix_bgm_into_video(vin, bgm_wav, vout, 2.0, track_meta={"track_id": "bad", "commercial_ok": False, "license_url": ""})
+            # Valid commercial track mixes cleanly with sidechain ducking
+            meta = bgm.mix_bgm_into_video(vin, bgm_wav, vout, 2.0, track_meta=reg["tracks"][0])
+            self.assertTrue(meta["enabled"])
+            self.assertTrue(meta["ducking"])
+            self.assertEqual(meta["voice_lufs"], -14.0)
+            self.assertEqual(meta["bgm_target_lufs"], -28.0)
+            self.assertTrue(vout.exists() and vout.stat().st_size > 2000)
+
+        # 3) Daily 08:00 inventory dashboard structure check
+        payload, md = dash.generate_inventory_dashboard(shop="B_shop")
+        self.assertEqual(len(payload["skus"]), 4)
+        self.assertEqual(payload["buffer_thresholds"]["raw_pending_min"], 30)
+        self.assertEqual(payload["buffer_thresholds"]["qa_queue_max"], 12)
+        self.assertTrue(payload["bgm_vault"]["registry_valid"])
+        self.assertIn("每日 08:00 库存看板", md)
+        self.assertIn("bathroom_magic_eraser_vn", md)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

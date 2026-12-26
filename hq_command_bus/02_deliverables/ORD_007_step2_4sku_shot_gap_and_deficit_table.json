@@ -1,0 +1,393 @@
+{
+  "generated_at": "2026-12-27 02:05:40 UTC+7",
+  "library_min_per_sku": {
+    "H": 12,
+    "C": 8,
+    "D": 16,
+    "R": 10,
+    "K": 8,
+    "S": 6,
+    "total": 60,
+    "distinct_sources": 12
+  },
+  "skus": {
+    "bathroom_magic_eraser_vn": {
+      "batch_code": "B01B",
+      "in_stock": true,
+      "summary": {
+        "sku": "bathroom_magic_eraser_vn",
+        "total_clean_shots": 89,
+        "eligible_shots": 70,
+        "retired_or_cooling_shots": 19,
+        "total_distinct_sources": 26,
+        "eligible_distinct_sources": 25,
+        "continuous_4s_D_eligible": 14,
+        "multi_item_S_eligible": 16,
+        "by_role_total": {
+          "H": 18,
+          "C": 11,
+          "D": 32,
+          "R": 7,
+          "K": 5,
+          "S": 16
+        },
+        "by_role_eligible": {
+          "H": 15,
+          "C": 9,
+          "D": 18,
+          "R": 7,
+          "K": 5,
+          "S": 16
+        },
+        "target_min": {
+          "H": 12,
+          "C": 8,
+          "D": 16,
+          "R": 10,
+          "K": 8,
+          "S": 6
+        },
+        "gap_by_role": {
+          "H": 0,
+          "C": 0,
+          "D": 0,
+          "R": 3,
+          "K": 3,
+          "S": 0
+        },
+        "total_gap": 0,
+        "sources_gap": 0,
+        "meets_safety_floor": false
+      },
+      "legacy_merge_meta": {
+        "last_merged_at": "2026-12-27 02:05:39 UTC+7",
+        "legacy_global_clips_scanned": 268,
+        "matched_exact_sha256": 0,
+        "matched_source_lineage": 19,
+        "v2_legacy_uses_imported": 0
+      },
+      "dropped_count": 36,
+      "feasible_next_batch": 6,
+      "deficit_shoot_list": [
+        {
+          "role": "R",
+          "have_eligible": 7,
+          "target_min": 10,
+          "need_more": 3
+        },
+        {
+          "role": "K",
+          "have_eligible": 5,
+          "target_min": 8,
+          "need_more": 3
+        }
+      ]
+    },
+    "volume_magic_comb_vn": {
+      "batch_code": "C06",
+      "in_stock": false,
+      "summary": {
+        "sku": "volume_magic_comb_vn",
+        "total_clean_shots": 24,
+        "eligible_shots": 3,
+        "retired_or_cooling_shots": 21,
+        "total_distinct_sources": 4,
+        "eligible_distinct_sources": 3,
+        "continuous_4s_D_eligible": 1,
+        "multi_item_S_eligible": 0,
+        "by_role_total": {
+          "H": 2,
+          "C": 3,
+          "D": 8,
+          "R": 5,
+          "K": 2,
+          "S": 4
+        },
+        "by_role_eligible": {
+          "H": 0,
+          "C": 0,
+          "D": 1,
+          "R": 2,
+          "K": 0,
+          "S": 0
+        },
+        "target_min": {
+          "H": 12,
+          "C": 8,
+          "D": 16,
+          "R": 10,
+          "K": 8,
+          "S": 6
+        },
+        "gap_by_role": {
+          "H": 12,
+          "C": 8,
+          "D": 15,
+          "R": 8,
+          "K": 8,
+          "S": 6
+        },
+        "total_gap": 57,
+        "sources_gap": 9,
+        "meets_safety_floor": false
+      },
+      "legacy_merge_meta": {
+        "last_merged_at": "2026-12-27 02:05:40 UTC+7",
+        "legacy_global_clips_scanned": 227,
+        "matched_exact_sha256": 0,
+        "matched_source_lineage": 8,
+        "v2_legacy_uses_imported": 17
+      },
+      "dropped_count": 30,
+      "feasible_next_batch": 0,
+      "deficit_shoot_list": [
+        {
+          "role": "DISTINCT_SOURCES",
+          "have_eligible": 3,
+          "target_min": 12,
+          "need_more": 9
+        },
+        {
+          "role": "D",
+          "have_eligible": 1,
+          "target_min": 16,
+          "need_more": 15
+        },
+        {
+          "role": "H",
+          "have_eligible": 0,
+          "target_min": 12,
+          "need_more": 12
+        },
+        {
+          "role": "C",
+          "have_eligible": 0,
+          "target_min": 8,
+          "need_more": 8
+        },
+        {
+          "role": "R",
+          "have_eligible": 2,
+          "target_min": 10,
+          "need_more": 8
+        },
+        {
+          "role": "K",
+          "have_eligible": 0,
+          "target_min": 8,
+          "need_more": 8
+        },
+        {
+          "role": "S",
+          "have_eligible": 0,
+          "target_min": 6,
+          "need_more": 6
+        }
+      ]
+    },
+    "nano_hair_remover_vn": {
+      "batch_code": "N8",
+      "in_stock": false,
+      "summary": {
+        "sku": "nano_hair_remover_vn",
+        "total_clean_shots": 17,
+        "eligible_shots": 3,
+        "retired_or_cooling_shots": 14,
+        "total_distinct_sources": 3,
+        "eligible_distinct_sources": 1,
+        "continuous_4s_D_eligible": 1,
+        "multi_item_S_eligible": 0,
+        "by_role_total": {
+          "H": 3,
+          "C": 0,
+          "D": 4,
+          "R": 7,
+          "K": 0,
+          "S": 3
+        },
+        "by_role_eligible": {
+          "H": 0,
+          "C": 0,
+          "D": 1,
+          "R": 1,
+          "K": 0,
+          "S": 1
+        },
+        "target_min": {
+          "H": 12,
+          "C": 8,
+          "D": 16,
+          "R": 10,
+          "K": 8,
+          "S": 6
+        },
+        "gap_by_role": {
+          "H": 12,
+          "C": 8,
+          "D": 15,
+          "R": 9,
+          "K": 8,
+          "S": 5
+        },
+        "total_gap": 57,
+        "sources_gap": 11,
+        "meets_safety_floor": false
+      },
+      "legacy_merge_meta": {
+        "last_merged_at": "2026-12-27 02:05:40 UTC+7",
+        "legacy_global_clips_scanned": 240,
+        "matched_exact_sha256": 0,
+        "matched_source_lineage": 2,
+        "v2_legacy_uses_imported": 14
+      },
+      "dropped_count": 52,
+      "feasible_next_batch": 0,
+      "deficit_shoot_list": [
+        {
+          "role": "DISTINCT_SOURCES",
+          "have_eligible": 1,
+          "target_min": 12,
+          "need_more": 11
+        },
+        {
+          "role": "D",
+          "have_eligible": 1,
+          "target_min": 16,
+          "need_more": 15
+        },
+        {
+          "role": "H",
+          "have_eligible": 0,
+          "target_min": 12,
+          "need_more": 12
+        },
+        {
+          "role": "R",
+          "have_eligible": 1,
+          "target_min": 10,
+          "need_more": 9
+        },
+        {
+          "role": "C",
+          "have_eligible": 0,
+          "target_min": 8,
+          "need_more": 8
+        },
+        {
+          "role": "K",
+          "have_eligible": 0,
+          "target_min": 8,
+          "need_more": 8
+        },
+        {
+          "role": "S",
+          "have_eligible": 1,
+          "target_min": 6,
+          "need_more": 5
+        }
+      ]
+    },
+    "pu_lotion_applicator_vn": {
+      "batch_code": "P04",
+      "in_stock": false,
+      "summary": {
+        "sku": "pu_lotion_applicator_vn",
+        "total_clean_shots": 47,
+        "eligible_shots": 17,
+        "retired_or_cooling_shots": 30,
+        "total_distinct_sources": 13,
+        "eligible_distinct_sources": 9,
+        "continuous_4s_D_eligible": 6,
+        "multi_item_S_eligible": 0,
+        "by_role_total": {
+          "H": 6,
+          "C": 7,
+          "D": 22,
+          "R": 3,
+          "K": 4,
+          "S": 5
+        },
+        "by_role_eligible": {
+          "H": 3,
+          "C": 3,
+          "D": 6,
+          "R": 1,
+          "K": 2,
+          "S": 2
+        },
+        "target_min": {
+          "H": 12,
+          "C": 8,
+          "D": 16,
+          "R": 10,
+          "K": 8,
+          "S": 6
+        },
+        "gap_by_role": {
+          "H": 9,
+          "C": 5,
+          "D": 10,
+          "R": 9,
+          "K": 6,
+          "S": 4
+        },
+        "total_gap": 43,
+        "sources_gap": 3,
+        "meets_safety_floor": false
+      },
+      "legacy_merge_meta": {
+        "last_merged_at": "2026-12-27 02:05:40 UTC+7",
+        "legacy_global_clips_scanned": 125,
+        "matched_exact_sha256": 0,
+        "matched_source_lineage": 25,
+        "v2_legacy_uses_imported": 12
+      },
+      "dropped_count": 9,
+      "feasible_next_batch": 2,
+      "deficit_shoot_list": [
+        {
+          "role": "DISTINCT_SOURCES",
+          "have_eligible": 9,
+          "target_min": 12,
+          "need_more": 3
+        },
+        {
+          "role": "D",
+          "have_eligible": 6,
+          "target_min": 16,
+          "need_more": 10
+        },
+        {
+          "role": "H",
+          "have_eligible": 3,
+          "target_min": 12,
+          "need_more": 9
+        },
+        {
+          "role": "R",
+          "have_eligible": 1,
+          "target_min": 10,
+          "need_more": 9
+        },
+        {
+          "role": "K",
+          "have_eligible": 2,
+          "target_min": 8,
+          "need_more": 6
+        },
+        {
+          "role": "C",
+          "have_eligible": 3,
+          "target_min": 8,
+          "need_more": 5
+        },
+        {
+          "role": "S",
+          "have_eligible": 2,
+          "target_min": 6,
+          "need_more": 4
+        }
+      ]
+    }
+  }
+}

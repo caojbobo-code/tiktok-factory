@@ -1,0 +1,294 @@
+{
+  "schema_version": "v2.1",
+  "generated_at": "2026-12-27 02:05:40 UTC+7",
+  "schedule_slot": "08:00 UTC+7",
+  "shop": "B_shop",
+  "buffer_thresholds": {
+    "raw_pending_min": 30,
+    "plans_approved_min": 6,
+    "render_queue_max": 12,
+    "qa_queue_max": 12,
+    "finished_min": 12
+  },
+  "library_min_per_sku": {
+    "H": 12,
+    "C": 8,
+    "D": 16,
+    "R": 10,
+    "K": 8,
+    "S": 6,
+    "total": 60,
+    "distinct_sources": 12
+  },
+  "bgm_vault": {
+    "registry_valid": true,
+    "tracks_registered": 12,
+    "tracks_downloaded": 12,
+    "errors": []
+  },
+  "skus": [
+    {
+      "sku": "bathroom_magic_eraser_vn",
+      "batch_code": "#01B",
+      "in_stock": true,
+      "buffers": {
+        "raw_pending": 6,
+        "verified_raw": 28,
+        "shots_eligible": 70,
+        "shots_total_clean": 89,
+        "sources_eligible": 25,
+        "plans_approved": 0,
+        "render_queue": 0,
+        "qa_queue": 0,
+        "finished_approved": 0
+      },
+      "roles_eligible": {
+        "H": 15,
+        "C": 9,
+        "D": 18,
+        "R": 7,
+        "K": 5,
+        "S": 16
+      },
+      "roles_gap": {
+        "H": 0,
+        "C": 0,
+        "D": 0,
+        "R": 3,
+        "K": 3,
+        "S": 0
+      },
+      "continuous_4s_D_eligible": 14,
+      "multi_item_S_eligible": 16,
+      "feasible_videos_next_batch": 6,
+      "scheduler_fallbacks_needed": 1,
+      "top_deficits": [
+        {
+          "role": "R",
+          "have_eligible": 7,
+          "target_min": 10,
+          "need_more": 3
+        },
+        {
+          "role": "K",
+          "have_eligible": 5,
+          "target_min": 8,
+          "need_more": 3
+        }
+      ],
+      "alerts": [
+        "raw_pending<30(have=6)",
+        "plans_approved<6(have=0)",
+        "finished<12(have=0)"
+      ],
+      "next_action": "总量/来源达标，仍补单角色缺口：R(缺3)、K(缺3)；可先自动排 6 条"
+    },
+    {
+      "sku": "volume_magic_comb_vn",
+      "batch_code": "#06",
+      "in_stock": false,
+      "buffers": {
+        "raw_pending": 139,
+        "verified_raw": 9,
+        "shots_eligible": 3,
+        "shots_total_clean": 24,
+        "sources_eligible": 3,
+        "plans_approved": 0,
+        "render_queue": 0,
+        "qa_queue": 4,
+        "finished_approved": 3
+      },
+      "roles_eligible": {
+        "H": 0,
+        "C": 0,
+        "D": 1,
+        "R": 2,
+        "K": 0,
+        "S": 0
+      },
+      "roles_gap": {
+        "H": 12,
+        "C": 8,
+        "D": 15,
+        "R": 8,
+        "K": 8,
+        "S": 6
+      },
+      "continuous_4s_D_eligible": 1,
+      "multi_item_S_eligible": 0,
+      "feasible_videos_next_batch": 0,
+      "scheduler_fallbacks_needed": 0,
+      "top_deficits": [
+        {
+          "role": "DISTINCT_SOURCES",
+          "have_eligible": 3,
+          "target_min": 12,
+          "need_more": 9
+        },
+        {
+          "role": "D",
+          "have_eligible": 1,
+          "target_min": 16,
+          "need_more": 15
+        },
+        {
+          "role": "H",
+          "have_eligible": 0,
+          "target_min": 12,
+          "need_more": 12
+        },
+        {
+          "role": "C",
+          "have_eligible": 0,
+          "target_min": 8,
+          "need_more": 8
+        }
+      ],
+      "alerts": [
+        "shots<60(have=3)",
+        "sources<12(have=3)",
+        "plans_approved<6(have=0)",
+        "finished<12(have=3)"
+      ],
+      "next_action": "来源不足(<6)：主补外部新来源 + 供应商无字幕原片；当前仅可按减量/F4排 0 条"
+    },
+    {
+      "sku": "nano_hair_remover_vn",
+      "batch_code": "#N8",
+      "in_stock": false,
+      "buffers": {
+        "raw_pending": 138,
+        "verified_raw": 9,
+        "shots_eligible": 3,
+        "shots_total_clean": 17,
+        "sources_eligible": 1,
+        "plans_approved": 0,
+        "render_queue": 0,
+        "qa_queue": 4,
+        "finished_approved": 3
+      },
+      "roles_eligible": {
+        "H": 0,
+        "C": 0,
+        "D": 1,
+        "R": 1,
+        "K": 0,
+        "S": 1
+      },
+      "roles_gap": {
+        "H": 12,
+        "C": 8,
+        "D": 15,
+        "R": 9,
+        "K": 8,
+        "S": 5
+      },
+      "continuous_4s_D_eligible": 1,
+      "multi_item_S_eligible": 0,
+      "feasible_videos_next_batch": 0,
+      "scheduler_fallbacks_needed": 0,
+      "top_deficits": [
+        {
+          "role": "DISTINCT_SOURCES",
+          "have_eligible": 1,
+          "target_min": 12,
+          "need_more": 11
+        },
+        {
+          "role": "D",
+          "have_eligible": 1,
+          "target_min": 16,
+          "need_more": 15
+        },
+        {
+          "role": "H",
+          "have_eligible": 0,
+          "target_min": 12,
+          "need_more": 12
+        },
+        {
+          "role": "R",
+          "have_eligible": 1,
+          "target_min": 10,
+          "need_more": 9
+        }
+      ],
+      "alerts": [
+        "shots<60(have=3)",
+        "sources<12(have=1)",
+        "plans_approved<6(have=0)",
+        "finished<12(have=3)"
+      ],
+      "next_action": "来源不足(<6)：主补外部新来源 + 供应商无字幕原片；当前仅可按减量/F4排 0 条"
+    },
+    {
+      "sku": "pu_lotion_applicator_vn",
+      "batch_code": "#04",
+      "in_stock": false,
+      "buffers": {
+        "raw_pending": 34,
+        "verified_raw": 14,
+        "shots_eligible": 17,
+        "shots_total_clean": 47,
+        "sources_eligible": 9,
+        "plans_approved": 0,
+        "render_queue": 0,
+        "qa_queue": 3,
+        "finished_approved": 0
+      },
+      "roles_eligible": {
+        "H": 3,
+        "C": 3,
+        "D": 6,
+        "R": 1,
+        "K": 2,
+        "S": 2
+      },
+      "roles_gap": {
+        "H": 9,
+        "C": 5,
+        "D": 10,
+        "R": 9,
+        "K": 6,
+        "S": 4
+      },
+      "continuous_4s_D_eligible": 6,
+      "multi_item_S_eligible": 0,
+      "feasible_videos_next_batch": 2,
+      "scheduler_fallbacks_needed": 0,
+      "top_deficits": [
+        {
+          "role": "DISTINCT_SOURCES",
+          "have_eligible": 9,
+          "target_min": 12,
+          "need_more": 3
+        },
+        {
+          "role": "D",
+          "have_eligible": 6,
+          "target_min": 16,
+          "need_more": 10
+        },
+        {
+          "role": "H",
+          "have_eligible": 3,
+          "target_min": 12,
+          "need_more": 9
+        },
+        {
+          "role": "R",
+          "have_eligible": 1,
+          "target_min": 10,
+          "need_more": 9
+        }
+      ],
+      "alerts": [
+        "shots<60(have=17)",
+        "sources<12(have=9)",
+        "plans_approved<6(have=0)",
+        "finished<12(have=0)"
+      ],
+      "next_action": "优先按缺口补镜：D(缺10)、H(缺9)、R(缺9)、K(缺6)；可先自动排 2 条"
+    }
+  ]
+}

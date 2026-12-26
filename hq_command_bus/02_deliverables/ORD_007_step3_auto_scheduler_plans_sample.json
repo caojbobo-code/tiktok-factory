@@ -1,0 +1,1808 @@
+{
+  "generated_at": "2026-12-27 02:05:40 UTC+7",
+  "plans": {
+    "bathroom_magic_eraser_vn": {
+      "schema_version": "v2.1",
+      "generated_at": "2026-12-27 02:05:39 UTC+7",
+      "sku": "bathroom_magic_eraser_vn",
+      "batch_code": "#01B",
+      "shop": "B_shop",
+      "in_stock": true,
+      "upload_allowed": false,
+      "requested_count": 6,
+      "planned_count": 6,
+      "reduced_count": 0,
+      "low_source_mode_active": false,
+      "inventory_snapshot": {
+        "sku": "bathroom_magic_eraser_vn",
+        "total_clean_shots": 89,
+        "eligible_shots": 70,
+        "retired_or_cooling_shots": 19,
+        "total_distinct_sources": 26,
+        "eligible_distinct_sources": 25,
+        "continuous_4s_D_eligible": 14,
+        "multi_item_S_eligible": 16,
+        "by_role_total": {
+          "H": 18,
+          "C": 11,
+          "D": 32,
+          "R": 7,
+          "K": 5,
+          "S": 16
+        },
+        "by_role_eligible": {
+          "H": 15,
+          "C": 9,
+          "D": 18,
+          "R": 7,
+          "K": 5,
+          "S": 16
+        },
+        "target_min": {
+          "H": 12,
+          "C": 8,
+          "D": 16,
+          "R": 10,
+          "K": 8,
+          "S": 6
+        },
+        "gap_by_role": {
+          "H": 0,
+          "C": 0,
+          "D": 0,
+          "R": 3,
+          "K": 3,
+          "S": 0
+        },
+        "total_gap": 0,
+        "sources_gap": 0,
+        "meets_safety_floor": false
+      },
+      "batch_machine_check": {
+        "all_videos_passed": true,
+        "voice_batch_cap_passed": true,
+        "voice_distribution": {
+          "vn_saigon_mom": 2,
+          "vn_genz_beauty": 2,
+          "vn_saigon_bestie": 1,
+          "vn_warehouse_boss": 1
+        },
+        "voice_violations": [],
+        "bgm_distribution": {
+          "bgm_home_01": 1,
+          "bgm_home_02": 1,
+          "bgm_upbeat_01": 1,
+          "bgm_rhythm_01": 1
+        },
+        "all_passed": true
+      },
+      "fallback_events": [
+        {
+          "video_id": "B01B_V2_20261227_P04",
+          "requested": "F3",
+          "switched_to": "F2",
+          "reason": "fallback:missing_real_shop_question",
+          "primary_failures": [
+            {
+              "fw": "F3",
+              "reasons": [
+                "missing_real_shop_question"
+              ]
+            }
+          ]
+        }
+      ],
+      "reduction_reasons": [],
+      "deficit_shoot_list": [
+        {
+          "role": "R",
+          "have_eligible": 7,
+          "target_min": 10,
+          "need_more": 3
+        },
+        {
+          "role": "K",
+          "have_eligible": 5,
+          "target_min": 8,
+          "need_more": 3
+        }
+      ],
+      "videos": [
+        {
+          "video_id": "B01B_V2_20261227_P01",
+          "framework": "F1",
+          "template": "native_fullscreen",
+          "shop": "B_shop",
+          "persona_id": "vn_saigon_mom",
+          "bgm": {
+            "mood_requested": [
+              "none",
+              "home_soft"
+            ],
+            "track_id": "bgm_home_01",
+            "title": "Carefree",
+            "license_url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "total_planned_dur_sec": 27.8,
+          "dur_bounds_sec": [
+            24,
+            30
+          ],
+          "shot_sequence": [
+            "P020_S01",
+            "V290_S01",
+            "V290_S04",
+            "V299_S01",
+            "V290_S05",
+            "V294_S05",
+            "V289_S01"
+          ],
+          "shots": [
+            {
+              "slot_idx": 1,
+              "role": "H",
+              "shot_id": "P020_S01",
+              "sop_name": "B01B_H_P020_01",
+              "source_id": "P020",
+              "alloc_dur": 3.8,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": true,
+              "score": 9,
+              "note": "Clean text-free closeup of thick crusty white-yellow limescale buildup around sink faucet base on granite."
+            },
+            {
+              "slot_idx": 2,
+              "role": "C",
+              "shot_id": "V290_S01",
+              "sop_name": "B01B_C_V290_01",
+              "source_id": "V290",
+              "alloc_dur": 3.8,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": true,
+              "is_pain_hook_only": false,
+              "score": 10,
+              "note": "Ultra-sharp edge-on closeup of two blocks showcasing exact grey emery, white bevel, and teal core."
+            },
+            {
+              "slot_idx": 3,
+              "role": "D",
+              "shot_id": "V290_S04",
+              "sop_name": "B01B_D_V290_03",
+              "source_id": "V290",
+              "alloc_dur": 4.4,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Hand briskly scrubs stainless steel bar with exact 5-layer block, visibly restoring bright shine."
+            },
+            {
+              "slot_idx": 4,
+              "role": "D",
+              "shot_id": "V299_S01",
+              "sop_name": "B01B_D_V299_01",
+              "source_id": "V299",
+              "alloc_dur": 4.4,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Hands actively scrub water-spotted stainless kitchen faucet neck with exact 5-layer teal-core block."
+            },
+            {
+              "slot_idx": 5,
+              "role": "R",
+              "shot_id": "V290_S05",
+              "sop_name": "B01B_R_V290_01",
+              "source_id": "V290",
+              "alloc_dur": 3.8,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Finger points to gleaming mirror-clean steel bar beside rusted rail, clear before-after result."
+            },
+            {
+              "slot_idx": 6,
+              "role": "K",
+              "shot_id": "V294_S05",
+              "sop_name": "B01B_K_V294_01",
+              "source_id": "V294",
+              "alloc_dur": 3.8,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": true,
+              "is_pain_hook_only": false,
+              "score": 8,
+              "note": "Hands compare clean versus rust-lifted block side-by-side with intact teal core, proving chemical-free abrasion."
+            },
+            {
+              "slot_idx": 7,
+              "role": "S",
+              "shot_id": "V289_S01",
+              "sop_name": "B01B_S_V289_01",
+              "source_id": "V289",
+              "alloc_dur": 3.8,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": true,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Hands display two pristine fresh 5-layer teal-core blocks to camera, clean multi-item closing shot."
+            }
+          ],
+          "machine_check": {
+            "all_passed": true,
+            "violations": [],
+            "distinct_sources": 5,
+            "shots_per_source": {
+              "P020": 1,
+              "V290": 3,
+              "V299": 1,
+              "V294": 1,
+              "V289": 1
+            },
+            "max_source_duration_ratio": 0.432,
+            "max_source_ratio_limit": 0.6,
+            "distinct_faces": [],
+            "faces_limit": 1,
+            "has_continuous_4s_D": true,
+            "duration_in_bounds": true,
+            "in_stock_at_plan": true,
+            "upload_blocked_until_in_stock": false
+          },
+          "requested_framework": "F1",
+          "selection_mode": "primary"
+        },
+        {
+          "video_id": "B01B_V2_20261227_P02",
+          "framework": "F1",
+          "template": "native_fullscreen",
+          "shop": "B_shop",
+          "persona_id": "vn_saigon_mom",
+          "bgm": {
+            "mood_requested": [
+              "none",
+              "home_soft"
+            ],
+            "track_id": "bgm_home_02",
+            "title": "Wallpaper",
+            "license_url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "total_planned_dur_sec": 26.39,
+          "dur_bounds_sec": [
+            24,
+            30
+          ],
+          "shot_sequence": [
+            "P020_S01",
+            "V299_S03",
+            "V279_S03",
+            "V229_S02",
+            "V293_S04",
+            "V295_S05",
+            "V293_S01"
+          ],
+          "shots": [
+            {
+              "slot_idx": 1,
+              "role": "H",
+              "shot_id": "P020_S01",
+              "sop_name": "B01B_H_P020_01",
+              "source_id": "P020",
+              "alloc_dur": 3.8,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": true,
+              "score": 9,
+              "note": "Clean text-free closeup of thick crusty white-yellow limescale buildup around sink faucet base on granite."
+            },
+            {
+              "slot_idx": 2,
+              "role": "C",
+              "shot_id": "V299_S03",
+              "sop_name": "B01B_C_V299_01",
+              "source_id": "V299",
+              "alloc_dur": 3.8,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": true,
+              "is_pain_hook_only": false,
+              "score": 10,
+              "note": "Crisp tabletop closeup showing two blocks then clean grey face and exact 5-layer teal-core edge."
+            },
+            {
+              "slot_idx": 3,
+              "role": "D",
+              "shot_id": "V279_S03",
+              "sop_name": "B01B_D_V279_01",
+              "source_id": "V279",
+              "alloc_dur": 2.99,
+              "raw_dur": 2.99,
+              "continuous_4s": false,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Hand actively scrubs hazy limescale spots off glass shower door with exact 5-layer block."
+            },
+            {
+              "slot_idx": 4,
+              "role": "D",
+              "shot_id": "V229_S02",
+              "sop_name": "B01B_D_V229_01",
+              "source_id": "V229",
+              "alloc_dur": 4.4,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 8,
+              "note": "Hand actively scrubs chrome bathroom shower faucet pipe and spout with exact teal-core block."
+            },
+            {
+              "slot_idx": 5,
+              "role": "R",
+              "shot_id": "V293_S04",
+              "sop_name": "B01B_R_V293_01",
+              "source_id": "V293",
+              "alloc_dur": 3.8,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Hands wipe and point to spotless mirror-shiny cleaned stainless steel bar after scrubbing."
+            },
+            {
+              "slot_idx": 6,
+              "role": "K",
+              "shot_id": "V295_S05",
+              "sop_name": "B01B_K_V295_01",
+              "source_id": "V295",
+              "alloc_dur": 3.8,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": true,
+              "is_pain_hook_only": false,
+              "score": 8,
+              "note": "Hands contrast fresh versus rust-coated block side-by-side, proving real physical rust lift and foam durability."
+            },
+            {
+              "slot_idx": 7,
+              "role": "S",
+              "shot_id": "V293_S01",
+              "sop_name": "B01B_S_V293_01",
+              "source_id": "V293",
+              "alloc_dur": 3.8,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": true,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Hands hold and unbox two pristine fresh 5-layer blocks from clear retail plastic bag."
+            }
+          ],
+          "machine_check": {
+            "all_passed": true,
+            "violations": [],
+            "distinct_sources": 6,
+            "shots_per_source": {
+              "P020": 1,
+              "V299": 1,
+              "V279": 1,
+              "V229": 1,
+              "V293": 2,
+              "V295": 1
+            },
+            "max_source_duration_ratio": 0.288,
+            "max_source_ratio_limit": 0.6,
+            "distinct_faces": [],
+            "faces_limit": 1,
+            "has_continuous_4s_D": true,
+            "duration_in_bounds": true,
+            "in_stock_at_plan": true,
+            "upload_blocked_until_in_stock": false
+          },
+          "requested_framework": "F1",
+          "selection_mode": "primary"
+        },
+        {
+          "video_id": "B01B_V2_20261227_P03",
+          "framework": "F2",
+          "template": "native_fullscreen",
+          "shop": "B_shop",
+          "persona_id": "vn_genz_beauty",
+          "bgm": {
+            "mood_requested": [
+              "none"
+            ],
+            "track_id": "none",
+            "title": "none",
+            "license_url": ""
+          },
+          "total_planned_dur_sec": 24.47,
+          "dur_bounds_sec": [
+            22,
+            28
+          ],
+          "shot_sequence": [
+            "V290_S04",
+            "V293_S04",
+            "V295_S02",
+            "V279_S04",
+            "V279_S05",
+            "V368_S03",
+            "V293_S05"
+          ],
+          "shots": [
+            {
+              "slot_idx": 1,
+              "role": "D",
+              "shot_id": "V290_S04",
+              "sop_name": "B01B_D_V290_03",
+              "source_id": "V290",
+              "alloc_dur": 4.4,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Hand briskly scrubs stainless steel bar with exact 5-layer block, visibly restoring bright shine."
+            },
+            {
+              "slot_idx": 2,
+              "role": "R",
+              "shot_id": "V293_S04",
+              "sop_name": "B01B_R_V293_01",
+              "source_id": "V293",
+              "alloc_dur": 3.8,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Hands wipe and point to spotless mirror-shiny cleaned stainless steel bar after scrubbing."
+            },
+            {
+              "slot_idx": 3,
+              "role": "C",
+              "shot_id": "V295_S02",
+              "sop_name": "B01B_C_V295_01",
+              "source_id": "V295",
+              "alloc_dur": 3.8,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": true,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Sharp horizontal edge closeup of exact 5-layer grey, white bevel, and teal core; two blocks."
+            },
+            {
+              "slot_idx": 4,
+              "role": "D",
+              "shot_id": "V279_S04",
+              "sop_name": "B01B_D_V279_02",
+              "source_id": "V279",
+              "alloc_dur": 3.19,
+              "raw_dur": 3.19,
+              "continuous_4s": false,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Tight closeup scrubbing crusty white hard-water spots off shower glass with exact teal-core block."
+            },
+            {
+              "slot_idx": 5,
+              "role": "D",
+              "shot_id": "V279_S05",
+              "sop_name": "B01B_D_V279_03",
+              "source_id": "V279",
+              "alloc_dur": 2.62,
+              "raw_dur": 2.62,
+              "continuous_4s": false,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Tight closeup scrubbing water-spotted stainless steel shower door frame with exact 5-layer block."
+            },
+            {
+              "slot_idx": 6,
+              "role": "K",
+              "shot_id": "V368_S03",
+              "sop_name": "B01B_K_V368_01",
+              "source_id": "V368",
+              "alloc_dur": 3.8,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": true,
+              "is_pain_hook_only": false,
+              "score": 7,
+              "note": "Scrubbing bathroom glass shelf then wetting and rinsing #01B block under clean running tap water."
+            },
+            {
+              "slot_idx": 7,
+              "role": "S",
+              "shot_id": "V293_S05",
+              "sop_name": "B01B_S_V293_02",
+              "source_id": "V293",
+              "alloc_dur": 2.86,
+              "raw_dur": 2.86,
+              "continuous_4s": false,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": true,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Hands hold two pristine fresh #01B blocks side-by-side facing camera, clean multi-pack closing display."
+            }
+          ],
+          "machine_check": {
+            "all_passed": true,
+            "violations": [],
+            "distinct_sources": 5,
+            "shots_per_source": {
+              "V290": 1,
+              "V293": 2,
+              "V295": 1,
+              "V279": 2,
+              "V368": 1
+            },
+            "max_source_duration_ratio": 0.272,
+            "max_source_ratio_limit": 0.6,
+            "distinct_faces": [],
+            "faces_limit": 1,
+            "has_continuous_4s_D": true,
+            "duration_in_bounds": true,
+            "in_stock_at_plan": true,
+            "upload_blocked_until_in_stock": false
+          },
+          "requested_framework": "F2",
+          "selection_mode": "primary"
+        },
+        {
+          "video_id": "B01B_V2_20261227_P04",
+          "framework": "F2",
+          "template": "native_fullscreen",
+          "shop": "B_shop",
+          "persona_id": "vn_genz_beauty",
+          "bgm": {
+            "mood_requested": [
+              "none"
+            ],
+            "track_id": "none",
+            "title": "none",
+            "license_url": ""
+          },
+          "total_planned_dur_sec": 25.36,
+          "dur_bounds_sec": [
+            22,
+            28
+          ],
+          "shot_sequence": [
+            "V290_S04",
+            "V299_S02",
+            "V299_S03",
+            "V289_S03",
+            "V289_S04",
+            "V406_S04",
+            "V408_S01"
+          ],
+          "shots": [
+            {
+              "slot_idx": 1,
+              "role": "D",
+              "shot_id": "V290_S04",
+              "sop_name": "B01B_D_V290_03",
+              "source_id": "V290",
+              "alloc_dur": 4.0,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Hand briskly scrubs stainless steel bar with exact 5-layer block, visibly restoring bright shine."
+            },
+            {
+              "slot_idx": 2,
+              "role": "R",
+              "shot_id": "V299_S02",
+              "sop_name": "B01B_R_V299_01",
+              "source_id": "V299",
+              "alloc_dur": 3.31,
+              "raw_dur": 3.75,
+              "continuous_4s": false,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Finger glides along gleaming spotless chrome kitchen faucet while holding exact #01B block, crisp result."
+            },
+            {
+              "slot_idx": 3,
+              "role": "C",
+              "shot_id": "V299_S03",
+              "sop_name": "B01B_C_V299_01",
+              "source_id": "V299",
+              "alloc_dur": 3.35,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": true,
+              "is_pain_hook_only": false,
+              "score": 10,
+              "note": "Crisp tabletop closeup showing two blocks then clean grey face and exact 5-layer teal-core edge."
+            },
+            {
+              "slot_idx": 4,
+              "role": "D",
+              "shot_id": "V289_S03",
+              "sop_name": "B01B_D_V289_01",
+              "source_id": "V289",
+              "alloc_dur": 4.0,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": true,
+              "is_pain_hook_only": false,
+              "score": 8,
+              "note": "Right hand actively scrubs rusty twisted steel rail with teal-core block while holding second block."
+            },
+            {
+              "slot_idx": 5,
+              "role": "D",
+              "shot_id": "V289_S04",
+              "sop_name": "B01B_D_V289_02",
+              "source_id": "V289",
+              "alloc_dur": 4.0,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": true,
+              "is_pain_hook_only": false,
+              "score": 8,
+              "note": "Hand continues scrubbing stainless steel rail cleaner with teal-core block while holding second block."
+            },
+            {
+              "slot_idx": 6,
+              "role": "K",
+              "shot_id": "V406_S04",
+              "sop_name": "B01B_K_V406_01",
+              "source_id": "V406",
+              "alloc_dur": 3.35,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 7,
+              "note": "Closeup hands pressing and rubbing fine grey emery surface of single exact #01B block to show texture."
+            },
+            {
+              "slot_idx": 7,
+              "role": "S",
+              "shot_id": "V408_S01",
+              "sop_name": "B01B_S_V408_01",
+              "source_id": "V408",
+              "alloc_dur": 3.35,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": true,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Bright crisp hands-only display of stacked 3-pack exact #01B blocks showing vivid teal-core 5-layer edges."
+            }
+          ],
+          "machine_check": {
+            "all_passed": true,
+            "violations": [],
+            "distinct_sources": 5,
+            "shots_per_source": {
+              "V290": 1,
+              "V299": 2,
+              "V289": 2,
+              "V406": 1,
+              "V408": 1
+            },
+            "max_source_duration_ratio": 0.315,
+            "max_source_ratio_limit": 0.6,
+            "distinct_faces": [],
+            "faces_limit": 1,
+            "has_continuous_4s_D": true,
+            "duration_in_bounds": true,
+            "in_stock_at_plan": true,
+            "upload_blocked_until_in_stock": false
+          },
+          "requested_framework": "F3",
+          "selection_mode": "fallback:missing_real_shop_question"
+        },
+        {
+          "video_id": "B01B_V2_20261227_P05",
+          "framework": "F4",
+          "template": "half_card_b2_top65",
+          "shop": "B_shop",
+          "persona_id": "vn_saigon_bestie",
+          "bgm": {
+            "mood_requested": [
+              "upbeat_light"
+            ],
+            "track_id": "bgm_upbeat_01",
+            "title": "Life of Riley",
+            "license_url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "total_planned_dur_sec": 26.62,
+          "dur_bounds_sec": [
+            24,
+            28
+          ],
+          "shot_sequence": [
+            "P020_S01",
+            "V295_S02",
+            "V289_S03",
+            "V290_S03",
+            "V352_S03",
+            "V279_S02",
+            "V299_S04",
+            "V408_S02"
+          ],
+          "shots": [
+            {
+              "slot_idx": 1,
+              "role": "H",
+              "shot_id": "P020_S01",
+              "sop_name": "B01B_H_P020_01",
+              "source_id": "P020",
+              "alloc_dur": 3.29,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": true,
+              "score": 9,
+              "note": "Clean text-free closeup of thick crusty white-yellow limescale buildup around sink faucet base on granite."
+            },
+            {
+              "slot_idx": 2,
+              "role": "C",
+              "shot_id": "V295_S02",
+              "sop_name": "B01B_C_V295_01",
+              "source_id": "V295",
+              "alloc_dur": 3.29,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": true,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Sharp horizontal edge closeup of exact 5-layer grey, white bevel, and teal core; two blocks."
+            },
+            {
+              "slot_idx": 3,
+              "role": "D",
+              "shot_id": "V289_S03",
+              "sop_name": "B01B_D_V289_01",
+              "source_id": "V289",
+              "alloc_dur": 4.0,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": true,
+              "is_pain_hook_only": false,
+              "score": 8,
+              "note": "Right hand actively scrubs rusty twisted steel rail with teal-core block while holding second block."
+            },
+            {
+              "slot_idx": 4,
+              "role": "D",
+              "shot_id": "V290_S03",
+              "sop_name": "B01B_D_V290_02",
+              "source_id": "V290",
+              "alloc_dur": 4.0,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 8,
+              "note": "Hands actively scrub tarnished curved stainless steel frame tube with exact teal-core block."
+            },
+            {
+              "slot_idx": 5,
+              "role": "R",
+              "shot_id": "V352_S03",
+              "sop_name": "B01B_R_V352_01",
+              "source_id": "V352",
+              "alloc_dur": 3.29,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Sparkling mirror-shiny chrome bathroom faucet after scrubbing, finger showcasing spotless finish."
+            },
+            {
+              "slot_idx": 6,
+              "role": "K",
+              "shot_id": "V279_S02",
+              "sop_name": "B01B_K_V279_01",
+              "source_id": "V279",
+              "alloc_dur": 2.5,
+              "raw_dur": 2.55,
+              "continuous_4s": false,
+              "face": true,
+              "person_id": "P_V279",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Man wets exact teal-core block under clean bathroom tap water only, showing chemical-free use."
+            },
+            {
+              "slot_idx": 7,
+              "role": "R",
+              "shot_id": "V299_S04",
+              "sop_name": "B01B_R_V299_02",
+              "source_id": "V299",
+              "alloc_dur": 2.96,
+              "raw_dur": 3.42,
+              "continuous_4s": false,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 7,
+              "note": "Final scrub wipe reveals gleaming clean chrome kitchen faucet arch; slight mid-frame hand motion blur."
+            },
+            {
+              "slot_idx": 8,
+              "role": "S",
+              "shot_id": "V408_S02",
+              "sop_name": "B01B_S_V408_02",
+              "source_id": "V408",
+              "alloc_dur": 3.29,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": true,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Bright hands-only showcase separating and fanning 3 exact #01B blocks over tabletop with clear teal edges."
+            }
+          ],
+          "machine_check": {
+            "all_passed": true,
+            "violations": [],
+            "distinct_sources": 8,
+            "shots_per_source": {
+              "P020": 1,
+              "V295": 1,
+              "V289": 1,
+              "V290": 1,
+              "V352": 1,
+              "V279": 1,
+              "V299": 1,
+              "V408": 1
+            },
+            "max_source_duration_ratio": 0.15,
+            "max_source_ratio_limit": 0.6,
+            "distinct_faces": [
+              "P_V279"
+            ],
+            "faces_limit": "exempt_F4",
+            "has_continuous_4s_D": true,
+            "duration_in_bounds": true,
+            "in_stock_at_plan": true,
+            "upload_blocked_until_in_stock": false
+          },
+          "requested_framework": "F4",
+          "selection_mode": "primary"
+        },
+        {
+          "video_id": "B01B_V2_20261227_P06",
+          "framework": "F6",
+          "template": "native_fullscreen",
+          "shop": "B_shop",
+          "persona_id": "vn_warehouse_boss",
+          "bgm": {
+            "mood_requested": [
+              "rhythm"
+            ],
+            "track_id": "bgm_rhythm_01",
+            "title": "Local Forecast - Elevator",
+            "license_url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "total_planned_dur_sec": 21.99,
+          "dur_bounds_sec": [
+            22,
+            26
+          ],
+          "shot_sequence": [
+            "V289_S01",
+            "V299_S03",
+            "V279_S04",
+            "V352_S02",
+            "V279_S02",
+            "V402_S03"
+          ],
+          "shots": [
+            {
+              "slot_idx": 1,
+              "role": "S",
+              "shot_id": "V289_S01",
+              "sop_name": "B01B_S_V289_01",
+              "source_id": "V289",
+              "alloc_dur": 3.87,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": true,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Hands display two pristine fresh 5-layer teal-core blocks to camera, clean multi-item closing shot."
+            },
+            {
+              "slot_idx": 2,
+              "role": "C",
+              "shot_id": "V299_S03",
+              "sop_name": "B01B_C_V299_01",
+              "source_id": "V299",
+              "alloc_dur": 3.87,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": true,
+              "is_pain_hook_only": false,
+              "score": 10,
+              "note": "Crisp tabletop closeup showing two blocks then clean grey face and exact 5-layer teal-core edge."
+            },
+            {
+              "slot_idx": 3,
+              "role": "D",
+              "shot_id": "V279_S04",
+              "sop_name": "B01B_D_V279_02",
+              "source_id": "V279",
+              "alloc_dur": 3.25,
+              "raw_dur": 3.19,
+              "continuous_4s": false,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Tight closeup scrubbing crusty white hard-water spots off shower glass with exact teal-core block."
+            },
+            {
+              "slot_idx": 4,
+              "role": "D",
+              "shot_id": "V352_S02",
+              "sop_name": "B01B_D_V352_01",
+              "source_id": "V352",
+              "alloc_dur": 4.48,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 8,
+              "note": "Closeup hands actively scrubbing limescale off chrome bathroom wall faucet with #01B block."
+            },
+            {
+              "slot_idx": 5,
+              "role": "K",
+              "shot_id": "V279_S02",
+              "sop_name": "B01B_K_V279_01",
+              "source_id": "V279",
+              "alloc_dur": 2.65,
+              "raw_dur": 2.55,
+              "continuous_4s": false,
+              "face": true,
+              "person_id": "P_V279",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Man wets exact teal-core block under clean bathroom tap water only, showing chemical-free use."
+            },
+            {
+              "slot_idx": 6,
+              "role": "S",
+              "shot_id": "V402_S03",
+              "sop_name": "B01B_S_V402_02",
+              "source_id": "V402",
+              "alloc_dur": 3.87,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": true,
+              "is_pain_hook_only": false,
+              "score": 8,
+              "note": "Hands pulling 3 exact #01B teal-core 5-layer blocks out of black polybag over wooden tabletop."
+            }
+          ],
+          "machine_check": {
+            "all_passed": true,
+            "violations": [],
+            "distinct_sources": 5,
+            "shots_per_source": {
+              "V289": 1,
+              "V299": 1,
+              "V279": 2,
+              "V352": 1,
+              "V402": 1
+            },
+            "max_source_duration_ratio": 0.268,
+            "max_source_ratio_limit": 0.6,
+            "distinct_faces": [
+              "P_V279"
+            ],
+            "faces_limit": 1,
+            "has_continuous_4s_D": true,
+            "duration_in_bounds": true,
+            "in_stock_at_plan": true,
+            "upload_blocked_until_in_stock": false
+          },
+          "requested_framework": "F6",
+          "selection_mode": "primary"
+        }
+      ]
+    },
+    "volume_magic_comb_vn": {
+      "schema_version": "v2.1",
+      "generated_at": "2026-12-27 02:05:40 UTC+7",
+      "sku": "volume_magic_comb_vn",
+      "batch_code": "#06",
+      "shop": "B_shop",
+      "in_stock": false,
+      "upload_allowed": false,
+      "requested_count": 3,
+      "planned_count": 0,
+      "reduced_count": 3,
+      "low_source_mode_active": true,
+      "inventory_snapshot": {
+        "sku": "volume_magic_comb_vn",
+        "total_clean_shots": 24,
+        "eligible_shots": 3,
+        "retired_or_cooling_shots": 21,
+        "total_distinct_sources": 4,
+        "eligible_distinct_sources": 3,
+        "continuous_4s_D_eligible": 1,
+        "multi_item_S_eligible": 0,
+        "by_role_total": {
+          "H": 2,
+          "C": 3,
+          "D": 8,
+          "R": 5,
+          "K": 2,
+          "S": 4
+        },
+        "by_role_eligible": {
+          "H": 0,
+          "C": 0,
+          "D": 1,
+          "R": 2,
+          "K": 0,
+          "S": 0
+        },
+        "target_min": {
+          "H": 12,
+          "C": 8,
+          "D": 16,
+          "R": 10,
+          "K": 8,
+          "S": 6
+        },
+        "gap_by_role": {
+          "H": 12,
+          "C": 8,
+          "D": 15,
+          "R": 8,
+          "K": 8,
+          "S": 6
+        },
+        "total_gap": 57,
+        "sources_gap": 9,
+        "meets_safety_floor": false
+      },
+      "batch_machine_check": {
+        "all_videos_passed": true,
+        "voice_batch_cap_passed": true,
+        "voice_distribution": {},
+        "voice_violations": [],
+        "bgm_distribution": {},
+        "all_passed": true
+      },
+      "fallback_events": [],
+      "reduction_reasons": [
+        "slot_1(F1): reduced (reduce_count_and_write_shoot_list) -> [{'fw': 'F1', 'reasons': ['missing_H(have=0,need=1)', 'missing_C(have=0,need=1)', 'missing_D(have=1,need=2)', 'missing_K(have=0,need=1)', 'missing_S(have=0,need=1)']}, {'fw': 'F4', 'reasons': ['missing_H(have=0,need=1)', 'missing_C(have=0,need=1)', 'missing_D(have=1,need=2)', 'missing_K(have=0,need=1)', 'missing_S(have=0,need=1)']}, {'fw': 'F2', 'reasons': ['missing_D(have=1,need=3)', 'missing_C(have=0,need=1)', 'missing_K(have=0,need=1)', 'missing_S(have=0,need=1)']}]",
+        "slot_2(F1): reduced (reduce_count_and_write_shoot_list) -> [{'fw': 'F1', 'reasons': ['missing_H(have=0,need=1)', 'missing_C(have=0,need=1)', 'missing_D(have=1,need=2)', 'missing_K(have=0,need=1)', 'missing_S(have=0,need=1)']}, {'fw': 'F4', 'reasons': ['missing_H(have=0,need=1)', 'missing_C(have=0,need=1)', 'missing_D(have=1,need=2)', 'missing_K(have=0,need=1)', 'missing_S(have=0,need=1)']}, {'fw': 'F2', 'reasons': ['missing_D(have=1,need=3)', 'missing_C(have=0,need=1)', 'missing_K(have=0,need=1)', 'missing_S(have=0,need=1)']}]",
+        "slot_3(F2): reduced (reduce_count_and_write_shoot_list) -> [{'fw': 'F2', 'reasons': ['missing_D(have=1,need=3)', 'missing_C(have=0,need=1)', 'missing_K(have=0,need=1)', 'missing_S(have=0,need=1)']}, {'fw': 'F4', 'reasons': ['missing_H(have=0,need=1)', 'missing_C(have=0,need=1)', 'missing_D(have=1,need=2)', 'missing_K(have=0,need=1)', 'missing_S(have=0,need=1)']}, {'fw': 'F3', 'reasons': ['missing_real_shop_question']}]"
+      ],
+      "deficit_shoot_list": [
+        {
+          "role": "DISTINCT_SOURCES",
+          "have_eligible": 3,
+          "target_min": 12,
+          "need_more": 9
+        },
+        {
+          "role": "D",
+          "have_eligible": 1,
+          "target_min": 16,
+          "need_more": 15
+        },
+        {
+          "role": "H",
+          "have_eligible": 0,
+          "target_min": 12,
+          "need_more": 12
+        },
+        {
+          "role": "C",
+          "have_eligible": 0,
+          "target_min": 8,
+          "need_more": 8
+        },
+        {
+          "role": "R",
+          "have_eligible": 2,
+          "target_min": 10,
+          "need_more": 8
+        },
+        {
+          "role": "K",
+          "have_eligible": 0,
+          "target_min": 8,
+          "need_more": 8
+        },
+        {
+          "role": "S",
+          "have_eligible": 0,
+          "target_min": 6,
+          "need_more": 6
+        }
+      ],
+      "videos": []
+    },
+    "nano_hair_remover_vn": {
+      "schema_version": "v2.1",
+      "generated_at": "2026-12-27 02:05:40 UTC+7",
+      "sku": "nano_hair_remover_vn",
+      "batch_code": "#N8",
+      "shop": "B_shop",
+      "in_stock": false,
+      "upload_allowed": false,
+      "requested_count": 3,
+      "planned_count": 0,
+      "reduced_count": 3,
+      "low_source_mode_active": true,
+      "inventory_snapshot": {
+        "sku": "nano_hair_remover_vn",
+        "total_clean_shots": 17,
+        "eligible_shots": 3,
+        "retired_or_cooling_shots": 14,
+        "total_distinct_sources": 3,
+        "eligible_distinct_sources": 1,
+        "continuous_4s_D_eligible": 1,
+        "multi_item_S_eligible": 0,
+        "by_role_total": {
+          "H": 3,
+          "C": 0,
+          "D": 4,
+          "R": 7,
+          "K": 0,
+          "S": 3
+        },
+        "by_role_eligible": {
+          "H": 0,
+          "C": 0,
+          "D": 1,
+          "R": 1,
+          "K": 0,
+          "S": 1
+        },
+        "target_min": {
+          "H": 12,
+          "C": 8,
+          "D": 16,
+          "R": 10,
+          "K": 8,
+          "S": 6
+        },
+        "gap_by_role": {
+          "H": 12,
+          "C": 8,
+          "D": 15,
+          "R": 9,
+          "K": 8,
+          "S": 5
+        },
+        "total_gap": 57,
+        "sources_gap": 11,
+        "meets_safety_floor": false
+      },
+      "batch_machine_check": {
+        "all_videos_passed": true,
+        "voice_batch_cap_passed": true,
+        "voice_distribution": {},
+        "voice_violations": [],
+        "bgm_distribution": {},
+        "all_passed": true
+      },
+      "fallback_events": [],
+      "reduction_reasons": [
+        "slot_1(F1): reduced (reduce_count_and_write_shoot_list) -> [{'fw': 'F1', 'reasons': ['missing_H(have=0,need=1)', 'missing_C(have=0,need=1)', 'missing_D(have=1,need=2)', 'missing_K(have=0,need=1)']}, {'fw': 'F4', 'reasons': ['missing_H(have=0,need=1)', 'missing_C(have=0,need=1)', 'missing_D(have=1,need=2)', 'missing_R(have=1,need=2)', 'missing_K(have=0,need=1)']}, {'fw': 'F2', 'reasons': ['missing_D(have=1,need=3)', 'missing_C(have=0,need=1)', 'missing_K(have=0,need=1)']}]",
+        "slot_2(F1): reduced (reduce_count_and_write_shoot_list) -> [{'fw': 'F1', 'reasons': ['missing_H(have=0,need=1)', 'missing_C(have=0,need=1)', 'missing_D(have=1,need=2)', 'missing_K(have=0,need=1)']}, {'fw': 'F4', 'reasons': ['missing_H(have=0,need=1)', 'missing_C(have=0,need=1)', 'missing_D(have=1,need=2)', 'missing_R(have=1,need=2)', 'missing_K(have=0,need=1)']}, {'fw': 'F2', 'reasons': ['missing_D(have=1,need=3)', 'missing_C(have=0,need=1)', 'missing_K(have=0,need=1)']}]",
+        "slot_3(F2): reduced (reduce_count_and_write_shoot_list) -> [{'fw': 'F2', 'reasons': ['missing_D(have=1,need=3)', 'missing_C(have=0,need=1)', 'missing_K(have=0,need=1)']}, {'fw': 'F4', 'reasons': ['missing_H(have=0,need=1)', 'missing_C(have=0,need=1)', 'missing_D(have=1,need=2)', 'missing_R(have=1,need=2)', 'missing_K(have=0,need=1)']}, {'fw': 'F3', 'reasons': ['missing_real_shop_question']}]"
+      ],
+      "deficit_shoot_list": [
+        {
+          "role": "DISTINCT_SOURCES",
+          "have_eligible": 1,
+          "target_min": 12,
+          "need_more": 11
+        },
+        {
+          "role": "D",
+          "have_eligible": 1,
+          "target_min": 16,
+          "need_more": 15
+        },
+        {
+          "role": "H",
+          "have_eligible": 0,
+          "target_min": 12,
+          "need_more": 12
+        },
+        {
+          "role": "R",
+          "have_eligible": 1,
+          "target_min": 10,
+          "need_more": 9
+        },
+        {
+          "role": "C",
+          "have_eligible": 0,
+          "target_min": 8,
+          "need_more": 8
+        },
+        {
+          "role": "K",
+          "have_eligible": 0,
+          "target_min": 8,
+          "need_more": 8
+        },
+        {
+          "role": "S",
+          "have_eligible": 1,
+          "target_min": 6,
+          "need_more": 5
+        }
+      ],
+      "videos": []
+    },
+    "pu_lotion_applicator_vn": {
+      "schema_version": "v2.1",
+      "generated_at": "2026-12-27 02:05:40 UTC+7",
+      "sku": "pu_lotion_applicator_vn",
+      "batch_code": "#04",
+      "shop": "B_shop",
+      "in_stock": false,
+      "upload_allowed": false,
+      "requested_count": 6,
+      "planned_count": 2,
+      "reduced_count": 4,
+      "low_source_mode_active": false,
+      "inventory_snapshot": {
+        "sku": "pu_lotion_applicator_vn",
+        "total_clean_shots": 47,
+        "eligible_shots": 17,
+        "retired_or_cooling_shots": 30,
+        "total_distinct_sources": 13,
+        "eligible_distinct_sources": 9,
+        "continuous_4s_D_eligible": 6,
+        "multi_item_S_eligible": 0,
+        "by_role_total": {
+          "H": 6,
+          "C": 7,
+          "D": 22,
+          "R": 3,
+          "K": 4,
+          "S": 5
+        },
+        "by_role_eligible": {
+          "H": 3,
+          "C": 3,
+          "D": 6,
+          "R": 1,
+          "K": 2,
+          "S": 2
+        },
+        "target_min": {
+          "H": 12,
+          "C": 8,
+          "D": 16,
+          "R": 10,
+          "K": 8,
+          "S": 6
+        },
+        "gap_by_role": {
+          "H": 9,
+          "C": 5,
+          "D": 10,
+          "R": 9,
+          "K": 6,
+          "S": 4
+        },
+        "total_gap": 43,
+        "sources_gap": 3,
+        "meets_safety_floor": false
+      },
+      "batch_machine_check": {
+        "all_videos_passed": true,
+        "voice_batch_cap_passed": true,
+        "voice_distribution": {
+          "vn_saigon_mom": 2
+        },
+        "voice_violations": [],
+        "bgm_distribution": {
+          "bgm_home_01": 1,
+          "bgm_home_02": 1
+        },
+        "all_passed": true
+      },
+      "fallback_events": [],
+      "reduction_reasons": [
+        "slot_3(F2): reduced (reduce_count_and_write_shoot_list) -> [{'fw': 'F2', 'reasons': ['constraints_unsatisfied_for_F2']}, {'fw': 'F4', 'reasons': ['missing_R(have=1,need=2)']}, {'fw': 'F1', 'reasons': ['constraints_unsatisfied_for_F1']}]",
+        "slot_4(F3): reduced (reduce_count_and_write_shoot_list) -> [{'fw': 'F3', 'reasons': ['missing_real_shop_question']}, {'fw': 'F2', 'reasons': ['constraints_unsatisfied_for_F2']}, {'fw': 'F1', 'reasons': ['constraints_unsatisfied_for_F1']}]",
+        "slot_5(F4): reduced (reduce_count_and_write_shoot_list) -> [{'fw': 'F4', 'reasons': ['missing_R(have=1,need=2)']}, {'fw': 'F6', 'reasons': ['missing_S_multi']}, {'fw': 'F1', 'reasons': ['constraints_unsatisfied_for_F1']}]",
+        "slot_6(F6): reduced (reduce_count_and_write_shoot_list) -> [{'fw': 'F6', 'reasons': ['missing_S_multi']}, {'fw': 'F1', 'reasons': ['constraints_unsatisfied_for_F1']}, {'fw': 'F4', 'reasons': ['missing_R(have=1,need=2)']}]"
+      ],
+      "deficit_shoot_list": [
+        {
+          "role": "DISTINCT_SOURCES",
+          "have_eligible": 9,
+          "target_min": 12,
+          "need_more": 3
+        },
+        {
+          "role": "D",
+          "have_eligible": 6,
+          "target_min": 16,
+          "need_more": 10
+        },
+        {
+          "role": "H",
+          "have_eligible": 3,
+          "target_min": 12,
+          "need_more": 9
+        },
+        {
+          "role": "R",
+          "have_eligible": 1,
+          "target_min": 10,
+          "need_more": 9
+        },
+        {
+          "role": "K",
+          "have_eligible": 2,
+          "target_min": 8,
+          "need_more": 6
+        },
+        {
+          "role": "C",
+          "have_eligible": 3,
+          "target_min": 8,
+          "need_more": 5
+        },
+        {
+          "role": "S",
+          "have_eligible": 2,
+          "target_min": 6,
+          "need_more": 4
+        }
+      ],
+      "videos": [
+        {
+          "video_id": "P04_V2_20261227_P01",
+          "framework": "F1",
+          "template": "native_fullscreen",
+          "shop": "B_shop",
+          "persona_id": "vn_saigon_mom",
+          "bgm": {
+            "mood_requested": [
+              "none",
+              "home_soft"
+            ],
+            "track_id": "bgm_home_01",
+            "title": "Carefree",
+            "license_url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "total_planned_dur_sec": 27.8,
+          "dur_bounds_sec": [
+            24,
+            30
+          ],
+          "shot_sequence": [
+            "V020_C1",
+            "V026_C3",
+            "V021_C2",
+            "V004_C1",
+            "V022_C3",
+            "V005_C2",
+            "V028_C4"
+          ],
+          "shots": [
+            {
+              "slot_idx": 1,
+              "role": "H",
+              "shot_id": "V020_C1",
+              "sop_name": "P04_H_V020_01",
+              "source_id": "V020",
+              "alloc_dur": 3.8,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Frame 1 white cream dots on shin immediately blended smoothly with yellow PU pad."
+            },
+            {
+              "slot_idx": 2,
+              "role": "C",
+              "shot_id": "V026_C3",
+              "sop_name": "P04_C_V026_01",
+              "source_id": "V026",
+              "alloc_dur": 3.8,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Closeup shows white PU edge, yellow back with strap, then smooth white PU face."
+            },
+            {
+              "slot_idx": 3,
+              "role": "D",
+              "shot_id": "V021_C2",
+              "sop_name": "P04_D_V021_01",
+              "source_id": "V021",
+              "alloc_dur": 4.4,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 8,
+              "note": "Hand in black strap glides yellow PU pad along lower leg beside cream jars."
+            },
+            {
+              "slot_idx": 4,
+              "role": "D",
+              "shot_id": "V004_C1",
+              "sop_name": "P04_D_V004_01",
+              "source_id": "V004",
+              "alloc_dur": 4.4,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 6,
+              "note": "Hand glides yellow-back PU pad with black strap along leg on woven bedroom mat."
+            },
+            {
+              "slot_idx": 5,
+              "role": "R",
+              "shot_id": "V022_C3",
+              "sop_name": "P04_R_V022_01",
+              "source_id": "V022",
+              "alloc_dur": 3.8,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 8,
+              "note": "Glides yellow pad revealing bright, smooth, evenly blended glowing leg on brown sofa."
+            },
+            {
+              "slot_idx": 6,
+              "role": "K",
+              "shot_id": "V005_C2",
+              "sop_name": "P04_K_V005_01",
+              "source_id": "V005",
+              "alloc_dur": 3.8,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Closeup of finger pressing white cream unabsorbed on smooth white PU front face."
+            },
+            {
+              "slot_idx": 7,
+              "role": "S",
+              "shot_id": "V028_C4",
+              "sop_name": "P04_S_V028_01",
+              "source_id": "V028",
+              "alloc_dur": 3.8,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 8,
+              "note": "Shows hand slipping into black strap on yellow pad, gliding leg, then displaying pad."
+            }
+          ],
+          "machine_check": {
+            "all_passed": true,
+            "violations": [],
+            "distinct_sources": 7,
+            "shots_per_source": {
+              "V020": 1,
+              "V026": 1,
+              "V021": 1,
+              "V004": 1,
+              "V022": 1,
+              "V005": 1,
+              "V028": 1
+            },
+            "max_source_duration_ratio": 0.158,
+            "max_source_ratio_limit": 0.6,
+            "distinct_faces": [],
+            "faces_limit": 1,
+            "has_continuous_4s_D": true,
+            "duration_in_bounds": true,
+            "in_stock_at_plan": false,
+            "upload_blocked_until_in_stock": true
+          },
+          "requested_framework": "F1",
+          "selection_mode": "primary"
+        },
+        {
+          "video_id": "P04_V2_20261227_P02",
+          "framework": "F1",
+          "template": "native_fullscreen",
+          "shop": "B_shop",
+          "persona_id": "vn_saigon_mom",
+          "bgm": {
+            "mood_requested": [
+              "none",
+              "home_soft"
+            ],
+            "track_id": "bgm_home_02",
+            "title": "Wallpaper",
+            "license_url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "total_planned_dur_sec": 27.8,
+          "dur_bounds_sec": [
+            24,
+            30
+          ],
+          "shot_sequence": [
+            "V028_C2",
+            "V028_C3",
+            "V004_C2",
+            "V004_C3",
+            "V022_C3",
+            "V026_C1",
+            "V019_C4"
+          ],
+          "shots": [
+            {
+              "slot_idx": 1,
+              "role": "H",
+              "shot_id": "V028_C2",
+              "sop_name": "P04_H_V028_01",
+              "source_id": "V028",
+              "alloc_dur": 3.8,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Immediate smooth blend over white cream streaks and blobs along legs with yellow pad."
+            },
+            {
+              "slot_idx": 2,
+              "role": "C",
+              "shot_id": "V028_C3",
+              "sop_name": "P04_C_V028_01",
+              "source_id": "V028",
+              "alloc_dur": 3.8,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Unbags yellow pad then clearly shows yellow back with black strap and white face."
+            },
+            {
+              "slot_idx": 3,
+              "role": "D",
+              "shot_id": "V004_C2",
+              "sop_name": "P04_D_V004_02",
+              "source_id": "V004",
+              "alloc_dur": 4.4,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 6,
+              "note": "Active gliding of yellow PU pad along lower leg beside lotion jar on mat."
+            },
+            {
+              "slot_idx": 4,
+              "role": "D",
+              "shot_id": "V004_C3",
+              "sop_name": "P04_D_V004_03",
+              "source_id": "V004",
+              "alloc_dur": 4.4,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 5,
+              "note": "Fast-motion gliding of yellow PU pad on leg on woven mat with slight blur."
+            },
+            {
+              "slot_idx": 5,
+              "role": "R",
+              "shot_id": "V022_C3",
+              "sop_name": "P04_R_V022_01",
+              "source_id": "V022",
+              "alloc_dur": 3.8,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 8,
+              "note": "Glides yellow pad revealing bright, smooth, evenly blended glowing leg on brown sofa."
+            },
+            {
+              "slot_idx": 6,
+              "role": "K",
+              "shot_id": "V026_C1",
+              "sop_name": "P04_K_V026_01",
+              "source_id": "V026",
+              "alloc_dur": 3.8,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": false,
+              "person_id": "none",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 8,
+              "note": "Glides yellow pad on shin then flips spotless white PU face proving zero absorption."
+            },
+            {
+              "slot_idx": 7,
+              "role": "S",
+              "shot_id": "V019_C4",
+              "sop_name": "P04_S_V019_01",
+              "source_id": "V019",
+              "alloc_dur": 3.8,
+              "raw_dur": 4.4,
+              "continuous_4s": true,
+              "face": true,
+              "person_id": "P_V019",
+              "is_multi_item": false,
+              "is_pain_hook_only": false,
+              "score": 9,
+              "note": "Woman holds yellow PU pad with black strap up to camera showing clean fingers."
+            }
+          ],
+          "machine_check": {
+            "all_passed": true,
+            "violations": [],
+            "distinct_sources": 5,
+            "shots_per_source": {
+              "V028": 2,
+              "V004": 2,
+              "V022": 1,
+              "V026": 1,
+              "V019": 1
+            },
+            "max_source_duration_ratio": 0.317,
+            "max_source_ratio_limit": 0.6,
+            "distinct_faces": [
+              "P_V019"
+            ],
+            "faces_limit": 1,
+            "has_continuous_4s_D": true,
+            "duration_in_bounds": true,
+            "in_stock_at_plan": false,
+            "upload_blocked_until_in_stock": true
+          },
+          "requested_framework": "F1",
+          "selection_mode": "primary"
+        }
+      ]
+    }
+  }
+}

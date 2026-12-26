@@ -32,6 +32,7 @@ from pathlib import Path
 import edge_tts
 from PIL import Image, ImageDraw, ImageFont
 
+from bgm_mixer_v2 import load_bgm_registry, mix_bgm_into_video, pick_bgm_track
 from config import (
     DEFAULT_PROXY,
     FFMPEG,
@@ -51,6 +52,7 @@ from config import (
     load_truth,
     pick_font,
 )
+from shot_usage_ledger_v2 import ShotUsageLedgerV2
 
 
 _VOICE_BANK_PATH = WORKSPACE_ROOT / "config" / "vn_voice_bank.json"
@@ -740,188 +742,6 @@ def _render_half_card_header(
     return out_png
 
 
-def load_b2_layout_rules() -> dict:
-    """Read `b2_layout` directly from `video_factory_v2/pipeline_rules_v1.json`."""
-    defaults = {
-        "video_y": [0, 832],
-        "fade_y": [690, 832],
-        "copy_y": [735, 900],
-        "copy_x": [40, 580],
-        "blank_below_y": 910,
-        "per_beat_subtitles": False,
-    }
-    try:
-        rules = load_pipeline_rules()
-        b2 = dict(defaults)
-        b2.update(rules.get("b2_layout") or {})
-        return b2
-    except Exception:
-        return defaults
-
-
-def _render_b2_top65_overlay(
-    headline: str,
-    selling_point: str,
-    price_line: str,
-    out_png: Path,
-    bg_rgb: tuple[int, int, int] = (10, 128, 122),
-    b2_layout: dict | None = None,
-) -> tuple[Path, dict]:
-    """
-    Build Store-A B2 Top-65% seamless fade overlay (`half_card_b2_top65`) strictly reading `b2_layout`:
-      - Canvas 720x1280 RGBA
-      - Y = 0 .. fade_y[0]-1 (0..689): 100% transparent unobstructed live video (ZERO white box/border!)
-      - Y = fade_y[0] .. fade_y[1] (690..832): smooth monotonic alpha fade 0 -> 255 into `bg_rgb`
-      - Y = fade_y[1]+1 .. 1279 (833..1279): solid `bg_rgb`
-      - Static copy strictly inside X in copy_x ([40, 580]) and Y in copy_y ([735, 900]):
-          * 2-line bold white headline
-          * 1-line selling point
-          * 1-line yellow price pill (no white box/border)
-      - HARD INVARIANT: Y >= blank_below_y (910..1279) is 100% uniform solid `bg_rgb` (zero copy/pills/lines)!
-    """
-    cfg = b2_layout or load_b2_layout_rules()
-    fade_y0, fade_y1 = int(cfg["fade_y"][0]), int(cfg["fade_y"][1])
-    copy_x0, copy_x1 = int(cfg["copy_x"][0]), int(cfg["copy_x"][1])
-    copy_y0, copy_y1 = int(cfg["copy_y"][0]), int(cfg["copy_y"][1])
-    blank_below_y = int(cfg["blank_below_y"])
-    assert copy_y1 < blank_below_y, f"b2_layout copy_y1={copy_y1} must be < blank_below_y={blank_below_y}"
-
-    # 1) Build smooth vertical gradient + solid lower canvas (0 hard borders, 0 white boxes)
-    grad_layer = Image.new("RGBA", (OUT_W, OUT_H), (bg_rgb[0], bg_rgb[1], bg_rgb[2], 0))
-    gdraw = ImageDraw.Draw(grad_layer)
-    fade_span = max(1, fade_y1 - fade_y0)
-    for y in range(fade_y0, fade_y1 + 1):
-        t = (y - fade_y0) / float(fade_span)
-        alpha = int(round(255.0 * (t ** 1.15)))
-        alpha = max(0, min(255, alpha))
-        gdraw.line([(0, y), (OUT_W - 1, y)], fill=(bg_rgb[0], bg_rgb[1], bg_rgb[2], alpha))
-    gdraw.rectangle([0, fade_y1 + 1, OUT_W - 1, OUT_H - 1], fill=(bg_rgb[0], bg_rgb[1], bg_rgb[2], 255))
-
-    # 2) Render static copy onto an isolated transparent layer so exact pixel bbox is provably bounded
-    copy_layer = Image.new("RGBA", (OUT_W, OUT_H), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(copy_layer)
-    # Reserve 2px right margin for drop-shadow so even shadow pixels stay strictly <= copy_x1
-    copy_max_w = (copy_x1 - copy_x0) - 2
-    shadow_col = (4, 42, 40, 225)
-
-    # Headline (max 2 lines)
-    f_head, hl_lines = _fit_vi_lines_strict(
-        headline,
-        max_w=copy_max_w,
-        draw=draw,
-        font_sizes=(30, 28, 26, 24, 22, 20),
-        max_lines=2,
-        bold=True,
-        label="B2 Headline",
-    )
-    hl_bboxes = [draw.textbbox((0, 0), ln, font=f_head) for ln in hl_lines]
-    hl_heights = [bb[3] - bb[1] for bb in hl_bboxes]
-
-    # Selling point (1 line)
-    f_sell, sell_lines = _fit_vi_lines_strict(
-        selling_point,
-        max_w=copy_max_w,
-        draw=draw,
-        font_sizes=(21, 20, 19, 18, 17, 16, 15),
-        max_lines=1,
-        bold=True,
-        label="B2 SellingPoint",
-    )
-    sell_bb = draw.textbbox((0, 0), sell_lines[0], font=f_sell)
-    sell_h = sell_bb[3] - sell_bb[1]
-
-    # Price pill (1 line)
-    pill_pad_x = 18
-    f_price, price_lines = _fit_vi_lines_strict(
-        price_line,
-        max_w=copy_max_w - pill_pad_x * 2,
-        draw=draw,
-        font_sizes=(23, 21, 19, 17, 16),
-        max_lines=1,
-        bold=True,
-        label="B2 PriceLine",
-    )
-    price_bb = draw.textbbox((0, 0), price_lines[0], font=f_price)
-    ptw, pth = price_bb[2] - price_bb[0], price_bb[3] - price_bb[1]
-    pill_h = max(36, pth + 16)
-    pill_w = min(copy_x1 - copy_x0, ptw + pill_pad_x * 2)
-
-    # Vertical stack strictly inside [copy_y0, copy_y1] (165px budget)
-    hl_gap = 6
-    gap_after_hl = 10
-    gap_after_sell = 10
-    total_h = sum(hl_heights) + hl_gap * max(0, len(hl_lines) - 1) + gap_after_hl + sell_h + gap_after_sell + pill_h
-    avail_h = copy_y1 - copy_y0
-    if total_h > avail_h:
-        gap_after_hl = 6
-        gap_after_sell = 6
-        hl_gap = 4
-        pill_h = max(32, pth + 12)
-        total_h = sum(hl_heights) + hl_gap * max(0, len(hl_lines) - 1) + gap_after_hl + sell_h + gap_after_sell + pill_h
-    if total_h > avail_h:
-        raise ValueError(f"B2 copy block height {total_h}px exceeds copy_y band {avail_h}px ({copy_y0}..{copy_y1})")
-
-    cur_y = copy_y0 + max(2, (avail_h - total_h) // 2)
-    for idx, (ln, bb, lh) in enumerate(zip(hl_lines, hl_bboxes, hl_heights)):
-        tx = copy_x0 - bb[0]
-        ty = cur_y - bb[1]
-        draw.text((tx + 2, ty + 2), ln, fill=shadow_col, font=f_head)
-        draw.text((tx, ty), ln, fill=(255, 255, 255, 255), font=f_head)
-        cur_y += lh + (hl_gap if idx < len(hl_lines) - 1 else 0)
-
-    cur_y += gap_after_hl
-    stx = copy_x0 - sell_bb[0]
-    sty = cur_y - sell_bb[1]
-    draw.text((stx + 1, sty + 1), sell_lines[0], fill=shadow_col, font=f_sell)
-    draw.text((stx, sty), sell_lines[0], fill=(228, 255, 248, 255), font=f_sell)
-    cur_y += sell_h + gap_after_sell
-
-    # Rounded yellow price accent pill (NO white border, strictly inside copy_x & copy_y)
-    px0 = copy_x0
-    py0 = cur_y
-    px1 = min(copy_x1, px0 + pill_w)
-    py1 = min(copy_y1, py0 + pill_h)
-    draw.rounded_rectangle([px0, py0, px1, py1], radius=12, fill=(255, 232, 92, 255))
-    ptx = px0 + ((px1 - px0) - ptw) // 2 - price_bb[0]
-    pty = py0 + ((py1 - py0) - pth) // 2 - price_bb[1]
-    draw.text((ptx, pty), price_lines[0], fill=(10, 56, 54, 255), font=f_price)
-
-    copy_bbox = copy_layer.getbbox()
-    assert copy_bbox is not None, "B2 copy layer rendered empty!"
-    if not (copy_bbox[0] >= copy_x0 and copy_bbox[1] >= copy_y0 and copy_bbox[2] <= copy_x1 + 1 and copy_bbox[3] <= copy_y1 + 1):
-        raise AssertionError(
-            f"B2 copy_bbox {copy_bbox} escaped copy bounds X=[{copy_x0},{copy_x1}] Y=[{copy_y0},{copy_y1}]!"
-        )
-    assert copy_bbox[3] <= blank_below_y, f"B2 copy reached Y={copy_bbox[3]} >= blank_below_y={blank_below_y}!"
-
-    out_img = Image.alpha_composite(grad_layer, copy_layer)
-
-    # Hard pixel proof: Y >= blank_below_y MUST be 100% pure uniform bg_rgb!
-    below = out_img.crop((0, blank_below_y, OUT_W, OUT_H))
-    colors = below.getcolors(maxcolors=4)
-    expected_px = (bg_rgb[0], bg_rgb[1], bg_rgb[2], 255)
-    expected_cnt = OUT_W * (OUT_H - blank_below_y)
-    if colors != [(expected_cnt, expected_px)]:
-        raise AssertionError(f"B2 blank_below_y={blank_below_y} invariant violated! colors={colors}")
-
-    out_img.save(out_png, "PNG")
-    audit = {
-        "video_y": list(cfg["video_y"]),
-        "fade_y": [fade_y0, fade_y1],
-        "copy_x": [copy_x0, copy_x1],
-        "copy_y": [copy_y0, copy_y1],
-        "blank_below_y": blank_below_y,
-        "per_beat_subtitles": bool(cfg.get("per_beat_subtitles", False)),
-        "bg_rgb": list(bg_rgb),
-        "copy_pixel_bbox": list(copy_bbox),
-        "blank_below_y_verified_solid": True,
-        "headline_lines": hl_lines,
-        "selling_point_line": sell_lines[0],
-        "price_line": price_lines[0],
-    }
-    return out_png, audit
-
-
 def _select_shots_for_video(
     tagged_shots: list[dict],
     usage_map: dict[str, int],
@@ -932,7 +752,7 @@ def _select_shots_for_video(
     avoid = set(avoid_shot_ids or set())
     avail = [
         s for s in tagged_shots
-        if s.get("role") in ("H", "D", "R", "C")
+        if s.get("role") in ("H", "C", "D", "R", "K", "S")
         and usage_map.get(s["shot_id"], 0) < MAX_USES_PER_SHOT
         and s["shot_id"] not in avoid
         and Path(s["path"]).exists()
@@ -982,7 +802,7 @@ def _select_auto_relay_extras(
     anchor_light = beat_shots[0].get("lighting_group") if beat_shots else None
     extras = [
         s for s in tagged_shots
-        if s.get("role") in ("H", "D", "R", "C")
+        if s.get("role") in ("H", "C", "D", "R", "K", "S")
         and s["shot_id"] not in used_ids
         and (usage_map is None or usage_map.get(s["shot_id"], 0) < MAX_USES_PER_SHOT)
         and (allow_cross_source or (anchor_src is not None and s.get("source_vid") == anchor_src))
@@ -1354,6 +1174,7 @@ def render_single_video(
         encoding="utf-8",
     )
     out_mp4 = pending_dir / f"{spec['video_id']}.mp4"
+    voice_only_mp4 = work_dir / f"{spec['video_id']}_voice_only.mp4"
     subprocess.run(
         [
             FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
@@ -1361,14 +1182,67 @@ def render_single_video(
             "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-b:a", "128k", "-ar", "44100",
             "-movflags", "+faststart",
-            str(out_mp4),
+            str(voice_only_mp4),
         ],
         check=True,
     )
 
-    # Update usage ledger (deduped per video)
+    total_dur = _probe_dur(voice_only_mp4)
+
+    # Optional commercial-license BGM mixing (-14 LUFS voice + >=14 dB ducked BGM)
+    bgm_meta: dict = {"enabled": False, "reason": "none_requested_by_framework"}
+    bgm_spec = spec.get("bgm") if isinstance(spec.get("bgm"), dict) else {}
+    req_track_id = str(spec.get("bgm_track_id") or bgm_spec.get("track_id") or "").strip()
+    req_mood = str(spec.get("bgm_mood") or "").strip()
+    if req_track_id and req_track_id.lower() != "none":
+        reg = load_bgm_registry()
+        t_obj = next((t for t in (reg.get("tracks") or []) if t.get("track_id") == req_track_id), None)
+        if t_obj and t_obj.get("local_file") and Path(t_obj["local_file"]).exists():
+            bgm_meta = mix_bgm_into_video(
+                video_in=voice_only_mp4,
+                bgm_audio_path=Path(t_obj["local_file"]),
+                video_out=out_mp4,
+                duration_sec=total_dur,
+                track_meta=t_obj,
+            )
+        else:
+            voice_only_mp4.replace(out_mp4)
+            bgm_meta = {"enabled": False, "reason": f"track_missing_on_disk:{req_track_id}"}
+    elif req_mood and req_mood.lower() != "none":
+        t_obj = pick_bgm_track([req_mood])
+        if t_obj and t_obj.get("local_file") and Path(t_obj["local_file"]).exists():
+            bgm_meta = mix_bgm_into_video(
+                video_in=voice_only_mp4,
+                bgm_audio_path=Path(t_obj["local_file"]),
+                video_out=out_mp4,
+                duration_sec=total_dur,
+                track_meta=t_obj,
+            )
+        else:
+            voice_only_mp4.replace(out_mp4)
+            bgm_meta = {"enabled": False, "reason": f"mood_track_missing_on_disk:{req_mood}"}
+    else:
+        voice_only_mp4.replace(out_mp4)
+
+    # Update usage ledger (deduped per video) + V2 rules ledger
+    used_seq = [rl["shot_id"] for b in beat_logs for rl in (b.get("relay_shots") or []) if rl.get("shot_id")]
     for sid in {s["shot_id"] for s in all_used_shots}:
         usage_map[sid] = usage_map.get(sid, 0) + 1
+    try:
+        v2_led = ShotUsageLedgerV2(sku)
+        v2_led.record_video_usage(
+            video_id=spec["video_id"],
+            shot_sequence=used_seq,
+            framework=str(spec.get("framework") or template),
+            shop=str(spec.get("shop") or "B_shop"),
+            hook_sentence=str(beat_logs[0].get("spoken_vi") or "") if beat_logs else "",
+            title_vi=str(spec.get("title_vi") or ""),
+            bgm_track_id=bgm_meta.get("track_id") if bgm_meta.get("enabled") else None,
+            shot_roles={b["shot_id"]: b["role"] for b in beat_logs},
+            save=True,
+        )
+    except Exception as _led_err:
+        print(f"    [V2 Ledger Warn] {_led_err}")
 
     total_dur = _probe_dur(out_mp4)
     total_sub_shots = sum(len(b["relay_shots"]) for b in beat_logs)
@@ -1399,10 +1273,7 @@ def render_single_video(
         "mp4_path": str(out_mp4),
         "truth_price": truth["pricing"]["price_label_short"],
         "in_stock_at_render": truth["in_stock"],
-        "bgm": {
-            "enabled": False,
-            "reason": "no_commercial_licensed_track_in_vault_yet_shipped_clean_voice_per_ORD_006",
-        },
+        "bgm": bgm_meta,
         "source_audit": {
             "unique_sources": len(src_dur_map),
             "shots_per_source": src_cnt_map,
