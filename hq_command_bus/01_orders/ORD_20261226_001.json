@@ -1,0 +1,19 @@
+{
+  "order_id": "ORD_20261226_001",
+  "created_at": "2026-12-26 22:54:34 UTC+7",
+  "created_by": "node_hq",
+  "owner": "node_exec",
+  "track": "video_v2",
+  "priority": "P0",
+  "title": "三组样片返工补证 + 渲染与总线门禁堵漏",
+  "spec": "1) 按三份裁决返工 #N8 Pilot03、#04 Pilot01，补齐三组证据。2) 修 group_cli.py 的 TZ_CST；总线时间戳现混有 GMT+8 与 UTC+7，poller 按字符串比大小会漏消息，改为按真实时间比较。3) step4 的 SLOW 档 vspeed_min=0.80，test_50 也按 0.80 放行，与 standards 的 0.85 否决线冲突，统一到 0.85。4) relay 自动补镜没有检查 MAX_USES_PER_SHOT，也不限制换人，补上。5) 字幕超过 2 行会被 [:2] 静默截掉，改为报错。6) 列出 9 条样片所用原片的来源链接与授权情况；无授权的标出来，由老板决定，未决定前不得发布。#01B 只做 Step 0–2，三组复验通过前不渲染。期限 12-27 18:00 UTC+7。红线：不碰 C 店广告户；不触发验证码，遇滑块或验证码立即停并上报；in_stock=false 禁传。",
+  "acceptance_criteria": [
+    "三组证据包齐全",
+    "字幕条完全在白框内",
+    "SLOW 下限 0.85 且测试同步",
+    "evolve 命令实跑成功",
+    "每类缺陷各有一条新回归测试",
+    "原片来源与授权清单"
+  ],
+  "status": "PENDING_QA"
+}

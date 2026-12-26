@@ -1,0 +1,102 @@
+{
+  "video_id": "P04_V2_Pilot03_HalfCardCoral",
+  "sku": "pu_lotion_applicator_vn",
+  "template": "half_card_coral",
+  "rhythm_mode": "FAST",
+  "title_vi": "Bông mút da PU cỡ đại 10x15cm không hút kem lau khăn giấy sạch tinh · 64K/miếng | 2 miếng 107K",
+  "persona_id": "vn_saigon_bestie",
+  "persona_name_zh": "高能快节奏促单姐 · Bé My (原生越语 4.45词/秒强抓停划)",
+  "voice_id": "vi-vn-tutor-1",
+  "duration_sec": 16.28,
+  "avg_shot_sec": 4.07,
+  "mp4_path": "E:\\TK_Video_Factory_V2\\04_pending_review\\pu_lotion_applicator_vn\\P04_V2_Pilot03_HalfCardCoral.mp4",
+  "truth_price": "1 miếng 64K · 2 miếng 107K · Set 3: 150K",
+  "in_stock_at_render": false,
+  "rendered_at": "2026-12-26 10:22:39",
+  "beats": [
+    {
+      "beat_idx": 1,
+      "role": "H",
+      "shot_id": "V029_C2",
+      "relay_shots": [
+        {
+          "shot_id": "V029_C2",
+          "raw_dur": 4.4,
+          "play_dur": 3.27,
+          "vspeed": 1.0
+        }
+      ],
+      "source_vid": "V029",
+      "lighting_group": "warm_home",
+      "audio_dur": 3.272,
+      "wps": 5.2,
+      "tts_engine": "cached:vn_saigon_bestie",
+      "seg_dur": 3.27,
+      "spoken_vi": "Chị em thoa kem body hay chống nắng đừng dùng tay bôi cho bết rít nữa nha!",
+      "subtitle_vi": "Đừng thoa kem body bằng tay nữa!"
+    },
+    {
+      "beat_idx": 2,
+      "role": "D",
+      "shot_id": "V029_C3",
+      "relay_shots": [
+        {
+          "shot_id": "V029_C3",
+          "raw_dur": 4.4,
+          "play_dur": 4.3,
+          "vspeed": 1.0
+        }
+      ],
+      "source_vid": "V029",
+      "lighting_group": "warm_home",
+      "audio_dur": 4.303,
+      "wps": 4.88,
+      "tts_engine": "cached:vn_saigon_bestie",
+      "seg_dur": 4.3,
+      "spoken_vi": "Xỏ tay vào em miếng da PU cỡ đại này lướt nhẹ là kem thấm đều, trắng mịn không lộ vân.",
+      "subtitle_vi": "Lướt nhẹ thấm đều · Không lộ vân!"
+    },
+    {
+      "beat_idx": 3,
+      "role": "R",
+      "shot_id": "V029_C4",
+      "relay_shots": [
+        {
+          "shot_id": "V029_C4",
+          "raw_dur": 4.4,
+          "play_dur": 4.08,
+          "vspeed": 1.0
+        }
+      ],
+      "source_vid": "V029",
+      "lighting_group": "warm_home",
+      "audio_dur": 4.083,
+      "wps": 4.65,
+      "tts_engine": "cached:vn_saigon_bestie",
+      "seg_dur": 4.08,
+      "spoken_vi": "Xài xong lấy khăn giấy lau nhẹ là sạch tinh, mặt PU không hút kem cực kỳ tiết kiệm!",
+      "subtitle_vi": "Lau khăn sạch tinh · Không hút kem!"
+    },
+    {
+      "beat_idx": 4,
+      "role": "D",
+      "shot_id": "V007_C3",
+      "relay_shots": [
+        {
+          "shot_id": "V007_C3",
+          "raw_dur": 4.4,
+          "play_dur": 4.6,
+          "vspeed": 0.96
+        }
+      ],
+      "source_vid": "V007",
+      "lighting_group": "warm_home",
+      "audio_dur": 4.6,
+      "wps": 3.91,
+      "tts_engine": "cached:vn_saigon_bestie",
+      "seg_dur": 4.6,
+      "spoken_vi": "Giảm nửa giá chỉ 64K một miếng, mua hai miếng chỉ 107K, bấm giỏ hàng chốt ngay nha!",
+      "subtitle_vi": "1 miếng 64K · Combo 2 miếng 107K!"
+    }
+  ]
+}

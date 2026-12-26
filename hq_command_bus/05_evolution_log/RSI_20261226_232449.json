@@ -1,0 +1,9 @@
+{
+  "evolution_id": "RSI_20261226_232449",
+  "order_id": "ORD_20261226_001",
+  "logged_at": "2026-12-26 23:24:49 UTC+7",
+  "actor": "node_exec",
+  "root_cause": "TZ_CST typo + mixed TZ string compare + SLOW vspeed 0.80 + auto-relay uncapped/cross-source face-swap + subtitle [:2] silent truncation + preview hiding relay shots + missing delivery evidence gate",
+  "code_fix": "hq_command_bus/group_cli.py, hq_command_bus/node_exec_poller.py, video_factory_v2/step4_render_v2.py, video_factory_v2/step5_prepare_final_audit.py",
+  "regression_test": "test_50+test_55+test_56+test_57"
+}

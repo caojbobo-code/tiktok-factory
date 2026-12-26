@@ -1,0 +1,102 @@
+{
+  "video_id": "P04_V2_Pilot02_NativeLegBlobs",
+  "sku": "pu_lotion_applicator_vn",
+  "template": "native_fullscreen",
+  "rhythm_mode": "MEDIUM",
+  "title_vi": "Mút da PU cỡ đại 10x15cm thoa kem body nâng tông không hút kem · 1 miếng 64K | 2 miếng 107K",
+  "persona_id": "vn_genz_beauty",
+  "persona_name_zh": "胡志明甜妹闺蜜 · Minh Anh (原生越语 24岁自然种草)",
+  "voice_id": "vi-vn-csagent-4",
+  "duration_sec": 19.5,
+  "avg_shot_sec": 4.88,
+  "mp4_path": "E:\\TK_Video_Factory_V2\\04_pending_review\\pu_lotion_applicator_vn\\P04_V2_Pilot02_NativeLegBlobs.mp4",
+  "truth_price": "1 miếng 64K · 2 miếng 107K · Set 3: 150K",
+  "in_stock_at_render": false,
+  "rendered_at": "2026-12-26 10:22:33",
+  "beats": [
+    {
+      "beat_idx": 1,
+      "role": "H",
+      "shot_id": "V020_C2",
+      "relay_shots": [
+        {
+          "shot_id": "V020_C2",
+          "raw_dur": 4.4,
+          "play_dur": 4.61,
+          "vspeed": 0.96
+        }
+      ],
+      "source_vid": "V020",
+      "lighting_group": "bright_clean",
+      "audio_dur": 4.607,
+      "wps": 4.34,
+      "tts_engine": "cached:vn_genz_beauty",
+      "seg_dur": 4.61,
+      "spoken_vi": "Mấy bà xài kem nâng tông đắt tiền mà bị hút hết vào mút thường thì tiếc lắm luôn á!",
+      "subtitle_vi": "Xài mút thường hút hết kem đắt tiền?"
+    },
+    {
+      "beat_idx": 2,
+      "role": "D",
+      "shot_id": "V014_C1",
+      "relay_shots": [
+        {
+          "shot_id": "V014_C1",
+          "raw_dur": 4.4,
+          "play_dur": 4.84,
+          "vspeed": 0.91
+        }
+      ],
+      "source_vid": "V014",
+      "lighting_group": "bright_clean",
+      "audio_dur": 4.837,
+      "wps": 4.13,
+      "tts_engine": "cached:vn_genz_beauty",
+      "seg_dur": 4.84,
+      "spoken_vi": "Đổi qua miếng da PU cỡ đại mười nhân mười lăm phân này, tán kem siêu nhanh lại cực đều.",
+      "subtitle_vi": "Cỡ đại 10x15cm · Tán kem nhanh & đều mịn"
+    },
+    {
+      "beat_idx": 3,
+      "role": "C",
+      "shot_id": "V014_C2",
+      "relay_shots": [
+        {
+          "shot_id": "V014_C2",
+          "raw_dur": 4.4,
+          "play_dur": 4.86,
+          "vspeed": 0.91
+        }
+      ],
+      "source_vid": "V014",
+      "lighting_group": "warm_home",
+      "audio_dur": 4.861,
+      "wps": 4.11,
+      "tts_engine": "cached:vn_genz_beauty",
+      "seg_dur": 4.86,
+      "spoken_vi": "Nhìn mặt PU trắng mịn nè, hoàn toàn không hút kem, dây đai thun ôm gọn bàn tay chắc chắn.",
+      "subtitle_vi": "Mặt PU trắng không hút kem · Đai thun chắc tay"
+    },
+    {
+      "beat_idx": 4,
+      "role": "R",
+      "shot_id": "V020_C3",
+      "relay_shots": [
+        {
+          "shot_id": "V020_C3",
+          "raw_dur": 4.4,
+          "play_dur": 5.17,
+          "vspeed": 0.85
+        }
+      ],
+      "source_vid": "V020",
+      "lighting_group": "bright_clean",
+      "audio_dur": 5.17,
+      "wps": 3.29,
+      "tts_engine": "cached:vn_genz_beauty",
+      "seg_dur": 5.17,
+      "spoken_vi": "Một miếng chỉ 64K, combo hai miếng 107K freeship, nhấn giỏ hàng góc trái chốt liền nha!",
+      "subtitle_vi": "1 miếng 64K · Combo 2 miếng 107K Freeship!"
+    }
+  ]
+}

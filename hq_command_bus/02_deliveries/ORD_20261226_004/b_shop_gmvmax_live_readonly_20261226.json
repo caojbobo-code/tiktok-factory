@@ -1,0 +1,4779 @@
+{
+  "captured": [
+    {
+      "url": "https://seller-vn.tiktok.com/oec_ads/shopping/v1/oec/shop_allow_list?language=zh&locale=zh&oec_seller_id=7494953502464379278",
+      "len": 16647,
+      "data": {
+        "shop_allow_list": {
+          "ads_creation_v2": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "affiliate_carousel_creation": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "affiliate_custom_commission": {
+            "is_enable": true,
+            "value": "1732514400000"
+          },
+          "affiliate_exclusive_live": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "affiliate_roi_mode": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "affiliate_video": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "affiliate_video_new": {
+            "is_enable": true,
+            "value": "9223372036854775807"
+          },
+          "agency_bc_aca": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "aigc_for_pgm": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "aigc_for_pgm_default": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "aigc_image_cnob_black_list": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "aigc_image_default_on": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "aigc_image_review": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "aigc_image_review_default": {
+            "is_enable": false,
+            "value": ""
+          },
+          "aigc_image_v2": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "aigc_video_default_on": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "auto_creation_bind_existing_bc_adv": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "benefit_center_iron_ads": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "benefit_center_kls": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "bulk_auth_video_code": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "bulk_upload_white": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "campaign_level_diagnosis_config": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "campaign_navigation": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "compensation_conversions_rule": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "compensation_modal_migration": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "compensation_phase_2": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "control_center_phase1": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "control_center_phase2": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "cps_zhx_test": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "creative_boost_2": {
+            "is_enable": true,
+            "value": "true"
+          },
+          "creative_hub_v2": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "creative_inspiration_black_list": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "creative_inspiration_v2_blocklist": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "creative_inspiration_white_list": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "creative_label": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "creative_readiness_filter": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "creativehub-overview-rollout": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "cross_border_aca_support": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "custom_anchor_video_limit": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "deeplink_refactor_ms1": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "delete_expired_session_migration": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "dynamic_commission_batch_apply": {
+            "is_enable": true,
+            "value": "TRUE"
+          },
+          "enable_edit_product": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "enable_live_video_filters": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "enable_video_deep_dive": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "enable_video_filters": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "fg_libra_global_exp_test": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "filter_affiliate_author_up_200": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "full_shop_exclude_product": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "gmv_max_benefit_centre": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "gmv_max_campaign_health": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "gmv_max_cps": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "gmv_max_cps_lgm": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "gmv_max_cps_lgm_exclude": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "gmv_max_creator_qualification_check_exemption": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "gmv_max_ka_shop": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "gmv_max_model_double_writing": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "gmv_max_op": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "gmv_max_pro_brand": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "gmv_max_product_double_write": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "gmv_max_qualification_check_exemption": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "gmv_max_test_shop": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "high_perform_tag": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "homepage_revamp": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "id_creation": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "identity_max_limit_50": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "key_live_days": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "lgm_video_upload_auto_prefer": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "manage_creative_revamp": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "mass_creative_removal_exclusion": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "mega_live_roi_10_percent": {
+            "is_enable": true,
+            "value": "TRUE"
+          },
+          "migrate_session_to_roi2_creation": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "migrate_to_roi2_creation": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "mutex_disable_refactor": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "new_customer_mode": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "new_live_video_reporting_metric": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "new_live_video_reporting_page": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "new_metric_1": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "new_metric_2": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "new_prefill_rec": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "new_product_boost": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "new_roi_target": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "new_video_cost_metric": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "new_video_reporting": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "new_video_reporting_page": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "onsite_roi2_estimate_total_commission_pre_value": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "pdp_psa_chain_key": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "precise_ab_test": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "primary_adv_cross_region": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "product_list_stop_update_to_ad": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "promotion_days_v2": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "psa_carousel_creation": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "psa_carousel_preview": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "psa_exempt_hyperlink_ttam": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "qcpx_recommendation": {
+            "is_enable": false,
+            "value": "True"
+          },
+          "reporting_revamp": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "reporting_status_revamp": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "roi1_live_ads_creation": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "roi2_aa_comparison_live": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "roi2_aa_comparison_product": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "roi2_agency_aca_toggle": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "roi2_aigc_default_on": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "roi2_auto_budget": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "roi2_auto_budget_default_off": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "roi2_available_filter": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "roi2_budget_status": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "roi2_cache_troi_template_ad_id": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "roi2_compensation_phase2": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "roi2_creative_boost_iter": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "roi2_custom_adjust_budget": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "roi2_exclusive_authorization": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "roi2_key_live_skip_quota": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "roi2_key_live_upgrade": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "roi2_lgm_upgrade": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "roi2_live_ads_creation": {
+            "is_enable": true,
+            "value": "true"
+          },
+          "roi2_live_aigc": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "roi2_live_creative_boost": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "roi2_live_gmv_max_multi_sellers": {
+            "is_enable": false,
+            "value": "FALSE"
+          },
+          "roi2_live_planner": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "roi2_live_viewer_boost": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "roi2_manual_aca": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "roi2_max_delivery_upgrade": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "roi2_new_creative_exploration": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "roi2_nobid_official": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "roi2_nobid_session": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "roi2_optimize_goal_purchase": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "roi2_product_ads_creation": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "roi2_product_cost_metric": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "roi2_promotion_day_presale": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "roi2_promotion_days": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "roi2_psa_image_aigc": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "roi2_qcpx": {
+            "is_enable": true,
+            "value": "TRUE"
+          },
+          "roi2_qcpx_lgm": {
+            "is_enable": true,
+            "value": "TRUE"
+          },
+          "roi2_roas_max_100": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "roi2_scenario_based_solution_v1": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "roi2_spu_appeal": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "roi2_us_promotion": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "roi2_us_promotion_create_at_once": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "roi2_video_add_anchor": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "roi2_video_level_reporting": {
+            "is_enable": true,
+            "value": "TRUE"
+          },
+          "roi_module_revamp": {
+            "is_enable": true,
+            "value": ""
+          },
+          "seller_app_cps": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "session_double_write": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "seven_days_roi3": {
+            "is_enable": true,
+            "value": "TRUE"
+          },
+          "shop_aca_mode": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "shop_diagnosis_framework": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "shop_item_list_limit_400": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "shop_level_custom_anchor_video": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "shop_level_reporting": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "shop_support_lebc": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "shop_video_reporting_rollout": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "shop_video_selection_live": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "shopping_ads_landing_page": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "smb_new_adv_package": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "sns_mode": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "switch_timezone_downstream": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "toko_placement_exception": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "toko_store_ads": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "tt_account_edit": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "tts_creation": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "ucp_product": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "us_bundle_exemption_creation": {
+            "is_enable": false,
+            "value": "False"
+          },
+          "video_source_choose_in_lgm": {
+            "is_enable": true,
+            "value": "True"
+          },
+          "video_status_not_live_no_active": {
+            "is_enable": false,
+            "value": "FALSE"
+          },
+          "xbp_pro_ads_exemption_shop": {
+            "is_enable": false,
+            "value": "False"
+          }
+        },
+        "adv_allow_list": [
+          1,
+          3,
+          4,
+          8,
+          12,
+          13,
+          14,
+          15,
+          16,
+          22,
+          23,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          37,
+          48,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          61,
+          62,
+          63,
+          64,
+          68,
+          69,
+          75,
+          79,
+          80,
+          81,
+          82,
+          84,
+          94,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          113,
+          115,
+          116,
+          117,
+          120,
+          134,
+          135,
+          136,
+          154,
+          155,
+          159,
+          160,
+          161,
+          162,
+          163,
+          164,
+          167,
+          170,
+          173,
+          175,
+          195,
+          204,
+          205,
+          209,
+          223,
+          230,
+          231,
+          232,
+          237,
+          240,
+          241,
+          242,
+          243,
+          249,
+          254,
+          255,
+          256,
+          257,
+          258,
+          260,
+          261,
+          264,
+          266,
+          267,
+          268,
+          270,
+          271,
+          272,
+          273,
+          275,
+          276,
+          277,
+          281,
+          282,
+          285,
+          287,
+          290,
+          291,
+          292,
+          293,
+          294,
+          305,
+          307,
+          309,
+          310,
+          312,
+          314,
+          316,
+          317,
+          318,
+          320,
+          324,
+          325,
+          330,
+          331,
+          334,
+          335,
+          336,
+          338,
+          339,
+          341,
+          342,
+          343,
+          346,
+          347,
+          350,
+          352,
+          356,
+          361,
+          362,
+          363,
+          364,
+          382,
+          383,
+          384,
+          385,
+          386,
+          387,
+          388,
+          389,
+          390,
+          391,
+          392,
+          395,
+          397,
+          398,
+          399,
+          405,
+          406,
+          407,
+          408,
+          411,
+          414,
+          415,
+          418,
+          419,
+          420,
+          421,
+          445,
+          446,
+          447,
+          448,
+          449,
+          450,
+          451,
+          455,
+          456,
+          457,
+          460,
+          461,
+          462,
+          463,
+          464,
+          466,
+          470,
+          471,
+          472,
+          474,
+          476,
+          477,
+          481,
+          482,
+          483,
+          484,
+          487,
+          493,
+          495,
+          496,
+          497,
+          498,
+          499,
+          500,
+          501,
+          502,
+          506,
+          507,
+          508,
+          509,
+          510,
+          511,
+          512,
+          513,
+          514,
+          515,
+          526,
+          528,
+          529,
+          531,
+          532,
+          533,
+          535,
+          536,
+          537,
+          538,
+          539,
+          540,
+          541,
+          543,
+          544,
+          545,
+          549,
+          550,
+          552,
+          556,
+          558,
+          559,
+          560,
+          565,
+          567,
+          568,
+          569,
+          573,
+          574,
+          575,
+          576,
+          577,
+          578,
+          579,
+          580,
+          581,
+          582,
+          587,
+          588,
+          589,
+          593,
+          595,
+          596,
+          607,
+          611,
+          612,
+          615,
+          616,
+          618,
+          620,
+          631,
+          632,
+          635,
+          637,
+          638,
+          641,
+          642,
+          645,
+          646,
+          647,
+          648,
+          649,
+          650,
+          651,
+          654,
+          655,
+          656,
+          658,
+          659,
+          660,
+          662,
+          664,
+          665,
+          668,
+          669,
+          670,
+          677,
+          680,
+          681,
+          684,
+          686,
+          687,
+          688,
+          689,
+          690,
+          691,
+          692,
+          695,
+          696,
+          697,
+          698,
+          699,
+          701,
+          703,
+          704,
+          705,
+          706,
+          707,
+          708,
+          711,
+          713,
+          714,
+          716,
+          717,
+          718,
+          721,
+          722,
+          723,
+          724,
+          725,
+          726,
+          727,
+          729,
+          730,
+          734,
+          737,
+          739,
+          740,
+          741,
+          742,
+          743,
+          744,
+          745,
+          746,
+          748,
+          751,
+          752,
+          753,
+          754,
+          755,
+          756,
+          757,
+          759,
+          761,
+          762,
+          765,
+          766,
+          767,
+          768,
+          772,
+          774,
+          775,
+          776,
+          777,
+          778,
+          779,
+          780,
+          781,
+          782,
+          784,
+          786,
+          787,
+          791,
+          792,
+          794,
+          795,
+          797,
+          798,
+          799,
+          800,
+          801,
+          803,
+          804,
+          805,
+          807,
+          809,
+          810,
+          811,
+          812,
+          813,
+          815,
+          816,
+          817,
+          822,
+          823,
+          825,
+          826,
+          827,
+          828,
+          829,
+          830,
+          831,
+          833,
+          834,
+          835,
+          837,
+          838,
+          841,
+          842,
+          844,
+          845,
+          846,
+          847,
+          848,
+          852,
+          853,
+          854,
+          855,
+          856,
+          859,
+          860,
+          861,
+          862,
+          867,
+          874,
+          876,
+          877,
+          878,
+          880,
+          881,
+          883,
+          884,
+          892,
+          896,
+          898,
+          899,
+          900,
+          901,
+          902,
+          903,
+          904,
+          905,
+          906,
+          907,
+          910,
+          911,
+          912,
+          915,
+          916,
+          941,
+          942,
+          945,
+          946,
+          947,
+          948,
+          949,
+          950,
+          953,
+          954,
+          955,
+          959,
+          960,
+          961,
+          962,
+          963,
+          964,
+          965,
+          966,
+          967,
+          972,
+          973,
+          975,
+          976,
+          977,
+          978,
+          980,
+          981,
+          982,
+          983,
+          984,
+          985,
+          986,
+          987,
+          988,
+          989,
+          990,
+          993,
+          994,
+          1000,
+          1001,
+          1002,
+          1003,
+          1006,
+          1008,
+          1009,
+          1010,
+          1011,
+          1012,
+          1013,
+          1020,
+          1023,
+          1024,
+          1025,
+          1026,
+          1027,
+          1028,
+          1029,
+          1030,
+          1034,
+          1035,
+          1036,
+          1038,
+          1039,
+          1040,
+          1043,
+          1044,
+          1045,
+          1046,
+          1047,
+          1052,
+          1055,
+          1056,
+          1057,
+          1058,
+          1062,
+          1063,
+          1067,
+          1068,
+          1069,
+          1070,
+          1071,
+          1073,
+          1074,
+          1075,
+          1078,
+          1136,
+          1137,
+          10047,
+          10056,
+          10057,
+          10064,
+          10074,
+          10075,
+          10078,
+          10091,
+          10092,
+          10095,
+          10096,
+          10097,
+          10098,
+          10099,
+          10101,
+          10102,
+          10109,
+          10110,
+          10111,
+          10113,
+          10122,
+          10123,
+          10126,
+          10127,
+          10133,
+          10135,
+          10137,
+          10142,
+          10143,
+          10144,
+          10146,
+          10147,
+          10159,
+          10160,
+          10163,
+          10164,
+          10165,
+          10166,
+          10167,
+          10168,
+          10169,
+          10172,
+          10173,
+          10174,
+          10179,
+          10180,
+          10184,
+          10185,
+          10188,
+          10202,
+          10203,
+          10207,
+          10208,
+          10219,
+          10221,
+          10222,
+          10223,
+          10225,
+          10232,
+          10234,
+          10238,
+          10240,
+          10252,
+          10253,
+          10254,
+          10255,
+          10256,
+          10257,
+          10258,
+          10260,
+          10261,
+          10262,
+          10263,
+          10269,
+          10272,
+          10274,
+          10276,
+          10277,
+          10278,
+          10279,
+          10285,
+          10291,
+          10313,
+          10318,
+          10319,
+          10338,
+          10339,
+          10340,
+          10345,
+          10346,
+          10347,
+          10348,
+          10350,
+          10357,
+          10358,
+          10359,
+          10362,
+          10364,
+          10365,
+          10366,
+          10373,
+          10375,
+          10377,
+          10378,
+          10379,
+          10380,
+          10381,
+          10382,
+          10386,
+          10397,
+          10399,
+          10400,
+          10401,
+          10402,
+          10403,
+          10408,
+          10413,
+          10419,
+          10425,
+          10426,
+          10427,
+          10433,
+          10441,
+          10452,
+          10453,
+          10456,
+          10460,
+          10461,
+          10462,
+          10464,
+          10465,
+          10466,
+          10467,
+          10468,
+          10470,
+          10471,
+          10474,
+          10476,
+          10481,
+          10487,
+          10491,
+          10497,
+          10498,
+          10499,
+          10502,
+          10504,
+          10505,
+          10507,
+          10508,
+          10521,
+          10524,
+          10531,
+          10532,
+          10533,
+          10538,
+          10547,
+          10548,
+          10550,
+          10558,
+          10559,
+          10560,
+          10563,
+          10565,
+          10567,
+          10571,
+          10572,
+          10573,
+          10575,
+          10576,
+          10578,
+          10582,
+          10584,
+          10585,
+          10588,
+          10590,
+          10601,
+          10602,
+          10603,
+          10605,
+          10610,
+          10611,
+          10612,
+          10613,
+          10617,
+          10622,
+          10626,
+          10629,
+          10630,
+          10634,
+          10636,
+          10639,
+          10646,
+          10653,
+          10655,
+          10661,
+          10665,
+          10667,
+          10668,
+          10691,
+          10693,
+          10696,
+          10697,
+          10704,
+          10705,
+          10709,
+          10710,
+          10714,
+          10715,
+          10718,
+          10719,
+          10720,
+          10722,
+          10723,
+          10724,
+          10725,
+          10727,
+          10732,
+          10734,
+          10740,
+          10741,
+          10742,
+          10761,
+          10772,
+          10774,
+          10779,
+          10796,
+          10798,
+          10799,
+          10800,
+          10802,
+          10809,
+          10810,
+          10818,
+          10820,
+          10821,
+          10822,
+          10825,
+          10828,
+          10830,
+          10831,
+          10833,
+          10836,
+          10838,
+          10842,
+          10846,
+          10851,
+          10852,
+          10854,
+          10855,
+          10856,
+          10858,
+          10859,
+          10860,
+          10862,
+          10864,
+          10865,
+          10866,
+          10868,
+          10875,
+          10876,
+          10877,
+          10880,
+          10881,
+          10882,
+          10883,
+          10884,
+          10885,
+          10887,
+          10889,
+          10890,
+          10893,
+          10899,
+          10904,
+          10905,
+          10913,
+          10916,
+          10918,
+          10919,
+          10920,
+          10929,
+          10932,
+          10933,
+          10935,
+          10936,
+          10937,
+          10938,
+          10939,
+          10940,
+          10941,
+          10942,
+          10943,
+          10944,
+          10945,
+          10946,
+          10947,
+          10948,
+          10949,
+          10955,
+          10957,
+          10969,
+          10975,
+          10976,
+          10980,
+          10982,
+          10983,
+          10984,
+          10989,
+          11005,
+          11006,
+          11011,
+          11012,
+          11013,
+          11017,
+          11018,
+          11019,
+          11020,
+          11021,
+          11022,
+          11032,
+          11037,
+          11038,
+          11039,
+          11057,
+          11059,
+          11060,
+          11066,
+          11068,
+          11069,
+          11073,
+          11074,
+          11075,
+          11076,
+          11079,
+          11080,
+          11082,
+          11086,
+          11087,
+          11090,
+          11091,
+          11092,
+          11093,
+          11094,
+          11106,
+          11107,
+          11108,
+          11109,
+          11110,
+          11115,
+          11116,
+          11118,
+          11125,
+          11126,
+          11128,
+          11131,
+          11134,
+          11140,
+          11141,
+          11142,
+          11143,
+          11148,
+          11149,
+          11158,
+          11164,
+          11185,
+          11186,
+          11189,
+          11190,
+          11193,
+          11195,
+          11199,
+          11202,
+          11204,
+          11208,
+          11209,
+          11213,
+          11214,
+          11219,
+          11232,
+          11233,
+          11234,
+          11235,
+          11236,
+          11237,
+          11238,
+          11240,
+          11242,
+          11246,
+          11255,
+          11256,
+          11261,
+          11267,
+          11269,
+          11272,
+          11277,
+          11284,
+          11285,
+          11286,
+          11287,
+          11288,
+          11289,
+          11303,
+          11308,
+          11310,
+          11322,
+          11323,
+          11324,
+          11325,
+          11329,
+          11337,
+          11340,
+          11342,
+          11343,
+          11345,
+          11346,
+          11347,
+          11358,
+          11359,
+          11370,
+          11371,
+          11381,
+          11390,
+          11392,
+          11393,
+          11396,
+          11399,
+          11401,
+          11409,
+          11414,
+          11415,
+          11426,
+          11427,
+          11428,
+          11429,
+          11448,
+          11450,
+          11462,
+          11470,
+          11475,
+          11477,
+          11478,
+          11479,
+          11480,
+          11487,
+          11492,
+          11502,
+          11506,
+          11508,
+          11510,
+          11525,
+          11526,
+          11528,
+          11535,
+          11537,
+          11549,
+          11552,
+          11553,
+          11591,
+          11594,
+          11607,
+          11608,
+          11610,
+          11631,
+          11640,
+          11650,
+          11668,
+          11719,
+          11746,
+          11747,
+          10708
+        ]
+      }
+    },
+    {
+      "url": "https://seller-vn.tiktok.com/oec_ads/shopping/v1/oec/stat/post_campaign_list_v2?aadvid=7711302844036775943&language=zh&locale=zh&oec_seller_id=7494953502464379278",
+      "len": 54776,
+      "data": {
+        "pagination": {
+          "page": 1,
+          "page_count": 3,
+          "total_count": 22
+        },
+        "table_v2": [
+          [
+            {
+              "name": "onsite_roi2_total_cost_shopping",
+              "data": "1.92"
+            },
+            {
+              "name": "total_billed_cost",
+              "data": "759645"
+            },
+            {
+              "name": "today_mixed_real_cost",
+              "data": "53153"
+            },
+            {
+              "name": "creative_boost_creative_count",
+              "data": "0"
+            },
+            {
+              "name": "promotion_days_budget_multiplier",
+              "data": "50"
+            },
+            {
+              "name": "campaign_budget_utilization_yesterday_threshold",
+              "data": "0"
+            },
+            {
+              "name": "creative_boost_session_count",
+              "data": "0"
+            },
+            {
+              "name": "template_ad_schedule_type",
+              "data": "持续投放"
+            },
+            {
+              "name": "auto_increase_budget_effective_budget",
+              "data": "150000"
+            },
+            {
+              "name": "template_ad_end_time",
+              "data": "2036-12-04 09:57:14"
+            },
+            {
+              "name": "last_cycle_start_time",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_stop_at_end",
+              "data": "0"
+            },
+            {
+              "name": "all_boost_cost",
+              "data": "18616"
+            },
+            {
+              "name": "campaign_additional_budget",
+              "data": "0"
+            },
+            {
+              "name": "creative_nobid_cost",
+              "data": "18616"
+            },
+            {
+              "name": "template_ad_roas_bid",
+              "data": "4.00"
+            },
+            {
+              "name": "has_active_creation",
+              "data": "0"
+            },
+            {
+              "name": "campaign_create_channel",
+              "data": "63"
+            },
+            {
+              "name": "optimize_goal",
+              "data": "111"
+            },
+            {
+              "name": "campaign_eligible_reject_reason",
+              "data": "0"
+            },
+            {
+              "name": "shop_roi2_qcpx_shopping_value",
+              "data": "0"
+            },
+            {
+              "name": "campaign_primary_status",
+              "data": "delivery_ok"
+            },
+            {
+              "name": "shop_authorized_bc",
+              "data": "7711302804811431944"
+            },
+            {
+              "name": "template_ad_start_time",
+              "data": "2026-12-07 09:57:14"
+            },
+            {
+              "name": "max_delivery_session_count",
+              "data": "0"
+            },
+            {
+              "name": "pricing",
+              "data": "oCPM"
+            },
+            {
+              "name": "onsite_roi2_shopping_sku",
+              "data": "53"
+            },
+            {
+              "name": "shop_roi2_qcpx_spillover_shopping_value",
+              "data": "0"
+            },
+            {
+              "name": "livestream_status",
+              "data": "2"
+            },
+            {
+              "name": "cps_refund_cost",
+              "data": "-"
+            },
+            {
+              "name": "total_cost_per_onsite_roi2_shopping_sku",
+              "data": "14589"
+            },
+            {
+              "name": "shop_roi2_cps_refund_shopping_value",
+              "data": "-"
+            },
+            {
+              "name": "promotion_days_roas_bid_multiplier",
+              "data": "10"
+            },
+            {
+              "name": "campaign_id",
+              "data": "1883883987255362"
+            },
+            {
+              "name": "last_cycle_status",
+              "data": "0"
+            },
+            {
+              "name": "growth_boost_fee",
+              "data": "-"
+            },
+            {
+              "name": "current_optimization_modes",
+              "data": "[1]"
+            },
+            {
+              "name": "opt_change_time",
+              "data": "2026-12-21 11:31:25"
+            },
+            {
+              "name": "last_cycle_id",
+              "data": "0"
+            },
+            {
+              "name": "campaign_eligible_roi",
+              "data": "0"
+            },
+            {
+              "name": "campaign_eligible_status",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_end_time",
+              "data": "0"
+            },
+            {
+              "name": "campaign_status",
+              "data": "campaign_delivery_ok"
+            },
+            {
+              "name": "campaign_target_roi_budget",
+              "data": "150000"
+            },
+            {
+              "name": "basic_onsite_roi2_shopping",
+              "data": "1.97"
+            },
+            {
+              "name": "qcpx_setting_is_enabled",
+              "data": "false"
+            },
+            {
+              "name": "campaign_target_roi_budget_mode",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_execution_day",
+              "data": "0"
+            },
+            {
+              "name": "campaign_name",
+              "data": "商品 GMV Max_单品_洗碗布_ROI2.3_500K"
+            },
+            {
+              "name": "basic_cost",
+              "data": "754576"
+            },
+            {
+              "name": "campaign_opt_status",
+              "data": "0"
+            },
+            {
+              "name": "can_open_cycle_campaign",
+              "data": "1"
+            },
+            {
+              "name": "stats_total_cost",
+              "data": "773192"
+            },
+            {
+              "name": "viewer_boost_session_count",
+              "data": "0"
+            },
+            {
+              "name": "promotion_days_mode",
+              "data": "0"
+            },
+            {
+              "name": "campaign_budget_utilization_today_threshold",
+              "data": "0"
+            },
+            {
+              "name": "qcpx_coupon_cost",
+              "data": "0"
+            },
+            {
+              "name": "campaign_cold_start_pass_status",
+              "data": "0"
+            },
+            {
+              "name": "onsite_roi2_estimate_total_commission_pre_value",
+              "data": "95032"
+            },
+            {
+              "name": "gmax_advanced_mode",
+              "data": "1"
+            },
+            {
+              "name": "onsite_roi2_shopping_value",
+              "data": "1486433"
+            },
+            {
+              "name": "gmv_max_bid_type",
+              "data": "1"
+            },
+            {
+              "name": "in_promotion_days",
+              "data": "0"
+            },
+            {
+              "name": "shop_product_boost_type",
+              "data": "1"
+            },
+            {
+              "name": "campaign_budget",
+              "data": "150000"
+            },
+            {
+              "name": "pricing_value",
+              "data": "9"
+            },
+            {
+              "name": "campaign_budget_mode",
+              "data": "0"
+            },
+            {
+              "name": "campaign_budget_utilization_status",
+              "data": "0"
+            },
+            {
+              "name": "compensation_info",
+              "data": "{\"query_date\":\"20261226\",\"compensation_status\":2,\"invalid_reasons\":[],\"end_reasons\":[],\"is_success\":true,\"compensation_amount\":\"\",\"currency\":\"\",\"url\":\"\",\"product_id\":\"\",\"is_within_learning_phase\":false,\"compensate_category\":0}"
+            },
+            {
+              "name": "promotion_days_schedules",
+              "data": "[{\"start_time\":\"2026-01-24\",\"end_time\":\"2026-02-02\"},{\"start_time\":\"2026-03-01\",\"end_time\":\"2026-03-03\"},{\"start_time\":\"2026-03-24\",\"end_time\":\"2026-03-26\"},{\"start_time\":\"2026-04-01\",\"end_time\":\"2026-04-04\"},{\"start_time\":\"2026-04-24\",\"end_time\":\"2026-04-25\"},{\"start_time\":\"2026-05-03\",\"end_time\":\"2026-05-07\"},{\"start_time\":\"2026-05-24\",\"end_time\":\"2026-05-25\"},{\"start_time\":\"2026-05-30\",\"end_time\":\"2026-06-06\"},{\"start_time\":\"2026-06-24\",\"end_time\":\"2026-06-25\"},{\"start_time\":\"2026-07-04\",\"end_time\":\"2026-07-07\"},{\"start_time\":\"2026-07-24\",\"end_time\":\"2026-07-25\"},{\"start_time\":\"2026-08-04\",\"end_time\":\"2026-08-08\"},{\"start_time\":\"2026-08-24\",\"end_time\":\"2026-08-25\"},{\"start_time\":\"2026-09-03\",\"end_time\":\"2026-09-10\"},{\"start_time\":\"2026-09-24\",\"end_time\":\"2026-09-25\"},{\"start_time\":\"2026-10-07\",\"end_time\":\"2026-10-10\"},{\"start_time\":\"2026-10-24\",\"end_time\":\"2026-10-25\"},{\"start_time\":\"2026-11-03\",\"end_time\":\"2026-11-15\"},{\"start_time\":\"2026-11-24\",\"end_time\":\"2026-11-27\"},{\"start_time\":\"2026-12-03\",\"end_time\":\"2026-12-15\"},{\"start_time\":\"2026-12-24\",\"end_time\":\"2026-12-25\"}]"
+            }
+          ],
+          [
+            {
+              "name": "template_ad_schedule_type",
+              "data": "持续投放"
+            },
+            {
+              "name": "campaign_opt_status",
+              "data": "0"
+            },
+            {
+              "name": "campaign_status",
+              "data": "campaign_delivery_ok"
+            },
+            {
+              "name": "max_delivery_session_count",
+              "data": "0"
+            },
+            {
+              "name": "onsite_roi2_estimate_total_commission_pre_value",
+              "data": "34362"
+            },
+            {
+              "name": "creative_nobid_cost",
+              "data": "0"
+            },
+            {
+              "name": "shop_authorized_bc",
+              "data": "7711302804811431944"
+            },
+            {
+              "name": "total_cost_per_onsite_roi2_shopping_sku",
+              "data": "31798"
+            },
+            {
+              "name": "basic_cost",
+              "data": "572366"
+            },
+            {
+              "name": "campaign_primary_status",
+              "data": "delivery_ok"
+            },
+            {
+              "name": "last_cycle_stop_at_end",
+              "data": "0"
+            },
+            {
+              "name": "campaign_create_channel",
+              "data": "63"
+            },
+            {
+              "name": "opt_change_time",
+              "data": "2026-12-21 11:31:29"
+            },
+            {
+              "name": "campaign_cold_start_pass_status",
+              "data": "0"
+            },
+            {
+              "name": "shop_product_boost_type",
+              "data": "1"
+            },
+            {
+              "name": "current_optimization_modes",
+              "data": "[1]"
+            },
+            {
+              "name": "shop_roi2_qcpx_spillover_shopping_value",
+              "data": "0"
+            },
+            {
+              "name": "campaign_name",
+              "data": "商品 GMV Max_单品_浴室魔力擦_ROI2.4_100K"
+            },
+            {
+              "name": "qcpx_setting_is_enabled",
+              "data": "false"
+            },
+            {
+              "name": "campaign_eligible_status",
+              "data": "0"
+            },
+            {
+              "name": "can_open_cycle_campaign",
+              "data": "1"
+            },
+            {
+              "name": "cps_refund_cost",
+              "data": "-"
+            },
+            {
+              "name": "campaign_additional_budget",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_execution_day",
+              "data": "0"
+            },
+            {
+              "name": "pricing",
+              "data": "oCPM"
+            },
+            {
+              "name": "creative_boost_session_count",
+              "data": "0"
+            },
+            {
+              "name": "livestream_status",
+              "data": "2"
+            },
+            {
+              "name": "onsite_roi2_total_cost_shopping",
+              "data": "0.82"
+            },
+            {
+              "name": "campaign_target_roi_budget_mode",
+              "data": "0"
+            },
+            {
+              "name": "optimize_goal",
+              "data": "111"
+            },
+            {
+              "name": "last_cycle_status",
+              "data": "0"
+            },
+            {
+              "name": "today_mixed_real_cost",
+              "data": "60682"
+            },
+            {
+              "name": "qcpx_coupon_cost",
+              "data": "0"
+            },
+            {
+              "name": "gmv_max_bid_type",
+              "data": "1"
+            },
+            {
+              "name": "gmax_advanced_mode",
+              "data": "1"
+            },
+            {
+              "name": "viewer_boost_session_count",
+              "data": "0"
+            },
+            {
+              "name": "shop_roi2_qcpx_shopping_value",
+              "data": "0"
+            },
+            {
+              "name": "auto_increase_budget_effective_budget",
+              "data": "1000000"
+            },
+            {
+              "name": "template_ad_end_time",
+              "data": "2036-12-07 22:50:25"
+            },
+            {
+              "name": "pricing_value",
+              "data": "9"
+            },
+            {
+              "name": "onsite_roi2_shopping_sku",
+              "data": "18"
+            },
+            {
+              "name": "campaign_eligible_roi",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_start_time",
+              "data": "0"
+            },
+            {
+              "name": "onsite_roi2_shopping_value",
+              "data": "466570"
+            },
+            {
+              "name": "campaign_budget",
+              "data": "1000000"
+            },
+            {
+              "name": "campaign_target_roi_budget",
+              "data": "1000000"
+            },
+            {
+              "name": "shop_roi2_cps_refund_shopping_value",
+              "data": "-"
+            },
+            {
+              "name": "campaign_budget_mode",
+              "data": "0"
+            },
+            {
+              "name": "total_billed_cost",
+              "data": "532465"
+            },
+            {
+              "name": "has_active_creation",
+              "data": "0"
+            },
+            {
+              "name": "creative_boost_creative_count",
+              "data": "0"
+            },
+            {
+              "name": "campaign_eligible_reject_reason",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_end_time",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_id",
+              "data": "0"
+            },
+            {
+              "name": "promotion_days_mode",
+              "data": "0"
+            },
+            {
+              "name": "in_promotion_days",
+              "data": "0"
+            },
+            {
+              "name": "campaign_id",
+              "data": "1884202902195266"
+            },
+            {
+              "name": "template_ad_roas_bid",
+              "data": "3.60"
+            },
+            {
+              "name": "template_ad_start_time",
+              "data": "2026-12-10 22:50:25"
+            },
+            {
+              "name": "all_boost_cost",
+              "data": "0"
+            },
+            {
+              "name": "promotion_days_budget_multiplier",
+              "data": "50"
+            },
+            {
+              "name": "growth_boost_fee",
+              "data": "-"
+            },
+            {
+              "name": "promotion_days_roas_bid_multiplier",
+              "data": "10"
+            },
+            {
+              "name": "campaign_budget_utilization_today_threshold",
+              "data": "0"
+            },
+            {
+              "name": "stats_total_cost",
+              "data": "572366"
+            },
+            {
+              "name": "basic_onsite_roi2_shopping",
+              "data": "0.82"
+            },
+            {
+              "name": "campaign_budget_utilization_yesterday_threshold",
+              "data": "0"
+            },
+            {
+              "name": "campaign_budget_utilization_status",
+              "data": "0"
+            },
+            {
+              "name": "compensation_info",
+              "data": "{\"query_date\":\"20261226\",\"compensation_status\":2,\"invalid_reasons\":[],\"end_reasons\":[],\"is_success\":true,\"compensation_amount\":\"\",\"currency\":\"\",\"url\":\"\",\"product_id\":\"\",\"is_within_learning_phase\":false,\"compensate_category\":0}"
+            },
+            {
+              "name": "promotion_days_schedules",
+              "data": "[{\"start_time\":\"2026-01-24\",\"end_time\":\"2026-02-02\"},{\"start_time\":\"2026-03-01\",\"end_time\":\"2026-03-03\"},{\"start_time\":\"2026-03-24\",\"end_time\":\"2026-03-26\"},{\"start_time\":\"2026-04-01\",\"end_time\":\"2026-04-04\"},{\"start_time\":\"2026-04-24\",\"end_time\":\"2026-04-25\"},{\"start_time\":\"2026-05-03\",\"end_time\":\"2026-05-07\"},{\"start_time\":\"2026-05-24\",\"end_time\":\"2026-05-25\"},{\"start_time\":\"2026-05-30\",\"end_time\":\"2026-06-06\"},{\"start_time\":\"2026-06-24\",\"end_time\":\"2026-06-25\"},{\"start_time\":\"2026-07-04\",\"end_time\":\"2026-07-07\"},{\"start_time\":\"2026-07-24\",\"end_time\":\"2026-07-25\"},{\"start_time\":\"2026-08-04\",\"end_time\":\"2026-08-08\"},{\"start_time\":\"2026-08-24\",\"end_time\":\"2026-08-25\"},{\"start_time\":\"2026-09-03\",\"end_time\":\"2026-09-10\"},{\"start_time\":\"2026-09-24\",\"end_time\":\"2026-09-25\"},{\"start_time\":\"2026-10-07\",\"end_time\":\"2026-10-10\"},{\"start_time\":\"2026-10-24\",\"end_time\":\"2026-10-25\"},{\"start_time\":\"2026-11-03\",\"end_time\":\"2026-11-15\"},{\"start_time\":\"2026-11-24\",\"end_time\":\"2026-11-27\"},{\"start_time\":\"2026-12-03\",\"end_time\":\"2026-12-15\"},{\"start_time\":\"2026-12-24\",\"end_time\":\"2026-12-25\"}]"
+            }
+          ],
+          [
+            {
+              "name": "last_cycle_end_time",
+              "data": "0"
+            },
+            {
+              "name": "current_optimization_modes",
+              "data": "[1]"
+            },
+            {
+              "name": "campaign_budget_mode",
+              "data": "0"
+            },
+            {
+              "name": "campaign_cold_start_pass_status",
+              "data": "0"
+            },
+            {
+              "name": "basic_onsite_roi2_shopping",
+              "data": "2.52"
+            },
+            {
+              "name": "campaign_eligible_roi",
+              "data": "0"
+            },
+            {
+              "name": "shop_roi2_qcpx_shopping_value",
+              "data": "0"
+            },
+            {
+              "name": "onsite_roi2_total_cost_shopping",
+              "data": "2.52"
+            },
+            {
+              "name": "template_ad_start_time",
+              "data": "2026-12-07 12:58:10"
+            },
+            {
+              "name": "in_promotion_days",
+              "data": "0"
+            },
+            {
+              "name": "campaign_budget_utilization_today_threshold",
+              "data": "0"
+            },
+            {
+              "name": "promotion_days_mode",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_status",
+              "data": "0"
+            },
+            {
+              "name": "all_boost_cost",
+              "data": "0"
+            },
+            {
+              "name": "campaign_id",
+              "data": "1883894489450642"
+            },
+            {
+              "name": "campaign_eligible_reject_reason",
+              "data": "0"
+            },
+            {
+              "name": "campaign_create_channel",
+              "data": "63"
+            },
+            {
+              "name": "livestream_status",
+              "data": "2"
+            },
+            {
+              "name": "last_cycle_start_time",
+              "data": "0"
+            },
+            {
+              "name": "total_cost_per_onsite_roi2_shopping_sku",
+              "data": "14219"
+            },
+            {
+              "name": "onsite_roi2_shopping_sku",
+              "data": "36"
+            },
+            {
+              "name": "optimize_goal",
+              "data": "111"
+            },
+            {
+              "name": "campaign_budget_utilization_yesterday_threshold",
+              "data": "0"
+            },
+            {
+              "name": "shop_authorized_bc",
+              "data": "7711302804811431944"
+            },
+            {
+              "name": "total_billed_cost",
+              "data": "481087"
+            },
+            {
+              "name": "pricing",
+              "data": "oCPM"
+            },
+            {
+              "name": "template_ad_end_time",
+              "data": "2036-12-04 12:58:10"
+            },
+            {
+              "name": "qcpx_coupon_cost",
+              "data": "0"
+            },
+            {
+              "name": "creative_boost_creative_count",
+              "data": "0"
+            },
+            {
+              "name": "template_ad_roas_bid",
+              "data": "4.00"
+            },
+            {
+              "name": "basic_cost",
+              "data": "511872"
+            },
+            {
+              "name": "today_mixed_real_cost",
+              "data": "63972"
+            },
+            {
+              "name": "campaign_target_roi_budget_mode",
+              "data": "0"
+            },
+            {
+              "name": "campaign_budget",
+              "data": "100000"
+            },
+            {
+              "name": "growth_boost_fee",
+              "data": "-"
+            },
+            {
+              "name": "gmv_max_bid_type",
+              "data": "1"
+            },
+            {
+              "name": "opt_change_time",
+              "data": "2026-12-21 11:31:27"
+            },
+            {
+              "name": "promotion_days_roas_bid_multiplier",
+              "data": "10"
+            },
+            {
+              "name": "creative_boost_session_count",
+              "data": "0"
+            },
+            {
+              "name": "campaign_eligible_status",
+              "data": "0"
+            },
+            {
+              "name": "can_open_cycle_campaign",
+              "data": "1"
+            },
+            {
+              "name": "last_cycle_stop_at_end",
+              "data": "0"
+            },
+            {
+              "name": "stats_total_cost",
+              "data": "511872"
+            },
+            {
+              "name": "pricing_value",
+              "data": "9"
+            },
+            {
+              "name": "cps_refund_cost",
+              "data": "-"
+            },
+            {
+              "name": "template_ad_schedule_type",
+              "data": "持续投放"
+            },
+            {
+              "name": "campaign_opt_status",
+              "data": "0"
+            },
+            {
+              "name": "campaign_additional_budget",
+              "data": "0"
+            },
+            {
+              "name": "onsite_roi2_shopping_value",
+              "data": "1287910"
+            },
+            {
+              "name": "max_delivery_session_count",
+              "data": "0"
+            },
+            {
+              "name": "has_active_creation",
+              "data": "0"
+            },
+            {
+              "name": "campaign_target_roi_budget",
+              "data": "100000"
+            },
+            {
+              "name": "shop_roi2_qcpx_spillover_shopping_value",
+              "data": "0"
+            },
+            {
+              "name": "auto_increase_budget_effective_budget",
+              "data": "100000"
+            },
+            {
+              "name": "creative_nobid_cost",
+              "data": "0"
+            },
+            {
+              "name": "campaign_primary_status",
+              "data": "delivery_ok"
+            },
+            {
+              "name": "campaign_name",
+              "data": "商品 GMV Max_单品_笔记本支架_ROI2.2_300K"
+            },
+            {
+              "name": "last_cycle_id",
+              "data": "0"
+            },
+            {
+              "name": "viewer_boost_session_count",
+              "data": "0"
+            },
+            {
+              "name": "shop_roi2_cps_refund_shopping_value",
+              "data": "-"
+            },
+            {
+              "name": "gmax_advanced_mode",
+              "data": "1"
+            },
+            {
+              "name": "last_cycle_execution_day",
+              "data": "0"
+            },
+            {
+              "name": "onsite_roi2_estimate_total_commission_pre_value",
+              "data": "76100"
+            },
+            {
+              "name": "campaign_status",
+              "data": "campaign_delivery_ok"
+            },
+            {
+              "name": "shop_product_boost_type",
+              "data": "1"
+            },
+            {
+              "name": "promotion_days_budget_multiplier",
+              "data": "50"
+            },
+            {
+              "name": "qcpx_setting_is_enabled",
+              "data": "false"
+            },
+            {
+              "name": "campaign_budget_utilization_status",
+              "data": "0"
+            },
+            {
+              "name": "compensation_info",
+              "data": "{\"query_date\":\"20261226\",\"compensation_status\":2,\"invalid_reasons\":[],\"end_reasons\":[],\"is_success\":true,\"compensation_amount\":\"\",\"currency\":\"\",\"url\":\"\",\"product_id\":\"\",\"is_within_learning_phase\":false,\"compensate_category\":0}"
+            },
+            {
+              "name": "promotion_days_schedules",
+              "data": "[{\"start_time\":\"2026-01-24\",\"end_time\":\"2026-02-02\"},{\"start_time\":\"2026-03-01\",\"end_time\":\"2026-03-03\"},{\"start_time\":\"2026-03-24\",\"end_time\":\"2026-03-26\"},{\"start_time\":\"2026-04-01\",\"end_time\":\"2026-04-04\"},{\"start_time\":\"2026-04-24\",\"end_time\":\"2026-04-25\"},{\"start_time\":\"2026-05-03\",\"end_time\":\"2026-05-07\"},{\"start_time\":\"2026-05-24\",\"end_time\":\"2026-05-25\"},{\"start_time\":\"2026-05-30\",\"end_time\":\"2026-06-06\"},{\"start_time\":\"2026-06-24\",\"end_time\":\"2026-06-25\"},{\"start_time\":\"2026-07-04\",\"end_time\":\"2026-07-07\"},{\"start_time\":\"2026-07-24\",\"end_time\":\"2026-07-25\"},{\"start_time\":\"2026-08-04\",\"end_time\":\"2026-08-08\"},{\"start_time\":\"2026-08-24\",\"end_time\":\"2026-08-25\"},{\"start_time\":\"2026-09-03\",\"end_time\":\"2026-09-10\"},{\"start_time\":\"2026-09-24\",\"end_time\":\"2026-09-25\"},{\"start_time\":\"2026-10-07\",\"end_time\":\"2026-10-10\"},{\"start_time\":\"2026-10-24\",\"end_time\":\"2026-10-25\"},{\"start_time\":\"2026-11-03\",\"end_time\":\"2026-11-15\"},{\"start_time\":\"2026-11-24\",\"end_time\":\"2026-11-27\"},{\"start_time\":\"2026-12-03\",\"end_time\":\"2026-12-15\"},{\"start_time\":\"2026-12-24\",\"end_time\":\"2026-12-25\"}]"
+            }
+          ],
+          [
+            {
+              "name": "last_cycle_id",
+              "data": "0"
+            },
+            {
+              "name": "campaign_cold_start_pass_status",
+              "data": "0"
+            },
+            {
+              "name": "campaign_create_channel",
+              "data": "63"
+            },
+            {
+              "name": "creative_boost_session_count",
+              "data": "0"
+            },
+            {
+              "name": "campaign_opt_status",
+              "data": "0"
+            },
+            {
+              "name": "campaign_budget_utilization_today_threshold",
+              "data": "0"
+            },
+            {
+              "name": "total_cost_per_onsite_roi2_shopping_sku",
+              "data": "18080"
+            },
+            {
+              "name": "onsite_roi2_total_cost_shopping",
+              "data": "1.35"
+            },
+            {
+              "name": "creative_boost_creative_count",
+              "data": "0"
+            },
+            {
+              "name": "promotion_days_mode",
+              "data": "0"
+            },
+            {
+              "name": "creative_nobid_cost",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_execution_day",
+              "data": "0"
+            },
+            {
+              "name": "campaign_eligible_roi",
+              "data": "0"
+            },
+            {
+              "name": "growth_boost_fee",
+              "data": "-"
+            },
+            {
+              "name": "campaign_name",
+              "data": "商品 GMV Max_单品_修眉刀_ROI2.4_500K"
+            },
+            {
+              "name": "campaign_eligible_status",
+              "data": "0"
+            },
+            {
+              "name": "current_optimization_modes",
+              "data": "[1]"
+            },
+            {
+              "name": "auto_increase_budget_effective_budget",
+              "data": "150000"
+            },
+            {
+              "name": "in_promotion_days",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_end_time",
+              "data": "0"
+            },
+            {
+              "name": "viewer_boost_session_count",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_status",
+              "data": "0"
+            },
+            {
+              "name": "shop_roi2_qcpx_spillover_shopping_value",
+              "data": "0"
+            },
+            {
+              "name": "campaign_budget",
+              "data": "150000"
+            },
+            {
+              "name": "campaign_budget_utilization_yesterday_threshold",
+              "data": "0"
+            },
+            {
+              "name": "template_ad_end_time",
+              "data": "2036-12-04 09:55:13"
+            },
+            {
+              "name": "template_ad_schedule_type",
+              "data": "持续投放"
+            },
+            {
+              "name": "template_ad_roas_bid",
+              "data": "4.00"
+            },
+            {
+              "name": "can_open_cycle_campaign",
+              "data": "1"
+            },
+            {
+              "name": "shop_product_boost_type",
+              "data": "1"
+            },
+            {
+              "name": "all_boost_cost",
+              "data": "0"
+            },
+            {
+              "name": "campaign_budget_mode",
+              "data": "0"
+            },
+            {
+              "name": "qcpx_setting_is_enabled",
+              "data": "false"
+            },
+            {
+              "name": "campaign_eligible_reject_reason",
+              "data": "0"
+            },
+            {
+              "name": "shop_roi2_cps_refund_shopping_value",
+              "data": "-"
+            },
+            {
+              "name": "last_cycle_start_time",
+              "data": "0"
+            },
+            {
+              "name": "shop_authorized_bc",
+              "data": "7711302804811431944"
+            },
+            {
+              "name": "pricing_value",
+              "data": "9"
+            },
+            {
+              "name": "campaign_primary_status",
+              "data": "delivery_ok"
+            },
+            {
+              "name": "last_cycle_stop_at_end",
+              "data": "0"
+            },
+            {
+              "name": "onsite_roi2_shopping_value",
+              "data": "584738"
+            },
+            {
+              "name": "basic_onsite_roi2_shopping",
+              "data": "1.35"
+            },
+            {
+              "name": "promotion_days_roas_bid_multiplier",
+              "data": "10"
+            },
+            {
+              "name": "stats_total_cost",
+              "data": "433926"
+            },
+            {
+              "name": "gmax_advanced_mode",
+              "data": "1"
+            },
+            {
+              "name": "promotion_days_budget_multiplier",
+              "data": "50"
+            },
+            {
+              "name": "onsite_roi2_shopping_sku",
+              "data": "24"
+            },
+            {
+              "name": "opt_change_time",
+              "data": "2026-12-21 11:31:31"
+            },
+            {
+              "name": "onsite_roi2_estimate_total_commission_pre_value",
+              "data": "34946"
+            },
+            {
+              "name": "qcpx_coupon_cost",
+              "data": "0"
+            },
+            {
+              "name": "campaign_id",
+              "data": "1883884001001602"
+            },
+            {
+              "name": "campaign_additional_budget",
+              "data": "0"
+            },
+            {
+              "name": "template_ad_start_time",
+              "data": "2026-12-07 09:55:13"
+            },
+            {
+              "name": "campaign_status",
+              "data": "campaign_delivery_ok"
+            },
+            {
+              "name": "campaign_target_roi_budget_mode",
+              "data": "0"
+            },
+            {
+              "name": "gmv_max_bid_type",
+              "data": "1"
+            },
+            {
+              "name": "today_mixed_real_cost",
+              "data": "53555"
+            },
+            {
+              "name": "max_delivery_session_count",
+              "data": "0"
+            },
+            {
+              "name": "optimize_goal",
+              "data": "111"
+            },
+            {
+              "name": "cps_refund_cost",
+              "data": "-"
+            },
+            {
+              "name": "shop_roi2_qcpx_shopping_value",
+              "data": "0"
+            },
+            {
+              "name": "campaign_target_roi_budget",
+              "data": "150000"
+            },
+            {
+              "name": "has_active_creation",
+              "data": "0"
+            },
+            {
+              "name": "pricing",
+              "data": "oCPM"
+            },
+            {
+              "name": "basic_cost",
+              "data": "433926"
+            },
+            {
+              "name": "total_billed_cost",
+              "data": "408747"
+            },
+            {
+              "name": "livestream_status",
+              "data": "2"
+            },
+            {
+              "name": "campaign_budget_utilization_status",
+              "data": "0"
+            },
+            {
+              "name": "compensation_info",
+              "data": "{\"query_date\":\"20261226\",\"compensation_status\":2,\"invalid_reasons\":[],\"end_reasons\":[],\"is_success\":true,\"compensation_amount\":\"\",\"currency\":\"\",\"url\":\"\",\"product_id\":\"\",\"is_within_learning_phase\":false,\"compensate_category\":0}"
+            },
+            {
+              "name": "promotion_days_schedules",
+              "data": "[{\"start_time\":\"2026-01-24\",\"end_time\":\"2026-02-02\"},{\"start_time\":\"2026-03-01\",\"end_time\":\"2026-03-03\"},{\"start_time\":\"2026-03-24\",\"end_time\":\"2026-03-26\"},{\"start_time\":\"2026-04-01\",\"end_time\":\"2026-04-04\"},{\"start_time\":\"2026-04-24\",\"end_time\":\"2026-04-25\"},{\"start_time\":\"2026-05-03\",\"end_time\":\"2026-05-07\"},{\"start_time\":\"2026-05-24\",\"end_time\":\"2026-05-25\"},{\"start_time\":\"2026-05-30\",\"end_time\":\"2026-06-06\"},{\"start_time\":\"2026-06-24\",\"end_time\":\"2026-06-25\"},{\"start_time\":\"2026-07-04\",\"end_time\":\"2026-07-07\"},{\"start_time\":\"2026-07-24\",\"end_time\":\"2026-07-25\"},{\"start_time\":\"2026-08-04\",\"end_time\":\"2026-08-08\"},{\"start_time\":\"2026-08-24\",\"end_time\":\"2026-08-25\"},{\"start_time\":\"2026-09-03\",\"end_time\":\"2026-09-10\"},{\"start_time\":\"2026-09-24\",\"end_time\":\"2026-09-25\"},{\"start_time\":\"2026-10-07\",\"end_time\":\"2026-10-10\"},{\"start_time\":\"2026-10-24\",\"end_time\":\"2026-10-25\"},{\"start_time\":\"2026-11-03\",\"end_time\":\"2026-11-15\"},{\"start_time\":\"2026-11-24\",\"end_time\":\"2026-11-27\"},{\"start_time\":\"2026-12-03\",\"end_time\":\"2026-12-15\"},{\"start_time\":\"2026-12-24\",\"end_time\":\"2026-12-25\"}]"
+            }
+          ],
+          [
+            {
+              "name": "campaign_eligible_status",
+              "data": "0"
+            },
+            {
+              "name": "all_boost_cost",
+              "data": "0"
+            },
+            {
+              "name": "promotion_days_mode",
+              "data": "0"
+            },
+            {
+              "name": "gmax_advanced_mode",
+              "data": "1"
+            },
+            {
+              "name": "promotion_days_roas_bid_multiplier",
+              "data": "10"
+            },
+            {
+              "name": "last_cycle_end_time",
+              "data": "0"
+            },
+            {
+              "name": "campaign_opt_status",
+              "data": "0"
+            },
+            {
+              "name": "shop_roi2_qcpx_shopping_value",
+              "data": "0"
+            },
+            {
+              "name": "campaign_create_channel",
+              "data": "63"
+            },
+            {
+              "name": "campaign_target_roi_budget_mode",
+              "data": "0"
+            },
+            {
+              "name": "cps_refund_cost",
+              "data": "-"
+            },
+            {
+              "name": "campaign_budget_mode",
+              "data": "0"
+            },
+            {
+              "name": "basic_cost",
+              "data": "423055"
+            },
+            {
+              "name": "creative_boost_session_count",
+              "data": "0"
+            },
+            {
+              "name": "campaign_budget_utilization_yesterday_threshold",
+              "data": "0"
+            },
+            {
+              "name": "livestream_status",
+              "data": "2"
+            },
+            {
+              "name": "growth_boost_fee",
+              "data": "-"
+            },
+            {
+              "name": "template_ad_end_time",
+              "data": "2036-12-04 10:04:06"
+            },
+            {
+              "name": "viewer_boost_session_count",
+              "data": "0"
+            },
+            {
+              "name": "campaign_budget_utilization_today_threshold",
+              "data": "0"
+            },
+            {
+              "name": "campaign_eligible_reject_reason",
+              "data": "0"
+            },
+            {
+              "name": "campaign_id",
+              "data": "1883883900809393"
+            },
+            {
+              "name": "shop_roi2_cps_refund_shopping_value",
+              "data": "-"
+            },
+            {
+              "name": "gmv_max_bid_type",
+              "data": "1"
+            },
+            {
+              "name": "in_promotion_days",
+              "data": "0"
+            },
+            {
+              "name": "template_ad_start_time",
+              "data": "2026-12-07 10:04:06"
+            },
+            {
+              "name": "onsite_roi2_shopping_sku",
+              "data": "10"
+            },
+            {
+              "name": "campaign_additional_budget",
+              "data": "0"
+            },
+            {
+              "name": "template_ad_roas_bid",
+              "data": "4.30"
+            },
+            {
+              "name": "campaign_cold_start_pass_status",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_id",
+              "data": "0"
+            },
+            {
+              "name": "creative_boost_creative_count",
+              "data": "0"
+            },
+            {
+              "name": "campaign_status",
+              "data": "campaign_delivery_ok"
+            },
+            {
+              "name": "qcpx_coupon_cost",
+              "data": "0"
+            },
+            {
+              "name": "campaign_eligible_roi",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_status",
+              "data": "0"
+            },
+            {
+              "name": "total_billed_cost",
+              "data": "399231"
+            },
+            {
+              "name": "current_optimization_modes",
+              "data": "[1]"
+            },
+            {
+              "name": "promotion_days_budget_multiplier",
+              "data": "50"
+            },
+            {
+              "name": "pricing_value",
+              "data": "9"
+            },
+            {
+              "name": "campaign_name",
+              "data": "商品 GMV Max_单品_洗脸扑_ROI2.2_300K"
+            },
+            {
+              "name": "last_cycle_stop_at_end",
+              "data": "0"
+            },
+            {
+              "name": "campaign_primary_status",
+              "data": "delivery_ok"
+            },
+            {
+              "name": "onsite_roi2_estimate_total_commission_pre_value",
+              "data": "20599"
+            },
+            {
+              "name": "campaign_budget",
+              "data": "100000"
+            },
+            {
+              "name": "today_mixed_real_cost",
+              "data": "51596"
+            },
+            {
+              "name": "total_cost_per_onsite_roi2_shopping_sku",
+              "data": "42306"
+            },
+            {
+              "name": "max_delivery_session_count",
+              "data": "0"
+            },
+            {
+              "name": "shop_product_boost_type",
+              "data": "1"
+            },
+            {
+              "name": "opt_change_time",
+              "data": "2026-12-21 11:31:32"
+            },
+            {
+              "name": "qcpx_setting_is_enabled",
+              "data": "false"
+            },
+            {
+              "name": "pricing",
+              "data": "oCPM"
+            },
+            {
+              "name": "optimize_goal",
+              "data": "111"
+            },
+            {
+              "name": "shop_authorized_bc",
+              "data": "7711302804811431944"
+            },
+            {
+              "name": "campaign_target_roi_budget",
+              "data": "100000"
+            },
+            {
+              "name": "has_active_creation",
+              "data": "0"
+            },
+            {
+              "name": "basic_onsite_roi2_shopping",
+              "data": "1.00"
+            },
+            {
+              "name": "last_cycle_start_time",
+              "data": "0"
+            },
+            {
+              "name": "shop_roi2_qcpx_spillover_shopping_value",
+              "data": "0"
+            },
+            {
+              "name": "creative_nobid_cost",
+              "data": "0"
+            },
+            {
+              "name": "can_open_cycle_campaign",
+              "data": "1"
+            },
+            {
+              "name": "onsite_roi2_total_cost_shopping",
+              "data": "1.00"
+            },
+            {
+              "name": "stats_total_cost",
+              "data": "423055"
+            },
+            {
+              "name": "template_ad_schedule_type",
+              "data": "持续投放"
+            },
+            {
+              "name": "onsite_roi2_shopping_value",
+              "data": "422990"
+            },
+            {
+              "name": "auto_increase_budget_effective_budget",
+              "data": "100000"
+            },
+            {
+              "name": "last_cycle_execution_day",
+              "data": "0"
+            },
+            {
+              "name": "campaign_budget_utilization_status",
+              "data": "0"
+            },
+            {
+              "name": "compensation_info",
+              "data": "{\"query_date\":\"20261226\",\"compensation_status\":2,\"invalid_reasons\":[],\"end_reasons\":[],\"is_success\":true,\"compensation_amount\":\"\",\"currency\":\"\",\"url\":\"\",\"product_id\":\"\",\"is_within_learning_phase\":false,\"compensate_category\":0}"
+            },
+            {
+              "name": "promotion_days_schedules",
+              "data": "[{\"start_time\":\"2026-01-24\",\"end_time\":\"2026-02-02\"},{\"start_time\":\"2026-03-01\",\"end_time\":\"2026-03-03\"},{\"start_time\":\"2026-03-24\",\"end_time\":\"2026-03-26\"},{\"start_time\":\"2026-04-01\",\"end_time\":\"2026-04-04\"},{\"start_time\":\"2026-04-24\",\"end_time\":\"2026-04-25\"},{\"start_time\":\"2026-05-03\",\"end_time\":\"2026-05-07\"},{\"start_time\":\"2026-05-24\",\"end_time\":\"2026-05-25\"},{\"start_time\":\"2026-05-30\",\"end_time\":\"2026-06-06\"},{\"start_time\":\"2026-06-24\",\"end_time\":\"2026-06-25\"},{\"start_time\":\"2026-07-04\",\"end_time\":\"2026-07-07\"},{\"start_time\":\"2026-07-24\",\"end_time\":\"2026-07-25\"},{\"start_time\":\"2026-08-04\",\"end_time\":\"2026-08-08\"},{\"start_time\":\"2026-08-24\",\"end_time\":\"2026-08-25\"},{\"start_time\":\"2026-09-03\",\"end_time\":\"2026-09-10\"},{\"start_time\":\"2026-09-24\",\"end_time\":\"2026-09-25\"},{\"start_time\":\"2026-10-07\",\"end_time\":\"2026-10-10\"},{\"start_time\":\"2026-10-24\",\"end_time\":\"2026-10-25\"},{\"start_time\":\"2026-11-03\",\"end_time\":\"2026-11-15\"},{\"start_time\":\"2026-11-24\",\"end_time\":\"2026-11-27\"},{\"start_time\":\"2026-12-03\",\"end_time\":\"2026-12-15\"},{\"start_time\":\"2026-12-24\",\"end_time\":\"2026-12-25\"}]"
+            }
+          ],
+          [
+            {
+              "name": "viewer_boost_session_count",
+              "data": "0"
+            },
+            {
+              "name": "campaign_eligible_reject_reason",
+              "data": "0"
+            },
+            {
+              "name": "onsite_roi2_shopping_value",
+              "data": "174266"
+            },
+            {
+              "name": "pricing",
+              "data": "oCPM"
+            },
+            {
+              "name": "total_cost_per_onsite_roi2_shopping_sku",
+              "data": "15126"
+            },
+            {
+              "name": "stats_total_cost",
+              "data": "105879"
+            },
+            {
+              "name": "onsite_roi2_total_cost_shopping",
+              "data": "1.65"
+            },
+            {
+              "name": "livestream_status",
+              "data": "2"
+            },
+            {
+              "name": "last_cycle_stop_at_end",
+              "data": "0"
+            },
+            {
+              "name": "pricing_value",
+              "data": "9"
+            },
+            {
+              "name": "qcpx_coupon_cost",
+              "data": "0"
+            },
+            {
+              "name": "campaign_budget_mode",
+              "data": "0"
+            },
+            {
+              "name": "total_billed_cost",
+              "data": "105879"
+            },
+            {
+              "name": "campaign_eligible_roi",
+              "data": "0"
+            },
+            {
+              "name": "campaign_budget_utilization_yesterday_threshold",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_id",
+              "data": "0"
+            },
+            {
+              "name": "campaign_target_roi_budget_mode",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_end_time",
+              "data": "0"
+            },
+            {
+              "name": "growth_boost_fee",
+              "data": "-"
+            },
+            {
+              "name": "campaign_budget",
+              "data": "100000"
+            },
+            {
+              "name": "current_optimization_modes",
+              "data": "[1]"
+            },
+            {
+              "name": "basic_onsite_roi2_shopping",
+              "data": "1.65"
+            },
+            {
+              "name": "in_promotion_days",
+              "data": "0"
+            },
+            {
+              "name": "optimize_goal",
+              "data": "111"
+            },
+            {
+              "name": "last_cycle_start_time",
+              "data": "0"
+            },
+            {
+              "name": "template_ad_schedule_type",
+              "data": "持续投放"
+            },
+            {
+              "name": "promotion_days_roas_bid_multiplier",
+              "data": "10"
+            },
+            {
+              "name": "campaign_cold_start_pass_status",
+              "data": "0"
+            },
+            {
+              "name": "qcpx_setting_is_enabled",
+              "data": "false"
+            },
+            {
+              "name": "can_open_cycle_campaign",
+              "data": "1"
+            },
+            {
+              "name": "promotion_days_budget_multiplier",
+              "data": "50"
+            },
+            {
+              "name": "campaign_primary_status",
+              "data": "disable"
+            },
+            {
+              "name": "shop_roi2_qcpx_spillover_shopping_value",
+              "data": "0"
+            },
+            {
+              "name": "template_ad_start_time",
+              "data": "2026-12-11 13:34:16"
+            },
+            {
+              "name": "cps_refund_cost",
+              "data": "-"
+            },
+            {
+              "name": "creative_boost_session_count",
+              "data": "0"
+            },
+            {
+              "name": "campaign_additional_budget",
+              "data": "0"
+            },
+            {
+              "name": "campaign_budget_utilization_today_threshold",
+              "data": "0"
+            },
+            {
+              "name": "campaign_create_channel",
+              "data": "63"
+            },
+            {
+              "name": "campaign_name",
+              "data": "商品 GMV Max_纯商品卡测试_修眉刀_ROI2.6_100K"
+            },
+            {
+              "name": "has_active_creation",
+              "data": "0"
+            },
+            {
+              "name": "gmax_advanced_mode",
+              "data": "1"
+            },
+            {
+              "name": "campaign_eligible_status",
+              "data": "0"
+            },
+            {
+              "name": "shop_roi2_cps_refund_shopping_value",
+              "data": "-"
+            },
+            {
+              "name": "campaign_status",
+              "data": "campaign_disable"
+            },
+            {
+              "name": "creative_boost_creative_count",
+              "data": "0"
+            },
+            {
+              "name": "shop_product_boost_type",
+              "data": "1"
+            },
+            {
+              "name": "last_cycle_execution_day",
+              "data": "0"
+            },
+            {
+              "name": "auto_increase_budget_effective_budget",
+              "data": "100000"
+            },
+            {
+              "name": "shop_roi2_qcpx_shopping_value",
+              "data": "0"
+            },
+            {
+              "name": "creative_nobid_cost",
+              "data": "0"
+            },
+            {
+              "name": "template_ad_end_time",
+              "data": "2036-12-08 13:34:16"
+            },
+            {
+              "name": "campaign_opt_status",
+              "data": "1"
+            },
+            {
+              "name": "max_delivery_session_count",
+              "data": "0"
+            },
+            {
+              "name": "all_boost_cost",
+              "data": "0"
+            },
+            {
+              "name": "shop_authorized_bc",
+              "data": "7711302804811431944"
+            },
+            {
+              "name": "gmv_max_bid_type",
+              "data": "1"
+            },
+            {
+              "name": "basic_cost",
+              "data": "105879"
+            },
+            {
+              "name": "template_ad_roas_bid",
+              "data": "2.60"
+            },
+            {
+              "name": "onsite_roi2_estimate_total_commission_pre_value",
+              "data": "4290"
+            },
+            {
+              "name": "opt_change_time",
+              "data": "2026-12-20 00:58:17"
+            },
+            {
+              "name": "today_mixed_real_cost",
+              "data": "0"
+            },
+            {
+              "name": "campaign_target_roi_budget",
+              "data": "100000"
+            },
+            {
+              "name": "last_cycle_status",
+              "data": "0"
+            },
+            {
+              "name": "campaign_id",
+              "data": "1884259375700145"
+            },
+            {
+              "name": "onsite_roi2_shopping_sku",
+              "data": "7"
+            },
+            {
+              "name": "promotion_days_mode",
+              "data": "1"
+            },
+            {
+              "name": "campaign_budget_utilization_status",
+              "data": "0"
+            },
+            {
+              "name": "compensation_info",
+              "data": "{\"query_date\":\"20261226\",\"compensation_status\":2,\"invalid_reasons\":[],\"end_reasons\":[],\"is_success\":true,\"compensation_amount\":\"\",\"currency\":\"\",\"url\":\"\",\"product_id\":\"\",\"is_within_learning_phase\":false,\"compensate_category\":0}"
+            },
+            {
+              "name": "promotion_days_schedules",
+              "data": "[{\"start_time\":\"2026-01-24\",\"end_time\":\"2026-02-02\"},{\"start_time\":\"2026-03-01\",\"end_time\":\"2026-03-03\"},{\"start_time\":\"2026-03-24\",\"end_time\":\"2026-03-26\"},{\"start_time\":\"2026-04-01\",\"end_time\":\"2026-04-04\"},{\"start_time\":\"2026-04-24\",\"end_time\":\"2026-04-25\"},{\"start_time\":\"2026-05-03\",\"end_time\":\"2026-05-07\"},{\"start_time\":\"2026-05-24\",\"end_time\":\"2026-05-25\"},{\"start_time\":\"2026-05-30\",\"end_time\":\"2026-06-06\"},{\"start_time\":\"2026-06-24\",\"end_time\":\"2026-06-25\"},{\"start_time\":\"2026-07-04\",\"end_time\":\"2026-07-07\"},{\"start_time\":\"2026-07-24\",\"end_time\":\"2026-07-25\"},{\"start_time\":\"2026-08-04\",\"end_time\":\"2026-08-08\"},{\"start_time\":\"2026-08-24\",\"end_time\":\"2026-08-25\"},{\"start_time\":\"2026-09-03\",\"end_time\":\"2026-09-10\"},{\"start_time\":\"2026-09-24\",\"end_time\":\"2026-09-25\"},{\"start_time\":\"2026-10-07\",\"end_time\":\"2026-10-10\"},{\"start_time\":\"2026-10-24\",\"end_time\":\"2026-10-25\"},{\"start_time\":\"2026-11-03\",\"end_time\":\"2026-11-15\"},{\"start_time\":\"2026-11-24\",\"end_time\":\"2026-11-27\"},{\"start_time\":\"2026-12-03\",\"end_time\":\"2026-12-15\"},{\"start_time\":\"2026-12-24\",\"end_time\":\"2026-12-25\"}]"
+            }
+          ],
+          [
+            {
+              "name": "shop_roi2_cps_refund_shopping_value",
+              "data": "-"
+            },
+            {
+              "name": "all_boost_cost",
+              "data": "0"
+            },
+            {
+              "name": "auto_increase_budget_effective_budget",
+              "data": "150000"
+            },
+            {
+              "name": "campaign_target_roi_budget_mode",
+              "data": "0"
+            },
+            {
+              "name": "onsite_roi2_shopping_value",
+              "data": "104580"
+            },
+            {
+              "name": "campaign_primary_status",
+              "data": "disable"
+            },
+            {
+              "name": "in_promotion_days",
+              "data": "0"
+            },
+            {
+              "name": "promotion_days_roas_bid_multiplier",
+              "data": "10"
+            },
+            {
+              "name": "shop_roi2_qcpx_spillover_shopping_value",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_id",
+              "data": "0"
+            },
+            {
+              "name": "campaign_eligible_roi",
+              "data": "0"
+            },
+            {
+              "name": "can_open_cycle_campaign",
+              "data": "1"
+            },
+            {
+              "name": "campaign_id",
+              "data": "1884259711703378"
+            },
+            {
+              "name": "creative_nobid_cost",
+              "data": "0"
+            },
+            {
+              "name": "campaign_budget_utilization_today_threshold",
+              "data": "0"
+            },
+            {
+              "name": "template_ad_start_time",
+              "data": "2026-12-11 13:38:30"
+            },
+            {
+              "name": "campaign_cold_start_pass_status",
+              "data": "0"
+            },
+            {
+              "name": "promotion_days_budget_multiplier",
+              "data": "50"
+            },
+            {
+              "name": "onsite_roi2_shopping_sku",
+              "data": "2"
+            },
+            {
+              "name": "campaign_eligible_reject_reason",
+              "data": "0"
+            },
+            {
+              "name": "campaign_status",
+              "data": "campaign_disable"
+            },
+            {
+              "name": "campaign_create_channel",
+              "data": "63"
+            },
+            {
+              "name": "last_cycle_execution_day",
+              "data": "0"
+            },
+            {
+              "name": "growth_boost_fee",
+              "data": "-"
+            },
+            {
+              "name": "template_ad_end_time",
+              "data": "2036-12-08 13:38:30"
+            },
+            {
+              "name": "shop_authorized_bc",
+              "data": "7711302804811431944"
+            },
+            {
+              "name": "promotion_days_mode",
+              "data": "1"
+            },
+            {
+              "name": "has_active_creation",
+              "data": "0"
+            },
+            {
+              "name": "total_billed_cost",
+              "data": "68109"
+            },
+            {
+              "name": "campaign_budget_mode",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_stop_at_end",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_end_time",
+              "data": "0"
+            },
+            {
+              "name": "gmax_advanced_mode",
+              "data": "1"
+            },
+            {
+              "name": "campaign_budget",
+              "data": "150000"
+            },
+            {
+              "name": "creative_boost_session_count",
+              "data": "0"
+            },
+            {
+              "name": "campaign_budget_utilization_yesterday_threshold",
+              "data": "0"
+            },
+            {
+              "name": "basic_cost",
+              "data": "68109"
+            },
+            {
+              "name": "pricing",
+              "data": "oCPM"
+            },
+            {
+              "name": "cps_refund_cost",
+              "data": "-"
+            },
+            {
+              "name": "campaign_target_roi_budget",
+              "data": "150000"
+            },
+            {
+              "name": "last_cycle_start_time",
+              "data": "0"
+            },
+            {
+              "name": "max_delivery_session_count",
+              "data": "0"
+            },
+            {
+              "name": "campaign_eligible_status",
+              "data": "0"
+            },
+            {
+              "name": "template_ad_schedule_type",
+              "data": "持续投放"
+            },
+            {
+              "name": "today_mixed_real_cost",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_status",
+              "data": "0"
+            },
+            {
+              "name": "livestream_status",
+              "data": "2"
+            },
+            {
+              "name": "qcpx_coupon_cost",
+              "data": "0"
+            },
+            {
+              "name": "gmv_max_bid_type",
+              "data": "1"
+            },
+            {
+              "name": "shop_roi2_qcpx_shopping_value",
+              "data": "0"
+            },
+            {
+              "name": "template_ad_roas_bid",
+              "data": "2.00"
+            },
+            {
+              "name": "campaign_name",
+              "data": "商品 GMV Max_纯商品卡测试_电脑支架_ROI2.6_100K"
+            },
+            {
+              "name": "creative_boost_creative_count",
+              "data": "0"
+            },
+            {
+              "name": "qcpx_setting_is_enabled",
+              "data": "false"
+            },
+            {
+              "name": "current_optimization_modes",
+              "data": "[1]"
+            },
+            {
+              "name": "onsite_roi2_estimate_total_commission_pre_value",
+              "data": "7413"
+            },
+            {
+              "name": "stats_total_cost",
+              "data": "68109"
+            },
+            {
+              "name": "optimize_goal",
+              "data": "111"
+            },
+            {
+              "name": "onsite_roi2_total_cost_shopping",
+              "data": "1.54"
+            },
+            {
+              "name": "campaign_opt_status",
+              "data": "1"
+            },
+            {
+              "name": "basic_onsite_roi2_shopping",
+              "data": "1.54"
+            },
+            {
+              "name": "opt_change_time",
+              "data": "2026-12-20 00:57:56"
+            },
+            {
+              "name": "shop_product_boost_type",
+              "data": "1"
+            },
+            {
+              "name": "campaign_additional_budget",
+              "data": "0"
+            },
+            {
+              "name": "viewer_boost_session_count",
+              "data": "0"
+            },
+            {
+              "name": "total_cost_per_onsite_roi2_shopping_sku",
+              "data": "34055"
+            },
+            {
+              "name": "pricing_value",
+              "data": "9"
+            },
+            {
+              "name": "campaign_budget_utilization_status",
+              "data": "0"
+            },
+            {
+              "name": "compensation_info",
+              "data": "{\"query_date\":\"20261226\",\"compensation_status\":2,\"invalid_reasons\":[],\"end_reasons\":[],\"is_success\":true,\"compensation_amount\":\"\",\"currency\":\"\",\"url\":\"\",\"product_id\":\"\",\"is_within_learning_phase\":false,\"compensate_category\":0}"
+            },
+            {
+              "name": "promotion_days_schedules",
+              "data": "[{\"start_time\":\"2026-01-24\",\"end_time\":\"2026-02-02\"},{\"start_time\":\"2026-03-01\",\"end_time\":\"2026-03-03\"},{\"start_time\":\"2026-03-24\",\"end_time\":\"2026-03-26\"},{\"start_time\":\"2026-04-01\",\"end_time\":\"2026-04-04\"},{\"start_time\":\"2026-04-24\",\"end_time\":\"2026-04-25\"},{\"start_time\":\"2026-05-03\",\"end_time\":\"2026-05-07\"},{\"start_time\":\"2026-05-24\",\"end_time\":\"2026-05-25\"},{\"start_time\":\"2026-05-30\",\"end_time\":\"2026-06-06\"},{\"start_time\":\"2026-06-24\",\"end_time\":\"2026-06-25\"},{\"start_time\":\"2026-07-04\",\"end_time\":\"2026-07-07\"},{\"start_time\":\"2026-07-24\",\"end_time\":\"2026-07-25\"},{\"start_time\":\"2026-08-04\",\"end_time\":\"2026-08-08\"},{\"start_time\":\"2026-08-24\",\"end_time\":\"2026-08-25\"},{\"start_time\":\"2026-09-03\",\"end_time\":\"2026-09-10\"},{\"start_time\":\"2026-09-24\",\"end_time\":\"2026-09-25\"},{\"start_time\":\"2026-10-07\",\"end_time\":\"2026-10-10\"},{\"start_time\":\"2026-10-24\",\"end_time\":\"2026-10-25\"},{\"start_time\":\"2026-11-03\",\"end_time\":\"2026-11-15\"},{\"start_time\":\"2026-11-24\",\"end_time\":\"2026-11-27\"},{\"start_time\":\"2026-12-03\",\"end_time\":\"2026-12-15\"},{\"start_time\":\"2026-12-24\",\"end_time\":\"2026-12-25\"}]"
+            }
+          ],
+          [
+            {
+              "name": "livestream_status",
+              "data": "2"
+            },
+            {
+              "name": "last_cycle_stop_at_end",
+              "data": "0"
+            },
+            {
+              "name": "campaign_create_channel",
+              "data": "63"
+            },
+            {
+              "name": "gmv_max_bid_type",
+              "data": "1"
+            },
+            {
+              "name": "campaign_primary_status",
+              "data": "disable"
+            },
+            {
+              "name": "pricing_value",
+              "data": "9"
+            },
+            {
+              "name": "campaign_eligible_reject_reason",
+              "data": "0"
+            },
+            {
+              "name": "onsite_roi2_total_cost_shopping",
+              "data": "0.34"
+            },
+            {
+              "name": "last_cycle_id",
+              "data": "0"
+            },
+            {
+              "name": "basic_cost",
+              "data": "56704"
+            },
+            {
+              "name": "total_cost_per_onsite_roi2_shopping_sku",
+              "data": "56704"
+            },
+            {
+              "name": "template_ad_start_time",
+              "data": "2026-12-11 13:33:17"
+            },
+            {
+              "name": "shop_roi2_cps_refund_shopping_value",
+              "data": "-"
+            },
+            {
+              "name": "onsite_roi2_estimate_total_commission_pre_value",
+              "data": "1334"
+            },
+            {
+              "name": "creative_nobid_cost",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_status",
+              "data": "0"
+            },
+            {
+              "name": "campaign_opt_status",
+              "data": "1"
+            },
+            {
+              "name": "campaign_name",
+              "data": "商品 GMV Max_纯商品卡测试_洗碗布_ROI2.6_100K"
+            },
+            {
+              "name": "promotion_days_budget_multiplier",
+              "data": "50"
+            },
+            {
+              "name": "campaign_budget",
+              "data": "100000"
+            },
+            {
+              "name": "shop_roi2_qcpx_shopping_value",
+              "data": "0"
+            },
+            {
+              "name": "promotion_days_mode",
+              "data": "1"
+            },
+            {
+              "name": "campaign_target_roi_budget_mode",
+              "data": "0"
+            },
+            {
+              "name": "qcpx_coupon_cost",
+              "data": "0"
+            },
+            {
+              "name": "shop_authorized_bc",
+              "data": "7711302804811431944"
+            },
+            {
+              "name": "optimize_goal",
+              "data": "111"
+            },
+            {
+              "name": "promotion_days_roas_bid_multiplier",
+              "data": "10"
+            },
+            {
+              "name": "cps_refund_cost",
+              "data": "-"
+            },
+            {
+              "name": "campaign_eligible_status",
+              "data": "0"
+            },
+            {
+              "name": "campaign_additional_budget",
+              "data": "0"
+            },
+            {
+              "name": "campaign_budget_utilization_today_threshold",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_execution_day",
+              "data": "0"
+            },
+            {
+              "name": "campaign_budget_mode",
+              "data": "0"
+            },
+            {
+              "name": "onsite_roi2_shopping_sku",
+              "data": "1"
+            },
+            {
+              "name": "gmax_advanced_mode",
+              "data": "1"
+            },
+            {
+              "name": "qcpx_setting_is_enabled",
+              "data": "false"
+            },
+            {
+              "name": "campaign_budget_utilization_yesterday_threshold",
+              "data": "0"
+            },
+            {
+              "name": "today_mixed_real_cost",
+              "data": "0"
+            },
+            {
+              "name": "can_open_cycle_campaign",
+              "data": "1"
+            },
+            {
+              "name": "last_cycle_start_time",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_end_time",
+              "data": "0"
+            },
+            {
+              "name": "basic_onsite_roi2_shopping",
+              "data": "0.34"
+            },
+            {
+              "name": "creative_boost_session_count",
+              "data": "0"
+            },
+            {
+              "name": "viewer_boost_session_count",
+              "data": "0"
+            },
+            {
+              "name": "auto_increase_budget_effective_budget",
+              "data": "100000"
+            },
+            {
+              "name": "template_ad_roas_bid",
+              "data": "2.00"
+            },
+            {
+              "name": "has_active_creation",
+              "data": "0"
+            },
+            {
+              "name": "current_optimization_modes",
+              "data": "[1]"
+            },
+            {
+              "name": "campaign_status",
+              "data": "campaign_disable"
+            },
+            {
+              "name": "campaign_id",
+              "data": "1884259539970210"
+            },
+            {
+              "name": "total_billed_cost",
+              "data": "56704"
+            },
+            {
+              "name": "campaign_eligible_roi",
+              "data": "0"
+            },
+            {
+              "name": "in_promotion_days",
+              "data": "0"
+            },
+            {
+              "name": "all_boost_cost",
+              "data": "0"
+            },
+            {
+              "name": "growth_boost_fee",
+              "data": "-"
+            },
+            {
+              "name": "campaign_cold_start_pass_status",
+              "data": "0"
+            },
+            {
+              "name": "template_ad_schedule_type",
+              "data": "持续投放"
+            },
+            {
+              "name": "opt_change_time",
+              "data": "2026-12-20 00:57:44"
+            },
+            {
+              "name": "pricing",
+              "data": "oCPM"
+            },
+            {
+              "name": "shop_product_boost_type",
+              "data": "1"
+            },
+            {
+              "name": "shop_roi2_qcpx_spillover_shopping_value",
+              "data": "0"
+            },
+            {
+              "name": "campaign_target_roi_budget",
+              "data": "100000"
+            },
+            {
+              "name": "max_delivery_session_count",
+              "data": "0"
+            },
+            {
+              "name": "onsite_roi2_shopping_value",
+              "data": "19051"
+            },
+            {
+              "name": "template_ad_end_time",
+              "data": "2036-12-08 13:33:17"
+            },
+            {
+              "name": "stats_total_cost",
+              "data": "56704"
+            },
+            {
+              "name": "creative_boost_creative_count",
+              "data": "0"
+            },
+            {
+              "name": "campaign_budget_utilization_status",
+              "data": "0"
+            },
+            {
+              "name": "compensation_info",
+              "data": "{\"query_date\":\"20261226\",\"compensation_status\":2,\"invalid_reasons\":[],\"end_reasons\":[],\"is_success\":true,\"compensation_amount\":\"\",\"currency\":\"\",\"url\":\"\",\"product_id\":\"\",\"is_within_learning_phase\":false,\"compensate_category\":0}"
+            },
+            {
+              "name": "promotion_days_schedules",
+              "data": "[{\"start_time\":\"2026-01-24\",\"end_time\":\"2026-02-02\"},{\"start_time\":\"2026-03-01\",\"end_time\":\"2026-03-03\"},{\"start_time\":\"2026-03-24\",\"end_time\":\"2026-03-26\"},{\"start_time\":\"2026-04-01\",\"end_time\":\"2026-04-04\"},{\"start_time\":\"2026-04-24\",\"end_time\":\"2026-04-25\"},{\"start_time\":\"2026-05-03\",\"end_time\":\"2026-05-07\"},{\"start_time\":\"2026-05-24\",\"end_time\":\"2026-05-25\"},{\"start_time\":\"2026-05-30\",\"end_time\":\"2026-06-06\"},{\"start_time\":\"2026-06-24\",\"end_time\":\"2026-06-25\"},{\"start_time\":\"2026-07-04\",\"end_time\":\"2026-07-07\"},{\"start_time\":\"2026-07-24\",\"end_time\":\"2026-07-25\"},{\"start_time\":\"2026-08-04\",\"end_time\":\"2026-08-08\"},{\"start_time\":\"2026-08-24\",\"end_time\":\"2026-08-25\"},{\"start_time\":\"2026-09-03\",\"end_time\":\"2026-09-10\"},{\"start_time\":\"2026-09-24\",\"end_time\":\"2026-09-25\"},{\"start_time\":\"2026-10-07\",\"end_time\":\"2026-10-10\"},{\"start_time\":\"2026-10-24\",\"end_time\":\"2026-10-25\"},{\"start_time\":\"2026-11-03\",\"end_time\":\"2026-11-15\"},{\"start_time\":\"2026-11-24\",\"end_time\":\"2026-11-27\"},{\"start_time\":\"2026-12-03\",\"end_time\":\"2026-12-15\"},{\"start_time\":\"2026-12-24\",\"end_time\":\"2026-12-25\"}]"
+            }
+          ],
+          [
+            {
+              "name": "campaign_target_roi_budget",
+              "data": "100000"
+            },
+            {
+              "name": "auto_increase_budget_effective_budget",
+              "data": "100000"
+            },
+            {
+              "name": "viewer_boost_session_count",
+              "data": "0"
+            },
+            {
+              "name": "campaign_eligible_roi",
+              "data": "0"
+            },
+            {
+              "name": "shop_roi2_cps_refund_shopping_value",
+              "data": "-"
+            },
+            {
+              "name": "all_boost_cost",
+              "data": "0"
+            },
+            {
+              "name": "onsite_roi2_shopping_value",
+              "data": "0"
+            },
+            {
+              "name": "gmax_advanced_mode",
+              "data": "1"
+            },
+            {
+              "name": "max_delivery_session_count",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_start_time",
+              "data": "0"
+            },
+            {
+              "name": "current_optimization_modes",
+              "data": "[1]"
+            },
+            {
+              "name": "opt_change_time",
+              "data": "2026-12-20 00:58:06"
+            },
+            {
+              "name": "can_open_cycle_campaign",
+              "data": "1"
+            },
+            {
+              "name": "campaign_name",
+              "data": "商品 GMV Max_纯商品卡测试_洗脸扑_ROI2.6_100K"
+            },
+            {
+              "name": "campaign_opt_status",
+              "data": "1"
+            },
+            {
+              "name": "shop_authorized_bc",
+              "data": "7711302804811431944"
+            },
+            {
+              "name": "total_billed_cost",
+              "data": "873"
+            },
+            {
+              "name": "stats_total_cost",
+              "data": "873"
+            },
+            {
+              "name": "campaign_budget_utilization_today_threshold",
+              "data": "0"
+            },
+            {
+              "name": "creative_boost_session_count",
+              "data": "0"
+            },
+            {
+              "name": "qcpx_coupon_cost",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_stop_at_end",
+              "data": "0"
+            },
+            {
+              "name": "pricing_value",
+              "data": "9"
+            },
+            {
+              "name": "shop_product_boost_type",
+              "data": "1"
+            },
+            {
+              "name": "optimize_goal",
+              "data": "111"
+            },
+            {
+              "name": "growth_boost_fee",
+              "data": "-"
+            },
+            {
+              "name": "campaign_create_channel",
+              "data": "63"
+            },
+            {
+              "name": "campaign_id",
+              "data": "1884259379446850"
+            },
+            {
+              "name": "creative_nobid_cost",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_status",
+              "data": "0"
+            },
+            {
+              "name": "campaign_cold_start_pass_status",
+              "data": "0"
+            },
+            {
+              "name": "campaign_primary_status",
+              "data": "disable"
+            },
+            {
+              "name": "campaign_eligible_reject_reason",
+              "data": "0"
+            },
+            {
+              "name": "campaign_eligible_status",
+              "data": "0"
+            },
+            {
+              "name": "basic_cost",
+              "data": "873"
+            },
+            {
+              "name": "gmv_max_bid_type",
+              "data": "1"
+            },
+            {
+              "name": "promotion_days_mode",
+              "data": "1"
+            },
+            {
+              "name": "pricing",
+              "data": "oCPM"
+            },
+            {
+              "name": "in_promotion_days",
+              "data": "0"
+            },
+            {
+              "name": "onsite_roi2_shopping_sku",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_id",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_execution_day",
+              "data": "0"
+            },
+            {
+              "name": "cps_refund_cost",
+              "data": "-"
+            },
+            {
+              "name": "campaign_status",
+              "data": "campaign_disable"
+            },
+            {
+              "name": "onsite_roi2_estimate_total_commission_pre_value",
+              "data": "0"
+            },
+            {
+              "name": "basic_onsite_roi2_shopping",
+              "data": "0.00"
+            },
+            {
+              "name": "campaign_additional_budget",
+              "data": "0"
+            },
+            {
+              "name": "qcpx_setting_is_enabled",
+              "data": "false"
+            },
+            {
+              "name": "campaign_target_roi_budget_mode",
+              "data": "0"
+            },
+            {
+              "name": "template_ad_roas_bid",
+              "data": "2.00"
+            },
+            {
+              "name": "promotion_days_roas_bid_multiplier",
+              "data": "10"
+            },
+            {
+              "name": "template_ad_schedule_type",
+              "data": "持续投放"
+            },
+            {
+              "name": "campaign_budget_utilization_yesterday_threshold",
+              "data": "0"
+            },
+            {
+              "name": "onsite_roi2_total_cost_shopping",
+              "data": "0.00"
+            },
+            {
+              "name": "shop_roi2_qcpx_spillover_shopping_value",
+              "data": "0"
+            },
+            {
+              "name": "campaign_budget_mode",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_end_time",
+              "data": "0"
+            },
+            {
+              "name": "total_cost_per_onsite_roi2_shopping_sku",
+              "data": "0"
+            },
+            {
+              "name": "promotion_days_budget_multiplier",
+              "data": "50"
+            },
+            {
+              "name": "shop_roi2_qcpx_shopping_value",
+              "data": "0"
+            },
+            {
+              "name": "template_ad_end_time",
+              "data": "2036-12-08 13:35:15"
+            },
+            {
+              "name": "creative_boost_creative_count",
+              "data": "0"
+            },
+            {
+              "name": "today_mixed_real_cost",
+              "data": "0"
+            },
+            {
+              "name": "campaign_budget",
+              "data": "100000"
+            },
+            {
+              "name": "livestream_status",
+              "data": "2"
+            },
+            {
+              "name": "template_ad_start_time",
+              "data": "2026-12-11 13:35:15"
+            },
+            {
+              "name": "has_active_creation",
+              "data": "0"
+            },
+            {
+              "name": "campaign_budget_utilization_status",
+              "data": "0"
+            },
+            {
+              "name": "compensation_info",
+              "data": "{\"query_date\":\"20261226\",\"compensation_status\":2,\"invalid_reasons\":[],\"end_reasons\":[],\"is_success\":true,\"compensation_amount\":\"\",\"currency\":\"\",\"url\":\"\",\"product_id\":\"\",\"is_within_learning_phase\":false,\"compensate_category\":0}"
+            },
+            {
+              "name": "promotion_days_schedules",
+              "data": "[{\"start_time\":\"2026-01-24\",\"end_time\":\"2026-02-02\"},{\"start_time\":\"2026-03-01\",\"end_time\":\"2026-03-03\"},{\"start_time\":\"2026-03-24\",\"end_time\":\"2026-03-26\"},{\"start_time\":\"2026-04-01\",\"end_time\":\"2026-04-04\"},{\"start_time\":\"2026-04-24\",\"end_time\":\"2026-04-25\"},{\"start_time\":\"2026-05-03\",\"end_time\":\"2026-05-07\"},{\"start_time\":\"2026-05-24\",\"end_time\":\"2026-05-25\"},{\"start_time\":\"2026-05-30\",\"end_time\":\"2026-06-06\"},{\"start_time\":\"2026-06-24\",\"end_time\":\"2026-06-25\"},{\"start_time\":\"2026-07-04\",\"end_time\":\"2026-07-07\"},{\"start_time\":\"2026-07-24\",\"end_time\":\"2026-07-25\"},{\"start_time\":\"2026-08-04\",\"end_time\":\"2026-08-08\"},{\"start_time\":\"2026-08-24\",\"end_time\":\"2026-08-25\"},{\"start_time\":\"2026-09-03\",\"end_time\":\"2026-09-10\"},{\"start_time\":\"2026-09-24\",\"end_time\":\"2026-09-25\"},{\"start_time\":\"2026-10-07\",\"end_time\":\"2026-10-10\"},{\"start_time\":\"2026-10-24\",\"end_time\":\"2026-10-25\"},{\"start_time\":\"2026-11-03\",\"end_time\":\"2026-11-15\"},{\"start_time\":\"2026-11-24\",\"end_time\":\"2026-11-27\"},{\"start_time\":\"2026-12-03\",\"end_time\":\"2026-12-15\"},{\"start_time\":\"2026-12-24\",\"end_time\":\"2026-12-25\"}]"
+            }
+          ],
+          [
+            {
+              "name": "all_boost_cost",
+              "data": "0"
+            },
+            {
+              "name": "has_active_creation",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_end_time",
+              "data": "0"
+            },
+            {
+              "name": "auto_increase_budget_effective_budget",
+              "data": "100000"
+            },
+            {
+              "name": "campaign_budget_mode",
+              "data": "0"
+            },
+            {
+              "name": "onsite_roi2_total_cost_shopping",
+              "data": "0.00"
+            },
+            {
+              "name": "optimize_goal",
+              "data": "111"
+            },
+            {
+              "name": "campaign_additional_budget",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_id",
+              "data": "0"
+            },
+            {
+              "name": "total_cost_per_onsite_roi2_shopping_sku",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_status",
+              "data": "0"
+            },
+            {
+              "name": "qcpx_setting_is_enabled",
+              "data": "false"
+            },
+            {
+              "name": "campaign_budget",
+              "data": "100000"
+            },
+            {
+              "name": "total_billed_cost",
+              "data": "135"
+            },
+            {
+              "name": "growth_boost_fee",
+              "data": "-"
+            },
+            {
+              "name": "current_optimization_modes",
+              "data": "[2]"
+            },
+            {
+              "name": "campaign_eligible_reject_reason",
+              "data": "0"
+            },
+            {
+              "name": "campaign_eligible_status",
+              "data": "0"
+            },
+            {
+              "name": "promotion_days_roas_bid_multiplier",
+              "data": "10"
+            },
+            {
+              "name": "template_ad_roas_bid",
+              "data": "2.00"
+            },
+            {
+              "name": "max_delivery_session_count",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_stop_at_end",
+              "data": "0"
+            },
+            {
+              "name": "shop_roi2_qcpx_spillover_shopping_value",
+              "data": "0"
+            },
+            {
+              "name": "today_mixed_real_cost",
+              "data": "0"
+            },
+            {
+              "name": "campaign_name",
+              "data": "商品 GMV Max_纯商品卡V5_支架C_ROI2.0_100K"
+            },
+            {
+              "name": "campaign_status",
+              "data": "campaign_delivery_ok"
+            },
+            {
+              "name": "creative_boost_creative_count",
+              "data": "0"
+            },
+            {
+              "name": "qcpx_coupon_cost",
+              "data": "0"
+            },
+            {
+              "name": "template_ad_end_time",
+              "data": "2036-12-13 08:49:08"
+            },
+            {
+              "name": "campaign_budget_utilization_today_threshold",
+              "data": "0"
+            },
+            {
+              "name": "promotion_days_budget_multiplier",
+              "data": "50"
+            },
+            {
+              "name": "campaign_id",
+              "data": "1884694908458001"
+            },
+            {
+              "name": "cps_refund_cost",
+              "data": "-"
+            },
+            {
+              "name": "opt_change_time",
+              "data": "2026-12-16 08:49:59"
+            },
+            {
+              "name": "basic_cost",
+              "data": "147"
+            },
+            {
+              "name": "template_ad_start_time",
+              "data": "2026-12-16 08:49:08"
+            },
+            {
+              "name": "campaign_primary_status",
+              "data": "delivery_ok"
+            },
+            {
+              "name": "campaign_create_channel",
+              "data": "63"
+            },
+            {
+              "name": "shop_authorized_bc",
+              "data": "7711302804811431944"
+            },
+            {
+              "name": "in_promotion_days",
+              "data": "0"
+            },
+            {
+              "name": "onsite_roi2_estimate_total_commission_pre_value",
+              "data": "0"
+            },
+            {
+              "name": "promotion_days_mode",
+              "data": "1"
+            },
+            {
+              "name": "pricing",
+              "data": "oCPM"
+            },
+            {
+              "name": "onsite_roi2_shopping_sku",
+              "data": "0"
+            },
+            {
+              "name": "livestream_status",
+              "data": "2"
+            },
+            {
+              "name": "campaign_opt_status",
+              "data": "0"
+            },
+            {
+              "name": "gmax_advanced_mode",
+              "data": "2"
+            },
+            {
+              "name": "campaign_cold_start_pass_status",
+              "data": "0"
+            },
+            {
+              "name": "last_cycle_execution_day",
+              "data": "0"
+            },
+            {
+              "name": "campaign_target_roi_budget_mode",
+              "data": "0"
+            },
+            {
+              "name": "onsite_roi2_shopping_value",
+              "data": "0"
+            },
+            {
+              "name": "shop_roi2_cps_refund_shopping_value",
+              "data": "-"
+            },
+            {
+              "name": "pricing_value",
+              "data": "9"
+            },
+            {
+              "name": "campaign_budget_utilization_yesterday_threshold",
+              "data": "0"
+            },
+            {
+              "name": "viewer_boost_session_count",
+              "data": "0"
+            },
+            {
+              "name": "shop_roi2_qcpx_shopping_value",
+              "data": "0"
+            },
+            {
+              "name": "gmv_max_bid_type",
+              "data": "1"
+            },
+            {
+              "name": "can_open_cycle_campaign",
+              "data": "1"
+            },
+            {
+              "name": "basic_onsite_roi2_shopping",
+              "data": "0.00"
+            },
+            {
+              "name": "shop_product_boost_type",
+              "data": "1"
+            },
+            {
+              "name": "last_cycle_start_time",
+              "data": "0"
+            },
+            {
+              "name": "stats_total_cost",
+              "data": "147"
+            },
+            {
+              "name": "template_ad_schedule_type",
+              "data": "持续投放"
+            },
+            {
+              "name": "creative_nobid_cost",
+              "data": "0"
+            },
+            {
+              "name": "campaign_target_roi_budget",
+              "data": "100000"
+            },
+            {
+              "name": "creative_boost_session_count",
+              "data": "0"
+            },
+            {
+              "name": "campaign_eligible_roi",
+              "data": "0"
+            },
+            {
+              "name": "campaign_budget_utilization_status",
+              "data": "0"
+            },
+            {
+              "name": "compensation_info",
+              "data": "{\"query_date\":\"20261226\",\"compensation_status\":2,\"invalid_reasons\":[],\"end_reasons\":[],\"is_success\":true,\"compensation_amount\":\"\",\"currency\":\"\",\"url\":\"\",\"product_id\":\"\",\"is_within_learning_phase\":false,\"compensate_category\":0}"
+            },
+            {
+              "name": "promotion_days_schedules",
+              "data": "[{\"start_time\":\"2026-01-24\",\"end_time\":\"2026-02-02\"},{\"start_time\":\"2026-03-01\",\"end_time\":\"2026-03-03\"},{\"start_time\":\"2026-03-24\",\"end_time\":\"2026-03-26\"},{\"start_time\":\"2026-04-01\",\"end_time\":\"2026-04-04\"},{\"start_time\":\"2026-04-24\",\"end_time\":\"2026-04-25\"},{\"start_time\":\"2026-05-03\",\"end_time\":\"2026-05-07\"},{\"start_time\":\"2026-05-24\",\"end_time\":\"2026-05-25\"},{\"start_time\":\"2026-05-30\",\"end_time\":\"2026-06-06\"},{\"start_time\":\"2026-06-24\",\"end_time\":\"2026-06-25\"},{\"start_time\":\"2026-07-04\",\"end_time\":\"2026-07-07\"},{\"start_time\":\"2026-07-24\",\"end_time\":\"2026-07-25\"},{\"start_time\":\"2026-08-04\",\"end_time\":\"2026-08-08\"},{\"start_time\":\"2026-08-24\",\"end_time\":\"2026-08-25\"},{\"start_time\":\"2026-09-03\",\"end_time\":\"2026-09-10\"},{\"start_time\":\"2026-09-24\",\"end_time\":\"2026-09-25\"},{\"start_time\":\"2026-10-07\",\"end_time\":\"2026-10-10\"},{\"start_time\":\"2026-10-24\",\"end_time\":\"2026-10-25\"},{\"start_time\":\"2026-11-03\",\"end_time\":\"2026-11-15\"},{\"start_time\":\"2026-11-24\",\"end_time\":\"2026-11-27\"},{\"start_time\":\"2026-12-03\",\"end_time\":\"2026-12-15\"},{\"start_time\":\"2026-12-24\",\"end_time\":\"2026-12-25\"}]"
+            }
+          ]
+        ],
+        "statistics": {
+          "all_boost_cost": "-",
+          "auto_increase_budget_effective_budget": "-",
+          "basic_cost": "-",
+          "basic_onsite_roi2_shopping": "-",
+          "campaign_additional_budget": "-",
+          "campaign_budget": "-",
+          "campaign_budget_mode": "-",
+          "campaign_budget_utilization_status": "-",
+          "campaign_budget_utilization_today_threshold": "-",
+          "campaign_budget_utilization_yesterday_threshold": "-",
+          "campaign_cold_start_pass_status": "-",
+          "campaign_create_channel": "-",
+          "campaign_eligible_reject_reason": "-",
+          "campaign_eligible_roi": "-",
+          "campaign_eligible_status": "-",
+          "campaign_name": "-",
+          "campaign_opt_status": "-",
+          "campaign_primary_status": "-",
+          "campaign_status": "-",
+          "campaign_target_roi_budget": "-",
+          "campaign_target_roi_budget_mode": "-",
+          "can_open_cycle_campaign": "-",
+          "compensation_info": "-",
+          "cps_refund_cost": "-",
+          "creative_boost_creative_count": "-",
+          "creative_boost_session_count": "-",
+          "creative_nobid_cost": "-",
+          "current_optimization_modes": "-",
+          "gmax_advanced_mode": "-",
+          "gmv_max_bid_type": "-",
+          "growth_boost_fee": "-",
+          "has_active_creation": "-",
+          "in_promotion_days": "-",
+          "last_cycle_end_time": "-",
+          "last_cycle_execution_day": "-",
+          "last_cycle_id": "-",
+          "last_cycle_start_time": "-",
+          "last_cycle_status": "-",
+          "last_cycle_stop_at_end": "-",
+          "livestream_status": "-",
+          "max_delivery_session_count": "-",
+          "onsite_roi2_estimate_total_commission_pre_value": "274075",
+          "onsite_roi2_shopping_sku": "151",
+          "onsite_roi2_shopping_value": "4546538",
+          "onsite_roi2_total_cost_shopping": "1.54",
+          "opt_change_time": "-",
+          "optimize_goal": "-",
+          "pricing": "-",
+          "pricing_value": "-",
+          "promotion_days_budget_multiplier": "-",
+          "promotion_days_mode": "-",
+          "promotion_days_roas_bid_multiplier": "-",
+          "promotion_days_schedules": "-",
+          "qcpx_coupon_cost": "0",
+          "qcpx_setting_is_enabled": "-",
+          "session_info": "-",
+          "shop_authorized_bc": "-",
+          "shop_product_boost_type": "-",
+          "shop_roi2_cps_refund_shopping_value": "-",
+          "shop_roi2_qcpx_shopping_value": "0",
+          "shop_roi2_qcpx_spillover_shopping_value": "0",
+          "stats_total_cost": "2946234",
+          "template_ad_end_time": "-",
+          "template_ad_roas_bid": "-",
+          "template_ad_schedule_type": "-",
+          "template_ad_start_time": "-",
+          "today_mixed_real_cost": "-",
+          "total_billed_cost": "2812986",
+          "total_cost_per_onsite_roi2_shopping_sku": "19511",
+          "viewer_boost_session_count": "-"
+        }
+      }
+    },
+    {
+      "url": "https://seller-vn.tiktok.com/oec_ads/shopping/v1/oec/stat/post_overview_stat?locale=zh&language=zh&oec_seller_id=7494953502464379278&aadvid=7711302844036775943",
+      "len": 2026,
+      "data": {
+        "statistics": {
+          "onsite_roi2_shopping_sku": "151",
+          "onsite_roi2_shopping_value": "4546538"
+        },
+        "compare": {
+          "metric": {
+            "onsite_roi2_shopping_sku": "349",
+            "onsite_roi2_shopping_value": "9283153"
+          },
+          "rate": {
+            "onsite_roi2_shopping_sku": -56.73,
+            "onsite_roi2_shopping_value": -51.02
+          }
+        },
+        "chart": {
+          "categories": [
+            "2026-12-19",
+            "2026-12-20",
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23",
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-26"
+          ],
+          "series": [
+            {
+              "name": "stats_total_cost",
+              "data": [
+                "944616",
+                "280996",
+                "263424",
+                "267710",
+                "280346",
+                "333140",
+                "293072",
+                "282930"
+              ]
+            },
+            {
+              "name": "onsite_roi2_shopping_sku",
+              "data": [
+                "53",
+                "17",
+                "14",
+                "12",
+                "8",
+                "23",
+                "13",
+                "11"
+              ]
+            },
+            {
+              "name": "total_cost_per_onsite_roi2_shopping_sku",
+              "data": [
+                "17823",
+                "16529",
+                "18816",
+                "22309",
+                "35043",
+                "14484",
+                "22544",
+                "25721"
+              ]
+            },
+            {
+              "name": "onsite_roi2_shopping_value",
+              "data": [
+                "1543959",
+                "435977",
+                "371777",
+                "323303",
+                "216844",
+                "687786",
+                "505456",
+                "461435"
+              ]
+            },
+            {
+              "name": "onsite_roi2_total_cost_shopping",
+              "data": [
+                "1.63",
+                "1.55",
+                "1.41",
+                "1.21",
+                "0.77",
+                "2.06",
+                "1.72",
+                "1.63"
+              ]
+            }
+          ]
+        },
+        "statistics_new": [
+          {
+            "name": "stats_total_cost",
+            "data": "2946234"
+          },
+          {
+            "name": "onsite_roi2_shopping_sku",
+            "data": "151"
+          },
+          {
+            "name": "total_cost_per_onsite_roi2_shopping_sku",
+            "data": "19511"
+          },
+          {
+            "name": "onsite_roi2_shopping_value",
+            "data": "4546538"
+          },
+          {
+            "name": "onsite_roi2_total_cost_shopping",
+            "data": "1.54"
+          }
+        ],
+        "compare_New": {
+          "compare_stat": [
+            {
+              "name": "stats_total_cost",
+              "data": "5730084"
+            },
+            {
+              "name": "onsite_roi2_shopping_sku",
+              "data": "349"
+            },
+            {
+              "name": "total_cost_per_onsite_roi2_shopping_sku",
+              "data": "16419"
+            },
+            {
+              "name": "onsite_roi2_shopping_value",
+              "data": "9283153"
+            },
+            {
+              "name": "onsite_roi2_total_cost_shopping",
+              "data": "1.62"
+            }
+          ],
+          "compare_rate": [
+            {
+              "name": "stats_total_cost",
+              "data": "-48.58"
+            },
+            {
+              "name": "onsite_roi2_shopping_sku",
+              "data": "-56.73"
+            },
+            {
+              "name": "total_cost_per_onsite_roi2_shopping_sku",
+              "data": "18.83"
+            },
+            {
+              "name": "onsite_roi2_shopping_value",
+              "data": "-51.02"
+            },
+            {
+              "name": "onsite_roi2_total_cost_shopping",
+              "data": "-4.94"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "url": "https://seller-vn.tiktok.com/oec_ads/shopping/v1/creation/shop_claimed_products?locale=zh&language=zh&oec_seller_id=7494953502464379278&aadvid=7711302844036775943",
+      "len": 242,
+      "data": {
+        "claimed_product_list": [
+          "1738967422904927630",
+          "1738679748299097486",
+          "1738703397814371726",
+          "1738967337902704014",
+          "1739046218178463118",
+          "1739149569624737166",
+          "1739149592661951886",
+          "1739149599098570126"
+        ]
+      }
+    }
+  ],
+  "table_text": "首页\n常用\n订单\n商品\n物流\n营销\n促销活动\n营销活动\n计划\n店铺广告\n店铺页面\n秒杀注册\n联盟\n直播和视频\n成长中心\n数据分析\n账号健康\n财务\n商家中心\n搜索功能或帮助内容\nCtrl+K\n助手\n客户消息\nKim Cát Tâm Điện\n广告数据面板\n教程与帮助\n随时随地掌握最新动态。下载应用。\n创建 GMV Max 广告\n活动\n创意作品\n权益\n账号\n新功能: Growth Autopilot 推广系列\n余额即将不足\n你的余额可能会在 7 天内耗尽。 升级为自动付款，以免余额耗尽和推广系列中断。\n立即升级\nKim Cát Tâm Điện\n主要账号\n管理账号\n可用余额: \n1,332,523\n  VND\n充值\n支付明细\nKim Cát Tâm Điện\n(UTC+07:00) 胡志明市时间\n-\n概览\n无论是通过 TikTok 广告管理平台还是商家中心（桌面版或移动应用）创建，所有 GMV Max 广告都能查看报告。\n成本\n2,946,234 VND\n较近 7 日\n-48.58%\nSKU 订单数\n151\n较近 7 日\n-56.73%\n平均下单成本\n19,511 VND\n较近 7 日\n18.83%\n总收入\n4,546,538 VND\n较近 7 日\n-51.02%\nROI\n1.54\n较近 7 日\n-4.94%\n成本\nSKU 订单数（当前店铺）\n成本\nSKU 订单数（当前店铺）\n广告计划列表\n无论是通过 TikTok 广告管理平台还是商家中心（桌面版或移动应用）创建，所有 GMV Max 广告都支持推广系列管理和报告\n商品 GMV Max\n直播 GMV Max\n广告计划\n已选 0 个\n商品\n已选 0 个\n创意素材\n已选 0 个\n导出\n开/关\n广告计划名称\n状态\n加热工具\n当前预算\n健康状态与洞察\n成本\n总计：22 条记录\n-\n-\n-\n-\n-\n2,946,234 VND\n-\n-\n-\n-\n-\n商品 GMV Max_单品_洗碗布_ROI2.3_500K\n数据分析\n修改\n已生效\n创意作品加热\n150,000 VND\n日预算：150,000 VND\n良好\n查看健康状态和 2 条建议\n查看记录\n773,192 VND\n基础预算: 754,576 VND\n符合投资回报率 (ROI) 保障资格\n-\n2026-12-07 09:57:14\n持续投放\n总收入\n商品 GMV Max_单品_浴室魔力擦_ROI2.4_100K\n数据分析\n修改\n已生效\n创意作品加热\n1,000,000 VND\n日预算：1,000,000 VND\n良好\n查看健康状态和 1 条建议\n查看记录\n572,366 VND\n符合投资回报率 (ROI) 保障资格\n-\n2026-12-10 22:50:25\n持续投放\n总收入\n商品 GMV Max_单品_笔记本支架_ROI2.2_300K\n数据分析\n修改\n已生效\n创意作品加热\n100,000 VND\n日预算：100,000 VND\n良好\n查看健康状态和 2 条建议\n查看记录\n511,872 VND\n符合投资回报率 (ROI) 保障资格\n-\n2026-12-07 12:58:10\n持续投放\n总收入\n商品 GMV Max_单品_修眉刀_ROI2.4_500K\n数据分析\n修改\n已生效\n创意作品加热\n150,000 VND\n日预算：150,000 VND\n良好\n查看健康状态和 2 条建议\n查看记录\n433,926 VND\n符合投资回报率 (ROI) 保障资格\n-\n2026-12-07 09:55:13\n持续投放\n总收入\n商品 GMV Max_单品_洗脸扑_ROI2.2_300K\n数据分析\n修改\n已生效\n创意作品加热\n100,000 VND\n日预算：100,000 VND\n良好\n查看健康状态和 2 条建议\n查看记录\n423,055 VND\n符合投资回报率 (ROI) 保障资格\n-\n2026-12-07 10:04:06\n持续投放\n总收入\n商品 GMV Max_纯商品卡测试_修眉刀_ROI2.6_100K\n数据分析\n修改\n已暂停\n广告计划已暂停\n创意作品加热\n100,000 VND\n日预算：100,000 VND\n一般\n查看健康状态\n-\n105,879 VND\n符合投资回报率 (ROI) 保障资格\n-\n2026-12-11 13:34:16\n持续投放\n总收入\n商品 GMV Max_纯商品卡测试_电脑支架_ROI2.6_100K\n数据分析\n修改\n已暂停\n广告计划已暂停\n创意作品加热\n150,000 VND\n日预算：150,000 VND\n受限\n查看健康状态\n-\n68,109 VND\n符合投资回报率 (ROI) 保障资格\n-\n2026-12-11 13:38:30\n持续投放\n总收入\n商品 GMV Max_纯商品卡测试_洗碗布_ROI2.6_100K\n数据分析\n修改\n已暂停\n广告计划已暂停\n创意作品加热\n100,000 VND\n日预算：100,000 VND\n一般\n查看健康状态\n-\n56,704 VND\n符合投资回报率 (ROI) 保障资格\n-\n2026-12-11 13:33:17\n持续投放\n总收入\n商品 GMV Max_纯商品卡测试_洗脸扑_ROI2.6_100K\n数据分析\n修改\n已暂停\n广告计划已暂停\n创意作品加热\n100,000 VND\n日预算：100,000 VND\n一般\n查看健康状态\n-\n873 VND\n符合投资回报率 (ROI) 保障资格\n-\n2026-12-11 13:35:15\n持续投放\n总收入\n商品 GMV Max_纯商品卡V5_支架C_ROI2.0_100K\n数据分析\n修改\n已生效\n创意作品加热\n100,000 VND\n日预算：100,000 VND\n良好\n查看健康状态和 3 条建议\n查看记录\n147 VND\n符合投资回报率 (ROI) 保障资格\n-\n2026-12-16 08:49:08\n持续投放\n总收入",
+  "captcha": false,
+  "ready": {
+    "ready": true,
+    "captcha": false,
+    "reason": "ok",
+    "elapsed_ms": 9207,
+    "ready_state": "interactive",
+    "text_len": 2443,
+    "loading_only": false,
+    "visible_loaders": 0,
+    "blocking_masks": 0,
+    "sel_ok": true,
+    "txt_ok": true
+  },
+  "shot1": "d:\\tk视频工作站\\hq_command_bus\\02_deliveries\\ORD_20261226_004\\b_shop_gmvmax_campaigns_paused_proof_20261226.jpg",
+  "shot2": "d:\\tk视频工作站\\hq_command_bus\\02_deliveries\\ORD_20261226_004\\b_shop_gmvmax_campaigns_bottom_proof_20261226.jpg",
+  "captured_count": 4
+}

@@ -1,0 +1,8 @@
+{
+  "order_id": "C06_V2_PILOT3",
+  "reviewed_at": "2026-12-26 23:02:53 UTC+7",
+  "reviewer": "node_hq",
+  "decision": "PASS",
+  "reason": "老板 12-26 拍板放行，覆盖 node_hq 首检的 REJECT。原证据缺项免补，不需重渲。放行只指样片验收：in_stock=false 不变，到仓并经老板确认前仍禁止上传和开投。",
+  "require_rsi_evolution": false
+}

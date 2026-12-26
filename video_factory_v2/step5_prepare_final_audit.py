@@ -173,9 +173,21 @@ def build_boss_3pilot_grid(sku: str, mp4s: list[Path], out_jpg: Path) -> Path:
         draw.text((16, y + 72), f"模板: {meta.get('template')}", fill=(255, 225, 110), font=f_sm)
         draw.text((16, y + 98), f"时长: {dur}s ({meta.get('avg_shot_sec')}s/镜)", fill=(220, 235, 245), font=f_sm)
         draw.text((16, y + 124), f"声线: {meta.get('voice_id')}", fill=(175, 230, 200), font=f_sm)
-        shots = [b["shot_id"] for b in meta.get("beats", [])]
-        draw.text((16, y + 150), f"镜头: {', '.join(shots[:2])}", fill=(180, 195, 215), font=f_sm)
-        draw.text((16, y + 172), f"      {', '.join(shots[2:])}", fill=(180, 195, 215), font=f_sm)
+        all_shots = []
+        vspeeds = []
+        for b in meta.get("beats", []):
+            rls = b.get("relay_shots") or [{"shot_id": b.get("shot_id")}]
+            for rl in rls:
+                if rl.get("shot_id"):
+                    all_shots.append(str(rl["shot_id"]))
+                if rl.get("vspeed") is not None:
+                    vspeeds.append(float(rl["vspeed"]))
+        min_vs = f"{min(vspeeds):.2f}x" if vspeeds else "N/A"
+        draw.text((16, y + 150), f"镜头({len(all_shots)} · 最低{min_vs}):", fill=(180, 195, 215), font=f_sm)
+        sy = y + 172
+        for ci in range(0, len(all_shots), 2):
+            draw.text((16, sy), "  " + ", ".join(all_shots[ci:ci + 2]), fill=(180, 195, 215), font=f_sm)
+            sy += 22
 
         tmp_dir = mp4.parent / f"_boss_tmp_{mp4.stem}"
         tmp_dir.mkdir(parents=True, exist_ok=True)

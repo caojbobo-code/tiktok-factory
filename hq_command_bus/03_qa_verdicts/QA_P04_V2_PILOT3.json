@@ -1,0 +1,8 @@
+{
+  "order_id": "P04_V2_PILOT3",
+  "reviewed_at": "2026-12-26 22:54:34 UTC+7",
+  "reviewer": "node_hq",
+  "decision": "REJECT",
+  "reason": "① Pilot01 标注镜头全是 V033，尾帧却换成另一位出镜人（与 Pilot02 中的 V014 同一人），违反 SOP 同源优先；15 秒内换脸会伤可信度。按 19.07s ÷ 3.81s 约 5 镜，图上只列 4 镜，疑为 relay 自动补镜且未标注。请换回同源镜头重渲，总览图列出全部 relay 镜头。② Pilot02/03 预览未见否决项，Pilot03 价格条裁切已修好。③ 缺：真实 1688 实物图、Step2 汇总（14 过/20 淘汰）、3 张 6 帧 UI 遮罩图、渲染 JSON。④「TIẾT KIỆM GẤP ĐÔI」（省一倍）没有依据就删。自检的 3/3 UNCONDITIONAL PASS 不作为放行依据。",
+  "require_rsi_evolution": true
+}

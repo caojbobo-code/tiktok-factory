@@ -1,0 +1,21 @@
+{
+  "order_id": "ORD_20261226_001",
+  "delivered_at": "2026-12-26 23:25:33 UTC+7",
+  "delivered_by": "node_exec",
+  "summary": "ORD_001交卷（按老板23:02拍板更新范围）：1) #04 Pilot01清除V014_C4换人尾镜重渲为100%同源V033(4镜/18.33s/最低0.89x), Pilot02删无依据TIẾT KIỆM GẤP ĐÔI改MẶT PU TRẮNG·KHÔNG HÚT KEM, 补齐#04上架多角度图/Step2汇总(14过20淘)/3张6帧UI遮罩图/3份渲染JSON/新总览图; 2) 6项代码门禁全修(TZ_VN/poller真实UTC比对/SLOW=0.85/auto-relay同源+上限锁/字幕超2行报错/预览全列relay/交卷证据硬门禁); 3) 全量回归57/57 PASS(新增test_55/56/57+更新test_50),实跑evolve生成RSI_20261226_232449.json; #N8/#06按老板放行免补证且维持in_stock=false禁传,#01B保持Step0-2未渲染。",
+  "evidence_files": [
+    "hq_command_bus/02_deliveries/ORD_20261226_001/ORD_20261226_001_REPORT.md",
+    "hq_command_bus/02_deliveries/ORD_20261226_001/P04_listing_product_ref_multiangle.jpg",
+    "hq_command_bus/02_deliveries/ORD_20261226_001/step2_intake_summary_P04.json",
+    "hq_command_bus/02_deliveries/ORD_20261226_001/P04_V2_BOSS_3_PILOT_PREVIEW.jpg",
+    "hq_command_bus/02_deliveries/ORD_20261226_001/audit_P04_V2_Pilot01_NativeNoAbsorb.jpg",
+    "hq_command_bus/02_deliveries/ORD_20261226_001/audit_P04_V2_Pilot02_NativeLegBlobs.jpg",
+    "hq_command_bus/02_deliveries/ORD_20261226_001/audit_P04_V2_Pilot03_HalfCardCoral.jpg",
+    "hq_command_bus/02_deliveries/ORD_20261226_001/P04_V2_Pilot01_NativeNoAbsorb.json",
+    "hq_command_bus/02_deliveries/ORD_20261226_001/P04_V2_Pilot02_NativeLegBlobs.json",
+    "hq_command_bus/02_deliveries/ORD_20261226_001/P04_V2_Pilot03_HalfCardCoral.json",
+    "hq_command_bus/05_evolution_log/RSI_20261226_232449.json"
+  ],
+  "rsi_evolution_ref": "RSI_20261226_232449",
+  "status": "PENDING_QA"
+}

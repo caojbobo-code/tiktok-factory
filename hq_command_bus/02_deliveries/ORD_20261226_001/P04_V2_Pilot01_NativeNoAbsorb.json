@@ -1,0 +1,102 @@
+{
+  "video_id": "P04_V2_Pilot01_NativeNoAbsorb",
+  "sku": "pu_lotion_applicator_vn",
+  "template": "native_fullscreen",
+  "rhythm_mode": "MEDIUM",
+  "title_vi": "Thoa kem body không dính tay, mặt da PU cỡ đại KHÔNG HÚT KEM sale 50% chỉ 64K #mutthoakembody",
+  "persona_id": "vn_saigon_mom",
+  "persona_name_zh": "西贡厨艺实测女主 · Chị Lan (原生越语 #1 综合85.3分)",
+  "voice_id": "vi-vn-training-5",
+  "duration_sec": 18.33,
+  "avg_shot_sec": 4.58,
+  "mp4_path": "E:\\TK_Video_Factory_V2\\04_pending_review\\pu_lotion_applicator_vn\\P04_V2_Pilot01_NativeNoAbsorb.mp4",
+  "truth_price": "1 miếng 64K · 2 miếng 107K · Set 3: 150K",
+  "in_stock_at_render": false,
+  "rendered_at": "2026-12-26 10:22:27",
+  "beats": [
+    {
+      "beat_idx": 1,
+      "role": "H",
+      "shot_id": "V033_C1",
+      "relay_shots": [
+        {
+          "shot_id": "V033_C1",
+          "raw_dur": 4.4,
+          "play_dur": 4.07,
+          "vspeed": 1.0
+        }
+      ],
+      "source_vid": "V033",
+      "lighting_group": "bright_clean",
+      "audio_dur": 4.065,
+      "wps": 4.18,
+      "tts_engine": "cached:vn_saigon_mom",
+      "seg_dur": 4.07,
+      "spoken_vi": "Thoa kem body bằng tay vừa bết dính vừa loang lổ không đều màu hả mấy bà?",
+      "subtitle_vi": "Thoa tay vừa bết dính vừa loang lổ?"
+    },
+    {
+      "beat_idx": 2,
+      "role": "D",
+      "shot_id": "V033_C2",
+      "relay_shots": [
+        {
+          "shot_id": "V033_C2",
+          "raw_dur": 4.4,
+          "play_dur": 4.95,
+          "vspeed": 0.89
+        }
+      ],
+      "source_vid": "V033",
+      "lighting_group": "bright_clean",
+      "audio_dur": 4.952,
+      "wps": 4.04,
+      "tts_engine": "cached:vn_saigon_mom",
+      "seg_dur": 4.95,
+      "spoken_vi": "Đeo em bông mút da PU cỡ đại này vô, lướt nhẹ vài đường là kem tiệp mịn liền luôn!",
+      "subtitle_vi": "Bông mút da PU cỡ đại · Lướt mịn tiệp da!"
+    },
+    {
+      "beat_idx": 3,
+      "role": "R",
+      "shot_id": "V033_C3",
+      "relay_shots": [
+        {
+          "shot_id": "V033_C3",
+          "raw_dur": 4.4,
+          "play_dur": 4.46,
+          "vspeed": 0.99
+        }
+      ],
+      "source_vid": "V033",
+      "lighting_group": "bright_clean",
+      "audio_dur": 4.459,
+      "wps": 4.26,
+      "tts_engine": "cached:vn_saigon_mom",
+      "seg_dur": 4.46,
+      "spoken_vi": "Da tay da chân sáng mịn đều màu, không bết rít mà đôi tay vẫn sạch bong luôn nè.",
+      "subtitle_vi": "Da sáng mịn đều màu · Tay sạch bong!"
+    },
+    {
+      "beat_idx": 4,
+      "role": "C",
+      "shot_id": "V033_C4",
+      "relay_shots": [
+        {
+          "shot_id": "V033_C4",
+          "raw_dur": 4.4,
+          "play_dur": 4.79,
+          "vspeed": 0.92
+        }
+      ],
+      "source_vid": "V033",
+      "lighting_group": "bright_clean",
+      "audio_dur": 4.794,
+      "wps": 3.34,
+      "tts_engine": "gemini-3.8-flash-tts:vi-vn-training-5(vn_saigon_mom)",
+      "seg_dur": 4.79,
+      "spoken_vi": "Mặt da PU trắng không hút kem, sale 50% chỉ 64K, bấm giỏ hàng chốt nha!",
+      "subtitle_vi": "Mặt PU không hút kem · Sale 50% chỉ 64K!"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "order_id": "N8_V2_PILOT3",
+  "reviewed_at": "2026-12-26 23:02:53 UTC+7",
+  "reviewer": "node_hq",
+  "decision": "PASS",
+  "reason": "老板 12-26 拍板放行，覆盖 node_hq 首检的 REJECT。Pilot03 字幕出框约 38–47px 作为老板知情的例外放行，不代表质检判定合格；后续新片仍按白框内执行。放行只指样片验收：in_stock=false 不变，到仓并经老板确认前仍禁止上传和开投。",
+  "require_rsi_evolution": false
+}

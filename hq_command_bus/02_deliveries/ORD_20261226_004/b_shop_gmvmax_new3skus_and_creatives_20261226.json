@@ -1,0 +1,185 @@
+{
+  "total_parsed": 20,
+  "campaigns": {
+    "商品 GMV Max_单品_洗碗布_ROI2.3_500K": {
+      "opt_status": "0",
+      "roi_target": "4.00",
+      "promo_mode": "0",
+      "promo_roi_mult": "10",
+      "cost_7d": "773217",
+      "gmv_7d": "1486433",
+      "orders_7d": "53"
+    },
+    "商品 GMV Max_单品_浴室魔力擦_ROI2.4_100K": {
+      "opt_status": "0",
+      "roi_target": "3.60",
+      "promo_mode": "0",
+      "promo_roi_mult": "10",
+      "cost_7d": "572380",
+      "gmv_7d": "466570",
+      "orders_7d": "18"
+    },
+    "商品 GMV Max_单品_笔记本支架_ROI2.2_300K": {
+      "opt_status": "0",
+      "roi_target": "4.00",
+      "promo_mode": "0",
+      "promo_roi_mult": "10",
+      "cost_7d": "511872",
+      "gmv_7d": "1287910",
+      "orders_7d": "36"
+    },
+    "商品 GMV Max_单品_修眉刀_ROI2.4_500K": {
+      "opt_status": "0",
+      "roi_target": "4.00",
+      "promo_mode": "0",
+      "promo_roi_mult": "10",
+      "cost_7d": "433935",
+      "gmv_7d": "584738",
+      "orders_7d": "24"
+    },
+    "商品 GMV Max_单品_洗脸扑_ROI2.2_300K": {
+      "opt_status": "0",
+      "roi_target": "4.30",
+      "promo_mode": "0",
+      "promo_roi_mult": "10",
+      "cost_7d": "423124",
+      "gmv_7d": "422990",
+      "orders_7d": "10"
+    },
+    "商品 GMV Max_纯商品卡测试_修眉刀_ROI2.6_100K": {
+      "opt_status": "1",
+      "roi_target": "2.60",
+      "promo_mode": "1",
+      "promo_roi_mult": "10",
+      "cost_7d": "105879",
+      "gmv_7d": "174266",
+      "orders_7d": "7"
+    },
+    "商品 GMV Max_纯商品卡测试_电脑支架_ROI2.6_100K": {
+      "opt_status": "1",
+      "roi_target": "2.00",
+      "promo_mode": "1",
+      "promo_roi_mult": "10",
+      "cost_7d": "68109",
+      "gmv_7d": "104580",
+      "orders_7d": "2"
+    },
+    "商品 GMV Max_纯商品卡测试_洗碗布_ROI2.6_100K": {
+      "opt_status": "1",
+      "roi_target": "2.00",
+      "promo_mode": "1",
+      "promo_roi_mult": "10",
+      "cost_7d": "56704",
+      "gmv_7d": "19051",
+      "orders_7d": "1"
+    },
+    "商品 GMV Max_纯商品卡测试_洗脸扑_ROI2.6_100K": {
+      "opt_status": "1",
+      "roi_target": "2.00",
+      "promo_mode": "1",
+      "promo_roi_mult": "10",
+      "cost_7d": "873",
+      "gmv_7d": "0",
+      "orders_7d": "0"
+    },
+    "商品 GMV Max_纯商品卡V5_支架C_ROI2.0_100K": {
+      "opt_status": "0",
+      "roi_target": "2.00",
+      "promo_mode": "1",
+      "promo_roi_mult": "10",
+      "cost_7d": "147",
+      "gmv_7d": "0",
+      "orders_7d": "0"
+    },
+    "商品 GMV Max_纯商品卡V5_魔力擦B_ROI2.0_100K": {
+      "opt_status": "0",
+      "roi_target": "2.00",
+      "promo_mode": "1",
+      "promo_roi_mult": "10",
+      "cost_7d": "59",
+      "gmv_7d": "0",
+      "orders_7d": "0"
+    },
+    "商品 GMV Max_纯商品卡V5_魔力擦C_ROI2.0_100K": {
+      "opt_status": "0",
+      "roi_target": "2.00",
+      "promo_mode": "1",
+      "promo_roi_mult": "10",
+      "cost_7d": "52",
+      "gmv_7d": "0",
+      "orders_7d": "0"
+    },
+    "商品 GMV Max_新品_04PU涂抹扑_ROI3.5_100K": {
+      "opt_status": "1",
+      "roi_target": "3.50",
+      "promo_mode": "1",
+      "promo_roi_mult": "10",
+      "cost_7d": "0",
+      "gmv_7d": "0",
+      "orders_7d": "0"
+    },
+    "商品 GMV Max_新品_06魔力梳_ROI3.6_100K": {
+      "opt_status": "1",
+      "roi_target": "3.60",
+      "promo_mode": "1",
+      "promo_roi_mult": "10",
+      "cost_7d": "0",
+      "gmv_7d": "0",
+      "orders_7d": "0"
+    },
+    "商品 GMV Max_新品_N8脱毛器_ROI3.4_100K": {
+      "opt_status": "1",
+      "roi_target": "3.40",
+      "promo_mode": "1",
+      "promo_roi_mult": "10",
+      "cost_7d": "0",
+      "gmv_7d": "0",
+      "orders_7d": "0"
+    },
+    "商品 GMV Max_赛马2链_洗碗布AI精剪_ROI2.1_300K": {
+      "opt_status": "1",
+      "roi_target": "2.50",
+      "promo_mode": "1",
+      "promo_roi_mult": "10",
+      "cost_7d": "0",
+      "gmv_7d": "0",
+      "orders_7d": "0"
+    },
+    "商品 GMV Max_单品_5m卷尺_ROI2.2_300K": {
+      "opt_status": "1",
+      "roi_target": "2.20",
+      "promo_mode": "1",
+      "promo_roi_mult": "10",
+      "cost_7d": "0",
+      "gmv_7d": "0",
+      "orders_7d": "0"
+    },
+    "商品 GMV Max_单品_USB小夜灯_ROI2.2_300K": {
+      "opt_status": "1",
+      "roi_target": "2.20",
+      "promo_mode": "1",
+      "promo_roi_mult": "10",
+      "cost_7d": "0",
+      "gmv_7d": "0",
+      "orders_7d": "0"
+    },
+    "商品 GMV Max_单品_鹰嘴钳_ROI2.2_300K": {
+      "opt_status": "1",
+      "roi_target": "2.20",
+      "promo_mode": "1",
+      "promo_roi_mult": "10",
+      "cost_7d": "0",
+      "gmv_7d": "0",
+      "orders_7d": "0"
+    },
+    "商品 GMV Max_净销售额_Kim Cát Tâm Điện_20261128192342": {
+      "opt_status": "1",
+      "roi_target": "2.80",
+      "promo_mode": "0",
+      "promo_roi_mult": "0",
+      "cost_7d": "0",
+      "gmv_7d": "0",
+      "orders_7d": "0"
+    }
+  }
+}

@@ -77,7 +77,7 @@ RHYTHM_PROFILES = {
         "atempo_min": 0.96,
         "atempo_max": 1.04,
         "tail_pad_s": 0.22,
-        "vspeed_min": 0.80,   # Closeup beauty/texture shots gently 0.80x..1.00x
+        "vspeed_min": 0.85,   # HARD physical floor aligned with standards_v1.json (>=0.85x)
         "vspeed_max": 1.02,
     },
 }
@@ -314,6 +314,7 @@ def _probe_dur(path: Path) -> float:
 
 
 def _wrap_vi_lines(text: str, font: ImageFont.FreeTypeFont, max_w: int, draw: ImageDraw.ImageDraw) -> list[str]:
+    """Wrap Vietnamese text into lines without silently truncating overflow lines."""
     words = text.strip().split()
     lines: list[str] = []
     cur = ""
@@ -327,7 +328,31 @@ def _wrap_vi_lines(text: str, font: ImageFont.FreeTypeFont, max_w: int, draw: Im
             cur = w
     if cur:
         lines.append(cur)
-    return lines[:2]
+    return lines
+
+
+def _fit_vi_lines_strict(
+    text: str,
+    max_w: int,
+    draw: ImageDraw.ImageDraw,
+    font_sizes: tuple[int, ...],
+    max_lines: int = 2,
+    bold: bool = True,
+    label: str = "Subtitle",
+) -> tuple[ImageFont.FreeTypeFont, list[str]]:
+    """Auto-shrink font across `font_sizes` to fit `<= max_lines` within `max_w`, raising ValueError on overflow."""
+    last_lines: list[str] = []
+    for fsz in font_sizes:
+        font = ImageFont.truetype(pick_font(bold), fsz)
+        lines = _wrap_vi_lines(text, font, max_w, draw)
+        last_lines = lines
+        widths = [draw.textbbox((0, 0), ln, font=font)[2] - draw.textbbox((0, 0), ln, font=font)[0] for ln in lines]
+        if len(lines) <= max_lines and all(w <= max_w for w in widths):
+            return font, lines
+    raise ValueError(
+        f"{label} exceeds {max_lines} lines ({len(last_lines)} lines) or max_w={max_w}px "
+        f"even at min font {font_sizes[-1]}px: {text!r}"
+    )
 
 
 def _render_subtitle_overlay(
@@ -368,17 +393,35 @@ def _render_subtitle_overlay(
         bty = y0 + (ph - th) // 2 - bb[1]
         draw.text((btx, bty), top_hook_badge, fill=(255, 255, 255, 255), font=f_badge)
 
-    # Safe-zone subtitle pill strictly within x_left..x_right and y_top..y_bot
+    # Safe-zone subtitle pill strictly within x_left..x_right and y_top..y_bot (NO silent truncation!)
     band_w = x_right - x_left
     band_h = y_bot - y_top
     max_text_w = band_w - 32
-    font_size = 24 if band_w <= 470 else (28 if band_h <= 88 else 30)
-    f_sub = ImageFont.truetype(pick_font(True), font_size)
-    lines = _wrap_vi_lines(subtitle_text, f_sub, max_text_w, draw)
-    if len(lines) == 2:
-        font_size = 22 if band_w <= 470 else (25 if band_h <= 88 else 27)
-        f_sub = ImageFont.truetype(pick_font(True), font_size)
-        lines = _wrap_vi_lines(subtitle_text, f_sub, max_text_w, draw)
+    if band_w <= 470:
+        sz_ladder = (24, 22, 20, 18, 16)
+    elif band_h <= 88:
+        sz_ladder = (28, 25, 23, 21, 19, 17, 16)
+    else:
+        sz_ladder = (30, 27, 25, 23, 21, 19, 17, 16)
+    f_sub, lines = _fit_vi_lines_strict(
+        subtitle_text,
+        max_w=max_text_w,
+        draw=draw,
+        font_sizes=sz_ladder,
+        max_lines=2,
+        bold=True,
+        label="Subtitle",
+    )
+    if len(lines) == 2 and f_sub.size == sz_ladder[0] and len(sz_ladder) > 1:
+        f_sub, lines = _fit_vi_lines_strict(
+            subtitle_text,
+            max_w=max_text_w,
+            draw=draw,
+            font_sizes=sz_ladder[1:],
+            max_lines=2,
+            bold=True,
+            label="Subtitle",
+        )
 
     line_bboxes = [draw.textbbox((0, 0), ln, font=f_sub) for ln in lines]
     line_widths = [bb[2] - bb[0] for bb in line_bboxes]
@@ -464,8 +507,16 @@ def _render_half_card_header(
     draw.rounded_rectangle([32, 130, 32 + bw, 168], radius=14, fill=badge_bg)
     draw.text((49, 137), badge, fill=accent, font=f_badge)
 
-    # Headline (max 2 lines)
-    hl_lines = _wrap_vi_lines(headline, f_head, OUT_W - 64, draw)
+    # Headline (max 2 lines, auto-shrink & error on overflow — zero silent truncation!)
+    f_head, hl_lines = _fit_vi_lines_strict(
+        headline,
+        max_w=OUT_W - 64,
+        draw=draw,
+        font_sizes=(34, 32, 30, 28, 26, 24, 22),
+        max_lines=2,
+        bold=True,
+        label="HalfCard Headline",
+    )
     y = 178
     for ln in hl_lines:
         draw.text((32, y), ln, fill=(255, 255, 255), font=f_head)
@@ -473,12 +524,18 @@ def _render_half_card_header(
 
     # 2 clean concise bullets (use crisp "•" bullet supported 100% by Arial/Segoe Vietnamese fonts!)
     y += 4
-    f_bul = ImageFont.truetype(pick_font(True), 21)
     for b in bullets[:2]:
-        b_lines = _wrap_vi_lines(f"• {b}", f_bul, OUT_W - 64, draw)
-        for bl in b_lines[:1]:
-            draw.text((34, y), bl, fill=(252, 254, 255), font=f_bul)
-            y += 30
+        f_bul, b_lines = _fit_vi_lines_strict(
+            f"• {b}",
+            max_w=OUT_W - 64,
+            draw=draw,
+            font_sizes=(21, 20, 19, 18, 17, 16, 15),
+            max_lines=1,
+            bold=True,
+            label="HalfCard Bullet",
+        )
+        draw.text((34, y), b_lines[0], fill=(252, 254, 255), font=f_bul)
+        y += 30
 
     # Price anchor pill (auto-shrink font so wide multi-SKU price lines NEVER clip the right edge!)
     py0 = card_h - 56
@@ -548,6 +605,36 @@ def _select_shots_for_video(
     return chosen
 
 
+def _select_auto_relay_extras(
+    beat_shots: list[dict],
+    tagged_shots: list[dict],
+    usage_map: dict[str, int] | None = None,
+    allow_cross_source: bool = False,
+) -> list[dict]:
+    """Select eligible auto-relay backup shots strictly enforcing MAX_USES_PER_SHOT and same-source lock."""
+    used_ids = {s["shot_id"] for s in beat_shots}
+    anchor_src = beat_shots[0].get("source_vid") if beat_shots else None
+    anchor_light = beat_shots[0].get("lighting_group") if beat_shots else None
+    extras = [
+        s for s in tagged_shots
+        if s.get("role") in ("H", "D", "R", "C")
+        and s["shot_id"] not in used_ids
+        and (usage_map is None or usage_map.get(s["shot_id"], 0) < MAX_USES_PER_SHOT)
+        and (allow_cross_source or (anchor_src is not None and s.get("source_vid") == anchor_src))
+        and Path(s["path"]).exists()
+    ]
+    extras.sort(
+        key=lambda s: (
+            1 if s.get("source_vid") == anchor_src else 0,
+            1 if s.get("lighting_group") == anchor_light else 0,
+            float(s.get("score", 7)),
+            -(usage_map.get(s["shot_id"], 0) if usage_map else 0),
+        ),
+        reverse=True,
+    )
+    return extras
+
+
 def _build_realtime_visual_relay(
     beat_shots: list[dict],
     seg_dur: float,
@@ -558,39 +645,46 @@ def _build_realtime_visual_relay(
     out_raw_video: Path,
     work_dir: Path,
     beat_idx: int,
+    usage_map: dict[str, int] | None = None,
+    allow_cross_source: bool = False,
 ) -> tuple[Path, list[dict]]:
     """
     Build ONE seamless real-time visual track matching `seg_dur` strictly within
     `vspeed_min..vspeed_max` (0.85x..1.15x) — ZERO slow-motion drag and ZERO loop jumps!
     If a single shot is physically shorter than `seg_dur * vspeed_min`, automatically relays
-    through additional non-duplicate clean shots until physical duration >= `seg_dur * vspeed_min`.
+    ONLY through non-duplicate, under-MAX_USES_PER_SHOT, SAME-SOURCE clean shots (refusing
+    silent cross-creator face-swaps!).
     """
     relay = list(beat_shots)
+    if usage_map is not None:
+        for s in relay:
+            if usage_map.get(s["shot_id"], 0) >= MAX_USES_PER_SHOT:
+                raise RuntimeError(
+                    f"Beat {beat_idx}: shot {s['shot_id']} already reached MAX_USES_PER_SHOT={MAX_USES_PER_SHOT}!"
+                )
     relay_durs = [_probe_dur(Path(s["path"])) for s in relay]
-    used_ids = {s["shot_id"] for s in relay}
-    anchor_light = relay[0].get("lighting_group") if relay else None
 
-    # Auto-append extra real-time relay shots if combined physical length would violate `vspeed_min`
+    # Auto-append extra real-time relay shots strictly same-source + under MAX_USES_PER_SHOT
     while sum(relay_durs) < seg_dur * vspeed_min:
-        extras = [
-            s for s in tagged_shots
-            if s.get("role") in ("H", "D", "R", "C")
-            and s["shot_id"] not in used_ids
-            and Path(s["path"]).exists()
-        ]
+        extras = _select_auto_relay_extras(
+            relay,
+            tagged_shots,
+            usage_map=usage_map,
+            allow_cross_source=allow_cross_source,
+        )
         if not extras:
             break
-        extras.sort(
-            key=lambda s: (
-                1 if s.get("lighting_group") == anchor_light else 0,
-                float(s.get("score", 7)),
-            ),
-            reverse=True,
-        )
         pick = extras[0]
         relay.append(pick)
         relay_durs.append(_probe_dur(Path(pick["path"])))
-        used_ids.add(pick["shot_id"])
+
+    if sum(relay_durs) < seg_dur * vspeed_min - 0.02:
+        raise RuntimeError(
+            f"Beat {beat_idx}: same-source shots {[s['shot_id'] for s in relay]} "
+            f"(total {sum(relay_durs):.2f}s) too short for seg_dur={seg_dur:.2f}s at vspeed_min={vspeed_min:.2f} "
+            f"(refusing silent cross-creator face-swap or violating MAX_USES_PER_SHOT={MAX_USES_PER_SHOT}!). "
+            f"Tighten spoken_vi or specify explicit same-source relay_shot_ids."
+        )
 
     total_phys = max(0.5, sum(relay_durs))
     sub_parts: list[Path] = []
@@ -764,6 +858,8 @@ def render_single_video(
             out_raw_video=work_dir / f"vtrack_{idx}.mp4",
             work_dir=work_dir,
             beat_idx=idx,
+            usage_map=usage_map,
+            allow_cross_source=False,
         )
         for rl in relay_logs:
             if rl["shot_id"] in by_sid:
@@ -904,10 +1000,10 @@ def run_batch(sku: str, plan_json: Path) -> list[dict]:
         tagged_shots.append(merged)
 
     ledger_p = dirs["shots"] / "clip_usage_ledger.json"
-    ledger = json.loads(ledger_p.read_text(encoding="utf-8")) if ledger_p.exists() else {"sku": sku, "uses": {}}
+    ledger = json.loads(ledger_p.read_text(encoding="utf-8-sig")) if ledger_p.exists() else {"sku": sku, "uses": {}}
     usage_map: dict[str, int] = ledger.setdefault("uses", {})
 
-    plan = json.loads(plan_json.read_text(encoding="utf-8"))
+    plan = json.loads(plan_json.read_text(encoding="utf-8-sig"))
     specs = plan.get("videos", plan)
 
     results = []
@@ -916,6 +1012,9 @@ def run_batch(sku: str, plan_json: Path) -> list[dict]:
         res = render_single_video(sku, spec, tagged_shots, usage_map, avoid_shot_ids=used_across_pilots)
         for b in res["beats"]:
             used_across_pilots.add(b["shot_id"])
+            for rl in b.get("relay_shots") or []:
+                if rl.get("shot_id"):
+                    used_across_pilots.add(rl["shot_id"])
         results.append(res)
 
     ledger["updated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")

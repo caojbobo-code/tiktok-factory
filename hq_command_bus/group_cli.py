@@ -238,12 +238,77 @@ def cmd_order(args: argparse.Namespace) -> None:
         _git_push(f"order({oid}): {args.title[:50]}")
 
 
+def validate_delivery_evidence(
+    order_id: str,
+    evidence_files: list[str],
+    track: str = "",
+    summary: str = "",
+    repo_root: Path = REPO_ROOT,
+) -> list[str]:
+    """Hard delivery evidence gate (rejects empty/missing files or incomplete video_v2 QA packs)."""
+    errors: list[str] = []
+    if not evidence_files:
+        errors.append("Missing required --evidence files (at least 1 existing proof file is mandatory)")
+        return errors
+
+    resolved: list[tuple[str, Path]] = []
+    for raw in evidence_files:
+        p = Path(raw)
+        full = p if p.is_absolute() else (repo_root / p)
+        if not full.exists():
+            errors.append(f"Evidence file not found: {raw}")
+        elif full.is_file() and full.stat().st_size == 0:
+            errors.append(f"Evidence file is empty (0 bytes): {raw}")
+        resolved.append((raw, full))
+
+    if track == "video_v2":
+        sum_low = (summary or "").lower()
+        is_plan_only = (
+            any(k in summary for k in ("第一步", "盘点", "不渲染", "计划"))
+            or any(k in sum_low for k in ("step 1", "step1", "inventory", "plan_only", "plan only"))
+        ) and not any("audit_" in p.name.lower() for _, p in resolved)
+        if not is_plan_only:
+            names = [p.name.lower() for _, p in resolved]
+            full_strs = [str(raw).replace("\\", "/").lower() for raw, _ in resolved]
+            has_ref = any(
+                (n.endswith((".jpg", ".jpeg", ".png", ".webp")) and any(k in s for k in ("ref", "listing", "product", "1688", "实物", "商品图")))
+                for n, s in zip(names, full_strs)
+            )
+            has_step2 = any(any(k in n for k in ("step2", "intake")) for n in names)
+            has_ui_audit = any(
+                (n.endswith((".jpg", ".jpeg", ".png")) and ("audit_" in n or "ui_mask" in n or "ui遮罩" in n))
+                for n in names
+            )
+            has_render_json = any(
+                (n.endswith(".json") and not any(k in n for k in ("step2", "intake", "plan")))
+                for n in names
+            )
+            if not has_ref:
+                errors.append("video_v2 QA delivery missing product reference image (listing/1688 ref .jpg/.png)")
+            if not has_step2:
+                errors.append("video_v2 QA delivery missing Step 2 intake audit summary (step2/intake .json/.md)")
+            if not has_ui_audit:
+                errors.append("video_v2 QA delivery missing Step 5 UI-masked 6-frame audit sheet (audit_*.jpg)")
+            if not has_render_json:
+                errors.append("video_v2 QA delivery missing render telemetry JSON (Pilot/render *.json)")
+    return errors
+
+
 def cmd_deliver(args: argparse.Namespace) -> None:
     if args.sync:
         _git_pull()
     _ensure_dirs()
     oid = args.order
     ev_list = [x.strip() for x in args.evidence.split("|") if x.strip()]
+    op = ORDERS_DIR / f"{oid}.json"
+    order_track = ""
+    if op.exists():
+        od_chk = json.loads(op.read_text(encoding="utf-8"))
+        order_track = str(od_chk.get("track") or "")
+    gate_errors = validate_delivery_evidence(oid, ev_list, track=order_track, summary=args.summary)
+    if gate_errors:
+        msg = "DELIVERY GATE REJECTED:\n  - " + "\n  - ".join(gate_errors)
+        raise SystemExit(msg)
     delivery = {
         "order_id": oid,
         "delivered_at": _now_str(),
@@ -255,7 +320,6 @@ def cmd_deliver(args: argparse.Namespace) -> None:
     }
     out_p = DELIVERIES_DIR / f"DEL_{oid}.json"
     out_p.write_text(json.dumps(delivery, ensure_ascii=False, indent=2), encoding="utf-8")
-    op = ORDERS_DIR / f"{oid}.json"
     if op.exists():
         od = json.loads(op.read_text(encoding="utf-8"))
         od["status"] = "PENDING_QA"
@@ -303,7 +367,7 @@ def cmd_evolve(args: argparse.Namespace) -> None:
     if args.sync:
         _git_pull()
     _ensure_dirs()
-    eid = f"RSI_{datetime.now(TZ_CST).strftime('%Y%m%d_%H%M%S')}"
+    eid = f"RSI_{datetime.now(TZ_VN).strftime('%Y%m%d_%H%M%S')}"
     rec = {
         "evolution_id": eid,
         "order_id": args.order,

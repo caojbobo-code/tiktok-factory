@@ -1,0 +1,15 @@
+{
+  "order_id": "ORD_20261226_004",
+  "delivered_at": "2026-12-26 23:18:52 UTC+7",
+  "delivered_by": "node_exec",
+  "summary": "ORD_004只读核查交卷：1) 12-26实时GMV Max(23:07 UTC+7) 282,948₫->461,435₫(11单,ROI 1.63,样本小),主要失血源#01B浴室魔力擦(日预算1000K,今ROI 0.26/7日0.82); 2) 暂停旗标建于13:55:35 UTC+7,56/57条均在暂停前上传,仅#57在途收尾(+23s),暂停后0产出0上传,其中19条为未到仓三品(含2条错款梳)已列建议下架清单待老板拍板(0删除); 3) #N8/#04/#06三计划确认已暂停(附第2页实时截图),在跑5主计划促销日降ROI全关(3条暂停新品仍开启已标红提醒); 4) A店10-12月结算口径8项平台费用与总费用0₫误差,确认佣金无重复扣(12/19-20未导出已如实说明)。全程只读0改动。",
+  "evidence_files": [
+    "hq_command_bus/02_deliveries/ORD_20261226_004/ORD_20261226_004_REPORT.md",
+    "hq_command_bus/02_deliveries/ORD_20261226_004/uploads_57_forensic_20261226.json",
+    "hq_command_bus/02_deliveries/ORD_20261226_004/b_shop_gmvmax_new3skus_paused_proof_20261226.jpg",
+    "hq_command_bus/02_deliveries/ORD_20261226_004/b_shop_gmvmax_campaigns_bottom_proof_20261226.jpg",
+    "hq_command_bus/02_deliveries/ORD_20261226_004/b_shop_gmvmax_all22_promo_and_status_20261226.json"
+  ],
+  "rsi_evolution_ref": "",
+  "status": "PENDING_QA"
+}

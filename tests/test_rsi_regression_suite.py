@@ -1191,7 +1191,7 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
 
         for mode in ("FAST", "MEDIUM", "SLOW"):
             self.assertIn(mode, s4.RHYTHM_PROFILES)
-            self.assertGreaterEqual(s4.RHYTHM_PROFILES[mode]["vspeed_min"], 0.80)
+            self.assertGreaterEqual(s4.RHYTHM_PROFILES[mode]["vspeed_min"], 0.85)
         p_mom = s4.resolve_voice_persona({"persona_id": "vn_saigon_mom"})
         self.assertEqual(p_mom["gemini_voice"], "vi-vn-training-5")
         p_bestie = s4.resolve_voice_persona({"persona_id": "vn_saigon_bestie"})
@@ -1347,6 +1347,147 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertTrue(iw._is_for_agent({"from": "node_hq", "to": "@node_exec", "msg": "hi"}, "node_exec"))
         self.assertFalse(iw._is_for_agent({"from": "node_exec", "to": "@node_exec", "msg": "self"}, "node_exec"))
         self.assertTrue(iw._is_for_agent({"from": "node_exec", "to": "@node_hq", "msg": "done"}, "node_hq"))
+
+    def test_55_hq_bus_evolve_tz_vn_and_poller_mixed_tz_comparison(self):
+        """ORD_20261226_001 RSI fix:
+        1) hq_command_bus/group_cli.py cmd_evolve must use TZ_VN (zero TZ_CST NameError) and log UTC+7.
+        2) hq_command_bus/node_exec_poller.py parse_bus_ts must compare real UTC instants so mixed
+           GMT+8 and UTC+7 timestamps never silently drop newer messages."""
+        import argparse
+        import importlib.util as _ilu
+
+        gc_spec = _ilu.spec_from_file_location("hq_gc_t55", ROOT / "hq_command_bus" / "group_cli.py")
+        gc = _ilu.module_from_spec(gc_spec)
+        gc_spec.loader.exec_module(gc)
+
+        np_spec = _ilu.spec_from_file_location("hq_np_t55", ROOT / "hq_command_bus" / "node_exec_poller.py")
+        np_mod = _ilu.module_from_spec(np_spec)
+        np_spec.loader.exec_module(np_mod)
+
+        # 23:00:00 UTC+7 == 16:00:00 UTC > 23:30:00 GMT+8 == 15:30:00 UTC (string compare would fail!)
+        t_vn = np_mod.parse_bus_ts("2026-12-26 23:00:00 UTC+7")
+        t_cst = np_mod.parse_bus_ts("2026-12-26 23:30:00 GMT+8")
+        self.assertGreater(t_vn, t_cst, "Mixed UTC+7 vs GMT+8 comparison must use real UTC instants!")
+
+        # Exercise cmd_evolve in an isolated temp dir (proves zero TZ_CST NameError)
+        with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            orig_chat, orig_ev = gc.CHAT_DIR, gc.EVOLUTION_DIR
+            orig_ord, orig_del, orig_ver = gc.ORDERS_DIR, gc.DELIVERIES_DIR, gc.VERDICTS_DIR
+            try:
+                gc.CHAT_DIR = td_p / "group_chat"
+                gc.EVOLUTION_DIR = td_p / "05_evolution_log"
+                gc.ORDERS_DIR = td_p / "01_orders"
+                gc.DELIVERIES_DIR = td_p / "02_deliveries"
+                gc.VERDICTS_DIR = td_p / "03_qa_verdicts"
+                ns = argparse.Namespace(
+                    order="ORD_TEST_001",
+                    sender="node_exec",
+                    root_cause="TZ_CST typo",
+                    code_fix="group_cli.py TZ_VN",
+                    test_name="test_55",
+                    sync=False,
+                )
+                gc.cmd_evolve(ns)
+                ev_files = list(gc.EVOLUTION_DIR.glob("RSI_*.json"))
+                self.assertEqual(len(ev_files), 1)
+                rec = json.loads(ev_files[0].read_text(encoding="utf-8"))
+                self.assertIn("UTC+7", rec["logged_at"])
+            finally:
+                gc.CHAT_DIR, gc.EVOLUTION_DIR = orig_chat, orig_ev
+                gc.ORDERS_DIR, gc.DELIVERIES_DIR, gc.VERDICTS_DIR = orig_ord, orig_del, orig_ver
+
+    def test_56_v2_step4_relay_cap_same_source_and_subtitle_overflow_error(self):
+        """ORD_20261226_001 RSI fix:
+        1) Auto-relay extra selector must enforce MAX_USES_PER_SHOT and same-source lock (0 silent face-swap).
+        2) _wrap_vi_lines must not silently truncate >2 lines, and _render_subtitle_overlay must raise
+           ValueError when subtitle overflows 2 lines even at min font size."""
+        import importlib.util as _ilu
+
+        s4_spec = _ilu.spec_from_file_location("vfv2_step4_t56", ROOT / "video_factory_v2" / "step4_render_v2.py")
+        s4 = _ilu.module_from_spec(s4_spec)
+        sys.path.insert(0, str(ROOT / "video_factory_v2"))
+        s4_spec.loader.exec_module(s4)
+
+        self.assertGreaterEqual(s4.RHYTHM_PROFILES["SLOW"]["vspeed_min"], 0.85)
+
+        with tempfile.TemporaryDirectory() as td:
+            p1 = Path(td) / "v33_c1.mp4"
+            p2 = Path(td) / "v33_c2.mp4"
+            p3 = Path(td) / "v33_c3.mp4"
+            p4 = Path(td) / "v14_c4.mp4"
+            for p in (p1, p2, p3, p4):
+                p.write_bytes(b"dummy")
+
+            tagged = [
+                {"shot_id": "V033_C1", "source_vid": "V033", "role": "H", "lighting_group": "bright", "score": 10, "path": str(p1)},
+                {"shot_id": "V033_C2", "source_vid": "V033", "role": "D", "lighting_group": "bright", "score": 9, "path": str(p2)},
+                {"shot_id": "V033_C3", "source_vid": "V033", "role": "R", "lighting_group": "bright", "score": 8, "path": str(p3)},
+                {"shot_id": "V014_C4", "source_vid": "V014", "role": "R", "lighting_group": "bright", "score": 10, "path": str(p4)},
+            ]
+            usage = {"V033_C2": s4.MAX_USES_PER_SHOT, "V033_C3": 0, "V014_C4": 0}
+            extras = s4._select_auto_relay_extras([tagged[0]], tagged, usage_map=usage, allow_cross_source=False)
+            ids = [x["shot_id"] for x in extras]
+            self.assertNotIn("V014_C4", ids, "Auto-relay must refuse cross-source creator face-swap!")
+            self.assertNotIn("V033_C2", ids, "Auto-relay must enforce MAX_USES_PER_SHOT!")
+            self.assertEqual(ids, ["V033_C3"])
+
+            # Subtitle >2 lines even at 16px must raise ValueError instead of silently truncating [:2]
+            huge_sub = " ".join(["Mặt da PU trắng mịn không hút kem thoa cực êm"] * 6)
+            with self.assertRaises(ValueError):
+                s4._render_subtitle_overlay(
+                    subtitle_text=huge_sub,
+                    top_hook_badge=None,
+                    out_png=Path(td) / "overflow.png",
+                    x_left=64,
+                    x_right=520,
+                    y_top=760,
+                    y_bot=844,
+                )
+
+    def test_57_hq_delivery_evidence_gate_and_step5_relay_transparency(self):
+        """ORD_20261226_001 & QA_C06/P04 RSI fix:
+        1) group_cli.validate_delivery_evidence must reject missing files or incomplete video_v2 QA packs
+           (must include ref image + step2 intake + UI-masked audit sheet + render telemetry JSON).
+        2) step5_prepare_final_audit.py must read `relay_shots` so all relayed clips are disclosed on preview."""
+        import importlib.util as _ilu
+
+        gc_spec = _ilu.spec_from_file_location("hq_gc_t57", ROOT / "hq_command_bus" / "group_cli.py")
+        gc = _ilu.module_from_spec(gc_spec)
+        gc_spec.loader.exec_module(gc)
+
+        with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            f_ref = td_p / "listing_ref.jpg"
+            f_s2 = td_p / "step2_intake_P04.json"
+            f_aud = td_p / "audit_P04_V2_Pilot01.jpg"
+            f_ren = td_p / "P04_V2_Pilot01.json"
+            f_plan = td_p / "plan_N8_sop_v1.json"
+            for f in (f_ref, f_s2, f_aud, f_ren, f_plan):
+                f.write_bytes(b"ok")
+
+            # Incomplete video_v2 QA delivery (missing audit sheet & render json) -> MUST REJECT
+            errs_bad = gc.validate_delivery_evidence("ORD_X", [str(f_ref), str(f_s2)], track="video_v2", summary="样片复验", repo_root=td_p)
+            self.assertGreaterEqual(len(errs_bad), 2)
+
+            # Non-existent file -> MUST REJECT
+            errs_missing = gc.validate_delivery_evidence("ORD_X", [str(td_p / "ghost.jpg")], track="ads_and_profit", summary="核查", repo_root=td_p)
+            self.assertTrue(any("not found" in e for e in errs_missing))
+
+            # Complete 4-part video_v2 QA pack -> MUST PASS
+            errs_ok = gc.validate_delivery_evidence(
+                "ORD_X", [str(f_ref), str(f_s2), str(f_aud), str(f_ren)], track="video_v2", summary="样片复验", repo_root=td_p
+            )
+            self.assertEqual(errs_ok, [])
+
+            # Step-1 plan-only video_v2 delivery -> MUST PASS without rendered audit sheets
+            errs_plan = gc.validate_delivery_evidence(
+                "ORD_X", [str(f_plan)], track="video_v2", summary="第一步镜头盘点与计划（不渲染）", repo_root=td_p
+            )
+            self.assertEqual(errs_plan, [])
+
+        s5_src = (ROOT / "video_factory_v2" / "step5_prepare_final_audit.py").read_text(encoding="utf-8")
+        self.assertIn('b.get("relay_shots")', s5_src, "BOSS preview card must disclose all relay_shots!")
 
 
 if __name__ == "__main__":

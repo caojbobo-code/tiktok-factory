@@ -8,8 +8,10 @@ Writes structured state to `config/hq_bus_poller_latest.json` (gitignored) and p
 """
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
+import re
 import sys
 
 BUS_DIR = Path(__file__).resolve().parent
@@ -18,6 +20,27 @@ sys.path.insert(0, str(BUS_DIR))
 from group_cli import ORDERS_DIR, _git_pull, _load_recent_messages, _now_str
 
 STATE_FILE = REPO_ROOT / "config" / "hq_bus_poller_latest.json"
+
+
+def parse_bus_ts(ts_str: str) -> datetime:
+    """Parse mixed 'YYYY-MM-DD HH:MM:SS GMT+8' / 'UTC+7' / ISO timestamps into comparable UTC datetime."""
+    s = (ts_str or "").strip()
+    if not s:
+        return datetime(1970, 1, 1, tzinfo=timezone.utc)
+    m = re.match(r"^(\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2})(?:\s*(?:GMT|UTC)([+-]\d{1,2})(?::?(\d{2}))?)?$", s)
+    if m:
+        dt = datetime.strptime(m.group(1).replace("T", " "), "%Y-%m-%d %H:%M:%S")
+        off_h = int(m.group(2)) if m.group(2) else 7
+        off_m = int(m.group(3)) if m.group(3) else 0
+        tz = timezone(timedelta(hours=off_h, minutes=(off_m if off_h >= 0 else -off_m)))
+        return dt.replace(tzinfo=tz).astimezone(timezone.utc)
+    try:
+        dt2 = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        if dt2.tzinfo is None:
+            dt2 = dt2.replace(tzinfo=timezone(timedelta(hours=7)))
+        return dt2.astimezone(timezone.utc)
+    except Exception:
+        return datetime(1970, 1, 1, tzinfo=timezone.utc)
 
 
 def poll_once(do_pull: bool = True) -> dict:
@@ -31,13 +54,14 @@ def poll_once(do_pull: bool = True) -> dict:
         except Exception:
             prev = {}
     last_seen_ts = str(prev.get("last_seen_ts") or "")
+    last_seen_dt = parse_bus_ts(last_seen_ts)
 
     msgs = _load_recent_messages(limit=40)
     new_for_me = [
         m for m in msgs
         if m.get("from") != "node_exec"
         and any(t in str(m.get("to") or "") for t in ("@node_exec", "@all", "node_exec"))
-        and str(m.get("ts") or "") > last_seen_ts
+        and parse_bus_ts(str(m.get("ts") or "")) > last_seen_dt
     ]
 
     actionable_orders = []
@@ -54,7 +78,10 @@ def poll_once(do_pull: bool = True) -> dict:
         except Exception:
             pass
 
-    newest_ts = max([str(m.get("ts") or "") for m in msgs], default=last_seen_ts)
+    newest_msg = max(msgs, key=lambda m: parse_bus_ts(str(m.get("ts") or "")), default=None)
+    newest_ts = str(newest_msg.get("ts") or last_seen_ts) if newest_msg else last_seen_ts
+    if parse_bus_ts(newest_ts) < last_seen_dt:
+        newest_ts = last_seen_ts
     out = {
         "checked_at": _now_str(),
         "last_seen_ts": newest_ts,
