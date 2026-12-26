@@ -1,0 +1,15 @@
+{
+  "order_id": "ORD_20261226_003",
+  "delivered_at": "2026-12-26 23:38:19 UTC+7",
+  "delivered_by": "node_exec",
+  "summary": "ORD_003只读交卷（0上架/0改价/in_stock=false不变）：1) #N8(600)/#06(800)/#04(300)按老板12-26口径预计12-27~12-28到平阳仓，已如实标明本地缺运单号待老板签收确认；2) 附三品多角度上架图vs现用主图并排对比JPG(compare_N8/06/04_ref_vs_hero.jpg)；3) 附三品1/2/3件全费用利润表(含划线价/21.8%平台费/3000₫固定费/1200₫打包/头程/VXP 0.75%现行与5.0%满额双口径/0%·7%·15%·22%压测保本ROI)；4) D店12-26四候选初审：洁厕蓝块与洗衣机泡腾片为危化/产气敏货建议NO-GO跨境，厨房去油实为含液重湿巾(180g/包)建议改干态吸油纸，仅硅胶地漏为纯物理绿灯但4款均因1688滑块缺实物底图，当前0/4可上架。",
+  "evidence_files": [
+    "hq_command_bus/02_deliveries/ORD_20261226_003/ORD_20261226_003_REPORT.md",
+    "hq_command_bus/02_deliveries/ORD_20261226_003/ord003_pnl_and_admission.json",
+    "hq_command_bus/02_deliveries/ORD_20261226_003/compare_N8_ref_vs_hero.jpg",
+    "hq_command_bus/02_deliveries/ORD_20261226_003/compare_06_ref_vs_hero.jpg",
+    "hq_command_bus/02_deliveries/ORD_20261226_003/compare_04_ref_vs_hero.jpg"
+  ],
+  "rsi_evolution_ref": "",
+  "status": "PENDING_QA"
+}

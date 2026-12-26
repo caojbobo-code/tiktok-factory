@@ -1489,6 +1489,30 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         s5_src = (ROOT / "video_factory_v2" / "step5_prepare_final_audit.py").read_text(encoding="utf-8")
         self.assertIn('b.get("relay_shots")', s5_src, "BOSS preview card must disclose all relay_shots!")
 
+    def test_58_zalo_opt_out_and_refusal_permanent_no_recontact(self):
+        """ORD_20261226_002 compliance lock:
+        Creators who refuse collaboration or ask to stop messaging must immediately return 'opt_out_silent',
+        be recorded in ledger['opt_out_creators'], and NEVER receive automated replies or links again."""
+        import gncn_zalo_instant_reply_daemon as zdaem
+
+        ledger = {"matched_links_sent": {}, "opt_out_creators": {}}
+        for idx, refusal in enumerate([
+            "Mình không có nhu cầu nha shop",
+            "Đừng nhắn nữa làm phiền quá",
+            "Không hợp tác đâu ạ",
+            "Stop",
+        ], 1):
+            cname = f"Creator_OptOut_{idx}"
+            act, msg, nums = zdaem._classify_and_build_reply(cname, refusal, ledger)
+            self.assertEqual(act, "opt_out_silent", f"Must silently opt out on: {refusal}")
+            self.assertEqual(msg, "")
+            self.assertEqual(nums, [])
+            self.assertIn(cname, ledger["opt_out_creators"])
+            # Even if later message contains keywords, persisted opt-out blocks any reply forever
+            act2, msg2, _ = zdaem._classify_and_build_reply(cname, "gửi link 1 2", ledger)
+            self.assertEqual(act2, "opt_out_silent")
+            self.assertEqual(msg2, "")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

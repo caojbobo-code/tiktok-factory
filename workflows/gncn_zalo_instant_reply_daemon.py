@@ -54,6 +54,17 @@ POLITE_ONLY_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Hard opt-out / refusal guard (ORD_20261226_002): NEVER reply or re-contact creators who refuse or ask to stop!
+OPT_OUT_RE = re.compile(
+    r"(không\s+có\s+nhu\s+cầu|khong\s+co\s+nhu\s+cau|ko\s+có\s+nhu\s+cầu|k\s+có\s+nhu\s+cầu|"
+    r"không\s+hợp\s+tác|khong\s+hop\s+tac|ko\s+hợp\s+tác|k\s+hợp\s+tác|"
+    r"không\s+nhận\s+mẫu|khong\s+nhan\s+mau|ko\s+nhận\s+mẫu|k\s+nhận\s+mẫu|"
+    r"không\s+làm|khong\s+lam|ko\s+làm|k\s+làm\s+đâu|không\s+quan\s+tâm|khong\s+quan\s+tam|ko\s+quan\s+tâm|"
+    r"đừng\s+nhắn|dung\s+nhan|ngừng\s+nhắn|ngung\s+nhan|đừng\s+gửi|dung\s+gui|"
+    r"làm\s+phiền|lam\s+phien|bỏ\s+qua\s+nha|hủy\s+nhận\s+tin|\bstop\b|\bunsubscribe\b)",
+    re.IGNORECASE,
+)
+
 SIDEBAR_TIME_RE = re.compile(
     r"\b(?:\d+\s*(?:giây|phút|phut|giờ|gio|ngày|ngay|tuần|tuan|mins?|hrs?|hours?|days?|secs?)|vài giây|vai giay|just now|hôm qua|hom qua|yesterday|\d{1,2}:\d{2})\b",
     re.IGNORECASE,
@@ -123,10 +134,19 @@ def _clean_zalo_bubble_text(raw: str) -> str:
 
 def _classify_and_build_reply(cname: str, last_in: str, ledger: dict) -> tuple[str, str, list[int]]:
     """Returns (action_type, reply_text, matched_nums)."""
+    opt_outs = ledger.get("opt_out_creators") or {}
+    if cname in opt_outs:
+        return "opt_out_silent", "", []
     clean = _clean_zalo_bubble_text(last_in)
     low = clean.lower()
     if not clean or POLITE_ONLY_RE.match(clean):
         return "ignore_polite", "", []
+    if OPT_OUT_RE.search(clean):
+        ledger.setdefault("opt_out_creators", {})[cname] = {
+            "reason_snippet": clean[:120],
+            "ts_vn": datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M:%S GMT+7"),
+        }
+        return "opt_out_silent", "", []
 
     # 1) Check if creator selected specific product numbers or product names!
     nums = zpush.detect_requested_nums(clean)

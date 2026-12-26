@@ -1,0 +1,571 @@
+{
+  "nano_hair_remover_vn": {
+    "sku": "nano_hair_remover_vn",
+    "step2_verified_raw_count": 9,
+    "clean_zero_watermark_sources": [
+      "V054",
+      "V077",
+      "V078"
+    ],
+    "dropped_step2_sources_due_to_watermark_or_caption": {
+      "V039": "Large white burned-in English text box in center",
+      "V065": "ELECANCIA.KE top-left watermark + burned-in English warning text box",
+      "V066": "4-corner watermarks + burned-in Thai subtitles + purple/pink wrong color stones",
+      "V074": "Top banner 'New Nano Hair Removal Device' + center-frame 'ly' watermark + face-rubbing frame",
+      "V076": "Duplicate of V074 (banner + center 'ly' watermark + face-rubbing)",
+      "V080": "Top banner + center-frame white 'ly' watermark + wall BEFORE/AFTER text + multi-cut"
+    },
+    "total_clean_shots": 14,
+    "usable_shots_with_rem_gt0": 10,
+    "exhausted_shots_3of3": [
+      "M_V054_02",
+      "M_V054_03",
+      "M_V054_04",
+      "M_V078_03"
+    ],
+    "by_role": {
+      "H": {
+        "shot_count": 3,
+        "usable_count": 3,
+        "remaining_uses": 7,
+        "gte_4s_count": 0
+      },
+      "D": {
+        "shot_count": 6,
+        "usable_count": 4,
+        "remaining_uses": 11,
+        "gte_4s_count": 1
+      },
+      "R": {
+        "shot_count": 3,
+        "usable_count": 2,
+        "remaining_uses": 2,
+        "gte_4s_count": 1
+      },
+      "C": {
+        "shot_count": 2,
+        "usable_count": 1,
+        "remaining_uses": 2,
+        "gte_4s_count": 0
+      }
+    },
+    "shots": [
+      {
+        "shot_id": "M_V054_01",
+        "source_vid": "V054",
+        "role": "H",
+        "duration_sec": 2.25,
+        "gte_4s": false,
+        "used_in_pilots": 1,
+        "remaining_uses": 2,
+        "lighting_group": "bright_clean",
+        "score": 10,
+        "teeth_visible": null,
+        "note": "Spotless Asian girl holding pure white teardrop stone up shocked, zero text"
+      },
+      {
+        "shot_id": "M_V054_02",
+        "source_vid": "V054",
+        "role": "D",
+        "duration_sec": 1.5,
+        "gte_4s": false,
+        "used_in_pilots": 3,
+        "remaining_uses": 0,
+        "lighting_group": "bright_clean",
+        "score": 9,
+        "teeth_visible": null,
+        "note": "Asian girl sitting on floor rubbing leg with pure white teardrop stone"
+      },
+      {
+        "shot_id": "M_V054_03",
+        "source_vid": "V054",
+        "role": "R",
+        "duration_sec": 2.1,
+        "gte_4s": false,
+        "used_in_pilots": 3,
+        "remaining_uses": 0,
+        "lighting_group": "bright_clean",
+        "score": 10,
+        "teeth_visible": null,
+        "note": "Ultra-glossy silky-smooth hairless legs showcase, zero text"
+      },
+      {
+        "shot_id": "M_V054_04",
+        "source_vid": "V054",
+        "role": "C",
+        "duration_sec": 1.5,
+        "gte_4s": false,
+        "used_in_pilots": 3,
+        "remaining_uses": 0,
+        "lighting_group": "bright_clean",
+        "score": 10,
+        "teeth_visible": null,
+        "note": "Asian girl smiling & pointing directly at pure matte-white teardrop stone"
+      },
+      {
+        "shot_id": "M_V077_01",
+        "source_vid": "V077",
+        "role": "C",
+        "duration_sec": 3.2,
+        "gte_4s": false,
+        "used_in_pilots": 1,
+        "remaining_uses": 2,
+        "lighting_group": "outdoor_bright",
+        "score": 9,
+        "teeth_visible": null,
+        "note": "Beach guy wipes thick chest hair cleanly with pure white stone (unisex proof)"
+      },
+      {
+        "shot_id": "M_V077_02",
+        "source_vid": "V077",
+        "role": "D",
+        "duration_sec": 3.1,
+        "gte_4s": false,
+        "used_in_pilots": 0,
+        "remaining_uses": 3,
+        "lighting_group": "outdoor_bright",
+        "score": 9,
+        "teeth_visible": null,
+        "note": "Beach guy wipes armpit with pure white stone & shows frosted glass pad"
+      },
+      {
+        "shot_id": "M_V077_03",
+        "source_vid": "V077",
+        "role": "H",
+        "duration_sec": 2.25,
+        "gte_4s": false,
+        "used_in_pilots": 1,
+        "remaining_uses": 2,
+        "lighting_group": "warm_home",
+        "score": 9,
+        "teeth_visible": null,
+        "note": "Hairy leg closeup as pure matte-white teardrop stone enters frame"
+      },
+      {
+        "shot_id": "M_V077_04",
+        "source_vid": "V077",
+        "role": "D",
+        "duration_sec": 4.2,
+        "gte_4s": true,
+        "used_in_pilots": 1,
+        "remaining_uses": 2,
+        "lighting_group": "warm_home",
+        "score": 10,
+        "teeth_visible": null,
+        "note": "Viral before-after: pure white stone wipes instant bare smooth strip on hairy leg"
+      },
+      {
+        "shot_id": "M_V077_05",
+        "source_vid": "V077",
+        "role": "R",
+        "duration_sec": 4.1,
+        "gte_4s": true,
+        "used_in_pilots": 2,
+        "remaining_uses": 1,
+        "lighting_group": "warm_home",
+        "score": 10,
+        "teeth_visible": null,
+        "note": "Dramatic bare-vs-hairy leg result + removed hair gathered on frosted glass pad"
+      },
+      {
+        "shot_id": "M_V078_01",
+        "source_vid": "V078",
+        "role": "H",
+        "duration_sec": 3.4,
+        "gte_4s": false,
+        "used_in_pilots": 0,
+        "remaining_uses": 3,
+        "lighting_group": "warm_home",
+        "score": 10,
+        "teeth_visible": null,
+        "note": "Shocked woman wipes thick armpit hair with pure matte-white teardrop stone"
+      },
+      {
+        "shot_id": "M_V078_02",
+        "source_vid": "V078",
+        "role": "D",
+        "duration_sec": 3.25,
+        "gte_4s": false,
+        "used_in_pilots": 0,
+        "remaining_uses": 3,
+        "lighting_group": "warm_home",
+        "score": 9,
+        "teeth_visible": null,
+        "note": "Woman rubs armpit clean & holds up white teardrop stone pad"
+      },
+      {
+        "shot_id": "M_V078_03",
+        "source_vid": "V078",
+        "role": "D",
+        "duration_sec": 3.1,
+        "gte_4s": false,
+        "used_in_pilots": 3,
+        "remaining_uses": 0,
+        "lighting_group": "warm_home",
+        "score": 10,
+        "teeth_visible": null,
+        "note": "Pure white teardrop stone smoothly clears bare strip on hairy leg on bed"
+      },
+      {
+        "shot_id": "M_V078_04",
+        "source_vid": "V078",
+        "role": "R",
+        "duration_sec": 2.5,
+        "gte_4s": false,
+        "used_in_pilots": 2,
+        "remaining_uses": 1,
+        "lighting_group": "warm_home",
+        "score": 9,
+        "teeth_visible": null,
+        "note": "Woman gently glides pure white stone across silky-smooth leg smiling"
+      },
+      {
+        "shot_id": "M_V078_05",
+        "source_vid": "V078",
+        "role": "D",
+        "duration_sec": 2.65,
+        "gte_4s": false,
+        "used_in_pilots": 0,
+        "remaining_uses": 3,
+        "lighting_group": "warm_home",
+        "score": 9,
+        "teeth_visible": null,
+        "note": "Woman gently rubs armpit with white stone & smiles pointing to smooth clean skin"
+      }
+    ]
+  },
+  "volume_magic_comb_vn": {
+    "sku": "volume_magic_comb_vn",
+    "step2_verified_raw_count": 9,
+    "clean_zero_watermark_sources": [
+      "V053",
+      "V069",
+      "V112",
+      "V125"
+    ],
+    "dropped_step2_sources_due_to_watermark_or_caption": {
+      "V017": "Burned-in badges/subtitles across video",
+      "V035": "Persistent bottom subtitle bar",
+      "V047": "Persistent burned-in VN caption 'Tóc lúc nào cũng phồng là nhờ bảo bối này đây'",
+      "V057": "Persistent burned-in VN caption 'Ra đường ko thể thiếu lược'",
+      "V115": "Persistent burned-in VN caption 'Lược đánh phồng, gỡ rối chân ái'"
+    },
+    "total_clean_shots": 22,
+    "usable_shots_with_rem_gt0": 22,
+    "exhausted_shots_3of3": [],
+    "by_role": {
+      "H": {
+        "shot_count": 3,
+        "usable_count": 3,
+        "remaining_uses": 6,
+        "gte_4s_count": 3
+      },
+      "D": {
+        "shot_count": 6,
+        "usable_count": 6,
+        "remaining_uses": 16,
+        "gte_4s_count": 6
+      },
+      "R": {
+        "shot_count": 4,
+        "usable_count": 4,
+        "remaining_uses": 10,
+        "gte_4s_count": 4
+      },
+      "C": {
+        "shot_count": 9,
+        "usable_count": 9,
+        "remaining_uses": 22,
+        "gte_4s_count": 9
+      }
+    },
+    "shots": [
+      {
+        "shot_id": "V053_C1",
+        "source_vid": "V053",
+        "role": "C",
+        "duration_sec": 4.4,
+        "gte_4s": true,
+        "used_in_pilots": 1,
+        "remaining_uses": 2,
+        "lighting_group": "bright_indoor",
+        "score": 10,
+        "teeth_visible": false,
+        "note": "Spotless text-free closeup presenting translucent #06 comb above white handbag"
+      },
+      {
+        "shot_id": "V053_C2",
+        "source_vid": "V053",
+        "role": "C",
+        "duration_sec": 4.4,
+        "gte_4s": true,
+        "used_in_pilots": 1,
+        "remaining_uses": 2,
+        "lighting_group": "bright_indoor",
+        "score": 9,
+        "teeth_visible": true,
+        "note": "Spotless text-free closeup showing #06 staggered black bristles and translucent acrylic body"
+      },
+      {
+        "shot_id": "V053_C3",
+        "source_vid": "V053",
+        "role": "D",
+        "duration_sec": 4.4,
+        "gte_4s": true,
+        "used_in_pilots": 1,
+        "remaining_uses": 2,
+        "lighting_group": "bright_indoor",
+        "score": 10,
+        "teeth_visible": false,
+        "note": "Spotless text-free demo lifting and combing crown roots smoothly with #06 comb"
+      },
+      {
+        "shot_id": "V053_C4",
+        "source_vid": "V053",
+        "role": "D",
+        "duration_sec": 4.4,
+        "gte_4s": true,
+        "used_in_pilots": 0,
+        "remaining_uses": 3,
+        "lighting_group": "bright_indoor",
+        "score": 9,
+        "teeth_visible": true,
+        "note": "Clean text-free shot showcasing #06 bristles then lifting top crown roots"
+      },
+      {
+        "shot_id": "V053_C5",
+        "source_vid": "V053",
+        "role": "R",
+        "duration_sec": 4.4,
+        "gte_4s": true,
+        "used_in_pilots": 1,
+        "remaining_uses": 2,
+        "lighting_group": "bright_indoor",
+        "score": 9,
+        "teeth_visible": false,
+        "note": "Spotless text-free lifted crown volume reveal tossing hair while holding #06 comb"
+      },
+      {
+        "shot_id": "V053_C6",
+        "source_vid": "V053",
+        "role": "D",
+        "duration_sec": 4.4,
+        "gte_4s": true,
+        "used_in_pilots": 0,
+        "remaining_uses": 3,
+        "lighting_group": "bright_indoor",
+        "score": 9,
+        "teeth_visible": false,
+        "note": "Clean text-free combing of front crown hair with translucent #06 comb"
+      },
+      {
+        "shot_id": "V069_C1",
+        "source_vid": "V069",
+        "role": "H",
+        "duration_sec": 4.4,
+        "gte_4s": true,
+        "used_in_pilots": 1,
+        "remaining_uses": 2,
+        "lighting_group": "bright_indoor",
+        "score": 9,
+        "teeth_visible": false,
+        "note": "Spotless text-free instant crown root-lift comb hook finishing with #06 comb smile"
+      },
+      {
+        "shot_id": "V069_C2",
+        "source_vid": "V069",
+        "role": "D",
+        "duration_sec": 4.4,
+        "gte_4s": true,
+        "used_in_pilots": 0,
+        "remaining_uses": 3,
+        "lighting_group": "bright_indoor",
+        "score": 8,
+        "teeth_visible": false,
+        "note": "Clean text-free side and crown combing demo with #06 comb"
+      },
+      {
+        "shot_id": "V069_C4",
+        "source_vid": "V069",
+        "role": "C",
+        "duration_sec": 4.4,
+        "gte_4s": true,
+        "used_in_pilots": 0,
+        "remaining_uses": 3,
+        "lighting_group": "bright_indoor",
+        "score": 9,
+        "teeth_visible": true,
+        "note": "Spotless text-free transition from combing to upright #06 comb bristle showcase"
+      },
+      {
+        "shot_id": "V069_C5",
+        "source_vid": "V069",
+        "role": "C",
+        "duration_sec": 4.4,
+        "gte_4s": true,
+        "used_in_pilots": 1,
+        "remaining_uses": 2,
+        "lighting_group": "bright_indoor",
+        "score": 9,
+        "teeth_visible": false,
+        "note": "Spotless text-free closeup holding and pointing at translucent smoky-grey #06 comb"
+      },
+      {
+        "shot_id": "V069_C6",
+        "source_vid": "V069",
+        "role": "C",
+        "duration_sec": 4.4,
+        "gte_4s": true,
+        "used_in_pilots": 0,
+        "remaining_uses": 3,
+        "lighting_group": "bright_indoor",
+        "score": 8,
+        "teeth_visible": false,
+        "note": "Clean text-free rotating closeup of translucent #06 comb"
+      },
+      {
+        "shot_id": "V112_C1",
+        "source_vid": "V112",
+        "role": "C",
+        "duration_sec": 4.4,
+        "gte_4s": true,
+        "used_in_pilots": 0,
+        "remaining_uses": 3,
+        "lighting_group": "bright_indoor",
+        "score": 8,
+        "teeth_visible": false,
+        "note": "Clean text-free home showcase holding and tilting translucent smoky-grey #06 comb"
+      },
+      {
+        "shot_id": "V112_C2",
+        "source_vid": "V112",
+        "role": "H",
+        "duration_sec": 4.4,
+        "gte_4s": true,
+        "used_in_pilots": 1,
+        "remaining_uses": 2,
+        "lighting_group": "bright_indoor",
+        "score": 9,
+        "teeth_visible": false,
+        "note": "Spotless text-free flat bob hair hook transitioning into instant #06 root lift"
+      },
+      {
+        "shot_id": "V112_C3",
+        "source_vid": "V112",
+        "role": "C",
+        "duration_sec": 4.4,
+        "gte_4s": true,
+        "used_in_pilots": 1,
+        "remaining_uses": 2,
+        "lighting_group": "bright_indoor",
+        "score": 10,
+        "teeth_visible": true,
+        "note": "Razor-sharp text-free macro closeup of translucent #06 comb two-tier black ball-tipped teeth"
+      },
+      {
+        "shot_id": "V112_C5",
+        "source_vid": "V112",
+        "role": "C",
+        "duration_sec": 4.4,
+        "gte_4s": true,
+        "used_in_pilots": 0,
+        "remaining_uses": 3,
+        "lighting_group": "bright_indoor",
+        "score": 8,
+        "teeth_visible": false,
+        "note": "Clean handbag portability demo slipping #06 smoky-grey comb into pink mini bag"
+      },
+      {
+        "shot_id": "V112_C6",
+        "source_vid": "V112",
+        "role": "R",
+        "duration_sec": 4.4,
+        "gte_4s": true,
+        "used_in_pilots": 0,
+        "remaining_uses": 3,
+        "lighting_group": "bright_indoor",
+        "score": 7,
+        "teeth_visible": false,
+        "note": "Girl fluffs lifted short bob crown hair and smiles to camera, clean text-free"
+      },
+      {
+        "shot_id": "V125_C1",
+        "source_vid": "V125",
+        "role": "H",
+        "duration_sec": 4.4,
+        "gte_4s": true,
+        "used_in_pilots": 1,
+        "remaining_uses": 2,
+        "lighting_group": "warm_home",
+        "score": 10,
+        "teeth_visible": false,
+        "note": "Instant crown root-lift hook using translucent smoky-grey #06 comb, sharp text-free"
+      },
+      {
+        "shot_id": "V125_C2",
+        "source_vid": "V125",
+        "role": "R",
+        "duration_sec": 4.4,
+        "gte_4s": true,
+        "used_in_pilots": 1,
+        "remaining_uses": 2,
+        "lighting_group": "warm_home",
+        "score": 9,
+        "teeth_visible": false,
+        "note": "Dramatic towering fluffy crown hair volume reveal smiling to camera, completely text-free"
+      },
+      {
+        "shot_id": "V125_C3",
+        "source_vid": "V125",
+        "role": "D",
+        "duration_sec": 4.4,
+        "gte_4s": true,
+        "used_in_pilots": 0,
+        "remaining_uses": 3,
+        "lighting_group": "warm_home",
+        "score": 8,
+        "teeth_visible": false,
+        "note": "Hand sweeps #06 comb across lens then combs lifted side crown, text-free"
+      },
+      {
+        "shot_id": "V125_C4",
+        "source_vid": "V125",
+        "role": "D",
+        "duration_sec": 4.4,
+        "gte_4s": true,
+        "used_in_pilots": 1,
+        "remaining_uses": 2,
+        "lighting_group": "warm_home",
+        "score": 9,
+        "teeth_visible": false,
+        "note": "Real hand actively lifting both sides of crown roots with #06 comb, text-free"
+      },
+      {
+        "shot_id": "V125_C5",
+        "source_vid": "V125",
+        "role": "R",
+        "duration_sec": 4.4,
+        "gte_4s": true,
+        "used_in_pilots": 0,
+        "remaining_uses": 3,
+        "lighting_group": "warm_home",
+        "score": 7,
+        "teeth_visible": false,
+        "note": "Touch-up fluffing voluminous crown hair, text-free"
+      },
+      {
+        "shot_id": "V125_C6",
+        "source_vid": "V125",
+        "role": "C",
+        "duration_sec": 4.4,
+        "gte_4s": true,
+        "used_in_pilots": 1,
+        "remaining_uses": 2,
+        "lighting_group": "warm_home",
+        "score": 9,
+        "teeth_visible": true,
+        "note": "Crisp palm-backed closeup of #06 smoky-grey comb & two-tier black bristles, text-free"
+      }
+    ]
+  }
+}

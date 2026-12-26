@@ -1,0 +1,451 @@
+{
+  "sku": "volume_magic_comb_vn",
+  "sop_version": "SOP_爆款混剪_V1",
+  "status": "PLAN_PENDING_NODE_HQ_APPROVAL_DO_NOT_RENDER",
+  "live_price_anchor_note": "DISCREPANCY FLAGGED FOR RENDER-DAY LOCK: truth.json has 1pc=44K / 2pc=70K / 3pc=105K; C-shop gncn_shop_registry.json has 1pc=42K / 2pc=70K / 3pc=96K. Draft uses 44K/70K/105K (B-shop target) and will lock to exact live listing price on render day.",
+  "feasible_count_honest": 6,
+  "target_max_count": 6,
+  "videos": [
+    {
+      "video_id": "C06_V2_SOP_K1_A01",
+      "hook_type": "K1",
+      "template": "native_fullscreen",
+      "rhythm_mode": "MEDIUM",
+      "persona_id": "vn_saigon_mom",
+      "title_vi": "Tóc xẹp lép đội nón xong khỏi nhìn? Thử lược 2 tầng răng này nha #luoctaophong",
+      "estimated_total_sec": 25.5,
+      "shot_count": 6,
+      "continuous_proof_4s_shot": "V125_C4 (4.40s)",
+      "shot_ids": [
+        "V125_C1",
+        "V125_C6",
+        "V125_C4",
+        "V053_C1",
+        "V125_C5"
+      ],
+      "beats": [
+        {
+          "beat": 1,
+          "stage": "① 钩子 (0-4.2s · V125)",
+          "role": "H",
+          "top_badge": "TÓC XẸP LÉP SAU KHI ĐỘI NÓN?",
+          "relay_shot_ids": [
+            "V125_C1"
+          ],
+          "spoken_vi": "Tóc xẹp lép, đội nón bảo hiểm xong tháo ra khỏi nhìn luôn hả mấy bà?",
+          "subtitle_vi": "Tóc xẹp lép sau khi đội nón?"
+        },
+        {
+          "beat": 2,
+          "stage": "② 亮产品露双层齿 (4.2-8.4s · V125)",
+          "role": "C",
+          "relay_shot_ids": [
+            "V125_C6"
+          ],
+          "spoken_vi": "Đây là lược xám khói trong suốt với răng lược hai tầng cao thấp đầu bo tròn đen nè.",
+          "subtitle_vi": "Thân xám trong · Răng 2 tầng đầu bo tròn"
+        },
+        {
+          "beat": 3,
+          "stage": "③ 实证>=4.4s连续提拉+成果 (8.4-17.0s · 同源V125)",
+          "role": "D",
+          "relay_shot_ids": [
+            "V125_C4",
+            "V125_C2"
+          ],
+          "spoken_vi": "Đưa sát chân tóc kéo ngược nhẹ lên đỉnh đầu nha, không cần máy sấy hay keo xịt, nhìn đỉnh đầu phồng tự nhiên lên rõ hẳn liền luôn!",
+          "subtitle_vi": "Kéo nhẹ chân tóc · Đỉnh đầu phồng rõ!"
+        },
+        {
+          "beat": 4,
+          "stage": "④ 打消顾虑-便携不伤头皮 (17.0-21.2s · 手包静物V053_C1)",
+          "role": "C",
+          "relay_shot_ids": [
+            "V053_C1"
+          ],
+          "spoken_vi": "Đầu răng bo tròn chải êm da đầu không giật tóc, dáng nhỏ gọn bỏ túi xách mang đi làm đi chơi tiện lắm.",
+          "subtitle_vi": "Êm da đầu không giật tóc · Nhỏ gọn bỏ túi"
+        },
+        {
+          "beat": 5,
+          "stage": "⑤ 收口促单 (21.2-25.5s · 回归同源V125)",
+          "role": "R",
+          "relay_shot_ids": [
+            "V125_C5"
+          ],
+          "spoken_vi": "Giá bán lẻ chỉ 44K một cây, combo hai cây 70K. Nhấn giỏ hàng góc trái coi giá ưu đãi nha!",
+          "subtitle_vi": "1 cây 44K · Combo 2 cây 70K (xem giỏ hàng)"
+        }
+      ]
+    },
+    {
+      "video_id": "C06_V2_SOP_K2_A02",
+      "hook_type": "K2",
+      "template": "native_fullscreen",
+      "rhythm_mode": "MEDIUM",
+      "persona_id": "vn_genz_beauty",
+      "title_vi": "Bên chưa chải với bên chải rồi khác hẳn · Lược xám khói 2 tầng răng #luoctaophong",
+      "estimated_total_sec": 26.0,
+      "shot_count": 6,
+      "continuous_proof_4s_shot": "V053_C3 (4.40s) + V053_C4 (4.40s)",
+      "shot_ids": [
+        "V053_C6",
+        "V053_C2",
+        "V053_C3",
+        "V053_C1",
+        "V053_C5"
+      ],
+      "beats": [
+        {
+          "beat": 1,
+          "stage": "① 钩子-3秒见效 (0-4.2s · 全片100%同源V053)",
+          "role": "D",
+          "top_badge": "CHẢI MỘT ĐƯỜNG THẤY KHÁC LIỀN!",
+          "relay_shot_ids": [
+            "V053_C6"
+          ],
+          "spoken_vi": "Nhìn mái tóc này nè, bên chưa chải thì bết xẹp còn bên vừa kéo lược là nâng chân liền luôn.",
+          "subtitle_vi": "Bên chưa chải vs bên vừa nâng chân tóc"
+        },
+        {
+          "beat": 2,
+          "stage": "② 亮产品露双层齿 (4.2-8.4s · V053)",
+          "role": "C",
+          "relay_shot_ids": [
+            "V053_C2"
+          ],
+          "spoken_vi": "Bí kíp là hàng răng hai tầng cao thấp này nè, răng dài gỡ rối còn răng ngắn nâng chân tóc siêu gọn.",
+          "subtitle_vi": "Răng 2 tầng: gỡ rối + nâng chân tóc"
+        },
+        {
+          "beat": 3,
+          "stage": "③ 实证>=4.4s连续提拉 (8.4-17.2s · 同源V053)",
+          "role": "D",
+          "relay_shot_ids": [
+            "V053_C3",
+            "V053_C4"
+          ],
+          "spoken_vi": "Mấy bà cứ chia ngôi rồi luồn lược nâng sát chân tóc, chải đều từ trước ra đỉnh đầu là tóc bồng bềnh tự nhiên, nhìn mặt gọn hẳn luôn á!",
+          "subtitle_vi": "Luồn sát chân tóc · Bồng bềnh tự nhiên"
+        },
+        {
+          "beat": 4,
+          "stage": "④ 打消顾虑-收纳方便 (17.2-21.5s · V053)",
+          "role": "C",
+          "relay_shot_ids": [
+            "V053_C1"
+          ],
+          "spoken_vi": "Thân lược trong suốt gọn nhẹ bỏ vừa túi xách mini, đi ngoài đường tháo nón ra kéo vài đường là đẹp lại ngay.",
+          "subtitle_vi": "Nhỏ gọn bỏ túi · Tháo nón chải là phồng"
+        },
+        {
+          "beat": 5,
+          "stage": "⑤ 收口促单 (21.5-26.0s · 同源V053)",
+          "role": "R",
+          "relay_shot_ids": [
+            "V053_C5"
+          ],
+          "spoken_vi": "Một cây 44K, mua combo hai cây 70K tiết kiệm hơn nhiều. Bấm giỏ hàng góc trái chốt liền nha!",
+          "subtitle_vi": "1 cây 44K · Combo 2 cây 70K!"
+        }
+      ]
+    },
+    {
+      "video_id": "C06_V2_SOP_K1_A03",
+      "hook_type": "K1",
+      "template": "native_fullscreen",
+      "rhythm_mode": "MEDIUM",
+      "persona_id": "vn_saigon_bestie",
+      "title_vi": "Tóc ngắn hay tóc mỏng cứ bết sát da đầu? Thử lược 2 tầng răng xám khói #luocphangtoc",
+      "estimated_total_sec": 25.4,
+      "shot_count": 6,
+      "continuous_proof_4s_shot": "V069_C2 (4.40s)",
+      "shot_ids": [
+        "V112_C2",
+        "V112_C3",
+        "V069_C2",
+        "V053_C5",
+        "V069_C4"
+      ],
+      "beats": [
+        {
+          "beat": 1,
+          "stage": "① 钩子-短发扁塌痛点 (0-4.2s · V112)",
+          "role": "H",
+          "top_badge": "TÓC MỎNG BẾT SÁT DA ĐẦU?",
+          "relay_shot_ids": [
+            "V112_C2"
+          ],
+          "spoken_vi": "Tóc mỏng hay tóc ngắn mới gội hôm trước hôm sau đã xẹp sát da đầu hả mấy bà?",
+          "subtitle_vi": "Tóc mỏng mới gội đã xẹp sát da đầu?"
+        },
+        {
+          "beat": 2,
+          "stage": "② 亮产品微距露齿 (4.2-8.4s · V112)",
+          "role": "C",
+          "relay_shot_ids": [
+            "V112_C3"
+          ],
+          "spoken_vi": "Nhìn kỹ hai tầng răng đen đầu tròn trên thân lược xám trong nè, chạm da đầu cực êm không cào rát.",
+          "subtitle_vi": "Cận cảnh răng 2 tầng đầu bo tròn êm ái"
+        },
+        {
+          "beat": 3,
+          "stage": "③ 实证>=4.4s连续提拉 (8.4-12.8s · 同源V069)",
+          "role": "D",
+          "relay_shot_ids": [
+            "V069_C2"
+          ],
+          "spoken_vi": "Đưa sát chân tóc kéo ngược lên từng lớp nhỏ, răng hai tầng bám nhẹ nâng phồng chân tóc mà không làm rối hay đứt sợi tóc nào luôn!",
+          "subtitle_vi": "Chải mượt không rối · Nâng phồng chân tóc"
+        },
+        {
+          "beat": 4,
+          "stage": "④ 打消顾虑-自然蓬松不炸毛 (12.8-21.2s · 实拍效果对比)",
+          "role": "R",
+          "relay_shot_ids": [
+            "V053_C5",
+            "V125_C5"
+          ],
+          "spoken_vi": "Tóc tơi phồng tự nhiên, lắc đầu vẫn giữ nếp gọn gàng chứ không bị xù rối như đánh rối kiểu cũ đâu nha.",
+          "subtitle_vi": "Tóc tơi phồng tự nhiên · Không xù rối"
+        },
+        {
+          "beat": 5,
+          "stage": "⑤ 收口促单 (21.2-25.4s · 回归同源V069举梳特写)",
+          "role": "C",
+          "relay_shot_ids": [
+            "V069_C4"
+          ],
+          "spoken_vi": "Một cây 44K, combo hai cây chỉ 70K có hộp gọn gàng. Nhấn giỏ hàng góc trái chốt ngay nha!",
+          "subtitle_vi": "1 cây 44K · 2 cây 70K có hộp!"
+        }
+      ]
+    },
+    {
+      "video_id": "C06_V2_SOP_K5_A04",
+      "hook_type": "K5",
+      "template": "native_fullscreen",
+      "rhythm_mode": "MEDIUM",
+      "persona_id": "vn_hanoi_reviewer",
+      "title_vi": "Một cây để nhà, một cây bỏ túi xách · Combo 2 lược tạo phồng 70K #luoctaophong",
+      "estimated_total_sec": 25.8,
+      "shot_count": 6,
+      "continuous_proof_4s_shot": "V125_C3 (4.40s)",
+      "shot_ids": [
+        "V069_C1",
+        "V053_C2",
+        "V125_C3",
+        "V069_C5",
+        "V112_C1"
+      ],
+      "beats": [
+        {
+          "beat": 1,
+          "stage": "① 钩子-K5双场景组合 (0-4.2s · V069)",
+          "role": "H",
+          "top_badge": "1 CÂY ĐỂ NHÀ · 1 CÂY BỎ TÚI",
+          "relay_shot_ids": [
+            "V069_C1"
+          ],
+          "spoken_vi": "Một cây để bàn trang điểm ở nhà, một cây bỏ túi xách đi làm, lúc nào tóc cũng phồng gọn gàng luôn!",
+          "subtitle_vi": "1 cây để nhà · 1 cây bỏ túi xách!"
+        },
+        {
+          "beat": 2,
+          "stage": "② 亮产品露双层齿 (4.2-8.4s · V053)",
+          "role": "C",
+          "relay_shot_ids": [
+            "V053_C2"
+          ],
+          "spoken_vi": "Lược xám khói trong suốt với thiết kế răng hai tầng cao thấp, vừa gỡ rối vừa nâng chân tóc nhanh gọn.",
+          "subtitle_vi": "Lược xám khói · Răng 2 tầng nâng phồng"
+        },
+        {
+          "beat": 3,
+          "stage": "③ 实证>=4.4s连续提拉 (8.4-12.8s · V125)",
+          "role": "D",
+          "relay_shot_ids": [
+            "V125_C3"
+          ],
+          "spoken_vi": "Chải nhẹ từ chân tóc bên mai lên đỉnh đầu, vài đường đơn giản là phần mái bồng lên trông mặt thanh thoát hẳn.",
+          "subtitle_vi": "Vài đường đơn giản · Đỉnh tóc bồng rõ"
+        },
+        {
+          "beat": 4,
+          "stage": "④ 打消顾虑-材质顺滑 (12.8-21.4s · V069+V112_C3露齿微距)",
+          "role": "C",
+          "relay_shot_ids": [
+            "V069_C5",
+            "V112_C3"
+          ],
+          "spoken_vi": "Thân nhựa dày dặn cầm chắc tay, đầu răng bo tròn êm ái không gây đau rát da đầu, dễ vệ sinh sạch sẽ.",
+          "subtitle_vi": "Thân chắc tay · Đầu răng bo tròn êm ái"
+        },
+        {
+          "beat": 5,
+          "stage": "⑤ 收口促单 (21.4-25.8s · V112)",
+          "role": "C",
+          "relay_shot_ids": [
+            "V112_C1"
+          ],
+          "spoken_vi": "Lẻ 44K một cây, lấy luôn combo hai cây chỉ 70K tiết kiệm hơn hẳn. Bấm giỏ hàng góc trái đặt liền nha!",
+          "subtitle_vi": "Lẻ 44K · Combo 2 cây chỉ 70K!"
+        }
+      ]
+    },
+    {
+      "video_id": "C06_V2_SOP_K2_B1_05",
+      "hook_type": "K2",
+      "template": "half_card_teal",
+      "rhythm_mode": "FAST",
+      "persona_id": "vn_saigon_bestie",
+      "title_vi": "Lược tạo phồng 2 tầng răng xám khói · 1 cây 44K | 2 cây 70K #luoctaophong",
+      "estimated_total_sec": 24.4,
+      "shot_count": 6,
+      "continuous_proof_4s_shot": "V053_C4 (4.40s)",
+      "half_card": {
+        "badge": "LƯỢC XÁM KHÓI · 2 TẦNG RĂNG",
+        "headline": "NÂNG PHỒNG CHÂN TÓC TỰ NHIÊN — KHÔNG CẦN MÁY SẤY!",
+        "bullets": [
+          "Răng 2 tầng đầu bo tròn êm da đầu · Không giật rối tóc",
+          "Thân trong nhỏ gọn bỏ túi xách · Tiện dùng mọi lúc"
+        ],
+        "price_line": "SALE 50%: 1 CÂY 44K  |  2 CÂY 70K  |  3 CÂY 105K"
+      },
+      "shot_ids": [
+        "V125_C1",
+        "V069_C4",
+        "V053_C4",
+        "V069_C6",
+        "V112_C1"
+      ],
+      "beats": [
+        {
+          "beat": 1,
+          "stage": "① 钩子 (0-3.8s · V125)",
+          "role": "H",
+          "relay_shot_ids": [
+            "V125_C1"
+          ],
+          "spoken_vi": "Tóc xẹp bết cứ chải ngược một đường là đỉnh đầu phồng lên rõ liền nè mấy bà!",
+          "subtitle_vi": "Chải ngược 1 đường · Phồng rõ liền!"
+        },
+        {
+          "beat": 2,
+          "stage": "② 亮产品露齿 (3.8-7.8s · V069)",
+          "role": "C",
+          "relay_shot_ids": [
+            "V069_C4"
+          ],
+          "spoken_vi": "Em lược xám khói hai tầng răng đen bo tròn này vừa gỡ rối vừa nâng chân tóc siêu gọn.",
+          "subtitle_vi": "Răng 2 tầng bo tròn · Gỡ rối + nâng chân"
+        },
+        {
+          "beat": 3,
+          "stage": "③ 实证>=4.4s连续提拉 (7.8-12.2s · V053)",
+          "role": "D",
+          "relay_shot_ids": [
+            "V053_C4"
+          ],
+          "spoken_vi": "Cứ luồn sát chân tóc kéo nhẹ ra trước là phần đỉnh đầu bồng bềnh tự nhiên, không tốn công sấy tạo kiểu.",
+          "subtitle_vi": "Kéo sát chân tóc · Không cần máy sấy"
+        },
+        {
+          "beat": 4,
+          "stage": "④ 打消顾虑-随身便携 (12.2-20.2s · V069+V112_C5入包)",
+          "role": "C",
+          "relay_shot_ids": [
+            "V069_C6",
+            "V112_C5"
+          ],
+          "spoken_vi": "Nhỏ gọn nhét vừa túi mini mang theo cả ngày, tháo nón bảo hiểm ra chải vài giây là tóc gọn đẹp lại ngay.",
+          "subtitle_vi": "Nhét vừa túi mini · Tháo nón chải là đẹp"
+        },
+        {
+          "beat": 5,
+          "stage": "⑤ 收口促单 (20.2-24.4s · V112)",
+          "role": "C",
+          "relay_shot_ids": [
+            "V112_C1"
+          ],
+          "spoken_vi": "Một cây chỉ 44K, combo hai cây 70K, ba cây 105K. Bấm giỏ hàng góc trái chốt liền nha!",
+          "subtitle_vi": "1 cây 44K · 2 cây 70K · 3 cây 105K!"
+        }
+      ]
+    },
+    {
+      "video_id": "C06_V2_SOP_K5_A06_OR_B2PILOT",
+      "hook_type": "K5",
+      "template": "native_fullscreen",
+      "template_note": "SOP Section 4: currently slotted as Native A; if node_hq approves adding B2 (top-65% real video + bottom-35% gradient copy above Y=910) to step4_render_v2.py before Step 2 render, this 6th slot becomes the single B2 pilot for Boss review.",
+      "rhythm_mode": "MEDIUM",
+      "persona_id": "vn_saigon_mom",
+      "title_vi": "Combo 2 lược xám khói 70K · Để nhà 1 cây bỏ cốp xe 1 cây tiện lắm #luoctaophong",
+      "estimated_total_sec": 25.6,
+      "shot_count": 6,
+      "continuous_proof_4s_shot": "V053_C3 (4.40s) + V125_C3 (4.40s)",
+      "shot_ids": [
+        "V112_C2",
+        "V125_C6",
+        "V053_C3",
+        "V112_C5",
+        "V112_C6"
+      ],
+      "beats": [
+        {
+          "beat": 1,
+          "stage": "① 钩子-K5痛点+双备 (0-4.2s · V112)",
+          "role": "H",
+          "top_badge": "COMBO 2 CÂY CHỈ 70K!",
+          "relay_shot_ids": [
+            "V112_C2"
+          ],
+          "spoken_vi": "Hay đội nón bảo hiểm tóc cứ xẹp sát mặt thì sắm luôn combo hai cây lược này tiện cực kỳ!",
+          "subtitle_vi": "Tóc xẹp sau đội nón? Sắm combo 2 cây!"
+        },
+        {
+          "beat": 2,
+          "stage": "② 亮产品露双层齿 (4.2-8.4s · V125)",
+          "role": "C",
+          "relay_shot_ids": [
+            "V125_C6"
+          ],
+          "spoken_vi": "Thân lược xám trong mờ đẹp gọn, răng lược hai tầng cao thấp đầu tròn chải cực kỳ êm tay.",
+          "subtitle_vi": "Xám trong mờ · Răng 2 tầng đầu tròn êm"
+        },
+        {
+          "beat": 3,
+          "stage": "③ 实证>=4.4s连续提拉 (8.4-12.8s · V053)",
+          "role": "D",
+          "relay_shot_ids": [
+            "V053_C3"
+          ],
+          "spoken_vi": "Luồn răng lược sát chân tóc kéo ngược lên nhẹ nhàng là đỉnh đầu dựng phồng tự nhiên liền luôn.",
+          "subtitle_vi": "Luồn sát chân tóc · Dựng phồng tự nhiên"
+        },
+        {
+          "beat": 4,
+          "stage": "④ 打消顾虑-包内便携实拍 (12.8-21.2s · V125_C3+V112_C5)",
+          "role": "C",
+          "relay_shot_ids": [
+            "V125_C3",
+            "V112_C5"
+          ],
+          "spoken_vi": "Chải mượt cả hai bên mai không giật tóc, dùng xong cất gọn vô túi xách nhỏ mang đi làm đi chơi cực tiện.",
+          "subtitle_vi": "Không giật tóc · Cất gọn túi xách nhỏ"
+        },
+        {
+          "beat": 5,
+          "stage": "⑤ 收口促单 (21.2-25.6s · 回归同源V112)",
+          "role": "R",
+          "relay_shot_ids": [
+            "V112_C6"
+          ],
+          "spoken_vi": "Một cây 44K, lấy combo hai cây chỉ 70K chia nhau xài siêu hời. Bấm giỏ hàng góc trái chốt nha!",
+          "subtitle_vi": "1 cây 44K · Combo 2 cây chỉ 70K!"
+        }
+      ]
+    }
+  ]
+}

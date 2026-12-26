@@ -1,0 +1,12 @@
+{
+  "order_id": "ORD_20261226_002",
+  "delivered_at": "2026-12-26 23:38:19 UTC+7",
+  "delivered_by": "node_exec",
+  "summary": "ORD_002只读核实交卷（0新增群发）：1) B店12-26全量确认20批×50=1,000人(17:00报800后17:32/18:32各发100)，附20条真实Invitation ID及近7日建联与离线漏斗(已如实注明offline口径边界)；2) WF3H滑块完整时间线(12-24 22:17与12-25 11:32旧DOM表单触发即熔断+3h冷静，切turbo_api后12-26全日0滑块，现已按令不加量不重试)；3) Zalo逐日漏斗(187申请/46通过推送/22回链/6位@ID)，并新增OPT_OUT_RE+opt_out_creators拒绝/停止永久屏蔽硬锁(test_58通过，58/58 PASS)；4) 抽样12条自动回复全打码，6/6商品ID与C店台账100%一致；5) C店ads_touched=false且20/20批全部老板手审免样。",
+  "evidence_files": [
+    "hq_command_bus/02_deliveries/ORD_20261226_002/ORD_20261226_002_REPORT.md",
+    "hq_command_bus/02_deliveries/ORD_20261226_002/ord002_evidence_pack.json"
+  ],
+  "rsi_evolution_ref": "",
+  "status": "PENDING_QA"
+}

@@ -1,0 +1,84 @@
+{
+  "sku": "nano_hair_remover_vn",
+  "sop_version": "SOP_爆款混剪_V1",
+  "status": "PLAN_PENDING_NODE_HQ_APPROVAL_DO_NOT_RENDER",
+  "live_price_anchor_note": "1 cái 64K / Combo 2 cái 107K (verified against B/C shop live listing & truth.json; re-check on render day)",
+  "feasible_count_honest": 1,
+  "target_max_count": 6,
+  "shortfall_reason": "Only 10 clean zero-watermark shots have remaining uses (22 total rem uses) and only 2 shots >=4s (M_V077_04 4.2s, M_V077_05 4.1s). Any 2nd 6-shot video would violate pairwise <=1 shared shot rule (6+6-10=2). Needs ~30-50 new clean zero-watermark matte-white raw videos (incl. faucet rinse & 2pc hold) before producing remaining 5.",
+  "videos": [
+    {
+      "video_id": "N8_V2_SOP_K1_A01",
+      "hook_type": "K1",
+      "template": "native_fullscreen",
+      "rhythm_mode": "MEDIUM",
+      "persona_id": "vn_genz_beauty",
+      "title_vi": "Cạo hoài vẫn rát? Thử đá thủy tinh nano xoay nhẹ kiểu này xem #dataylongnano",
+      "estimated_total_sec": 23.8,
+      "shot_count": 7,
+      "continuous_proof_4s_shot": "M_V077_04 (4.20s)",
+      "shot_ids": [
+        "M_V078_01",
+        "M_V078_02",
+        "M_V077_04",
+        "M_V077_02",
+        "M_V078_05"
+      ],
+      "beats": [
+        {
+          "beat": 1,
+          "stage": "① 钩子 (0-3.4s)",
+          "role": "H",
+          "top_badge": "CẠO HOÀI VẪN RÁT?",
+          "relay_shot_ids": [
+            "M_V078_01"
+          ],
+          "spoken_vi": "Cạo hoài mà da vẫn rát với nổi mẩn hả mấy bà? Coi em đá trắng này thử nè.",
+          "subtitle_vi": "Cạo hoài mà da vẫn rát?"
+        },
+        {
+          "beat": 2,
+          "stage": "② 亮产品 (3.4-6.8s)",
+          "role": "C",
+          "relay_shot_ids": [
+            "M_V078_02"
+          ],
+          "spoken_vi": "Đây là đá thủy tinh nano trắng nhám mịn, cầm vừa tay, không lưỡi dao không điện luôn nha.",
+          "subtitle_vi": "Đá thủy tinh nano · Cầm vừa tay"
+        },
+        {
+          "beat": 3,
+          "stage": "③ 实证含>=4s连续镜 (6.8-15.2s · 同源V077)",
+          "role": "D",
+          "relay_shot_ids": [
+            "M_V077_04",
+            "M_V077_05"
+          ],
+          "spoken_vi": "Da khô nha, xoay nhẹ tay theo vòng tròn đừng đè mạnh. Nhìn chỗ vừa xoay với chỗ chưa xoay khác hẳn liền luôn, lông gom gọn trên mặt đá nè!",
+          "subtitle_vi": "Da khô · Xoay nhẹ · Không đè mạnh"
+        },
+        {
+          "beat": 4,
+          "stage": "④ 打消顾虑-怕疼 (15.2-18.6s)",
+          "role": "D",
+          "relay_shot_ids": [
+            "M_V077_02"
+          ],
+          "spoken_vi": "Lần đầu cứ thử một vùng nhỏ trước cho quen lực tay, mặt kính mịn nên êm lắm, xài xong rửa nước cất thôi.",
+          "subtitle_vi": "Thử vùng nhỏ trước · Rửa nước là sạch"
+        },
+        {
+          "beat": 5,
+          "stage": "⑤ 收口促单 (18.6-23.8s · 回归同源V078)",
+          "role": "R",
+          "relay_shot_ids": [
+            "M_V078_05",
+            "M_V078_04"
+          ],
+          "spoken_vi": "Một cái sáu mươi bốn ngàn, combo hai cái một trăm lẻ bảy ngàn. Bấm giỏ hàng góc trái coi nha!",
+          "subtitle_vi": "1 cái 64K · Combo 2 cái 107K"
+        }
+      ]
+    }
+  ]
+}

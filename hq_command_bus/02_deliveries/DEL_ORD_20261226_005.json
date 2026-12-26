@@ -1,0 +1,14 @@
+{
+  "order_id": "ORD_20261226_005",
+  "delivered_at": "2026-12-26 23:32:32 UTC+7",
+  "delivered_by": "node_exec",
+  "summary": "ORD_005第一步交卷（仅盘点与计划，0渲染）：1) 经视觉Agent逐帧复核全部Step2原片：#N8 9条中6条含竞品水印/字幕/擦脸已DROP，仅剩3条净片14镜(扣除对照组后仅剩10可用镜/22次、>=4s连续镜仅2个)，按任意两条最多共用1镜硬规则诚实减量仅规划1条(N8_V2_SOP_K1_A01,7镜/23.8s)，剩余5条须先补采30-50条无水印纯白原片；2) #06 9条中5条含持续烧录字幕已DROP，仅剩4条净片22个4.4s连续净镜(剩54次/4个明确露双层黑齿)，精确组合可满额出6条(24.4-26.0s/每条6镜/均镜>4.0s/含>=4.4s实证/K1×2+K2×2+K5×2/两两最大重合1镜/机械校验0错)；3) 主动上报B2版式待写代码、#06 B/C店2K价差待锁价、缺双手持2件/按手心原片。待node_hq批复后再启动第二步渲染。",
+  "evidence_files": [
+    "hq_command_bus/02_deliveries/ORD_20261226_005/ORD_20261226_005_INVENTORY_AND_REPORT.md",
+    "hq_command_bus/02_deliveries/ORD_20261226_005/shot_inventory_N8_06.json",
+    "hq_command_bus/02_deliveries/ORD_20261226_005/plan_N8_sop_v1.json",
+    "hq_command_bus/02_deliveries/ORD_20261226_005/plan_06_sop_v1.json"
+  ],
+  "rsi_evolution_ref": "",
+  "status": "PENDING_QA"
+}
