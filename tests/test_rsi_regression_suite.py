@@ -1110,6 +1110,36 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         a4, _, _ = zdaem._classify_and_build_reply("Lữ Thị Chung", "Dạ được ạ", {"matched_links_sent": {}})
         self.assertEqual(a4, "ignore_polite")
 
+    def test_48_zalo_1215_intents_hc_d01_no_red_net_and_c_pool_refilled(self):
+        """RSI 12:15 self-heal (2026-12-26):
+        1) Zalo daemon matches 'Dạ e gửi yc rồi mình shop duyệt ạ' -> confirm_review,
+           'Shop của mình bán về sản phẩm nào ạ' -> matched_links,
+           'Em thấy sản phẩm rùi ạ' -> faq_reply next-step nudge.
+        2) wf29e HC_D01_RED_NET_BACTERIA must NOT mention 'lưới đỏ' (prevents 07b AUDIO_VISUAL_MISMATCH).
+        3) wf_c_shop_ops_guard.A_CREATOR_POOLS includes refilled wave4 practical KOC pool (no 10B+ celebs)."""
+        import gncn_zalo_instant_reply_daemon as zdaem
+        import wf29e_half_card_remix_studio as wf29e
+        import wf_c_shop_ops_guard as cguard
+
+        a1, _, _ = zdaem._classify_and_build_reply("Lữ Thị Chung", "Dạ e gửi yc rồi mình shop duyệt ạ", {"matched_links_sent": {}})
+        self.assertEqual(a1, "confirm_review")
+
+        a2, m2, nums2 = zdaem._classify_and_build_reply("Kim Ngọc", "Shop của mình bán về sản phẩm nào ạ", {"matched_links_sent": {}})
+        self.assertEqual(a2, "matched_links")
+        self.assertEqual(nums2, [1, 2, 3, 4, 5, 6])
+        self.assertIn("https://", m2)
+
+        a3, m3, _ = zdaem._classify_and_build_reply("Phan Mỹ Tâm", "Em thấy sản phẩm rùi ạ", {"matched_links_sent": {"Phan Mỹ Tâm": {"nums": [1, 2, 3, 4, 5, 6]}}})
+        self.assertEqual(a3, "faq_reply")
+        self.assertIn("@ID", m3)
+
+        d01 = [p for p in wf29e.HALF_CARD_PACKS["dishcloth_zero_vn"] if p["id"] == "HC_D01_RED_NET_BACTERIA"][0]
+        blob = " ".join(d01["sublines"] + d01["beats"] + [d01["caption_vi"]]).lower()
+        self.assertNotIn("lưới đỏ", blob)
+
+        pool_names = [p.name for p in cguard.A_CREATOR_POOLS]
+        self.assertIn("gncn_store_a_wave4_high_gmv_250.json", pool_names)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

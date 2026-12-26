@@ -148,7 +148,13 @@ def _classify_and_build_reply(cname: str, last_in: str, ledger: dict) -> tuple[s
             tl = tok.lower()
             if ("_" in tl or re.search(r"\d", tl)) and tl not in {"tiktok", "http", "https", "www", "zalo", "shop", "0d", "15", "7"} and not tl.startswith(("http", "www.")):
                 handles.append(tok)
-    applied = any(k in low for k in ("đã gửi", "da gui", "đăng ký rồi", "dang ky roi", "bấm rồi", "bam roi", "yêu cầu rồi", "yeu cau roi", "duyệt giúp", "duyet giup", "id của e", "id em", "id của mình", "id cua minh", "id mình", "id minh", "kênh em", "kenh em", "kênh mình", "kenh minh", "tiktok.com/@"))
+    applied = any(k in low for k in (
+        "đã gửi", "da gui", "gửi yc", "gui yc", "gửi yêu cầu", "gui yeu cau",
+        "shop duyệt", "shop duyet", "duyệt giúp", "duyet giup", "duyệt ạ", "duyet a",
+        "đăng ký rồi", "dang ky roi", "bấm rồi", "bam roi", "yêu cầu rồi", "yeu cau roi",
+        "id của e", "id em", "id của mình", "id cua minh", "id mình", "id minh",
+        "kênh em", "kenh em", "kênh mình", "kenh minh", "tiktok.com/@",
+    ))
     if handles or applied:
         _record_vip(cname, clean, handles)
         msg = (
@@ -234,11 +240,23 @@ def _classify_and_build_reply(cname: str, last_in: str, ledger: dict) -> tuple[s
         )
         return "faq_reply", msg, []
 
-    # 5) Product catalog / link / reference interest ('tham khảo', 'sản phẩm là gì', 'sản phẩm gì', 'spham gì', 'mặt hàng nào', 'xin link', 'gửi sản phẩm', 'link của shop', 'xem trc')
+    # 4e) Creator confirms they can now see the products ('Em thấy sản phẩm rùi ạ', 'thấy rồi ạ')
+    if any(k in low for k in (
+        "thấy sản phẩm", "thay san pham", "thấy sp", "thay sp", "thấy link rồi", "thay link roi",
+        "thấy rồi ạ", "thấy rùi", "thay roi a", "thay rui",
+    )):
+        msg = (
+            "Tuyệt vời quá chị ơi ❤️ Chị ưng mã nào cứ bấm trực tiếp Yêu cầu mẫu miễn phí 0Đ trên TikTok Shop "
+            "(gộp 2–6 mã gửi chung 1 kiện được luôn ạ), bấm xong nhắn em @ID kênh TikTok để quản lý bên em vào duyệt gửi nhanh từ kho Bình Dương ngay nha ✨"
+        )
+        return "faq_reply", msg, []
+
+    # 5) Product catalog / link / reference interest ('tham khảo', 'sản phẩm nào', 'sản phẩm là gì', 'sản phẩm gì', 'spham gì', 'mặt hàng nào', 'xin link', 'gửi sản phẩm', 'link của shop', 'xem trc')
     if any(k in low for k in (
         "quan tâm", "quan tam", "nhận mẫu", "nhan mau", "xin mẫu", "xin mau", "đăng ký", "dang ky",
         "ok shop", "dạ gửi", "gui e", "gửi e", "gửi chị", "gui chi", "cho e", "cho mình", "cho minh",
-        "tham khảo", "tham khao", "sản phẩm là gì", "san pham la gi", "sp là gì", "sp la gi",
+        "tham khảo", "tham khao", "sản phẩm nào", "san pham nao", "bán về", "ban ve",
+        "sản phẩm là gì", "san pham la gi", "sp là gì", "sp la gi",
         "sản phẩm gì", "san pham gi", "spham", "sp gì", "sp gi", "bán gì", "ban gi", "bán những gì",
         "mặt hàng", "mat hang", "xin link", "gửi link", "gui link", "gửi sản phẩm", "gui san pham",
         "xem mẫu", "xem mau", "có những gì", "co nhung gi", "mẫu nào", "mau nao", "link vs", "link với",

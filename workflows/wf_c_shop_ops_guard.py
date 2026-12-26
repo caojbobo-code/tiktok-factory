@@ -52,6 +52,7 @@ A_CREATOR_POOLS = [
     ROOT / "config" / "gncn_store_a_beauty_home_next150.json",
     ROOT / "config" / "gncn_store_a_razor_top100.json",
     ROOT / "config" / "gncn_beauty_home_gmv_desc_pool.json",
+    ROOT / "config" / "gncn_store_a_wave4_high_gmv_250.json",
 ]
 
 

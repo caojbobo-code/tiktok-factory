@@ -213,19 +213,19 @@ HALF_CARD_PACKS: dict[str, list[dict[str, Any]]] = {
             "headline": "ĐỪNG ĐỂ BÚI RỬA BÁT THÀNH Ổ VI KHUẨN",
             "highlight_words": [],
             "sublines": [
-                "• Bỏ ngay miếng lưới đỏ & mút cũ bám cơm canh ẩm mốc hôi nhớt",
+                "• Bỏ ngay mút rửa bát & khăn cũ bám cơm canh ẩm mốc hôi nhớt",
                 "• Khăn lưới bạc 1 lớp dệt mịn xả nước trôi sạch dầu, nhanh khô 0 mùi",
                 "• Set 10 miếng 19K · 20 miếng 34K · 50 miếng chỉ 65K siêu hời!",
             ],
             "persona_id": "vn_saigon_mom",
             "beats": [
-                "Các vợ ơi, cứ bỏ ngay cái lưới đỏ với miếng mút cũ bám đầy cặn thức ăn nhớt hôi trong bếp đi nha, để lâu vi khuẩn nấm mốc sinh sôi nguy hiểm lắm!",
+                "Các vợ ơi, cứ bỏ ngay miếng mút rửa bát cũ bám đầy cặn thức ăn nhớt hôi trong bếp đi nha, để lâu vi khuẩn nấm mốc sinh sôi nguy hiểm lắm!",
                 "Các vợ chuyển sang dùng khăn lưới bạc một lớp dệt mịn viền khóa cạnh này nè, một set mười miếng mà có mỗi mười chín ca thôi.",
                 "Bề mặt lưới ánh bạc cọ tới đâu sạch bóng xoong nồi cháy khét tới đó mà không xước chảo chống dính, rửa xong xả nước một phát trôi tuột dầu mỡ phơi siêu nhanh khô.",
                 "Mười miếng mười chín ca, hai mươi miếng ba mươi tư ca, năm mươi miếng chỉ sáu mươi lăm ca thôi. Vợ nào cần săn luôn ở giỏ hàng nha, kẻo lát về giá lại uổng đó!",
             ],
-            "caption_vi": "Đã rửa sạch nhanh khô mà còn rẻ nữa, bỏ lưới đỏ đổi khăn lưới bạc liền đi mấy bà ơi #khanruachen #miengruabat #meobep",
-            "caption_zh": "扔掉发臭红网兜！1层密织银丝洗碗布不挂油不伤锅10片19K/20片34K",
+            "caption_vi": "Đã rửa sạch nhanh khô mà còn rẻ nữa, bỏ mút cũ đổi khăn lưới bạc liền đi mấy bà ơi #khanruachen #miengruabat #meobep",
+            "caption_zh": "扔掉发臭旧海绵！1层密织银丝洗碗布不挂油不伤锅10片19K/20片34K",
         },
         {
             "id": "HC_D02_TEAL_TOP_KITCHEN",
