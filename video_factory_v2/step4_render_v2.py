@@ -44,6 +44,7 @@ from config import (
     UI_SAFE_SUB_X_RIGHT,
     UI_SAFE_SUB_Y_BOT,
     UI_SAFE_SUB_Y_TOP,
+    WORKSPACE_ROOT,
     ensure_vault_dirs,
     get_gemini_api_key,
     load_truth,
@@ -51,13 +52,46 @@ from config import (
 )
 
 
+_VOICE_BANK_PATH = WORKSPACE_ROOT / "config" / "vn_voice_bank.json"
+
 _TTS_BACKUP_STUDIO = {
-    "vi-vn-assistant-8": "Leda",
-    "vi-vn-csagent-4": "Zephyr",
-    "vi-vn-advisor-6": "Kore",
-    "vi-vn-assistant-4": "Aoede",
+    "vn_saigon_mom": "Aoede",
+    "vn_saigon_bestie": "Kore",
+    "vn_genz_beauty": "Zephyr",
+    "vn_hanoi_reviewer": "Leda",
+    "vn_husband_tester": "Puck",
+    "vn_warehouse_boss": "Charon",
     "vi-vn-training-5": "Aoede",
+    "vi-vn-tutor-1": "Kore",
+    "vi-vn-csagent-4": "Zephyr",
+    "vi-vn-assistant-4": "Leda",
 }
+
+
+def resolve_voice_persona(spec: dict) -> dict:
+    """Hard-bind Boss's locked `config/vn_voice_bank.json` personas (Saigon Mom / Fast Bestie / GenZ Beauty / etc.)."""
+    pid = str(spec.get("persona_id") or "").strip()
+    if _VOICE_BANK_PATH.exists():
+        bank = json.loads(_VOICE_BANK_PATH.read_text(encoding="utf-8"))
+        personas = bank.get("personas") or []
+        if pid:
+            for p in personas:
+                if p.get("id") == pid:
+                    return p
+        # Fallback match by explicit voice_id if present in bank
+        vid = str(spec.get("voice_id") or "").strip()
+        for p in personas:
+            if p.get("gemini_voice") == vid:
+                return p
+        if personas:
+            return personas[0]
+    return {
+        "id": pid or "vn_saigon_mom",
+        "name_zh": "西贡宝妈 · Chị Lan",
+        "gemini_voice": spec.get("voice_id") or "vi-vn-training-5",
+        "style_en": spec.get("voice_style") or "natural friendly Southern Vietnamese TikTok review, warm and lively crisp pace",
+        "speed_factor": 1.08,
+    }
 
 
 async def _edge_tts_to_mp3(text: str, voice: str, rate: str, pitch: str, out_mp3: Path) -> None:
@@ -81,7 +115,7 @@ def _call_gemini_interactions_tts(api_key: str, model: str, voice: str, text: st
     req = urllib.request.Request(
         "https://generativelanguage.googleapis.com/v1beta/interactions",
         data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+        headers={"Content-Type": "application/json", "x-goog-api-key": api_key, "Connection": "close"},
         method="POST",
     )
     with opener.open(req, timeout=50) as resp:
@@ -96,40 +130,92 @@ def _call_gemini_interactions_tts(api_key: str, model: str, voice: str, text: st
     raise RuntimeError(f"Gemini TTS ({model}) returned no audio: {str(data)[:220]}")
 
 
-def _tts_beat(text: str, voice_id: str, style: str, out_wav: Path) -> tuple[float, str]:
-    """4-Tier Resilient Vietnamese TTS Cascade:
-      1) gemini-3.8-flash-lite-tts (native vi-vn)
-      2) gemini-3.8-flash-tts      (separate quota bucket, native vi-vn)
-      3) gemini-2.5-flash-preview-tts (separate quota bucket, studio voice)
-      4) edge-tts vi-VN-HoaiMyNeural (zero-fail neural backup)
-    Normalizes output cleanly to -14 LUFS mono 44.1kHz WAV.
+def _call_gemini25_generate_tts(api_key: str, model: str, voice: str, text: str) -> bytes:
+    """Official classic generateContent endpoint for gemini-2.5-flash-preview-tts (separate quota bucket!)."""
+    opener = urllib.request.build_opener(
+        urllib.request.ProxyHandler({"http": DEFAULT_PROXY, "https": DEFAULT_PROXY})
+    )
+    payload = {
+        "contents": [{"parts": [{"text": f"Đọc tự nhiên giọng miền Nam Việt Nam, nhịp nhanh gọn lôi cuốn như review TikTok: {text}"}]}],
+        "generationConfig": {
+            "responseModalities": ["AUDIO"],
+            "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}},
+        },
+    }
+    req = urllib.request.Request(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json", "x-goog-api-key": api_key, "Connection": "close"},
+        method="POST",
+    )
+    with opener.open(req, timeout=50) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    for cand in data.get("candidates") or []:
+        for part in (cand.get("content") or {}).get("parts") or []:
+            inline = part.get("inlineData") or {}
+            if inline.get("data"):
+                return base64.b64decode(inline["data"])
+    raise RuntimeError(f"Gemini 2.5 generateContent TTS returned no audio: {str(data)[:220]}")
+
+
+def _tts_beat(
+    text: str,
+    persona: dict,
+    out_wav: Path,
+    is_hook: bool = False,
+    allow_edge_fallback: bool = False,
+) -> tuple[float, str]:
+    """Strict Google Gemini Native `vi-VN` TTS bound to Boss's locked `vn_voice_bank.json`:
+      1) gemini-3.8-flash-tts      (native vi-VN, Boss locked persona, with polite RPM backoff)
+      2) gemini-3.8-flash-lite-tts (separate quota bucket, native vi-VN)
+      3) gemini-2.5-flash-preview-tts (classic :generateContent endpoint, separate quota bucket)
+    NEVER silently falls back to robotic edge-tts unless `allow_edge_fallback=True`.
+    Applies authentic UGC phone-mic EQ + compressor + dynamic snappy `atempo` (no slow dragging!).
     """
     if out_wav.exists() and out_wav.stat().st_size > 12_000:
-        return _wav_duration(out_wav), "cached"
+        return _wav_duration(out_wav), f"cached:{persona.get('id')}"
 
     api_key = get_gemini_api_key()
     raw_wav = out_wav.with_suffix(".raw.wav")
     engine_used = ""
 
-    studio_v = _TTS_BACKUP_STUDIO.get(voice_id, "Aoede")
+    voice_id = str(persona.get("gemini_voice") or "vi-vn-training-5")
+    style = str(persona.get("style_en") or "natural warm Southern Vietnamese TikTok review, snappy upbeat pace")
+    if is_hook:
+        style = f"{style}, energetic scroll-stopping hook delivery"
+    studio_v = _TTS_BACKUP_STUDIO.get(persona.get("id", ""), _TTS_BACKUP_STUDIO.get(voice_id, "Aoede"))
+
     tiers = [
-        ("gemini-3.8-flash-tts", voice_id, style),
-        (GEMINI_TTS_MODEL, voice_id, style),
-        ("gemini-2.5-flash-preview-tts", studio_v, style),
+        ("interactions", "gemini-3.8-flash-tts", voice_id, style),
+        ("interactions", GEMINI_TTS_MODEL, voice_id, style),
+        ("generate_content", "gemini-2.5-flash-preview-tts", studio_v, style),
     ]
     raw_bytes = None
-    for mod, vname, st in tiers:
-        try:
-            raw_bytes = _call_gemini_interactions_tts(api_key, mod, vname, text, st)
-            engine_used = f"{mod}:{vname}"
+    last_err = ""
+    for retry_round in range(3):
+        for api_kind, mod, vname, st in tiers:
+            try:
+                if api_kind == "interactions":
+                    raw_bytes = _call_gemini_interactions_tts(api_key, mod, vname, text, st)
+                else:
+                    raw_bytes = _call_gemini25_generate_tts(api_key, mod, vname, text)
+                engine_used = f"{mod}:{vname}({persona.get('id')})"
+                time.sleep(2.2)  # Polite pacing to respect RPM smoothly
+                break
+            except urllib.error.HTTPError as e:
+                last_err = f"HTTP {e.code} on {mod}"
+                if e.code == 429:
+                    print(f"    [TTS 429] {mod} RPM pause -> trying next Google Gemini tier...")
+                    time.sleep(2.0)
+                    continue
+                print(f"    [TTS HTTP {e.code}] {mod} -> trying next Google Gemini tier...")
+            except Exception as e:
+                last_err = f"{mod}: {e}"
+                print(f"    [TTS err] {mod}: {e} -> trying next Google Gemini tier...")
+        if raw_bytes:
             break
-        except urllib.error.HTTPError as e:
-            if e.code == 429:
-                print(f"    [TTS 429] {mod} rate-limited -> cascading to next tier...")
-                continue
-            print(f"    [TTS HTTP {e.code}] {mod} -> cascading...")
-        except Exception as e:
-            print(f"    [TTS err] {mod}: {e} -> cascading...")
+        print("    [TTS RPM cooldown] Sleeping 14s before round-2 Google Gemini retry...")
+        time.sleep(14.0)
 
     if raw_bytes:
         if raw_bytes[:4] == b"RIFF":
@@ -140,37 +226,38 @@ def _tts_beat(text: str, voice_id: str, style: str, out_wav: Path) -> tuple[floa
                 wf.setsampwidth(2)
                 wf.setframerate(24000)
                 wf.writeframes(raw_bytes)
-    else:
-        # Tier 4: Edge-TTS neural Vietnamese fallback
+    elif allow_edge_fallback:
         tmp_mp3 = out_wav.with_suffix(".edge.mp3")
-        asyncio.run(_edge_tts_to_mp3(text, "vi-VN-HoaiMyNeural", "+12%", "+2Hz", tmp_mp3))
+        asyncio.run(_edge_tts_to_mp3(text, "vi-VN-HoaiMyNeural", "+15%", "+2Hz", tmp_mp3))
         subprocess.run(
             [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(tmp_mp3), "-ar", "44100", "-ac", "1", str(raw_wav)],
             check=True,
         )
         tmp_mp3.unlink(missing_ok=True)
         engine_used = "edge-tts:vi-VN-HoaiMyNeural"
+    else:
+        raise RuntimeError(f"All Google Gemini TTS tiers failed ({last_err}); refusing silent downgrade to robotic edge-tts!")
 
-    # Trim dead air + normalize to -14 LUFS + tiny 0.10s natural breath tail
+    # Compute snappy TikTok UGC pace (`atempo` 1.08..1.24 so beats NEVER drag like audiobooks!)
+    raw_dur = _wav_duration(raw_wav)
+    base_spd = max(1.06, float(persona.get("speed_factor") or 1.06) + (0.04 if is_hook else 0.02))
+    max_target_s = 3.85 if is_hook else 4.45
+    speed = base_spd
+    if raw_dur > 0 and (raw_dur / speed) > max_target_s:
+        speed = min(1.26, round(raw_dur / max_target_s, 3))
+
+    # Strip dead lead/tail + compress long internal pauses (>0.22s) + UGC phone-mic presence EQ + -14 LUFS loudnorm
+    af_chain = (
+        f"silenceremove=start_periods=1:start_silence=0.02:start_threshold=-38dB:"
+        f"stop_periods=-1:stop_duration=0.22:stop_threshold=-36dB,"
+        f"areverse,silenceremove=start_periods=1:start_silence=0.03:start_threshold=-38dB,areverse,"
+        f"atempo={speed:.3f},"
+        f"highpass=f=85,equalizer=f=2800:t=q:w=1.3:g=1.8,"
+        f"acompressor=threshold=-16dB:ratio=2.4:attack=8:release=75,"
+        f"apad=pad_dur=0.06,loudnorm=I=-14:TP=-1.5:LRA=7"
+    )
     subprocess.run(
-        [
-            FFMPEG,
-            "-y",
-            "-hide_banner",
-            "-loglevel",
-            "error",
-            "-i",
-            str(raw_wav),
-            "-af",
-            "silenceremove=start_periods=1:start_silence=0.02:start_threshold=-42dB,"
-            "areverse,silenceremove=start_periods=1:start_silence=0.04:start_threshold=-42dB,areverse,"
-            "apad=pad_dur=0.10,loudnorm=I=-14:TP=-1.5:LRA=7",
-            "-ar",
-            "44100",
-            "-ac",
-            "1",
-            str(out_wav),
-        ],
+        [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(raw_wav), "-af", af_chain, "-ar", "44100", "-ac", "1", str(out_wav)],
         check=True,
     )
     raw_wav.unlink(missing_ok=True)
@@ -303,7 +390,7 @@ def _render_half_card_header(
     Boss-approved Teal / Coral top half-card (720x460).
     Clean typography, zero visual clutter, exact live pricing from truth.json.
     """
-    card_h = 456
+    card_h = 428
     if theme == "teal":
         bg_top = (10, 128, 122)
         accent = (255, 232, 92)
@@ -328,34 +415,34 @@ def _render_half_card_header(
     f_bul = ImageFont.truetype(pick_font(False), 22)
     f_price = ImageFont.truetype(pick_font(True), 25)
 
-    # Top badge safely below TikTok status/header (Y=135 -> fits comfortably even under top nav)
+    # Top badge safely below TikTok status/header (Y=132)
     bb = draw.textbbox((0, 0), badge, font=f_badge)
     bw = (bb[2] - bb[0]) + 34
-    draw.rounded_rectangle([32, 134, 32 + bw, 174], radius=14, fill=badge_bg)
-    draw.text((49, 142), badge, fill=accent, font=f_badge)
+    draw.rounded_rectangle([32, 130, 32 + bw, 168], radius=14, fill=badge_bg)
+    draw.text((49, 137), badge, fill=accent, font=f_badge)
 
     # Headline (max 2 lines)
     hl_lines = _wrap_vi_lines(headline, f_head, OUT_W - 64, draw)
-    y = 188
+    y = 178
     for ln in hl_lines:
         draw.text((32, y), ln, fill=(255, 255, 255), font=f_head)
-        y += 42
+        y += 40
 
     # 2 clean concise bullets (use crisp "•" bullet supported 100% by Arial/Segoe Vietnamese fonts!)
-    y += 8
-    f_bul = ImageFont.truetype(pick_font(True), 22)
+    y += 4
+    f_bul = ImageFont.truetype(pick_font(True), 21)
     for b in bullets[:2]:
         b_lines = _wrap_vi_lines(f"• {b}", f_bul, OUT_W - 64, draw)
         for bl in b_lines[:1]:
             draw.text((34, y), bl, fill=(252, 254, 255), font=f_bul)
-            y += 33
+            y += 30
 
     # Price anchor pill
-    py0 = card_h - 62
+    py0 = card_h - 56
     pb = draw.textbbox((0, 0), price_line, font=f_price)
     pw = min(OUT_W - 64, (pb[2] - pb[0]) + 42)
-    draw.rounded_rectangle([32, py0, 32 + pw, py0 + 44], radius=14, fill=price_bg)
-    draw.text((53, py0 + 9), price_line, fill=price_fg, font=f_price)
+    draw.rounded_rectangle([32, py0, 32 + pw, py0 + 42], radius=14, fill=price_bg)
+    draw.text((53, py0 + 8), price_line, fill=price_fg, font=f_price)
 
     img.save(out_png, "PNG")
     return out_png
@@ -456,6 +543,7 @@ def render_single_video(
             out_png=work_dir / "half_card_header.png",
         )
 
+    persona = resolve_voice_persona(spec)
     seg_paths: list[Path] = []
     beat_logs: list[dict] = []
 
@@ -463,13 +551,13 @@ def render_single_video(
         wav_p = work_dir / f"beat_{idx}.wav"
         dur, tts_engine = _tts_beat(
             text=beat["spoken_vi"],
-            voice_id=spec["voice_id"],
-            style=spec["voice_style"],
+            persona=persona,
             out_wav=wav_p,
+            is_hook=(idx == 1),
         )
         # Keep every shot >= 2.5s (no choppy micro-cuts!)
         seg_dur = max(2.55, dur)
-        sub_y0, sub_y1 = (812, 888) if template.startswith("half_card_") else (UI_SAFE_SUB_Y_TOP, UI_SAFE_SUB_Y_BOT)
+        sub_y0, sub_y1 = (786, 844) if template.startswith("half_card_") else (UI_SAFE_SUB_Y_TOP, UI_SAFE_SUB_Y_BOT)
         sub_png = _render_subtitle_overlay(
             subtitle_text=beat["subtitle_vi"],
             top_hook_badge=beat.get("top_badge") if template == "native_fullscreen" else None,
@@ -515,20 +603,24 @@ def render_single_video(
                 str(seg_mp4),
             ]
         else:
-            # Half-card TRUE unobstructed TikTok viewport fix:
-            # Top card = Y 0..446 (446px)
-            # Live action focal viewport = Y 446..904 (458px tall — 100% ABOVE TikTok Product Card Y>=910!)
-            # Lower backdrop behind TikTok Product Card/Caption = Y 904..1280 (376px darkened soft blur)
-            act_h = 458
-            pad_bot_h = OUT_H - 446 - act_h  # 376px
+            # Half-card AGENCY-GRADE INSET VIEWPORT (preserves 58% of 9:16 vertical frame + 0 UI collision!):
+            #   - Top promo card: Y = 0..428 (720x428)
+            #   - Bottom blurred ambient bed: Y = 428..1280 (720x852, soft dark blur behind TikTok UI)
+            #   - Crisp framed live demo window: 480x456 placed at X=52..532 (63px clear left of TikTok X>=595!),
+            #     Y=440..896 (14px clear above TikTok Product Card Y>=910!) -> keeps full hand + white stone + skin!
+            bot_total_h = OUT_H - 428  # 852px
+            win_w, win_h = 480, 456
+            win_x, win_y = 52, 12      # relative to bottom 852px bed -> absolute Y = 440..896!
             fc = (
                 f"[0:v]{speed_vf},fps={OUT_FPS},split=2[vsrc1][vsrc2];"
-                f"[vsrc1]scale={OUT_W}:{act_h}:force_original_aspect_ratio=increase,"
-                f"crop={OUT_W}:{act_h}:(iw-{OUT_W})/2:(ih-{act_h})*0.50[act];"
-                f"[vsrc2]scale={OUT_W}:{pad_bot_h}:force_original_aspect_ratio=increase,"
-                f"crop={OUT_W}:{pad_bot_h},boxblur=18:2,eq=brightness=-0.22:saturation=0.75[botblur];"
-                f"[1:v]scale={OUT_W}:446[top];"
-                f"[top][act][botblur]vstack=inputs=3[base];"
+                f"[vsrc2]scale={OUT_W}:{bot_total_h}:force_original_aspect_ratio=increase,"
+                f"crop={OUT_W}:{bot_total_h},boxblur=20:2,eq=brightness=-0.26:saturation=0.72[bed];"
+                f"[vsrc1]scale={win_w}:{win_h}:force_original_aspect_ratio=increase,"
+                f"crop={win_w}:{win_h}:(iw-{win_w})/2:(ih-{win_h})*0.46,"
+                f"pad={win_w+6}:{win_h+6}:3:3:color=white[win];"
+                f"[bed][win]overlay={win_x-3}:{win_y-3}[botcomp];"
+                f"[1:v]scale={OUT_W}:428[top];"
+                f"[top][botcomp]vstack=inputs=2[base];"
                 f"[base][2:v]overlay=0:0:format=auto,format=yuv420p[vout];"
                 f"[3:a]apad=whole_dur={seg_dur:.3f},atrim=0:{seg_dur:.3f}[aout]"
             )
@@ -591,7 +683,9 @@ def render_single_video(
         "sku": sku,
         "template": template,
         "title_vi": spec["title_vi"],
-        "voice_id": spec["voice_id"],
+        "persona_id": persona.get("id"),
+        "persona_name_zh": persona.get("name_zh"),
+        "voice_id": persona.get("gemini_voice"),
         "duration_sec": total_dur,
         "avg_shot_sec": round(total_dur / len(beats), 2),
         "mp4_path": str(out_mp4),
