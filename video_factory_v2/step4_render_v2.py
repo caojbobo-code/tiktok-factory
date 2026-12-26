@@ -54,6 +54,34 @@ from config import (
 
 _VOICE_BANK_PATH = WORKSPACE_ROOT / "config" / "vn_voice_bank.json"
 
+# 3-Mode Rhythm Profile Engine (Universal across all SKUs — ZERO slow-mo drag, ZERO loop jumps!)
+RHYTHM_PROFILES = {
+    "FAST": {
+        "wps_target": (4.4, 5.0),
+        "atempo_min": 1.04,
+        "atempo_max": 1.14,
+        "tail_pad_s": 0.04,
+        "vspeed_min": 0.92,   # HARD physical floor: never stretch action slower than 0.92x!
+        "vspeed_max": 1.15,
+    },
+    "MEDIUM": {
+        "wps_target": (3.8, 4.4),
+        "atempo_min": 1.00,
+        "atempo_max": 1.12,
+        "tail_pad_s": 0.08,
+        "vspeed_min": 0.85,   # HARD physical floor: never stretch action slower than 0.85x!
+        "vspeed_max": 1.10,
+    },
+    "SLOW": {
+        "wps_target": (3.1, 3.7),
+        "atempo_min": 0.96,
+        "atempo_max": 1.04,
+        "tail_pad_s": 0.22,
+        "vspeed_min": 0.80,   # Closeup beauty/texture shots gently 0.80x..1.00x
+        "vspeed_max": 1.02,
+    },
+}
+
 _TTS_BACKUP_STUDIO = {
     "vn_saigon_mom": "Aoede",
     "vn_saigon_bestie": "Kore",
@@ -163,6 +191,7 @@ def _tts_beat(
     persona: dict,
     out_wav: Path,
     is_hook: bool = False,
+    rhythm_mode: str = "MEDIUM",
     allow_edge_fallback: bool = False,
 ) -> tuple[float, str]:
     """Strict Google Gemini Native `vi-VN` TTS bound to Boss's locked `vn_voice_bank.json`:
@@ -238,13 +267,16 @@ def _tts_beat(
     else:
         raise RuntimeError(f"All Google Gemini TTS tiers failed ({last_err}); refusing silent downgrade to robotic edge-tts!")
 
-    # Compute snappy TikTok UGC pace (`atempo` 1.08..1.24 so beats NEVER drag like audiobooks!)
+    # Compute Rhythm-Profile-Locked TikTok UGC pace (prevents both sluggish dragging AND rushed >5.2 w/s speech!)
+    prof = RHYTHM_PROFILES.get(rhythm_mode.upper(), RHYTHM_PROFILES["MEDIUM"])
     raw_dur = _wav_duration(raw_wav)
-    base_spd = max(1.06, float(persona.get("speed_factor") or 1.06) + (0.04 if is_hook else 0.02))
-    max_target_s = 3.85 if is_hook else 4.45
-    speed = base_spd
-    if raw_dur > 0 and (raw_dur / speed) > max_target_s:
-        speed = min(1.26, round(raw_dur / max_target_s, 3))
+    n_words = max(4, len(text.split()))
+    raw_wps = n_words / max(0.5, raw_dur)
+    target_wps_lo, target_wps_hi = prof["wps_target"]
+    target_wps = (target_wps_lo + target_wps_hi) / 2.0 + (0.15 if is_hook else 0.0)
+    ideal_speed = target_wps / max(1.5, raw_wps)
+    speed = max(prof["atempo_min"], min(prof["atempo_max"], round(ideal_speed, 3)))
+    tail_pad = prof["tail_pad_s"]
 
     # Strip dead lead/tail + compress long internal pauses (>0.22s) + UGC phone-mic presence EQ + -14 LUFS loudnorm
     af_chain = (
@@ -254,7 +286,7 @@ def _tts_beat(
         f"atempo={speed:.3f},"
         f"highpass=f=85,equalizer=f=2800:t=q:w=1.3:g=1.8,"
         f"acompressor=threshold=-16dB:ratio=2.4:attack=8:release=75,"
-        f"apad=pad_dur=0.06,loudnorm=I=-14:TP=-1.5:LRA=7"
+        f"apad=pad_dur={tail_pad:.2f},loudnorm=I=-14:TP=-1.5:LRA=7"
     )
     subprocess.run(
         [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(raw_wav), "-af", af_chain, "-ar", "44100", "-ac", "1", str(out_wav)],
@@ -496,6 +528,125 @@ def _select_shots_for_video(
     return chosen
 
 
+def _build_realtime_visual_relay(
+    beat_shots: list[dict],
+    seg_dur: float,
+    vspeed_min: float,
+    vspeed_max: float,
+    rhythm_mode: str,
+    tagged_shots: list[dict],
+    out_raw_video: Path,
+    work_dir: Path,
+    beat_idx: int,
+) -> tuple[Path, list[dict]]:
+    """
+    Build ONE seamless real-time visual track matching `seg_dur` strictly within
+    `vspeed_min..vspeed_max` (0.85x..1.15x) — ZERO slow-motion drag and ZERO loop jumps!
+    If a single shot is physically shorter than `seg_dur * vspeed_min`, automatically relays
+    through additional non-duplicate clean shots until physical duration >= `seg_dur * vspeed_min`.
+    """
+    relay = list(beat_shots)
+    relay_durs = [_probe_dur(Path(s["path"])) for s in relay]
+    used_ids = {s["shot_id"] for s in relay}
+    anchor_light = relay[0].get("lighting_group") if relay else None
+
+    # Auto-append extra real-time relay shots if combined physical length would violate `vspeed_min`
+    while sum(relay_durs) < seg_dur * vspeed_min:
+        extras = [
+            s for s in tagged_shots
+            if s.get("role") in ("H", "D", "R", "C")
+            and s["shot_id"] not in used_ids
+            and Path(s["path"]).exists()
+        ]
+        if not extras:
+            break
+        extras.sort(
+            key=lambda s: (
+                1 if s.get("lighting_group") == anchor_light else 0,
+                float(s.get("score", 7)),
+            ),
+            reverse=True,
+        )
+        pick = extras[0]
+        relay.append(pick)
+        relay_durs.append(_probe_dur(Path(pick["path"])))
+        used_ids.add(pick["shot_id"])
+
+    total_phys = max(0.5, sum(relay_durs))
+    sub_parts: list[Path] = []
+    relay_logs: list[dict] = []
+
+    if len(relay) == 1 and total_phys >= seg_dur:
+        # Single shot longer than beat -> trim cleanly at 1.0x real-time (FAST trims into peak center!)
+        s0 = relay[0]
+        trim_start = round(min(0.35, (total_phys - seg_dur) * 0.35), 3) if rhythm_mode == "FAST" else 0.0
+        subprocess.run(
+            [
+                FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+                "-ss", f"{trim_start:.3f}", "-t", f"{seg_dur:.3f}",
+                "-i", str(s0["path"]),
+                "-vf", f"scale={OUT_W}:{OUT_H}:force_original_aspect_ratio=increase,crop={OUT_W}:{OUT_H},fps={OUT_FPS}",
+                "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
+                str(out_raw_video),
+            ],
+            check=True,
+        )
+        relay_logs.append({"shot_id": s0["shot_id"], "raw_dur": round(total_phys, 2), "play_dur": round(seg_dur, 2), "vspeed": 1.0})
+        return out_raw_video, relay_logs
+
+    # Multi-shot real-time relay (or mild <=15% rate fit within vspeed_min..vspeed_max)
+    # Allocate exact time proportionally to each shot's real duration so EVERY sub-shot stays in real-time!
+    remaining = seg_dur
+    for r_idx, (s, rdur) in enumerate(zip(relay, relay_durs), 1):
+        if r_idx == len(relay):
+            alloc = max(0.6, remaining)
+        else:
+            alloc = round(seg_dur * (rdur / total_phys), 3)
+            remaining = round(remaining - alloc, 3)
+
+        # Compute playback speed for this sub-shot, clamped cleanly
+        if alloc <= rdur - 0.03:
+            # Trim cleanly at 1.0x real-time
+            vspeed = 1.0
+            vf = f"trim=0:{alloc:.3f},setpts=PTS-STARTPTS,scale={OUT_W}:{OUT_H}:force_original_aspect_ratio=increase,crop={OUT_W}:{OUT_H},fps={OUT_FPS}"
+        else:
+            # Gentle tempo stretch strictly within physical guard (e.g. 0.85x..1.00x)
+            pts_factor = min(1.0 / vspeed_min, alloc / max(0.4, rdur))
+            vspeed = round(1.0 / pts_factor, 2)
+            vf = f"setpts={pts_factor:.4f}*PTS,trim=0:{alloc:.3f},setpts=PTS-STARTPTS,scale={OUT_W}:{OUT_H}:force_original_aspect_ratio=increase,crop={OUT_W}:{OUT_H},fps={OUT_FPS}"
+
+        part_p = work_dir / f"relay_b{beat_idx}_{r_idx}.mp4"
+        subprocess.run(
+            [
+                FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+                "-i", str(s["path"]),
+                "-vf", vf,
+                "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
+                "-t", f"{alloc:.3f}",
+                str(part_p),
+            ],
+            check=True,
+        )
+        sub_parts.append(part_p)
+        relay_logs.append({"shot_id": s["shot_id"], "raw_dur": round(rdur, 2), "play_dur": round(alloc, 2), "vspeed": vspeed})
+
+    if len(sub_parts) == 1:
+        sub_parts[0].replace(out_raw_video)
+    else:
+        clist = work_dir / f"relay_b{beat_idx}.txt"
+        clist.write_text("\n".join(f"file '{p.as_posix()}'" for p in sub_parts), encoding="utf-8")
+        subprocess.run(
+            [
+                FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+                "-f", "concat", "-safe", "0", "-i", str(clist),
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
+                str(out_raw_video),
+            ],
+            check=True,
+        )
+    return out_raw_video, relay_logs
+
+
 def render_single_video(
     sku: str,
     spec: dict,
@@ -510,11 +661,13 @@ def render_single_video(
     work_dir.mkdir(parents=True, exist_ok=True)
 
     template = spec["template"]  # "native_fullscreen" | "half_card_coral" | "half_card_teal"
-    beats = spec["beats"]  # list of {role, spoken_vi, subtitle_vi, top_badge?}
+    rhythm_mode = str(spec.get("rhythm_mode") or ("FAST" if template.startswith("half_card_") else "MEDIUM")).upper()
+    prof = RHYTHM_PROFILES.get(rhythm_mode, RHYTHM_PROFILES["MEDIUM"])
+    beats = spec["beats"]  # list of {role, spoken_vi, subtitle_vi, top_badge?, relay_shot_ids?}
     roles_order = [b["role"] for b in beats]
+    by_sid = {s["shot_id"]: s for s in tagged_shots}
 
     if spec.get("shot_ids"):
-        by_sid = {s["shot_id"]: s for s in tagged_shots}
         chosen = []
         for sid in spec["shot_ids"]:
             if sid not in by_sid:
@@ -546,17 +699,18 @@ def render_single_video(
     persona = resolve_voice_persona(spec)
     seg_paths: list[Path] = []
     beat_logs: list[dict] = []
+    all_used_shots: list[dict] = []
 
-    for idx, (beat, shot) in enumerate(zip(beats, chosen), 1):
+    for idx, (beat, primary_shot) in enumerate(zip(beats, chosen), 1):
         wav_p = work_dir / f"beat_{idx}.wav"
         dur, tts_engine = _tts_beat(
             text=beat["spoken_vi"],
             persona=persona,
             out_wav=wav_p,
             is_hook=(idx == 1),
+            rhythm_mode=rhythm_mode,
         )
-        # Keep every shot >= 2.5s (no choppy micro-cuts!)
-        seg_dur = max(2.55, dur)
+        seg_dur = max(2.20, dur)
         sub_y0, sub_y1 = (786, 844) if template.startswith("half_card_") else (UI_SAFE_SUB_Y_TOP, UI_SAFE_SUB_Y_BOT)
         sub_png = _render_subtitle_overlay(
             subtitle_text=beat["subtitle_vi"],
@@ -566,33 +720,37 @@ def render_single_video(
             y_bot=sub_y1,
         )
 
-        shot_path = Path(shot["path"])
-        shot_dur = _probe_dur(shot_path)
-        seg_mp4 = work_dir / f"seg_{idx}.mp4"
-
-        # Smoothly stretch up to 2.0x; if longer, use infinite `-stream_loop -1` so video NEVER ends early!
-        if seg_dur <= shot_dur - 0.05:
-            speed_vf = f"trim=0:{seg_dur:.3f},setpts=PTS-STARTPTS"
-            loop_args = []
-        elif seg_dur <= shot_dur * 2.05:
-            factor = seg_dur / max(0.5, shot_dur)
-            speed_vf = f"setpts={factor:.4f}*PTS,trim=0:{seg_dur:.3f},setpts=PTS-STARTPTS"
-            loop_args = []
+        # Resolve explicit multi-shot relay list if provided on beat, else start with primary_shot
+        if beat.get("relay_shot_ids"):
+            beat_shots = [by_sid[sid] for sid in beat["relay_shot_ids"] if sid in by_sid]
         else:
-            factor = 1.60
-            speed_vf = f"setpts={factor:.4f}*PTS,trim=0:{seg_dur:.3f},setpts=PTS-STARTPTS"
-            loop_args = ["-stream_loop", "-1"]
+            beat_shots = [primary_shot]
 
+        relay_mp4, relay_logs = _build_realtime_visual_relay(
+            beat_shots=beat_shots,
+            seg_dur=seg_dur,
+            vspeed_min=prof["vspeed_min"],
+            vspeed_max=prof["vspeed_max"],
+            rhythm_mode=rhythm_mode,
+            tagged_shots=tagged_shots,
+            out_raw_video=work_dir / f"vtrack_{idx}.mp4",
+            work_dir=work_dir,
+            beat_idx=idx,
+        )
+        for rl in relay_logs:
+            if rl["shot_id"] in by_sid:
+                all_used_shots.append(by_sid[rl["shot_id"]])
+
+        seg_mp4 = work_dir / f"seg_{idx}.mp4"
         if template == "native_fullscreen":
             fc = (
-                f"[0:v]{speed_vf},scale={OUT_W}:{OUT_H}:force_original_aspect_ratio=increase,"
-                f"crop={OUT_W}:{OUT_H},fps={OUT_FPS}[bg];"
+                f"[0:v]fps={OUT_FPS}[bg];"
                 f"[bg][1:v]overlay=0:0:format=auto,format=yuv420p[vout];"
                 f"[2:a]apad=whole_dur={seg_dur:.3f},atrim=0:{seg_dur:.3f}[aout]"
             )
             cmd = [
                 FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
-                *loop_args, "-i", str(shot_path),
+                "-i", str(relay_mp4),
                 "-i", str(sub_png),
                 "-i", str(wav_p),
                 "-filter_complex", fc,
@@ -603,16 +761,11 @@ def render_single_video(
                 str(seg_mp4),
             ]
         else:
-            # Half-card AGENCY-GRADE INSET VIEWPORT (preserves 58% of 9:16 vertical frame + 0 UI collision!):
-            #   - Top promo card: Y = 0..428 (720x428)
-            #   - Bottom blurred ambient bed: Y = 428..1280 (720x852, soft dark blur behind TikTok UI)
-            #   - Crisp framed live demo window: 480x456 placed at X=52..532 (63px clear left of TikTok X>=595!),
-            #     Y=440..896 (14px clear above TikTok Product Card Y>=910!) -> keeps full hand + white stone + skin!
-            bot_total_h = OUT_H - 428  # 852px
+            bot_total_h = OUT_H - 428
             win_w, win_h = 480, 456
-            win_x, win_y = 52, 12      # relative to bottom 852px bed -> absolute Y = 440..896!
+            win_x, win_y = 52, 12
             fc = (
-                f"[0:v]{speed_vf},fps={OUT_FPS},split=2[vsrc1][vsrc2];"
+                f"[0:v]fps={OUT_FPS},split=2[vsrc1][vsrc2];"
                 f"[vsrc2]scale={OUT_W}:{bot_total_h}:force_original_aspect_ratio=increase,"
                 f"crop={OUT_W}:{bot_total_h},boxblur=20:2,eq=brightness=-0.26:saturation=0.72[bed];"
                 f"[vsrc1]scale={win_w}:{win_h}:force_original_aspect_ratio=increase,"
@@ -626,7 +779,7 @@ def render_single_video(
             )
             cmd = [
                 FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
-                *loop_args, "-i", str(shot_path),
+                "-i", str(relay_mp4),
                 "-i", str(half_card_png),
                 "-i", str(sub_png),
                 "-i", str(wav_p),
@@ -640,13 +793,16 @@ def render_single_video(
 
         subprocess.run(cmd, check=True)
         seg_paths.append(seg_mp4)
+        n_words = len(beat["spoken_vi"].split())
         beat_logs.append({
             "beat_idx": idx,
             "role": beat["role"],
-            "shot_id": shot["shot_id"],
-            "source_vid": shot["source_vid"],
-            "lighting_group": shot.get("lighting_group"),
+            "shot_id": primary_shot["shot_id"],
+            "relay_shots": relay_logs,
+            "source_vid": primary_shot["source_vid"],
+            "lighting_group": primary_shot.get("lighting_group"),
             "audio_dur": dur,
+            "wps": round(n_words / max(0.5, dur), 2),
             "tts_engine": tts_engine,
             "seg_dur": round(seg_dur, 2),
             "spoken_vi": beat["spoken_vi"],
@@ -672,22 +828,23 @@ def render_single_video(
         check=True,
     )
 
-    # Update usage ledger
-    for shot in chosen:
-        sid = shot["shot_id"]
+    # Update usage ledger (deduped per video)
+    for sid in {s["shot_id"] for s in all_used_shots}:
         usage_map[sid] = usage_map.get(sid, 0) + 1
 
     total_dur = _probe_dur(out_mp4)
+    total_sub_shots = sum(len(b["relay_shots"]) for b in beat_logs)
     meta = {
         "video_id": spec["video_id"],
         "sku": sku,
         "template": template,
+        "rhythm_mode": rhythm_mode,
         "title_vi": spec["title_vi"],
         "persona_id": persona.get("id"),
         "persona_name_zh": persona.get("name_zh"),
         "voice_id": persona.get("gemini_voice"),
         "duration_sec": total_dur,
-        "avg_shot_sec": round(total_dur / len(beats), 2),
+        "avg_shot_sec": round(total_dur / max(1, total_sub_shots), 2),
         "mp4_path": str(out_mp4),
         "truth_price": truth["pricing"]["price_label_short"],
         "in_stock_at_render": truth["in_stock"],
@@ -695,7 +852,7 @@ def render_single_video(
         "beats": beat_logs,
     }
     out_mp4.with_suffix(".json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"[Step 4 OK] Rendered {out_mp4.name} | {template} | {total_dur:.2f}s (avg {meta['avg_shot_sec']}s/shot)")
+    print(f"[Step 4 OK] Rendered {out_mp4.name} | {template} | {rhythm_mode} | {total_dur:.2f}s ({total_sub_shots} real-time shots, avg {meta['avg_shot_sec']}s/shot)")
     return meta
 
 
