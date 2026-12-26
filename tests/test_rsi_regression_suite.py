@@ -1176,6 +1176,40 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
             hit, _ = clip_ledger.is_rsi_blacklisted_clip("volume_magic_comb_vn", bad_pfx)
             self.assertTrue(hit, f"Wrong comb prefix must be quarantined: {bad_pfx}")
 
+    def test_50_video_factory_v2_and_hq_command_bus_guards(self):
+        """Boss directives (2026-12-26):
+        1) Standalone video_factory_v2 must enforce 3-Mode Rhythm Profiles (vspeed_min >= 0.80, 0 slow-mo drag),
+           hard-bind Boss vn_voice_bank.json Google Gemini personas, and lock half-card subtitles inside 480x456 viewport.
+        2) Multi-node hq_command_bus must exist with zero region leakage ('国内'/'中国'/'China'), valid 4-track QA standards,
+           and working node_exec_poller."""
+        import importlib.util as _ilu
+
+        s4_spec = _ilu.spec_from_file_location("vfv2_step4_t50", ROOT / "video_factory_v2" / "step4_render_v2.py")
+        s4 = _ilu.module_from_spec(s4_spec)
+        sys.path.insert(0, str(ROOT / "video_factory_v2"))
+        s4_spec.loader.exec_module(s4)
+
+        for mode in ("FAST", "MEDIUM", "SLOW"):
+            self.assertIn(mode, s4.RHYTHM_PROFILES)
+            self.assertGreaterEqual(s4.RHYTHM_PROFILES[mode]["vspeed_min"], 0.80)
+        p_mom = s4.resolve_voice_persona({"persona_id": "vn_saigon_mom"})
+        self.assertEqual(p_mom["gemini_voice"], "vi-vn-training-5")
+        p_bestie = s4.resolve_voice_persona({"persona_id": "vn_saigon_bestie"})
+        self.assertEqual(p_bestie["gemini_voice"], "vi-vn-tutor-1")
+
+        bus_dir = ROOT / "hq_command_bus"
+        for rel in ("PROJECT_BRIEF_FOR_CLAUDE.md", "standards_v1.json", "group_cli.py", "node_exec_poller.py"):
+            fp = bus_dir / rel
+            self.assertTrue(fp.exists(), f"Missing hq_command_bus file: {rel}")
+            txt = fp.read_text(encoding="utf-8")
+            for forbidden_region in ("国内", "中国", "China"):
+                self.assertNotIn(forbidden_region, txt, f"Region leak '{forbidden_region}' in {rel}")
+
+        stds = json.loads((bus_dir / "standards_v1.json").read_text(encoding="utf-8"))
+        self.assertTrue(stds["governance"]["reject_requires_rsi_evolution"])
+        for track in ("video_v2", "affiliate_and_zalo", "product_and_listing", "ads_and_profit"):
+            self.assertIn(track, stds["tracks"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
