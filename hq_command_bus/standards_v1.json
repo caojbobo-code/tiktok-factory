@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-26",
+  "governance": {
+    "commander_qa_node": "node_hq",
+    "execution_nodes": ["node_exec", "node_3"],
+    "reject_requires_rsi_evolution": true,
+    "rsi_re_submit_checklist": [
+      "1. Reworked deliverable fixing every listed defect",
+      "2. Code/gate fix preventing the defect class from recurring",
+      "3. New permanent unit/regression test in tests/test_rsi_regression_suite.py + entry in hq_command_bus/05_evolution_log/"
+    ]
+  },
+  "tracks": {
+    "video_v2": {
+      "name": "视频精工产线 (video_factory_v2)",
+      "required_evidence": [
+        "00_sku_truth/{sku}/ref.jpg (1688 physical reference)",
+        "Step 2 intake audit summary (pass/reject counts & reasons)",
+        "Step 5 TikTok UI-masked 6-frame audit sheet JPGs + BOSS_3_PILOT_PREVIEW.jpg",
+        "Render telemetry JSON (rhythm_mode, vspeed per sub-shot, Google Gemini persona_id, price match)"
+      ],
+      "auto_veto_redlines": [
+        "Product color/shape/mechanism differs from ref.jpg (A-product edited with B-product clips)",
+        "Any subtitle or badge collides with TikTok Top Bar (Y<128), Bottom Product Card (Y>=910), or Right Buttons (X>=595)",
+        "Half-card subtitle spills outside 480x456 live viewport border or diacritics clipped",
+        "Video playback stretched slower than 0.85x (or looped single short clip) causing slow-mo float",
+        "Robotic edge-tts silent downgrade instead of locked Google Gemini vn_voice_bank personas",
+        "Wrong/expired price text, competitor watermark, floating edge PIP tile, or Chinese stray text",
+        "Uploading or queuing any SKU with in_stock=false"
+      ]
+    },
+    "affiliate_and_zalo": {
+      "name": "达人建联与 Zalo 私域",
+      "required_evidence": [
+        "Real platform Invitation IDs & confirmed batch count (not draft)",
+        "Reply / sample-request / Zalo friend-accept daily funnel numbers",
+        "Sample of Zalo auto-replies confirming accurate product link matching"
+      ],
+      "auto_veto_redlines": [
+        "Overwriting existing active affiliate plans",
+        "Touching or entering C-shop Ad Account",
+        "Sending wrong product link or spamming non-creator/system chats on Zalo",
+        "Ignoring CAPTCHA/slider instead of immediate circuit-breaker halt"
+      ]
+    },
+    "product_and_listing": {
+      "name": "选品、主图与上架",
+      "required_evidence": [
+        "Side-by-side comparison JPG: real 1688 source photo vs generated hero/SKU image",
+        "Verified live product page summary (product_id, price, slash-price, stock, 15%+7% commission, category)"
+      ],
+      "auto_veto_redlines": [
+        "Generated hero/SKU image invented without real 1688 reference photo or wrong piece count/packaging",
+        "Category mismatch (e.g. non-home SKU pushed to D-shop 128-category home store)",
+        "Pricing omits platform fees, 3,000 VND fixed fee, VXP fee, or fulfillment packing fee"
+      ]
+    },
+    "ads_and_profit": {
+      "name": "投流风控与利润核算",
+      "required_evidence": [
+        "Real GMV Max spend / revenue / ROI / target ROI + promo-day override OFF confirmation",
+        "Creative funnel report (2s / 6s / CTR / CVR / 48h weak-video cull log)",
+        "Reconciled settlement-based profit sheet (zero double-counted affiliate commission)"
+      ],
+      "auto_veto_redlines": [
+        "Enabling ads for out-of-stock or in-transit SKUs",
+        "Entering or modifying C-shop Ad Account",
+        "Triggering SMS/email verification codes during backend data export",
+        "Leaving 0-order / <25% 2s-retention weak videos burning exploration spend past 48h"
+      ]
+    }
+  }
+}
