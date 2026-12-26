@@ -1296,6 +1296,36 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn("nav_timeout_ms=65000", wf13_src)
         self.assertIn("retries=1", wf13_src)
 
+    def test_53_rsi_2115_zalo_vip_id_capture_and_wf22b_brushing_filter(self):
+        """RSI 21:15 self-heal (2026-12-26):
+        1) Zalo daemon must capture letters-only TikTok handle after 'ID tiktok của em là <Handle>'
+           (e.g. Phan Mỹ Tâm -> Taphoacuamiyu -> confirm_review), match 'Dạ em chào ạ' -> matched_links,
+           and treat typo 'Dạ vâng an.' as ignore_polite.
+        2) WF22B blue-ocean filter must reject apparel/courier-bag/size-chart brushing spam & creators==0 high-volume anomalies."""
+        import gncn_zalo_instant_reply_daemon as zdaem
+        import wf22b_fastmoss_blueocean_5wave as wf22b
+
+        empty = {"matched_links_sent": {}}
+        a1, m1, _ = zdaem._classify_and_build_reply("Phan Mỹ Tâm", "ID tiktok của em là Taphoacuamiyu", empty)
+        self.assertEqual(a1, "confirm_review")
+        self.assertIn("duyệt mẫu", m1.lower())
+
+        a2, m2, n2 = zdaem._classify_and_build_reply("Thuỳ Dương", "Dạ em chào ạ", empty)
+        self.assertEqual(a2, "matched_links")
+        self.assertEqual(n2, [1, 2, 3, 4, 5, 6])
+
+        a3, _, _ = zdaem._classify_and_build_reply("Thuỳ Dương", "Dạ vâng an.", empty)
+        self.assertEqual(a3, "ignore_polite")
+
+        spam_cases = [
+            {"title": "HƯƠNG DÂN S PHÙ HỢP) KICH THUOC", "price_vnd": 99000, "sold_7d": 100243, "creators": 0, "category": "['女装与女士内衣']", "shop_name": "Xưởng chuyên sản xuất đồ bộ nữ"},
+            {"title": "Túi PE niêm phong màu Cam đóng hàng", "price_vnd": 99000, "sold_7d": 47847, "creators": 0, "category": "['女装与女士内衣']", "shop_name": "Xưởng May Ngọc Linh HN"},
+            {"title": "Móc dán tường đa năng", "price_vnd": 79000, "sold_7d": 12000, "creators": 0, "category": "['家居用品']", "shop_name": "Shop X"},
+        ]
+        for case in spam_cases:
+            ok, _sc, _why = wf22b.score_blue_ocean_candidate(case)
+            self.assertFalse(ok, f"WF22B must reject brushing/apparel spam: {case}")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

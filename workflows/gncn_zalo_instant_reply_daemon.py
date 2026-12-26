@@ -50,7 +50,7 @@ VIP_LOG_PATH = ROOT / "config" / "gncn_zalo_vip_requests.json"
 STATE_PATH = ROOT / "config" / "gncn_zalo_instant_reply_state.json"
 
 POLITE_ONLY_RE = re.compile(
-    r"^(ok+|oke+|okie+|dạ+|da+|vâng|vang|được|duoc|đc|dc|rồi|roi|ạ|a|nha+|nhé|nhe|shop|ơi|oi|cảm ơn.*|cam on.*|thank.*|tks|ty|👍|❤️|❤|🙏|😊|🌸|✨|🥰|\s|\.|!|,)+$",
+    r"^(ok+|oke+|okie+|dạ+|da+|vâng\s+an|vang\s+an|dạ\s+an|da\s+an|vâng|vang|được|duoc|đc|dc|rồi|roi|ạ|a|nha+|nhé|nhe|shop|ơi|oi|cảm ơn.*|cam on.*|thank.*|tks|ty|👍|❤️|❤|🙏|😊|🌸|✨|🥰|\s|\.|!|,)+$",
     re.IGNORECASE,
 )
 
@@ -148,10 +148,15 @@ def _classify_and_build_reply(cname: str, last_in: str, ledger: dict) -> tuple[s
             tl = tok.lower()
             if ("_" in tl or re.search(r"\d", tl)) and tl not in {"tiktok", "http", "https", "www", "zalo", "shop", "0d", "15", "7"} and not tl.startswith(("http", "www.")):
                 handles.append(tok)
+        if not handles and any(k in low for k in ("id tiktok", "id kênh", "id kenh", "id của", "id cua", "nick tiktok", "kênh tiktok")):
+            m_id = re.search(r"(?:là|la|:)\s*@?([a-zA-Z][a-zA-Z0-9._]{3,29})\b", clean, re.IGNORECASE)
+            if m_id and m_id.group(1).lower() not in {"tiktok", "http", "https", "www", "zalo", "shop"}:
+                handles.append(m_id.group(1))
     applied = any(k in low for k in (
         "đã gửi", "da gui", "gửi yc", "gui yc", "gửi yêu cầu", "gui yeu cau",
         "shop duyệt", "shop duyet", "duyệt giúp", "duyet giup", "duyệt ạ", "duyet a",
         "đăng ký rồi", "dang ky roi", "bấm rồi", "bam roi", "yêu cầu rồi", "yeu cau roi",
+        "id tiktok", "id kênh", "id kenh", "id của em", "id cua em",
         "id của e", "id em", "id của mình", "id cua minh", "id mình", "id minh",
         "kênh em", "kenh em", "kênh mình", "kenh minh", "tiktok.com/@",
     ))
@@ -293,7 +298,8 @@ def _classify_and_build_reply(cname: str, last_in: str, ledger: dict) -> tuple[s
         "sản phẩm gì", "san pham gi", "spham", "sp gì", "sp gi", "bán gì", "ban gi", "bán những gì",
         "mặt hàng", "mat hang", "xin link", "gửi link", "gui link", "gửi sản phẩm", "gui san pham",
         "xem mẫu", "xem mau", "có những gì", "co nhung gi", "mẫu nào", "mau nao", "link vs", "link với",
-        "mẫu gì", "mau gi", "những mẫu", "nhung mau", "có mẫu", "co mau", "chào shop", "chao shop",
+        "mẫu gì", "mau gi", "những mẫu", "nhung mau", "có mẫu", "co mau",
+        "chào shop", "chao shop", "em chào", "e chào", "em chao", "e chao", "chào ạ", "chao a", "chào bạn", "chao ban",
         "list mẫu", "list mau", "mẫu của bạn", "mau cua ban", "rất vui", "rat vui", "hợp tác", "hop tac",
         "link shop", "link của shop", "link cua shop", "link sp", "gửi giúp", "gui giup",
         "xem trc", "xem trước", "xem truoc", "xem sp", "xem sản phẩm", "xem san pham", "cho xem", "để xem", "de xem",

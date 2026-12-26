@@ -1,8 +1,8 @@
-# 🔁 TikTok Factory 工程 RSI 自进化诊单 (2026-12-26 17:17:40 GMT+7)
+# 🔁 TikTok Factory 工程 RSI 自进化诊单 (2026-12-26 20:17:37 GMT+7)
 
 ## 一、元健康自检 & 自动化回归测试门禁（防退化底线）
-- **报错收集库自身健康 (`rsi_telemetry.db`)**：`HEALTHY ✅` | `journal_mode=wal` | `integrity=ok` | 库大小 `128.0 KB` | 累计运行记录 `163` 条
-- **自动化回归测试 (`tests/test_rsi_regression_suite.py`)**：`ALL PASS ✅`（通过 **`52`** / 失败 **`0`**）
+- **报错收集库自身健康 (`rsi_telemetry.db`)**：`HEALTHY ✅` | `journal_mode=wal` | `integrity=ok` | 库大小 `128.0 KB` | 累计运行记录 `167` 条
+- **自动化回归测试 (`tests/test_rsi_regression_suite.py`)**：`ALL PASS ✅`（通过 **`53`** / 失败 **`0`**）
 - **跨产线坏片自动隔离库 (`rsi_clip_blacklist.json`)**：已永久隔离 **`34`** 个污染源视频前缀 + **`7`** 个坏切片（追踪预警 `41` 条）
 - **本轮自动收割信号**：`{"zalo": 0, "wf0": 0, "c_outreach": 0, "video_qa": 0}`
 

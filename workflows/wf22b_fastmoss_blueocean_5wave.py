@@ -92,7 +92,9 @@ EXCLUDED_TITLE_RE = re.compile(
     r"mút đánh bóng|cặn canxi|tẩy lông nano|đá tẩy lông|lược tạo phồng|mút da pu|thoa kem dưỡng thể|"
     r"dao bào|nạo rau củ|cọ khe|bàn chải khe|"
     r"thẻ bảo hành|phiếu bảo hành|thư cảm ơn|thu cam on|the bao hanh|phiếu cảm ơn|phieu cam on|"
-    r"hướng dẫn sử dụng|huong dan s|voucher giảm giá|thanh lý|nhang thần tài|hương thắp|"
+    r"hướng dẫn sử dụng|hướng dẫn|hương dân|huong dan s|kích thước|kich thuoc|"
+    r"túi pe|tui pe|niêm phong|niem phong|đóng hàng|dong hang|đơn bù|don bu|link bù|link bu|phụ thu|phu thu|"
+    r"voucher giảm giá|thanh lý|nhang thần tài|hương thắp|"
     r"dây đèn led|đèn led|chậu \+ rổ|giấy treo|giấy ăn|mỗi thùng|"
     r"áo |quần |váy |giày |dép |túi xách|balo |son |kem chống nắng|serum |sữa rửa mặt|nước hoa|"
     r"dầu gội|sữa tắm|thuốc |thực phẩm|bánh |kẹo |trà |cà phê|nồi chiên|máy sấy|máy xay|pin sạc|"
@@ -310,11 +312,21 @@ def _walk_extract_products(obj: Any, out: list[dict[str, Any]]) -> None:
                 _walk_extract_products(it, out)
 
 
+EXCLUDED_CATEGORY_RE = re.compile(
+    r"(女装|男装|内衣|童装|鞋靴|服饰|食品|饮料|虚拟|图书|珠宝|宠物食品|家电|đồ bộ|xưởng may)",
+    re.IGNORECASE,
+)
+
+
 def score_blue_ocean_candidate(item: dict[str, Any]) -> tuple[bool, float, str]:
     """Apply Boss's strict Vietnam light-goods blue-ocean filter & opportunity score (0..100)."""
     title = str(item.get("title") or "")
     if not title or EXCLUDED_TITLE_RE.search(title):
         return False, 0.0, "excluded_existing_or_heavy_category"
+
+    cat_shop = f"{item.get('category') or ''} {item.get('shop_name') or ''}"
+    if EXCLUDED_CATEGORY_RE.search(cat_shop):
+        return False, 0.0, f"excluded_category_or_shop({cat_shop[:40]})"
 
     price = int(item.get("price_vnd") or 0)
     sold = int(item.get("sold_7d") or 0)
@@ -323,6 +335,8 @@ def score_blue_ocean_candidate(item: dict[str, Any]) -> tuple[bool, float, str]:
     # Price & red-ocean filter: require real sweet-spot price 38K..185K VND and creators <= 120
     if price <= 0 or price < 38_000 or price > 185_000:
         return False, 0.0, f"price_out_of_sweet_spot({price})"
+    if creators <= 0 and sold >= 5_000:
+        return False, 0.0, f"zero_creator_brushing_anomaly(sold={sold})"
     if creators > 120:
         return False, 0.0, f"red_ocean_creators({creators})"
     if sold > 0 and sold < 60:
