@@ -50,7 +50,7 @@ VIP_LOG_PATH = ROOT / "config" / "gncn_zalo_vip_requests.json"
 STATE_PATH = ROOT / "config" / "gncn_zalo_instant_reply_state.json"
 
 POLITE_ONLY_RE = re.compile(
-    r"^(ok+|oke+|okie+|dạ+|da+|vâng|vang|ạ|a|nha+|nhé|nhe|shop|ơi|oi|cảm ơn.*|cam on.*|thank.*|tks|ty|👍|❤️|❤|🙏|😊|🌸|✨|🥰|\s|\.|!|,)+$",
+    r"^(ok+|oke+|okie+|dạ+|da+|vâng|vang|được|duoc|đc|dc|rồi|roi|ạ|a|nha+|nhé|nhe|shop|ơi|oi|cảm ơn.*|cam on.*|thank.*|tks|ty|👍|❤️|❤|🙏|😊|🌸|✨|🥰|\s|\.|!|,)+$",
     re.IGNORECASE,
 )
 
@@ -136,15 +136,19 @@ def _classify_and_build_reply(cname: str, last_in: str, ledger: dict) -> tuple[s
     if new_nums:
         return "matched_links", zpush.build_matched_links_vi(new_nums), new_nums
 
-    # 2) Check if creator sent their @TikTok ID (with or without '@', e.g. 'Dạ em gửi nhé piggyshop_05') or confirmed they applied for sample!
+    # 2) Check if creator sent their @TikTok ID (with '@', standalone single-token handle like 'danghang30997', or 'Dạ em gửi nhé piggyshop_05') or confirmed they applied for sample!
     handles = re.findall(r"@([a-zA-Z0-9._]{3,30})", clean)
+    if not handles and re.fullmatch(r"[a-zA-Z][a-zA-Z0-9._]{3,29}", clean):
+        tl = clean.lower()
+        if (re.search(r"\d", tl) or "_" in tl or "." in tl) and tl not in {"tiktok", "http", "https", "www", "zalo", "shop"}:
+            handles.append(clean)
     if not handles and any(k in low for k in ("em gửi", "e gửi", "em gui", "e gui", "mình gửi", "minh gui", "gửi shop", "gui shop", "gửi nhé", "gui nhe", "id ", "kênh", "kenh", "nick", "acc")):
         bare_tokens = re.findall(r"\b([a-zA-Z][a-zA-Z0-9._]{2,29})\b", clean)
         for tok in bare_tokens:
             tl = tok.lower()
             if ("_" in tl or re.search(r"\d", tl)) and tl not in {"tiktok", "http", "https", "www", "zalo", "shop", "0d", "15", "7"} and not tl.startswith(("http", "www.")):
                 handles.append(tok)
-    applied = any(k in low for k in ("đã gửi", "da gui", "đăng ký rồi", "dang ky roi", "bấm rồi", "bam roi", "yêu cầu rồi", "yeu cau roi", "duyệt giúp", "duyet giup", "id của e", "id em", "kênh em", "kenh em", "tiktok.com/@"))
+    applied = any(k in low for k in ("đã gửi", "da gui", "đăng ký rồi", "dang ky roi", "bấm rồi", "bam roi", "yêu cầu rồi", "yeu cau roi", "duyệt giúp", "duyet giup", "id của e", "id em", "id của mình", "id cua minh", "id mình", "id minh", "kênh em", "kenh em", "kênh mình", "kenh minh", "tiktok.com/@"))
     if handles or applied:
         _record_vip(cname, clean, handles)
         msg = (
@@ -154,10 +158,11 @@ def _classify_and_build_reply(cname: str, last_in: str, ledger: dict) -> tuple[s
         )
         return "confirm_review", msg, []
 
-    # 2b) Creator asks to confirm our shop identity (e.g. 'Cửa hàng của shop đây phai k ạ')
+    # 2b) Creator asks to confirm our shop identity (e.g. 'Cửa hàng của shop đây phai k ạ', 'Này phải của shop mình k ạ')
     if any(k in low for k in (
         "cửa hàng của shop", "cua hang cua shop", "shop đây phải", "shop day phai", "shop đây phai",
         "đúng shop", "dung shop", "phải shop", "phai shop", "shop này phải", "shop nay phai",
+        "phải của shop", "phai cua shop", "của shop mình", "cua shop minh",
         "shop mình đây", "shop minh day", "kênh của shop", "kenh cua shop",
     )):
         links_block = "" if already_nums else ("\n\n" + zpush.build_matched_links_vi([1, 2, 3, 4, 5, 6]))

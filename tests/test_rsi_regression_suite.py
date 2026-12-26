@@ -1089,6 +1089,27 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn("v3_native_long=eff_v3_long", src)
         self.assertIn('summary_text=str(v2_res.get("summary_zh") or "")', src)
 
+    def test_47_zalo_daemon_standalone_handle_id_minh_shop_verify_and_da_duoc(self):
+        """RSI 09:15 self-heal (2026-12-26):
+        1) Standalone single-token TikTok handle ('danghang30997') & 'Id của mình ạ' -> confirm_review.
+        2) 'Hằng [Hình ảnh] Này phải của shop mình k ạ' -> shop identity confirm (Góc Nhà Của Nàng).
+        3) Polite 'Dạ được ạ' -> ignore_polite (no false unmatched alert)."""
+        import gncn_zalo_instant_reply_daemon as zdaem
+
+        ledger = {"matched_links_sent": {"Hằng": {"nums": [1, 2, 3, 4, 5, 6]}}}
+        a1, _, _ = zdaem._classify_and_build_reply("Hằng", "danghang30997", ledger)
+        self.assertEqual(a1, "confirm_review")
+
+        a2, _, _ = zdaem._classify_and_build_reply("Hằng", "Id của mình ạ", ledger)
+        self.assertEqual(a2, "confirm_review")
+
+        a3, m3, _ = zdaem._classify_and_build_reply("Hằng", "Hằng [Hình ảnh] Này phải của shop mình k ạ", ledger)
+        self.assertEqual(a3, "faq_reply")
+        self.assertIn("Góc Nhà Của Nàng", m3)
+
+        a4, _, _ = zdaem._classify_and_build_reply("Lữ Thị Chung", "Dạ được ạ", {"matched_links_sent": {}})
+        self.assertEqual(a4, "ignore_polite")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
