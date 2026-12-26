@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>OAuth 2.0 Callback — Kim Cat Tam Dien Commerce Tech</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav-row">
+      <a class="brand" href="/">
+        <span class="brand-mark">KC</span>
+        <span>Kim Cat Tam Dien Commerce Tech</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="/">Overview</a>
+        <a href="/privacy-policy">Privacy Policy</a>
+        <a href="/terms-of-service">Terms of Service</a>
+        <a href="/oauth/callback" class="active">OAuth Callback</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="doc-card">
+      <span class="badge">Secure OAuth 2.0 Redirect Receiver</span>
+      <h1>TikTok OAuth Authorization Callback</h1>
+      <p class="meta-line">
+        Client-side parameter viewer for Kim Cat Tam Dien first-party integrations (TikTok Shop Partner API, Marketing API v1.3, and TikTok for Developers).
+      </p>
+
+      <div id="statusBox" class="notice warn">
+        Initializing callback parser...
+      </div>
+
+      <div id="paramsContainer" class="kv-list" hidden></div>
+
+      <div id="actionsRow" class="btn-row" hidden>
+        <button id="copyJsonBtn" class="btn" type="button">Copy All Parameters (JSON)</button>
+        <button id="clearUrlBtn" class="btn btn-outline" type="button">Clear Query from Address Bar</button>
+      </div>
+
+      <div class="notice" style="margin-top: 22px;">
+        <strong>Security Notice:</strong> Authorization codes (<code>code</code> / <code>auth_code</code>) and <code>state</code> parameters are parsed exclusively in your local browser memory. Server-side access logging is disabled on this callback route, and no token or code is stored on the web server.
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <span>&copy; 2026 Kim Cat Tam Dien. All rights reserved.</span>
+      <span>
+        Support: <a href="mailto:support@vnoms88.cfd">support@vnoms88.cfd</a> &middot;
+        <a href="/privacy-policy">Privacy Policy</a> &middot;
+        <a href="/terms-of-service">Terms of Service</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var statusBox = document.getElementById("statusBox");
+      var container = document.getElementById("paramsContainer");
+      var actionsRow = document.getElementById("actionsRow");
+      var copyJsonBtn = document.getElementById("copyJsonBtn");
+      var clearUrlBtn = document.getElementById("clearUrlBtn");
+
+      var collected = {};
+      function absorb(str) {
+        if (!str) return;
+        var sp = new URLSearchParams(str);
+        sp.forEach(function (v, k) {
+          collected[k] = v;
+        });
+      }
+
+      absorb(window.location.search.replace(/^\?/, ""));
+      if (window.location.hash && window.location.hash.indexOf("=") !== -1) {
+        absorb(window.location.hash.replace(/^#/, ""));
+      }
+
+      var priorityOrder = [
+        "code",
+        "auth_code",
+        "state",
+        "scopes",
+        "scope",
+        "app_key",
+        "shop_region",
+        "error",
+        "error_description"
+      ];
+
+      var keys = Object.keys(collected);
+      if (keys.length === 0) {
+        statusBox.className = "notice ok";
+        statusBox.innerHTML =
+          "<strong>Endpoint Ready (HTTP 200):</strong> No OAuth authorization parameters detected in the current URL. Once you complete authorization on TikTok, you will be redirected here with your temporary <code>code</code> / <code>auth_code</code> and <code>state</code> values ready to copy.";
+        return;
+      }
+
+      var hasError = Boolean(collected.error);
+      var hasCode = Boolean(collected.code || collected.auth_code);
+
+      if (hasError) {
+        statusBox.className = "notice err";
+        statusBox.textContent =
+          "Authorization returned an error (" +
+          collected.error +
+          ")" +
+          (collected.error_description ? ": " + collected.error_description : ".");
+      } else if (collected.code && collected.state && collected.state.indexOf("pub_") === 0) {
+        statusBox.className = "notice warn";
+        statusBox.textContent = "Exchanging TikTok authorization code for Publisher Studio session...";
+        fetch("/api/tiktok/exchange", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code: collected.code, state: collected.state })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d.ok) {
+              statusBox.className = "notice ok";
+              statusBox.innerHTML = '<strong>TikTok account connected!</strong> Redirecting back to <a href="/publisher">Video Publisher Studio</a>...';
+              setTimeout(function () { window.location.href = "/publisher"; }, 1200);
+            } else {
+              statusBox.className = "notice err";
+              statusBox.textContent = "Token exchange failed: " + (d.error || JSON.stringify(d));
+            }
+          })
+          .catch(function (err) {
+            statusBox.className = "notice err";
+            statusBox.textContent = "Token exchange request error: " + err.message;
+          });
+      } else if (hasCode) {
+        statusBox.className = "notice ok";
+        statusBox.textContent =
+          "Authorization code received! Copy the code below immediately (TikTok authorization codes are short-lived and single-use) and exchange it locally for your access token.";
+      } else {
+        statusBox.className = "notice warn";
+        statusBox.textContent =
+          "Callback parameters received, but no 'code' or 'auth_code' parameter was found. Review the values below.";
+      }
+
+      keys.sort(function (a, b) {
+        var ia = priorityOrder.indexOf(a);
+        var ib = priorityOrder.indexOf(b);
+        if (ia === -1 && ib === -1) return a.localeCompare(b);
+        if (ia === -1) return 1;
+        if (ib === -1) return -1;
+        return ia - ib;
+      });
+
+      function copyText(text, btn) {
+        var orig = btn.textContent;
+        function done() {
+          btn.textContent = "Copied!";
+          setTimeout(function () {
+            btn.textContent = orig;
+          }, 1600);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function () {
+            fallbackCopy(text);
+            done();
+          });
+        } else {
+          fallbackCopy(text);
+          done();
+        }
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      keys.forEach(function (k) {
+        var item = document.createElement("div");
+        item.className = "kv-item";
+
+        var head = document.createElement("div");
+        head.className = "kv-head";
+
+        var keySpan = document.createElement("span");
+        keySpan.className = "kv-key";
+        keySpan.textContent = k;
+
+        var copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "btn btn-sm";
+        copyBtn.textContent = "Copy " + k;
+        copyBtn.addEventListener("click", function () {
+          copyText(collected[k], copyBtn);
+        });
+
+        head.appendChild(keySpan);
+        head.appendChild(copyBtn);
+
+        var valDiv = document.createElement("div");
+        valDiv.className = "kv-val";
+        valDiv.textContent = collected[k];
+
+        item.appendChild(head);
+        item.appendChild(valDiv);
+        container.appendChild(item);
+      });
+
+      container.hidden = false;
+      actionsRow.hidden = false;
+
+      copyJsonBtn.addEventListener("click", function () {
+        copyText(JSON.stringify(collected, null, 2), copyJsonBtn);
+      });
+
+      clearUrlBtn.addEventListener("click", function () {
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+          clearUrlBtn.textContent = "Address Bar Cleared";
+          clearUrlBtn.disabled = true;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
