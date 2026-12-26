@@ -1761,6 +1761,118 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
                 )
                 self.assertGreaterEqual(r3["skipped_cooldown_count"], 10, f"Expected >=10 cooldown skips on 3rd run, got: {r3}")
 
+    def test_63_reload_verify_sample_approval_rejects_unchanged_pending(self):
+        """ORD_20261226_010 ⑤ (Test 1/3 — Sample Approval):
+        Must reject false-positive approvals when post-reload 待审核 is unchanged (exact 12-10 bug: 92 -> 92)
+        or handles remain pending; only passes when real server state changed."""
+        import write_verifier
+
+        # Replay 12-10 failure: clicked approve on 49 creators, but after reload 待审核 stayed 92!
+        ok_bad, vh_bad, why_bad = write_verifier.verify_sample_approval_after_reload(
+            before_tabs={"待审核": 92, "待发货": 85},
+            after_tabs={"待审核": 92, "待发货": 85},
+            claimed_approved=["creator_a", "creator_b"],
+            remaining_pending_handles={"creator_a", "creator_b", "creator_c"},
+        )
+        self.assertFalse(ok_bad, f"Unchanged 92->92 must fail reload verification! Got: {why_bad}")
+        self.assertEqual(vh_bad, [])
+
+        # Partial silent failure: 待审核 unchanged even without handle list
+        ok_bad2, _, _ = write_verifier.verify_sample_approval_after_reload(
+            before_tabs={"待审核": 92, "待发货": 85},
+            after_tabs={"待审核": 92, "待发货": 85},
+            claimed_approved=["creator_a"],
+            remaining_pending_handles=None,
+        )
+        self.assertFalse(ok_bad2)
+
+        # Real persisted approval: 待审核 dropped 92 -> 90, 待发货 grew 85 -> 87, handles absent from pending
+        ok_good, vh_good, _ = write_verifier.verify_sample_approval_after_reload(
+            before_tabs={"待审核": 92, "待发货": 85},
+            after_tabs={"待审核": 90, "待发货": 87},
+            claimed_approved=["creator_a", "creator_b"],
+            remaining_pending_handles={"creator_c"},
+        )
+        self.assertTrue(ok_good)
+        self.assertEqual(vh_good, ["creator_a", "creator_b"])
+
+        src = (ROOT / "workflows" / "wf6c_auto_sample_approver.py").read_text(encoding="utf-8")
+        self.assertIn("write_verifier.verify_sample_approval_after_reload", src)
+        self.assertLess(src.index("verify_sample_approval_after_reload"), src.index("_record_today_approved(cap_ledger, verified_approved_handles"))
+
+    def test_64_reload_verify_budget_and_roi_rejects_unpersisted_mutation(self):
+        """ORD_20261226_010 ⑤ (Test 2/3 — Budget/ROI):
+        Must reject when post-reload re-read value does not match expected target (e.g. stayed 1,000,000₫ instead of 100,000₫)."""
+        import write_verifier
+
+        ok_bad, why_bad = write_verifier.verify_budget_or_roi_after_reload("budget", "100000", "1,000,000")
+        self.assertFalse(ok_bad, f"Unpersisted budget must fail! {why_bad}")
+        ok_none, _ = write_verifier.verify_budget_or_roi_after_reload("budget", "100000", None)
+        self.assertFalse(ok_none)
+        ok_good, _ = write_verifier.verify_budget_or_roi_after_reload("budget", "100000", "100,000")
+        self.assertTrue(ok_good)
+
+        ok_roi_bad, _ = write_verifier.verify_budget_or_roi_after_reload("roi", "3.6", "2.5")
+        self.assertFalse(ok_roi_bad)
+        ok_roi_good, _ = write_verifier.verify_budget_or_roi_after_reload("roi", "3.6", "3.60")
+        self.assertTrue(ok_roi_good)
+
+        src = (ROOT / "workflows" / "wf12_gmvmax_tuner.py").read_text(encoding="utf-8")
+        self.assertIn("page.reload(", src)
+        self.assertIn("write_verifier.verify_budget_or_roi_after_reload", src)
+        self.assertLess(src.index("verify_budget_or_roi_after_reload"), src.index("guardrails.log_change("))
+
+    def test_65_reload_verify_listing_rejects_missing_images_or_errors(self):
+        """ORD_20261226_010 ⑤ (Test 3/3 — Listing Update):
+        Must reject listing updates if post-reload page has 0 main images, offline status, or error banners."""
+        import write_verifier
+
+        ok_zero, _ = write_verifier.verify_listing_after_reload({"mainThumbs": 0, "descImgs": 4, "isLive": True, "errors": []})
+        self.assertFalse(ok_zero)
+        ok_off, _ = write_verifier.verify_listing_after_reload({"mainThumbs": 5, "descImgs": 4, "isLive": False, "errors": []})
+        self.assertFalse(ok_off)
+        ok_err, _ = write_verifier.verify_listing_after_reload({"mainThumbs": 5, "descImgs": 4, "isLive": True, "errors": ["图片上传失败"]})
+        self.assertFalse(ok_err)
+        ok_good, _ = write_verifier.verify_listing_after_reload({"mainThumbs": 5, "descImgs": 4, "isLive": True, "errors": []})
+        self.assertTrue(ok_good)
+
+        src = (ROOT / "workflows" / "wf9_v3_listing_updater.py").read_text(encoding="utf-8")
+        self.assertIn("write_verifier.verify_listing_after_reload", src)
+
+    def test_66_creator_outreach_30d_dedup_blocks_repeat_within_30_days(self):
+        """ORD_20261226_010 ⑥:
+        Same creator MUST NOT be invited more than once within 30 days on the same shop (even across different SKUs),
+        and becomes eligible again after 30 days."""
+        import tempfile
+        import creator_outreach_dedup as dedup
+
+        with tempfile.TemporaryDirectory() as td:
+            lp = Path(td) / "dedup_30d.json"
+            t0 = 1_798_300_000.0
+            n = dedup.record_invited_handles("b_shop", ["@Creator_Alpha", "creator_beta"], product_id="PID_01B", invitation_id="INV_1", now_ts=t0, ledger_path=lp)
+            self.assertEqual(n, 2)
+
+            # Day 1 & Day 29.9 -> MUST block Creator_Alpha even for a different SKU!
+            elig_d1, skip_d1 = dedup.filter_eligible_handles("b_shop", ["creator_alpha", "new_creator"], now_ts=t0 + 86400, ledger_path=lp)
+            self.assertEqual(elig_d1, ["new_creator"])
+            self.assertEqual(skip_d1, ["creator_alpha"])
+
+            blocked_d29, _ = dedup.is_blocked_within_days("b_shop", "CREATOR_ALPHA", now_ts=t0 + 29.9 * 86400, ledger_path=lp)
+            self.assertTrue(blocked_d29)
+
+            # Different shop (c_shop) is tracked independently; Day 30.1 on b_shop -> eligible again!
+            blocked_c, _ = dedup.is_blocked_within_days("c_shop", "creator_alpha", now_ts=t0 + 86400, ledger_path=lp)
+            self.assertFalse(blocked_c)
+            blocked_d31, _ = dedup.is_blocked_within_days("b_shop", "creator_alpha", now_ts=t0 + 30.1 * 86400, ledger_path=lp)
+            self.assertFalse(blocked_d31)
+
+        wf3h_src = (ROOT / "workflows" / "wf3h_b_nosample_daily_wave.py").read_text(encoding="utf-8")
+        gncn_src = (ROOT / "workflows" / "gncn_affiliate_and_zalo_outreach.py").read_text(encoding="utf-8")
+        self.assertIn("get_blocked_handles_30d", wf3h_src)
+        self.assertIn("record_invited_handles", wf3h_src)
+        self.assertIn("filter_eligible_handles", gncn_src)
+        self.assertIn("record_invited_handles", gncn_src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

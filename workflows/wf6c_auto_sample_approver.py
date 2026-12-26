@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "workflows"))
 from cdp_lock import acquire_cdp_lock  # noqa: E402
 import codex_isolation_guard as codex_guard  # noqa: E402
+import write_verifier  # noqa: E402
 
 VN_TZ = timezone(timedelta(hours=7))
 SHOP_ID = "7494953502464379278"
@@ -322,6 +323,21 @@ def main():
                 if not group_resps:
                     print("[WF6C ERROR] Did not capture affiliate/sample/group/list!", flush=True)
                     return
+
+                # Capture BEFORE tab counts on initial load so post-reload verification can prove real server delta!
+                body_before = page.inner_text("body")
+                def _parse_sample_tabs(txt: str) -> dict[str, int | None]:
+                    mp = re.search(r"(?:待审核|To Review|Chờ duyệt)\s*(\d+)", txt, re.I)
+                    ms = re.search(r"(?:待发货|Ready to Ship|Chờ vận chuyển)\s*(\d+)", txt, re.I)
+                    msh = re.search(r"(?:已发货|Shipped|Đã vận chuyển)\s*(\d+)", txt, re.I)
+                    mpr = re.search(r"(?:处理中|In-progress|Đang xử lý)\s*(\d+)", txt, re.I)
+                    return {
+                        "待审核": int(mp.group(1)) if mp else None,
+                        "待发货": int(ms.group(1)) if ms else None,
+                        "已发货": int(msh.group(1)) if msh else None,
+                        "处理中": int(mpr.group(1)) if mpr else None,
+                    }
+                before_tabs = _parse_sample_tabs(body_before)
 
                 # Fetch ALL pages of pending creator groups (tab=10)
                 all_groups: list[dict] = []
@@ -774,7 +790,7 @@ def main():
                     if not did_action:
                         break
 
-                # MANDATORY RELOAD VERIFICATION!
+                # MANDATORY RELOAD VERIFICATION (ORD_20261226_010 ⑤ — NEVER log success unless server state changed!)
                 group_resps.clear()
                 page.goto(SAMPLE_URL, wait_until="domcontentloaded", timeout=60000)
                 page.wait_for_timeout(6000)
@@ -782,37 +798,51 @@ def main():
                 page.wait_for_timeout(800)
                 page.screenshot(path=str(ROOT / "config" / "_wf6c_after_reload.png"))
                 body_after = page.inner_text("body")
-                m_pend = re.search(r"(?:待审核|To Review|Chờ duyệt)\s*(\d+)", body_after, re.I)
-                m_ship = re.search(r"(?:待发货|Ready to Ship|Chờ vận chuyển)\s*(\d+)", body_after, re.I)
-                m_sent = re.search(r"(?:已发货|Shipped|Đã vận chuyển)\s*(\d+)", body_after, re.I)
-                m_proc = re.search(r"(?:处理中|In-progress|Đang xử lý)\s*(\d+)", body_after, re.I)
-                after_tabs = {
-                    "待审核": int(m_pend.group(1)) if m_pend else None,
-                    "待发货": int(m_ship.group(1)) if m_ship else None,
-                    "已发货": int(m_sent.group(1)) if m_sent else None,
-                    "处理中": int(m_proc.group(1)) if m_proc else None,
-                }
-                print(
-                    f"[WF6C RELOAD VERIFIED ✅] approved_creators={len(approved_handles)} | rejected_creators={len(rejected_handles)} | tabs_after={after_tabs}",
-                    flush=True,
+                after_tabs = _parse_sample_tabs(body_after)
+                remaining_pending_handles: set[str] = set()
+                for gr in group_resps:
+                    for g in (gr.get("agg_info") or []):
+                        ci = ((g.get("apply_group") or {}).get("creator_info") or {})
+                        nm = str(ci.get("name") or "").strip().lower()
+                        if nm:
+                            remaining_pending_handles.add(nm)
+                verified_ok, verified_approved_handles, verify_reason = write_verifier.verify_sample_approval_after_reload(
+                    before_tabs=before_tabs,
+                    after_tabs=after_tabs,
+                    claimed_approved=approved_handles,
+                    claimed_rejected=rejected_handles,
+                    remaining_pending_handles=remaining_pending_handles if group_resps else None,
                 )
-
-                # Persist today's approved creators into daily cash-flow cap ledger!
-                _record_today_approved(cap_ledger, approved_handles, total_server_approved)
+                if verified_ok:
+                    print(
+                        f"[WF6C RELOAD VERIFIED ✅] {verify_reason} | approved={len(verified_approved_handles)} | rejected={len(rejected_handles)}",
+                        flush=True,
+                    )
+                    # Persist ONLY reload-verified approved creators into daily cash-flow cap ledger!
+                    _record_today_approved(cap_ledger, verified_approved_handles, total_server_approved)
+                else:
+                    print(
+                        f"[WF6C RELOAD VERIFY FAILED ❌] {verify_reason} | NOT recording claimed approvals in cap_ledger!",
+                        flush=True,
+                    )
                 today_total_after = _get_today_approved_count(cap_ledger)
 
                 summary_out = {
                     "ts_vn": datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M:%S (UTC+7)"),
                     "mode": "live_apply",
+                    "verified_ok": verified_ok,
+                    "verify_reason": verify_reason,
                     "daily_cap_limit": int(args.max_daily_approvals),
                     "daily_approved_after": today_total_after,
                     "total_groups_scanned": len(plan),
-                    "approved_creators_count": len(approved_handles),
+                    "approved_creators_count": len(verified_approved_handles) if verified_ok else 0,
+                    "claimed_approved_count": len(approved_handles),
                     "held_daily_cap_count": len(held_daily_cap),
-                    "rejected_creators_count": len(rejected_handles),
+                    "rejected_creators_count": len(rejected_handles) if verified_ok else 0,
+                    "tabs_before": before_tabs,
                     "tabs_after_reload": after_tabs,
-                    "approved_handles": approved_handles,
-                    "rejected_handles": rejected_handles,
+                    "approved_handles": verified_approved_handles if verified_ok else [],
+                    "rejected_handles": rejected_handles if verified_ok else [],
                     "plan_details": plan,
                 }
                 REPORT_PATH.write_text(json.dumps(summary_out, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -41,6 +41,7 @@ from cdp_lock import (  # noqa: E402
     human_pause,
     wait_page_ready,
 )
+import creator_outreach_dedup as outreach_dedup  # noqa: E402
 import wf3_auto_affiliate_outreach as wf3  # noqa: E402
 import wf3c_competitor_poach_zero_sample as wf3c  # noqa: E402
 try:
@@ -431,7 +432,13 @@ def run_wave(
                     pid = cfg["pid"]
                     bp = ledger.setdefault("by_product", {})
                     pr = bp.setdefault(pid, {"total_invited": 0, "invited_handles": []})
-                    known_handles = set(pr.get("invited_handles") or [])
+                    # ORD_20261226_010 ⑥: Enforce cross-product max-1-invite per creator per 30 days on B-shop!
+                    blocked_30d = outreach_dedup.get_blocked_handles_30d("b_shop")
+                    all_known = set(blocked_30d)
+                    for _p_rec in bp.values():
+                        if isinstance(_p_rec, dict):
+                            all_known.update(str(x).strip().lstrip("@").lower() for x in (_p_rec.get("invited_handles") or []))
+                    known_handles = all_known
 
                     if step > 0:
                         human_pause(10.0, 16.0, page=page)
@@ -488,7 +495,8 @@ def run_wave(
                                 "resp_code": 0,
                             })
                             known_handles.update(picked_t)
-                            pr["invited_handles"] = sorted(known_handles)
+                            pr["invited_handles"] = sorted(set(pr.get("invited_handles") or []) | set(picked_t))
+                            outreach_dedup.record_invited_handles("b_shop", picked_t, product_id=pid, invitation_id=inv_id)
                             pr["total_invited"] = int(pr.get("total_invited") or 0) + sent_cnt
                             ledger["total_invited"] = int(ledger.get("total_invited") or 0) + sent_cnt
                             ledger.setdefault("batches", []).append({
@@ -751,7 +759,8 @@ def run_wave(
                     results.append(rec)
                     if sent_ok:
                         known_handles.update(picked)
-                        pr["invited_handles"] = sorted(known_handles)
+                        pr["invited_handles"] = sorted(set(pr.get("invited_handles") or []) | set(picked))
+                        outreach_dedup.record_invited_handles("b_shop", picked, product_id=pid, invitation_id=inv_id)
                         pr["total_invited"] = int(pr.get("total_invited") or 0) + sent_cnt
                         ledger["total_invited"] = int(ledger.get("total_invited") or 0) + sent_cnt
                         ledger.setdefault("batches", []).append({
@@ -859,13 +868,17 @@ def run_monday_lv58_precision_sniper(cdp_port: int = 9223, force: bool = False, 
     ledger = wf3._load_ledger()
     sku_by_pid = {str(s["pid"]): s for s in B_NOSAMPLE_SKUS}
     targets = _load_precision_lv58_targets()
-    # Filter handles not yet invited for their mapped PID
+    # ORD_20261226_010 ⑥: Filter handles enforcing cross-product max-1-invite per creator per 30 days!
+    blocked_30d_b = outreach_dedup.get_blocked_handles_30d("b_shop")
+    all_invited_b = set(blocked_30d_b)
+    for _p_rec in (ledger.get("by_product") or {}).values():
+        if isinstance(_p_rec, dict):
+            all_invited_b.update(str(x).strip().lstrip("@").lower() for x in (_p_rec.get("invited_handles") or []))
     by_pid_candidates: dict[str, list[str]] = {}
     for h, pid in targets:
         if pid not in sku_by_pid:
             continue
-        known = set(((ledger.get("by_product") or {}).get(pid) or {}).get("invited_handles") or [])
-        if h not in known:
+        if h.strip().lstrip("@").lower() not in all_invited_b:
             by_pid_candidates.setdefault(pid, []).append(h)
 
     results: list[dict[str, Any]] = []
@@ -978,6 +991,7 @@ def run_monday_lv58_precision_sniper(cdp_port: int = 9223, force: bool = False, 
                         total_sent += cnt
                         pr = ledger.setdefault("by_product", {}).setdefault(pid, {"total_invited": 0, "invited_handles": []})
                         pr["invited_handles"] = sorted(set(pr.get("invited_handles") or []) | set(hs))
+                        outreach_dedup.record_invited_handles("b_shop", hs, product_id=pid, invitation_id=str(res_js["invId"]))
                         pr["total_invited"] = int(pr.get("total_invited") or 0) + cnt
                         ledger["total_invited"] = int(ledger.get("total_invited") or 0) + cnt
                         wf3._save_ledger(ledger)

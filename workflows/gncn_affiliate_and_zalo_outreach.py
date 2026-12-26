@@ -30,6 +30,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "workflows"))
+import creator_outreach_dedup as outreach_dedup  # noqa: E402
 import wf3_auto_affiliate_outreach as wf3  # noqa: E402
 
 REGISTRY_PATH = ROOT / "config" / "gncn_shop_registry.json"
@@ -431,7 +432,12 @@ def run_target_outreach(
             _safe_shot(pg, "gncn_target_create_entry.jpg")
             print(f"  [TARGET ENTRY] shop_id={sid} | url={pg.url[:80]}", flush=True)
 
-            ordered_handles = [c["handle"] for c in pool[:max_creators]]
+            # ORD_20261226_010 ⑥: Enforce max-1-invite per creator per 30 days on C-shop!
+            raw_ordered = [c["handle"] for c in pool[:max_creators * 2]]
+            eligible_30d, skipped_30d = outreach_dedup.filter_eligible_handles("c_shop", raw_ordered)
+            if skipped_30d:
+                print(f"  [30D DEDUP] Skipped {len(skipped_30d)} creators already invited within 30 days on C-shop.", flush=True)
+            ordered_handles = eligible_30d[:max_creators]
             total_sent_handles = []
             batches = [ordered_handles[i:i + batch_size] for i in range(0, len(ordered_handles), batch_size)]
 
@@ -698,6 +704,7 @@ def run_target_outreach(
                 if sent:
                     ledger["invited_handles"].extend(added_b)
                     total_sent_handles.extend(added_b)
+                    outreach_dedup.record_invited_handles("c_shop", added_b, product_id=",".join(pids[:2]), invitation_id=str(inv_id))
                 _save_ledger(ledger)
                 if captcha_hit:
                     break

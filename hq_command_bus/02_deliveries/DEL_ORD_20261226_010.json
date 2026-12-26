@@ -1,0 +1,11 @@
+{
+  "order_id": "ORD_20261226_010",
+  "delivered_at": "2026-12-27 01:09:16 UTC+7",
+  "delivered_by": "node_exec",
+  "summary": "ORD_20261226_010 全项提前交付完成（66/66 回归测试通过；①④ 已按老板 12-27 00:07 拍板取消并永久严禁新增达人电话/地址进 Git）：② 查明 12-25 三数口径（真值 503,630₫/14单，19,782,228₫ 系 Compass 商品卡尖峰）并落地 wf13_daily_pnl.py 四重防错硬闸（1d>7d 抛 PnlSanityError 不出表，test_60）；③ 关闭 guardrails.json 过期 5 天全自动授权，guardrails.py 与 wf12 强制无审批编号 deny、紧急止损仅 alert_only 先报警（test_61）；⑤ 新建 workflows/write_verifier.py 并在 wf6c（样品审批）、wf12（预算/ROI）、wf9_v3（商品上架更新）三类写操作强制落地强刷后重读核实再记成功，补齐 3 条专项单测（test_63/64/65）；⑥ 新建 workflows/creator_outreach_dedup.py 并在 B 店 wf3h 与 C 店 gncn 强制落地跨商品同达人 30 天最多邀约 1 次（test_66）；⑦ 输出 config/wf0_cron_ledger.json 全部 48 个定时任务保留(13)/降频(16)/停用(19)建议表（仅列建议，未改动现行排期，待老板拍板）。",
+  "evidence_files": [
+    "tests/test_rsi_regression_suite.py"
+  ],
+  "rsi_evolution_ref": "",
+  "status": "PENDING_QA"
+}

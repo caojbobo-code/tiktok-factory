@@ -14,6 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import codex_isolation_guard as codex_guard  # noqa: E402
 import guardrails  # noqa: E402
+import write_verifier  # noqa: E402
 from cdp_lock import acquire_cdp_lock, ensure_cdp_browser  # noqa: E402
 
 DASH = "https://seller-vn.tiktok.com/ads-creation/dashboard?shop_region=VN"
@@ -440,8 +441,29 @@ def main():
                     page.keyboard.press("Tab")
                 page.wait_for_timeout(900)
                 submit(page)
-                open_edit(page, a.campaign_key, 0)
-                res["persisted"] = page.evaluate(SUM_JS)
+                # ORD_20261226_010 ⑤: Hard-reload & re-read exact persisted value BEFORE logging success!
+                page.reload(wait_until="domcontentloaded", timeout=35000)
+                page.wait_for_timeout(3000)
+                open_edit(page, a.campaign_key, 1050 if action == "roi" else 1850)
+                persisted_sum = page.evaluate(SUM_JS)
+                if action == "roi":
+                    reloaded_val = page.evaluate(ROI_JS, None)
+                else:
+                    bc2 = page.evaluate(BUDGET_JS)
+                    reloaded_val = bc2[0]["val"].replace(",", "") if bc2 else None
+                verified_ok, verify_reason = write_verifier.verify_budget_or_roi_after_reload(
+                    action=action,
+                    expected_after=after,
+                    reloaded_value=reloaded_val,
+                    reloaded_summary=str(persisted_sum or ""),
+                )
+                res["persisted"] = persisted_sum
+                res["reloaded_value"] = reloaded_val
+                res["verified_ok"] = verified_ok
+                res["verify_reason"] = verify_reason
+                if not verified_ok:
+                    print(json.dumps(res, ensure_ascii=False, indent=1))
+                    return 3
                 guardrails.log_change(a.actor, SHOP, action, a.campaign_key, before, after, aid)
                 print(json.dumps(res, ensure_ascii=False, indent=1))
                 return 0

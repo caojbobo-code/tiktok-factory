@@ -21,6 +21,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "workflows"))
 from cdp_lock import acquire_cdp_lock, ensure_cdp_browser
+import write_verifier
 
 EVIDENCE_DIR = Path(r"C:\Users\Administrator\.gemini\antigravity\brain\79917fde-25ef-4bfe-b842-a1bf75f9e863\wf9_evidence")
 
@@ -228,9 +229,16 @@ def update_product_v3(
                     const descImgs = document.querySelectorAll('.ProseMirror img').length;
                     const body = document.body.innerText || '';
                     const isLive = body.includes('在售') || body.includes('审核中');
-                    return {mainThumbs, descImgs, isLive};
+                    const errors = Array.from(document.querySelectorAll('[class*="error"], .arco-form-message, .core-form-message, [role="alert"]'))
+                        .map(e => (e.innerText || '').trim()).filter(t => t && t.length < 180).slice(0, 6);
+                    return {mainThumbs, descImgs, isLive, errors};
                 }""")
-                print(f"  [VERIFIED LIVE {product_id}] {verify_info} | sku_uploaded={sku_uploaded_cnt}", flush=True)
+                verified_ok, verify_reason = write_verifier.verify_listing_after_reload(
+                    verify_info,
+                    min_main_imgs=1,
+                    require_live_or_review=True,
+                )
+                print(f"  [VERIFIED LIVE {product_id}] ok={verified_ok} ({verify_reason}) | {verify_info} | sku_uploaded={sku_uploaded_cnt}", flush=True)
                 return {
                     "product_id": product_id,
                     "kit_dir": str(kit_dir),
@@ -238,6 +246,8 @@ def update_product_v3(
                     "sku_uploaded": sku_uploaded_cnt,
                     "after_save_url": after_url,
                     "verified": verify_info,
+                    "verified_ok": verified_ok,
+                    "verify_reason": verify_reason,
                 }
             finally:
                 page.close()
