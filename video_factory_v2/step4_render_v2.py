@@ -347,17 +347,26 @@ def _render_subtitle_overlay(
     img = Image.new("RGBA", (OUT_W, OUT_H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
 
-    # Optional crisp top hook pill (ONLY on Beat 1, Y=170..226, safely below TikTok top bar Y=150)
+    # Optional crisp top hook pill (ONLY on Beat 1, Y=172..224, strictly inside x_left..x_right <= 580!)
     if top_hook_badge:
-        f_badge = ImageFont.truetype(pick_font(True), 26)
-        bb = draw.textbbox((0, 0), top_hook_badge, font=f_badge)
+        max_badge_w = min(524, x_right - x_left)
+        for bsz in (26, 24, 22, 20, 18):
+            f_badge = ImageFont.truetype(pick_font(True), bsz)
+            bb = draw.textbbox((0, 0), top_hook_badge, font=f_badge)
+            if (bb[2] - bb[0]) + 36 <= max_badge_w or bsz == 18:
+                break
         tw, th = bb[2] - bb[0], bb[3] - bb[1]
-        pw = min(560, tw + 40)
+        pw = min(max_badge_w, tw + 36)
         ph = th + 22
-        x0 = (OUT_W - pw) // 2 - 20
+        cx_b = (x_left + x_right) // 2
+        x0 = max(x_left, cx_b - pw // 2)
+        if x0 + pw > x_right:
+            x0 = x_right - pw
         y0 = 172
         draw.rounded_rectangle([x0, y0, x0 + pw, y0 + ph], radius=16, fill=(230, 57, 70, 230))
-        draw.text((x0 + (pw - tw) // 2, y0 + 9), top_hook_badge, fill=(255, 255, 255, 255), font=f_badge)
+        btx = x0 + (pw - tw) // 2 - bb[0]
+        bty = y0 + (ph - th) // 2 - bb[1]
+        draw.text((btx, bty), top_hook_badge, fill=(255, 255, 255, 255), font=f_badge)
 
     # Safe-zone subtitle pill strictly within x_left..x_right and y_top..y_bot
     band_w = x_right - x_left
@@ -471,12 +480,21 @@ def _render_half_card_header(
             draw.text((34, y), bl, fill=(252, 254, 255), font=f_bul)
             y += 30
 
-    # Price anchor pill
+    # Price anchor pill (auto-shrink font so wide multi-SKU price lines NEVER clip the right edge!)
     py0 = card_h - 56
-    pb = draw.textbbox((0, 0), price_line, font=f_price)
-    pw = min(OUT_W - 64, (pb[2] - pb[0]) + 42)
-    draw.rounded_rectangle([32, py0, 32 + pw, py0 + 42], radius=14, fill=price_bg)
-    draw.text((53, py0 + 8), price_line, fill=price_fg, font=f_price)
+    pill_max_w = OUT_W - 64
+    pill_h = 42
+    for psz in (25, 23, 21, 19, 17, 15):
+        f_price = ImageFont.truetype(pick_font(True), psz)
+        pb = draw.textbbox((0, 0), price_line, font=f_price)
+        if (pb[2] - pb[0]) + 32 <= pill_max_w or psz == 15:
+            break
+    ptw, pth = pb[2] - pb[0], pb[3] - pb[1]
+    pw = min(pill_max_w, ptw + 36)
+    draw.rounded_rectangle([32, py0, 32 + pw, py0 + pill_h], radius=14, fill=price_bg)
+    ptx = 32 + (pw - ptw) // 2 - pb[0]
+    pty = py0 + (pill_h - pth) // 2 - pb[1]
+    draw.text((ptx, pty), price_line, fill=price_fg, font=f_price)
 
     img.save(out_png, "PNG")
     return out_png

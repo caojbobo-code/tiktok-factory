@@ -1210,6 +1210,55 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         for track in ("video_v2", "affiliate_and_zalo", "product_and_listing", "ads_and_profit"):
             self.assertIn(track, stds["tracks"])
 
+    def test_51_v2_half_card_price_pill_and_top_badge_zero_clipping(self):
+        """RSI Step-5 VETO self-heal (2026-12-26 #04 Pilot03):
+        1) `_render_half_card_header` must auto-shrink wide multi-SKU price lines so dark price text
+           stays strictly inside the yellow pill (X <= 688, zero right-edge clipping at X=719).
+        2) `_render_subtitle_overlay` must clamp `top_hook_badge` strictly inside X <= 580 (zero entry into X>=595 rail)."""
+        import importlib.util as _ilu
+        import numpy as np
+        from PIL import Image
+
+        s4_spec = _ilu.spec_from_file_location("vfv2_step4_t51", ROOT / "video_factory_v2" / "step4_render_v2.py")
+        s4 = _ilu.module_from_spec(s4_spec)
+        sys.path.insert(0, str(ROOT / "video_factory_v2"))
+        s4_spec.loader.exec_module(s4)
+
+        with tempfile.TemporaryDirectory() as td:
+            hc_png = Path(td) / "half_card.png"
+            s4._render_half_card_header(
+                theme="coral",
+                badge="BÔNG MÚT DA PU · KHÔNG HÚT KEM",
+                headline="THOA KEM BODY KHÔNG BẾT TAY — ĐỀU MỊN TỨC THÌ!",
+                bullets=[
+                    "Mặt da PU trắng mịn KHÔNG HÚT KEM · Tiết kiệm tối đa",
+                    "Cỡ đại 10x15cm kèm đai thun đen chắc tay · Dễ lau rửa",
+                ],
+                price_line="SALE 50%: 1 MIẾNG 64K  |  2 MIẾNG 107K  |  3 MIẾNG 150K",
+                out_png=hc_png,
+            )
+            arr = np.array(Image.open(hc_png).convert("RGB"))
+            bot = arr[365:420, :, :]
+            # Dark maroon price text (R<160, G<60, B<60) must stay cleanly inside yellow pill X=[32..688]
+            dark_txt = (bot[:, :, 0] < 160) & (bot[:, :, 1] < 60) & (bot[:, :, 2] < 60)
+            _ys, xs = np.where(dark_txt)
+            self.assertGreater(len(xs), 100)
+            self.assertGreaterEqual(int(xs.min()), 40, f"Price text left edge {xs.min()} too close to pill border!")
+            self.assertLessEqual(int(xs.max()), 680, f"Price text right edge {xs.max()} overflowed/clipped yellow pill (688)!")
+
+            sub_png = Path(td) / "sub_top.png"
+            s4._render_subtitle_overlay(
+                subtitle_text="Xài mút thường hút hết kem đắt tiền?",
+                top_hook_badge="KHÔNG HÚT KEM · TIẾT KIỆM GẤP ĐÔI",
+                out_png=sub_png,
+            )
+            s_arr = np.array(Image.open(sub_png).convert("RGBA"))
+            top_alpha = s_arr[:400, :, 3]
+            _tys, txs = np.where(top_alpha > 0)
+            self.assertGreater(len(txs), 100)
+            self.assertGreaterEqual(int(txs.min()), 56)
+            self.assertLessEqual(int(txs.max()), 580, f"Top hook badge right edge {txs.max()} crossed safe X=580!")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
