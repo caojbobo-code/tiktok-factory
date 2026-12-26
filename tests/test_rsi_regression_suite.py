@@ -1259,6 +1259,43 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
             self.assertGreaterEqual(int(txs.min()), 56)
             self.assertLessEqual(int(txs.max()), 580, f"Top hook badge right edge {txs.max()} crossed safe X=580!")
 
+    def test_52_rsi_1815_zalo_6koc_intents_and_wf13_calm_timeout(self):
+        """RSI 18:15 self-heal (2026-12-26):
+        1) Match all 6 real Vietnamese KOC Zalo intents captured in afternoon telemetry:
+           - 'Dạ sp bên mình là gì vậy ạ' (shorthand 'sp bên mình') -> matched_links
+           - 'Mấy mã cũng dc luôn hay sao ạ' (multi-SKU bundle inquiry) -> faq_reply/matched_links
+           - 'Yêu cầu mẫu nhiều quá e k thấy shop mình ạ' & 'Shop nhắn tiktok e cái nha shop' -> shop name + @ID nudge
+           - 'Mình thấy list mẫu của bạn được ạ' & 'Rất vui khi được hợp tác' -> matched_links / faq_reply
+        2) WF13 daily PnL scrape must use calm proxy-tolerant timeout (>=60000ms) with retries>=1."""
+        import gncn_zalo_instant_reply_daemon as zdaem
+
+        empty = {"matched_links_sent": {}}
+        sent = {"matched_links_sent": {"KOC": {"nums": [1, 2, 3, 4, 5, 6]}}}
+
+        a1, m1, n1 = zdaem._classify_and_build_reply("Nguyễn Thị Lợi", "Dạ sp bên mình là gì vậy ạ", empty)
+        self.assertEqual(a1, "matched_links")
+        self.assertEqual(n1, [1, 2, 3, 4, 5, 6])
+        self.assertIn("https://", m1)
+
+        a2, m2, _ = zdaem._classify_and_build_reply("KOC", "Mấy mã cũng dc luôn hay sao ạ", sent)
+        self.assertEqual(a2, "faq_reply")
+        self.assertIn("6 mã", m2)
+
+        for msg in ("Yêu cầu mẫu nhiều quá e k thấy shop mình ạ", "Shop nhắn tiktok e cái nha shop"):
+            a, m, _ = zdaem._classify_and_build_reply("KOC", msg, sent)
+            self.assertEqual(a, "faq_reply")
+            self.assertIn("Góc Nhà Của Nàng", m)
+            self.assertIn("@ID", m)
+
+        for msg in ("Mình thấy list mẫu của bạn được ạ", "Rất vui khi được hợp tác"):
+            a, m, n = zdaem._classify_and_build_reply("N", msg, empty)
+            self.assertEqual(a, "matched_links")
+            self.assertEqual(n, [1, 2, 3, 4, 5, 6])
+
+        wf13_src = (ROOT / "workflows" / "wf13_daily_pnl.py").read_text(encoding="utf-8")
+        self.assertIn("nav_timeout_ms=65000", wf13_src)
+        self.assertIn("retries=1", wf13_src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

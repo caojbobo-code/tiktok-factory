@@ -251,16 +251,50 @@ def _classify_and_build_reply(cname: str, last_in: str, ledger: dict) -> tuple[s
         )
         return "faq_reply", msg, []
 
-    # 5) Product catalog / link / reference interest ('tham khảo', 'sản phẩm nào', 'sản phẩm là gì', 'sản phẩm gì', 'spham gì', 'mặt hàng nào', 'xin link', 'gửi sản phẩm', 'link của shop', 'xem trc')
+    # 4f) Creator asks if multiple/all SKUs can be requested together ('Mấy mã cũng dc luôn hay sao ạ')
+    if any(k in low for k in (
+        "mấy mã", "may ma", "bao nhiêu mã", "bao nhieu ma", "chọn mấy", "chon may",
+        "gộp mấy", "gop may", "lấy hết", "lay het", "cả 6", "ca 6", "nhiều mã", "nhieu ma",
+        "tất cả các mã", "tat ca cac ma", "được mấy mẫu", "duoc may mau",
+    )):
+        links_block = "" if already_nums else ("\n\n" + zpush.build_matched_links_vi([1, 2, 3, 4, 5, 6]))
+        msg = (
+            "Dạ được luôn chị ơi ❤️ Chị ưng mã nào cứ chọn gộp từ 2 đến cả 6 mã gửi chung 1 kiện luôn ạ "
+            "(miễn phí 0Đ hoàn toàn, không tốn tiền hàng hay phí ship)! "
+            "Chị bấm Yêu cầu mẫu miễn phí xong nhắn em @ID kênh TikTok để quản lý bên em vào duyệt nhanh trong ngày cho mình nha ✨"
+            + links_block
+        )
+        return ("matched_links" if not already_nums else "faq_reply"), msg, ([] if already_nums else [1, 2, 3, 4, 5, 6])
+
+    # 4g) Creator cannot spot our shop in TikTok inbox or asks us to DM/invite them on TikTok
+    if any(k in low for k in (
+        "k thấy shop", "ko thấy shop", "không thấy shop", "khong thay shop",
+        "k thay shop", "ko thay shop", "chưa thấy shop", "chua thay shop",
+        "nhắn tiktok", "nhan tiktok", "nhắn bên tiktok", "nhan ben tiktok",
+        "ib tiktok", "inbox tiktok", "gửi lời mời", "gui loi moi", "mời qua tiktok", "moi qua tiktok",
+    )):
+        links_block = "" if already_nums else ("\n\n" + zpush.build_matched_links_vi([1, 2, 3, 4, 5, 6]))
+        msg = (
+            "Dạ tên gian hàng bên em là Góc Nhà Của Nàng ạ ❤️ "
+            "Chị nhắn giúp em @ID kênh TikTok của chị ngay tại đây để em gửi lời mời hợp tác 0Đ mới nhất "
+            "(15% hoa hồng + 7% Ads) và nhắn trực tiếp lên đầu hộp thư TikTok cho chị bấm 1 chạm nhận mẫu luôn cho đỡ phải tìm nha ✨"
+            + links_block
+        )
+        return ("matched_links" if not already_nums else "faq_reply"), msg, ([] if already_nums else [1, 2, 3, 4, 5, 6])
+
+    # 5) Product catalog / link / reference interest ('tham khảo', 'sản phẩm nào', 'sp bên mình là gì', 'list mẫu', 'rất vui được hợp tác', ...)
     if any(k in low for k in (
         "quan tâm", "quan tam", "nhận mẫu", "nhan mau", "xin mẫu", "xin mau", "đăng ký", "dang ky",
         "ok shop", "dạ gửi", "gui e", "gửi e", "gửi chị", "gui chi", "cho e", "cho mình", "cho minh",
         "tham khảo", "tham khao", "sản phẩm nào", "san pham nao", "bán về", "ban ve",
         "sản phẩm là gì", "san pham la gi", "sp là gì", "sp la gi",
+        "sp bên mình", "sp ben minh", "sp của shop", "sp cua shop", "sp của mình", "sp cua minh",
+        "sp bên bạn", "sp ben ban", "sp nào", "sp nao", "bên mình bán", "ben minh ban",
         "sản phẩm gì", "san pham gi", "spham", "sp gì", "sp gi", "bán gì", "ban gi", "bán những gì",
         "mặt hàng", "mat hang", "xin link", "gửi link", "gui link", "gửi sản phẩm", "gui san pham",
         "xem mẫu", "xem mau", "có những gì", "co nhung gi", "mẫu nào", "mau nao", "link vs", "link với",
         "mẫu gì", "mau gi", "những mẫu", "nhung mau", "có mẫu", "co mau", "chào shop", "chao shop",
+        "list mẫu", "list mau", "mẫu của bạn", "mau cua ban", "rất vui", "rat vui", "hợp tác", "hop tac",
         "link shop", "link của shop", "link cua shop", "link sp", "gửi giúp", "gui giup",
         "xem trc", "xem trước", "xem truoc", "xem sp", "xem sản phẩm", "xem san pham", "cho xem", "để xem", "de xem",
     )):

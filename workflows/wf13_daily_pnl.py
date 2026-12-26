@@ -245,10 +245,10 @@ def scrape() -> dict:
                         url,
                         ready_text_any=ready_anchors.get(key, ()),
                         min_text_len=80,
-                        nav_timeout_ms=40000,
-                        ready_timeout_ms=26000,
+                        nav_timeout_ms=65000,
+                        ready_timeout_ms=32000,
                         settle_ms=1800,
-                        retries=0,
+                        retries=1,
                         workflow="wf13_daily_pnl",
                         step=f"read_{key}",
                     )
