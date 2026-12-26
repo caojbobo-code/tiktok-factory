@@ -72,6 +72,16 @@ B_NOSAMPLE_4TRACK_JOBS = {
 }
 # B店 Free-Sample Auto-Approver gate (stays paused while B店 has negative balance; only active if flag exists)
 B_SAMPLES_ENABLED_FLAG = ROOT / "config/b_shop_samples_enabled.flag"
+LEGACY_VIDEO_PAUSED_FLAG = ROOT / "config/legacy_video_pipeline_paused.flag"
+LEGACY_VIDEO_CRON_JOBS = {
+    "wf17b_daily_video_rd",
+    "wf_c_shop_video_vault",
+    "wf17c_codex_lane_daily",
+    "wf24b_multiregion_shots",
+    "wf24c_deep_discover",
+    "wf24d_500_raw_factory",
+    "wf27c_nightly_4080_vlm",
+}
 LOG_FILE = ROOT / "config/logs/wf0_watchdog.log"
 
 
@@ -390,6 +400,8 @@ def _run_zero_token_crons(py: str, allowed_jobs: set[str] | None = None) -> list
         if outreach_paused and job_id in OUTREACH_CRON_JOBS:
             continue
         if job_id in ("wf6c_sample_review", "wf31b_vip9_fulfill") and not B_SAMPLES_ENABLED_FLAG.exists():
+            continue
+        if LEGACY_VIDEO_PAUSED_FLAG.exists() and job_id in LEGACY_VIDEO_CRON_JOBS:
             continue
         for sh, sm in slots:
             slot_min = sh * 60 + sm
@@ -768,7 +780,7 @@ def main():
                         healed_pids = heal_orphan_profile_chrome()
                         if healed_pids:
                             actions.append(f"healed_orphan_chrome_9222(pids={healed_pids})")
-                    if not cdp9222_busy and pending_total > 0 and (now - last_wf5) >= 3600:
+                    if (not LEGACY_VIDEO_PAUSED_FLAG.exists()) and (not cdp9222_busy) and pending_total > 0 and (now - last_wf5) >= 3600:
                         res = http_json(
                             "http://127.0.0.1:8799/api/workflows/run",
                             {"wf_id": "wf5", "skus": CORE4_SKUS, "batch_size": 10, "max_per_sku": 20, "include_razor": True},
