@@ -165,7 +165,8 @@ def build_boss_3pilot_grid(sku: str, mp4s: list[Path], out_jpg: Path) -> Path:
         meta = json.loads(meta_p.read_text(encoding="utf-8")) if meta_p.exists() else {}
         draw.rectangle([8, y, W - 8, y + ch], fill=(30, 34, 42), outline=(72, 78, 92), width=1)
         draw.rectangle([14, y + 14, label_w - 14, y + 54], fill=(0, 137, 123))
-        draw.text((22, y + 22), mp4.stem[:18], fill=(255, 255, 255), font=f_med)
+        short_lbl = mp4.stem.replace("N8_V2_", "")
+        draw.text((20, y + 24), short_lbl, fill=(255, 255, 255), font=f_sm)
         draw.text((16, y + 72), f"模板: {meta.get('template')}", fill=(255, 225, 110), font=f_sm)
         draw.text((16, y + 98), f"时长: {dur}s ({meta.get('avg_shot_sec')}s/镜)", fill=(220, 235, 245), font=f_sm)
         draw.text((16, y + 124), f"声线: {meta.get('voice_id')}", fill=(175, 230, 200), font=f_sm)

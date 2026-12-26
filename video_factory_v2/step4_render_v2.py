@@ -216,10 +216,12 @@ def _render_subtitle_overlay(
     top_hook_badge: str | None,
     out_png: Path,
     highlight_color: tuple[int, int, int, int] = (255, 232, 92, 255),
+    y_top: int = UI_SAFE_SUB_Y_TOP,
+    y_bot: int = UI_SAFE_SUB_Y_BOT,
 ) -> Path:
     """
     Create 720x1280 RGBA overlay strictly inside TikTok UI Safe-Zone.
-    Subtitle pill stays strictly within Y = 725..845, X = 56..580.
+    Default subtitle pill stays strictly within Y = 725..845, X = 56..580.
     """
     img = Image.new("RGBA", (OUT_W, OUT_H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
@@ -236,14 +238,13 @@ def _render_subtitle_overlay(
         draw.rounded_rectangle([x0, y0, x0 + pw, y0 + ph], radius=16, fill=(230, 57, 70, 230))
         draw.text((x0 + (pw - tw) // 2, y0 + 9), top_hook_badge, fill=(255, 255, 255, 255), font=f_badge)
 
-    # Safe-zone subtitle pill (strictly Y = 725..845, X = 56..580)
+    # Safe-zone subtitle pill (strictly y_top..y_bot, X = 56..580)
     max_text_w = (UI_SAFE_SUB_X_RIGHT - UI_SAFE_SUB_X_LEFT) - 34
-    font_size = 30
+    font_size = 28 if (y_bot - y_top) <= 85 else 30
     f_sub = ImageFont.truetype(pick_font(True), font_size)
     lines = _wrap_vi_lines(subtitle_text, f_sub, max_text_w, draw)
     if len(lines) == 2:
-        # Check if slightly smaller font keeps generous padding inside 120px height band
-        font_size = 27
+        font_size = 25 if (y_bot - y_top) <= 85 else 27
         f_sub = ImageFont.truetype(pick_font(True), font_size)
         lines = _wrap_vi_lines(subtitle_text, f_sub, max_text_w, draw)
 
@@ -254,18 +255,17 @@ def _render_subtitle_overlay(
         line_widths.append(bb[2] - bb[0])
         line_heights.append(bb[3] - bb[1])
 
-    line_gap = 8
+    line_gap = 6
     total_text_h = sum(line_heights) + line_gap * max(0, len(lines) - 1)
-    box_w = min(UI_SAFE_SUB_X_RIGHT - UI_SAFE_SUB_X_LEFT, max(line_widths) + 38)
-    box_h = min(UI_SAFE_SUB_Y_BOT - UI_SAFE_SUB_Y_TOP, total_text_h + 26)
+    box_w = min(UI_SAFE_SUB_X_RIGHT - UI_SAFE_SUB_X_LEFT, max(line_widths) + 36)
+    box_h = min(y_bot - y_top, total_text_h + 22)
 
-    # Center horizontally inside safe X band (56..580 -> center=318), vertically inside Y=725..845
     cx = (UI_SAFE_SUB_X_LEFT + UI_SAFE_SUB_X_RIGHT) // 2
-    cy = (UI_SAFE_SUB_Y_TOP + UI_SAFE_SUB_Y_BOT) // 2
+    cy = (y_top + y_bot) // 2
     bx0 = max(UI_SAFE_SUB_X_LEFT, cx - box_w // 2)
-    by0 = max(UI_SAFE_SUB_Y_TOP, cy - box_h // 2)
+    by0 = max(y_top, cy - box_h // 2)
     bx1 = min(UI_SAFE_SUB_X_RIGHT, bx0 + box_w)
-    by1 = min(UI_SAFE_SUB_Y_BOT, by0 + box_h)
+    by1 = min(y_bot, by0 + box_h)
 
     draw.rounded_rectangle(
         [bx0, by0, bx1, by1],
@@ -469,10 +469,13 @@ def render_single_video(
         )
         # Keep every shot >= 2.5s (no choppy micro-cuts!)
         seg_dur = max(2.55, dur)
+        sub_y0, sub_y1 = (812, 888) if template.startswith("half_card_") else (UI_SAFE_SUB_Y_TOP, UI_SAFE_SUB_Y_BOT)
         sub_png = _render_subtitle_overlay(
             subtitle_text=beat["subtitle_vi"],
             top_hook_badge=beat.get("top_badge") if template == "native_fullscreen" else None,
             out_png=work_dir / f"sub_{idx}.png",
+            y_top=sub_y0,
+            y_bot=sub_y1,
         )
 
         shot_path = Path(shot["path"])
@@ -512,13 +515,20 @@ def render_single_video(
                 str(seg_mp4),
             ]
         else:
-            # Half-card: top 456px clean promo card + bottom 824px live S-grade action (center-balanced above Y=910!)
-            bot_h = OUT_H - 456
+            # Half-card TRUE unobstructed TikTok viewport fix:
+            # Top card = Y 0..446 (446px)
+            # Live action focal viewport = Y 446..904 (458px tall — 100% ABOVE TikTok Product Card Y>=910!)
+            # Lower backdrop behind TikTok Product Card/Caption = Y 904..1280 (376px darkened soft blur)
+            act_h = 458
+            pad_bot_h = OUT_H - 446 - act_h  # 376px
             fc = (
-                f"[0:v]{speed_vf},scale={OUT_W}:{bot_h}:force_original_aspect_ratio=increase,"
-                f"crop={OUT_W}:{bot_h}:(iw-{OUT_W})/2:(ih-{bot_h})*0.44,fps={OUT_FPS}[bot];"
-                f"[1:v]scale={OUT_W}:456[top];"
-                f"[top][bot]vstack=inputs=2[base];"
+                f"[0:v]{speed_vf},fps={OUT_FPS},split=2[vsrc1][vsrc2];"
+                f"[vsrc1]scale={OUT_W}:{act_h}:force_original_aspect_ratio=increase,"
+                f"crop={OUT_W}:{act_h}:(iw-{OUT_W})/2:(ih-{act_h})*0.50[act];"
+                f"[vsrc2]scale={OUT_W}:{pad_bot_h}:force_original_aspect_ratio=increase,"
+                f"crop={OUT_W}:{pad_bot_h},boxblur=18:2,eq=brightness=-0.22:saturation=0.75[botblur];"
+                f"[1:v]scale={OUT_W}:446[top];"
+                f"[top][act][botblur]vstack=inputs=3[base];"
                 f"[base][2:v]overlay=0:0:format=auto,format=yuv420p[vout];"
                 f"[3:a]apad=whole_dur={seg_dur:.3f},atrim=0:{seg_dur:.3f}[aout]"
             )
