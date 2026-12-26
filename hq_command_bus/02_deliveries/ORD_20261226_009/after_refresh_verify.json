@@ -1,0 +1,27 @@
+{
+  "campaign": "商品 GMV Max_单品_浴室魔力擦_ROI2.4_100K",
+  "budget_after_refresh": "日预算：100,000 VND",
+  "verified_100k": true,
+  "all_5_active_campaigns": [
+    {
+      "name": "商品 GMV Max_单品_洗碗布_ROI2.3_500K",
+      "budget": "日预算：150,000 VND"
+    },
+    {
+      "name": "商品 GMV Max_单品_笔记本支架_ROI2.2_300K",
+      "budget": "日预算：100,000 VND"
+    },
+    {
+      "name": "商品 GMV Max_单品_浴室魔力擦_ROI2.4_100K",
+      "budget": "日预算：100,000 VND"
+    },
+    {
+      "name": "商品 GMV Max_单品_修眉刀_ROI2.4_500K",
+      "budget": "日预算：150,000 VND"
+    },
+    {
+      "name": "商品 GMV Max_单品_洗脸扑_ROI2.2_300K",
+      "budget": "日预算：100,000 VND"
+    }
+  ]
+}

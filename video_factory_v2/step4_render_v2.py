@@ -47,6 +47,7 @@ from config import (
     WORKSPACE_ROOT,
     ensure_vault_dirs,
     get_gemini_api_key,
+    load_pipeline_rules,
     load_truth,
     pick_font,
 )
@@ -464,6 +465,188 @@ def _render_subtitle_overlay(
     return out_png
 
 
+def load_b2_layout_rules() -> dict:
+    """Read `b2_layout` directly from `video_factory_v2/pipeline_rules_v1.json`."""
+    defaults = {
+        "video_y": [0, 832],
+        "fade_y": [690, 832],
+        "copy_y": [735, 900],
+        "copy_x": [40, 580],
+        "blank_below_y": 910,
+        "per_beat_subtitles": False,
+    }
+    try:
+        rules = load_pipeline_rules()
+        b2 = dict(defaults)
+        b2.update(rules.get("b2_layout") or {})
+        return b2
+    except Exception:
+        return defaults
+
+
+def _render_b2_top65_overlay(
+    headline: str,
+    selling_point: str,
+    price_line: str,
+    out_png: Path,
+    bg_rgb: tuple[int, int, int] = (10, 128, 122),
+    b2_layout: dict | None = None,
+) -> tuple[Path, dict]:
+    """
+    Build Store-A B2 Top-65% seamless fade overlay (`half_card_b2_top65`) strictly reading `b2_layout`:
+      - Canvas 720x1280 RGBA
+      - Y = 0 .. fade_y[0]-1 (0..689): 100% transparent unobstructed live video (ZERO white box/border!)
+      - Y = fade_y[0] .. fade_y[1] (690..832): smooth monotonic alpha fade 0 -> 255 into `bg_rgb`
+      - Y = fade_y[1]+1 .. 1279 (833..1279): solid `bg_rgb`
+      - Static copy strictly inside X in copy_x ([40, 580]) and Y in copy_y ([735, 900]):
+          * 2-line bold white headline
+          * 1-line selling point
+          * 1-line yellow price pill (no white box/border)
+      - HARD INVARIANT: Y >= blank_below_y (910..1279) is 100% uniform solid `bg_rgb` (zero copy/pills/lines)!
+    """
+    cfg = b2_layout or load_b2_layout_rules()
+    fade_y0, fade_y1 = int(cfg["fade_y"][0]), int(cfg["fade_y"][1])
+    copy_x0, copy_x1 = int(cfg["copy_x"][0]), int(cfg["copy_x"][1])
+    copy_y0, copy_y1 = int(cfg["copy_y"][0]), int(cfg["copy_y"][1])
+    blank_below_y = int(cfg["blank_below_y"])
+    assert copy_y1 < blank_below_y, f"b2_layout copy_y1={copy_y1} must be < blank_below_y={blank_below_y}"
+
+    # 1) Build smooth vertical gradient + solid lower canvas (0 hard borders, 0 white boxes)
+    grad_layer = Image.new("RGBA", (OUT_W, OUT_H), (bg_rgb[0], bg_rgb[1], bg_rgb[2], 0))
+    gdraw = ImageDraw.Draw(grad_layer)
+    fade_span = max(1, fade_y1 - fade_y0)
+    for y in range(fade_y0, fade_y1 + 1):
+        t = (y - fade_y0) / float(fade_span)
+        alpha = int(round(255.0 * (t ** 1.15)))
+        alpha = max(0, min(255, alpha))
+        gdraw.line([(0, y), (OUT_W - 1, y)], fill=(bg_rgb[0], bg_rgb[1], bg_rgb[2], alpha))
+    gdraw.rectangle([0, fade_y1 + 1, OUT_W - 1, OUT_H - 1], fill=(bg_rgb[0], bg_rgb[1], bg_rgb[2], 255))
+
+    # 2) Render static copy onto an isolated transparent layer so exact pixel bbox is provably bounded
+    copy_layer = Image.new("RGBA", (OUT_W, OUT_H), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(copy_layer)
+    # Reserve 2px right margin for drop-shadow so even shadow pixels stay strictly <= copy_x1
+    copy_max_w = (copy_x1 - copy_x0) - 2
+    shadow_col = (4, 42, 40, 225)
+
+    # Headline (max 2 lines)
+    f_head, hl_lines = _fit_vi_lines_strict(
+        headline,
+        max_w=copy_max_w,
+        draw=draw,
+        font_sizes=(30, 28, 26, 24, 22, 20),
+        max_lines=2,
+        bold=True,
+        label="B2 Headline",
+    )
+    hl_bboxes = [draw.textbbox((0, 0), ln, font=f_head) for ln in hl_lines]
+    hl_heights = [bb[3] - bb[1] for bb in hl_bboxes]
+
+    # Selling point (1 line)
+    f_sell, sell_lines = _fit_vi_lines_strict(
+        selling_point,
+        max_w=copy_max_w,
+        draw=draw,
+        font_sizes=(21, 20, 19, 18, 17, 16, 15),
+        max_lines=1,
+        bold=True,
+        label="B2 SellingPoint",
+    )
+    sell_bb = draw.textbbox((0, 0), sell_lines[0], font=f_sell)
+    sell_h = sell_bb[3] - sell_bb[1]
+
+    # Price pill (1 line)
+    pill_pad_x = 18
+    f_price, price_lines = _fit_vi_lines_strict(
+        price_line,
+        max_w=copy_max_w - pill_pad_x * 2,
+        draw=draw,
+        font_sizes=(23, 21, 19, 17, 16),
+        max_lines=1,
+        bold=True,
+        label="B2 PriceLine",
+    )
+    price_bb = draw.textbbox((0, 0), price_lines[0], font=f_price)
+    ptw, pth = price_bb[2] - price_bb[0], price_bb[3] - price_bb[1]
+    pill_h = max(36, pth + 16)
+    pill_w = min(copy_x1 - copy_x0, ptw + pill_pad_x * 2)
+
+    # Vertical stack strictly inside [copy_y0, copy_y1] (165px budget)
+    hl_gap = 6
+    gap_after_hl = 10
+    gap_after_sell = 10
+    total_h = sum(hl_heights) + hl_gap * max(0, len(hl_lines) - 1) + gap_after_hl + sell_h + gap_after_sell + pill_h
+    avail_h = copy_y1 - copy_y0
+    if total_h > avail_h:
+        gap_after_hl = 6
+        gap_after_sell = 6
+        hl_gap = 4
+        pill_h = max(32, pth + 12)
+        total_h = sum(hl_heights) + hl_gap * max(0, len(hl_lines) - 1) + gap_after_hl + sell_h + gap_after_sell + pill_h
+    if total_h > avail_h:
+        raise ValueError(f"B2 copy block height {total_h}px exceeds copy_y band {avail_h}px ({copy_y0}..{copy_y1})")
+
+    cur_y = copy_y0 + max(2, (avail_h - total_h) // 2)
+    for idx, (ln, bb, lh) in enumerate(zip(hl_lines, hl_bboxes, hl_heights)):
+        tx = copy_x0 - bb[0]
+        ty = cur_y - bb[1]
+        draw.text((tx + 2, ty + 2), ln, fill=shadow_col, font=f_head)
+        draw.text((tx, ty), ln, fill=(255, 255, 255, 255), font=f_head)
+        cur_y += lh + (hl_gap if idx < len(hl_lines) - 1 else 0)
+
+    cur_y += gap_after_hl
+    stx = copy_x0 - sell_bb[0]
+    sty = cur_y - sell_bb[1]
+    draw.text((stx + 1, sty + 1), sell_lines[0], fill=shadow_col, font=f_sell)
+    draw.text((stx, sty), sell_lines[0], fill=(228, 255, 248, 255), font=f_sell)
+    cur_y += sell_h + gap_after_sell
+
+    # Rounded yellow price accent pill (NO white border, strictly inside copy_x & copy_y)
+    px0 = copy_x0
+    py0 = cur_y
+    px1 = min(copy_x1, px0 + pill_w)
+    py1 = min(copy_y1, py0 + pill_h)
+    draw.rounded_rectangle([px0, py0, px1, py1], radius=12, fill=(255, 232, 92, 255))
+    ptx = px0 + ((px1 - px0) - ptw) // 2 - price_bb[0]
+    pty = py0 + ((py1 - py0) - pth) // 2 - price_bb[1]
+    draw.text((ptx, pty), price_lines[0], fill=(10, 56, 54, 255), font=f_price)
+
+    copy_bbox = copy_layer.getbbox()
+    assert copy_bbox is not None, "B2 copy layer rendered empty!"
+    if not (copy_bbox[0] >= copy_x0 and copy_bbox[1] >= copy_y0 and copy_bbox[2] <= copy_x1 + 1 and copy_bbox[3] <= copy_y1 + 1):
+        raise AssertionError(
+            f"B2 copy_bbox {copy_bbox} escaped copy bounds X=[{copy_x0},{copy_x1}] Y=[{copy_y0},{copy_y1}]!"
+        )
+    assert copy_bbox[3] <= blank_below_y, f"B2 copy reached Y={copy_bbox[3]} >= blank_below_y={blank_below_y}!"
+
+    out_img = Image.alpha_composite(grad_layer, copy_layer)
+
+    # Hard pixel proof: Y >= blank_below_y MUST be 100% pure uniform bg_rgb!
+    below = out_img.crop((0, blank_below_y, OUT_W, OUT_H))
+    colors = below.getcolors(maxcolors=4)
+    expected_px = (bg_rgb[0], bg_rgb[1], bg_rgb[2], 255)
+    expected_cnt = OUT_W * (OUT_H - blank_below_y)
+    if colors != [(expected_cnt, expected_px)]:
+        raise AssertionError(f"B2 blank_below_y={blank_below_y} invariant violated! colors={colors}")
+
+    out_img.save(out_png, "PNG")
+    audit = {
+        "video_y": list(cfg["video_y"]),
+        "fade_y": [fade_y0, fade_y1],
+        "copy_x": [copy_x0, copy_x1],
+        "copy_y": [copy_y0, copy_y1],
+        "blank_below_y": blank_below_y,
+        "per_beat_subtitles": bool(cfg.get("per_beat_subtitles", False)),
+        "bg_rgb": list(bg_rgb),
+        "copy_pixel_bbox": list(copy_bbox),
+        "blank_below_y_verified_solid": True,
+        "headline_lines": hl_lines,
+        "selling_point_line": sell_lines[0],
+        "price_line": price_lines[0],
+    }
+    return out_png, audit
+
+
 def _render_half_card_header(
     theme: str,
     badge: str,
@@ -555,6 +738,188 @@ def _render_half_card_header(
 
     img.save(out_png, "PNG")
     return out_png
+
+
+def load_b2_layout_rules() -> dict:
+    """Read `b2_layout` directly from `video_factory_v2/pipeline_rules_v1.json`."""
+    defaults = {
+        "video_y": [0, 832],
+        "fade_y": [690, 832],
+        "copy_y": [735, 900],
+        "copy_x": [40, 580],
+        "blank_below_y": 910,
+        "per_beat_subtitles": False,
+    }
+    try:
+        rules = load_pipeline_rules()
+        b2 = dict(defaults)
+        b2.update(rules.get("b2_layout") or {})
+        return b2
+    except Exception:
+        return defaults
+
+
+def _render_b2_top65_overlay(
+    headline: str,
+    selling_point: str,
+    price_line: str,
+    out_png: Path,
+    bg_rgb: tuple[int, int, int] = (10, 128, 122),
+    b2_layout: dict | None = None,
+) -> tuple[Path, dict]:
+    """
+    Build Store-A B2 Top-65% seamless fade overlay (`half_card_b2_top65`) strictly reading `b2_layout`:
+      - Canvas 720x1280 RGBA
+      - Y = 0 .. fade_y[0]-1 (0..689): 100% transparent unobstructed live video (ZERO white box/border!)
+      - Y = fade_y[0] .. fade_y[1] (690..832): smooth monotonic alpha fade 0 -> 255 into `bg_rgb`
+      - Y = fade_y[1]+1 .. 1279 (833..1279): solid `bg_rgb`
+      - Static copy strictly inside X in copy_x ([40, 580]) and Y in copy_y ([735, 900]):
+          * 2-line bold white headline
+          * 1-line selling point
+          * 1-line yellow price pill (no white box/border)
+      - HARD INVARIANT: Y >= blank_below_y (910..1279) is 100% uniform solid `bg_rgb` (zero copy/pills/lines)!
+    """
+    cfg = b2_layout or load_b2_layout_rules()
+    fade_y0, fade_y1 = int(cfg["fade_y"][0]), int(cfg["fade_y"][1])
+    copy_x0, copy_x1 = int(cfg["copy_x"][0]), int(cfg["copy_x"][1])
+    copy_y0, copy_y1 = int(cfg["copy_y"][0]), int(cfg["copy_y"][1])
+    blank_below_y = int(cfg["blank_below_y"])
+    assert copy_y1 < blank_below_y, f"b2_layout copy_y1={copy_y1} must be < blank_below_y={blank_below_y}"
+
+    # 1) Build smooth vertical gradient + solid lower canvas (0 hard borders, 0 white boxes)
+    grad_layer = Image.new("RGBA", (OUT_W, OUT_H), (bg_rgb[0], bg_rgb[1], bg_rgb[2], 0))
+    gdraw = ImageDraw.Draw(grad_layer)
+    fade_span = max(1, fade_y1 - fade_y0)
+    for y in range(fade_y0, fade_y1 + 1):
+        t = (y - fade_y0) / float(fade_span)
+        alpha = int(round(255.0 * (t ** 1.15)))
+        alpha = max(0, min(255, alpha))
+        gdraw.line([(0, y), (OUT_W - 1, y)], fill=(bg_rgb[0], bg_rgb[1], bg_rgb[2], alpha))
+    gdraw.rectangle([0, fade_y1 + 1, OUT_W - 1, OUT_H - 1], fill=(bg_rgb[0], bg_rgb[1], bg_rgb[2], 255))
+
+    # 2) Render static copy onto an isolated transparent layer so exact pixel bbox is provably bounded
+    copy_layer = Image.new("RGBA", (OUT_W, OUT_H), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(copy_layer)
+    # Reserve 2px right margin for drop-shadow so even shadow pixels stay strictly <= copy_x1
+    copy_max_w = (copy_x1 - copy_x0) - 2
+    shadow_col = (4, 42, 40, 225)
+
+    # Headline (max 2 lines)
+    f_head, hl_lines = _fit_vi_lines_strict(
+        headline,
+        max_w=copy_max_w,
+        draw=draw,
+        font_sizes=(30, 28, 26, 24, 22, 20),
+        max_lines=2,
+        bold=True,
+        label="B2 Headline",
+    )
+    hl_bboxes = [draw.textbbox((0, 0), ln, font=f_head) for ln in hl_lines]
+    hl_heights = [bb[3] - bb[1] for bb in hl_bboxes]
+
+    # Selling point (1 line)
+    f_sell, sell_lines = _fit_vi_lines_strict(
+        selling_point,
+        max_w=copy_max_w,
+        draw=draw,
+        font_sizes=(21, 20, 19, 18, 17, 16, 15),
+        max_lines=1,
+        bold=True,
+        label="B2 SellingPoint",
+    )
+    sell_bb = draw.textbbox((0, 0), sell_lines[0], font=f_sell)
+    sell_h = sell_bb[3] - sell_bb[1]
+
+    # Price pill (1 line)
+    pill_pad_x = 18
+    f_price, price_lines = _fit_vi_lines_strict(
+        price_line,
+        max_w=copy_max_w - pill_pad_x * 2,
+        draw=draw,
+        font_sizes=(23, 21, 19, 17, 16),
+        max_lines=1,
+        bold=True,
+        label="B2 PriceLine",
+    )
+    price_bb = draw.textbbox((0, 0), price_lines[0], font=f_price)
+    ptw, pth = price_bb[2] - price_bb[0], price_bb[3] - price_bb[1]
+    pill_h = max(36, pth + 16)
+    pill_w = min(copy_x1 - copy_x0, ptw + pill_pad_x * 2)
+
+    # Vertical stack strictly inside [copy_y0, copy_y1] (165px budget)
+    hl_gap = 6
+    gap_after_hl = 10
+    gap_after_sell = 10
+    total_h = sum(hl_heights) + hl_gap * max(0, len(hl_lines) - 1) + gap_after_hl + sell_h + gap_after_sell + pill_h
+    avail_h = copy_y1 - copy_y0
+    if total_h > avail_h:
+        gap_after_hl = 6
+        gap_after_sell = 6
+        hl_gap = 4
+        pill_h = max(32, pth + 12)
+        total_h = sum(hl_heights) + hl_gap * max(0, len(hl_lines) - 1) + gap_after_hl + sell_h + gap_after_sell + pill_h
+    if total_h > avail_h:
+        raise ValueError(f"B2 copy block height {total_h}px exceeds copy_y band {avail_h}px ({copy_y0}..{copy_y1})")
+
+    cur_y = copy_y0 + max(2, (avail_h - total_h) // 2)
+    for idx, (ln, bb, lh) in enumerate(zip(hl_lines, hl_bboxes, hl_heights)):
+        tx = copy_x0 - bb[0]
+        ty = cur_y - bb[1]
+        draw.text((tx + 2, ty + 2), ln, fill=shadow_col, font=f_head)
+        draw.text((tx, ty), ln, fill=(255, 255, 255, 255), font=f_head)
+        cur_y += lh + (hl_gap if idx < len(hl_lines) - 1 else 0)
+
+    cur_y += gap_after_hl
+    stx = copy_x0 - sell_bb[0]
+    sty = cur_y - sell_bb[1]
+    draw.text((stx + 1, sty + 1), sell_lines[0], fill=shadow_col, font=f_sell)
+    draw.text((stx, sty), sell_lines[0], fill=(228, 255, 248, 255), font=f_sell)
+    cur_y += sell_h + gap_after_sell
+
+    # Rounded yellow price accent pill (NO white border, strictly inside copy_x & copy_y)
+    px0 = copy_x0
+    py0 = cur_y
+    px1 = min(copy_x1, px0 + pill_w)
+    py1 = min(copy_y1, py0 + pill_h)
+    draw.rounded_rectangle([px0, py0, px1, py1], radius=12, fill=(255, 232, 92, 255))
+    ptx = px0 + ((px1 - px0) - ptw) // 2 - price_bb[0]
+    pty = py0 + ((py1 - py0) - pth) // 2 - price_bb[1]
+    draw.text((ptx, pty), price_lines[0], fill=(10, 56, 54, 255), font=f_price)
+
+    copy_bbox = copy_layer.getbbox()
+    assert copy_bbox is not None, "B2 copy layer rendered empty!"
+    if not (copy_bbox[0] >= copy_x0 and copy_bbox[1] >= copy_y0 and copy_bbox[2] <= copy_x1 + 1 and copy_bbox[3] <= copy_y1 + 1):
+        raise AssertionError(
+            f"B2 copy_bbox {copy_bbox} escaped copy bounds X=[{copy_x0},{copy_x1}] Y=[{copy_y0},{copy_y1}]!"
+        )
+    assert copy_bbox[3] <= blank_below_y, f"B2 copy reached Y={copy_bbox[3]} >= blank_below_y={blank_below_y}!"
+
+    out_img = Image.alpha_composite(grad_layer, copy_layer)
+
+    # Hard pixel proof: Y >= blank_below_y MUST be 100% pure uniform bg_rgb!
+    below = out_img.crop((0, blank_below_y, OUT_W, OUT_H))
+    colors = below.getcolors(maxcolors=4)
+    expected_px = (bg_rgb[0], bg_rgb[1], bg_rgb[2], 255)
+    expected_cnt = OUT_W * (OUT_H - blank_below_y)
+    if colors != [(expected_cnt, expected_px)]:
+        raise AssertionError(f"B2 blank_below_y={blank_below_y} invariant violated! colors={colors}")
+
+    out_img.save(out_png, "PNG")
+    audit = {
+        "video_y": list(cfg["video_y"]),
+        "fade_y": [fade_y0, fade_y1],
+        "copy_x": [copy_x0, copy_x1],
+        "copy_y": [copy_y0, copy_y1],
+        "blank_below_y": blank_below_y,
+        "per_beat_subtitles": bool(cfg.get("per_beat_subtitles", False)),
+        "bg_rgb": list(bg_rgb),
+        "copy_pixel_bbox": list(copy_bbox),
+        "blank_below_y_verified_solid": True,
+        "headline_lines": hl_lines,
+        "selling_point_line": sell_lines[0],
+        "price_line": price_lines[0],
+    }
+    return out_png, audit
 
 
 def _select_shots_for_video(
@@ -774,10 +1139,11 @@ def render_single_video(
     work_dir = pending_dir / f"_work_{spec['video_id']}"
     work_dir.mkdir(parents=True, exist_ok=True)
 
-    template = spec["template"]  # "native_fullscreen" | "half_card_coral" | "half_card_teal"
+    template = spec["template"]  # "native_fullscreen" | "half_card_coral" | "half_card_teal" | "half_card_b2_top65"
+    is_b2_top65 = template == "half_card_b2_top65"
     rhythm_mode = str(spec.get("rhythm_mode") or ("FAST" if template.startswith("half_card_") else "MEDIUM")).upper()
     prof = RHYTHM_PROFILES.get(rhythm_mode, RHYTHM_PROFILES["MEDIUM"])
-    beats = spec["beats"]  # list of {role, spoken_vi, subtitle_vi, top_badge?, relay_shot_ids?}
+    beats = spec["beats"]  # list of {role, spoken_vi, subtitle_vi?, top_badge?, relay_shot_ids?, min_seg_dur?}
     roles_order = [b["role"] for b in beats]
     by_sid = {s["shot_id"]: s for s in tagged_shots}
 
@@ -796,9 +1162,27 @@ def render_single_video(
             avoid_shot_ids=avoid_shot_ids,
         )
 
-    # Prepare optional half-card header once
+    # Prepare optional half-card header OR B2 Top-65% seamless fade overlay once
     half_card_png: Path | None = None
-    if template.startswith("half_card_"):
+    b2_overlay_png: Path | None = None
+    b2_layout_audit: dict | None = None
+    b2_bg_rgb = (10, 128, 122)
+    b2_cfg: dict | None = None
+    if is_b2_top65:
+        b2_cfg = load_b2_layout_rules()
+        b2_spec = spec.get("b2_card") or spec.get("half_card") or {}
+        raw_rgb = b2_spec.get("bg_rgb")
+        if isinstance(raw_rgb, (list, tuple)) and len(raw_rgb) == 3:
+            b2_bg_rgb = (int(raw_rgb[0]), int(raw_rgb[1]), int(raw_rgb[2]))
+        b2_overlay_png, b2_layout_audit = _render_b2_top65_overlay(
+            headline=b2_spec["headline"],
+            selling_point=b2_spec["selling_point"],
+            price_line=b2_spec["price_line"],
+            out_png=work_dir / "b2_top65_overlay.png",
+            bg_rgb=b2_bg_rgb,
+            b2_layout=b2_cfg,
+        )
+    elif template.startswith("half_card_"):
         theme = "teal" if "teal" in template else "coral"
         hc = spec["half_card"]
         half_card_png = _render_half_card_header(
@@ -824,23 +1208,27 @@ def render_single_video(
             is_hook=(idx == 1),
             rhythm_mode=rhythm_mode,
         )
-        seg_dur = max(2.20, dur)
-        if template.startswith("half_card_"):
-            # Lock subtitle strictly inside the 480x456 white-bordered live viewport (X=64..520, Y=760..844)!
-            sub_y0, sub_y1 = 760, 844
-            sub_x0, sub_x1 = 64, 520
-        else:
-            sub_y0, sub_y1 = UI_SAFE_SUB_Y_TOP, UI_SAFE_SUB_Y_BOT
-            sub_x0, sub_x1 = UI_SAFE_SUB_X_LEFT, UI_SAFE_SUB_X_RIGHT
-        sub_png = _render_subtitle_overlay(
-            subtitle_text=beat["subtitle_vi"],
-            top_hook_badge=beat.get("top_badge") if template == "native_fullscreen" else None,
-            out_png=work_dir / f"sub_{idx}.png",
-            y_top=sub_y0,
-            y_bot=sub_y1,
-            x_left=sub_x0,
-            x_right=sub_x1,
-        )
+        min_seg_dur = float(beat.get("min_seg_dur", 2.20))
+        seg_dur = max(min_seg_dur, dur)
+
+        sub_png: Path | None = None
+        if not is_b2_top65 or bool((b2_cfg or {}).get("per_beat_subtitles", False)):
+            if template.startswith("half_card_") and not is_b2_top65:
+                # Lock subtitle strictly inside the 480x456 white-bordered live viewport (X=64..520, Y=760..844)!
+                sub_y0, sub_y1 = 760, 844
+                sub_x0, sub_x1 = 64, 520
+            else:
+                sub_y0, sub_y1 = UI_SAFE_SUB_Y_TOP, UI_SAFE_SUB_Y_BOT
+                sub_x0, sub_x1 = UI_SAFE_SUB_X_LEFT, UI_SAFE_SUB_X_RIGHT
+            sub_png = _render_subtitle_overlay(
+                subtitle_text=beat["subtitle_vi"],
+                top_hook_badge=beat.get("top_badge") if template == "native_fullscreen" else None,
+                out_png=work_dir / f"sub_{idx}.png",
+                y_top=sub_y0,
+                y_bot=sub_y1,
+                x_left=sub_x0,
+                x_right=sub_x1,
+            )
 
         # Resolve explicit multi-shot relay list if provided on beat, else start with primary_shot
         if beat.get("relay_shot_ids"):
@@ -866,7 +1254,32 @@ def render_single_video(
                 all_used_shots.append(by_sid[rl["shot_id"]])
 
         seg_mp4 = work_dir / f"seg_{idx}.mp4"
-        if template == "native_fullscreen":
+        if is_b2_top65:
+            vy0, vy1 = int(b2_cfg["video_y"][0]), int(b2_cfg["video_y"][1])
+            vh = vy1 - vy0
+            bg_hex = f"0x{b2_bg_rgb[0]:02X}{b2_bg_rgb[1]:02X}{b2_bg_rgb[2]:02X}"
+            crop_y_ratio = max(0.0, min(1.0, float(beat.get("crop_y_ratio", 0.35))))
+            fc = (
+                f"[0:v]fps={OUT_FPS},scale={OUT_W}:{vh}:force_original_aspect_ratio=increase,"
+                f"crop={OUT_W}:{vh}:(iw-{OUT_W})/2:(ih-{vh})*{crop_y_ratio:.3f}[topvid];"
+                f"color=c={bg_hex}:s={OUT_W}x{OUT_H}:r={OUT_FPS}[canvas];"
+                f"[canvas][topvid]overlay=0:{vy0}:shortest=1[withvid];"
+                f"[withvid][1:v]overlay=0:0:format=auto,format=yuv420p[vout];"
+                f"[2:a]apad=whole_dur={seg_dur:.3f},atrim=0:{seg_dur:.3f}[aout]"
+            )
+            cmd = [
+                FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+                "-i", str(relay_mp4),
+                "-i", str(b2_overlay_png),
+                "-i", str(wav_p),
+                "-filter_complex", fc,
+                "-map", "[vout]", "-map", "[aout]",
+                "-c:v", "libx264", "-preset", "medium", "-crf", "19",
+                "-c:a", "aac", "-b:a", "128k", "-ar", "44100",
+                "-t", f"{seg_dur:.3f}",
+                str(seg_mp4),
+            ]
+        elif template == "native_fullscreen":
             fc = (
                 f"[0:v]fps={OUT_FPS}[bg];"
                 f"[bg][1:v]overlay=0:0:format=auto,format=yuv420p[vout];"
@@ -929,11 +1342,12 @@ def render_single_video(
             "wps": round(n_words / max(0.5, dur), 2),
             "tts_engine": tts_engine,
             "seg_dur": round(seg_dur, 2),
+            "crop_y_ratio": round(max(0.0, min(1.0, float(beat.get("crop_y_ratio", 0.35)))), 3) if is_b2_top65 else None,
             "spoken_vi": beat["spoken_vi"],
-            "subtitle_vi": beat["subtitle_vi"],
+            "subtitle_vi": beat.get("subtitle_vi") if sub_png is not None else "",
         })
 
-    # Concatenate all 4 synchronized segments seamlessly
+    # Concatenate all synchronized segments seamlessly
     concat_txt = work_dir / "concat.txt"
     concat_txt.write_text(
         "\n".join(f"file '{p.as_posix()}'" for p in seg_paths),
@@ -958,6 +1372,18 @@ def render_single_video(
 
     total_dur = _probe_dur(out_mp4)
     total_sub_shots = sum(len(b["relay_shots"]) for b in beat_logs)
+    src_dur_map: dict[str, float] = {}
+    src_cnt_map: dict[str, int] = {}
+    for b in beat_logs:
+        for rl in b.get("relay_shots") or []:
+            s_obj = by_sid.get(rl["shot_id"]) or {}
+            sv = str(s_obj.get("source_vid") or b.get("source_vid") or "unknown")
+            src_dur_map[sv] = round(src_dur_map.get(sv, 0.0) + float(rl.get("play_dur", 0.0)), 2)
+            src_cnt_map[sv] = src_cnt_map.get(sv, 0) + 1
+    tot_play = sum(src_dur_map.values()) or total_dur or 1.0
+    src_ratio_map = {k: round(v / tot_play, 3) for k, v in sorted(src_dur_map.items())}
+    total_spoken_words = sum(len(str(b.get("spoken_vi") or "").split()) for b in beat_logs)
+
     meta = {
         "video_id": spec["video_id"],
         "sku": sku,
@@ -968,10 +1394,23 @@ def render_single_video(
         "persona_name_zh": persona.get("name_zh"),
         "voice_id": persona.get("gemini_voice"),
         "duration_sec": total_dur,
+        "total_spoken_words": total_spoken_words,
         "avg_shot_sec": round(total_dur / max(1, total_sub_shots), 2),
         "mp4_path": str(out_mp4),
         "truth_price": truth["pricing"]["price_label_short"],
         "in_stock_at_render": truth["in_stock"],
+        "bgm": {
+            "enabled": False,
+            "reason": "no_commercial_licensed_track_in_vault_yet_shipped_clean_voice_per_ORD_006",
+        },
+        "source_audit": {
+            "unique_sources": len(src_dur_map),
+            "shots_per_source": src_cnt_map,
+            "duration_sec_per_source": src_dur_map,
+            "duration_ratio_per_source": src_ratio_map,
+            "max_source_duration_ratio": max(src_ratio_map.values()) if src_ratio_map else 0.0,
+        },
+        "b2_layout_audit": b2_layout_audit,
         "rendered_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "beats": beat_logs,
     }

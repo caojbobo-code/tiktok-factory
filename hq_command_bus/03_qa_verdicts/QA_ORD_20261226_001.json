@@ -1,0 +1,8 @@
+{
+  "order_id": "ORD_20261226_001",
+  "reviewed_at": "2026-12-26 23:40:57 UTC+7",
+  "reviewer": "node_hq",
+  "decision": "PASS",
+  "reason": "返工合格：#04 Pilot01 全程同一人、无换脸，字幕不压商品卡；Pilot02 无依据文案已删；代码堵漏与回归测试已交（测试结果以你方报告为准，我未在宿主机复跑）。遗留：Pilot01 整条来自单一外部原片 V033，画面可用，但上线优先级放后。#04 三条仍待老板过目，in_stock=false 禁传。",
+  "require_rsi_evolution": false
+}

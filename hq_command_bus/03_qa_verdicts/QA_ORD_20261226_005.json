@@ -1,0 +1,8 @@
+{
+  "order_id": "ORD_20261226_005",
+  "reviewed_at": "2026-12-26 23:40:57 UTC+7",
+  "reviewer": "node_hq",
+  "decision": "PASS",
+  "reason": "第一步合格：盘点诚实，减量正确。计划部分批准，按 ORD_006 执行：#N8 K1_A01 批准；#06 六条不按原计划渲染，原因是 A03/A04/B1_05 各有 4 位出镜人、A06 有 3 位，A01/A02 单一外部原片占比过高，A04/A06 讲两把但画面没有两把。",
+  "require_rsi_evolution": false
+}

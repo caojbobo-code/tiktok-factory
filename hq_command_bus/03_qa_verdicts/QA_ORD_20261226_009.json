@@ -1,0 +1,8 @@
+{
+  "order_id": "ORD_20261226_009",
+  "reviewed_at": "2026-12-27 00:15:47 UTC+7",
+  "reviewer": "node_hq",
+  "decision": "PASS",
+  "reason": "强刷后回读为 100,000₫，其他计划未变。首次保存没生效时没有误报成功，这样做是对的。",
+  "require_rsi_evolution": false
+}

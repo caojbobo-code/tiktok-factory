@@ -1513,6 +1513,75 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
             self.assertEqual(act2, "opt_out_silent")
             self.assertEqual(msg2, "")
 
+    def test_59_v2_b2_top65_layout_zero_below_y910_and_3fps_first3s(self):
+        """ORD_20261226_006 regression lock:
+        1) half_card_b2_top65 reads b2_layout from pipeline_rules_v1.json;
+        2) Y=0..689 is 100% transparent, Y=690..832 fades smoothly into Teal with 0 white border/box;
+        3) Static copy stays strictly inside X=[40,580], Y=[735,900], with per_beat_subtitles=False;
+        4) Y>=910 is 100% pure uniform solid Teal (ZERO text/pills/lines);
+        5) Step 5 exposes 9-frame 3fps first-3s audit sheet builder (0.00..2.67s)."""
+        import tempfile
+        from PIL import Image
+
+        v2_dir = str(ROOT / "video_factory_v2")
+        if v2_dir not in sys.path:
+            sys.path.insert(0, v2_dir)
+        import step4_render_v2 as s4
+        import step5_prepare_final_audit as s5
+
+        b2_cfg = s4.load_b2_layout_rules()
+        self.assertEqual(b2_cfg["video_y"], [0, 832])
+        self.assertEqual(b2_cfg["fade_y"], [690, 832])
+        self.assertEqual(b2_cfg["copy_y"], [735, 900])
+        self.assertEqual(b2_cfg["copy_x"], [40, 580])
+        self.assertEqual(b2_cfg["blank_below_y"], 910)
+        self.assertFalse(b2_cfg["per_beat_subtitles"])
+
+        with tempfile.TemporaryDirectory() as td:
+            out_png = Path(td) / "b2_test.png"
+            bg_rgb = (10, 128, 122)
+            _, audit = s4._render_b2_top65_overlay(
+                headline="TÓC XẸP ĐỈNH ĐẦU? KÉO SÁT CHÂN TÓC LÀ PHỒNG!",
+                selling_point="Răng 2 tầng đầu bo tròn · Nhỏ gọn bỏ túi",
+                price_line="1 CÂY 44K · 2 CÂY 70K",
+                out_png=out_png,
+                bg_rgb=bg_rgb,
+                b2_layout=b2_cfg,
+            )
+            self.assertTrue(out_png.exists())
+            self.assertTrue(audit["blank_below_y_verified_solid"])
+            cx0, cy0, cx1, cy1 = audit["copy_pixel_bbox"]
+            self.assertGreaterEqual(cx0, 40)
+            self.assertGreaterEqual(cy0, 735)
+            self.assertLessEqual(cx1, 581)
+            self.assertLessEqual(cy1, 901)
+            self.assertLess(cy1, 910)
+
+            im = Image.open(out_png).convert("RGBA")
+            self.assertEqual(im.size, (720, 1280))
+            # Y < 690 must be 100% transparent (alpha == 0)
+            self.assertEqual(im.getpixel((360, 0))[3], 0)
+            self.assertEqual(im.getpixel((360, 689))[3], 0)
+            # Smooth monotonic fade across Y=690..832 on clean column X=700 (zero white border!)
+            alphas = [im.getpixel((700, y))[3] for y in range(690, 833)]
+            self.assertEqual(alphas[0], 0)
+            self.assertEqual(alphas[-1], 255)
+            self.assertTrue(all(alphas[i] <= alphas[i + 1] for i in range(len(alphas) - 1)), "Fade alpha must be monotonic!")
+            for y in range(690, 833):
+                r, g, b, _ = im.getpixel((700, y))
+                self.assertEqual((r, g, b), bg_rgb, f"Unexpected non-bg pixel/white border at y={y}: {(r,g,b)}")
+            # Y >= 910 must be 100% uniform solid bg_rgb
+            below = im.crop((0, 910, 720, 1280))
+            self.assertEqual(below.getcolors(maxcolors=4), [(720 * (1280 - 910), (*bg_rgb, 255))])
+
+        # Step 5 first-3s 3fps audit timestamps check + per-beat crop_y_ratio support in Step 4
+        s4_src = (ROOT / "video_factory_v2" / "step4_render_v2.py").read_text(encoding="utf-8")
+        self.assertIn('beat.get("crop_y_ratio"', s4_src, "half_card_b2_top65 must support per-beat crop_y_ratio!")
+        self.assertEqual(len(s5.FIRST3S_3FPS_TIMESTAMPS), 9)
+        self.assertEqual(s5.FIRST3S_3FPS_TIMESTAMPS[0], 0.0)
+        self.assertLess(s5.FIRST3S_3FPS_TIMESTAMPS[-1], 3.0)
+        self.assertTrue(callable(s5.build_first3s_3fps_sheet))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

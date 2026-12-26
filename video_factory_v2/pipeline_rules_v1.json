@@ -1,0 +1,298 @@
+{
+  "version": "1.1",
+  "updated_at": "2026-12-26",
+  "roles": [
+    "H",
+    "C",
+    "D",
+    "R",
+    "K",
+    "S"
+  ],
+  "usage_caps": {
+    "H": {
+      "max_uses": 2,
+      "cooldown_days": 7,
+      "distinct_framework": true
+    },
+    "default": {
+      "max_uses": 3,
+      "cooldown_days": 3
+    },
+    "max_shared_shots_between_two_videos": 1,
+    "forbid_repeated_adjacent_pair": true,
+    "max_external_source_duration_ratio": 0.6,
+    "max_faces_fullscreen": 1,
+    "same_track_per_sku_per_week": 3,
+    "same_voice_per_batch": 3,
+    "cross_shop_reuse": false
+  },
+  "library_min_per_sku": {
+    "H": 12,
+    "C": 8,
+    "D": 16,
+    "R": 10,
+    "K": 8,
+    "S": 6,
+    "total": 60,
+    "distinct_sources": 12
+  },
+  "frameworks": {
+    "F1": {
+      "template": "native_fullscreen",
+      "roles": [
+        "H",
+        "C",
+        "D",
+        "D",
+        "R",
+        "K",
+        "S"
+      ],
+      "dur": [
+        24,
+        30
+      ],
+      "voice": [
+        "vn_saigon_mom",
+        "vn_hanoi_reviewer"
+      ],
+      "bgm": [
+        "none",
+        "home_soft"
+      ]
+    },
+    "F2": {
+      "template": "native_fullscreen",
+      "roles": [
+        "D",
+        "R",
+        "C",
+        "D",
+        "D",
+        "K",
+        "S"
+      ],
+      "dur": [
+        22,
+        28
+      ],
+      "voice": [
+        "vn_genz_beauty",
+        "vn_husband_tester"
+      ],
+      "bgm": [
+        "none"
+      ]
+    },
+    "F3": {
+      "template": "native_fullscreen",
+      "roles": [
+        "K",
+        "C",
+        "D",
+        "D",
+        "R",
+        "S"
+      ],
+      "dur": [
+        22,
+        28
+      ],
+      "voice": [
+        "vn_hanoi_reviewer",
+        "vn_saigon_mom"
+      ],
+      "bgm": [
+        "slow_soft"
+      ],
+      "requires": "real_shop_question"
+    },
+    "F4": {
+      "template": "half_card_b2_top65",
+      "roles": [
+        "H",
+        "C",
+        "D",
+        "D",
+        "R",
+        "K",
+        "R",
+        "S"
+      ],
+      "dur": [
+        24,
+        28
+      ],
+      "voice": [
+        "vn_saigon_bestie",
+        "vn_genz_beauty"
+      ],
+      "bgm": [
+        "upbeat_light"
+      ],
+      "min_sources": 3,
+      "max_shots_per_source": 2,
+      "status": "PILOT_1_ONLY_UNTIL_BOSS_OK"
+    },
+    "F5": {
+      "template": "half_card_teal|half_card_coral",
+      "roles": [
+        "H",
+        "C",
+        "D",
+        "D",
+        "K",
+        "S"
+      ],
+      "dur": [
+        22,
+        26
+      ],
+      "voice": [
+        "vn_genz_beauty",
+        "vn_saigon_bestie"
+      ],
+      "bgm": [
+        "upbeat_light"
+      ]
+    },
+    "F6": {
+      "template": "native_fullscreen",
+      "roles": [
+        "S",
+        "C",
+        "D",
+        "D",
+        "K",
+        "S"
+      ],
+      "dur": [
+        22,
+        26
+      ],
+      "voice": [
+        "vn_warehouse_boss",
+        "vn_saigon_bestie"
+      ],
+      "bgm": [
+        "rhythm"
+      ],
+      "requires": "real_multi_item_shot"
+    }
+  },
+  "first_round_mix": {
+    "F1": 2,
+    "F2": 1,
+    "F3": 1,
+    "F4": 1,
+    "F6": 1
+  },
+  "steady_mix": {
+    "winner": 3,
+    "runner_up": 2,
+    "explore": 1
+  },
+  "fallback": {
+    "H": [
+      "F2",
+      "F3"
+    ],
+    "R": [
+      "F6"
+    ],
+    "S_multi": [
+      "F1"
+    ],
+    "scattered_sources": [
+      "F4"
+    ],
+    "else": "reduce_count_and_write_shoot_list"
+  },
+  "b2_layout": {
+    "video_y": [
+      0,
+      832
+    ],
+    "fade_y": [
+      690,
+      832
+    ],
+    "copy_y": [
+      735,
+      900
+    ],
+    "copy_x": [
+      40,
+      580
+    ],
+    "blank_below_y": 910,
+    "per_beat_subtitles": false
+  },
+  "harvest": {
+    "max_fail_per_candidate": 2,
+    "fail_cooldown_days": 7,
+    "switch_source_after_consecutive_fail": 10,
+    "stop_on": [
+      "captcha",
+      "login",
+      "rate_limit"
+    ],
+    "no_watermark_removal": true,
+    "enable_youtube": true,
+    "enable_bilibili": true,
+    "covers_per_sku_per_day": 200,
+    "downloads_per_sku_per_day": 50,
+    "target_usable_ratio": 0.15,
+    "stop_blind_download": {
+      "after_downloads": 150,
+      "usable_ratio_below": 0.05
+    },
+    "exact_product_required_roles": [
+      "C",
+      "D",
+      "R",
+      "S"
+    ],
+    "pain_hook_may_be_non_product": true
+  },
+  "audio": {
+    "voice_lufs": -14,
+    "bgm_below_voice_db": 14,
+    "ducking": true,
+    "commercial_licence_required": true
+  },
+  "buffers": {
+    "raw_pending_min": 30,
+    "plans_approved_min": 6,
+    "render_queue_max": 12,
+    "qa_queue_max": 12,
+    "finished_min": 12
+  },
+  "qa": {
+    "machine": "all",
+    "visual_agent": "all_not_renderer",
+    "node_hq": "new_framework_first|new_sku_first3|2_per_batch",
+    "upload_requires": [
+      "node_hq_batch_pass",
+      "in_stock_true",
+      "boss_ok_for_new"
+    ]
+  },
+  "source_phase": {
+    "current": "download_first",
+    "self_shoot": "deferred_until_boss_schedules",
+    "priority": [
+      "existing_library_rescreen",
+      "global_public",
+      "supplier_and_partner_creator",
+      "self_shoot"
+    ],
+    "sku_order": [
+      "bathroom_magic_eraser_vn",
+      "volume_magic_comb_vn",
+      "nano_hair_remover_vn",
+      "pu_lotion_applicator_vn"
+    ]
+  }
+}

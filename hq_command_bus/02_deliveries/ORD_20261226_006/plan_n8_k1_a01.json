@@ -1,0 +1,62 @@
+{
+  "sku": "nano_hair_remover_vn",
+  "order_id": "ORD_20261226_006",
+  "shop_target": "B_shop_only (Kim Cát Tâm Điện, PID 1739227277968115086, live verified 2026-12-27: 64K/107K)",
+  "visual_check_M_V077_05": "CONFIRMED visible at t=3.6s: unmistakable tuft of removed hair gathered directly on frosted nano glass stone pad -> kept 'lông gom gọn trên mặt đá nè!' and locked Beat 3 min_seg_dur=8.05s so t=3.6s climax plays in full",
+  "videos": [
+    {
+      "video_id": "N8_V2_SOP_K1_A01",
+      "framework": "F1",
+      "hook_type": "K1",
+      "template": "native_fullscreen",
+      "rhythm_mode": "MEDIUM",
+      "persona_id": "vn_genz_beauty",
+      "title_vi": "Cạo hoài vẫn rát? Thử đá thủy tinh nano xoay nhẹ kiểu này xem #dataylongnano",
+      "shot_ids": [
+        "M_V078_01",
+        "M_V078_02",
+        "M_V077_04",
+        "M_V077_02",
+        "M_V078_05"
+      ],
+      "beats": [
+        {
+          "role": "H",
+          "top_badge": "CẠO HOÀI VẪN RÁT?",
+          "relay_shot_ids": ["M_V078_01"],
+          "min_seg_dur": 3.10,
+          "spoken_vi": "Cạo hoài mà da vẫn rát hả mấy bà? Coi em đá trắng này nè.",
+          "subtitle_vi": "Cạo hoài mà da vẫn rát?"
+        },
+        {
+          "role": "C",
+          "relay_shot_ids": ["M_V078_02"],
+          "min_seg_dur": 3.00,
+          "spoken_vi": "Đá thủy tinh nano trắng nhám mịn, cầm vừa tay, không lưỡi dao nha.",
+          "subtitle_vi": "Đá thủy tinh nano · Cầm vừa tay"
+        },
+        {
+          "role": "D",
+          "relay_shot_ids": ["M_V077_04", "M_V077_05"],
+          "min_seg_dur": 8.05,
+          "spoken_vi": "Da khô nha, xoay nhẹ vòng tròn đừng đè mạnh. Nhìn chỗ vừa xoay với chỗ chưa xoay khác hẳn liền luôn, lông gom gọn trên mặt đá nè!",
+          "subtitle_vi": "Da khô · Xoay nhẹ · Không đè mạnh"
+        },
+        {
+          "role": "K",
+          "relay_shot_ids": ["M_V077_02"],
+          "min_seg_dur": 2.95,
+          "spoken_vi": "Lần đầu thử vùng nhỏ cho quen tay, xài xong rửa nước là sạch.",
+          "subtitle_vi": "Thử vùng nhỏ trước · Rửa nước là sạch"
+        },
+        {
+          "role": "S",
+          "relay_shot_ids": ["M_V078_05", "M_V078_04"],
+          "min_seg_dur": 4.90,
+          "spoken_vi": "Một cái sáu mươi bốn ngàn, combo hai cái một trăm lẻ bảy ngàn. Bấm giỏ hàng góc trái coi nha!",
+          "subtitle_vi": "1 cái 64K · Combo 2 cái 107K"
+        }
+      ]
+    }
+  ]
+}

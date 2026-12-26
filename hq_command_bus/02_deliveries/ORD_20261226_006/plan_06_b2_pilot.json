@@ -1,0 +1,89 @@
+{
+  "sku": "volume_magic_comb_vn",
+  "order_id": "ORD_20261226_006",
+  "shop_target": "B_shop_only (Kim Cát Tâm Điện, PID 1739046694427854222, live verified 2026-12-27: 44K/70K/105K; C-shop price differs so DO NOT share)",
+  "videos": [
+    {
+      "video_id": "C06_V2_F4_B2_Pilot01",
+      "framework": "F4",
+      "template": "half_card_b2_top65",
+      "rhythm_mode": "MEDIUM",
+      "persona_id": "vn_saigon_bestie",
+      "title_vi": "Tóc xẹp đỉnh đầu? Thử lược 2 tầng răng kéo nhẹ chân tóc xem nè #luoctaophong",
+      "b2_card": {
+        "bg_rgb": [10, 128, 122],
+        "headline": "TÓC XẸP ĐỈNH ĐẦU? KÉO SÁT CHÂN TÓC LÀ PHỒNG!",
+        "selling_point": "Răng 2 tầng đầu bo tròn · Nhỏ gọn bỏ túi",
+        "price_line": "1 CÂY 44K · 2 CÂY 70K"
+      },
+      "shot_ids": [
+        "V112_C2",
+        "V125_C6",
+        "V053_C4",
+        "V069_C2",
+        "V125_C5",
+        "V112_C5",
+        "V053_C5",
+        "V069_C6"
+      ],
+      "beats": [
+        {
+          "role": "H",
+          "relay_shot_ids": ["V112_C2"],
+          "min_seg_dur": 2.95,
+          "crop_y_ratio": 0.35,
+          "spoken_vi": "Tóc hay xẹp đỉnh đầu? Kéo nhẹ chân tóc xem thử nè."
+        },
+        {
+          "role": "C",
+          "relay_shot_ids": ["V125_C6"],
+          "min_seg_dur": 2.95,
+          "crop_y_ratio": 0.72,
+          "spoken_vi": "Lược xám trong, hai tầng răng đen đầu bo tròn gọn lắm."
+        },
+        {
+          "role": "D",
+          "relay_shot_ids": ["V053_C4"],
+          "min_seg_dur": 4.15,
+          "crop_y_ratio": 0.40,
+          "spoken_vi": "Đặt sát chân tóc nâng nhẹ lên nha, răng bám đều tay, chải mượt đỡ rối."
+        },
+        {
+          "role": "D",
+          "relay_shot_ids": ["V069_C2"],
+          "min_seg_dur": 2.95,
+          "crop_y_ratio": 0.35,
+          "spoken_vi": "Chải thêm hai bên với đỉnh đầu cho gọn nếp tự nhiên."
+        },
+        {
+          "role": "R",
+          "relay_shot_ids": ["V125_C5"],
+          "min_seg_dur": 2.95,
+          "crop_y_ratio": 0.35,
+          "spoken_vi": "Nhìn đỉnh đầu có độ phồng nhẹ, đỡ bết sát vô mặt."
+        },
+        {
+          "role": "K",
+          "relay_shot_ids": ["V112_C5"],
+          "min_seg_dur": 2.95,
+          "crop_y_ratio": 1.0,
+          "spoken_vi": "Bỏ gọn vô túi mang đi làm đi chơi tiện lắm."
+        },
+        {
+          "role": "R",
+          "relay_shot_ids": ["V053_C5"],
+          "min_seg_dur": 2.95,
+          "crop_y_ratio": 0.35,
+          "spoken_vi": "Hất nhẹ tóc thấy bồng bềnh tự nhiên hơn liền nè."
+        },
+        {
+          "role": "S",
+          "relay_shot_ids": ["V069_C6"],
+          "min_seg_dur": 3.45,
+          "crop_y_ratio": 0.65,
+          "spoken_vi": "Một cây bốn mươi bốn ngàn, hai cây bảy mươi ngàn, bấm giỏ hàng nha!"
+        }
+      ]
+    }
+  ]
+}

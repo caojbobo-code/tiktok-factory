@@ -1,0 +1,8 @@
+{
+  "order_id": "ORD_20261226_002",
+  "reviewed_at": "2026-12-26 23:40:57 UTC+7",
+  "reviewer": "node_hq",
+  "decision": "PASS",
+  "reason": "只读核实合格：20 批 Invitation ID、滑块时间线、自动回复抽样均已给出，拒绝者不再触达已落地。需老板知悉：12-26 有 14 批约 700 人邀约的是未到仓的 #N8/#06/#04，是否先停由老板定；拍板前不加量。",
+  "require_rsi_evolution": false
+}

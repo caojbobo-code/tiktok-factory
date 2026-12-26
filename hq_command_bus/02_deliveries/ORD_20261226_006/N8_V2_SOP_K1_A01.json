@@ -1,0 +1,157 @@
+{
+  "video_id": "N8_V2_SOP_K1_A01",
+  "sku": "nano_hair_remover_vn",
+  "template": "native_fullscreen",
+  "rhythm_mode": "MEDIUM",
+  "title_vi": "Cạo hoài vẫn rát? Thử đá thủy tinh nano xoay nhẹ kiểu này xem #dataylongnano",
+  "persona_id": "vn_genz_beauty",
+  "persona_name_zh": "胡志明甜妹闺蜜 · Minh Anh (原生越语 24岁自然种草)",
+  "voice_id": "vi-vn-csagent-4",
+  "duration_sec": 23.47,
+  "total_spoken_words": 93,
+  "avg_shot_sec": 3.35,
+  "mp4_path": "E:\\TK_Video_Factory_V2\\04_pending_review\\nano_hair_remover_vn\\N8_V2_SOP_K1_A01.mp4",
+  "truth_price": "1 cái 64K · Combo 2 cái 107K",
+  "in_stock_at_render": false,
+  "bgm": {
+    "enabled": false,
+    "reason": "no_commercial_licensed_track_in_vault_yet_shipped_clean_voice_per_ORD_006"
+  },
+  "source_audit": {
+    "unique_sources": 2,
+    "shots_per_source": {
+      "V078": 4,
+      "V077": 3
+    },
+    "duration_sec_per_source": {
+      "V078": 11.97,
+      "V077": 11.44
+    },
+    "duration_ratio_per_source": {
+      "V077": 0.489,
+      "V078": 0.511
+    },
+    "max_source_duration_ratio": 0.511
+  },
+  "b2_layout_audit": null,
+  "rendered_at": "2026-12-26 10:52:50",
+  "beats": [
+    {
+      "beat_idx": 1,
+      "role": "H",
+      "shot_id": "M_V078_01",
+      "relay_shots": [
+        {
+          "shot_id": "M_V078_01",
+          "raw_dur": 3.4,
+          "play_dur": 3.28,
+          "vspeed": 1.0
+        }
+      ],
+      "source_vid": "V078",
+      "lighting_group": "warm_home",
+      "audio_dur": 3.282,
+      "wps": 4.57,
+      "tts_engine": "gemini-3.8-flash-tts:vi-vn-csagent-4(vn_genz_beauty)",
+      "seg_dur": 3.28,
+      "spoken_vi": "Cạo hoài mà da vẫn rát hả mấy bà? Coi em đá trắng này nè.",
+      "subtitle_vi": "Cạo hoài mà da vẫn rát?"
+    },
+    {
+      "beat_idx": 2,
+      "role": "C",
+      "shot_id": "M_V078_02",
+      "relay_shots": [
+        {
+          "shot_id": "M_V078_02",
+          "raw_dur": 3.27,
+          "play_dur": 3.79,
+          "vspeed": 0.86
+        }
+      ],
+      "source_vid": "V078",
+      "lighting_group": "warm_home",
+      "audio_dur": 3.791,
+      "wps": 3.69,
+      "tts_engine": "gemini-3.8-flash-tts:vi-vn-csagent-4(vn_genz_beauty)",
+      "seg_dur": 3.79,
+      "spoken_vi": "Đá thủy tinh nano trắng nhám mịn, cầm vừa tay, không lưỡi dao nha.",
+      "subtitle_vi": "Đá thủy tinh nano · Cầm vừa tay"
+    },
+    {
+      "beat_idx": 3,
+      "role": "D",
+      "shot_id": "M_V077_04",
+      "relay_shots": [
+        {
+          "shot_id": "M_V077_04",
+          "raw_dur": 4.2,
+          "play_dur": 4.07,
+          "vspeed": 1.0
+        },
+        {
+          "shot_id": "M_V077_05",
+          "raw_dur": 4.1,
+          "play_dur": 3.98,
+          "vspeed": 1.0
+        }
+      ],
+      "source_vid": "V077",
+      "lighting_group": "warm_home",
+      "audio_dur": 6.876,
+      "wps": 4.22,
+      "tts_engine": "gemini-3.8-flash-tts:vi-vn-csagent-4(vn_genz_beauty)",
+      "seg_dur": 8.05,
+      "spoken_vi": "Da khô nha, xoay nhẹ vòng tròn đừng đè mạnh. Nhìn chỗ vừa xoay với chỗ chưa xoay khác hẳn liền luôn, lông gom gọn trên mặt đá nè!",
+      "subtitle_vi": "Da khô · Xoay nhẹ · Không đè mạnh"
+    },
+    {
+      "beat_idx": 4,
+      "role": "K",
+      "shot_id": "M_V077_02",
+      "relay_shots": [
+        {
+          "shot_id": "M_V077_02",
+          "raw_dur": 3.1,
+          "play_dur": 3.39,
+          "vspeed": 0.91
+        }
+      ],
+      "source_vid": "V077",
+      "lighting_group": "outdoor_bright",
+      "audio_dur": 3.394,
+      "wps": 4.12,
+      "tts_engine": "gemini-3.8-flash-tts:vi-vn-csagent-4(vn_genz_beauty)",
+      "seg_dur": 3.39,
+      "spoken_vi": "Lần đầu thử vùng nhỏ cho quen tay, xài xong rửa nước là sạch.",
+      "subtitle_vi": "Thử vùng nhỏ trước · Rửa nước là sạch"
+    },
+    {
+      "beat_idx": 5,
+      "role": "S",
+      "shot_id": "M_V078_05",
+      "relay_shots": [
+        {
+          "shot_id": "M_V078_05",
+          "raw_dur": 2.67,
+          "play_dur": 2.53,
+          "vspeed": 1.0
+        },
+        {
+          "shot_id": "M_V078_04",
+          "raw_dur": 2.5,
+          "play_dur": 2.37,
+          "vspeed": 1.0
+        }
+      ],
+      "source_vid": "V078",
+      "lighting_group": "warm_home",
+      "audio_dur": 4.816,
+      "wps": 4.36,
+      "tts_engine": "gemini-3.8-flash-tts:vi-vn-csagent-4(vn_genz_beauty)",
+      "seg_dur": 4.9,
+      "spoken_vi": "Một cái sáu mươi bốn ngàn, combo hai cái một trăm lẻ bảy ngàn. Bấm giỏ hàng góc trái coi nha!",
+      "subtitle_vi": "1 cái 64K · Combo 2 cái 107K"
+    }
+  ]
+}

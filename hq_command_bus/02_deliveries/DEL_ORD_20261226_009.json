@@ -1,0 +1,11 @@
+{
+  "order_id": "ORD_20261226_009",
+  "delivered_at": "2026-12-27 00:10:40 UTC+7",
+  "delivered_by": "node_exec",
+  "summary": "老板已批 #01B 日预算降档已完成并通过强制刷新重读核验：B 店计划「商品 GMV Max_单品_浴室魔力擦」(1884202902195266) 日预算已由 1,000,000₫ 改为 100,000₫（强刷重读确认日预算 100,000 VND 持久生效；目标 ROI 3.6、促销日开关及其他 4 条在跑计划 0 变动；已附改前/改后强刷截图、DOM 回读 JSON 及带审批编号 ORD_20261226_009 的 ops_change_log 记录）。",
+  "evidence_files": [
+    "hq_command_bus/02_deliveries/ORD_20261226_009/ORD_20261226_009_REPORT.md"
+  ],
+  "rsi_evolution_ref": "",
+  "status": "PENDING_QA"
+}

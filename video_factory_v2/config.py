@@ -106,7 +106,16 @@ def load_truth(sku: str) -> dict:
     ref = DIR_TRUTH / sku / "ref.jpg"
     if not ref.exists():
         raise FileNotFoundError(f"Step 0 gate failed: missing ref.jpg for {sku} at {ref}")
-    return json.loads(p.read_text(encoding="utf-8"))
+    return json.loads(p.read_text(encoding="utf-8-sig"))
+
+
+PIPELINE_RULES_PATH = PROJECT_DIR / "pipeline_rules_v1.json"
+
+
+def load_pipeline_rules() -> dict:
+    if not PIPELINE_RULES_PATH.exists():
+        raise FileNotFoundError(f"Missing pipeline rules file: {PIPELINE_RULES_PATH}")
+    return json.loads(PIPELINE_RULES_PATH.read_text(encoding="utf-8-sig"))
 
 
 def get_gemini_api_key() -> str:

@@ -1,0 +1,259 @@
+{
+  "video_id": "C06_V2_F4_B2_Pilot01",
+  "sku": "volume_magic_comb_vn",
+  "template": "half_card_b2_top65",
+  "rhythm_mode": "MEDIUM",
+  "title_vi": "Tóc xẹp đỉnh đầu? Thử lược 2 tầng răng kéo nhẹ chân tóc xem nè #luoctaophong",
+  "persona_id": "vn_saigon_bestie",
+  "persona_name_zh": "高能快节奏促单姐 · Bé My (原生越语 4.45词/秒强抓停划)",
+  "voice_id": "vi-vn-tutor-1",
+  "duration_sec": 25.47,
+  "total_spoken_words": 101,
+  "avg_shot_sec": 3.18,
+  "mp4_path": "E:\\TK_Video_Factory_V2\\04_pending_review\\volume_magic_comb_vn\\C06_V2_F4_B2_Pilot01.mp4",
+  "truth_price": "1 cây 44K · 2 cây 70K · 3 cây 105K",
+  "in_stock_at_render": false,
+  "bgm": {
+    "enabled": false,
+    "reason": "no_commercial_licensed_track_in_vault_yet_shipped_clean_voice_per_ORD_006"
+  },
+  "source_audit": {
+    "unique_sources": 4,
+    "shots_per_source": {
+      "V112": 2,
+      "V125": 2,
+      "V053": 2,
+      "V069": 2
+    },
+    "duration_sec_per_source": {
+      "V112": 5.9,
+      "V125": 5.9,
+      "V053": 7.1,
+      "V069": 6.4
+    },
+    "duration_ratio_per_source": {
+      "V053": 0.281,
+      "V069": 0.253,
+      "V112": 0.233,
+      "V125": 0.233
+    },
+    "max_source_duration_ratio": 0.281
+  },
+  "b2_layout_audit": {
+    "video_y": [
+      0,
+      832
+    ],
+    "fade_y": [
+      690,
+      832
+    ],
+    "copy_x": [
+      40,
+      580
+    ],
+    "copy_y": [
+      735,
+      900
+    ],
+    "blank_below_y": 910,
+    "per_beat_subtitles": false,
+    "bg_rgb": [
+      10,
+      128,
+      122
+    ],
+    "copy_pixel_bbox": [
+      40,
+      743,
+      488,
+      894
+    ],
+    "blank_below_y_verified_solid": true,
+    "headline_lines": [
+      "TÓC XẸP ĐỈNH ĐẦU? KÉO SÁT",
+      "CHÂN TÓC LÀ PHỒNG!"
+    ],
+    "selling_point_line": "Răng 2 tầng đầu bo tròn · Nhỏ gọn bỏ túi",
+    "price_line": "1 CÂY 44K · 2 CÂY 70K"
+  },
+  "rendered_at": "2026-12-26 11:12:30",
+  "beats": [
+    {
+      "beat_idx": 1,
+      "role": "H",
+      "shot_id": "V112_C2",
+      "relay_shots": [
+        {
+          "shot_id": "V112_C2",
+          "raw_dur": 4.4,
+          "play_dur": 2.95,
+          "vspeed": 1.0
+        }
+      ],
+      "source_vid": "V112",
+      "lighting_group": "bright_indoor",
+      "audio_dur": 2.713,
+      "wps": 4.42,
+      "tts_engine": "cached:vn_saigon_bestie",
+      "seg_dur": 2.95,
+      "crop_y_ratio": 0.35,
+      "spoken_vi": "Tóc hay xẹp đỉnh đầu? Kéo nhẹ chân tóc xem thử nè.",
+      "subtitle_vi": ""
+    },
+    {
+      "beat_idx": 2,
+      "role": "C",
+      "shot_id": "V125_C6",
+      "relay_shots": [
+        {
+          "shot_id": "V125_C6",
+          "raw_dur": 4.4,
+          "play_dur": 2.95,
+          "vspeed": 1.0
+        }
+      ],
+      "source_vid": "V125",
+      "lighting_group": "warm_home",
+      "audio_dur": 2.886,
+      "wps": 4.16,
+      "tts_engine": "cached:vn_saigon_bestie",
+      "seg_dur": 2.95,
+      "crop_y_ratio": 0.72,
+      "spoken_vi": "Lược xám trong, hai tầng răng đen đầu bo tròn gọn lắm.",
+      "subtitle_vi": ""
+    },
+    {
+      "beat_idx": 3,
+      "role": "D",
+      "shot_id": "V053_C4",
+      "relay_shots": [
+        {
+          "shot_id": "V053_C4",
+          "raw_dur": 4.4,
+          "play_dur": 4.15,
+          "vspeed": 1.0
+        }
+      ],
+      "source_vid": "V053",
+      "lighting_group": "bright_indoor",
+      "audio_dur": 3.767,
+      "wps": 4.25,
+      "tts_engine": "cached:vn_saigon_bestie",
+      "seg_dur": 4.15,
+      "crop_y_ratio": 0.4,
+      "spoken_vi": "Đặt sát chân tóc nâng nhẹ lên nha, răng bám đều tay, chải mượt đỡ rối.",
+      "subtitle_vi": ""
+    },
+    {
+      "beat_idx": 4,
+      "role": "D",
+      "shot_id": "V069_C2",
+      "relay_shots": [
+        {
+          "shot_id": "V069_C2",
+          "raw_dur": 4.4,
+          "play_dur": 2.95,
+          "vspeed": 1.0
+        }
+      ],
+      "source_vid": "V069",
+      "lighting_group": "bright_indoor",
+      "audio_dur": 2.247,
+      "wps": 5.34,
+      "tts_engine": "cached:vn_saigon_bestie",
+      "seg_dur": 2.95,
+      "crop_y_ratio": 0.35,
+      "spoken_vi": "Chải thêm hai bên với đỉnh đầu cho gọn nếp tự nhiên.",
+      "subtitle_vi": ""
+    },
+    {
+      "beat_idx": 5,
+      "role": "R",
+      "shot_id": "V125_C5",
+      "relay_shots": [
+        {
+          "shot_id": "V125_C5",
+          "raw_dur": 4.4,
+          "play_dur": 2.95,
+          "vspeed": 1.0
+        }
+      ],
+      "source_vid": "V125",
+      "lighting_group": "warm_home",
+      "audio_dur": 2.363,
+      "wps": 5.08,
+      "tts_engine": "cached:vn_saigon_bestie",
+      "seg_dur": 2.95,
+      "crop_y_ratio": 0.35,
+      "spoken_vi": "Nhìn đỉnh đầu có độ phồng nhẹ, đỡ bết sát vô mặt.",
+      "subtitle_vi": ""
+    },
+    {
+      "beat_idx": 6,
+      "role": "K",
+      "shot_id": "V112_C5",
+      "relay_shots": [
+        {
+          "shot_id": "V112_C5",
+          "raw_dur": 4.4,
+          "play_dur": 2.95,
+          "vspeed": 1.0
+        }
+      ],
+      "source_vid": "V112",
+      "lighting_group": "bright_indoor",
+      "audio_dur": 2.52,
+      "wps": 4.37,
+      "tts_engine": "cached:vn_saigon_bestie",
+      "seg_dur": 2.95,
+      "crop_y_ratio": 1.0,
+      "spoken_vi": "Bỏ gọn vô túi mang đi làm đi chơi tiện lắm.",
+      "subtitle_vi": ""
+    },
+    {
+      "beat_idx": 7,
+      "role": "R",
+      "shot_id": "V053_C5",
+      "relay_shots": [
+        {
+          "shot_id": "V053_C5",
+          "raw_dur": 4.4,
+          "play_dur": 2.95,
+          "vspeed": 1.0
+        }
+      ],
+      "source_vid": "V053",
+      "lighting_group": "bright_indoor",
+      "audio_dur": 2.386,
+      "wps": 4.61,
+      "tts_engine": "cached:vn_saigon_bestie",
+      "seg_dur": 2.95,
+      "crop_y_ratio": 0.35,
+      "spoken_vi": "Hất nhẹ tóc thấy bồng bềnh tự nhiên hơn liền nè.",
+      "subtitle_vi": ""
+    },
+    {
+      "beat_idx": 8,
+      "role": "S",
+      "shot_id": "V069_C6",
+      "relay_shots": [
+        {
+          "shot_id": "V069_C6",
+          "raw_dur": 4.4,
+          "play_dur": 3.45,
+          "vspeed": 1.0
+        }
+      ],
+      "source_vid": "V069",
+      "lighting_group": "bright_indoor",
+      "audio_dur": 3.018,
+      "wps": 4.97,
+      "tts_engine": "cached:vn_saigon_bestie",
+      "seg_dur": 3.45,
+      "crop_y_ratio": 0.65,
+      "spoken_vi": "Một cây bốn mươi bốn ngàn, hai cây bảy mươi ngàn, bấm giỏ hàng nha!",
+      "subtitle_vi": ""
+    }
+  ]
+}

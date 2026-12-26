@@ -1,0 +1,25 @@
+{
+  "ts_vn": "2026-12-27 00:10:17 (UTC+7)",
+  "actor": "node_exec (Antigravity)",
+  "approval_id": "ORD_20261226_009",
+  "approved_by": "boss_via_node_hq (2026-12-26)",
+  "shop": "B_shop (Kim Cát Tâm Điện, 7494953502464379278)",
+  "action": "gmv_max_daily_budget_update",
+  "campaign_id": "1884202902195266",
+  "campaign_name": "商品 GMV Max_单品_浴室魔力擦_ROI2.4_100K",
+  "field_changed": "daily_budget_vnd",
+  "before_value": 1000000,
+  "after_value_verified_post_reload": 100000,
+  "untouched_guards": {
+    "target_roi": "3.6 (untouched)",
+    "promo_day_roi_drop": "OFF (untouched)",
+    "other_campaigns": "0 changed (verified all 4 active siblings post-reload)",
+    "c_shop_ads": "0 touch"
+  },
+  "verified_by_hard_reload": true,
+  "evidence_files": [
+    "hq_command_bus/02_deliveries/ORD_20261226_009/before_01B_budget_1M.png",
+    "hq_command_bus/02_deliveries/ORD_20261226_009/after_refresh_01B_budget_100k.png",
+    "hq_command_bus/02_deliveries/ORD_20261226_009/after_refresh_verify.json"
+  ]
+}

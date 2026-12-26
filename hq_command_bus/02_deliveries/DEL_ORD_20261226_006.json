@@ -1,0 +1,11 @@
+{
+  "order_id": "ORD_20261226_006",
+  "delivered_at": "2026-12-27 00:17:41 UTC+7",
+  "delivered_by": "node_exec",
+  "summary": "ORD_20261226_006 全部交付并通过独立多模态视觉 Agent 双片终审 PASS：① 新增 half_card_b2_top65 模板（直读 pipeline_rules_v1.json b2_layout，Y=0..689 透明、Y=690..832 平滑渐入青绿、零白框硬边、静态文案严锁 X=40..580 Y=735..900、Y>=910 266,400像素100%纯青绿无文案、零逐句字幕，并补齐每镜 crop_y_ratio 修复 Beat 2/6/8 构图）与 step5 前3秒每秒3帧9宫格抽检图 + 回归测试 test_59（59/59 PASS）；② 渲染 #06 F4 A店版式首条样片 C06_V2_F4_B2_Pilot01（25.47s，4来源×各2镜，max_source=28.1%，Beat 3=4.15s，101词无绝对话，B店实时价 44K/70K，独立视觉Agent二轮终审 PASS）；③ 实帧确认 M_V077_05 t=3.6s 清晰可见毛发聚在石面，保留该句并渲染 #N8 K1_A01（23.47s，7镜，B店实时价 64K/107K，UI零重叠，独立视觉Agent终审 PASS）；④ 均按无商用授权曲库现状先交干净人声版（-14.3/-15.1 LUFS）；⑤ 按新规精确重算其余 #06 计划，诚实报 0 条（待 12-28 封面预筛补齐新来源后再排）。两品均维持 in_stock=false 禁传、0 上传。",
+  "evidence_files": [
+    "hq_command_bus/02_deliveries/ORD_20261226_006/ORD_20261226_006_REPORT.md"
+  ],
+  "rsi_evolution_ref": "",
+  "status": "PENDING_QA"
+}
