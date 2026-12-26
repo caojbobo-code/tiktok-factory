@@ -385,6 +385,40 @@ def run_l1_objective_gate(mp4: Path, approved_dhashes: list[int] | None = None, 
     }
 
 
+SKU_STRICT_VISUAL_IDENTITY_LOCKS: dict[str, str] = {
+    "volume_magic_comb_vn": (
+        "- STRICT 1:1 APPEARANCE LOCK (#06 透灰双层高颅顶魔力梳): Compare EVERY frame directly against Image 1! "
+        "Our ONLY real product is a TRANSLUCENT SMOKY-GREY flat-oval handheld comb with BLACK dual-height ball-tip bristles. "
+        "INSTANT L0 `WRONG_PRODUCT` VETO (cap total<=65) if ANY frame shows: "
+        "(a) a white/pink/purple plastic hair-volume CLIP/CLAMP clipped onto hair (kẹp phồng chân tóc / 蓬松发夹), "
+        "(b) a cream/yellow/white/pink opaque cushion paddle brush (气囊梳), "
+        "(c) a round wooden/cylindrical blowout roller brush (圆筒滚梳), "
+        "(d) a black hollow spiral/skeleton rib detangling brush (黑色镂空排骨梳), "
+        "(e) any electric/hot styling brush, OR any visible competitor handle watermark like `tiktok:meihouse88`!\n"
+    ),
+    "nano_hair_remover_vn": (
+        "- STRICT 1:1 APPEARANCE LOCK (#N8 纳米玻璃脱毛器): Hero product MUST be ONLY a smooth palm-sized oval nano-crystal physical hair remover stone (black/pink/white) matching Image 1. "
+        "INSTANT L0 `WRONG_PRODUCT` VETO on depilatory wax/cream, razors/shavers, eyebrow razors, combs, pets, or non-VN currency watermarks (Rs/SHEIN).\n"
+    ),
+    "pu_lotion_applicator_vn": (
+        "- STRICT 1:1 APPEARANCE LOCK (#04 PU身体乳涂抹扑): Hero product MUST be ONLY an oversized flat oval waterproof PU leather body-lotion applicator pad (10x15cm with back strap) matching Image 1. "
+        "INSTANT L0 `WRONG_PRODUCT` VETO on tiny makeup sponge eggs, beauty blenders, or makeup brushes.\n"
+    ),
+    "bathroom_magic_eraser_vn": (
+        "- STRICT 1:1 APPEARANCE LOCK (#01B 浴室玻璃水垢魔力擦): Hero product MUST be a rectangular two-sided abrasive foam polishing block cleaning shower glass/faucets matching Image 1. "
+        "INSTANT L0 `WRONG_PRODUCT` VETO on spray bottles alone, dishcloths, or unrelated items.\n"
+    ),
+}
+
+
+def get_strict_visual_lock(sku: str) -> str:
+    return SKU_STRICT_VISUAL_IDENTITY_LOCKS.get(
+        sku,
+        "- STRICT 1:1 APPEARANCE LOCK: Compare EVERY product shot directly against Image 1 (`product_identity.png`). "
+        "Same-category lookalikes with DIFFERENT shape, housing color, or structure MUST trigger L0 `WRONG_PRODUCT`!\n",
+    )
+
+
 def run_l2_director_vlm(
     storyboard_img: Image.Image,
     identity_img: Image.Image,
@@ -468,6 +502,7 @@ def run_l2_director_vlm(
         else "- HARD PENALTY: If frames #1-#12 clearly jump across 3+ unrelated backgrounds/lighting/skin-tones ('缝合怪'), OR look overly plastic/AI-smooth, OR lack real physical before->after proof, you MUST CAP total <= 82 and emit specific `diagnoses`!\n"
     )
 
+    strict_visual_lock = get_strict_visual_lock(sku)
     prompt = (
         f"You are a RUTHLESS TikTok Shop Vietnam Paid-Ad Content Director & GMV Max Funnel Auditor (V2.5 Strict).\n"
         f"Image 1 is our OFFICIAL HERO PRODUCT ({sku} | Category: {rulepack.get('name_zh', category)}).\n"
@@ -480,6 +515,7 @@ def run_l2_director_vlm(
         f"PROVEN VIETNAM WINNING PATTERNS (FastMoss + Live Shop Winners):\n{patterns_str}\n\n"
         f"CATEGORY & LEARNED PENALTIES:\n{penalties_str}\n{learned_str}\n{boss_str}\n\n"
         f"STRICT L0 HARD VETO RULES (ANY violation = add code to l0_vetoes, cap total<=70!):\n"
+        f"{strict_visual_lock}"
         f"{av_veto}"
         f"{l0_extra_block}"
         f"AUDIT STRICTLY ON 6 FUNNEL AXES (TOTAL 100 PTS — ANTI-INFLATION CALIBRATION V2.6!):\n"

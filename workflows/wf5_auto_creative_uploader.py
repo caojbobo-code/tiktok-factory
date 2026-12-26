@@ -172,15 +172,26 @@ SKU_PRODUCT_MAP: dict[str, dict] = {
     },
 }
 
+# Boss directive (2026-12-25/26): In-transit SKUs (1-2d to Binh Duong warehouse) MUST NOT upload to B-shop Creative Works!
+IN_TRANSIT_HOLD_SKUS: set[str] = {
+    "nano_hair_remover_vn",
+    "volume_magic_comb_vn",
+    "pu_lotion_applicator_vn",
+    "crevice_brush_vn",
+    "peeler_stainless_y_vn",
+}
+
+
+def is_in_transit_hold_sku(sku: str) -> bool:
+    return str(sku or "").strip().lower() in IN_TRANSIT_HOLD_SKUS
+
+
 DEFAULT_FOCUS_SKUS = [
     "dishcloth_zero_vn",
     "oval_face_sponge_vn",
     "laptop_stand_mini_vn",
     "eyebrow_razor_fulltest",
     "bathroom_magic_eraser_vn",
-    "nano_hair_remover_vn",
-    "volume_magic_comb_vn",
-    "pu_lotion_applicator_vn",
 ]
 
 # L0 HARD ISOLATION: NEVER upload C-shop E-drive reserve vault files into B-shop Ads Creative Works!
@@ -575,6 +586,8 @@ def run_uploader(
             s = it.get("sku", "")
             fp = str(it.get("path", "") or "")
             if s not in allowed_skus or s not in SKU_PRODUCT_MAP:
+                continue
+            if is_in_transit_hold_sku(s):
                 continue
             if is_forbidden_c_vault_path(fp):
                 continue

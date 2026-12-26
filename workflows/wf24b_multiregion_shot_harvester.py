@@ -204,8 +204,10 @@ MULTIREGION_PROFILES: dict[str, dict] = {
     "volume_magic_comb_vn": {
         "name_zh": "透灰双层高颅顶魔力梳 (#06)",
         "product_match_en": (
-            "curved dual-layer hair volume comb / root lifting styling brush lifting flat hair roots "
-            "to create high crown volume and fluffy bangs on real hair"
+            "EXACT translucent smoky-grey flat-oval handheld comb with BLACK dual-height ball-tip bristles "
+            "(透灰透明外壳+黑色高低双层圆头齿魔力梳) lifting flat hair roots; "
+            "HARD REJECT: hair volume clips/clamps (kẹp phồng), round cylindrical blowout roller brushes, "
+            "opaque yellow/white/pink cushion paddle brushes, black hollow spiral rib combs, hot/electric brushes"
         ),
         "yt_queries": [
             "hair volume root lifting comb tutorial #shorts",

@@ -143,12 +143,24 @@ def load_quota() -> dict:
     return json.loads(QUOTA_PATH.read_text(encoding="utf-8"))
 
 
+# Boss directive (2026-12-25/26): In-transit SKUs (1-2d to Binh Duong) paused from unattended B-shop upload waves!
+IN_TRANSIT_B_UPLOAD_HOLD_SKUS: set[str] = {
+    "nano_hair_remover_vn",
+    "volume_magic_comb_vn",
+    "pu_lotion_applicator_vn",
+    "crevice_brush_vn",
+    "peeler_stainless_y_vn",
+}
+
+
 def pick_skus_for_wave(quota_cfg: dict, today_counts: dict[str, dict], skus_override: list[str] | None, max_skus: int) -> list[tuple[str, int, int]]:
     """Return [(sku, today_done, daily_quota)] sorted by lowest completion ratio then priority."""
     per_sku = quota_cfg.get("per_sku_daily_quota") or {}
     cands: list[tuple[float, int, str, int, int]] = []
     for sku, meta in per_sku.items():
         if skus_override and sku not in skus_override:
+            continue
+        if (not skus_override) and sku in IN_TRANSIT_B_UPLOAD_HOLD_SKUS:
             continue
         q = int(meta.get("daily_quota") or 20)
         done = int((today_counts.get(sku) or {}).get("today_total") or 0)

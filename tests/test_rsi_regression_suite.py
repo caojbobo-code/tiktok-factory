@@ -914,7 +914,6 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
 
         self.assertIn("pu_lotion_applicator_vn", wf5.SKU_PRODUCT_MAP)
         self.assertEqual(wf5.SKU_PRODUCT_MAP["pu_lotion_applicator_vn"]["product_id"], "1739046736000812430")
-        self.assertIn("pu_lotion_applicator_vn", wf5.DEFAULT_FOCUS_SKUS)
         self.assertIn("pu_lotion_applicator_vn", wf0.CORE4_SKUS)
 
         qcfg = json.loads((ROOT / "config" / "video_daily_quota.json").read_text(encoding="utf-8"))
@@ -1139,6 +1138,43 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
 
         pool_names = [p.name for p in cguard.A_CREATOR_POOLS]
         self.assertIn("gncn_store_a_wave4_high_gmv_250.json", pool_names)
+
+    def test_49_in_transit_b_upload_hold_and_strict_06_comb_visual_identity_lock(self):
+        """Boss catch (2026-12-26 13:36):
+        1) In-transit SKUs (#N8/#06/#04/#14/#07) must be hard-held from B-shop WF5 uploads & unattended WF17B waves.
+        2) 07b_funnel_director_auditor must enforce 1:1 visual identity lock on #06 volume_magic_comb_vn
+           (rejecting hair clips, yellow cushion brushes, round barrel brushes, black hollow rib combs).
+        3) All 4 confirmed non-identical comb prefixes from elite_c03_salon_30s must be quarantined."""
+        import wf5_auto_creative_uploader as wf5
+        import wf17b_balanced_5sku_factory as wf17b
+        import importlib.util as _ilu
+
+        for sku in ("volume_magic_comb_vn", "nano_hair_remover_vn", "pu_lotion_applicator_vn"):
+            self.assertTrue(wf5.is_in_transit_hold_sku(sku))
+            self.assertNotIn(sku, wf5.DEFAULT_FOCUS_SKUS)
+            self.assertIn(sku, wf17b.IN_TRANSIT_B_UPLOAD_HOLD_SKUS)
+
+        # Unattended WF17B wave picker must never pick in-transit SKUs when skus_override is None
+        qcfg = wf17b.load_quota()
+        picked = [s for s, _, _ in wf17b.pick_skus_for_wave(qcfg, {}, None, 10)]
+        for sku in ("volume_magic_comb_vn", "nano_hair_remover_vn", "pu_lotion_applicator_vn"):
+            self.assertNotIn(sku, picked)
+
+        spec = _ilu.spec_from_file_location("aud07b_t49", ROOT / "engine" / "07b_funnel_director_auditor.py")
+        aud = _ilu.module_from_spec(spec)
+        spec.loader.exec_module(aud)
+        lock_06 = aud.get_strict_visual_lock("volume_magic_comb_vn")
+        self.assertIn("TRANSLUCENT SMOKY-GREY", lock_06)
+        self.assertIn("kẹp phồng", lock_06)
+
+        for bad_pfx in (
+            "wf24b_fm_seed_7422650429999336722_05.mp4",
+            "wf24b_fm_seed_7713142748106345735_02.mp4",
+            "wf24b_fm_seed_7451500273039658248_05.mp4",
+            "wf24b_fm_seed_7713276660828671252_03.mp4",
+        ):
+            hit, _ = clip_ledger.is_rsi_blacklisted_clip("volume_magic_comb_vn", bad_pfx)
+            self.assertTrue(hit, f"Wrong comb prefix must be quarantined: {bad_pfx}")
 
 
 if __name__ == "__main__":
