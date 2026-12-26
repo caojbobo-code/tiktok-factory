@@ -377,6 +377,8 @@ def main():
     ap.add_argument("--campaign-key")
     ap.add_argument("--roi")
     ap.add_argument("--budget")
+    ap.add_argument("--approval-id", default=None, help="Explicit Boss/HQ approval ID (e.g. ORD_20261226_009)")
+    ap.add_argument("--emergency-stop-loss", action="store_true", help="Emergency stop-loss mode (alert-only unless approval_id provided)")
     ap.add_argument("--read", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--cdp", default="http://127.0.0.1:9222")
@@ -411,9 +413,17 @@ def main():
                     before = c[0]["val"].replace(",", "") if c else None
                 if before is None:
                     raise RuntimeError(f"could not read current {action}")
-                verdict, aid = guardrails.check_action(SHOP, action, a.campaign_key, before, after,
-                                                       reason=f"wf12 {action} {before}->{after}",
-                                                       create=not a.dry_run)
+                verdict, aid = guardrails.check_action(
+                    SHOP,
+                    action,
+                    a.campaign_key,
+                    before,
+                    after,
+                    reason=f"wf12 {action} {before}->{after}",
+                    create=not a.dry_run,
+                    approval_id=a.approval_id,
+                    is_emergency_stop_loss=bool(a.emergency_stop_loss),
+                )
                 res = {"campaign": a.campaign_key, "action": action, "before": before, "after": after,
                        "verdict": verdict, "approval_id": aid, "summary": summary, "dry_run": a.dry_run}
                 if verdict != "allow" or a.dry_run:

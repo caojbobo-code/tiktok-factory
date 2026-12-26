@@ -1582,6 +1582,185 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertLess(s5.FIRST3S_3FPS_TIMESTAMPS[-1], 3.0)
         self.assertTrue(callable(s5.build_first3s_3fps_sheet))
 
+    def test_60_wf13_pnl_sanity_gate_blocks_1d_gt_7d(self):
+        """ORD_20261226_010 ②:
+        1) When 1d GMV > 7d GMV (exact 2026-12-25 bug: 19,782,228₫ > 4,289,001₫), validate_pnl_sanity MUST fail
+           and write_md() MUST raise PnlSanityError and REFUSE to create/overwrite pnl_latest.md.
+        2) Valid closed-day P&L (503,630₫ <= 4,289,001₫) MUST pass and render cleanly."""
+        import tempfile
+        import wf13_daily_pnl as wf13
+
+        bad_pnl = {
+            "date": "2026-12-25",
+            "shop": "Kim Cát Tâm Điện",
+            "gmv": 19782228.0,
+            "orders": 16.0,
+            "aov": 1236389,
+            "ad_cost": 293072,
+            "ad_revenue": 505456,
+            "ad_roi": 1.72,
+            "affiliate_comm": None,
+            "platform_fee": 4004446,
+            "cogs_est": 5371121,
+            "net_profit_est": None,
+            "net_profit_is_pre_cogs": False,
+            "notes": [],
+            "context": {
+                "home_7d": {"gmv_7d": 4289001.0, "sku_orders_7d": 153.0},
+                "ads_dashboard": {"range": "2026-12-19 - 2026-12-26", "cost": 2935650.0, "revenue": 4546538.0, "roi": 1.55, "balance": None},
+                "affiliate_7d": {},
+                "ads_daily": {"2026-12-25": {"shop_gmv": 503630.0, "shop_orders": 14.0}},
+            },
+        }
+        ok_bad, errs = wf13.validate_pnl_sanity(bad_pnl)
+        self.assertFalse(ok_bad)
+        self.assertTrue(any("1d_gmv" in e and "7d_gmv" in e for e in errs), f"Expected 1d>7d error, got: {errs}")
+        with tempfile.TemporaryDirectory() as td:
+            out_md = Path(td) / "pnl_latest.md"
+            with self.assertRaises(wf13.PnlSanityError):
+                wf13.write_md(bad_pnl, out_path=out_md)
+            self.assertFalse(out_md.exists(), "Refused P&L MUST NOT create pnl_latest.md!")
+
+            good_pnl = dict(bad_pnl)
+            good_pnl["gmv"] = 503630.0
+            good_pnl["orders"] = 14.0
+            good_pnl["aov"] = 35974
+            ok_good, errs_good = wf13.validate_pnl_sanity(good_pnl)
+            self.assertTrue(ok_good, f"Valid P&L failed sanity check: {errs_good}")
+            md = wf13.write_md(good_pnl, out_path=out_md)
+            self.assertTrue(out_md.exists())
+            self.assertIn("503,630₫", md)
+
+    def test_61_guardrails_closed_5d_autonomy_requires_approval_id(self):
+        """ORD_20261226_010 ③:
+        1) Expired 2026-12-14 5-day full autonomy is permanently closed in config/guardrails.json.
+        2) Any budget/roi/price/stock mutation WITHOUT an explicit approval_id MUST be DENIED.
+        3) Emergency stop-loss WITHOUT explicit approval_id MUST return 'alert_only' (zero auto-mutation).
+        4) Valid explicit approval_id (e.g. ORD_20261226_009) within hard limits MUST be ALLOWED."""
+        import guardrails
+
+        cfg = guardrails.config()
+        self.assertEqual(cfg.get("autonomy_mode"), "approval_required")
+        self.assertFalse((cfg.get("auto_approve") or {}).get("enabled_5d_full_autonomy"))
+        self.assertFalse(guardrails.is_5d_autonomy_active(cfg))
+        self.assertTrue(cfg.get("require_approval_id"))
+        self.assertTrue(cfg.get("emergency_stop_loss_alert_only"))
+
+        for act, b, a in (("budget", 500000, 550000), ("roi", 3.6, 3.8), ("price", 49000, 44000), ("stock", 50, 100)):
+            verdict, why = guardrails.evaluate(act, "TEST_SAFE_TARGET_999", b, a)
+            self.assertEqual(verdict, "deny", f"{act} without approval_id must be denied, got {verdict}: {why}")
+            cv, _ = guardrails.check_action("Kim Cát Tâm Điện", act, "TEST_SAFE_TARGET_999", b, a, create=False)
+            self.assertEqual(cv, "deny", f"check_action({act}) without approval_id must return deny!")
+
+        # Emergency stop-loss without approval_id -> alert_only (NEVER allow!)
+        ev_em, _ = guardrails.evaluate("budget", "TEST_SAFE_TARGET_999", 1000000, 100000, is_emergency_stop_loss=True)
+        self.assertEqual(ev_em, "alert_only")
+
+        # Valid explicit approval_id within hard limits -> allow
+        ev_ok, _ = guardrails.evaluate("budget", "TEST_SAFE_TARGET_999", 1000000, 100000, approval_id="ORD_20261226_009")
+        self.assertEqual(ev_ok, "allow")
+        cv_ok, aid_ok = guardrails.check_action(
+            "Kim Cát Tâm Điện", "budget", "TEST_SAFE_TARGET_999", 1000000, 100000,
+            create=False, approval_id="ORD_20261226_009",
+        )
+        self.assertEqual(cv_ok, "allow")
+        self.assertEqual(aid_ok, "ORD_20261226_009")
+
+    def test_62_wf24b_v3_fail_cooldown_cover_prefilter_source_switch_and_v2_inbox(self):
+        """ORD_20261226_007 Step 1 + ORD_20261226_008 ①:
+        1) wf24b loads pipeline_rules_v1.json v1.1 (enable_youtube=True, enable_bilibili=True, max_fail=2, cooldown=7d, switch=10).
+        2) wf24d no longer hardcodes skip_yt=True / skip_bili=True and defaults to v2_inbox=True.
+        3) Failed candidates persist in wf24b_harvest_ledger.json and enter 7-day cooldown after 2 fails (dead-loop killed!).
+        4) Expired Meta CDN `oe=` hex timestamp is detected pre-download (`meta_cdn_expired_oe`).
+        5) HTTP 412 / 429 / captcha / login triggers immediate platform halt (`halted_platforms`) with zero bypass.
+        6) 10 consecutive fails on platform A triggers `switched_platforms` and moves to platform B.
+        7) V2 inbox mode writes provenance JSON and NEVER runs 4080 VLM or touches legacy shot_bank/."""
+        import tempfile
+        import unittest.mock as mock
+        import wf24b_multiregion_shot_harvester as wf24b
+
+        rules = wf24b.load_harvest_rules()
+        self.assertEqual(rules["max_fail_per_candidate"], 2)
+        self.assertEqual(rules["fail_cooldown_days"], 7)
+        self.assertEqual(rules["switch_source_after_consecutive_fail"], 10)
+        self.assertTrue(rules["enable_youtube"])
+        self.assertTrue(rules["enable_bilibili"])
+
+        wf24d_src = (ROOT / "workflows" / "wf24d_500_raw_video_factory.py").read_text(encoding="utf-8")
+        self.assertNotIn("skip_yt=True", wf24d_src)
+        self.assertNotIn("skip_bili=True", wf24d_src)
+        self.assertIn("v2_inbox=True", wf24d_src)
+
+        # Meta CDN oe= hex expiry pre-check
+        self.assertTrue(wf24b._check_meta_oe_expired("https://video.xx.fbcdn.net/x.mp4?oe=50000000", now_ts=1798300000))
+        self.assertFalse(wf24b._check_meta_oe_expired("https://video.xx.fbcdn.net/x.mp4?oe=7FFFFFFF", now_ts=1798300000))
+        self.assertEqual(wf24b._classify_failure_reason("ERROR: HTTP Error 412: Precondition Failed"), "rate_limit")
+        self.assertEqual(wf24b._classify_failure_reason("Please solve captcha to continue"), "captcha")
+        self.assertEqual(wf24b._classify_failure_reason("Sign in to confirm you're not a bot"), "login")
+
+        with tempfile.TemporaryDirectory() as td:
+            inbox = Path(td) / "v2_inbox_test"
+            cands = (
+                [{"platform": "bad_src", "external_id": f"bad_{i}", "source_url": f"https://example.invalid/{i}", "title": "test"} for i in range(12)]
+                + [{"platform": "rate_src", "external_id": "rl_1", "source_url": "https://example.invalid/rl", "title": "test"}]
+                + [{"platform": "good_src", "external_id": "ok_1", "source_url": "https://example.invalid/ok", "author": "creator_ok", "cover_url": "https://example.invalid/c.jpg", "title": "exact product"}]
+            )
+
+            def fake_dl(cand, dest, proxy):
+                p = cand["platform"]
+                if p == "bad_src":
+                    return False, "http_404"
+                if p == "rate_src":
+                    return False, "rate_limit"
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(b"\x00" * 150_000)
+                return True, "ok_mock"
+
+            with mock.patch.object(wf24b, "_download_with_proxy_detailed", side_effect=fake_dl), \
+                 mock.patch.object(wf24b.wf24, "_probe_duration", return_value=12.5):
+                r1 = wf24b.harvest_sku(
+                    "bathroom_magic_eraser_vn",
+                    max_new_videos=5,
+                    workers=1,
+                    v2_inbox=True,
+                    skip_cover_prefilter=True,
+                    v2_inbox_dir_override=inbox,
+                    candidates_override=cands,
+                )
+                self.assertTrue(r1["ok"])
+                self.assertFalse(r1["used_4080_vlm"])
+                self.assertEqual(r1["videos_kept_this_run"], 1)
+                self.assertIn("rate_src", r1["halted_platforms"])
+                self.assertIn("bad_src", r1["switched_platforms"])
+                prov_p = inbox / "good_src_ok_1.provenance.json"
+                self.assertTrue(prov_p.exists())
+                prov = json.loads(prov_p.read_text(encoding="utf-8"))
+                self.assertEqual(prov["author"], "creator_ok")
+                self.assertEqual(prov["platform"], "good_src")
+                self.assertEqual(prov["visual_agent_status"], "PENDING_VISUAL_AGENT_REVIEW")
+
+                # Run 2nd time -> failed items hit fail_count=2 and enter 7-day cooldown
+                r2 = wf24b.harvest_sku(
+                    "bathroom_magic_eraser_vn",
+                    max_new_videos=5,
+                    workers=1,
+                    v2_inbox=True,
+                    skip_cover_prefilter=True,
+                    v2_inbox_dir_override=inbox,
+                    candidates_override=cands,
+                )
+                # Run 3rd time -> previously failed candidates MUST be skipped by 7-day cooldown!
+                r3 = wf24b.harvest_sku(
+                    "bathroom_magic_eraser_vn",
+                    max_new_videos=5,
+                    workers=1,
+                    v2_inbox=True,
+                    skip_cover_prefilter=True,
+                    v2_inbox_dir_override=inbox,
+                    candidates_override=cands,
+                )
+                self.assertGreaterEqual(r3["skipped_cooldown_count"], 10, f"Expected >=10 cooldown skips on 3rd run, got: {r3}")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

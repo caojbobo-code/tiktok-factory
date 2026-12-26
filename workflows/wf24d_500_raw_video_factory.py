@@ -162,6 +162,9 @@ def run_factory(
                 print(f"  [STATUS] {sku:26s} raw={rn:3d}/{target_raw} ({rn*100/target_raw:4.1f}%) | clips={cn}", flush=True)
 
             wave_res: list[dict] = []
+            h_rules = wf24b.load_harvest_rules()
+            use_skip_yt = not bool(h_rules.get("enable_youtube", True))
+            use_skip_bili = not bool(h_rules.get("enable_bilibili", True))
             for _, rn, sku, _ in pick:
                 need_now = min(per_sku_wave, max(1, target_raw - rn))
                 res = wf24b.harvest_sku(
@@ -169,10 +172,11 @@ def run_factory(
                     max_new_videos=need_now,
                     target_clips=9999,
                     workers=workers,
-                    skip_yt=True,
+                    skip_yt=use_skip_yt,
                     target_raw_videos=target_raw,
-                    skip_bili=True,
+                    skip_bili=use_skip_bili,
                     max_attempts=120,
+                    v2_inbox=True,
                 )
                 kept_now = int(res.get("videos_kept_this_run") or 0)
                 if kept_now == 0:

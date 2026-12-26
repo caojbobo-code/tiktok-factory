@@ -473,7 +473,54 @@ def build_pnl(raw: dict) -> dict:
                         "ads_daily": daily, "today_live": today_live}}
 
 
-def write_md(p: dict) -> str:
+class PnlSanityError(ValueError):
+    """Raised when scraped P&L violates mathematical sanity gates (refuses to emit pnl_latest.md)."""
+
+
+def validate_pnl_sanity(p: dict) -> tuple[bool, list[str]]:
+    """Hard sanity gate for ORD_20261226_010 ②:
+    1) Single-day GMV MUST NEVER exceed 7-day shop GMV (`home_7d.gmv_7d`).
+    2) Single-day orders MUST NEVER exceed 7-day SKU orders (`home_7d.sku_orders_7d`) when orders > 0.
+    3) Single-day Compass GMV contradicting closed-day `post_shop_overview_stat` (`shop_gmv`) by >2.5x AND >500,000₫ is rejected.
+    4) Impossible AOV (>500,000₫ for a low-ticket 19K-107K store) is rejected unless manually audited.
+    """
+    errors: list[str] = []
+    gmv = p.get("gmv")
+    orders = p.get("orders")
+    aov = p.get("aov")
+    ctx = p.get("context") or {}
+    h7 = ctx.get("home_7d") or {}
+    gmv_7d = h7.get("gmv_7d")
+    orders_7d = h7.get("sku_orders_7d")
+    if gmv is not None and gmv_7d is not None and float(gmv_7d) > 0:
+        if float(gmv) > float(gmv_7d):
+            errors.append(
+                f"1d_gmv ({float(gmv):,.0f}₫) > 7d_gmv ({float(gmv_7d):,.0f}₫) — impossible single-day > 7-day total"
+            )
+    if orders is not None and orders_7d is not None and float(orders_7d) > 0:
+        if float(orders) > float(orders_7d):
+            errors.append(
+                f"1d_orders ({float(orders):.0f}) > 7d_sku_orders ({float(orders_7d):.0f})"
+            )
+    daily = ctx.get("ads_daily") or {}
+    day_rec = daily.get(str(p.get("date") or "")) or {}
+    shop_gmv = day_rec.get("shop_gmv")
+    if gmv is not None and shop_gmv is not None and float(shop_gmv) > 0:
+        if float(gmv) > max(float(shop_gmv) * 2.5, float(shop_gmv) + 500_000):
+            errors.append(
+                f"1d_gmv ({float(gmv):,.0f}₫) diverges >2.5x from post_shop_overview_stat ({float(shop_gmv):,.0f}₫)"
+            )
+    if aov is not None and float(aov) > 500_000:
+        errors.append(
+            f"aov ({float(aov):,.0f}₫) exceeds 500,000₫ sanity ceiling for low-ticket store"
+        )
+    return (len(errors) == 0), errors
+
+
+def write_md(p: dict, out_path: Path | None = None) -> str:
+    ok_sanity, sanity_errs = validate_pnl_sanity(p)
+    if not ok_sanity:
+        raise PnlSanityError("P&L sanity gate FAILED (refused to emit pnl_latest.md): " + " | ".join(sanity_errs))
     f = lambda v: "n/a" if v is None else (f"{v:,.0f}₫" if isinstance(v, (int, float)) and abs(v) >= 100 else str(v))
     a = p["context"]["ads_dashboard"]; h = p["context"]["home_7d"] or {}; af = p["context"]["affiliate_7d"] or {}
     md = f"""# Daily P&L — {p['shop']} — {p['date']}
@@ -495,7 +542,7 @@ Context: home 7d GMV {f(h.get('gmv_7d'))}, SKU orders {h.get('sku_orders_7d')}; 
 
 Notes:
 """ + "\n".join(f"- {n}" for n in p["notes"]) + "\n"
-    OUT_MD.write_text(md, encoding="utf-8")
+    (out_path or OUT_MD).write_text(md, encoding="utf-8")
     return md
 
 
@@ -513,6 +560,23 @@ def main():
     if all_blank and OUT_JSON.exists():
         print("[wf13 WARN] All 4 pages returned empty sidebar-only scrapes; preserving existing pnl_latest.json!", flush=True)
         return
+    ok_sanity, sanity_errs = validate_pnl_sanity(pnl)
+    if not ok_sanity:
+        anom_p = ROOT / "config" / "pnl_sanity_error_latest.json"
+        anom_p.write_text(
+            json.dumps(
+                {
+                    "detected_at": datetime.now().isoformat(timespec="seconds"),
+                    "errors": sanity_errs,
+                    "rejected_pnl": pnl,
+                },
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+        print(f"[wf13 SANITY ERROR] Refused to write pnl_latest.md/json: {' | '.join(sanity_errs)}", flush=True)
+        raise PnlSanityError(" | ".join(sanity_errs))
     OUT_JSON.write_text(json.dumps(pnl, ensure_ascii=False, indent=2), encoding="utf-8")
     # Low ad-balance watchdog (<500K VND -> persist alert state + 4h rate-limited Hub strong alert)
     try:

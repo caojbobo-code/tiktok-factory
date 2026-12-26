@@ -1,18 +1,22 @@
 {
-  "autonomy_mode": "full_5d_sprint",
+  "autonomy_mode": "approval_required",
   "mandate_granted_at": "2026-12-09 20:52:48 VN",
   "sprint_start_date": "2026-12-09",
   "sprint_end_date": "2026-12-14",
+  "sprint_closed_at": "2026-12-27 00:30:00 UTC+7",
+  "sprint_closed_ref": "ORD_20261226_010",
+  "require_approval_id": true,
+  "emergency_stop_loss_alert_only": true,
   "north_star_orders_per_day": 2000,
   "money_actions": ["budget", "roi", "price", "commission", "delist", "stock"],
   "auto_approve": {
-    "enabled_5d_full_autonomy": true,
-    "roi_abs_delta": 1.0,
-    "budget_pct_delta": 0.50,
-    "allow_price_optimization": true,
-    "allow_stock_optimization": true,
-    "allow_commission_optimization": true,
-    "allow_jackcao_listing": true
+    "enabled_5d_full_autonomy": false,
+    "roi_abs_delta": 0.0,
+    "budget_pct_delta": 0.0,
+    "allow_price_optimization": false,
+    "allow_stock_optimization": false,
+    "allow_commission_optimization": false,
+    "allow_jackcao_listing": false
   },
   "hard_rules": {
     "never_delist": ["1738988477305685390"],

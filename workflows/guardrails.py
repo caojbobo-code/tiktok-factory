@@ -1,5 +1,7 @@
-"""Money-action guardrails: auto-approve band, pending approvals, change log, hard rules."""
+"""Money-action guardrails: mandatory approval-ID gate, emergency alert-only stop-loss, change log, hard rules."""
+from datetime import date
 import json
+import re
 import sys
 import time
 import uuid
@@ -11,12 +13,18 @@ import codex_isolation_guard as codex_guard  # noqa: E402
 CFG = ROOT / "config" / "guardrails.json"
 PENDING = ROOT / "config" / "approvals_pending.json"
 CHANGELOG = ROOT / "config" / "ops_change_log.json"
+ALERTS_LOG = ROOT / "config" / "guardrails_emergency_alerts.json"
 
 DEFAULTS = {
+    "autonomy_mode": "approval_required",
+    "require_approval_id": True,
+    "emergency_stop_loss_alert_only": True,
     "money_actions": ["budget", "roi", "price", "commission", "delist", "stock"],
-    "auto_approve": {"roi_abs_delta": 0.3, "budget_pct_delta": 0.20},
+    "auto_approve": {"enabled_5d_full_autonomy": False, "roi_abs_delta": 0.0, "budget_pct_delta": 0.0},
     "hard_rules": {"never_delist": ["1738988477305685390"], "max_budget_multiplier": 2.0},
 }
+
+_EXPLICIT_APPROVAL_RE = re.compile(r"^(?:ORD_\d{8}_\d{3,}|BOSS_[A-Za-z0-9_-]{4,})$")
 
 
 def _now():
@@ -50,8 +58,41 @@ def _num(v):
         return None
 
 
-def evaluate(action, target, before, after):
-    """Return ('deny'|'allow'|'pending', reason)."""
+def is_5d_autonomy_active(cfg=None) -> bool:
+    """Return True ONLY if 5-day sprint autonomy is enabled AND today <= sprint_end_date."""
+    c = cfg if cfg is not None else config()
+    aa = c.get("auto_approve") or {}
+    if not aa.get("enabled_5d_full_autonomy"):
+        return False
+    end_s = str(c.get("sprint_end_date") or "").strip()
+    if not end_s:
+        return False
+    return date.today().isoformat() <= end_s
+
+
+def is_valid_approval_id(approval_id) -> bool:
+    """Verify explicit Boss/HQ order approval ID (`ORD_YYYYMMDD_NNN` / `BOSS_...`) or an approved pending ID."""
+    if not approval_id or not isinstance(approval_id, str):
+        return False
+    aid = approval_id.strip()
+    if not aid:
+        return False
+    if _EXPLICIT_APPROVAL_RE.match(aid):
+        return True
+    for it in _load(PENDING, []):
+        if str(it.get("id") or "") == aid and it.get("status") == "approved":
+            return True
+    return False
+
+
+def evaluate(action, target, before, after, approval_id=None, is_emergency_stop_loss=False):
+    """Return ('deny'|'allow'|'alert_only'|'pending', reason).
+
+    ORD_20261226_010 ③ hard policy:
+      - 5-day full autonomy expired (2026-12-14) and is permanently closed.
+      - Any money_action (budget/roi/price/stock/commission/delist) WITHOUT a valid approval_id is DENIED.
+      - Emergency stop-loss without explicit approval_id returns 'alert_only' (alerts Boss first, zero auto-mutation).
+    """
     blocked_cx, why_cx = codex_guard.is_codex_protected(
         target,
         include_active_members=(action in ("price", "stock", "delist", "commission", "promo")),
@@ -63,7 +104,6 @@ def evaluate(action, target, before, after):
         return "deny", f"hard rule: {why_tr}"
     c = config()
     hr = c["hard_rules"]
-    aa = c.get("auto_approve") or {}
     if action not in c["money_actions"]:
         return "allow", "non-money action"
     if action == "delist" and str(target) in [str(x) for x in hr.get("never_delist", [])]:
@@ -75,45 +115,94 @@ def evaluate(action, target, before, after):
             return "deny", f"hard rule: daily budget {int(a)} exceeds cap {int(max_day)}"
         if b and a and a > b * hr.get("max_budget_multiplier", 2.0):
             return "deny", f"hard rule: budget increase >{hr.get('max_budget_multiplier')}x in one step"
-        if b and a is not None and abs(a - b) / b <= aa.get("budget_pct_delta", 0.20):
-            return "allow", "within budget auto band"
-        if aa.get("enabled_5d_full_autonomy"):
-            return "allow", "5d full autonomy mandate (within daily cap)"
-        return "pending", "budget change outside auto band"
     if action == "roi":
         min_roi = _num(hr.get("min_target_roi_floor")) or 2.0
         if a is not None and a < min_roi:
             return "deny", f"hard rule: ROI {a} below Boss floor {min_roi}"
-        if b is not None and a is not None and abs(a - b) <= aa.get("roi_abs_delta", 0.3) + 1e-9:
-            return "allow", "within ROI auto band"
-        if aa.get("enabled_5d_full_autonomy"):
-            return "allow", "5d full autonomy mandate (ROI >= floor)"
-        return "pending", "ROI change outside auto band"
-    if aa.get("enabled_5d_full_autonomy") and action in ("price", "stock", "commission"):
-        return "allow", f"5d full autonomy mandate ({action})"
-    return "pending", f"{action} always needs approval"
+
+    has_approval = is_valid_approval_id(approval_id)
+    if is_emergency_stop_loss and c.get("emergency_stop_loss_alert_only", True) and not has_approval:
+        return "alert_only", f"emergency stop-loss alert-only: notify Boss before mutating {action} on {target}"
+
+    if c.get("require_approval_id", True):
+        if has_approval:
+            return "allow", f"explicit approval_id verified ({str(approval_id).strip()})"
+        return "deny", f"approval_id required for money action '{action}' (5d autonomy closed; no auto-mutation)"
+
+    if is_5d_autonomy_active(c):
+        return "allow", f"active 5d autonomy ({action})"
+    return "deny", f"approval_id required for money action '{action}'"
 
 
-def check_action(shop, action, target, before, after, reason="", create=True):
-    """Returns ('allow', None) | ('pending', approval_id) | ('deny', None).
-    If an approved (not yet executed) matching approval exists, returns ('allow', id)."""
-    verdict, why = evaluate(action, target, before, after)
-    if verdict != "pending":
-        return verdict, None
-    items = _load(PENDING, [])
-    for it in items:
-        if (it["shop"], it["action"], str(it["target"]), str(it["after"])) == (shop, action, str(target), str(after)):
-            if it["status"] == "approved":
-                return "allow", it["id"]
-            if it["status"] == "pending":
-                return "pending", it["id"]
-    if not create:
-        return "pending", None
-    aid = uuid.uuid4().hex[:10]
-    items.append({"id": aid, "created_at": _now(), "shop": shop, "action": action, "target": str(target),
-                  "before": before, "after": after, "reason": reason or why, "status": "pending", "decided_at": None})
-    _save(PENDING, items)
-    return "pending", aid
+def record_emergency_alert(shop, action, target, before, after, reason=""):
+    alerts = _load(ALERTS_LOG, [])
+    rec = {
+        "ts": _now(),
+        "shop": shop,
+        "action": action,
+        "target": str(target),
+        "before": before,
+        "after": after,
+        "reason": reason,
+        "mode": "alert_only_no_mutation",
+    }
+    alerts.append(rec)
+    _save(ALERTS_LOG, alerts[-200:])
+    return rec
+
+
+def check_action(
+    shop,
+    action,
+    target,
+    before,
+    after,
+    reason="",
+    create=True,
+    approval_id=None,
+    is_emergency_stop_loss=False,
+):
+    """Returns ('allow', approval_id) | ('alert_only', None) | ('deny', queued_proposal_id_or_None).
+
+    Strictly rejects any money action lacking an explicit valid approval_id (or matching approved pending entry).
+    """
+    # Check if caller did not pass approval_id, whether an explicitly approved pending record matches
+    effective_aid = approval_id
+    if not effective_aid:
+        items = _load(PENDING, [])
+        for it in items:
+            if (it["shop"], it["action"], str(it["target"]), str(it["after"])) == (shop, action, str(target), str(after)):
+                if it["status"] == "approved":
+                    effective_aid = it["id"]
+                    break
+
+    verdict, why = evaluate(
+        action,
+        target,
+        before,
+        after,
+        approval_id=effective_aid,
+        is_emergency_stop_loss=is_emergency_stop_loss,
+    )
+    if verdict == "allow":
+        return "allow", effective_aid
+    if verdict == "alert_only":
+        record_emergency_alert(shop, action, target, before, after, reason=reason or why)
+        return "alert_only", None
+
+    # Denied due to missing approval_id: optionally record a pending proposal (still returns 'deny' so caller NEVER mutates!)
+    if create and "approval_id required" in why:
+        items = _load(PENDING, [])
+        for it in items:
+            if (it["shop"], it["action"], str(it["target"]), str(it["after"])) == (shop, action, str(target), str(after)):
+                if it["status"] == "pending":
+                    return "deny", it["id"]
+        aid = uuid.uuid4().hex[:10]
+        items.append({"id": aid, "created_at": _now(), "shop": shop, "action": action, "target": str(target),
+                      "before": before, "after": after, "reason": reason or why, "status": "pending", "decided_at": None})
+        _save(PENDING, items)
+        return "deny", aid
+    return "deny", None
 
 
 def _set_status(aid, status):

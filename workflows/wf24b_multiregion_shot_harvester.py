@@ -24,7 +24,8 @@ from __future__ import annotations
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
+import base64
 import hashlib
 import importlib.util
 import json
@@ -38,18 +39,173 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
 import imageio_ffmpeg
 import openpyxl
 from openpyxl.styles import Alignment, Font, PatternFill
-from PIL import Image
+from PIL import Image, ImageStat
 
 ROOT = Path(__file__).resolve().parent.parent
 PRODUCTS_DIR = ROOT / "products"
 E_LIB_ROOT = Path(r"E:\TK_Video_Asset_Center\02_Product_Shot_Libraries")
+V2_INBOX_ROOT = Path(r"E:\TK_Video_Factory_V2\01_raw_inbox")
+PIPELINE_RULES_PATH = ROOT / "video_factory_v2" / "pipeline_rules_v1.json"
+VN_TZ = timezone(timedelta(hours=7))
 HUB_SHARED = ROOT / "tri_agent_hub" / "shared_files"
+
+DEFAULT_HARVEST_RULES: dict = {
+    "max_fail_per_candidate": 2,
+    "fail_cooldown_days": 7,
+    "switch_source_after_consecutive_fail": 10,
+    "stop_on": ["captcha", "login", "rate_limit"],
+    "no_watermark_removal": True,
+    "enable_youtube": True,
+    "enable_bilibili": True,
+    "covers_per_sku_per_day": 200,
+    "downloads_per_sku_per_day": 50,
+    "target_usable_ratio": 0.15,
+    "stop_blind_download": {"after_downloads": 150, "usable_ratio_below": 0.05},
+}
+
+SKU_COVER_NEG_KEYWORDS: dict[str, tuple[str, ...]] = {
+    "volume_magic_comb_vn": (
+        "kẹp phồng", "hair clip", "roller brush", "hot brush", "straightener",
+        "curling iron", "lược điện", "máy uốn", "máy duỗi", "claw clip",
+    ),
+    "bathroom_magic_eraser_vn": (
+        "dishcloth", "khăn rửa bát", "lưới bạc", "makeup", "foundation", "eyebrow",
+        "hair remover", "lược chải",
+    ),
+    "nano_hair_remover_vn": (
+        "waxing", "epilator", "laser machine", "ipl machine", "shaving cream",
+    ),
+    "pu_lotion_applicator_vn": (
+        "beauty blender", "foundation sponge", "makeup puff", "phấn nền", "che khuyết điểm",
+    ),
+}
+GENERIC_COVER_NEG_KEYWORDS: tuple[str, ...] = (
+    "podcast", "asmr sleep", "compilation 1 hour", "live stream replay", "music video",
+)
+
+
+def load_harvest_rules() -> dict:
+    """Load harvest parameters from video_factory_v2/pipeline_rules_v1.json (v1.1)."""
+    rules = dict(DEFAULT_HARVEST_RULES)
+    try:
+        if PIPELINE_RULES_PATH.exists():
+            raw = json.loads(PIPELINE_RULES_PATH.read_text(encoding="utf-8"))
+            if isinstance(raw, dict) and isinstance(raw.get("harvest"), dict):
+                rules.update(raw["harvest"])
+    except Exception:
+        pass
+    return rules
+
+
+def _classify_failure_reason(err_text: str, http_code: int | None = None) -> str:
+    low = (err_text or "").lower()
+    if http_code in (412, 429) or any(
+        k in low for k in (
+            "http error 412", "http error 429", "precondition failed",
+            "too many requests", "rate limit", "rate-limit", "429", "v_voucher",
+        )
+    ):
+        return "rate_limit"
+    if any(k in low for k in ("captcha", "verify you are human", "slider", "security check", "robot", "geetest", "turnstile")):
+        return "captcha"
+    if any(k in low for k in (
+        "login required", "sign in to confirm", "sign in", "cookies", "private video",
+        "members-only", "age-restricted", "authentication required", "account required",
+    )):
+        return "login"
+    if http_code == 403 or "http error 403" in low or "403 forbidden" in low:
+        return "http_403"
+    if http_code == 404 or "http error 404" in low or "404 not found" in low or "video unavailable" in low or "status code 10204" in low:
+        return "http_404"
+    if http_code == 410 or "http error 410" in low or "410 gone" in low or "url signature expired" in low:
+        return "http_410"
+    if (http_code is not None and 500 <= http_code < 600) or "http error 5" in low:
+        return "http_5xx"
+    if "timed out" in low or "timeout" in low:
+        return "timeout"
+    if "urlopen error" in low or "connection reset" in low or "proxyerror" in low or "ssl" in low:
+        return "network_err"
+    return "ytdlp_err"
+
+
+def _check_meta_oe_expired(url: str, now_ts: float | None = None) -> bool:
+    """Return True if a Meta fbcdn URL's hex `oe=` expiry timestamp is already in the past."""
+    if not url or "fbcdn.net" not in url:
+        return False
+    m = re.search(r"[?&]oe=([0-9a-fA-F]+)", url)
+    if not m:
+        return False
+    try:
+        exp_ts = int(m.group(1), 16)
+        cur = time.time() if now_ts is None else float(now_ts)
+        return exp_ts < cur
+    except Exception:
+        return False
+
+
+def _meta_efg_duration(url: str) -> float | None:
+    """Parse duration_s from Meta CDN `efg=` base64 JSON query param without downloading video."""
+    m = re.search(r"[?&]efg=([^&]+)", url or "")
+    if not m:
+        return None
+    try:
+        raw_b64 = urllib.parse.unquote(m.group(1))
+        pad = "=" * ((4 - len(raw_b64) % 4) % 4)
+        obj = json.loads(base64.b64decode(raw_b64 + pad).decode("utf-8", "ignore"))
+        if isinstance(obj, dict) and obj.get("duration_s") is not None:
+            return float(obj["duration_s"])
+    except Exception:
+        return None
+    return None
+
+
+def _is_candidate_in_cooldown(ledger: dict, eid: str, rules: dict, now_ts: float | None = None) -> bool:
+    fc_map = ledger.get("failed_candidates")
+    if not isinstance(fc_map, dict):
+        return False
+    rec = fc_map.get(eid)
+    if not isinstance(rec, dict):
+        return False
+    max_fail = int(rules.get("max_fail_per_candidate", 2) or 2)
+    cur = time.time() if now_ts is None else float(now_ts)
+    if int(rec.get("fail_count") or 0) >= max_fail:
+        until_ts = float(rec.get("cooldown_until_ts") or 0)
+        if cur < until_ts:
+            return True
+    return False
+
+
+def _record_candidate_failure(
+    ledger: dict,
+    eid: str,
+    platform: str,
+    reason: str,
+    rules: dict,
+    now_ts: float | None = None,
+) -> dict:
+    cur = time.time() if now_ts is None else float(now_ts)
+    max_fail = int(rules.get("max_fail_per_candidate", 2) or 2)
+    cd_days = float(rules.get("fail_cooldown_days", 7) or 7)
+    fc_map = ledger.setdefault("failed_candidates", {})
+    rec = fc_map.get(eid) if isinstance(fc_map.get(eid), dict) else {}
+    cnt = int(rec.get("fail_count") or 0) + 1
+    cooldown_until = cur + cd_days * 86400.0 if cnt >= max_fail else float(rec.get("cooldown_until_ts") or 0.0)
+    updated = {
+        "fail_count": cnt,
+        "last_reason": reason,
+        "last_fail_at": datetime.fromtimestamp(cur, VN_TZ).strftime("%Y-%m-%d %H:%M:%S UTC+7"),
+        "cooldown_until_ts": round(cooldown_until, 1),
+        "platform": platform,
+    }
+    fc_map[eid] = updated
+    return updated
 sys.path.insert(0, str(ROOT / "workflows"))
 sys.path.insert(0, str(ROOT / "engine"))
 import silent_win  # noqa: F401
@@ -337,8 +493,8 @@ def _e_sku_paths(sku: str) -> tuple[Path, Path, Path]:
     return root, raw_dir, bank_dir
 
 
-def _search_bilibili_clean(query: str, max_vids: int) -> list[dict]:
-    """Search Bilibili directly (zero proxy, zero 403, fast local HD) — later strictly 4080-screened for zero Chinese text!"""
+def _search_bilibili_clean(query: str, max_vids: int, status_out: dict | None = None) -> list[dict]:
+    """Search Bilibili directly (zero proxy). Immediately reports HTTP 412/rate_limit/captcha into status_out (ZERO bypass)."""
     cmd = wf21._get_ytdlp_cmd() + [
         f"bilisearch{max_vids * 2}:{query}",
         "--dump-json",
@@ -349,6 +505,13 @@ def _search_bilibili_clean(query: str, max_vids: int) -> list[dict]:
     out: list[dict] = []
     try:
         res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=35, creationflags=_NOWIN)
+        err_txt = (res.stderr or "") + "\n" + (res.stdout or "")
+        if res.returncode != 0 and not (res.stdout or "").strip():
+            reason = _classify_failure_reason(err_txt)
+            if status_out is not None:
+                status_out["error"] = reason
+                status_out["detail"] = (res.stderr or "")[:200]
+            return out
         for ln in (res.stdout or "").splitlines():
             ln = ln.strip()
             if not ln.startswith("{"):
@@ -359,23 +522,32 @@ def _search_bilibili_clean(query: str, max_vids: int) -> list[dict]:
                 continue
             vid = str(d.get("id") or "")
             dur = float(d.get("duration") or 0)
-            if not vid or (dur > 0 and (dur < 8 or dur > 240)):
+            if not vid or (dur > 0 and (dur < 6 or dur > 240)):
                 continue
             url = str(d.get("url") or f"https://www.bilibili.com/video/av{vid}")
+            thumb = str(d.get("thumbnail") or "")
+            if not thumb and isinstance(d.get("thumbnails"), list) and d["thumbnails"]:
+                thumb = str((d["thumbnails"][-1] or {}).get("url") or "")
             out.append({
                 "platform": "bili_cn",
                 "external_id": vid,
                 "source_url": url,
+                "author": str(d.get("uploader") or d.get("channel") or ""),
+                "cover_url": thumb,
                 "title": str(d.get("title") or "")[:90],
             })
             if len(out) >= max_vids:
                 break
-    except Exception:
-        pass
+    except subprocess.TimeoutExpired:
+        if status_out is not None:
+            status_out["error"] = "timeout"
+    except Exception as exc:
+        if status_out is not None:
+            status_out["error"] = _classify_failure_reason(str(exc))
     return out
 
 
-def _search_yt_shorts_global(query: str, max_vids: int, proxy: str) -> list[dict]:
+def _search_yt_shorts_global(query: str, max_vids: int, proxy: str, status_out: dict | None = None) -> list[dict]:
     cmd = wf21._get_ytdlp_cmd()
     if proxy:
         cmd += ["--proxy", proxy]
@@ -389,6 +561,13 @@ def _search_yt_shorts_global(query: str, max_vids: int, proxy: str) -> list[dict
     out: list[dict] = []
     try:
         res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=40, creationflags=_NOWIN)
+        err_txt = (res.stderr or "") + "\n" + (res.stdout or "")
+        if res.returncode != 0 and not (res.stdout or "").strip():
+            reason = _classify_failure_reason(err_txt)
+            if status_out is not None:
+                status_out["error"] = reason
+                status_out["detail"] = (res.stderr or "")[:200]
+            return out
         for ln in (res.stdout or "").splitlines():
             ln = ln.strip()
             if not ln.startswith("{"):
@@ -399,21 +578,32 @@ def _search_yt_shorts_global(query: str, max_vids: int, proxy: str) -> list[dict
                 continue
             vid = str(d.get("id") or "")
             dur = float(d.get("duration") or 0)
-            if not vid or (dur > 0 and (dur < 8 or dur > 120)):
+            if not vid or (dur > 0 and (dur < 6 or dur > 120)):
                 continue
             url = d.get("url") or f"https://www.youtube.com/watch?v={vid}"
             if not str(url).startswith("http"):
                 url = f"https://www.youtube.com/watch?v={vid}"
+            thumb = str(d.get("thumbnail") or "")
+            if not thumb and isinstance(d.get("thumbnails"), list) and d["thumbnails"]:
+                thumb = str((d["thumbnails"][-1] or {}).get("url") or "")
+            if not thumb:
+                thumb = f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
             out.append({
                 "platform": "yt_global",
                 "external_id": vid,
                 "source_url": url,
+                "author": str(d.get("uploader") or d.get("channel") or ""),
+                "cover_url": thumb,
                 "title": str(d.get("title") or "")[:90],
             })
             if len(out) >= max_vids:
                 break
-    except Exception:
-        pass
+    except subprocess.TimeoutExpired:
+        if status_out is not None:
+            status_out["error"] = "timeout"
+    except Exception as exc:
+        if status_out is not None:
+            status_out["error"] = _classify_failure_reason(str(exc))
     return out
 
 
@@ -476,10 +666,17 @@ def _collect_fastmoss_seed_candidates(sku: str) -> list[dict]:
                 else:
                     continue
                 if vid and url:
+                    author = ""
+                    cover_url = ""
+                    if isinstance(it, dict):
+                        author = str(it.get("author") or it.get("handle") or "").lstrip("@").strip()
+                        cover_url = str(it.get("cover_url") or it.get("thumbnail") or "").strip()
                     rec = {
-                        "platform": "fm_seed",
+                        "platform": "fm_seed" if src_tag in ("store_a_top_winner", "store_a_csv_exact", "fastmoss_exact", "") else "bing_tt",
                         "external_id": vid,
                         "source_url": url,
+                        "author": author,
+                        "cover_url": cover_url,
                         "title": title,
                     }
                     if src_tag in ("store_a_top_winner", "store_a_csv_exact", "fastmoss_exact", ""):
@@ -501,7 +698,9 @@ def _collect_fastmoss_seed_candidates(sku: str) -> list[dict]:
                         "external_id": vid,
                         "video_stream_url": surl,
                         "source_url": surl,
-                        "title": str(it.get("title") or vid)[:80],
+                        "author": str(it.get("author") or it.get("page_name") or it.get("source") or "meta_adlib"),
+                        "cover_url": str(it.get("cover_url") or it.get("thumbnail") or ""),
+                        "title": str(it.get("title") or it.get("keyword") or vid)[:80],
                     })
         except Exception:
             pass
@@ -624,16 +823,141 @@ def _collect_shop_affiliate_candidates(sku: str, limit: int = 120) -> list[dict]
     return out
 
 
-def _download_with_proxy(cand: dict, dest: Path, proxy: str) -> bool:
+def _prefilter_cover(
+    cand: dict,
+    sku: str,
+    proxy: str,
+    cover_dir: Path | None = None,
+) -> tuple[bool, str, str]:
+    """Pre-download cover/metadata gate (ORD_007 Step 1 + ORD_008 ③):
+    1) Rejects expired Meta CDN URLs (`oe` hex < now) & impossible `efg` durations BEFORE hitting network.
+    2) Rejects obvious wrong-product / spam titles via SKU negative keywords.
+    3) Resolves & downloads lightweight cover thumbnail (YouTube/Bilibili/TikTok oEmbed) and verifies non-corrupt,
+       non-blank >=160px image BEFORE downloading any multi-MB MP4.
+    Returns (passed, reason, local_cover_path).
+    """
+    src_url = str(cand.get("source_url") or "")
+    stream_url = str(cand.get("video_stream_url") or src_url)
+    title_low = str(cand.get("title") or "").lower()
+    plat = str(cand.get("platform") or "")
+
+    # 1) Pre-network Meta CDN expiry & efg duration check
+    if plat == "meta_adlib" or "fbcdn.net" in stream_url:
+        if _check_meta_oe_expired(stream_url):
+            return False, "meta_cdn_expired_oe", ""
+        dur_efg = _meta_efg_duration(stream_url)
+        if dur_efg is not None and (dur_efg < 4.0 or dur_efg > 180.0):
+            return False, f"cover_bad_duration_{int(dur_efg)}s", ""
+
+    # 2) Title negative-keyword filter
+    for kw in list(GENERIC_COVER_NEG_KEYWORDS) + list(SKU_COVER_NEG_KEYWORDS.get(sku) or ()):
+        if kw in title_low:
+            return False, f"cover_neg_kw:{kw}", ""
+
+    # 3) Resolve cover URL (YouTube direct thumbnail OR TikTok oEmbed + tikwm lightweight metadata API)
+    cover_url = str(cand.get("cover_url") or "").strip()
+    if not cover_url and plat == "yt_global" and cand.get("external_id"):
+        cover_url = f"https://i.ytimg.com/vi/{cand['external_id']}/hqdefault.jpg"
+        cand["cover_url"] = cover_url
+    if not cover_url and "tiktok.com/" in src_url:
+        try:
+            opener = urllib.request.build_opener(
+                urllib.request.ProxyHandler({"http": proxy, "https": proxy} if proxy else {})
+            )
+            # Lightweight tikwm metadata call returns real cover JPEG URL, title, author, and duration without fetching MP4
+            api = "https://www.tikwm.com/api/?url=" + urllib.parse.quote(src_url, safe="")
+            req = urllib.request.Request(api, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0"})
+            with opener.open(req, timeout=12) as r:
+                j = json.loads(r.read().decode("utf-8", "ignore"))
+            if isinstance(j, dict):
+                code = j.get("code")
+                if code not in (None, 0):
+                    msg_err = _classify_failure_reason(str(j.get("msg") or ""))
+                    if msg_err in ("captcha", "login", "rate_limit"):
+                        return False, msg_err, ""
+                    return False, f"cover_tikwm_code_{code}", ""
+                data = j.get("data") or {}
+                cover_url = str(data.get("origin_cover") or data.get("cover") or "").strip()
+                if cover_url:
+                    cand["cover_url"] = cover_url
+                if isinstance(data.get("author"), dict) and data["author"].get("unique_id") and not cand.get("author"):
+                    cand["author"] = str(data["author"]["unique_id"])
+                dur_t = float(data.get("duration") or 0)
+                if dur_t > 0 and (dur_t < 4.0 or dur_t > 180.0):
+                    return False, f"cover_bad_duration_{int(dur_t)}s", ""
+                if data.get("title"):
+                    cand["title"] = str(data["title"])[:110]
+                    t2 = cand["title"].lower()
+                    for kw in list(GENERIC_COVER_NEG_KEYWORDS) + list(SKU_COVER_NEG_KEYWORDS.get(sku) or ()):
+                        if kw in t2:
+                            return False, f"cover_neg_kw:{kw}", ""
+        except urllib.error.HTTPError as he:
+            if he.code in (400, 404, 410):
+                return False, f"cover_tikwm_http_{he.code}", ""
+            if he.code in (412, 429):
+                return False, "rate_limit", ""
+        except Exception:
+            pass
+
+    if not cover_url:
+        # Meta AdLib direct streams lack separate cover URLs; metadata + expiry already passed above
+        return True, "cover_meta_ok_no_thumb", ""
+
+    # 4) Download & mechanically validate lightweight thumbnail
+    if cover_dir is not None:
+        cover_dir.mkdir(parents=True, exist_ok=True)
+        safe_id = re.sub(r"[^A-Za-z0-9_-]", "", str(cand.get("external_id") or "cov"))[:36]
+        cov_path = cover_dir / f"{plat}_{safe_id}.jpg"
+    else:
+        cov_path = None
+    try:
+        use_proxy = proxy if ("bilibili.com" not in cover_url and "hdslb.com" not in cover_url) else ""
+        opener = urllib.request.build_opener(
+            urllib.request.ProxyHandler({"http": use_proxy, "https": use_proxy} if use_proxy else {})
+        )
+        req = urllib.request.Request(cover_url, headers={"User-Agent": "Mozilla/5.0"})
+        with opener.open(req, timeout=12) as r:
+            raw_bytes = r.read(1_500_000)
+        if len(raw_bytes) < 2_500:
+            return False, "cover_too_small", ""
+        if cov_path is not None:
+            cov_path.write_bytes(raw_bytes)
+            im = Image.open(cov_path).convert("RGB")
+        else:
+            import io
+            im = Image.open(io.BytesIO(raw_bytes)).convert("RGB")
+        w, h = im.size
+        if w < 160 or h < 160:
+            if cov_path is not None:
+                cov_path.unlink(missing_ok=True)
+            return False, f"cover_low_res_{w}x{h}", ""
+        st = ImageStat.Stat(im)
+        if max(st.stddev) < 4.0:
+            if cov_path is not None:
+                cov_path.unlink(missing_ok=True)
+            return False, "cover_blank_solid", ""
+        return True, "cover_ok", str(cov_path) if cov_path else ""
+    except urllib.error.HTTPError as he:
+        if he.code in (412, 429):
+            return False, "rate_limit", ""
+        return False, f"cover_http_{he.code}", ""
+    except Exception:
+        return False, "cover_fetch_err", ""
+
+
+def _download_with_proxy_detailed(cand: dict, dest: Path, proxy: str) -> tuple[bool, str]:
+    """Download candidate MP4 and return structured `(ok, reason)` (ZERO watermark removal, ZERO captcha bypass)."""
     if dest.exists() and dest.stat().st_size >= 100_000:
-        return True
+        return True, "already_exists"
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_suffix(".tmp.mp4")
     src_url = str(cand.get("source_url") or "")
     stream_url = str(cand.get("video_stream_url") or "")
 
-    # 1) Direct stream URL
+    # 1) Direct stream URL (e.g. Meta Ad Library CDN)
     if stream_url:
+        if _check_meta_oe_expired(stream_url):
+            return False, "meta_cdn_expired_oe"
         try:
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({"http": proxy, "https": proxy} if proxy else {}))
             req = urllib.request.Request(stream_url, headers={"User-Agent": "Mozilla/5.0"})
@@ -641,13 +965,19 @@ def _download_with_proxy(cand: dict, dest: Path, proxy: str) -> bool:
                 shutil.copyfileobj(r, f)
             if tmp.exists() and tmp.stat().st_size >= 100_000:
                 tmp.replace(dest)
-                return True
-        except Exception:
-            pass
-        tmp.unlink(missing_ok=True)
+                return True, "ok_direct_stream"
+            tmp.unlink(missing_ok=True)
+            return False, "too_small"
+        except urllib.error.HTTPError as he:
+            tmp.unlink(missing_ok=True)
+            return False, _classify_failure_reason(str(he), http_code=he.code)
+        except Exception as exc:
+            tmp.unlink(missing_ok=True)
+            return False, _classify_failure_reason(str(exc))
 
-    # 2) Direct yt-dlp FIRST for TikTok URLs (clean watermark-free HD MP4, zero Cloudflare 403!)
+    # 2) TikTok URLs via yt-dlp (original video without watermark-removal edits)
     if "tiktok.com/" in src_url:
+        last_reason = "ytdlp_err"
         try:
             cmd = wf21._get_ytdlp_cmd()
             if proxy:
@@ -659,18 +989,28 @@ def _download_with_proxy(cand: dict, dest: Path, proxy: str) -> bool:
                 "-o", str(dest),
                 src_url,
             ]
-            subprocess.run(cmd, capture_output=True, timeout=55, creationflags=_NOWIN)
+            pr = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=55, creationflags=_NOWIN)
             if dest.exists() and dest.stat().st_size >= 100_000:
-                return True
-        except Exception:
-            pass
-        # Fallback: tikwm public API
+                return True, "ok_ytdlp_tiktok"
+            last_reason = _classify_failure_reason((pr.stderr or "") + "\n" + (pr.stdout or ""))
+            if last_reason in ("captcha", "login", "rate_limit"):
+                return False, last_reason
+        except subprocess.TimeoutExpired:
+            last_reason = "timeout"
+        except Exception as exc:
+            last_reason = _classify_failure_reason(str(exc))
+        # Fallback: tikwm public API (only if yt-dlp did not hit stop_on!)
         try:
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({"http": proxy, "https": proxy} if proxy else {}))
             api = "https://www.tikwm.com/api/?url=" + urllib.parse.quote(src_url, safe="")
             req = urllib.request.Request(api, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0"})
             with opener.open(req, timeout=20) as r:
                 j = json.loads(r.read().decode("utf-8", "ignore"))
+            if isinstance(j, dict) and j.get("code") not in (None, 0):
+                msg = str(j.get("msg") or "")
+                r2_err = _classify_failure_reason(msg)
+                if r2_err in ("captcha", "login", "rate_limit"):
+                    return False, r2_err
             play = ((j.get("data") or {}).get("play")) or ((j.get("data") or {}).get("hdplay")) or ""
             if play:
                 if play.startswith("/"):
@@ -679,13 +1019,15 @@ def _download_with_proxy(cand: dict, dest: Path, proxy: str) -> bool:
                     shutil.copyfileobj(r2, f)
                 if tmp.exists() and tmp.stat().st_size >= 100_000:
                     tmp.replace(dest)
-                    return True
-        except Exception:
-            pass
+                    return True, "ok_tikwm"
+        except urllib.error.HTTPError as he:
+            last_reason = _classify_failure_reason(str(he), http_code=he.code)
+        except Exception as exc:
+            last_reason = _classify_failure_reason(str(exc)) or last_reason
         tmp.unlink(missing_ok=True)
-        return False
+        return False, last_reason
 
-    # 3) Direct yt-dlp for Bilibili (NO proxy needed, fast CN CDN!) or YouTube/generic
+    # 3) Direct yt-dlp for Bilibili (NO proxy) or YouTube/generic
     if src_url:
         try:
             cmd = wf21._get_ytdlp_cmd()
@@ -698,19 +1040,27 @@ def _download_with_proxy(cand: dict, dest: Path, proxy: str) -> bool:
                 "-o", str(dest),
                 src_url,
             ]
-            subprocess.run(cmd, capture_output=True, timeout=70, creationflags=_NOWIN)
+            pr = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=70, creationflags=_NOWIN)
             if not dest.exists():
-                # Recover any `<stem>.f*.mp4` stream if yt-dlp appended format id
                 for alt in dest.parent.glob(f"{dest.stem}.f*.mp4"):
                     if alt.stat().st_size >= 100_000:
                         alt.replace(dest)
                         break
                     else:
                         alt.unlink(missing_ok=True)
-            return dest.exists() and dest.stat().st_size >= 100_000
-        except Exception:
-            return False
-    return False
+            if dest.exists() and dest.stat().st_size >= 100_000:
+                return True, "ok_ytdlp"
+            return False, _classify_failure_reason((pr.stderr or "") + "\n" + (pr.stdout or ""))
+        except subprocess.TimeoutExpired:
+            return False, "timeout"
+        except Exception as exc:
+            return False, _classify_failure_reason(str(exc))
+    return False, "no_url"
+
+
+def _download_with_proxy(cand: dict, dest: Path, proxy: str) -> bool:
+    ok, _reason = _download_with_proxy_detailed(cand, dest, proxy)
+    return ok
 
 
 def _screen_and_classify_per_frame_4080(
@@ -865,182 +1215,351 @@ def _export_master_catalog() -> Path:
     return xlsx_e
 
 
+def _interleave_by_platform(items: list[tuple[str, dict]], cap: int) -> list[tuple[str, dict]]:
+    """Round-robin interleave candidates across platforms so healthy sources are never starved behind a dead source."""
+    buckets: dict[str, list[tuple[str, dict]]] = {}
+    order = ["meta_adlib", "yt_global", "bili_cn", "fm_seed", "tt_aff", "bing_tt", "tt_cc", "local_exact", "local_raw", "corpus_cat"]
+    for it in items:
+        p = str(it[1].get("platform") or "other")
+        buckets.setdefault(p, []).append(it)
+    keys = [k for k in order if k in buckets] + [k for k in buckets if k not in order]
+    out: list[tuple[str, dict]] = []
+    idx = 0
+    while len(out) < cap and keys:
+        active = []
+        for k in keys:
+            if idx < len(buckets[k]):
+                out.append(buckets[k][idx])
+                active.append(k)
+                if len(out) >= cap:
+                    break
+        keys = active
+        idx += 1
+    return out
+
+
 def harvest_sku(
     sku: str,
     max_new_videos: int = 20,
     target_clips: int = 300,
     workers: int = 4,
-    skip_yt: bool = False,
+    skip_yt: bool | None = None,
     target_raw_videos: int = 0,
-    skip_bili: bool = False,
+    skip_bili: bool | None = None,
     max_attempts: int = 0,
+    v2_inbox: bool = True,
+    skip_cover_prefilter: bool = False,
+    v2_inbox_dir_override: Path | None = None,
+    candidates_override: list[dict] | None = None,
+    include_local_archives: bool = False,
 ) -> dict:
+    """Harvest multi-region raw videos for `sku` following video_factory_v2/pipeline_rules_v1.json (v1.1).
+
+    In V2 inbox mode (`v2_inbox=True`, default):
+      - Writes ONLY to `E:\\TK_Video_Factory_V2\\01_raw_inbox\\{sku}\\` with mandatory `<id>.provenance.json` sidecars.
+      - ZERO local 4080 VLM verdicts & ZERO writes to legacy `shot_bank/`.
+      - Persists per-candidate failure count & 7-day cooldown in `wf24b_harvest_ledger.json` (kills dead-loops).
+      - Runs pre-download cover/metadata filter (`_prefilter_cover`) before fetching MP4s.
+      - Switches source after `switch_source_after_consecutive_fail` (10) consecutive fails; halts source immediately
+        on `stop_on` (`captcha` / `login` / `rate_limit`) with ZERO bypass.
+    """
     prof = MULTIREGION_PROFILES.get(sku)
     if not prof:
         return {"ok": False, "error": f"Unknown SKU {sku}"}
-    e_root, raw_dir, bank_dir = _e_sku_paths(sku)
-    id_png = PRODUCTS_DIR / sku / "product_identity.png"
-    ledger_p = e_root / "wf24b_harvest_ledger.json"
-    ledger = json.loads(ledger_p.read_text(encoding="utf-8")) if ledger_p.exists() else {"harvested_ids": []}
-    seen = set(ledger.get("harvested_ids") or [])
-    proxy = _detect_proxy()
 
-    cur_total = sum(len(list((bank_dir / sl).glob("*.mp4"))) for sl in SLOTS)
-    cur_raw = len(list(raw_dir.glob("*.mp4")))
-    if target_raw_videos > 0 and cur_raw >= target_raw_videos:
-        print(f"=== [SKIP DONE] {sku}: raw_videos={cur_raw} >= target_raw={target_raw_videos} ===", flush=True)
-        return {"ok": True, "sku": sku, "raw_videos_archived": cur_raw, "videos_kept_this_run": 0, "clips_added_this_run": 0, "total_clips": cur_total}
-    print(f"\n=== [WF24B E盘补镜] {sku} ({prof['name_zh']}) | 原片={cur_raw}/{target_raw_videos or '-'} | 切片={cur_total}/{target_clips} | proxy={proxy or 'direct'} ===", flush=True)
+    rules = load_harvest_rules()
+    eff_skip_yt = (not bool(rules.get("enable_youtube", True))) if skip_yt is None else bool(skip_yt)
+    eff_skip_bili = (not bool(rules.get("enable_bilibili", True))) if skip_bili is None else bool(skip_bili)
+    stop_on_set = set(str(x).lower() for x in (rules.get("stop_on") or ["captcha", "login", "rate_limit"]))
+    switch_after = int(rules.get("switch_source_after_consecutive_fail", 10) or 10)
 
-    # 0) First recover any orphaned `.f*.mp4` & queue unsliced local raw videos already in `00_raw_videos/`
-    for alt in list(raw_dir.glob("*.f*.mp4")):
-        clean_name = re.sub(r"\.f\d+\.mp4$", ".mp4", alt.name)
-        target_p = raw_dir / clean_name
-        if not target_p.exists() and alt.stat().st_size >= 100_000:
-            alt.rename(target_p)
-        else:
-            alt.unlink(missing_ok=True)
-
-    cands: list[dict] = []
-    # Local already-downloaded raw videos not yet sliced into shot_bank
-    existing_clip_stems = " ".join(p.name for sl in SLOTS for p in (bank_dir / sl).glob("*.mp4"))
-    for local_mp4 in sorted(raw_dir.glob("*.mp4")):
-        if local_mp4.stat().st_size < 100_000:
-            continue
-        stem = local_mp4.stem
-        if f"wf24b_{stem}_" not in existing_clip_stems and stem not in seen:
-            cands.append({
-                "platform": "local_raw",
-                "external_id": stem,
-                "local_path": str(local_mp4),
-                "source_url": "",
-                "title": stem,
-            })
-
-    # 0.5) Exact-product FastMoss & Store A multi-region video seeds (highest visual accuracy!)
-    fm_hits = _collect_fastmoss_seed_candidates(sku)
-    cands.extend(fm_hits)
-    # 1) Own shop authorized TikTok affiliate videos (100% exact product!)
-    aff_hits = _collect_shop_affiliate_candidates(sku, limit=max(120, max_new_videos * 2))
-    cands.extend(aff_hits)
-    # 1A) Bilibili exact-product clean hands-on demos (optional, skip when skip_bili=True)
-    bili_qs = [] if skip_bili else (prof.get("bili_queries") or [])
-    if bili_qs:
-        per_b = max(6, int((max_new_videos * 2) / max(1, len(bili_qs))))
-        for bq in bili_qs:
-            cands.extend(_search_bilibili_clean(bq, max_vids=per_b))
-    # 1B) Verified local archives (01_Benchmark_Originals + Codex MAGI-2/Muse + corpus_1000.db category MP4s)
-    arc_hits = _collect_local_archive_candidates(sku)
-    cands.extend(arc_hits)
-    # 2) Global YouTube Shorts across EN/VI/ID/TH/MY/ZH/JP/KR (optional, auto-skipped if skip_yt)
-    if not skip_yt:
-        per_q = max(6, int((max_new_videos * 2) / max(1, len(prof["yt_queries"]))))
-        for q in prof["yt_queries"]:
-            cands.extend(_search_yt_shorts_global(q, max_vids=per_q, proxy=proxy))
-
-    # Build SHA-256 hash set of ALL existing + quarantined clips so we NEVER save duplicate clips!
-    existing_hashes: set[str] = set()
-    for scan_dir in [bank_dir / sl for sl in SLOTS] + [bank_dir / "_quarantined_bad_clips"]:
-        if scan_dir.exists():
-            for existing_f in scan_dir.glob("*.mp4"):
+    if v2_inbox:
+        inbox_dir = Path(v2_inbox_dir_override) if v2_inbox_dir_override is not None else (V2_INBOX_ROOT / sku)
+        inbox_dir.mkdir(parents=True, exist_ok=True)
+        cover_dir = inbox_dir / "_covers"
+        cover_dir.mkdir(parents=True, exist_ok=True)
+        raw_dir = inbox_dir
+        bank_dir = None
+        ledger_p = inbox_dir / "wf24b_harvest_ledger.json"
+        legacy_seen: set[str] = set()
+        if v2_inbox_dir_override is None:
+            legacy_root = E_LIB_ROOT / E_FOLDER_MAP.get(sku, sku)
+            legacy_lp = legacy_root / "wf24b_harvest_ledger.json"
+            if legacy_lp.exists():
                 try:
-                    existing_hashes.add(clip_ledger.clip_sha256(existing_f))
+                    legacy_seen = set(json.loads(legacy_lp.read_text(encoding="utf-8")).get("harvested_ids") or [])
                 except Exception:
                     pass
+    else:
+        e_root, raw_dir, bank_dir = _e_sku_paths(sku)
+        cover_dir = e_root / "_covers"
+        ledger_p = e_root / "wf24b_harvest_ledger.json"
+        legacy_seen = set()
 
+    id_png = PRODUCTS_DIR / sku / "product_identity.png"
+    ledger = json.loads(ledger_p.read_text(encoding="utf-8")) if ledger_p.exists() else {"harvested_ids": [], "failed_candidates": {}}
+    if not isinstance(ledger.get("failed_candidates"), dict):
+        ledger["failed_candidates"] = {}
+    seen = set(ledger.get("harvested_ids") or []) | legacy_seen
+    proxy = _detect_proxy()
+
+    cur_raw = len(list(raw_dir.glob("*.mp4")))
+    cur_total = sum(len(list((bank_dir / sl).glob("*.mp4"))) for sl in SLOTS) if bank_dir is not None else 0
+    if target_raw_videos > 0 and cur_raw >= target_raw_videos:
+        print(f"=== [SKIP DONE] {sku}: raw_videos={cur_raw} >= target_raw={target_raw_videos} ===", flush=True)
+        return {
+            "ok": True,
+            "sku": sku,
+            "v2_inbox": v2_inbox,
+            "v2_inbox_dir": str(raw_dir),
+            "raw_videos_archived": cur_raw,
+            "videos_kept_this_run": 0,
+            "clips_added_this_run": 0,
+            "total_clips": cur_total,
+            "used_4080_vlm": False,
+        }
+    mode_lbl = "V2 RAW INBOX (ZERO 4080)" if v2_inbox else "LEGACY"
+    print(
+        f"\n=== [WF24B {mode_lbl}] {sku} ({prof['name_zh']}) | raw={cur_raw}/{target_raw_videos or '-'} "
+        f"| yt={'ON' if not eff_skip_yt else 'OFF'} bili={'ON' if not eff_skip_bili else 'OFF'} | proxy={proxy or 'direct'} ===",
+        flush=True,
+    )
+
+    halted_platforms: dict[str, str] = {}
+    switched_platforms: dict[str, str] = {}
+    failure_reasons: dict[str, int] = {}
+    cover_reject_reasons: dict[str, int] = {}
+    platform_stats: dict[str, dict] = {}
+
+    def _pstat(plat: str) -> dict:
+        return platform_stats.setdefault(
+            plat,
+            {"candidates": 0, "covers_checked": 0, "covers_rejected": 0, "dl_ok": 0, "dl_fail": 0, "consec_fail": 0},
+        )
+
+    cands: list[dict] = []
+    aff_hits: list[dict] = []
+    arc_hits: list[dict] = []
+    if candidates_override is not None:
+        cands = list(candidates_override)
+    else:
+        # 1) FastMoss / Meta AdLib / Bing-TikTok seeds
+        cands.extend(_collect_fastmoss_seed_candidates(sku))
+        # 2) Own shop authorized TikTok affiliate videos
+        aff_hits = _collect_shop_affiliate_candidates(sku, limit=max(60, max_new_videos * 2))
+        cands.extend(aff_hits)
+        # 3) Bilibili search (config-driven via pipeline_rules_v1.json, halts immediately on HTTP 412/rate_limit!)
+        bili_qs = [] if eff_skip_bili else (prof.get("bili_queries") or [])
+        if bili_qs:
+            per_b = max(6, int((max_new_videos * 2) / max(1, len(bili_qs))))
+            for bq in bili_qs:
+                st: dict = {}
+                hits = _search_bilibili_clean(bq, max_vids=per_b, status_out=st)
+                if st.get("error"):
+                    err = str(st["error"])
+                    failure_reasons[f"search_bili_{err}"] = failure_reasons.get(f"search_bili_{err}", 0) + 1
+                    if err in stop_on_set:
+                        halted_platforms["bili_cn"] = f"search_{err}: {st.get('detail', '')[:120]}"
+                        print(f"  [HALT bili_cn] {halted_platforms['bili_cn']} (ZERO bypass)", flush=True)
+                        break
+                cands.extend(hits)
+        # 4) Global YouTube Shorts search (config-driven via pipeline_rules_v1.json)
+        if not eff_skip_yt:
+            yt_qs = list(prof.get("yt_queries") or [])[:4] if max_attempts and max_attempts <= 40 else list(prof.get("yt_queries") or [])
+            per_q = max(6, int((max_new_videos * 2) / max(1, len(yt_qs))))
+            for q in yt_qs:
+                st = {}
+                hits = _search_yt_shorts_global(q, max_vids=per_q, proxy=proxy, status_out=st)
+                if st.get("error"):
+                    err = str(st["error"])
+                    failure_reasons[f"search_yt_{err}"] = failure_reasons.get(f"search_yt_{err}", 0) + 1
+                    if err in stop_on_set:
+                        halted_platforms["yt_global"] = f"search_{err}: {st.get('detail', '')[:120]}"
+                        print(f"  [HALT yt_global] {halted_platforms['yt_global']} (ZERO bypass)", flush=True)
+                        break
+                cands.extend(hits)
+        # 5) Optional local archive ingestion (disabled by default in V2 network harvest mode)
+        if include_local_archives or not v2_inbox:
+            arc_hits = _collect_local_archive_candidates(sku)
+            cands.extend(arc_hits)
+
+    now_ts = time.time()
     fresh: list[tuple[str, dict]] = []
     local_seen: set[str] = set()
+    skipped_cooldown = 0
     for c in cands:
-        eid = c["external_id"] if c["platform"] in ("local_raw", "local_exact") else f"{c['platform']}_{c['external_id']}"
+        plat = str(c.get("platform") or "unknown")
+        eid = c["external_id"] if plat in ("local_raw", "local_exact") else f"{plat}_{c['external_id']}"
         if eid in seen or eid in local_seen:
             continue
+        if _is_candidate_in_cooldown(ledger, eid, rules, now_ts=now_ts):
+            skipped_cooldown += 1
+            continue
         local_seen.add(eid)
+        _pstat(plat)["candidates"] += 1
         fresh.append((eid, c))
 
     attempt_cap = max_attempts if max_attempts > 0 else max(120, max_new_videos * 6)
-    batch_items = fresh[:attempt_cap]
-    print(f"  [CANDIDATES] aff={len(aff_hits)} | local_arc={len(arc_hits)} | total_fresh={len(fresh)} | wave_batch={len(batch_items)} (cap={max_new_videos} kept)", flush=True)
+    batch_items = _interleave_by_platform(fresh, attempt_cap)
+    print(
+        f"  [CANDIDATES] fresh={len(fresh)} | skipped_cooldown={skipped_cooldown} | "
+        f"wave_batch={len(batch_items)} (cap={max_new_videos} kept) | halted={list(halted_platforms.keys())}",
+        flush=True,
+    )
 
     kept_vids = 0
     clips_added = 0
     dl_fail = 0
+    covers_checked = 0
+    covers_passed = 0
+    covers_rejected = 0
     processed_cnt = 0
-    yt_consec_fail = 0
     lock = threading.Lock()
     stop_flag = threading.Event()
 
     def _flush_ledger_locked() -> None:
         ledger["harvested_ids"] = sorted(seen)
-        ledger["updated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        ledger["updated_at"] = datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M:%S UTC+7")
         tmp_l = ledger_p.with_suffix(".json.tmp")
         tmp_l.write_text(json.dumps(ledger, ensure_ascii=False, indent=2), encoding="utf-8")
         tmp_l.replace(ledger_p)
 
     def _process_one(item: tuple[str, dict]) -> int:
-        nonlocal kept_vids, clips_added, dl_fail, yt_consec_fail, processed_cnt
+        nonlocal kept_vids, clips_added, dl_fail, covers_checked, covers_passed, covers_rejected, processed_cnt
         if stop_flag.is_set():
             return 0
         eid, c = item
-        if c.get("platform") == "yt_global" and yt_consec_fail >= 5:
-            return 0
-        safe_id = re.sub(r"[^A-Za-z0-9_-]", "", eid)[:38]
+        plat = str(c.get("platform") or "unknown")
+        with lock:
+            if plat in halted_platforms or plat in switched_platforms:
+                return 0
+        safe_id = re.sub(r"[^A-Za-z0-9_-]", "", eid)[:42]
+
+        # Step A: Cover/metadata pre-filter BEFORE downloading MP4
+        local_cover_path = ""
+        if not skip_cover_prefilter and not c.get("local_path"):
+            ok_cov, cov_reason, local_cover_path = _prefilter_cover(c, sku, proxy, cover_dir=cover_dir)
+            with lock:
+                covers_checked += 1
+                _pstat(plat)["covers_checked"] += 1
+                if not ok_cov:
+                    covers_rejected += 1
+                    _pstat(plat)["covers_rejected"] += 1
+                    cover_reject_reasons[cov_reason] = cover_reject_reasons.get(cov_reason, 0) + 1
+                    failure_reasons[cov_reason] = failure_reasons.get(cov_reason, 0) + 1
+                    _record_candidate_failure(ledger, eid, plat, cov_reason, rules)
+                    if cov_reason in stop_on_set:
+                        halted_platforms[plat] = f"cover_{cov_reason}"
+                    else:
+                        ps = _pstat(plat)
+                        ps["consec_fail"] += 1
+                        if ps["consec_fail"] >= switch_after:
+                            switched_platforms[plat] = f"switched_after_{ps['consec_fail']}_consec_fail"
+                    processed_cnt += 1
+                    if processed_cnt % 15 == 0:
+                        _flush_ledger_locked()
+                    return 0
+                covers_passed += 1
+
+        # Step B: Download candidate raw MP4
         if c.get("local_path"):
             raw_mp4 = Path(c["local_path"])
             ok_dl = raw_mp4.exists() and raw_mp4.stat().st_size >= 80_000
+            dl_reason = "ok_local" if ok_dl else "local_missing"
         else:
             raw_mp4 = raw_dir / f"{safe_id}.mp4"
-            ok_dl = _download_with_proxy(c, raw_mp4, proxy)
+            ok_dl, dl_reason = _download_with_proxy_detailed(c, raw_mp4, proxy)
+
         if not ok_dl:
             with lock:
                 dl_fail += 1
-                if c.get("platform") == "yt_global":
-                    yt_consec_fail += 1
+                ps = _pstat(plat)
+                ps["dl_fail"] += 1
+                ps["consec_fail"] += 1
+                failure_reasons[dl_reason] = failure_reasons.get(dl_reason, 0) + 1
+                _record_candidate_failure(ledger, eid, plat, dl_reason, rules)
+                if dl_reason in stop_on_set:
+                    halted_platforms[plat] = f"download_{dl_reason}"
+                    print(f"  [HALT {plat}] {dl_reason} on {safe_id} (ZERO bypass)", flush=True)
+                elif ps["consec_fail"] >= switch_after:
+                    switched_platforms[plat] = f"switched_after_{ps['consec_fail']}_consec_fail"
+                    print(f"  [SWITCH SOURCE] {plat} hit {ps['consec_fail']} consecutive fails -> switching away", flush=True)
+                processed_cnt += 1
+                if processed_cnt % 15 == 0:
+                    _flush_ledger_locked()
             return 0
-        if c.get("platform") == "yt_global":
+
+        # Download succeeded -> reset consecutive fail counter for this platform
+        with lock:
+            _pstat(plat)["consec_fail"] = 0
+
+        # Step C: V2 RAW INBOX path (ZERO 4080 VLM, ZERO legacy shot_bank write!)
+        if v2_inbox:
+            dur_probe = wf24._probe_duration(raw_mp4)
+            if dur_probe < 4.0:
+                if not c.get("local_path"):
+                    raw_mp4.unlink(missing_ok=True)
+                with lock:
+                    dl_fail += 1
+                    failure_reasons["dur_under_4s"] = failure_reasons.get("dur_under_4s", 0) + 1
+                    _record_candidate_failure(ledger, eid, plat, "dur_under_4s", rules)
+                return 0
+            prov = {
+                "sku": sku,
+                "external_id": str(c.get("external_id") or safe_id),
+                "eid": eid,
+                "platform": plat,
+                "source_url": str(c.get("source_url") or c.get("video_stream_url") or ""),
+                "author": str(c.get("author") or ""),
+                "title": str(c.get("title") or ""),
+                "cover_url": str(c.get("cover_url") or ""),
+                "local_cover_path": local_cover_path,
+                "mp4_path": str(raw_mp4),
+                "file_size_bytes": raw_mp4.stat().st_size if raw_mp4.exists() else 0,
+                "duration_sec": round(float(dur_probe), 2),
+                "downloaded_at": datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M:%S UTC+7"),
+                "download_method": dl_reason,
+                "visual_agent_status": "PENDING_VISUAL_AGENT_REVIEW",
+                "used_4080_vlm": False,
+            }
+            prov_path = raw_mp4.with_suffix(".provenance.json")
+            prov_path.write_text(json.dumps(prov, ensure_ascii=False, indent=2), encoding="utf-8")
             with lock:
-                yt_consec_fail = 0
-        # For short 3.4-6.9s clean single-shot clips (e.g. Codex 4s MAGI-2/Muse shots), classify single keyframe directly!
-        is_aff = c.get("platform") in ("tt_aff", "local_exact")
-        dur_probe = wf24._probe_duration(raw_mp4)
-        if is_aff and 3.2 <= dur_probe < 7.0:
-            keep, plan, reason = True, [{"ss": 0.0, "dur": round(min(4.8, dur_probe - 0.05), 2), "slot": "02_action_demo"}], "clean_short_exact_4s"
-            # Let 4080 slot-classify a quick mid-frame if local VLM is up
-            try:
-                tmp_jpg = raw_dir / f"_tmp_{safe_id}.jpg"
-                subprocess.run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{dur_probe*0.45:.2f}", "-i", str(raw_mp4), "-frames:v", "1", "-vf", "scale=360:640:force_original_aspect_ratio=increase,crop=360:640", "-q:v", "4", str(tmp_jpg)], capture_output=True, timeout=10, creationflags=_NOWIN)
-                if tmp_jpg.exists():
-                    slicer = _get_slicer()
-                    im_b64 = slicer.img_to_b64(Image.open(tmp_jpg).convert("RGB"), 480, 80)
-                    tmp_jpg.unlink(missing_ok=True)
-                    p_short = (
-                        f"Classify this single product shot of {prof['product_match_en']} into ONE slot: "
-                        "01_hook_pain (dirty/stained/old), 02_action_demo (wiping/scrubbing/foaming), "
-                        "03_proof_result (sparkling clean/rinse/after), 04_product_closeup (macro texture/product closeup), "
-                        "05_ending_packshot (bundle/stack/multi-pack). Return strict JSON: {\"usable\": true/false, \"slot\": \"...\", \"reason_zh\": \"...\"}"
-                    )
-                    with _VLM_LOCK:
-                        if hasattr(slicer, "is_local_4080_vlm_up") and slicer.is_local_4080_vlm_up():
-                            pr, _ = slicer.call_local_4080_vlm_json(p_short, [im_b64], timeout=30)
-                            if pr.get("usable") is False:
-                                keep, plan, reason = False, [], str(pr.get("reason_zh") or "unusable_4s")
-                            elif str(pr.get("slot") or "") in SLOTS:
-                                plan[0]["slot"] = str(pr["slot"])
-                                reason = str(pr.get("reason_zh") or "4080_4s_ok")
-            except Exception:
-                pass
-        else:
-            keep, plan, reason = _screen_and_classify_per_frame_4080(raw_mp4, sku, prof, id_png, is_exact_affiliate=is_aff)
-        if not keep or not plan:
+                seen.add(eid)
+                kept_vids += 1
+                _pstat(plat)["dl_ok"] += 1
+                processed_cnt += 1
+                print(
+                    f"  [V2 INBOX] {plat} | {safe_id}.mp4 ({dur_probe:.1f}s, {prov['file_size_bytes']//1024}KB) | author={prov['author'] or '-'}",
+                    flush=True,
+                )
+                if kept_vids >= max_new_videos or (target_raw_videos > 0 and (cur_raw + kept_vids) >= target_raw_videos):
+                    stop_flag.set()
+                if processed_cnt % 10 == 0:
+                    _flush_ledger_locked()
+            return 1
+
+        # Legacy path (only when caller explicitly passes v2_inbox=False)
+        existing_hashes: set[str] = set()
+        if bank_dir is not None:
+            for scan_dir in [bank_dir / sl for sl in SLOTS] + [bank_dir / "_quarantined_bad_clips"]:
+                if scan_dir.exists():
+                    for existing_f in scan_dir.glob("*.mp4"):
+                        try:
+                            existing_hashes.add(clip_ledger.clip_sha256(existing_f))
+                        except Exception:
+                            pass
+        is_aff = plat in ("tt_aff", "local_exact")
+        keep, plan, reason = _screen_and_classify_per_frame_4080(raw_mp4, sku, prof, id_png, is_exact_affiliate=is_aff)
+        if not keep or not plan or bank_dir is None:
             if not c.get("local_path"):
                 raw_mp4.unlink(missing_ok=True)
             with lock:
                 seen.add(eid)
                 processed_cnt += 1
-                if processed_cnt % 30 == 0:
+                if processed_cnt % 20 == 0:
                     _flush_ledger_locked()
-            print(f"  [REJECT 4080] {safe_id}: {reason}", flush=True)
             return 0
-
         added_here = 0
         for idx, seg in enumerate(plan, 1):
             out_mp4 = bank_dir / seg["slot"] / f"wf24b_{safe_id}_{idx:02d}.mp4"
@@ -1050,45 +1569,21 @@ def harvest_sku(
                 FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
                 "-ss", f"{seg['ss']:.2f}", "-t", f"{seg['dur']:.2f}", "-i", str(raw_mp4),
                 "-vf", "scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,fps=30,setsar=1",
-                "-c:v", "h264_nvenc", "-preset", "p4", "-cq", "20", "-pix_fmt", "yuv420p",
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p",
                 "-an", "-movflags", "+faststart", "-map_metadata", "-1", str(out_mp4),
             ], capture_output=True, timeout=45, creationflags=_NOWIN)
-            if r.returncode != 0 or not out_mp4.exists() or out_mp4.stat().st_size < 60_000:
-                subprocess.run([
-                    FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
-                    "-ss", f"{seg['ss']:.2f}", "-t", f"{seg['dur']:.2f}", "-i", str(raw_mp4),
-                    "-vf", "scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,fps=30,setsar=1",
-                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p",
-                    "-an", "-movflags", "+faststart", "-map_metadata", "-1", str(out_mp4),
-                ], capture_output=True, timeout=45, creationflags=_NOWIN)
-            ok_qc, _ = wf24._passes_visual_qc(out_mp4)
+            ok_qc, _ = wf24._passes_visual_qc(out_mp4) if (r.returncode == 0 and out_mp4.exists()) else (False, "enc_err")
             if ok_qc:
-                try:
-                    chash = clip_ledger.clip_sha256(out_mp4)
-                    with lock:
-                        if chash in existing_hashes:
-                            out_mp4.unlink(missing_ok=True)
-                            continue
-                        existing_hashes.add(chash)
-                except Exception:
-                    pass
                 added_here += 1
             else:
                 out_mp4.unlink(missing_ok=True)
-
         with lock:
             seen.add(eid)
             if added_here > 0:
                 kept_vids += 1
                 clips_added += added_here
-                print(f"  [KEEP 4080 -> E盘] {safe_id} -> +{added_here} clips ({[p['slot'][:2] for p in plan]}) | raw={cur_raw + kept_vids} | {reason}", flush=True)
-                hit_raw_goal = (target_raw_videos > 0 and (cur_raw + kept_vids) >= target_raw_videos)
-                hit_clip_goal = (target_raw_videos <= 0 and (cur_total + clips_added) >= target_clips)
-                if kept_vids >= max_new_videos or hit_raw_goal or hit_clip_goal:
+                if kept_vids >= max_new_videos:
                     stop_flag.set()
-            else:
-                if not c.get("local_path"):
-                    raw_mp4.unlink(missing_ok=True)
         return added_here
 
     with ThreadPoolExecutor(max_workers=max(1, min(6, workers))) as ex:
@@ -1104,34 +1599,59 @@ def harvest_sku(
     with lock:
         _flush_ledger_locked()
 
-    counts = {sl: len(list((bank_dir / sl).glob("*.mp4"))) for sl in SLOTS}
+    counts = {sl: len(list((bank_dir / sl).glob("*.mp4"))) for sl in SLOTS} if bank_dir is not None else {}
     raw_cnt = len(list(raw_dir.glob("*.mp4")))
     res_obj = {
         "ok": True,
         "sku": sku,
-        "e_root": str(e_root),
+        "v2_inbox": v2_inbox,
+        "v2_inbox_dir": str(raw_dir),
+        "used_4080_vlm": (not v2_inbox),
+        "rules_applied": {
+            "max_fail_per_candidate": rules.get("max_fail_per_candidate"),
+            "fail_cooldown_days": rules.get("fail_cooldown_days"),
+            "switch_source_after_consecutive_fail": switch_after,
+            "stop_on": sorted(stop_on_set),
+            "enable_youtube": not eff_skip_yt,
+            "enable_bilibili": not eff_skip_bili,
+        },
         "raw_videos_archived": raw_cnt,
         "videos_kept_this_run": kept_vids,
         "clips_added_this_run": clips_added,
         "dl_fail_this_run": dl_fail,
+        "skipped_cooldown_count": skipped_cooldown,
+        "covers_checked": covers_checked,
+        "covers_passed": covers_passed,
+        "covers_rejected": covers_rejected,
+        "cover_reject_reasons": cover_reject_reasons,
+        "failure_reason_distribution": failure_reasons,
+        "platform_stats": platform_stats,
+        "halted_platforms": halted_platforms,
+        "switched_platforms": switched_platforms,
         "fresh_pool_size": len(fresh),
         "wave_batch_size": len(batch_items),
         "total_clips": sum(counts.values()),
         "bank_after": counts,
     }
-    print(f"=== [DONE] {sku}: +{clips_added} clips (kept={kept_vids}, dl_fail={dl_fail}, 总={sum(counts.values())}, 原片={raw_cnt}) | {counts} ===", flush=True)
+    print(
+        f"=== [DONE] {sku}: kept={kept_vids}, dl_fail={dl_fail}, covers={covers_passed}/{covers_checked} ok, "
+        f"cooldown_skip={skipped_cooldown}, halted={halted_platforms}, switched={switched_platforms} ===",
+        flush=True,
+    )
     return res_obj
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="WF24B v2.0 E-Drive Multi-Region Mass Shot-Bank Builder (4080 $0 QC)")
-    ap.add_argument("--skus", default="bathroom_magic_eraser_vn,oval_face_sponge_vn,laptop_stand_mini_vn,dishcloth_zero_vn,eyebrow_razor_fulltest")
-    ap.add_argument("--max-videos", type=int, default=20, help="Max kept source videos per SKU per run")
-    ap.add_argument("--target-clips", type=int, default=350, help="Target total clean clips per SKU on E-drive (used when --target-raw-videos=0)")
-    ap.add_argument("--target-raw-videos", type=int, default=0, help="Target archived clean raw videos per SKU (e.g. 500; overrides clip cap)")
-    ap.add_argument("--workers", type=int, default=4, help="Parallel download+slice workers")
-    ap.add_argument("--skip-yt", action="store_true", help="Skip YouTube Shorts search (zero bot-check fast mode)")
-    ap.add_argument("--skip-bili", action="store_true", help="Skip Bilibili search (focus purely on TikTok + Meta exact feeds)")
+    ap = argparse.ArgumentParser(description="WF24B v3.0 V2-Inbox Multi-Region Harvester (Fail-Cooldown + Cover Pre-Filter + Zero 4080)")
+    ap.add_argument("--skus", default="bathroom_magic_eraser_vn,volume_magic_comb_vn,nano_hair_remover_vn,pu_lotion_applicator_vn")
+    ap.add_argument("--max-videos", type=int, default=20, help="Max downloaded raw videos per SKU per run")
+    ap.add_argument("--max-attempts", type=int, default=0, help="Max candidates attempted per SKU per run")
+    ap.add_argument("--target-clips", type=int, default=350, help="Legacy target clips (unused in V2 inbox mode)")
+    ap.add_argument("--target-raw-videos", type=int, default=0, help="Optional cap on total raw videos in inbox")
+    ap.add_argument("--workers", type=int, default=4, help="Parallel download workers")
+    ap.add_argument("--skip-yt", action="store_true", help="Force-disable YouTube search (default reads pipeline_rules_v1.json)")
+    ap.add_argument("--skip-bili", action="store_true", help="Force-disable Bilibili search (default reads pipeline_rules_v1.json)")
+    ap.add_argument("--legacy-shot-bank", action="store_true", help="Legacy mode (writes old shot_bank; NOT recommended)")
     args = ap.parse_args()
 
     results = []
@@ -1142,13 +1662,14 @@ def main() -> int:
                 max_new_videos=args.max_videos,
                 target_clips=args.target_clips,
                 workers=args.workers,
-                skip_yt=args.skip_yt,
+                skip_yt=True if args.skip_yt else None,
                 target_raw_videos=args.target_raw_videos,
-                skip_bili=args.skip_bili,
+                skip_bili=True if args.skip_bili else None,
+                max_attempts=args.max_attempts,
+                v2_inbox=not args.legacy_shot_bank,
             )
         )
-    cat_xlsx = _export_master_catalog()
-    print(json.dumps({"ok": True, "catalog_excel": str(cat_xlsx), "results": results}, ensure_ascii=False, indent=2), flush=True)
+    print(json.dumps({"ok": True, "results": results}, ensure_ascii=False, indent=2), flush=True)
     return 0
 
 

@@ -1,0 +1,412 @@
+﻿idx,sheet,reviewer,filename,platform,source_id,duration_sec,grade,exact_01b_seen,roles,note,sha256_prefix,is_binary_duplicate
+1,1,A,aff_winner_7718671525616012552.mp4,other,aff_winner_7718671525616012552,31.63,REJECT_WRONG_PRODUCT,False,,"Teal-faced dark-backed blocks and black tool, not #01B",,False
+2,1,A,aff_winner_7719175125190528263.mp4,other,aff_winner_7719175125190528263,15.02,REJECT_TEXT_OR_WATERMARK,True,,Exact #01B blocks but baked red 1d promo text,,False
+3,1,A,aff_winner_7719175556838853896.mp4,other,aff_winner_7719175556838853896,15.02,REJECT_WRONG_PRODUCT,False,,Metal vegetable peeler with baked 1d text,,False
+4,1,A,aff_winner_7719396299405036808.mp4,other,aff_winner_7719396299405036808,23.87,REJECT_TEXT_OR_WATERMARK,True,,Exact #01B on mirror but baked yellow VN caption,,False
+5,1,A,aff_winner_7719398898795629876.mp4,other,aff_winner_7719398898795629876,55.87,REJECT_TEXT_OR_WATERMARK,True,,Exact #01B on faucet but baked VN text overlay,,False
+6,1,A,bili_cn_117483881103576.mp4,bili_cn,117483881103576,81.33,REJECT_TEXT_OR_WATERMARK,True,,Exact #01B on glass/faucet but baked CN subtitles,,False
+7,1,A,fm_seed_6920623015902366982.mp4,fm_seed,6920623015902366982,9.58,REJECT_WRONG_PRODUCT,False,,White cloth/wipe on sink with baked EN text,,False
+8,1,A,fm_seed_6924045316299803910.mp4,fm_seed,6924045316299803910,47.7,REJECT_WRONG_PRODUCT,False,,"Brillo steel wool pad, blue cloth, baked EN text",,False
+9,1,A,fm_seed_6954385404330102021.mp4,fm_seed,6954385404330102021,59.05,REJECT_WRONG_PRODUCT,False,,Lime-green pad/cloth wiping shower glass in frame 3,,False
+10,1,A,fm_seed_7046792375909338374.mp4,fm_seed,7046792375909338374,59.07,REJECT_WRONG_PRODUCT,False,,Lime-green pad/cloth on glass plus TikTok watermark,,False
+11,1,A,fm_seed_7052280242202840325.mp4,fm_seed,7052280242202840325,30.44,REJECT_WRONG_PRODUCT,False,,Frosch glass spray bottle and blue cloth,,False
+12,1,A,fm_seed_7087915187998690565.mp4,fm_seed,7087915187998690565,43.51,REJECT_WRONG_PRODUCT,False,,Toothbrush scrubbing tiles and yellow cloth,,False
+13,1,A,fm_seed_7099746275255389466.mp4,fm_seed,7099746275255389466,36.31,REJECT_WRONG_PRODUCT,False,,Japanese plastic wrap box and crumpled wrap,,False
+14,1,A,fm_seed_7118316349457239298.mp4,fm_seed,7118316349457239298,29.5,REJECT_WRONG_PRODUCT,False,,Small yellow-backed Japanese diamond pad plus JP subtitles,,False
+15,1,A,fm_seed_7128713115419610374.mp4,fm_seed,7128713115419610374,15.3,REJECT_WRONG_PRODUCT,False,,Blue microfiber cloth wiping faucet and shower glass,,False
+16,1,A,fm_seed_7130009766729911558.mp4,fm_seed,7130009766729911558,15.81,PASS_PAIN_HOOK_ONLY,False,H,"Clean limescale-streaked shower glass pain hook, no product/text",1539afd9fff0,False
+17,1,A,fm_seed_7144095639373090091.mp4,fm_seed,7144095639373090091,58.3,PASS_PAIN_HOOK_ONLY,False,H,Clean heavy limescale haze on green-tile shower glass,a97d7bfcce80,False
+18,1,A,fm_seed_7145774333200256261.mp4,fm_seed,7145774333200256261,19.55,REJECT_WRONG_PRODUCT,False,,Dark brown cloth on glass plus Spanish captions,,False
+19,1,A,fm_seed_7147952953846959406.mp4,fm_seed,7147952953846959406,51.0,REJECT_WRONG_PRODUCT,False,,"Bar Keepers Friend, yellow Scrub Daddy, EN text",,False
+20,1,A,fm_seed_7160759527137234218.mp4,fm_seed,7160759527137234218,50.3,PASS_PAIN_HOOK_ONLY,False,H,"Clean heavy limescale crust around faucet base, no text",b0de1897cb48,False
+21,1,A,fm_seed_7161955054067584302.mp4,fm_seed,7161955054067584302,38.3,REJECT_WRONG_PRODUCT,False,,Yellow chemical bottle and toilet cleaning scene,,False
+22,1,A,fm_seed_7170502931920227611.mp4,fm_seed,7170502931920227611,15.17,REJECT_WRONG_PRODUCT,False,,Red liquid cleaner bottle and paintbrush on sink,,False
+23,1,A,fm_seed_7171371869063433499.mp4,fm_seed,7171371869063433499,153.27,REJECT_WRONG_PRODUCT,False,,"Genio Cleaner bottle, paintbrush, and baked ID text",,False
+24,1,A,fm_seed_7189623874164706565.mp4,fm_seed,7189623874164706565,51.62,REJECT_WRONG_PRODUCT,False,,White spray bottle and pink cloth on shower frame,,False
+25,2,A,fm_seed_7211540535012560170.mp4,fm_seed,7211540535012560170,40.26,REJECT_WRONG_PRODUCT,False,,Black vinegar spray bottle and baked EN captions,,False
+26,2,A,fm_seed_7214852116416957701.mp4,fm_seed,7214852116416957701,109.03,REJECT_WRONG_PRODUCT,False,,Yellow cloth and white towel with red gloves,,False
+27,2,A,fm_seed_7222675440836676910.mp4,fm_seed,7222675440836676910,26.6,REJECT_WRONG_PRODUCT,False,,White spray nozzle and yellow sponge on tile,,False
+28,2,A,fm_seed_7228625215062805803.mp4,fm_seed,7228625215062805803,30.73,REJECT_WRONG_PRODUCT,False,,"Unrelated kitchen dishwasher, gas stove, and sink routine",,False
+29,2,A,fm_seed_7230944578076167470.mp4,fm_seed,7230944578076167470,58.3,REJECT_WRONG_PRODUCT,False,,"Yellow Scrub Daddy, spray bottle, and blue squeegee",,False
+30,2,A,fm_seed_7237971288793304366.mp4,fm_seed,7237971288793304366,22.45,REJECT_WRONG_PRODUCT,False,,"Spray bottle, white eraser sponge, baked EN text",,False
+31,2,A,fm_seed_7241300890597231918.mp4,fm_seed,7241300890597231918,145.03,REJECT_WRONG_PRODUCT,False,,Yellow cloth/sponge cleaning black fixture and bathroom tour,,False
+32,2,A,fm_seed_7243951271781092650.mp4,fm_seed,7243951271781092650,47.44,REJECT_WRONG_PRODUCT,False,,Green gel cleaner applied along shower track,,False
+33,2,A,fm_seed_7254382135555919147.mp4,fm_seed,7254382135555919147,29.02,REJECT_WRONG_PRODUCT,False,,Toothbrush and blue foaming cleaner on floor tiles,,False
+34,2,A,fm_seed_7257005881836178734.mp4,fm_seed,7257005881836178734,68.08,REJECT_WRONG_PRODUCT,False,,Red electric spin scrubber on kitchen sink,,False
+35,2,A,fm_seed_7260106812014267653.mp4,fm_seed,7260106812014267653,78.71,REJECT_WRONG_PRODUCT,False,,"Yellow cleaner bottle, bristle brush, BEFORE/AFTER split text",,False
+36,2,A,fm_seed_7272251759286963458.mp4,fm_seed,7272251759286963458,42.17,REJECT_WRONG_PRODUCT,False,,White cloth pad and black rubber squeegee,,False
+37,2,A,fm_seed_7276016909395545346.mp4,fm_seed,7276016909395545346,25.91,REJECT_TEXT_OR_WATERMARK,False,,Cloudy bathroom mirror limescale but baked JP captions,,False
+38,2,A,fm_seed_7299502951050054944.mp4,fm_seed,7299502951050054944,42.28,REJECT_WRONG_PRODUCT,False,,Window Spray bottle and yellow sponge on glass,,False
+39,2,A,fm_seed_7315248786438114566.mp4,fm_seed,7315248786438114566,51.03,REJECT_WRONG_PRODUCT,False,,Black scraper/pad on glass plus baked Thai text,,False
+40,2,A,fm_seed_7316777088906988802.mp4,fm_seed,7316777088906988802,17.37,REJECT_WRONG_PRODUCT,False,,Squeegee blade and blue-orange microfiber cloth,,False
+41,2,A,fm_seed_7320652930950909230.mp4,fm_seed,7320652930950909230,29.7,REJECT_WRONG_PRODUCT,False,,White sponge/cloth on sink plus baked EN text,,False
+42,2,A,fm_seed_7331189125812407560.mp4,fm_seed,7331189125812407560,92.7,REJECT_WRONG_PRODUCT,False,,Pink brush on floor tiles plus baked Thai text,,False
+43,2,A,fm_seed_7337704277055573294.mp4,fm_seed,7337704277055573294,12.8,REJECT_WRONG_PRODUCT,False,,"Blue cup and grey-pink sponge, not teal core",,False
+44,2,A,fm_seed_7339913628042251552.mp4,fm_seed,7339913628042251552,86.67,REJECT_WRONG_PRODUCT,False,,Pink spray bottle and dark cloth on glass,,False
+45,2,A,fm_seed_7362668614601805098.mp4,fm_seed,7362668614601805098,47.33,REJECT_WRONG_PRODUCT,False,,Bar Keepers Friend bottles and green scrub sponge,,False
+46,2,A,fm_seed_7364022009879088391.mp4,fm_seed,7364022009879088391,33.1,REJECT_WRONG_PRODUCT,False,,Black/white round pads plus baked orange Thai text,,False
+47,2,A,fm_seed_7364344474421464336.mp4,fm_seed,7364344474421464336,12.43,REJECT_WRONG_PRODUCT,False,,All-white melamine magic eraser plus baked EN text,,False
+48,2,A,fm_seed_7367133181230779691.mp4,fm_seed,7367133181230779691,77.37,REJECT_WRONG_PRODUCT,False,,Blue-white sponge on faucet and cloth on glass,,False
+49,3,A,fm_seed_7384761972643990785.mp4,fm_seed,7384761972643990785,65.4,REJECT_WRONG_PRODUCT,False,,Spray bottle and yellow sponge on shower glass,,False
+50,3,A,fm_seed_7391796177898917121.mp4,fm_seed,7391796177898917121,71.47,REJECT_WRONG_PRODUCT,False,,"Red spray bottle, beige cloth, and metal pot",,False
+51,3,A,fm_seed_7402995183224130822.mp4,fm_seed,7402995183224130822,39.75,REJECT_WRONG_PRODUCT,False,,Red spray bottle and dark green sponge,,False
+52,3,A,fm_seed_7405983761709468958.mp4,fm_seed,7405983761709468958,32.7,REJECT_WRONG_PRODUCT,False,,Mr. Clean white melamine sponge box and caption,,False
+53,3,A,fm_seed_7414062281685847304.mp4,fm_seed,7414062281685847304,79.83,REJECT_WRONG_PRODUCT,False,,Dark blue scrub pad cleaning shower drain,,False
+54,3,A,fm_seed_7421995751871417642.mp4,fm_seed,7421995751871417642,11.88,REJECT_WRONG_PRODUCT,False,,Blue cloth and yellow sponge on tile/frame,,False
+55,3,A,fm_seed_7430888959397383466.mp4,fm_seed,7430888959397383466,37.3,REJECT_WRONG_PRODUCT,False,,"Pink Stuff tub, pink scrubber, baked EN subtitles",,False
+56,3,A,fm_seed_7441735293474032942.mp4,fm_seed,7441735293474032942,24.7,REJECT_WRONG_PRODUCT,False,,Mr. Clean white melamine sponge plus EN text,,False
+57,3,A,fm_seed_7442319567923334408.mp4,fm_seed,7442319567923334408,59.35,REJECT_WRONG_PRODUCT,False,,"Robot vacuum, rubber gloves, and baked Korean text",,False
+58,3,A,fm_seed_7451637408472501510.mp4,fm_seed,7451637408472501510,34.23,REJECT_WRONG_PRODUCT,False,,Black-white patterned cleaning bar in frame 1,,False
+59,3,A,fm_seed_7454717676095819054.mp4,fm_seed,7454717676095819054,29.08,REJECT_WRONG_PRODUCT,False,,Handheld steam cleaner wand plus baked EN text,,False
+60,3,A,fm_seed_7471794718293118251.mp4,fm_seed,7471794718293118251,30.65,REJECT_WRONG_PRODUCT,False,,"Shower floor pan drain, not glass/mirror/faucet/sink limescale",,False
+61,3,A,fm_seed_7480268784717057310.mp4,fm_seed,7480268784717057310,120.57,REJECT_WRONG_PRODUCT,False,,Thick royal-blue and white sponge on bathtub,,False
+62,3,A,fm_seed_7485027528789265686.mp4,fm_seed,7485027528789265686,33.51,REJECT_WRONG_PRODUCT,False,,Rubber squeegee and yellow pad on shower glass,,False
+63,3,A,fm_seed_7495859726966639914.mp4,fm_seed,7495859726966639914,12.5,REJECT_WRONG_PRODUCT,False,,"Round beige pad, paste cleaner, baked EN text",,False
+64,3,A,fm_seed_7499244648800455942.mp4,fm_seed,7499244648800455942,35.83,REJECT_WRONG_PRODUCT,False,,Yellow flower-shaped sponge cleaning kitchen sink,,False
+65,3,A,fm_seed_7499246042576178475.mp4,fm_seed,7499246042576178475,32.27,REJECT_TEXT_OR_WATERMARK,False,,Limescale shower glass but baked EN caption frame 1,,False
+66,3,A,fm_seed_7503114304141479175.mp4,fm_seed,7503114304141479175,29.17,REJECT_WRONG_PRODUCT,False,,"Clean bathroom/faucet showcase, no limescale pain or #01B",,False
+67,3,A,fm_seed_7517925457812049170.mp4,fm_seed,7517925457812049170,37.3,REJECT_WRONG_PRODUCT,False,,All-white melamine sponge scrubbing faucet in frame 3,,False
+68,3,A,fm_seed_7519569882380340511.mp4,fm_seed,7519569882380340511,68.03,REJECT_WRONG_PRODUCT,False,,Thin grey scouring pad/cloth on bathtub rim,,False
+69,3,A,fm_seed_7520014650130369822.mp4,fm_seed,7520014650130369822,21.9,REJECT_WRONG_PRODUCT,False,,Mr. Clean white melamine sponge plus baked EN text,,False
+70,3,A,fm_seed_7521754880868896031.mp4,fm_seed,7521754880868896031,58.81,REJECT_WRONG_PRODUCT,False,,Crumpled grey microfiber cloth wiping bathtub,,False
+71,3,A,fm_seed_7521766507626466591.mp4,fm_seed,7521766507626466591,61.36,REJECT_WRONG_PRODUCT,False,,"Thin grey pad, brush, and baked TikTok sticker",,False
+72,3,A,fm_seed_7525882236927855886.mp4,fm_seed,7525882236927855886,185.1,REJECT_WRONG_PRODUCT,False,,"Yellow sponge, blue brush, foam, and @handle watermark",,False
+73,4,B,fm_seed_7529173476683402497.mp4,fm_seed,7529173476683402497,56.4,REJECT_WRONG_PRODUCT,False,,"White spray bottle and cloth on faucet, faint watermark",,False
+74,4,B,fm_seed_7532344316258307383.mp4,fm_seed,7532344316258307383,19.4,REJECT_WRONG_PRODUCT,False,,Blue microfiber cloth on glass with baked English text,,False
+75,4,B,fm_seed_7540156546093796613.mp4,fm_seed,7540156546093796613,47.48,REJECT_WRONG_PRODUCT,False,,Liquid cleaner bottle and white paper wipe on glass,,False
+76,4,B,fm_seed_7550317657933892885.mp4,fm_seed,7550317657933892885,88.67,REJECT_WRONG_PRODUCT,False,,Dr.Natro liquid bottle and pink gloves/pad cleaning sink,,False
+77,4,B,fm_seed_7556104065147522325.mp4,fm_seed,7556104065147522325,52.97,PASS_EXACT_CLEAN,True,"H,C,D,R,K,S","Exact #01B teal-core emery block (grey+white faces), clean",467aef6c0db8,False
+78,4,B,fm_seed_7556666103762570527.mp4,fm_seed,7556666103762570527,120.73,REJECT_WRONG_PRODUCT,False,,Comet powder cleaner and yellow/green kitchen sponges,,False
+79,4,B,fm_seed_7561211116429249799.mp4,fm_seed,7561211116429249799,17.03,REJECT_TEXT_OR_WATERMARK,False,,Bathroom glass limescale with baked Korean subtitles throughout,,False
+80,4,B,fm_seed_7562012508844838162.mp4,fm_seed,7562012508844838162,21.24,REJECT_WRONG_PRODUCT,False,,"Black spray bottle, pink brush, and Thai text",,False
+81,4,B,fm_seed_7569063245118541111.mp4,fm_seed,7569063245118541111,257.21,REJECT_WRONG_PRODUCT,False,,General house cleaning vlog with microfiber cloths,,False
+82,4,B,fm_seed_7571293709199740178.mp4,fm_seed,7571293709199740178,63.07,REJECT_UNUSABLE,False,,Blurry dark low-light shots with faint bottom watermark,,False
+83,4,B,fm_seed_7572416604076526855.mp4,fm_seed,7572416604076526855,67.67,REJECT_WRONG_PRODUCT,False,,Dark grey-brown block on floor with red Thai text,,False
+84,4,B,fm_seed_7575747419342769428.mp4,fm_seed,7575747419342769428,33.11,REJECT_WRONG_PRODUCT,False,,All-white melamine sponge erasing wall scribbles plus watermark,,False
+85,4,B,fm_seed_7580057259208707348.mp4,fm_seed,7580057259208707348,52.37,REJECT_WRONG_PRODUCT,False,,"Orange gloves, scrub brush, and cleaner bottle on floor",,False
+86,4,B,fm_seed_7583459631020756279.mp4,fm_seed,7583459631020756279,60.53,REJECT_WRONG_PRODUCT,False,,Isopropyl alcohol bottles and blue cloth cleaning chrome,,False
+87,4,B,fm_seed_7587698564759899410.mp4,fm_seed,7587698564759899410,21.55,REJECT_WRONG_PRODUCT,False,,Checkered Japanese diamond pad with text and split,,False
+88,4,B,fm_seed_7590454152233225527.mp4,fm_seed,7590454152233225527,78.32,REJECT_WRONG_PRODUCT,False,,Woman with spray bottle and pink gloves in shower,,False
+89,4,B,fm_seed_7591940142185680135.mp4,fm_seed,7591940142185680135,37.1,REJECT_WRONG_PRODUCT,False,,All-white wavy melamine sponge cleaning outdoor marble step,,False
+90,4,B,fm_seed_7592426497319718175.mp4,fm_seed,7592426497319718175,17.04,REJECT_WRONG_PRODUCT,False,,"Copper frying pan bottom restoration, unrelated kitchen scene",,False
+91,4,B,fm_seed_7592749831907544375.mp4,fm_seed,7592749831907544375,79.6,REJECT_WRONG_PRODUCT,False,,Orange-and-black CROSO handheld scraper tool on shower glass,,False
+92,4,B,fm_seed_7593211717174201618.mp4,fm_seed,7593211717174201618,46.55,REJECT_WRONG_PRODUCT,False,,"Spray gel, plastic wrap, drain cleaning, Japanese text",,False
+93,4,B,fm_seed_7593440155306839309.mp4,fm_seed,7593440155306839309,21.92,REJECT_WRONG_PRODUCT,False,,Round fluffy cream sponge and paste on kitchen sink,,False
+94,4,B,fm_seed_7594597828182232334.mp4,fm_seed,7594597828182232334,65.6,REJECT_TEXT_OR_WATERMARK,False,,Shower glass with baked TikTok reply comment stickers,,False
+95,4,B,fm_seed_7594625640675003703.mp4,fm_seed,7594625640675003703,62.9,REJECT_WRONG_PRODUCT,False,,"Orange-and-black CROSO handheld cleaning tool, not #01B",,False
+96,4,B,fm_seed_7594710503042206996.mp4,fm_seed,7594710503042206996,45.47,REJECT_WRONG_PRODUCT,False,,All-white melamine sponge erasing marker drawings on wall,,False
+97,5,B,fm_seed_7595103660749753608.mp4,fm_seed,7595103660749753608,93.2,REJECT_WRONG_PRODUCT,False,,Yellow/green kitchen sponge and blue spray bottle,,False
+98,5,B,fm_seed_7597658161062907191.mp4,fm_seed,7597658161062907191,36.11,REJECT_WRONG_PRODUCT,False,,White gloves using blue wiper/brush on shower glass,,False
+99,5,B,fm_seed_7598645328627338551.mp4,fm_seed,7598645328627338551,10.7,REJECT_WRONG_PRODUCT,False,,White handled scrubber with baked English promo text,,False
+100,5,B,fm_seed_7599571670138899719.mp4,fm_seed,7599571670138899719,48.41,REJECT_WRONG_PRODUCT,False,,Man scrubbing exterior wall with yellow cloth/sponge,,False
+101,5,B,fm_seed_7599818855275367711.mp4,fm_seed,7599818855275367711,32.8,REJECT_WRONG_PRODUCT,False,,Pink gloves with yellow sponge and cleaner packet,,False
+102,5,B,fm_seed_7600178734984908050.mp4,fm_seed,7600178734984908050,151.3,REJECT_WRONG_PRODUCT,False,,ASMR foam squeezing with colorful soaps and sponges,,False
+103,5,B,fm_seed_7600893834079341846.mp4,fm_seed,7600893834079341846,89.67,REJECT_WRONG_PRODUCT,False,,Black spray bottle spraying shower glass and mirror,,False
+104,5,B,fm_seed_7603287736652533014.mp4,fm_seed,7603287736652533014,94.67,REJECT_WRONG_PRODUCT,False,,Pink gloves squeezing soapy ASMR foam sponges,,False
+105,5,B,fm_seed_7604131177603026184.mp4,fm_seed,7604131177603026184,40.8,REJECT_WRONG_PRODUCT,False,,All-white melamine sponge dipped in blue bucket,,False
+106,5,B,fm_seed_7606468861319286030.mp4,fm_seed,7606468861319286030,27.79,REJECT_WRONG_PRODUCT,False,,Pink paste squeeze bottle with baked English captions,,False
+107,5,B,fm_seed_7606569952945982740.mp4,fm_seed,7606569952945982740,14.33,REJECT_WRONG_PRODUCT,False,,Orange gloves scrubbing pot lid with Thai text,,False
+108,5,B,fm_seed_7607812819634900244.mp4,fm_seed,7607812819634900244,24.98,REJECT_WRONG_PRODUCT,False,,"Foam spray bottle, long brush, and Thai captions",,False
+109,5,B,fm_seed_7608834164493651231.mp4,fm_seed,7608834164493651231,12.5,REJECT_WRONG_PRODUCT,False,,Blue gloves using black spray and window squeegee,,False
+110,5,B,fm_seed_7609121451379100941.mp4,fm_seed,7609121451379100941,197.93,REJECT_WRONG_PRODUCT,False,,Pink gloves ASMR soap and blue/white foam squeezing,,False
+111,5,B,fm_seed_7609254367673208078.mp4,fm_seed,7609254367673208078,15.0,REJECT_WRONG_PRODUCT,False,,Blue handled sponge brush with English promo text,,False
+112,5,B,fm_seed_7610007675081854226.mp4,fm_seed,7610007675081854226,81.8,REJECT_WRONG_PRODUCT,False,,Outdoor tiled wall brush cleaning with After text,,False
+113,5,B,fm_seed_7613681113336270101.mp4,fm_seed,7613681113336270101,40.53,REJECT_WRONG_PRODUCT,False,,White melamine sponge/cloth on wall plus text sticker,,False
+114,5,B,fm_seed_7619397549102779680.mp4,fm_seed,7619397549102779680,8.31,REJECT_WRONG_PRODUCT,False,,Woman with green bottle/tool and baked English text,,False
+115,5,B,fm_seed_7619699513942379806.mp4,fm_seed,7619699513942379806,70.05,REJECT_WRONG_PRODUCT,False,,Man wiping shower glass with orange microfiber cloth,,False
+116,5,B,fm_seed_7624121191065816328.mp4,fm_seed,7624121191065816328,138.37,REJECT_WRONG_PRODUCT,False,,General bathroom and kitchen cleaning vlog with mop,,False
+117,5,B,fm_seed_7624961716803210509.mp4,fm_seed,7624961716803210509,249.12,REJECT_WRONG_PRODUCT,False,,Yellow gloves ASMR foam with blue/yellow scrub sponges,,False
+118,5,B,fm_seed_7628146005673790741.mp4,fm_seed,7628146005673790741,33.33,REJECT_WRONG_PRODUCT,False,,TMAX bottle and bright blue cloth/sponge on shower,,False
+119,5,B,fm_seed_7629077039781367043.mp4,fm_seed,7629077039781367043,53.87,REJECT_WRONG_PRODUCT,False,,Black rag/paste streaking glass and clean chrome pipe,,False
+120,5,B,fm_seed_7629312376940154120.mp4,fm_seed,7629312376940154120,80.7,REJECT_WRONG_PRODUCT,False,,"Foaming spray/rag cleaning wall and door, no #01B",,False
+121,6,B,fm_seed_7630053777797598482.mp4,fm_seed,7630053777797598482,41.01,REJECT_WRONG_PRODUCT,False,,Foaming bathroom spray cleaner with baked Japanese text,,False
+122,6,B,fm_seed_7630653890320715029.mp4,fm_seed,7630653890320715029,26.21,REJECT_WRONG_PRODUCT,False,,Woman in yellow dress wiping glass with cloth/sponge,,False
+123,6,B,fm_seed_7631223412102401302.mp4,fm_seed,7631223412102401302,11.47,REJECT_TEXT_OR_WATERMARK,False,,Shower glass with baked English promo and BEFORE text,,False
+124,6,B,fm_seed_7633611815905185044.mp4,fm_seed,7633611815905185044,58.1,REJECT_WRONG_PRODUCT,False,,Black sponge and yellow/pink kitchen sponge at sink,,False
+125,6,B,fm_seed_7635792856623631629.mp4,fm_seed,7635792856623631629,15.9,REJECT_WRONG_PRODUCT,False,,"Green stain remover bottle, blue cloth, English text",,False
+126,6,B,fm_seed_7637962769379216662.mp4,fm_seed,7637962769379216662,24.77,REJECT_WRONG_PRODUCT,False,,Blue glove scrubbing tub grime with black brush,,False
+127,6,B,fm_seed_7639404376657841439.mp4,fm_seed,7639404376657841439,51.24,REJECT_WRONG_PRODUCT,False,,Mr. Clean handled scrubber with text and handle,,False
+128,6,B,fm_seed_7639770417435135254.mp4,fm_seed,7639770417435135254,42.39,REJECT_WRONG_PRODUCT,False,,Woman using white window squeegee on shower glass,,False
+129,6,B,fm_seed_7644053310462332181.mp4,fm_seed,7644053310462332181,40.77,REJECT_WRONG_PRODUCT,False,,Dark brown/black emery block on floor with text,,False
+130,6,B,fm_seed_7646811874746486037.mp4,fm_seed,7646811874746486037,24.03,REJECT_WRONG_PRODUCT,False,,Electric rotary brush on glass with English captions,,False
+131,6,B,fm_seed_7647454218348973319.mp4,fm_seed,7647454218348973319,49.37,REJECT_WRONG_PRODUCT,False,,Small dark scrubber on tub with Indonesian text,,False
+132,6,B,fm_seed_7647881101154766098.mp4,fm_seed,7647881101154766098,40.9,REJECT_WRONG_PRODUCT,False,,Single-sided grey emery with solid black foam backing,,False
+133,6,B,fm_seed_7648109238744567048.mp4,fm_seed,7648109238744567048,25.17,REJECT_WRONG_PRODUCT,False,,Volcanic pumice stone stick with baked Thai text,,False
+134,6,B,fm_seed_7648826782719757598.mp4,fm_seed,7648826782719757598,38.37,REJECT_WRONG_PRODUCT,False,,Blue gloves with scrubber/cloth and English captions,,False
+135,6,B,fm_seed_7649557522818272526.mp4,fm_seed,7649557522818272526,76.5,REJECT_WRONG_PRODUCT,False,,General shower and drain cleaning with cloth/spray,,False
+136,6,B,fm_seed_7649966665777696030.mp4,fm_seed,7649966665777696030,39.87,REJECT_WRONG_PRODUCT,False,,"Liquid bottle, red cloth, and English promo text",,False
+137,6,B,fm_seed_7658123635319688461.mp4,fm_seed,7658123635319688461,60.67,REJECT_WRONG_PRODUCT,False,,All-white melamine sponge and orange cloth in shower,,False
+138,6,B,fm_seed_7658662222285114641.mp4,fm_seed,7658662222285114641,10.68,REJECT_WRONG_PRODUCT,False,,Blue-and-yellow curved oval handled sponge under faucet,,False
+139,6,B,fm_seed_7661694385041575191.mp4,fm_seed,7661694385041575191,86.63,REJECT_WRONG_PRODUCT,False,,Pink gloves ASMR squeezing green swirled soapy sponge,,False
+140,6,B,fm_seed_7665529997561466125.mp4,fm_seed,7665529997561466125,143.68,REJECT_WRONG_PRODUCT,False,,Pink gloves using pink handheld squeegee on glass,,False
+141,6,B,fm_seed_7670932580824321300.mp4,fm_seed,7670932580824321300,69.33,REJECT_WRONG_PRODUCT,False,,"Dark brown emery sponge on faucet, Indonesian text",,False
+142,6,B,fm_seed_7672869071070694669.mp4,fm_seed,7672869071070694669,10.63,REJECT_WRONG_PRODUCT,False,,"Fine steel wool, liquid bottle, baked English text",,False
+143,6,B,fm_seed_7678124249298603285.mp4,fm_seed,7678124249298603285,132.1,REJECT_WRONG_PRODUCT,False,,Green paste squeeze bottle and black crevice brush,,False
+144,6,B,fm_seed_7678920776434715912.mp4,fm_seed,7678920776434715912,80.11,REJECT_WRONG_PRODUCT,False,,"White spray bottle, cloth, and Vietnamese baked text",,False
+145,7,C,fm_seed_7679221379937488142.mp4,fm_seed,7679221379937488142,59.53,REJECT_UNUSABLE,False,,"Dark murky brown frosted door, unclear non-bathroom context",,False
+146,7,C,fm_seed_7682087313798663456.mp4,fm_seed,7682087313798663456,139.67,REJECT_WRONG_PRODUCT,False,,ASMR orange and brown kitchen sponges with foam,,False
+147,7,C,fm_seed_7683054232945167637.mp4,fm_seed,7683054232945167637,72.42,REJECT_WRONG_PRODUCT,False,,Superite all-white melamine sponge on sneaker plus text,,False
+148,7,C,fm_seed_7683580696237034785.mp4,fm_seed,7683580696237034785,40.38,REJECT_WRONG_PRODUCT,False,,"Spray bottle, green gloves, and cloth on shower",,False
+149,7,C,fm_seed_7684484892603780382.mp4,fm_seed,7684484892603780382,128.7,REJECT_WRONG_PRODUCT,False,,"Toilet bowl cleaner, razor scraper, plus English captions",,False
+150,7,C,fm_seed_7692619250749410574.mp4,fm_seed,7692619250749410574,75.83,REJECT_WRONG_PRODUCT,False,,"Blue gloves, scraper/dark pad, bottle, plus English captions",,False
+151,7,C,fm_seed_7693095025944628501.mp4,fm_seed,7693095025944628501,29.4,REJECT_WRONG_PRODUCT,False,,"Single-sided pale-mint block, green spray bottle, blurry motion",,False
+152,7,C,fm_seed_7697452159922720031.mp4,fm_seed,7697452159922720031,65.97,REJECT_WRONG_PRODUCT,False,,"White spray bottle, cleaning cloth, plus English captions",,False
+153,7,C,fm_seed_7698021239394225439.mp4,fm_seed,7698021239394225439,90.8,REJECT_WRONG_PRODUCT,False,,Electric spin scrubber brush and floor mop,,False
+154,7,C,fm_seed_7698044583531384094.mp4,fm_seed,7698044583531384094,104.17,REJECT_WRONG_PRODUCT,False,,Yellow gloves with foamy brown kitchen scrub sponge,,False
+155,7,C,fm_seed_7699099971915681042.mp4,fm_seed,7699099971915681042,31.25,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint YUJIAO-style rubber eraser block,,False
+156,7,C,fm_seed_7699133948428848392.mp4,fm_seed,7699133948428848392,28.28,REJECT_WRONG_PRODUCT,False,,Dark olive-grey block scrubbing rusty metal rack,,False
+157,7,C,fm_seed_7699145171069455634.mp4,fm_seed,7699145171069455634,31.37,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint YUJIAO-style rubber eraser block,,False
+158,7,C,fm_seed_7699410976600378631.mp4,fm_seed,7699410976600378631,31.37,REJECT_WRONG_PRODUCT,False,,Branded YUJIAO pale-mint single-sided rubber eraser,,False
+159,7,C,fm_seed_7699853180628143368.mp4,fm_seed,7699853180628143368,31.04,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint YUJIAO-style rubber eraser block,,False
+160,7,C,fm_seed_7699855491203206408.mp4,fm_seed,7699855491203206408,34.17,REJECT_WRONG_PRODUCT,False,,Solid pale-mint single-sided rubber eraser on mirror,,False
+161,7,C,fm_seed_7699874121647197458.mp4,fm_seed,7699874121647197458,28.81,REJECT_WRONG_PRODUCT,False,,Pale-mint single-sided rubber eraser plus VN captions,,False
+162,7,C,fm_seed_7699884641351666976.mp4,fm_seed,7699884641351666976,44.42,REJECT_WRONG_PRODUCT,False,,"Handheld electric brush, squeegee, banner text, arrow stickers",,False
+163,7,C,fm_seed_7699887996455177494.mp4,fm_seed,7699887996455177494,268.6,REJECT_WRONG_PRODUCT,False,,ASMR pink and white foamy sponge squeezing,,False
+164,7,C,fm_seed_7699910374656658695.mp4,fm_seed,7699910374656658695,10.67,REJECT_WRONG_PRODUCT,False,,Branded YUJIAO pale-mint single-sided rubber eraser,,False
+165,7,C,fm_seed_7700025423362526485.mp4,fm_seed,7700025423362526485,109.8,REJECT_WRONG_PRODUCT,False,,"Single-sided mint-backed eraser, not dual grey emery",,False
+166,7,C,fm_seed_7700220773830593799.mp4,fm_seed,7700220773830593799,22.8,REJECT_WRONG_PRODUCT,False,,Dark charcoal single-sided face with mint edge,,False
+167,7,C,fm_seed_7700344502770306317.mp4,fm_seed,7700344502770306317,66.5,REJECT_WRONG_PRODUCT,False,,Yellow-green kitchen sponge and cleaning liquid on floor,,False
+168,7,C,fm_seed_7700429168323857672.mp4,fm_seed,7700429168323857672,23.5,REJECT_WRONG_PRODUCT,False,,"Single-sided mint-faced eraser, not dual grey emery",,False
+169,8,C,fm_seed_7700487238534139143.mp4,fm_seed,7700487238534139143,42.1,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint/white block plus VN captions,,False
+170,8,C,fm_seed_7700577890097712391.mp4,fm_seed,7700577890097712391,30.97,REJECT_WRONG_PRODUCT,False,,Branded YUJIAO pale-mint single-sided rubber eraser,,False
+171,8,C,fm_seed_7700612959319510273.mp4,fm_seed,7700612959319510273,31.63,REJECT_WRONG_PRODUCT,False,,Solid pale-mint single-sided rubber eraser on strainer,,False
+172,8,C,fm_seed_7700622397937847572.mp4,fm_seed,7700622397937847572,74.97,REJECT_WRONG_PRODUCT,False,,Branded YUJIAO pale-mint eraser plus VN captions,,False
+173,8,C,fm_seed_7700624840461602069.mp4,fm_seed,7700624840461602069,60.9,REJECT_WRONG_PRODUCT,False,,"Pale sage-grey rubber eraser, no teal foam core",,False
+174,8,C,fm_seed_7700646941075492116.mp4,fm_seed,7700646941075492116,35.1,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint rubber eraser on mirror,,False
+175,8,C,fm_seed_7700795817006828820.mp4,fm_seed,7700795817006828820,21.92,REJECT_WRONG_PRODUCT,False,,Wrong white/mint block and tool plus VN captions,,False
+176,8,C,fm_seed_7700833031191301428.mp4,fm_seed,7700833031191301428,20.11,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint eraser plus baked VN captions,,False
+177,8,C,fm_seed_7700883368870792469.mp4,fm_seed,7700883368870792469,20.03,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint top eraser on faucet,,False
+178,8,C,fm_seed_7700920053478558996.mp4,fm_seed,7700920053478558996,29.97,REJECT_WRONG_PRODUCT,False,,"White-and-mint 2-layer block, green screen, watermark",,False
+179,8,C,fm_seed_7700922530063731988.mp4,fm_seed,7700922530063731988,55.93,REJECT_WRONG_PRODUCT,False,,"White-and-mint block, green screen, VN captions, watermark",,False
+180,8,C,fm_seed_7700932127994465556.mp4,fm_seed,7700932127994465556,25.4,REJECT_WRONG_PRODUCT,False,,"White-and-mint block, green screen, handle watermark",,False
+181,8,C,fm_seed_7700970005386644757.mp4,fm_seed,7700970005386644757,28.5,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint/white eraser plus VN captions,,False
+182,8,C,fm_seed_7701017220364668168.mp4,fm_seed,7701017220364668168,31.07,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint YUJIAO-style rubber eraser block,,False
+183,8,C,fm_seed_7701021954186235143.mp4,fm_seed,7701021954186235143,30.95,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint YUJIAO-style rubber eraser block,,False
+184,8,C,fm_seed_7701049539251260694.mp4,fm_seed,7701049539251260694,21.5,REJECT_WRONG_PRODUCT,False,,"Pink gloves, small sponge/cloth, plus English caption",,False
+185,8,C,fm_seed_7701136629070597394.mp4,fm_seed,7701136629070597394,25.43,REJECT_WRONG_PRODUCT,False,,Solid pale-mint single-sided eraser plus VN captions,,False
+186,8,C,fm_seed_7701166557455600916.mp4,fm_seed,7701166557455600916,36.67,REJECT_WRONG_PRODUCT,False,,2-layer teal-and-white sponge plus floating overlay graphics,,False
+187,8,C,fm_seed_7701187664690613511.mp4,fm_seed,7701187664690613511,29.9,REJECT_WRONG_PRODUCT,False,,Blue oval sponge and blue handled scrub brush,,False
+188,8,C,fm_seed_7701268247579987208.mp4,fm_seed,7701268247579987208,26.97,REJECT_WRONG_PRODUCT,False,,Solid pale sage-mint single-sided rubber eraser,,False
+189,8,C,fm_seed_7701270002732731668.mp4,fm_seed,7701270002732731668,28.53,REJECT_WRONG_PRODUCT,False,,Grey block on kettle plus green cloth,,False
+190,8,C,fm_seed_7701287048258325780.mp4,fm_seed,7701287048258325780,28.6,REJECT_WRONG_PRODUCT,False,,Dark coarse emery on fish tank plus ID captions,,False
+191,8,C,fm_seed_7701302250823617810.mp4,fm_seed,7701302250823617810,20.0,REJECT_WRONG_PRODUCT,False,,Blue cloth rag wiping glass shower stall,,False
+192,8,C,fm_seed_7701341601469173000.mp4,fm_seed,7701341601469173000,35.9,REJECT_WRONG_PRODUCT,False,,Branded pale-mint single-sided rubber eraser in bowl,,False
+193,9,C,fm_seed_7701422283092479263.mp4,fm_seed,7701422283092479263,29.73,REJECT_UNUSABLE,False,,"Black end frame, heavy black border, red bottle",,False
+194,9,C,fm_seed_7701562579163991304.mp4,fm_seed,7701562579163991304,40.31,REJECT_WRONG_PRODUCT,False,,All-white melamine sponge on wall plus Thai text,,False
+195,9,C,fm_seed_7701583325806513416.mp4,fm_seed,7701583325806513416,31.74,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint YUJIAO-style rubber eraser block,,False
+196,9,C,fm_seed_7701651669007797510.mp4,fm_seed,7701651669007797510,40.17,REJECT_WRONG_PRODUCT,False,,Solid pale-mint single-sided rubber eraser on mirror/faucet,,False
+197,9,C,fm_seed_7701657691684424980.mp4,fm_seed,7701657691684424980,29.87,REJECT_WRONG_PRODUCT,False,,Solid pale-mint single-sided eraser plus VN captions,,False
+198,9,C,fm_seed_7701720217449270559.mp4,fm_seed,7701720217449270559,97.83,REJECT_WRONG_PRODUCT,False,,Black gloves with cloth and squeegee on shower,,False
+199,9,C,fm_seed_7701726835486264584.mp4,fm_seed,7701726835486264584,31.81,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint eraser plus pink VN captions,,False
+200,9,C,fm_seed_7701740336166554886.mp4,fm_seed,7701740336166554886,23.97,REJECT_WRONG_PRODUCT,False,,Solid pale-mint rounded rubber eraser on faucet,,False
+201,9,C,fm_seed_7701900717144984862.mp4,fm_seed,7701900717144984862,213.87,REJECT_WRONG_PRODUCT,False,,ASMR turquoise gloves squeezing foamy green kitchen sponge,,False
+202,9,C,fm_seed_7701915126273674517.mp4,fm_seed,7701915126273674517,21.77,REJECT_WRONG_PRODUCT,False,,White-red handled brush and white paper towel,,False
+203,9,C,fm_seed_7701931050552790280.mp4,fm_seed,7701931050552790280,28.51,REJECT_WRONG_PRODUCT,False,,Branded YUJIAO pale-mint single-sided rubber eraser,,False
+204,9,C,fm_seed_7701931530129640725.mp4,fm_seed,7701931530129640725,31.03,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint backed eraser on bathroom faucet,,False
+205,9,C,fm_seed_7701935389958737173.mp4,fm_seed,7701935389958737173,43.67,REJECT_WRONG_PRODUCT,False,,2-layer thin teal top on thick white melamine,,False
+206,9,C,fm_seed_7701936347287686418.mp4,fm_seed,7701936347287686418,35.55,REJECT_WRONG_PRODUCT,False,,Branded pale-mint rubber eraser plus fridge store signage,,False
+207,9,C,fm_seed_7701944201843313938.mp4,fm_seed,7701944201843313938,32.8,REJECT_WRONG_PRODUCT,False,,Solid pale-mint single-sided eraser plus yellow VN subtitles,,False
+208,9,C,fm_seed_7701984268616043784.mp4,fm_seed,7701984268616043784,29.07,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint/white eraser plus handle watermark,,False
+209,9,C,fm_seed_7701985206433107206.mp4,fm_seed,7701985206433107206,66.27,REJECT_WRONG_PRODUCT,False,,"Thin flexible 2-layer teal-and-white pad, no emery",,False
+210,9,C,fm_seed_7702012122313608466.mp4,fm_seed,7702012122313608466,52.24,REJECT_WRONG_PRODUCT,False,,All-white melamine sponge on wall plus watermarks,,False
+211,9,C,fm_seed_7702066107678461204.mp4,fm_seed,7702066107678461204,132.73,REJECT_WRONG_PRODUCT,False,,"Red gloves, blue/pink scrub pads, plus watermark",,False
+212,9,C,fm_seed_7702079598682443029.mp4,fm_seed,7702079598682443029,20.17,REJECT_WRONG_PRODUCT,False,,Solid pale-mint rounded rubber eraser on mirror/sink,,False
+213,9,C,fm_seed_7702082158302612743.mp4,fm_seed,7702082158302612743,34.63,REJECT_WRONG_PRODUCT,False,,Branded HOMIO pale-mint single-sided rubber eraser,,False
+214,9,C,fm_seed_7702112347434814740.mp4,fm_seed,7702112347434814740,31.57,REJECT_WRONG_PRODUCT,False,,Solid pale-mint single-sided eraser plus VN captions,,False
+215,9,C,fm_seed_7702143215285046546.mp4,fm_seed,7702143215285046546,25.1,REJECT_WRONG_PRODUCT,False,,Solid pale-mint single-sided rubber eraser on faucet,,False
+216,9,C,fm_seed_7702296227999763730.mp4,fm_seed,7702296227999763730,13.61,REJECT_WRONG_PRODUCT,False,,White/pale-mint wrong eraser plus baked VN captions,,False
+217,10,D,fm_seed_7702306392937418004.mp4,fm_seed,7702306392937418004,29.57,REJECT_WRONG_PRODUCT,False,,Single-sided YUJIAO branded pale-mint EVA sponge,,False
+218,10,D,fm_seed_7702310616404331797.mp4,fm_seed,7702310616404331797,31.42,REJECT_WRONG_PRODUCT,False,,Single-sided YUJIAO branded sponge on kitchen pot,,False
+219,10,D,fm_seed_7702312617368358165.mp4,fm_seed,7702312617368358165,83.2,REJECT_WRONG_PRODUCT,False,,"Ambiguous dark-backed sponge, not dual-sided grey-emery #01B",,False
+220,10,D,fm_seed_7702337433689541908.mp4,fm_seed,7702337433689541908,12.7,REJECT_WRONG_PRODUCT,False,,YUJIAO branded promo ad card with Vietnamese text,,False
+221,10,D,fm_seed_7702409649290611976.mp4,fm_seed,7702409649290611976,38.4,REJECT_WRONG_PRODUCT,False,,"Single-sided green EVA backing sponge, not #01B",,False
+222,10,D,fm_seed_7702413528757636360.mp4,fm_seed,7702413528757636360,27.9,REJECT_WRONG_PRODUCT,False,,Pink oval handle sponge scrubbing toilet,,False
+223,10,D,fm_seed_7702451514031295765.mp4,fm_seed,7702451514031295765,31.53,PASS_EXACT_CLEAN,True,"C,D,R","Exact dual-sided grey-emery teal-core #01B on faucet, clean",6ef5926d40c6,False
+224,10,D,fm_seed_7702452390502485266.mp4,fm_seed,7702452390502485266,35.15,REJECT_WRONG_PRODUCT,False,,Single-sided YUJIAO branded sponge plus baked VN text,,False
+225,10,D,fm_seed_7702456284028734738.mp4,fm_seed,7702456284028734738,30.27,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint EVA sponge on kettle and stone,,False
+226,10,D,fm_seed_7702632178751966485.mp4,fm_seed,7702632178751966485,56.9,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint EVA sponge plus baked top text,,False
+227,10,D,fm_seed_7702663331940764936.mp4,fm_seed,7702663331940764936,28.63,REJECT_WRONG_PRODUCT,False,,"Single-sided pale-mint EVA sponge, not dual-sided #01B",,False
+228,10,D,fm_seed_7702672890369428757.mp4,fm_seed,7702672890369428757,34.07,REJECT_WRONG_PRODUCT,False,,Branded YUJIAO single-sided mint EVA sponge,,False
+229,10,D,fm_seed_7702690655491067157.mp4,fm_seed,7702690655491067157,23.43,PASS_EXACT_CLEAN,True,"H,D,R","Exact dual-sided #01B scrubbing crusty limescale faucet, clean",aaa7455bd1ed,False
+230,10,D,fm_seed_7702746236222278919.mp4,fm_seed,7702746236222278919,51.22,REJECT_WRONG_PRODUCT,False,,Single-sided sage-green EVA sponge with printed logo,,False
+231,10,D,fm_seed_7702748899164851477.mp4,fm_seed,7702748899164851477,45.7,REJECT_WRONG_PRODUCT,False,,Branded YUJIAO single-sided sponge on rusty rack,,False
+232,10,D,fm_seed_7702758534861032724.mp4,fm_seed,7702758534861032724,26.0,REJECT_WRONG_PRODUCT,False,,Branded YUJIAO single-sided sponge on metal pipe,,False
+233,10,D,fm_seed_7702773696171232533.mp4,fm_seed,7702773696171232533,20.17,REJECT_WRONG_PRODUCT,False,,Pale sage-mint single-sided sponge plus faint left watermark,,False
+234,10,D,fm_seed_7702778761544076564.mp4,fm_seed,7702778761544076564,31.0,REJECT_WRONG_PRODUCT,False,,Pink cloth and single-sided mint sponge plus reply sticker,,False
+235,10,D,fm_seed_7702826930319510791.mp4,fm_seed,7702826930319510791,36.0,REJECT_WRONG_PRODUCT,False,,"Single-sided pale-mint EVA sponge, not dual-sided #01B",,False
+236,10,D,fm_seed_7702845075369299218.mp4,fm_seed,7702845075369299218,31.67,REJECT_WRONG_PRODUCT,False,,Single-sided mint EVA sponge with one-sided grey pad,,False
+237,10,D,fm_seed_7702888546968931605.mp4,fm_seed,7702888546968931605,35.67,REJECT_WRONG_PRODUCT,False,,Branded YUJIAO single-sided pale-mint EVA sponge,,False
+238,10,D,fm_seed_7703054434187676936.mp4,fm_seed,7703054434187676936,53.78,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint EVA sponge held by creator,,False
+239,10,D,fm_seed_7703102799810219285.mp4,fm_seed,7703102799810219285,31.0,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint EVA sponge on kitchen pot,,False
+240,10,D,fm_seed_7703161195657710868.mp4,fm_seed,7703161195657710868,20.1,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint EVA sponge on wall pipes,,False
+241,11,D,fm_seed_7703205624263281928.mp4,fm_seed,7703205624263281928,32.81,REJECT_WRONG_PRODUCT,False,,Branded YUJIAO single-sided sponge on chrome rack,,False
+242,11,D,fm_seed_7703321021142650120.mp4,fm_seed,7703321021142650120,32.07,REJECT_WRONG_PRODUCT,False,,Single-sided mint EVA plus black emery bottom pad,,False
+243,11,D,fm_seed_7703535691019439366.mp4,fm_seed,7703535691019439366,44.23,REJECT_WRONG_PRODUCT,False,,Yellow rubber gloves scrubbing glass lid in kitchen sink,,False
+244,11,D,fm_seed_7703892405199703317.mp4,fm_seed,7703892405199703317,31.9,REJECT_WRONG_PRODUCT,False,,Branded HOMIO single-sided sponge plus split-screen frame,,False
+245,11,D,fm_seed_7703940488646167826.mp4,fm_seed,7703940488646167826,29.21,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint EVA sponge on bathroom faucet,,False
+246,11,D,fm_seed_7703958274705542421.mp4,fm_seed,7703958274705542421,21.67,REJECT_WRONG_PRODUCT,False,,Blue electric spin scrubber with Indonesian subtitles,,False
+247,11,D,fm_seed_7704026056235175188.mp4,fm_seed,7704026056235175188,20.5,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint EVA sponge on chrome faucet,,False
+248,11,D,fm_seed_7704147542480588050.mp4,fm_seed,7704147542480588050,31.3,REJECT_WRONG_PRODUCT,False,,Branded YUJIAO single-sided pale-mint EVA sponge,,False
+249,11,D,fm_seed_7704158854145117458.mp4,fm_seed,7704158854145117458,27.7,REJECT_WRONG_PRODUCT,False,,Single-sided teal EVA block lacking dual grey emery face,,False
+250,11,D,fm_seed_7704216459932699956.mp4,fm_seed,7704216459932699956,29.91,REJECT_WRONG_PRODUCT,False,,Branded YUJIAO single-sided sponge in bathroom,,False
+251,11,D,fm_seed_7704218154972581141.mp4,fm_seed,7704218154972581141,28.84,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint sponge plus baked VN text,,False
+252,11,D,fm_seed_7704327062747712788.mp4,fm_seed,7704327062747712788,71.27,REJECT_WRONG_PRODUCT,False,,Single-sided mint EVA sponge with grey emery one side,,False
+253,11,D,fm_seed_7704360591783447828.mp4,fm_seed,7704360591783447828,25.2,REJECT_WRONG_PRODUCT,False,,Branded YUJIAO single-sided pale-mint EVA sponge,,False
+254,11,D,fm_seed_7704456290629733653.mp4,fm_seed,7704456290629733653,44.6,REJECT_WRONG_PRODUCT,False,,Thick white foam sponge with thin green top pad,,False
+255,11,D,fm_seed_7704536488343588116.mp4,fm_seed,7704536488343588116,23.0,REJECT_WRONG_PRODUCT,False,,All-white melamine sponge scrubbing bathroom pipe,,False
+256,11,D,fm_seed_7704545083789511944.mp4,fm_seed,7704545083789511944,39.27,REJECT_WRONG_PRODUCT,False,,Branded HOMIO single-sided pale-mint EVA sponge,,False
+257,11,D,fm_seed_7704635568541519112.mp4,fm_seed,7704635568541519112,110.77,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint EVA sponge held by creator,,False
+258,11,D,fm_seed_7704649950168222996.mp4,fm_seed,7704649950168222996,31.2,REJECT_WRONG_PRODUCT,False,,Branded YUJIAO single-sided sponge on chrome faucet,,False
+259,11,D,fm_seed_7705043308107697416.mp4,fm_seed,7705043308107697416,23.8,REJECT_WRONG_PRODUCT,False,,Yellow cloth or sponge plus baked dashed circle overlay,,False
+260,11,D,fm_seed_7705061780640238856.mp4,fm_seed,7705061780640238856,103.63,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint EVA sponge on shower glass,,False
+261,11,D,fm_seed_7705074253221104916.mp4,fm_seed,7705074253221104916,28.6,REJECT_TEXT_OR_WATERMARK,True,,"Exact #01B visible, rejected for baked bottom VN captions",,False
+262,11,D,fm_seed_7705706802901421319.mp4,fm_seed,7705706802901421319,48.27,REJECT_WRONG_PRODUCT,False,,Liquid spray streams cleaning bathroom fixtures,,False
+263,11,D,fm_seed_7706187255009938708.mp4,fm_seed,7706187255009938708,31.7,REJECT_WRONG_PRODUCT,False,,Branded YUJIAO single-sided pale-mint EVA sponge,,False
+264,11,D,fm_seed_7706187904334236948.mp4,fm_seed,7706187904334236948,27.1,REJECT_WRONG_PRODUCT,False,,Dark blue or black sponge scrubbing wall tiles,,False
+265,12,D,fm_seed_7706199543750102293.mp4,fm_seed,7706199543750102293,99.71,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint EVA sponge on dirty mirror,,False
+266,12,D,fm_seed_7706200593571826945.mp4,fm_seed,7706200593571826945,17.41,REJECT_WRONG_PRODUCT,False,,Branded YUJIAO dark-teal sponge plus large VN captions,,False
+267,12,D,fm_seed_7706297223000214804.mp4,fm_seed,7706297223000214804,118.63,REJECT_WRONG_PRODUCT,False,,Thai SENSE chemical jug and white-orange sponge,,False
+268,12,D,fm_seed_7706479817276902663.mp4,fm_seed,7706479817276902663,30.7,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint EVA sponge plus baked bottom captions,,False
+269,12,D,fm_seed_7706497127106514197.mp4,fm_seed,7706497127106514197,26.93,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint EVA sponge plus baked top captions,,False
+270,12,D,fm_seed_7706711862825520402.mp4,fm_seed,7706711862825520402,80.23,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint EVA sponge held by creator,,False
+271,12,D,fm_seed_7706795070208347412.mp4,fm_seed,7706795070208347412,27.12,REJECT_WRONG_PRODUCT,False,,Dark blue or black sponge on sink and wall,,False
+272,12,D,fm_seed_7706951144639122709.mp4,fm_seed,7706951144639122709,40.2,REJECT_WRONG_PRODUCT,False,,"Toilet cleaner spray and soap foam, no #01B",,False
+273,12,D,fm_seed_7707105700270443790.mp4,fm_seed,7707105700270443790,42.47,REJECT_WRONG_PRODUCT,False,,Spray cleaner and squeegee with heavy English overlays,,False
+274,12,D,fm_seed_7707225528025042183.mp4,fm_seed,7707225528025042183,48.57,REJECT_WRONG_PRODUCT,False,,Gloved hand cleaning faucet with white cloth or foam,,False
+275,12,D,fm_seed_7707537784554196244.mp4,fm_seed,7707537784554196244,41.25,REJECT_WRONG_PRODUCT,False,,All-white melamine sponge scrubbing stained tile,,False
+276,12,D,fm_seed_7707557887316348190.mp4,fm_seed,7707557887316348190,31.07,REJECT_WRONG_PRODUCT,False,,Long-handle pink brush and green gloves plus English text,,False
+277,12,D,fm_seed_7707652154030411016.mp4,fm_seed,7707652154030411016,101.63,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint EVA sponge held by creator,,False
+278,12,D,fm_seed_7707884929119472904.mp4,fm_seed,7707884929119472904,53.1,REJECT_WRONG_PRODUCT,False,,Small green-white sponge on sink plus baked bottom text,,False
+279,12,D,fm_seed_7707964658275110162.mp4,fm_seed,7707964658275110162,25.83,PASS_EXACT_CLEAN,True,"C,D,R","Exact dual-sided grey-emery bright-teal #01B on faucet, clean",526d2c4157e7,False
+280,12,D,fm_seed_7707965547387915540.mp4,fm_seed,7707965547387915540,18.9,REJECT_TEXT_OR_WATERMARK,True,,"Exact #01B on glass, rejected for baked top text",,False
+281,12,D,fm_seed_7707972529603857684.mp4,fm_seed,7707972529603857684,37.83,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint and white sponge on rusty glass,,False
+282,12,D,fm_seed_7708295004715945236.mp4,fm_seed,7708295004715945236,38.71,REJECT_TEXT_OR_WATERMARK,True,,"Exact #01B multi-pack shown, rejected for baked bottom text",,False
+283,12,D,fm_seed_7708418768728263954.mp4,fm_seed,7708418768728263954,110.93,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint EVA sponge held by creator,,False
+284,12,D,fm_seed_7708627850433154324.mp4,fm_seed,7708627850433154324,17.2,REJECT_TEXT_OR_WATERMARK,True,,"Exact #01B on glass, rejected for baked top text",,False
+285,12,D,fm_seed_7708924139209346312.mp4,fm_seed,7708924139209346312,29.4,REJECT_WRONG_PRODUCT,False,,Green-cap cleaner bottle and pink sponge plus top text,,False
+286,12,D,fm_seed_7709209349511548191.mp4,fm_seed,7709209349511548191,104.17,REJECT_WRONG_PRODUCT,False,,Blue microfiber cloth wiping bathroom faucet,,False
+287,12,D,fm_seed_7709210576701934869.mp4,fm_seed,7709210576701934869,25.63,REJECT_WRONG_PRODUCT,False,,Single-sided pale-mint sponge plus baked VN text overlay,,False
+288,12,D,fm_seed_7709227033372429590.mp4,fm_seed,7709227033372429590,123.9,REJECT_WRONG_PRODUCT,False,,Hot pink gloves scrubbing white soap foam in sink,,False
+289,13,E,fm_seed_7709329531361824021.mp4,fm_seed,7709329531361824021,38.45,PASS_EXACT_CLEAN,True,"C,D,R","Exact #01B dual-sided grey/teal cleaning chrome rail, clean",474ec0669153,False
+290,13,E,fm_seed_7709332833268944148.mp4,fm_seed,7709332833268944148,43.68,PASS_EXACT_CLEAN,True,"C,D,R","Exact #01B dual-sided grey/teal cleaning chrome rail, clean",ea8baa699895,False
+291,13,E,fm_seed_7709372814238813447.mp4,fm_seed,7709372814238813447,30.23,REJECT_WRONG_PRODUCT,False,,Single-sided green/beige sponge plus white graphic strokes frame 1,,False
+292,13,E,fm_seed_7709491959374695700.mp4,fm_seed,7709491959374695700,25.54,REJECT_WRONG_PRODUCT,False,,Grooved PVA absorbent sponge with baked Japanese subtitles,,False
+293,13,E,fm_seed_7709492110050839828.mp4,fm_seed,7709492110050839828,39.94,PASS_EXACT_CLEAN,True,"C,D,R","Exact #01B two blocks scrubbing rusty chrome bar, clean",1f9957ab9fdf,False
+294,13,E,fm_seed_7709492130577681684.mp4,fm_seed,7709492130577681684,34.87,PASS_EXACT_CLEAN,True,"C,D,R","Exact #01B two blocks scrubbing chrome rod, clean",788f682ee643,False
+295,13,E,fm_seed_7709720837565189397.mp4,fm_seed,7709720837565189397,57.37,PASS_EXACT_CLEAN,True,"C,D,R","Exact #01B clear 5-layer profile scrubbing rusty bar, clean",8cf38aaddb03,False
+296,13,E,fm_seed_7709787176057474324.mp4,fm_seed,7709787176057474324,31.17,REJECT_TEXT_OR_WATERMARK,True,,Exact #01B shown but baked VN subtitle bottom-left,,False
+297,13,E,fm_seed_7709854291124702465.mp4,fm_seed,7709854291124702465,47.65,REJECT_WRONG_PRODUCT,False,,"Single-sided solid mint-teal front sponge, not dual-sided grey",,False
+298,13,E,fm_seed_7710203973789125896.mp4,fm_seed,7710203973789125896,89.77,REJECT_WRONG_PRODUCT,False,,Pale mint single-color block blurry behind shower glass,,False
+299,13,E,fm_seed_7710208154797165831.mp4,fm_seed,7710208154797165831,41.24,PASS_EXACT_CLEAN,True,"C,D,S","Exact #01B on faucet, table two-pack, and wheel, clean",1b91bfceba48,False
+300,13,E,fm_seed_7710241988230008085.mp4,fm_seed,7710241988230008085,58.63,REJECT_WRONG_PRODUCT,False,,"Ultra-thin bendable pad and mini square, not chunky #01B",,False
+301,13,E,fm_seed_7710271536409759009.mp4,fm_seed,7710271536409759009,100.47,REJECT_WRONG_PRODUCT,False,,ASMR pink gloves squeezing foamy multicolor kitchen sponge,,False
+302,13,E,fm_seed_7710420695758441746.mp4,fm_seed,7710420695758441746,25.87,REJECT_WRONG_PRODUCT,False,,"Branded Berbertop mint-teal rubber eraser, not #01B",,False
+303,13,E,fm_seed_7710435002382683412.mp4,fm_seed,7710435002382683412,87.28,REJECT_TEXT_OR_WATERMARK,False,,Baked VN captions and 50% OFF English promo overlay,,False
+304,13,E,fm_seed_7710492304745794836.mp4,fm_seed,7710492304745794836,94.3,REJECT_WRONG_PRODUCT,False,,Woman with chemical cleaner bottle and white scrubber,,False
+305,13,E,fm_seed_7710511811623177478.mp4,fm_seed,7710511811623177478,33.23,REJECT_WRONG_PRODUCT,False,,"Blurry thin sage-green eraser on sink, not exact #01B",,False
+306,13,E,fm_seed_7710521281912917270.mp4,fm_seed,7710521281912917270,163.03,REJECT_WRONG_PRODUCT,False,,ASMR squeezing foamy bright yellow kitchen sponge,,False
+307,13,E,fm_seed_7710554688684346645.mp4,fm_seed,7710554688684346645,29.28,REJECT_WRONG_PRODUCT,False,,Solid pastel mint-green rubber eraser on mirror and sink,,False
+308,13,E,fm_seed_7710555367700516117.mp4,fm_seed,7710555367700516117,30.98,REJECT_WRONG_PRODUCT,False,,Branded YJYUJIAO solid mint rubber limescale eraser,,False
+309,13,E,fm_seed_7710555510638005524.mp4,fm_seed,7710555510638005524,29.4,REJECT_WRONG_PRODUCT,False,,Branded YJYUJIAO solid mint rubber eraser in mirror,,False
+310,13,E,fm_seed_7710617223412354318.mp4,fm_seed,7710617223412354318,25.42,REJECT_WRONG_PRODUCT,False,,Round pink scrub sponge with baked English caption,,False
+311,13,E,fm_seed_7710772032127978765.mp4,fm_seed,7710772032127978765,89.91,REJECT_WRONG_PRODUCT,False,,Aerosol spray cleaner can on shower glass,,False
+312,13,E,fm_seed_7711172449597033750.mp4,fm_seed,7711172449597033750,126.11,REJECT_WRONG_PRODUCT,False,,ASMR squeezing foamy pink and yellow sponges,,False
+313,14,E,fm_seed_7711196346132303124.mp4,fm_seed,7711196346132303124,52.08,REJECT_WRONG_PRODUCT,False,,Cleaning chrome faucet with cloth gloves and white rag,,False
+314,14,E,fm_seed_7711375943633292565.mp4,fm_seed,7711375943633292565,72.1,REJECT_WRONG_PRODUCT,False,,Single-sided mint-teal top sponge scrubbing kitchen pot lid,,False
+315,14,E,fm_seed_7711610579332402440.mp4,fm_seed,7711610579332402440,37.37,REJECT_WRONG_PRODUCT,False,,Green-black scrubber pad with baked SCRUBBER label,,False
+316,14,E,fm_seed_7711735547378683143.mp4,fm_seed,7711735547378683143,36.11,REJECT_WRONG_PRODUCT,False,,"Solid mint-teal rubber eraser held in mirror, not #01B",,False
+317,14,E,fm_seed_7712002650073566516.mp4,fm_seed,7712002650073566516,33.04,PASS_PAIN_HOOK_ONLY,False,H,"Dirty stained bathroom tiles and shower hose, no text",b50c7a66cf23,False
+318,14,E,fm_seed_7712087279203847445.mp4,fm_seed,7712087279203847445,64.2,PASS_EXACT_CLEAN,True,"C,D,R,S","Exact #01B two blocks cleaning bathroom faucet, super clean",812aef30733b,False
+319,14,E,fm_seed_7712108155496418567.mp4,fm_seed,7712108155496418567,31.33,REJECT_WRONG_PRODUCT,False,,"Solid mint-teal rubber eraser on chrome faucet, not #01B",,False
+320,14,E,fm_seed_7712140733683125518.mp4,fm_seed,7712140733683125518,142.27,REJECT_WRONG_PRODUCT,False,,ASMR blue gloves squeezing yellow kitchen sponge,,False
+321,14,E,fm_seed_7712578688952438029.mp4,fm_seed,7712578688952438029,180.5,REJECT_WRONG_PRODUCT,False,,Wiping bathroom mirror with paper towel and spray bottle,,False
+322,14,E,fm_seed_7713098130518002951.mp4,fm_seed,7713098130518002951,219.73,REJECT_WRONG_PRODUCT,False,,ASMR squeezing foamy yellow-pink kitchen sponge,,False
+323,14,E,fm_seed_7713172032820628744.mp4,fm_seed,7713172032820628744,28.73,REJECT_WRONG_PRODUCT,False,,Yellow silicone squeegee with baked Thai caption,,False
+324,14,E,fm_seed_7713370207317806358.mp4,fm_seed,7713370207317806358,12.47,REJECT_WRONG_PRODUCT,False,,LOJESI disposable white rinse-free bath sponge sheets,,False
+325,14,E,fm_seed_7713453507617017089.mp4,fm_seed,7713453507617017089,14.49,REJECT_WRONG_PRODUCT,False,,"Roller, long-handle brush, and pink glass squeegee",,False
+326,14,E,fm_seed_7713775708211875103.mp4,fm_seed,7713775708211875103,98.23,REJECT_WRONG_PRODUCT,False,,Round scrubber and paste tub with baked English text,,False
+327,14,E,fm_seed_7713851565399903496.mp4,fm_seed,7713851565399903496,34.93,REJECT_WRONG_PRODUCT,False,,Single-sided solid mint-green face sponges held by shirtless man,,False
+328,14,E,fm_seed_7713871732733463829.mp4,fm_seed,7713871732733463829,29.3,REJECT_WRONG_PRODUCT,False,,"Solid pastel mint-green rubber eraser, duplicate of #307",,False
+329,14,E,fm_seed_7713871991752658182.mp4,fm_seed,7713871991752658182,29.61,REJECT_WRONG_PRODUCT,False,,White chemical spray bottle with cutout bottle overlay,,False
+330,14,E,fm_seed_7713951076516400392.mp4,fm_seed,7713951076516400392,49.83,REJECT_WRONG_PRODUCT,False,,Solid pale mint-green rubber block on washer glass,,False
+331,14,E,fm_seed_7714036587297836308.mp4,fm_seed,7714036587297836308,28.82,REJECT_WRONG_PRODUCT,False,,Solid mint rubber block with baked English captions,,False
+332,14,E,fm_seed_7714573598698130718.mp4,fm_seed,7714573598698130718,19.67,REJECT_WRONG_PRODUCT,False,,Lime-green sponge/cloth with baked @kate's_clean_company watermark,,False
+333,14,E,fm_seed_7714701973638892818.mp4,fm_seed,7714701973638892818,34.85,REJECT_WRONG_PRODUCT,False,,"Solid uniform mint-teal rubber eraser, not dual-sided grey #01B",,False
+334,14,E,fm_seed_7714803584885460254.mp4,fm_seed,7714803584885460254,102.43,REJECT_WRONG_PRODUCT,False,,Foamy hand wash and electric upright floor mop/vacuum,,False
+335,14,E,fm_seed_7714822497924877590.mp4,fm_seed,7714822497924877590,15.05,REJECT_TEXT_OR_WATERMARK,False,,Dirty limescale shower glass but baked Spanish caption box,,False
+336,14,E,fm_seed_7714970279331581204.mp4,fm_seed,7714970279331581204,27.61,REJECT_WRONG_PRODUCT,False,,Green and pink sponges with baked English POV caption,,False
+337,15,E,fm_seed_7715065593870798081.mp4,fm_seed,7715065593870798081,25.67,REJECT_WRONG_PRODUCT,False,,Single-sided bright teal top sponge plus baked VN text,,False
+338,15,E,fm_seed_7715148954396069151.mp4,fm_seed,7715148954396069151,27.07,REJECT_WRONG_PRODUCT,False,,White handled shower scrubber with baked English text,,False
+339,15,E,fm_seed_7715182444692950302.mp4,fm_seed,7715182444692950302,41.27,REJECT_WRONG_PRODUCT,False,,ASMR purple gloves squeezing purple textured sponge,,False
+340,15,E,fm_seed_7715256906205498630.mp4,fm_seed,7715256906205498630,24.9,REJECT_WRONG_PRODUCT,False,,Branded YJYUJIAO rubber eraser plus baked VN text,,False
+341,15,E,fm_seed_7715264716813241620.mp4,fm_seed,7715264716813241620,5.67,REJECT_WRONG_PRODUCT,False,,Static ad card for spray water-spot remover bottle,,False
+342,15,E,fm_seed_7715563017244527894.mp4,fm_seed,7715563017244527894,77.97,REJECT_WRONG_PRODUCT,False,,ASMR black gloves squeezing blue-green waffle kitchen sponge,,False
+343,15,E,fm_seed_7715773621221821727.mp4,fm_seed,7715773621221821727,30.91,REJECT_WRONG_PRODUCT,False,,All-white melamine sponge with baked Spanish captions,,False
+344,15,E,fm_seed_7715808664405232910.mp4,fm_seed,7715808664405232910,31.44,REJECT_WRONG_PRODUCT,False,,All-white melamine sponge on faucet and shower glass,,False
+345,15,E,fm_seed_7715821711614037255.mp4,fm_seed,7715821711614037255,34.43,REJECT_WRONG_PRODUCT,False,,Branded YJYUJIAO solid mint-grey rubber eraser,,False
+346,15,E,fm_seed_7715994983471287582.mp4,fm_seed,7715994983471287582,96.47,REJECT_WRONG_PRODUCT,False,,ASMR squeezing giant round yellow sponge with paste,,False
+347,15,E,fm_seed_7716063954581130502.mp4,fm_seed,7716063954581130502,61.83,REJECT_WRONG_PRODUCT,False,,Branded YJYUJIAO solid mint rubber eraser on rail,,False
+348,15,E,fm_seed_7716873697126124830.mp4,fm_seed,7716873697126124830,32.51,REJECT_WRONG_PRODUCT,False,,Small solid mint rubber eraser on tub floor,,False
+349,15,E,fm_seed_7716883690051177742.mp4,fm_seed,7716883690051177742,61.5,REJECT_WRONG_PRODUCT,False,,Yellow rubber gloves scrubbing tub with white sponge,,False
+350,15,E,fm_seed_7720110326930296085.mp4,fm_seed,7720110326930296085,23.43,REJECT_WRONG_PRODUCT,False,,Branded YJYUJIAO rubber eraser plus big VN text,,False
+351,15,E,fm_seed_7720197288005520660.mp4,fm_seed,7720197288005520660,5.67,REJECT_WRONG_PRODUCT,False,,Static ad card for acid-rain spray bottle,,False
+352,15,E,fm_seed_7720566386254204166.mp4,fm_seed,7720566386254204166,32.87,PASS_EXACT_CLEAN,True,"D,R","Exact #01B dual-sided grey/teal scrubbing bathroom faucet, clean",9d2779f5e89c,False
+353,15,E,fm_seed_7720573953957170484.mp4,fm_seed,7720573953957170484,31.97,REJECT_TEXT_OR_WATERMARK,False,,Baked English text top frame 1; sponge hard to verify,,False
+354,15,E,fm_seed_7720630931865734408.mp4,fm_seed,7720630931865734408,17.97,PASS_EXACT_CLEAN,True,"C,D,S","Exact #01B two blocks on bathroom faucet, super clean",533b484761fb,False
+355,15,E,fm_seed_7721513425821551894.mp4,fm_seed,7721513425821551894,16.68,REJECT_WRONG_PRODUCT,False,,Plain solid white/beige block without teal foam core,,False
+356,15,E,fm_seed_7721527010081705223.mp4,fm_seed,7721527010081705223,5.67,REJECT_WRONG_PRODUCT,False,,Static ad card for RAZE acid-rain spray bottle,,False
+357,15,E,fm_viral_7700622397937847572.mp4,other,fm_viral_7700622397937847572,74.97,REJECT_WRONG_PRODUCT,False,,Branded YJYUJIAO rubber eraser plus baked VN captions,,False
+358,15,E,meta_adlib_fbx_06e891fb4337da.mp4,meta_adlib,fbx_06e891fb4337da,55.84,REJECT_WRONG_PRODUCT,False,,Squeezing cleaning cream/paste tube into white bowl,,False
+359,15,E,meta_adlib_fbx_0ee8ac2fc7153e.mp4,meta_adlib,fbx_0ee8ac2fc7153e,36.71,REJECT_WRONG_PRODUCT,False,,Cleaning paste/brush with baked Japanese captions,,False
+360,15,E,meta_adlib_fbx_1383c0222dcef3.mp4,meta_adlib,fbx_1383c0222dcef3,61.65,REJECT_WRONG_PRODUCT,False,,Electric scrubber and scraper tool with baked English text,,False
+361,16,F,meta_adlib_fbx_186c9d24e609fb.mp4,meta_adlib,fbx_186c9d24e609fb,29.47,REJECT_WRONG_PRODUCT,False,,"Solid mint-green wide face, no dual grey-emery layers",,False
+362,16,F,meta_adlib_fbx_18bcc6d6c36b6d.mp4,meta_adlib,fbx_18bcc6d6c36b6d,61.14,REJECT_WRONG_PRODUCT,False,,All-white melamine sponge on showerhead; wrong product,,False
+363,16,F,meta_adlib_fbx_18f2876c9e676a.mp4,meta_adlib,fbx_18f2876c9e676a,32.65,REJECT_WRONG_PRODUCT,False,,"Spray bottles, wrong pad, and baked English subtitles",,False
+364,16,F,meta_adlib_fbx_1ade4db5b34dbc.mp4,meta_adlib,fbx_1ade4db5b34dbc,27.9,REJECT_WRONG_PRODUCT,False,,"Orange microfiber cloth wiping faucet, not #01B",,False
+365,16,F,meta_adlib_fbx_2836e0fd8e6891.mp4,meta_adlib,fbx_2836e0fd8e6891,44.56,REJECT_WRONG_PRODUCT,False,,"Solid teal-faced sponge, unverified grey emery layers",,False
+366,16,F,meta_adlib_fbx_2b530c9331c67b.mp4,meta_adlib,fbx_2b530c9331c67b,38.92,REJECT_WRONG_PRODUCT,False,,White handheld cleaner gadget with corner badge overlay,,False
+367,16,F,meta_adlib_fbx_2c8ac9bf3fd9a9.mp4,meta_adlib,fbx_2c8ac9bf3fd9a9,47.4,REJECT_WRONG_PRODUCT,False,,"Yellow 20-pack sponge with purple gloves, wrong product",,False
+368,16,F,meta_adlib_fbx_2dcdffc7ed855c.mp4,meta_adlib,fbx_2dcdffc7ed855c,20.83,PASS_EXACT_CLEAN,True,"H,C,D,R",Exact #01B grey-emery teal-core sponge scrubbing glass shelf,dee3d6b0c240,False
+369,16,F,meta_adlib_fbx_2f6c49a2426e0d.mp4,meta_adlib,fbx_2f6c49a2426e0d,35.1,PASS_EXACT_CLEAN,True,"C,D,R,S",Exact #01B grey-emery teal-core sponge cleaning bathroom mirror,b3ec810d2b27,False
+370,16,F,meta_adlib_fbx_36ff5dd6fbd6e4.mp4,meta_adlib,fbx_36ff5dd6fbd6e4,25.71,REJECT_TEXT_OR_WATERMARK,True,,"Exact #01B visible, but big Vietnamese header captions",,False
+371,16,F,meta_adlib_fbx_3e767d0f7e0dff.mp4,meta_adlib,fbx_3e767d0f7e0dff,62.87,REJECT_WRONG_PRODUCT,False,,"Long bristle brushes and soapy foam, not #01B",,False
+372,16,F,meta_adlib_fbx_414f2f54a3d3f2.mp4,meta_adlib,fbx_414f2f54a3d3f2,53.76,REJECT_WRONG_PRODUCT,False,,"Yellow sponge and baked Chinese captions, wrong product",,False
+373,16,F,meta_adlib_fbx_44839c412472e3.mp4,meta_adlib,fbx_44839c412472e3,44.07,REJECT_TEXT_OR_WATERMARK,True,,"Exact #01B form, but brand text printed on sponge",,False
+374,16,F,meta_adlib_fbx_44b1292362407c.mp4,meta_adlib,fbx_44b1292362407c,56.57,REJECT_WRONG_PRODUCT,False,,"Yellow rubber gloves scrubbing kitchen pan, wrong product",,False
+375,16,F,meta_adlib_fbx_454808911ecf5f.mp4,meta_adlib,fbx_454808911ecf5f,48.03,REJECT_TEXT_OR_WATERMARK,True,,"Exact #01B shown, but opaque white cover-up box",,False
+376,16,F,meta_adlib_fbx_4974943585c5ca.mp4,meta_adlib,fbx_4974943585c5ca,36.99,PASS_EXACT_CLEAN,True,"C,D",Exact #01B grey-emery teal-core sponge cleaning bathroom rack,556df370e070,False
+377,16,F,meta_adlib_fbx_5110dfdfb0f09f.mp4,meta_adlib,fbx_5110dfdfb0f09f,58.77,REJECT_WRONG_PRODUCT,False,,Unverified white pad wiping dark wall in frame 1,,False
+378,16,F,meta_adlib_fbx_511f15c1f2b087.mp4,meta_adlib,fbx_511f15c1f2b087,70.4,REJECT_WRONG_PRODUCT,False,,"Spray bottle and red scouring pad, wrong product",,False
+379,16,F,meta_adlib_fbx_61c71678b300f2.mp4,meta_adlib,fbx_61c71678b300f2,20.83,PASS_EXACT_CLEAN,True,"H,C,D,R",Exact #01B grey-emery teal-core sponge scrubbing sink faucet,dee3d6b0c240,True
+380,16,F,meta_adlib_fbx_672862a6bb419c.mp4,meta_adlib,fbx_672862a6bb419c,39.2,REJECT_WRONG_PRODUCT,False,,Yellow sponge 20-pack with baked Chinese captions,,False
+381,16,F,meta_adlib_fbx_7699ab209f9357.mp4,meta_adlib,fbx_7699ab209f9357,43.83,REJECT_WRONG_PRODUCT,False,,Black liquid bottle stain remover and white cloth,,False
+382,16,F,meta_adlib_fbx_85f657ec03e62b.mp4,meta_adlib,fbx_85f657ec03e62b,29.19,REJECT_WRONG_PRODUCT,False,,Yellow disposable sponge with baked Chinese subtitles,,False
+383,16,F,meta_adlib_fbx_984e72ebb50211.mp4,meta_adlib,fbx_984e72ebb50211,51.78,REJECT_WRONG_PRODUCT,False,,Yellow/red sponges on wall plus bottle corner overlays,,False
+384,16,F,meta_adlib_fbx_9f5640f536a207.mp4,meta_adlib,fbx_9f5640f536a207,56.57,REJECT_WRONG_PRODUCT,False,,"Yellow rubber gloves scrubbing kitchen pan, wrong product",,False
+385,17,F,meta_adlib_fbx_a41e1741763cf7.mp4,meta_adlib,fbx_a41e1741763cf7,100.47,PASS_EXACT_CLEAN,True,"D,R","Exact #01B scrubbing stainless pot lid, clean",9c6e3a9513a2,False
+386,17,F,meta_adlib_fbx_abe132efd0b328.mp4,meta_adlib,fbx_abe132efd0b328,36.63,REJECT_TEXT_OR_WATERMARK,False,,Baked subtitles hai/woh hai/clean across all frames,,False
+387,17,F,meta_adlib_fbx_b51f9b3e5ac326.mp4,meta_adlib,fbx_b51f9b3e5ac326,50.6,PASS_EXACT_CLEAN,True,"C,D,R",Exact #01B grey-emery teal-core sponge scrubbing faucet,5fd743cb3a36,False
+388,17,F,meta_adlib_fbx_b724221d4caa70.mp4,meta_adlib,fbx_b724221d4caa70,33.04,REJECT_WRONG_PRODUCT,False,,White cloth wiping faucet plus baked text overlay,,False
+389,17,F,meta_adlib_fbx_bc7df228ec6b8f.mp4,meta_adlib,fbx_bc7df228ec6b8f,93.6,PASS_EXACT_CLEAN,True,"H,C,R,S","Limescale glass hook plus exact #01B showcase, clean",9b0d36f0f463,False
+390,17,F,meta_adlib_fbx_bffc9da3cfab7e.mp4,meta_adlib,fbx_bffc9da3cfab7e,26.13,REJECT_WRONG_PRODUCT,False,,Green/yellow sponge with baked English TikTok captions,,False
+391,17,F,meta_adlib_fbx_c80419d8b2978e.mp4,meta_adlib,fbx_c80419d8b2978e,42.24,REJECT_WRONG_PRODUCT,False,,"Wet wipes packet wiping sink, wrong product",,False
+392,17,F,meta_adlib_fbx_c8c27c66d73472.mp4,meta_adlib,fbx_c8c27c66d73472,27.3,REJECT_WRONG_PRODUCT,False,,Yellow/green kitchen sponge plus branded teal logo sponge,,False
+393,17,F,meta_adlib_fbx_c960fd3e584456.mp4,meta_adlib,fbx_c960fd3e584456,50.11,REJECT_WRONG_PRODUCT,False,,Yellow sponge with baked Before and English captions,,False
+394,17,F,meta_adlib_fbx_ce25ba942dd596.mp4,meta_adlib,fbx_ce25ba942dd596,41.47,REJECT_WRONG_PRODUCT,False,,X99 liquid spray bottle plus Vietnamese text overlay,,False
+395,17,F,meta_adlib_fbx_d86fdb6cf2422f.mp4,meta_adlib,fbx_d86fdb6cf2422f,53.34,REJECT_WRONG_PRODUCT,False,,Green/yellow sponge with bottom-right product badge overlay,,False
+396,17,F,meta_adlib_fbx_dd53d4217d4d63.mp4,meta_adlib,fbx_dd53d4217d4d63,28.27,REJECT_TEXT_OR_WATERMARK,True,,"Exact #01B visible, but faint @handle watermark",,False
+397,17,F,meta_adlib_fbx_de9fe607f3da3a.mp4,meta_adlib,fbx_de9fe607f3da3a,23.54,REJECT_TEXT_OR_WATERMARK,False,,Baked English subtitles across all three frames,,False
+398,17,F,meta_adlib_fbx_e1421f9bade3d0.mp4,meta_adlib,fbx_e1421f9bade3d0,50.13,REJECT_TEXT_OR_WATERMARK,True,,"Exact #01B form, but dark brand logo on sponge",,False
+399,17,F,meta_adlib_fbx_e6f61a1d66f320.mp4,meta_adlib,fbx_e6f61a1d66f320,85.3,REJECT_WRONG_PRODUCT,False,,"Foggy glass and unverified teal-faced block, no emery",,False
+400,17,F,meta_adlib_fbx_f3ed8ff77e586e.mp4,meta_adlib,fbx_f3ed8ff77e586e,85.31,REJECT_WRONG_PRODUCT,False,,Duplicate of #399; foggy unverified teal-faced block,,False
+401,17,F,meta_adlib_fbx_fec785520833f4.mp4,meta_adlib,fbx_fec785520833f4,31.23,PASS_EXACT_CLEAN,True,"H,C,D",Dirty limescale mirror hook plus exact #01B scrubbing,2b6f43783dc1,False
+402,17,F,tt_aff_7718671525616012552.mp4,tt_aff,7718671525616012552,31.63,PASS_EXACT_CLEAN,True,"C,S","Crisp 3-pack exact #01B unboxing and showcase, clean",1440a718cd29,False
+403,17,F,tt_aff_7719396299405036808.mp4,tt_aff,7719396299405036808,23.87,REJECT_TEXT_OR_WATERMARK,True,,"Exact #01B visible, but yellow Vietnamese caption box",,False
+404,17,F,tt_aff_7719398898795629876.mp4,tt_aff,7719398898795629876,55.87,REJECT_TEXT_OR_WATERMARK,True,,"Exact #01B visible, but Vietnamese captions all frames",,False
+405,17,F,tt_aff_7720242909496298804.mp4,tt_aff,7720242909496298804,29.02,PASS_EXACT_CLEAN,True,"C,S","Exact #01B 3-piece showcase in presenter hands, clean",abf9205ff472,False
+406,17,F,tt_aff_7720304869738876180.mp4,tt_aff,7720304869738876180,47.44,PASS_EXACT_CLEAN,True,"C,S",Macro unboxing and texture close-up of exact #01B,257e2df60191,False
+407,17,F,tt_aff_7720441664464112904.mp4,tt_aff,7720441664464112904,33.87,REJECT_TEXT_OR_WATERMARK,True,,"Exact #01B visible, but small baked text frame 1",,False
+408,17,F,tt_aff_7720466507184262408.mp4,tt_aff,7720466507184262408,16.83,PASS_EXACT_CLEAN,True,"C,S","Textbook 4-pack exact #01B close-up in hands, clean",07ea8a67968f,False
+409,18,F,yt_global_5eeD1SPlsdQ.mp4,yt_global,5eeD1SPlsdQ,31.45,REJECT_WRONG_PRODUCT,False,,"Mr. Clean Magic Eraser TV commercial, wrong product",,False
+410,18,F,yt_global_i0ACd0FCSRk.mp4,yt_global,i0ACd0FCSRk,50.12,REJECT_WRONG_PRODUCT,False,,Unrelated clean shower tour with green cloth,,False
+411,18,F,yt_global_jAMjNLVioFg.mp4,yt_global,jAMjNLVioFg,14.13,REJECT_WRONG_PRODUCT,False,,All-white melamine eraser ad with cropped text/borders,,False

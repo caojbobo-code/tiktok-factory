@@ -1,0 +1,316 @@
+{
+  "sku": "bathroom_magic_eraser_vn",
+  "total_rescreened": 411,
+  "used_4080_vlm": false,
+  "reviewer_count": 6,
+  "grade_counts": {
+    "REJECT_WRONG_PRODUCT": 352,
+    "REJECT_TEXT_OR_WATERMARK": 27,
+    "PASS_PAIN_HOOK_ONLY": 4,
+    "PASS_EXACT_CLEAN": 25,
+    "REJECT_UNUSABLE": 3
+  },
+  "exact_01b_seen_total": 42,
+  "exact_01b_by_grade": {
+    "REJECT_TEXT_OR_WATERMARK": 17,
+    "PASS_EXACT_CLEAN": 25
+  },
+  "pass_exact_clean_raw_count": 25,
+  "pass_exact_clean_unique_sources": 24,
+  "pass_exact_clean_binary_dups": 1,
+  "pass_exact_platforms": {
+    "fm_seed": 13,
+    "meta_adlib": 7,
+    "tt_aff": 4
+  },
+  "pass_pain_hook_only_raw_count": 4,
+  "pass_pain_hook_only_unique_sources": 4,
+  "pass_pain_platforms": {
+    "fm_seed": 4
+  },
+  "usable_total_unique_videos": 28,
+  "usable_ratio_exact_clean": 0.0584,
+  "usable_ratio_including_pain_hooks": 0.0681,
+  "estimated_clean_shots_exact_only": 70,
+  "estimated_clean_shots_including_pain_hooks": 74,
+  "estimated_shots_by_role": {
+    "H": 9,
+    "C": 21,
+    "D": 19,
+    "R": 16,
+    "S": 9
+  },
+  "sop_library_min_per_sku": {
+    "H": 12,
+    "C": 8,
+    "D": 16,
+    "R": 10,
+    "K": 8,
+    "S": 6,
+    "total": 60,
+    "distinct_sources": 12
+  },
+  "verified_exact_dir": "E:\\TK_Video_Factory_V2\\02_verified_raw\\bathroom_magic_eraser_vn",
+  "verified_pain_dir": "E:\\TK_Video_Factory_V2\\02_verified_raw\\bathroom_magic_eraser_vn\\_pain_hooks_only",
+  "pass_exact_videos": [
+    {
+      "idx": 77,
+      "filename": "fm_seed_7556104065147522325.mp4",
+      "platform": "fm_seed",
+      "dur": 52.97,
+      "roles": "H,C,D,R,K,S",
+      "dup": false,
+      "note": "Exact #01B teal-core emery block (grey+white faces), clean"
+    },
+    {
+      "idx": 223,
+      "filename": "fm_seed_7702451514031295765.mp4",
+      "platform": "fm_seed",
+      "dur": 31.53,
+      "roles": "C,D,R",
+      "dup": false,
+      "note": "Exact dual-sided grey-emery teal-core #01B on faucet, clean"
+    },
+    {
+      "idx": 229,
+      "filename": "fm_seed_7702690655491067157.mp4",
+      "platform": "fm_seed",
+      "dur": 23.43,
+      "roles": "H,D,R",
+      "dup": false,
+      "note": "Exact dual-sided #01B scrubbing crusty limescale faucet, clean"
+    },
+    {
+      "idx": 279,
+      "filename": "fm_seed_7707964658275110162.mp4",
+      "platform": "fm_seed",
+      "dur": 25.83,
+      "roles": "C,D,R",
+      "dup": false,
+      "note": "Exact dual-sided grey-emery bright-teal #01B on faucet, clean"
+    },
+    {
+      "idx": 289,
+      "filename": "fm_seed_7709329531361824021.mp4",
+      "platform": "fm_seed",
+      "dur": 38.45,
+      "roles": "C,D,R",
+      "dup": false,
+      "note": "Exact #01B dual-sided grey/teal cleaning chrome rail, clean"
+    },
+    {
+      "idx": 290,
+      "filename": "fm_seed_7709332833268944148.mp4",
+      "platform": "fm_seed",
+      "dur": 43.68,
+      "roles": "C,D,R",
+      "dup": false,
+      "note": "Exact #01B dual-sided grey/teal cleaning chrome rail, clean"
+    },
+    {
+      "idx": 293,
+      "filename": "fm_seed_7709492110050839828.mp4",
+      "platform": "fm_seed",
+      "dur": 39.94,
+      "roles": "C,D,R",
+      "dup": false,
+      "note": "Exact #01B two blocks scrubbing rusty chrome bar, clean"
+    },
+    {
+      "idx": 294,
+      "filename": "fm_seed_7709492130577681684.mp4",
+      "platform": "fm_seed",
+      "dur": 34.87,
+      "roles": "C,D,R",
+      "dup": false,
+      "note": "Exact #01B two blocks scrubbing chrome rod, clean"
+    },
+    {
+      "idx": 295,
+      "filename": "fm_seed_7709720837565189397.mp4",
+      "platform": "fm_seed",
+      "dur": 57.37,
+      "roles": "C,D,R",
+      "dup": false,
+      "note": "Exact #01B clear 5-layer profile scrubbing rusty bar, clean"
+    },
+    {
+      "idx": 299,
+      "filename": "fm_seed_7710208154797165831.mp4",
+      "platform": "fm_seed",
+      "dur": 41.24,
+      "roles": "C,D,S",
+      "dup": false,
+      "note": "Exact #01B on faucet, table two-pack, and wheel, clean"
+    },
+    {
+      "idx": 318,
+      "filename": "fm_seed_7712087279203847445.mp4",
+      "platform": "fm_seed",
+      "dur": 64.2,
+      "roles": "C,D,R,S",
+      "dup": false,
+      "note": "Exact #01B two blocks cleaning bathroom faucet, super clean"
+    },
+    {
+      "idx": 352,
+      "filename": "fm_seed_7720566386254204166.mp4",
+      "platform": "fm_seed",
+      "dur": 32.87,
+      "roles": "D,R",
+      "dup": false,
+      "note": "Exact #01B dual-sided grey/teal scrubbing bathroom faucet, clean"
+    },
+    {
+      "idx": 354,
+      "filename": "fm_seed_7720630931865734408.mp4",
+      "platform": "fm_seed",
+      "dur": 17.97,
+      "roles": "C,D,S",
+      "dup": false,
+      "note": "Exact #01B two blocks on bathroom faucet, super clean"
+    },
+    {
+      "idx": 368,
+      "filename": "meta_adlib_fbx_2dcdffc7ed855c.mp4",
+      "platform": "meta_adlib",
+      "dur": 20.83,
+      "roles": "H,C,D,R",
+      "dup": false,
+      "note": "Exact #01B grey-emery teal-core sponge scrubbing glass shelf"
+    },
+    {
+      "idx": 369,
+      "filename": "meta_adlib_fbx_2f6c49a2426e0d.mp4",
+      "platform": "meta_adlib",
+      "dur": 35.1,
+      "roles": "C,D,R,S",
+      "dup": false,
+      "note": "Exact #01B grey-emery teal-core sponge cleaning bathroom mirror"
+    },
+    {
+      "idx": 376,
+      "filename": "meta_adlib_fbx_4974943585c5ca.mp4",
+      "platform": "meta_adlib",
+      "dur": 36.99,
+      "roles": "C,D",
+      "dup": false,
+      "note": "Exact #01B grey-emery teal-core sponge cleaning bathroom rack"
+    },
+    {
+      "idx": 379,
+      "filename": "meta_adlib_fbx_61c71678b300f2.mp4",
+      "platform": "meta_adlib",
+      "dur": 20.83,
+      "roles": "H,C,D,R",
+      "dup": true,
+      "note": "Exact #01B grey-emery teal-core sponge scrubbing sink faucet"
+    },
+    {
+      "idx": 385,
+      "filename": "meta_adlib_fbx_a41e1741763cf7.mp4",
+      "platform": "meta_adlib",
+      "dur": 100.47,
+      "roles": "D,R",
+      "dup": false,
+      "note": "Exact #01B scrubbing stainless pot lid, clean"
+    },
+    {
+      "idx": 387,
+      "filename": "meta_adlib_fbx_b51f9b3e5ac326.mp4",
+      "platform": "meta_adlib",
+      "dur": 50.6,
+      "roles": "C,D,R",
+      "dup": false,
+      "note": "Exact #01B grey-emery teal-core sponge scrubbing faucet"
+    },
+    {
+      "idx": 389,
+      "filename": "meta_adlib_fbx_bc7df228ec6b8f.mp4",
+      "platform": "meta_adlib",
+      "dur": 93.6,
+      "roles": "H,C,R,S",
+      "dup": false,
+      "note": "Limescale glass hook plus exact #01B showcase, clean"
+    },
+    {
+      "idx": 401,
+      "filename": "meta_adlib_fbx_fec785520833f4.mp4",
+      "platform": "meta_adlib",
+      "dur": 31.23,
+      "roles": "H,C,D",
+      "dup": false,
+      "note": "Dirty limescale mirror hook plus exact #01B scrubbing"
+    },
+    {
+      "idx": 402,
+      "filename": "tt_aff_7718671525616012552.mp4",
+      "platform": "tt_aff",
+      "dur": 31.63,
+      "roles": "C,S",
+      "dup": false,
+      "note": "Crisp 3-pack exact #01B unboxing and showcase, clean"
+    },
+    {
+      "idx": 405,
+      "filename": "tt_aff_7720242909496298804.mp4",
+      "platform": "tt_aff",
+      "dur": 29.02,
+      "roles": "C,S",
+      "dup": false,
+      "note": "Exact #01B 3-piece showcase in presenter hands, clean"
+    },
+    {
+      "idx": 406,
+      "filename": "tt_aff_7720304869738876180.mp4",
+      "platform": "tt_aff",
+      "dur": 47.44,
+      "roles": "C,S",
+      "dup": false,
+      "note": "Macro unboxing and texture close-up of exact #01B"
+    },
+    {
+      "idx": 408,
+      "filename": "tt_aff_7720466507184262408.mp4",
+      "platform": "tt_aff",
+      "dur": 16.83,
+      "roles": "C,S",
+      "dup": false,
+      "note": "Textbook 4-pack exact #01B close-up in hands, clean"
+    }
+  ],
+  "pass_pain_videos": [
+    {
+      "idx": 16,
+      "filename": "fm_seed_7130009766729911558.mp4",
+      "platform": "fm_seed",
+      "dur": 15.81,
+      "dup": false,
+      "note": "Clean limescale-streaked shower glass pain hook, no product/text"
+    },
+    {
+      "idx": 17,
+      "filename": "fm_seed_7144095639373090091.mp4",
+      "platform": "fm_seed",
+      "dur": 58.3,
+      "dup": false,
+      "note": "Clean heavy limescale haze on green-tile shower glass"
+    },
+    {
+      "idx": 20,
+      "filename": "fm_seed_7160759527137234218.mp4",
+      "platform": "fm_seed",
+      "dur": 50.3,
+      "dup": false,
+      "note": "Clean heavy limescale crust around faucet base, no text"
+    },
+    {
+      "idx": 317,
+      "filename": "fm_seed_7712002650073566516.mp4",
+      "platform": "fm_seed",
+      "dur": 33.04,
+      "dup": false,
+      "note": "Dirty stained bathroom tiles and shower hose, no text"
+    }
+  ]
+}

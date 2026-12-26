@@ -1,0 +1,127 @@
+{
+  "date": "2026-12-25",
+  "generated": "2026-12-26T09:13:52",
+  "shop": "Kim Cát Tâm Điện",
+  "compass_range": "2026/12/25 - 2026/12/25",
+  "gmv": 503630.0,
+  "orders": 14.0,
+  "aov": 35974,
+  "ad_cost": 293072,
+  "ad_cost_prorated_ref": null,
+  "ad_revenue": 505456,
+  "ad_roi": 1.72,
+  "affiliate_comm": null,
+  "affiliate_rate_used": null,
+  "platform_fee": 142726,
+  "cogs_est": 136736,
+  "net_profit_est": null,
+  "net_profit_is_pre_cogs": false,
+  "missing_components": [
+    "affiliate_comm"
+  ],
+  "notes": [
+    "ad cost EXACT from post_overview_stat daily series (2026-12-25)",
+    "affiliate_comm missing (compass yday affiliate_video_gmv or 7d aff_rate unavailable -> kept None, not coerced to 0)",
+    "platform_fee = GMV×20% (blend of 19%/21.5%) + 3,000₫/order",
+    "COGS from landed-cost/price ratio 27.15% of 9 costed SKUs",
+    "net_profit_est kept None due to missing components: ['affiliate_comm']",
+    "ORD_20261226_010 ② reconciled: Compass DOM 19,782,228₫ (Product Card +7514% spike, > 7d 4,289,001₫) quarantined to config/pnl_sanity_error_20261225_archive.json; restored exact post_shop_overview_stat closed-day truth 503,630₫ / 14 orders (sum of 12-19..12-25 == 4,289,001₫ exact)."
+  ],
+  "context": {
+    "home_7d": {
+      "gmv_7d": 4289001.0,
+      "customers_7d": 148.0,
+      "sku_orders_7d": 153.0,
+      "visitors_7d": 2171.0
+    },
+    "ads_dashboard": {
+      "range": "2026-12-19 - 2026-12-26",
+      "cost": 2935650.0,
+      "sku_orders": 151.0,
+      "revenue": 4546538.0,
+      "roi": 1.55,
+      "balance": null
+    },
+    "affiliate_7d": {
+      "aff_gmv_7d": null,
+      "aff_comm_7d": null,
+      "aff_units_7d": null,
+      "aff_refund_7d": null
+    },
+    "ads_daily": {
+      "2026-12-19": {
+        "cost": 944616.0,
+        "revenue": 1543959.0,
+        "ad_orders": 53.0,
+        "roi": 1.63,
+        "shop_gmv": 1454030.0,
+        "shop_orders": 54.0
+      },
+      "2026-12-20": {
+        "cost": 280996.0,
+        "revenue": 435977.0,
+        "ad_orders": 17.0,
+        "roi": 1.55,
+        "shop_gmv": 521643.0,
+        "shop_orders": 20.0
+      },
+      "2026-12-21": {
+        "cost": 263424.0,
+        "revenue": 371777.0,
+        "ad_orders": 14.0,
+        "roi": 1.41,
+        "shop_gmv": 450516.0,
+        "shop_orders": 19.0
+      },
+      "2026-12-22": {
+        "cost": 267710.0,
+        "revenue": 323303.0,
+        "ad_orders": 12.0,
+        "roi": 1.21,
+        "shop_gmv": 337460.0,
+        "shop_orders": 14.0
+      },
+      "2026-12-23": {
+        "cost": 280346.0,
+        "revenue": 216844.0,
+        "ad_orders": 8.0,
+        "roi": 0.77,
+        "shop_gmv": 252912.0,
+        "shop_orders": 9.0
+      },
+      "2026-12-24": {
+        "cost": 333140.0,
+        "revenue": 687786.0,
+        "ad_orders": 23.0,
+        "roi": 2.06,
+        "shop_gmv": 768810.0,
+        "shop_orders": 32.0
+      },
+      "2026-12-25": {
+        "cost": 293072.0,
+        "revenue": 505456.0,
+        "ad_orders": 13.0,
+        "roi": 1.72,
+        "shop_gmv": 503630.0,
+        "shop_orders": 14.0
+      },
+      "2026-12-26": {
+        "cost": 272346.0,
+        "revenue": 461435.0,
+        "ad_orders": 11.0,
+        "roi": 1.69
+      },
+      "2026-12-18": {
+        "shop_gmv": 1746483.0,
+        "shop_orders": 64.0
+      }
+    },
+    "today_live": {
+      "cost": 272346.0,
+      "revenue": 461435.0,
+      "ad_orders": 11.0,
+      "roi": 1.69,
+      "date": "2026-12-26"
+    }
+  }
+}
