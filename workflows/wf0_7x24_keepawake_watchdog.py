@@ -378,6 +378,7 @@ def _run_zero_token_crons(py: str, allowed_jobs: set[str] | None = None) -> list
         ("wf3g_vip_repeat_binder", [(15, 5)], 12, [py, "-u", str(ROOT / "workflows/wf3g_vip_proven_repeat_binder.py"), "--send-existing-im", "--max-send", "10", "--apply", "--cdp-port", "9223"], r"wf3g_vip_proven_repeat_binder\.py"),
         ("wf3e_fastmoss_creators", [(15, 15)], 12, [py, "-u", str(ROOT / "workflows/wf3e_fastmoss_creator_asset_builder.py"), "--cdp-port", "9222", "--max-pages", "2"], r"wf3e_fastmoss_creator_asset_builder\.py"),
         ("wf3f_affiliate_zalo", [(9, 35), (12, 35), (15, 35), (18, 35)], 15, [py, "-u", str(ROOT / "workflows/wf3f_affiliate_zalo_harvester.py"), "--cdp-port", "9223", "--max-inspect", "8"], r"wf3f_affiliate_zalo_harvester\.py"),
+        ("wf30_public_bio_zalo", [(8, 30), (14, 30)], 15, [py, "-u", str(ROOT / "workflows/wf30_koc_zalo_crm.py"), "--scan-bios", "--limit", "120", "--workers", "4"], r"wf30_koc_zalo_crm\.py.*--scan-bios"),
         ("wf22_daily_excel", [(18, 30)], 12, [py, "-u", str(ROOT / "workflows/wf22_standalone_cod_scout.py"), "--export-excel"], r"wf22_standalone_cod_scout\.py.*--export-excel"),
         ("wf27b_multicat_virals", [(19, 30)], 15, [py, "-u", str(ROOT / "workflows/wf27b_multicat_viral_harvester.py"), "--download-seeds"], r"wf27b_multicat_viral_harvester\.py"),
         ("wf27_video_asset_backfill", [(20, 0)], 15, [py, "-u", str(ROOT / "workflows/wf27_video_asset_iteration_engine.py"), "--pull-live", "--cdp-port", "9222"], r"wf27_video_asset_iteration_engine\.py"),

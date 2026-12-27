@@ -2263,6 +2263,11 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn("WHEN source LIKE '%fm_orig_%' THEN 0", wf31_src)
         self.assertIn("[SKIP/POST_CLICK]", wf31_src)
 
+        wf30_src = (ROOT / "workflows" / "wf30_koc_zalo_crm.py").read_text(encoding="utf-8")
+        self.assertIn("CASE WHEN source LIKE '%fm_orig_%' THEN 0 ELSE 1 END", wf30_src)
+        wf0_src = (ROOT / "workflows" / "wf0_7x24_keepawake_watchdog.py").read_text(encoding="utf-8")
+        self.assertIn("wf30_public_bio_zalo", wf0_src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

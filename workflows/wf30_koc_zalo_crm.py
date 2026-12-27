@@ -816,8 +816,9 @@ def scan_public_bios(conn: sqlite3.Connection, limit: int = 500, workers: int = 
     where = "" if force else "WHERE (bio_scanned_at = '' OR bio_scanned_at IS NULL)"
     rows = conn.execute(
         f"""SELECT handle_lower, handle FROM creators {where}
-            ORDER BY CASE tier WHEN 'S' THEN 1 WHEN 'A' THEN 2 WHEN 'B' THEN 3 WHEN 'C' THEN 4 ELSE 5 END,
-                     gmv_vnd DESC, units_sold DESC
+            ORDER BY CASE WHEN source LIKE '%fm_orig_%' THEN 0 ELSE 1 END,
+                     CASE tier WHEN 'S' THEN 1 WHEN 'A' THEN 2 WHEN 'B' THEN 3 WHEN 'C' THEN 4 ELSE 5 END,
+                     units_sold DESC, gmv_vnd DESC
             LIMIT ?""",
         (limit,),
     ).fetchall()
