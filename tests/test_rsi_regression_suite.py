@@ -208,7 +208,8 @@ class TestZaloAntiSpamAndLinkMatching(unittest.TestCase):
         self.assertEqual(wf3h.B_UNLIMITED_LEVELS, ["0 级", "1 级", "2 级", "3 级", "4 级"])
         for cfg in wf3h.B_NOSAMPLE_SKUS:
             self.assertEqual(cfg["std_comm"], 15)
-            self.assertEqual(cfg["ads_comm"], 7)
+            expected_ads = 5 if cfg.get("is_new_sku") else 7
+            self.assertEqual(cfg["ads_comm"], expected_ads)
 
     def test_19_b_shop_stability_no_phantom_wf19d_or_legacy_wf31_collision(self):
         # 1) All historical zero-active WF19 boost files must be marked guard_completed so 9222 never flashes tabs!
@@ -2189,6 +2190,61 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertNotIn("is_free_sample_auto_review: true", gncn_src)
         prio = gncn._build_c_shop_priority_handles(set(), limit=50)
         self.assertGreater(len(prio), 20)
+
+    def test_71_wf3i_6sku_poach_first_then_high_sales_15_5(self):
+        """Boss directive (2026-12-27 13:49):
+        1) Phase 1 original-shop poaching enforces std_comm = orig + 2..5% (+5% Ads), ZERO free sample,
+           Big-Team 5,000m² Bình Dương warehouse copy, and strict C-shop anti-association (0 Kim Cát words, 0 Ads touch).
+        2) Phase 2 high-sales relevant creators enforce exact 15%+5% with manual-review-only Free Sample.
+        3) WF3H new SKUs align to 15%+5% manual-only Free Sample."""
+        import wf3e_fastmoss_6sku_original_creators as wf3e
+        import wf3i_6sku_poach_and_scale as wf3i
+        import wf3h_b_nosample_daily_wave as wf3h
+
+        # 6 benchmark SKUs present in harvester
+        codes = [s["code"] for s in wf3e.SIX_SKU_BENCHMARKS]
+        self.assertEqual(set(codes), {"#N8", "#06", "#04", "#01B", "#07", "#14"})
+
+        # Phase 1 commission math strictly +2..+5% over original + 5% Ads
+        for orig in (8, 10, 11, 15):
+            p_std, p_ads = wf3i.compute_poach_commission(orig)
+            self.assertGreaterEqual(p_std - orig, 2)
+            self.assertLessEqual(p_std - orig, 5)
+            self.assertEqual(p_ads, 5)
+
+        # Phase 1 & Phase 2 copy: <=495 chars, zero truncation, big-team wording, strict C-shop anti-association
+        for code in codes:
+            mb = wf3i.build_phase1_poach_msg_vi(code, 10, 14, 5, "Kim Cát")
+            mc = wf3i.build_phase1_poach_msg_vi(code, 10, 14, 5, "Góc Nhà Của Nàng")
+            m2 = wf3i.build_phase2_freesample_msg_vi(code)
+            for m in (mb, mc, m2):
+                self.assertLessEqual(len(m), 495)
+                self.assertTrue(m.endswith("❤️"))
+                self.assertIn("Tổng kho", m)
+            self.assertIn("KHÔNG cần chờ mẫu", mb)
+            self.assertIn("KHÔNG cần chờ mẫu", mc)
+            self.assertNotIn("Kim Cát", mc)
+            self.assertIn("Góc Nhà Của Nàng", mc)
+            self.assertIn("TẶNG MẪU MIỄN PHÍ 0Đ", m2)
+            self.assertIn("15% chuẩn + 5% Ads", m2)
+
+        # Phase 2 constants & source-level guardrails
+        self.assertEqual(wf3i.PHASE2_STD_COMM, 15)
+        self.assertEqual(wf3i.PHASE2_ADS_COMM, 5)
+        wf3i_src = (ROOT / "workflows" / "wf3i_6sku_poach_and_scale.py").read_text(encoding="utf-8")
+        self.assertNotIn("is_free_sample_auto_review: true", wf3i_src)
+        self.assertIn("gncn.assert_safe_url", wf3i_src)
+        self.assertIn("conflict_check", wf3i_src)
+        self.assertIn("has_free_sample=False", wf3i_src)
+        self.assertGreaterEqual(wf3i_src.count("AbortController"), 2, "Every in-page fetch in WF3I must use AbortController timeout!")
+        self.assertIn("Promise.race([fetchPromise, watchdogPromise])", wf3i_src, "WF3I must race fetch against secsdk DOM-CAPTCHA watchdog!")
+        self.assertNotIn("await sleep(", wf3i_src, "WF3I must pace via Python time.sleep, NEVER in-JS sleep loops (avoids Chrome background-tab throttling)!")
+
+        # WF3H new SKUs aligned to 15%+5%
+        for s in wf3h.B_NOSAMPLE_SKUS:
+            if s.get("is_new_sku"):
+                self.assertEqual(s["std_comm"], 15)
+                self.assertEqual(s["ads_comm"], 5)
 
 
 if __name__ == "__main__":

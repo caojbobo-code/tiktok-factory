@@ -56,73 +56,73 @@ B_NOSAMPLE_SKUS: list[dict[str, Any]] = [
     {
         "pid": "1739227277968115086",
         "sku": "nano_hair_remover_vn",
-        "name_zh": "#N8 纳米玻璃脱毛器 (15%+7%免费寄样·手动审核·2x急补)",
-        "plan_prefix": "B_NewFS15_7_Nano",
+        "name_zh": "#N8 纳米玻璃脱毛器 (15%+5%免费寄样·手动审核·2x急补)",
+        "plan_prefix": "B_NewFS15_5_Nano",
         "std_comm": 15,
-        "ads_comm": 7,
+        "ads_comm": 5,
         "free_sample": True,
         "is_new_sku": True,
         "weight": 2,
         "keywords": ["đá tẩy lông", "tẩy lông nano", "triệt lông", "body care", "dưỡng da body"],
         "msg_vi": (
-            "Chào {{user_name}}! Thấy kênh bạn review làm đẹp & chăm sóc body rất xịn!\n"
-            "Shop Kim Cát (kho Bình Dương) TẶNG MẪU MIỄN PHÍ 0Đ mã Đá Tẩy Lông Thủy Tinh Nano:\n"
-            "• Hoa hồng 22% (15% chuẩn + 7% Ads) + giá sale 50% + Freeship cực dễ chốt đơn.\n"
-            "• Bấm đăng ký nhận mẫu miễn phí ngay trên TikTok Shop & nhắn Zalo 0789.350.721 gửi @ID để shop ưu tiên duyệt mẫu + bơm Ads đẩy clip nha ❤️"
+            "Chào {{user_name}}! Đội ngũ Tổng kho 5.000m² Bình Dương (Shop Kim Cát) rất ấn tượng doanh số kênh bạn!\n"
+            "Team TẶNG MẪU MIỄN PHÍ 0Đ mã Đá Tẩy Lông Thủy Tinh Nano:\n"
+            "• Hoa hồng 20% (15% chuẩn + 5% Ads GMV Max) + giá sale 50% + Freeship cực dễ chốt đơn.\n"
+            "• Bấm nhận mẫu 0Đ trên TikTok Shop & nhắn Zalo 0789.350.721 gửi @ID để team duyệt mẫu ưu tiên + bơm Ads đẩy clip ❤️"
         ),
     },
     {
         "pid": "1739046694427854222",
         "sku": "volume_magic_comb_vn",
-        "name_zh": "#06 透灰双层高颅顶魔力梳 (15%+7%免费寄样·手动审核·2x急补)",
-        "plan_prefix": "B_NewFS15_7_Luoc",
+        "name_zh": "#06 透灰双层高颅顶魔力梳 (15%+5%免费寄样·手动审核·2x急补)",
+        "plan_prefix": "B_NewFS15_5_Luoc",
         "std_comm": 15,
-        "ads_comm": 7,
+        "ads_comm": 5,
         "free_sample": True,
         "is_new_sku": True,
         "weight": 2,
         "keywords": ["lược gỡ rối", "lược tạo phồng", "tóc bết", "chăm sóc tóc", "tóc đẹp"],
         "msg_vi": (
-            "Chào {{user_name}}! Thấy kênh bạn làm clip tóc đẹp & lược tạo phồng cực hút view!\n"
-            "Shop Kim Cát (kho Bình Dương) TẶNG MẪU MIỄN PHÍ 0Đ mã Lược Tạo Phồng Chân Tóc 2 Tầng:\n"
-            "• Hoa hồng 22% (15% chuẩn + 7% Ads) + giá sale 50% chỉ 44K/cây, 70K/2 cây + Freeship.\n"
-            "• Bấm đăng ký nhận mẫu 0Đ ngay trên TikTok Shop & nhắn Zalo 0789.350.721 gửi @ID để shop duyệt mẫu ưu tiên + bơm Ads đẩy clip nha ❤️"
+            "Chào {{user_name}}! Đội ngũ Tổng kho 5.000m² Bình Dương (Shop Kim Cát) thấy kênh bạn làm clip tóc cực hút view!\n"
+            "Team TẶNG MẪU MIỄN PHÍ 0Đ mã Lược Tạo Phồng Chân Tóc 2 Tầng:\n"
+            "• Hoa hồng 20% (15% chuẩn + 5% Ads GMV Max) + giá sale 50% chỉ 42K-70K + Freeship.\n"
+            "• Bấm nhận mẫu 0Đ & nhắn Zalo 0789.350.721 gửi @ID để team duyệt ưu tiên + bơm Ads đẩy clip ❤️"
         ),
     },
     {
         "pid": "1739046218178463118",
         "sku": "bathroom_magic_eraser_vn",
-        "name_zh": "#01B 浴室玻璃水垢魔力擦 (15%+7%免费寄样·手动审核·2x放量)",
-        "plan_prefix": "B_NewFS15_7_Canxi",
+        "name_zh": "#01B 浴室玻璃水垢魔力擦 (15%+5%免费寄样·手动审核·2x放量)",
+        "plan_prefix": "B_NewFS15_5_Canxi",
         "std_comm": 15,
-        "ads_comm": 7,
+        "ads_comm": 5,
         "free_sample": True,
         "is_new_sku": True,
         "weight": 2,
         "keywords": ["tẩy cặn canxi", "vệ sinh kính", "dọn nhà tắm", "mẹo vặt nhà cửa"],
         "msg_vi": (
-            "Chào {{user_name}}! Thấy kênh bạn quay clip dọn nhà tắm/tẩy cặn canxi cực nét!\n"
-            "Shop Kim Cát (kho Bình Dương) TẶNG MẪU MIỄN PHÍ 0Đ mã Mút Chà Cặn Canxi Kính 2 Mặt:\n"
-            "• Hoa hồng 22% (15% chuẩn + 7% Ads GMV Max) + giá sale 50% (17.9K-49K) + Freeship.\n"
-            "• Bấm đăng ký nhận mẫu miễn phí ngay & nhắn Zalo 0789.350.721 gửi @ID để ưu tiên duyệt mẫu + hỗ trợ ngân sách Ads đẩy clip nha ❤️"
+            "Chào {{user_name}}! Đội ngũ Tổng kho 5.000m² Bình Dương (Shop Kim Cát) thấy kênh bạn quay clip dọn nhà cực nét!\n"
+            "Team TẶNG MẪU MIỄN PHÍ 0Đ mã Mút Chà Cặn Canxi Kính 2 Mặt:\n"
+            "• Hoa hồng 20% (15% chuẩn + 5% Ads GMV Max) + giá sale 50% (31K-64K) + Freeship.\n"
+            "• Bấm nhận mẫu 0Đ & nhắn Zalo 0789.350.721 gửi @ID để duyệt mẫu ưu tiên + hỗ trợ quỹ Ads đẩy clip ❤️"
         ),
     },
     {
         "pid": "1739046736000812430",
         "sku": "pu_lotion_applicator_vn",
-        "name_zh": "#04 超大号PU身体乳涂抹扑 (15%+7%免费寄样·手动审核·2x急补)",
-        "plan_prefix": "B_NewFS15_7_MutPU",
+        "name_zh": "#04 超大号PU身体乳涂抹扑 (15%+5%免费寄样·手动审核·2x急补)",
+        "plan_prefix": "B_NewFS15_5_MutPU",
         "std_comm": 15,
-        "ads_comm": 7,
+        "ads_comm": 5,
         "free_sample": True,
         "is_new_sku": True,
         "weight": 2,
         "keywords": ["mút thoa kem body", "kem dưỡng thể", "chăm sóc da body", "body care", "skincare body"],
         "msg_vi": (
-            "Chào {{user_name}}! Thấy kênh bạn làm clip dưỡng da body & chống nắng rất cuốn!\n"
-            "Shop Kim Cát (kho Bình Dương) TẶNG MẪU MIỄN PHÍ 0Đ mã Mút Da PU Cỡ Đại Thoa Kem Body (không hút kem):\n"
-            "• Hoa hồng 22% (15% chuẩn + 7% Ads GMV Max) + giá sale 50% + Freeship siêu dễ chốt.\n"
-            "• Bấm đăng ký nhận mẫu 0Đ ngay & nhắn Zalo 0789.350.721 gửi @ID để ưu tiên duyệt mẫu + bơm quỹ Ads đẩy clip nha ❤️"
+            "Chào {{user_name}}! Đội ngũ Tổng kho 5.000m² Bình Dương (Shop Kim Cát) thấy kênh bạn làm clip skincare body rất cuốn!\n"
+            "Team TẶNG MẪU MIỄN PHÍ 0Đ mã Mút Da PU Cỡ Đại Thoa Kem Body (không hút kem):\n"
+            "• Hoa hồng 20% (15% chuẩn + 5% Ads GMV Max) + giá sale 50% + Freeship siêu dễ chốt.\n"
+            "• Bấm nhận mẫu 0Đ & nhắn Zalo 0789.350.721 gửi @ID để duyệt mẫu ưu tiên + bơm quỹ Ads đẩy clip ❤️"
         ),
     },
     {
