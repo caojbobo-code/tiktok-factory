@@ -273,14 +273,11 @@ def run_outreach_wave(max_creators: int = 25, pace_sec: float = 2.5) -> dict[str
     pool_p, rem_cnt = _pick_next_pool(invited)
     cmd = [
         sys.executable, "-u", str(ROOT / "workflows" / "gncn_affiliate_and_zalo_outreach.py"),
-        "--mode", "target",
-        "--max-creators", str(min(25, max(5, max_creators))),
-        "--batch-size", str(min(25, max(5, max_creators))),
-        "--pace-sec", str(pace_sec),
+        "--mode", "target_turbo",
+        "--max-creators", str(min(50, max(10, max_creators))),
+        "--batch-size", str(min(50, max(10, max_creators))),
         "--plan-prefix", f"GNCN_AutoA_{datetime.now(VN_TZ).strftime('%m%d_%H')}",
     ]
-    if pool_p is not None:
-        cmd += ["--pool-json", str(pool_p)]
 
     proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
     led_after = gncn._load_ledger()

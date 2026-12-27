@@ -1097,9 +1097,392 @@ def run_open_collab_ads7(ads_comm: int = 7) -> dict:
     return res
 
 
+def _build_c_shop_priority_handles(already_lower: set[str], limit: int = 450) -> list[str]:
+    """Build highest-ROI uninvited creator handle queue for C店 6-SKU Free-Sample Outreach:
+    1) ORD_20261227_001 60-creator 5M-20M₫ golden band + B-shop proven shooters
+    2) gncn_store_a_beauty_home_next150.json (Store A beauty+home GMV DESC)
+    3) gncn_store_a_wave4_high_gmv_250.json (Store A 5M-800M real shooters)
+    4) koc_zalo_crm.db Store A remaining GMV DESC"""
+    ordered: list[str] = []
+    seen = set(already_lower)
+
+    def _add(h: str) -> None:
+        clean = str(h or "").strip().lstrip("@")
+        low = clean.lower()
+        if clean and low not in seen:
+            seen.add(low)
+            ordered.append(clean)
+
+    # 1) ORD_20261227_001 curated 60 golden band CSV
+    csv_p = ROOT / "hq_command_bus" / "02_deliverables" / "ORD_20261227_001_60_sample_candidates.csv"
+    if csv_p.exists():
+        import csv as _csv
+        try:
+            with csv_p.open("r", encoding="utf-8-sig") as f:
+                for row in _csv.DictReader(f):
+                    _add(row.get("handle") or "")
+        except Exception:
+            pass
+
+    # 2) Store A beauty/home & wave4 high-GMV JSON pools
+    for fname in (
+        "gncn_store_a_beauty_home_next150.json",
+        "gncn_store_a_wave4_high_gmv_250.json",
+        "gncn_store_a_razor_top100.json",
+        "gncn_beauty_home_gmv_desc_pool.json",
+    ):
+        jp = ROOT / "config" / fname
+        if not jp.exists():
+            continue
+        try:
+            raw = json.loads(jp.read_text(encoding="utf-8"))
+            if isinstance(raw, dict):
+                for h in (raw.get("combined_priority_handles") or raw.get("fresh_top100_handles") or []):
+                    _add(h)
+                for row in (raw.get("creators") or []):
+                    if isinstance(row, dict):
+                        _add(row.get("handle") or "")
+        except Exception:
+            pass
+
+    # 3) CRM Store A remaining sorted by GMV DESC
+    try:
+        for row in load_store_a_top_creators(limit=500, prefer_lv0_4=False):
+            _add(row.get("handle") or "")
+    except Exception:
+        pass
+
+    eligible_30d, _ = outreach_dedup.filter_eligible_handles("c_shop", ordered)
+    return eligible_30d[:limit]
+
+
+def run_target_outreach_turbo_api(
+    target_total: int = 200,
+    batch_size: int = 50,
+    std_comm: int = 15,
+    ads_comm: int = 7,
+    plan_prefix: str = "GNCN_6SKU_FS",
+) -> dict:
+    """High-reliability in-page API 6-SKU Free-Sample (Manual Review) Target Outreach on C店 Hubstudio.
+    STRICT L0 GUARDRAILS:
+      - Hubstudio dynamic CDP ONLY (never touches B店 9222/9223).
+      - ZERO Ad Account touch (`assert_safe_url` on every navigation).
+      - `free_sample_rule: {has_free_sample: true, is_free_sample_auto_review: false}` (Boss approves every sample!).
+      - Calm human pacing + instant CAPTCHA stop + `conflict_check` 0-overwrite + 30d dedup."""
+    live_items = _get_live_gncn_pids()
+    pids = [x["product_id"] for x in live_items]
+    if not pids:
+        raise RuntimeError("config/gncn_shop_registry.json 中尚无已上架的 product_id！")
+
+    ledger = _load_ledger()
+    already_lower = {str(h).strip().lstrip("@").lower() for h in ledger.get("invited_handles", []) if h}
+    priority_handles = _build_c_shop_priority_handles(already_lower, limit=450)
+    print(f"[GNCN TURBO_API] 6-SKU PIDs={len(pids)} | AlreadyInvited={len(already_lower)} | PriorityStoreAPool={len(priority_handles)}", flush=True)
+
+    port = detect_hubstudio_cdp_port()
+    sid = "7495154641057121753"
+    results: list[dict] = []
+    total_sent = 0
+    quota_before: dict = {}
+    quota_after: dict = {}
+    captcha_hit = False
+
+    with sync_playwright() as p:
+        br = p.chromium.connect_over_cdp(f"http://127.0.0.1:{port}", timeout=20000)
+        ctx = br.contexts[0]
+        pg = ctx.new_page()
+        pg.set_viewport_size({"width": 1440, "height": 900})
+        try:
+            home_url = f"https://affiliate.tiktok.com/platform/homepage?shop_region=VN&shop_id={sid}"
+            assert_safe_url(home_url)
+            pg.goto(home_url, wait_until="domcontentloaded", timeout=40000)
+            pg.wait_for_timeout(4500)
+            assert_safe_url(pg.url)
+            if "login" in (pg.url or "").lower():
+                raise RuntimeError("Hubstudio C店登录失效，请先重新登录！")
+            if pg.evaluate("() => (document.body.innerText||'').includes('请完成下列验证后继续') || (document.body.innerText||'').includes('拖动滑块')"):
+                return {"ok": False, "captcha": True, "sent": 0, "note": "C店入口存在滑块，已安全停手"}
+
+            # 1) Read live C-shop remaining quota before sending
+            q_before_raw = pg.evaluate(
+                """async (shopId) => {
+                    const q = `locale=zh-CN&language=zh-CN&oec_seller_id=${shopId}&user_language=zh-CN&shop_region=VN&aid=4331&app_name=i18n_ecom_alliance`;
+                    const r = await window.fetch('/api/v1/oec/affiliate/seller/quota/info?' + q, {
+                        method: 'POST', credentials: 'include', headers: {'content-type': 'application/json'}, body: '{}'
+                    });
+                    return await r.json();
+                }""",
+                sid,
+            )
+            quota_before = ((q_before_raw or {}).get("data") or {}).get("quota") or {}
+            max_q = int(quota_before.get("max_quota") or 500)
+            used_q = int(quota_before.get("used_num") or 0)
+            rem_q = max(0, max_q - used_q) if max_q > 0 else target_total
+            goal = min(int(target_total), rem_q) if max_q > 0 else int(target_total)
+            print(f"  [C店实时额度] used={used_q}/{max_q} | remaining={rem_q} |本轮目标={goal}", flush=True)
+            if goal <= 0:
+                return {"ok": True, "sent": 0, "quota_before": quota_before, "note": "C店 500 名额已全部用完"}
+
+            # 2) Run batches of up to batch_size (50) until goal reached or captcha hit
+            msg_vi = build_gncn_invite_msg_vi()
+            handle_cursor = 0
+            fallback_kws = ["đá tẩy lông", "lược tạo phồng", "mút thoa kem body", "tẩy cặn canxi", "bàn chải cọ khe", "dao bào rau củ", "skincare", "đồ gia dụng tiện ích"]
+            kw_idx = 0
+            base_b = sum(1 for x in ledger.get("target_batches", []) if x.get("sent"))
+            batch_no = 0
+
+            while total_sent < goal and batch_no < 8:
+                batch_no += 1
+                need = min(batch_size, goal - total_sent)
+                chunk_handles = priority_handles[handle_cursor:handle_cursor + max(need + 30, 80)]
+                handle_cursor += len(chunk_handles)
+                use_kw = fallback_kws[kw_idx % len(fallback_kws)] if not chunk_handles else ""
+                if not chunk_handles:
+                    kw_idx += 1
+                plan_name = f"{plan_prefix}_B{base_b + batch_no}_{datetime.now(VN_TZ).strftime('%m%d%H')}"[:30]
+                if batch_no > 1:
+                    time.sleep(random.uniform(10.0, 14.0))
+
+                print(f"\n>>> [C店 TURBO 批次 {batch_no}] {plan_name} | need={need} | exact_pool={len(chunk_handles)} | fallback_kw='{use_kw}'", flush=True)
+                res_js = pg.evaluate(
+                    """async (p) => {
+                        const q = `locale=zh-CN&language=zh-CN&oec_seller_id=${p.shop_id}&user_language=zh-CN&shop_region=VN&aid=4331&app_name=i18n_ecom_alliance`;
+                        const sleep = ms => new Promise(r => setTimeout(r, ms));
+                        const hasCap = () => {
+                            const t = (document.body && document.body.innerText) || '';
+                            return t.includes('请完成下列验证后继续') || t.includes('按住左边按钮拖动') || t.includes('拖动滑块');
+                        };
+                        async function postApi(path, bodyObj) {
+                            if (hasCap()) return {ok: false, captcha: true, code: -999, message: 'DOM CAPTCHA'};
+                            const r = await window.fetch(path + '?' + q, {
+                                method: 'POST', credentials: 'include',
+                                headers: {'content-type': 'application/json'},
+                                body: JSON.stringify(bodyObj || {})
+                            });
+                            const j = await r.json();
+                            const code = Number(j && j.code !== undefined ? j.code : -1);
+                            const msg = String((j && (j.message || j.msg)) || '');
+                            const cap = r.status === 429 || code === 10000 || /captcha|verify|risk|频繁|验证/i.test(msg) || hasCap();
+                            return {ok: r.ok && code === 0 && !cap, code, message: msg, captcha: cap, data: j};
+                        }
+
+                        const known = new Set(p.known_handles || []);
+                        const seenOec = new Set();
+                        const picked = [];
+                        let searched = 0;
+
+                        // Phase A: Resolve curated Store-A handles first
+                        for (const h of (p.handles || [])) {
+                            if (picked.length >= p.need) break;
+                            const low = String(h || '').trim().toLowerCase();
+                            if (!low || known.has(low)) continue;
+                            searched++;
+                            const sRes = await postApi('/api/v1/oec/affiliate/seller/invitation_group/search/creator', {
+                                query: low, size: 10, offset: 0, hasMore: true, need_live_permission: true
+                            });
+                            if (sRes.captcha) return {ok: false, captcha: true, message: sRes.message, searched};
+                            if (sRes.ok) {
+                                const cs = ((sRes.data || {}).data || {}).creators || [];
+                                const ex = cs.find(c => String(c.user_name || '').trim().toLowerCase() === low) || cs[0];
+                                if (ex && ex.creator_oec_id && !ex.is_creator_blocked_by_shop && !ex.is_privacy_user) {
+                                    const oid = String(ex.creator_oec_id);
+                                    const uname = String(ex.user_name || low).trim();
+                                    if (!seenOec.has(oid) && !known.has(uname.toLowerCase())) {
+                                        seenOec.add(oid);
+                                        picked.push({oec_id: oid, handle: uname});
+                                    }
+                                }
+                            }
+                            await sleep(750 + Math.floor(Math.random() * 450));
+                        }
+
+                        // Phase B: Top up remaining slots via native marketplace/find beauty+home pool if needed
+                        if (picked.length < p.need) {
+                            const queries = p.fallback_kw ? [p.fallback_kw, 'đá tẩy lông', 'lược tạo phồng', ''] : ['đá tẩy lông', 'lược tạo phồng', ''];
+                            for (const kw of queries) {
+                                if (picked.length >= p.need) break;
+                                let pgIdx = 0, skey = '', cursor = null;
+                                for (let step = 0; step < 8 && picked.length < p.need; step++) {
+                                    const pag = {size: 20, page: pgIdx};
+                                    if (skey) pag.search_key = skey;
+                                    if (cursor !== null && pgIdx > 0) pag.next_item_cursor = cursor;
+                                    const fRes = await postApi('/api/v1/oec/affiliate/creator/marketplace/find', {
+                                        query: kw, pagination: pag,
+                                        filter_params: {has_invited_before_90d: true},
+                                        algorithm: 1
+                                    });
+                                    if (fRes.captcha) return {ok: false, captcha: true, message: fRes.message, searched};
+                                    if (!fRes.ok) break;
+                                    const raw = (fRes.data && fRes.data.creator_profile_list) || [];
+                                    const np = (fRes.data && fRes.data.next_pagination) || {};
+                                    if (!raw.length) break;
+                                    for (const c of raw) {
+                                        const oid = String((c.creator_oecuid && c.creator_oecuid.value) || '');
+                                        const h = String((c.handle && c.handle.value) || '').trim();
+                                        if (!oid || seenOec.has(oid)) continue;
+                                        if (h && known.has(h.toLowerCase())) continue;
+                                        seenOec.add(oid);
+                                        picked.push({oec_id: oid, handle: h || oid});
+                                        if (picked.length >= p.need) break;
+                                    }
+                                    if (!np.has_more) break;
+                                    pgIdx = Number(np.next_page !== undefined ? np.next_page : pgIdx + 1);
+                                    if (np.search_key) skey = np.search_key;
+                                    cursor = np.next_item_cursor !== undefined ? np.next_item_cursor : null;
+                                    await sleep(1100 + Math.floor(Math.random() * 600));
+                                }
+                            }
+                        }
+
+                        if (!picked.length) return {ok: false, note: 'no_fresh_creators', searched};
+
+                        // Pre-flight conflict_check (0 overwrite old plans)
+                        const chk = await postApi('/api/v1/oec/affiliate/seller/invitation_group/conflict_check', {
+                            invitation: {
+                                product_list: p.pids.map(id => ({product_id: id})),
+                                creator_id_list: picked.map(c => ({base_info: {creator_oec_id: c.oec_id}, status: 1})),
+                                group_type: 1
+                            }
+                        });
+                        if (chk.captcha) return {ok: false, captcha: true, message: chk.message, searched};
+                        const badIds = new Set();
+                        try {
+                            const cd = (chk.data && chk.data.data) || chk.data || {};
+                            for (const key of ['conflict_creator_id_list', 'conflict_creators', 'conflict_list', 'creator_conflict_list']) {
+                                if (Array.isArray(cd[key])) {
+                                    for (const it of cd[key]) {
+                                        const id = typeof it === 'string' ? it : (it.creator_oec_id || (it.base_info && it.base_info.creator_oec_id) || '');
+                                        if (id) badIds.add(String(id));
+                                    }
+                                }
+                            }
+                        } catch (_e) {}
+
+                        const finalList = picked.filter(c => !badIds.has(c.oec_id));
+                        const overlapRm = picked.length - finalList.length;
+                        if (!finalList.length) return {ok: false, note: 'all_overlap', overlap_removed: overlapRm, searched};
+
+                        const endMs = String(Date.now() + 30 * 86400 * 1000);
+                        const cRes = await postApi('/api/v1/oec/affiliate/seller/invitation_group/create', {
+                            invitation_group: {
+                                name: p.plan_name,
+                                message: p.msg_vi,
+                                contacts_info: [{title: '', field: 42, value: p.zalo_local, country_code: 'VN#84'}],
+                                group_type: 1,
+                                free_sample_rule: {has_free_sample: true, is_free_sample_auto_review: false},
+                                end_time: endMs,
+                                product_list: p.pids.map(id => ({
+                                    product_id: id,
+                                    target_commission: p.std_comm * 100,
+                                    target_ads_commission: p.ads_comm * 100
+                                })),
+                                creator_id_list: finalList.map(c => ({
+                                    base_info: {creator_id: '', nick_name: '', creator_oec_id: c.oec_id}
+                                })),
+                                delivery_requirements: {content_option: 1}
+                            }
+                        });
+                        if (cRes.captcha) return {ok: false, captcha: true, message: cRes.message, searched};
+                        const invId = String(
+                            (cRes.data && cRes.data.data && cRes.data.data.invitation && cRes.data.data.invitation.id) ||
+                            (cRes.data && cRes.data.data && cRes.data.data.invitation_group_id) ||
+                            (cRes.data && cRes.data.data && cRes.data.data.id) || ''
+                        );
+                        return {
+                            ok: Boolean(cRes.ok && invId),
+                            code: cRes.code,
+                            message: cRes.message,
+                            invitation_id: invId,
+                            sent_cnt: invId ? finalList.length : 0,
+                            handles: finalList.map(c => c.handle),
+                            overlap_removed: overlapRm,
+                            searched
+                        };
+                    }""",
+                    {
+                        "shop_id": sid,
+                        "pids": pids,
+                        "need": need,
+                        "handles": chunk_handles,
+                        "known_handles": sorted(already_lower),
+                        "fallback_kw": use_kw,
+                        "plan_name": plan_name,
+                        "msg_vi": msg_vi,
+                        "zalo_local": SELLER_ZALO_LOCAL,
+                        "std_comm": int(std_comm),
+                        "ads_comm": int(ads_comm),
+                    },
+                )
+                if res_js.get("captcha"):
+                    captcha_hit = True
+                    print(f"  [STOP] C店触发滑块/风控({res_js.get('message')})，已立即安全停手！", flush=True)
+                    results.append({"plan_name": plan_name, "sent": False, "captcha": True, "message": res_js.get("message")})
+                    break
+                if res_js.get("ok") and res_js.get("invitation_id"):
+                    inv_id = str(res_js["invitation_id"])
+                    hs = list(res_js.get("handles") or [])
+                    cnt = len(hs)
+                    total_sent += cnt
+                    already_lower.update(h.lower() for h in hs)
+                    ledger["invited_handles"] = list(ledger.get("invited_handles") or []) + hs
+                    outreach_dedup.record_invited_handles("c_shop", hs, product_id=",".join(pids), invitation_id=inv_id)
+                    b_rec = {
+                        "plan_name": plan_name,
+                        "product_count": len(pids),
+                        "std_comm": std_comm,
+                        "ads_comm": ads_comm,
+                        "free_sample_manual": True,
+                        "sent_cnt": cnt,
+                        "added_count": cnt,
+                        "overlap_removed": int(res_js.get("overlap_removed") or 0),
+                        "sent": True,
+                        "invitation_id": inv_id,
+                        "mode": "turbo_api",
+                        "captcha_hit": False,
+                        "ts": datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M:%S GMT+7"),
+                    }
+                    ledger["target_batches"].append(b_rec)
+                    _save_ledger(ledger)
+                    results.append(b_rec)
+                    print(f"  ✅ [C店发送成功] {plan_name} | 人数={cnt} | Invitation ID={inv_id} | 累计本轮={total_sent}/{goal}", flush=True)
+                else:
+                    print(f"  ⚠️ [C店批次未发] code={res_js.get('code')} msg={res_js.get('message')} note={res_js.get('note')}", flush=True)
+                    results.append({"plan_name": plan_name, "sent": False, "code": res_js.get("code"), "message": res_js.get("message"), "note": res_js.get("note")})
+                    if res_js.get("code") not in (None, 0) and not res_js.get("note"):
+                        break
+
+            # 3) Re-read live C-shop quota after sending
+            q_after_raw = pg.evaluate(
+                """async (shopId) => {
+                    const q = `locale=zh-CN&language=zh-CN&oec_seller_id=${shopId}&user_language=zh-CN&shop_region=VN&aid=4331&app_name=i18n_ecom_alliance`;
+                    const r = await window.fetch('/api/v1/oec/affiliate/seller/quota/info?' + q, {
+                        method: 'POST', credentials: 'include', headers: {'content-type': 'application/json'}, body: '{}'
+                    });
+                    return await r.json();
+                }""",
+                sid,
+            )
+            quota_after = ((q_after_raw or {}).get("data") or {}).get("quota") or {}
+            print(f"  [C店实测复核额度] used={quota_after.get('used_num')}/{quota_after.get('max_quota')}", flush=True)
+        finally:
+            try:
+                pg.close()
+            except Exception:
+                pass
+
+    return {
+        "ok": total_sent > 0 and not captcha_hit,
+        "sent": total_sent,
+        "captcha_hit": captcha_hit,
+        "quota_before": quota_before,
+        "quota_after": quota_after,
+        "batches": results,
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=["target", "open_ads7", "zalo", "all"], default="all")
+    ap.add_argument("--mode", choices=["target", "target_turbo", "open_ads7", "zalo", "all"], default="all")
     ap.add_argument("--max-creators", type=int, default=80)
     ap.add_argument("--batch-size", type=int, default=40)
     ap.add_argument("--max-zalo-add", type=int, default=12)
@@ -1111,6 +1494,12 @@ def main() -> int:
     out = {}
     if args.mode in ("open_ads7", "all"):
         out["open_ads7"] = run_open_collab_ads7(ads_comm=7)
+    if args.mode == "target_turbo":
+        out["target_turbo"] = run_target_outreach_turbo_api(
+            target_total=args.max_creators,
+            batch_size=min(50, args.batch_size),
+            plan_prefix=args.plan_prefix,
+        )
     if args.mode in ("target", "all"):
         out["target"] = run_target_outreach(
             max_creators=args.max_creators,

@@ -1,0 +1,47 @@
+{
+  "shop_alias": "C店",
+  "shop_name": "Góc Nhà Của Nàng",
+  "shop_id": "7495154641057121753",
+  "ads_touched": false,
+  "last_patrol": {
+    "ts_vn": "2026-12-27 09:40:04 GMT+7",
+    "cdp_port": 57880,
+    "ads_touched": false,
+    "samples": {
+      "pending_count": 0,
+      "preview_rows": [],
+      "manual_review_only": true
+    },
+    "buyer_im": {
+      "unread_count": 0,
+      "unread_previews": []
+    },
+    "promos": {
+      "active_count": 3,
+      "alert": "",
+      "samples": [
+        "GNCN_MultiBuy_2pc3Off 进行中 2026/12/23 23:40 2027/2/21 23:40 多买多优惠 暂不可用 复制",
+        "GNCN_50Off_All6_V1 进行中 2026/12/23 22:37 2027/6/21 22:37 商品折扣 暂不可用 复制",
+        "评价优惠券 2026/12/23 17:15:15 进行中 2026/12/23 20:15 2027/2/21 20:15 评价优惠券 暂不可用 复制"
+      ]
+    }
+  },
+  "updated_at_vn": "2026-12-27 12:23:00 GMT+7",
+  "last_outreach": {
+    "ts_vn": "2026-12-27 12:22:35 GMT+7",
+    "status": "quota_nearly_complete",
+    "pool_used": "ORD_001_60 + gncn_store_a_beauty_home_next150 + wave4_250 (turbo_api)",
+    "pool_remaining_before": 279,
+    "added_delta": 200,
+    "total_invited": 500,
+    "live_quota_used": 498,
+    "remaining_of_500": 2,
+    "note": "本波 TURBO_API 0 滑块实发 +200 人（4批x50，真实ID已核验，实测后台额度 498/500 基本清满）",
+    "invitation_ids": [
+      "7723848292710352647",
+      "7723848756454229768",
+      "7723849298932991751",
+      "7723849137767417608"
+    ]
+  }
+}

@@ -2157,6 +2157,39 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn("每日 08:00 库存看板", md)
         self.assertIn("bathroom_magic_eraser_vn", md)
 
+    def test_70_bc_new_sku_free_sample_manual_only_and_c_turbo_zero_ads(self):
+        """Boss directive (2026-12-27 13:03):
+        1) B-shop 4 in-stock Monday-inbound new SKUs (#N8/#06/#01B/#04) enable free_sample=True
+           with HARD-LOCKED manual approval (`is_free_sample_auto_review: false`); old 4 core SKUs stay free_sample=False.
+        2) C-shop 6-SKU Turbo API outreach preserves L0 zero-ad-account guard, 30d dedup, conflict_check,
+           and manual-only sample review."""
+        import wf3h_b_nosample_daily_wave as wf3h
+        import gncn_affiliate_and_zalo_outreach as gncn
+
+        new_skus = [s for s in wf3h.B_NOSAMPLE_SKUS if s.get("is_new_sku")]
+        old_skus = [s for s in wf3h.B_NOSAMPLE_SKUS if not s.get("is_new_sku")]
+        self.assertEqual(len(new_skus), 4)
+        self.assertEqual(len(old_skus), 4)
+        for s in new_skus:
+            self.assertTrue(s.get("free_sample"), f"New SKU {s['sku']} must enable free_sample=True")
+            self.assertIn("0Đ", s["msg_vi"])
+            self.assertLessEqual(len(s["msg_vi"]), 495)
+        for s in old_skus:
+            self.assertFalse(s.get("free_sample"), f"Old SKU {s['sku']} must keep free_sample=False")
+
+        wf3h_src = (ROOT / "workflows" / "wf3h_b_nosample_daily_wave.py").read_text(encoding="utf-8")
+        self.assertNotIn("is_free_sample_auto_review: true", wf3h_src)
+        self.assertIn("is_free_sample_auto_review: false", wf3h_src)
+
+        gncn_src = (ROOT / "workflows" / "gncn_affiliate_and_zalo_outreach.py").read_text(encoding="utf-8")
+        self.assertIn("def run_target_outreach_turbo_api", gncn_src)
+        self.assertIn("assert_safe_url", gncn_src)
+        self.assertIn("conflict_check", gncn_src)
+        self.assertIn("has_free_sample: true, is_free_sample_auto_review: false", gncn_src)
+        self.assertNotIn("is_free_sample_auto_review: true", gncn_src)
+        prio = gncn._build_c_shop_priority_handles(set(), limit=50)
+        self.assertGreater(len(prio), 20)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

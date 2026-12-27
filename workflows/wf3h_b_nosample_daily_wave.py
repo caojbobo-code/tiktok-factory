@@ -56,65 +56,73 @@ B_NOSAMPLE_SKUS: list[dict[str, Any]] = [
     {
         "pid": "1739227277968115086",
         "sku": "nano_hair_remover_vn",
-        "name_zh": "#N8 纳米玻璃脱毛器 (15%+7%零寄样·2x急补)",
-        "plan_prefix": "B_NoSamp15_7_Nano",
+        "name_zh": "#N8 纳米玻璃脱毛器 (15%+7%免费寄样·手动审核·2x急补)",
+        "plan_prefix": "B_NewFS15_7_Nano",
         "std_comm": 15,
         "ads_comm": 7,
+        "free_sample": True,
+        "is_new_sku": True,
         "weight": 2,
         "keywords": ["đá tẩy lông", "tẩy lông nano", "triệt lông", "body care", "dưỡng da body"],
         "msg_vi": (
             "Chào {{user_name}}! Thấy kênh bạn review làm đẹp & chăm sóc body rất xịn!\n"
-            "Bạn có sẵn Đá Tẩy Lông Nano/tư liệu quay sẵn mời gắn ngay link Shop Kim Cát (kho Bình Dương):\n"
-            "• Hoa hồng 22% (15% chuẩn + 7% Ads) + giá sale 50% + Freeship siêu dễ chốt.\n"
-            "• Nhắn Zalo 0789.350.721 gửi @ID để nhận ưu tiên 22% HH & hỗ trợ quỹ Ads đẩy clip ngay nhé ❤️"
+            "Shop Kim Cát (kho Bình Dương) TẶNG MẪU MIỄN PHÍ 0Đ mã Đá Tẩy Lông Thủy Tinh Nano:\n"
+            "• Hoa hồng 22% (15% chuẩn + 7% Ads) + giá sale 50% + Freeship cực dễ chốt đơn.\n"
+            "• Bấm đăng ký nhận mẫu miễn phí ngay trên TikTok Shop & nhắn Zalo 0789.350.721 gửi @ID để shop ưu tiên duyệt mẫu + bơm Ads đẩy clip nha ❤️"
         ),
     },
     {
         "pid": "1739046694427854222",
         "sku": "volume_magic_comb_vn",
-        "name_zh": "#06 透灰双层高颅顶魔力梳 (15%+7%零寄样·2x急补)",
-        "plan_prefix": "B_NoSamp15_7_Luoc",
+        "name_zh": "#06 透灰双层高颅顶魔力梳 (15%+7%免费寄样·手动审核·2x急补)",
+        "plan_prefix": "B_NewFS15_7_Luoc",
         "std_comm": 15,
         "ads_comm": 7,
+        "free_sample": True,
+        "is_new_sku": True,
         "weight": 2,
         "keywords": ["lược gỡ rối", "lược tạo phồng", "tóc bết", "chăm sóc tóc", "tóc đẹp"],
         "msg_vi": (
             "Chào {{user_name}}! Thấy kênh bạn làm clip tóc đẹp & lược tạo phồng cực hút view!\n"
-            "Bạn có sẵn lược/tư liệu tóc mời gắn ngay link Shop Kim Cát (kho Bình Dương) & bật Ủy quyền Ads:\n"
+            "Shop Kim Cát (kho Bình Dương) TẶNG MẪU MIỄN PHÍ 0Đ mã Lược Tạo Phồng Chân Tóc 2 Tầng:\n"
             "• Hoa hồng 22% (15% chuẩn + 7% Ads) + giá sale 50% chỉ 44K/cây, 70K/2 cây + Freeship.\n"
-            "• Nhắn Zalo 0789.350.721 gửi @ID để nhận ưu tiên 22% HH & bơm ngân sách Ads đẩy clip ngay nhé ❤️"
+            "• Bấm đăng ký nhận mẫu 0Đ ngay trên TikTok Shop & nhắn Zalo 0789.350.721 gửi @ID để shop duyệt mẫu ưu tiên + bơm Ads đẩy clip nha ❤️"
         ),
     },
     {
         "pid": "1739046218178463118",
         "sku": "bathroom_magic_eraser_vn",
-        "name_zh": "#01B 浴室玻璃水垢魔力擦 (15%+7%零寄样·2x放量)",
-        "plan_prefix": "B_NoSamp15_7_Canxi",
+        "name_zh": "#01B 浴室玻璃水垢魔力擦 (15%+7%免费寄样·手动审核·2x放量)",
+        "plan_prefix": "B_NewFS15_7_Canxi",
         "std_comm": 15,
         "ads_comm": 7,
+        "free_sample": True,
+        "is_new_sku": True,
         "weight": 2,
         "keywords": ["tẩy cặn canxi", "vệ sinh kính", "dọn nhà tắm", "mẹo vặt nhà cửa"],
         "msg_vi": (
             "Chào {{user_name}}! Thấy kênh bạn quay clip dọn nhà tắm/tẩy cặn canxi cực nét!\n"
-            "Shop Kim Cát (kho Bình Dương) mời gắn link Mút Chà Cặn Canxi 2 Mặt (bạn có sẵn mẫu/clip đăng liền không cần chờ mẫu):\n"
+            "Shop Kim Cát (kho Bình Dương) TẶNG MẪU MIỄN PHÍ 0Đ mã Mút Chà Cặn Canxi Kính 2 Mặt:\n"
             "• Hoa hồng 22% (15% chuẩn + 7% Ads GMV Max) + giá sale 50% (17.9K-49K) + Freeship.\n"
-            "• Nhắn Zalo 0789.350.721 gửi @ID để nhận ưu tiên 22% HH & hỗ trợ ngân sách Ads đẩy clip ngay nha ❤️"
+            "• Bấm đăng ký nhận mẫu miễn phí ngay & nhắn Zalo 0789.350.721 gửi @ID để ưu tiên duyệt mẫu + hỗ trợ ngân sách Ads đẩy clip nha ❤️"
         ),
     },
     {
         "pid": "1739046736000812430",
         "sku": "pu_lotion_applicator_vn",
-        "name_zh": "#04 超大号PU身体乳涂抹扑 (15%+7%零寄样·2x急补)",
-        "plan_prefix": "B_NoSamp15_7_MutPU",
+        "name_zh": "#04 超大号PU身体乳涂抹扑 (15%+7%免费寄样·手动审核·2x急补)",
+        "plan_prefix": "B_NewFS15_7_MutPU",
         "std_comm": 15,
         "ads_comm": 7,
+        "free_sample": True,
+        "is_new_sku": True,
         "weight": 2,
         "keywords": ["mút thoa kem body", "kem dưỡng thể", "chăm sóc da body", "body care", "skincare body"],
         "msg_vi": (
             "Chào {{user_name}}! Thấy kênh bạn làm clip dưỡng da body & chống nắng rất cuốn!\n"
-            "Shop Kim Cát (kho Bình Dương) mời gắn link Mút PU Cỡ Đại Thoa Kem Body (không hút kem, không dính tay):\n"
+            "Shop Kim Cát (kho Bình Dương) TẶNG MẪU MIỄN PHÍ 0Đ mã Mút Da PU Cỡ Đại Thoa Kem Body (không hút kem):\n"
             "• Hoa hồng 22% (15% chuẩn + 7% Ads GMV Max) + giá sale 50% + Freeship siêu dễ chốt.\n"
-            "• Nhắn Zalo 0789.350.721 gửi @ID để nhận ưu tiên 22% HH & hỗ trợ quỹ Ads đẩy clip ngay nha ❤️"
+            "• Bấm đăng ký nhận mẫu 0Đ ngay & nhắn Zalo 0789.350.721 gửi @ID để ưu tiên duyệt mẫu + bơm quỹ Ads đẩy clip nha ❤️"
         ),
     },
     {
@@ -124,6 +132,8 @@ B_NOSAMPLE_SKUS: list[dict[str, Any]] = [
         "plan_prefix": "B_NoSamp15_7_DaoMay",
         "std_comm": 15,
         "ads_comm": 7,
+        "free_sample": False,
+        "is_new_sku": False,
         "weight": 1,
         "keywords": ["dao tỉa lông mày", "tỉa chân mày", "cạo lông mặt", "săn sale", "review giá rẻ"],
         "msg_vi": (
@@ -140,6 +150,8 @@ B_NOSAMPLE_SKUS: list[dict[str, Any]] = [
         "plan_prefix": "B_NoSamp15_7_KhanBac",
         "std_comm": 15,
         "ads_comm": 7,
+        "free_sample": False,
+        "is_new_sku": False,
         "weight": 1,
         "keywords": ["khăn lưới rửa bát", "miếng rửa chén", "đồ gia dụng tiện ích", "tạp hóa"],
         "msg_vi": (
@@ -156,6 +168,8 @@ B_NOSAMPLE_SKUS: list[dict[str, Any]] = [
         "plan_prefix": "B_NoSamp15_7_MutMat",
         "std_comm": 15,
         "ads_comm": 7,
+        "free_sample": False,
+        "is_new_sku": False,
         "weight": 1,
         "keywords": ["bọt biển rửa mặt", "mút rửa mặt", "skincare", "săn sale", "review giá rẻ"],
         "msg_vi": (
@@ -172,6 +186,8 @@ B_NOSAMPLE_SKUS: list[dict[str, Any]] = [
         "plan_prefix": "B_NoSamp15_7_Laptop",
         "std_comm": 15,
         "ads_comm": 7,
+        "free_sample": False,
+        "is_new_sku": False,
         "weight": 1,
         "keywords": ["giá đỡ laptop", "phụ kiện máy tính", "góc làm việc", "đồ gia dụng tiện ích"],
         "msg_vi": (
@@ -345,7 +361,9 @@ def _run_turbo_api_batch(page, cfg: dict[str, Any], kw: str, batch_size: int, kn
                     message: p.msg_vi,
                     contacts_info: [{title: '', field: 42, value: '789350721', country_code: 'VN#84'}],
                     group_type: 1,
-                    free_sample_rule: {has_free_sample: false, is_free_sample_auto_review: false},
+                    free_sample_rule: p.has_free_sample
+                        ? {has_free_sample: true, is_free_sample_auto_review: false}
+                        : {has_free_sample: false, is_free_sample_auto_review: false},
                     end_time: endMs,
                     product_list: [{
                         product_id: p.pid,
@@ -359,15 +377,22 @@ def _run_turbo_api_batch(page, cfg: dict[str, Any], kw: str, batch_size: int, kn
                 }
             });
             if (cRes.captcha) return {ok: false, captcha: true, message: cRes.message};
+            const d0 = (cRes.data && cRes.data.data) || cRes.data || {};
             const invId = String(
-                (cRes.data && cRes.data.data && cRes.data.data.invitation && cRes.data.data.invitation.id) ||
-                (cRes.data && cRes.data.data && cRes.data.data.invitation_group_id) ||
-                (cRes.data && cRes.data.data && cRes.data.data.id) || ''
+                (d0 && d0.invitation && d0.invitation.id) ||
+                (d0 && d0.invitation_group && d0.invitation_group.id) ||
+                (d0 && d0.invitation_group_id) ||
+                (d0 && d0.invitation_id) ||
+                (d0 && d0.id) ||
+                (cRes.data && cRes.data.invitation_group_id) ||
+                (cRes.data && cRes.data.invitation_id) || ''
             );
+            const rawResp = !invId ? JSON.stringify(cRes.data || {}).slice(0, 320) : '';
             return {
                 ok: Boolean(cRes.ok && invId),
                 code: cRes.code,
                 message: cRes.message,
+                raw_resp: rawResp,
                 plan_name: p.plan_name,
                 invitation_id: invId,
                 sent_cnt: invId ? finalList.length : 0,
@@ -384,6 +409,7 @@ def _run_turbo_api_batch(page, cfg: dict[str, Any], kw: str, batch_size: int, kn
             "msg_vi": msg_vi,
             "std_comm": int(cfg["std_comm"]),
             "ads_comm": int(cfg["ads_comm"]),
+            "has_free_sample": bool(cfg.get("free_sample", False)),
             "keyword": kw,
             "batch_size": int(min(50, batch_size)),
             "expiry_days": int(INVITATION_EXPIRY_DAYS),
@@ -399,6 +425,7 @@ def run_wave(
     force: bool = False,
     turbo_api: bool = True,
     target_sku: str = "",
+    new_skus_only: bool = False,
 ) -> dict[str, Any]:
     t0 = time.time()
     st = _load_state()
@@ -410,7 +437,10 @@ def run_wave(
         return out
     cursor = int(st.get("cursor") or 0)
     forced_cfg = _resolve_target_sku(target_sku)
-    deck = B_WEIGHTED_ROTATION or B_NOSAMPLE_SKUS
+    if new_skus_only:
+        deck = [s for s in B_NOSAMPLE_SKUS if s.get("is_new_sku")]
+    else:
+        deck = B_WEIGHTED_ROTATION or B_NOSAMPLE_SKUS
     ledger = wf3._load_ledger()
     results: list[dict[str, Any]] = []
     captcha_hit = False
@@ -442,7 +472,8 @@ def run_wave(
 
                     if step > 0:
                         human_pause(10.0, 16.0, page=page)
-                    print(f"\n>>> [WF3H B店零寄样15%+7%{'·TURBO_API' if turbo_api else ''}] {cfg['name_zh']} | kw='{kw}' | 0-4级无限额 (批{step+1}/{max_batches})...", flush=True)
+                    fs_enabled = bool(cfg.get("free_sample", False))
+                    print(f"\n>>> [WF3H B店{'免费寄样手动审' if fs_enabled else '零寄样'}15%+7%{'·TURBO_API' if turbo_api else ''}] {cfg['name_zh']} | kw='{kw}' | 0-4级无限额 (批{step+1}/{max_batches})...", flush=True)
                     if step == 0 or not turbo_api or "seller-vn.tiktok.com/affiliate" not in (page.url or ""):
                         ready_info = goto_and_wait_ready(
                             page,
@@ -488,7 +519,8 @@ def run_wave(
                                 "sent_cnt": sent_cnt,
                                 "overlap_removed": int(t_res.get("overlap_removed") or 0),
                                 "invitation_id": inv_id,
-                                "free_sample": False,
+                                "free_sample": bool(cfg.get("free_sample", False)),
+                                "is_free_sample_auto_review": False,
                                 "std_comm": cfg["std_comm"],
                                 "ads_comm": cfg["ads_comm"],
                                 "mode": "turbo_api",
@@ -509,14 +541,14 @@ def run_wave(
                                 "overlap_removed": int(t_res.get("overlap_removed") or 0),
                                 "commission_pct": cfg["std_comm"],
                                 "shop_ads_commission_pct": cfg["ads_comm"],
-                                "free_sample": False,
+                                "free_sample": bool(cfg.get("free_sample", False)),
                                 "sent_at": time.strftime("%Y-%m-%d %H:%M:%S"),
                             })
                             wf3._save_ledger(ledger)
                             st["total_sent"] = int(st.get("total_sent") or 0) + sent_cnt
                             continue
                         elif not t_res.get("fallback_ui"):
-                            results.append({"sku": cfg["sku"], "pid": pid, "keyword": kw, "sent": False, "mode": "turbo_api", "note": t_res.get("note") or t_res.get("message")})
+                            results.append({"sku": cfg["sku"], "pid": pid, "keyword": kw, "sent": False, "mode": "turbo_api", "note": t_res.get("note") or t_res.get("message"), "raw_resp": t_res.get("raw_resp", "")})
                             continue
                         else:
                             print(f"  ⚠️ Turbo API 回退 UI 兜底: code={t_res.get('code')} msg={t_res.get('message')}", flush=True)
@@ -637,8 +669,9 @@ def run_wave(
                         msg_box.fill(cfg["msg_vi"])
                     wf3._select_short_video_format(page)
                     comm_res = wf3c._add_product_with_std_and_ads_comm(page, pid, cfg["std_comm"], cfg["ads_comm"])
-                    fs_off = wf3c._set_free_sample_off(page)
-                    assert fs_off, "L0 SAFETY ABORT: Failed to verify 提供免费样品 == OFF on B店!"
+                    if not cfg.get("free_sample", False):
+                        fs_off = wf3c._set_free_sample_off(page)
+                        assert fs_off, "L0 SAFETY ABORT: Failed to verify 提供免费样品 == OFF on B店!"
 
                     send_btn = page.locator("button").filter(
                         has_text=re.compile(r"^\s*(发送|发送邀请|Send|Send invitation|提交|Submit)\s*$", re.I)
@@ -749,7 +782,8 @@ def run_wave(
                         "sent_cnt": sent_cnt,
                         "overlap_removed": overlap_removed,
                         "invitation_id": inv_id,
-                        "free_sample": False,
+                        "free_sample": bool(cfg.get("free_sample", False)),
+                        "is_free_sample_auto_review": False,
                         "std_comm": cfg["std_comm"],
                         "ads_comm": cfg["ads_comm"],
                         "comm_verified": comm_res,
@@ -773,7 +807,7 @@ def run_wave(
                             "overlap_removed": overlap_removed,
                             "commission_pct": cfg["std_comm"],
                             "shop_ads_commission_pct": cfg["ads_comm"],
-                            "free_sample": False,
+                            "free_sample": bool(cfg.get("free_sample", False)),
                             "sent_at": time.strftime("%Y-%m-%d %H:%M:%S"),
                         })
                         wf3._save_ledger(ledger)
@@ -960,7 +994,9 @@ def run_monday_lv58_precision_sniper(cdp_port: int = 9223, force: bool = False, 
                                         name: p.plan_name, message: p.msg_vi,
                                         contacts_info: [{title: '', field: 42, value: '789350721', country_code: 'VN#84'}],
                                         group_type: 1,
-                                        free_sample_rule: {has_free_sample: false, is_free_sample_auto_review: false},
+                                        free_sample_rule: p.has_free_sample
+                                            ? {has_free_sample: true, is_free_sample_auto_review: false}
+                                            : {has_free_sample: false, is_free_sample_auto_review: false},
                                         end_time: String(Date.now() + Number(p.expiry_days || 14) * 86400 * 1000),
                                         product_list: [{product_id: p.pid, target_commission: p.std_comm * 100, target_ads_commission: p.ads_comm * 100}],
                                         creator_id_list: picked.map(c => ({base_info: {creator_id: '', nick_name: '', creator_oec_id: c.oec_id}})),
@@ -977,6 +1013,7 @@ def run_monday_lv58_precision_sniper(cdp_port: int = 9223, force: bool = False, 
                             "rem78": rem_78, "rem56": rem_56, "cap": min(50, max_total - total_sent),
                             "plan_name": plan_name, "msg_vi": msg_vi,
                             "std_comm": int(cfg["std_comm"]), "ads_comm": int(cfg["ads_comm"]),
+                            "has_free_sample": bool(cfg.get("free_sample", False)),
                             "expiry_days": int(INVITATION_EXPIRY_DAYS),
                         },
                     )
@@ -1019,6 +1056,7 @@ def main() -> int:
     ap.add_argument("--batch-size", type=int, default=50)
     ap.add_argument("--cdp-port", type=int, default=9223)
     ap.add_argument("--target-sku", type=str, default="", help="Pin a specific SKU slug/PID or 'auto_evening' (#01B/#04 alternate)")
+    ap.add_argument("--new-skus-only", action="store_true", help="Rotate strictly across the 4 in-stock Monday-inbound new SKUs with Free Sample (manual review)")
     ap.add_argument("--monday-lv58-sniper", action="store_true", help="Track 3: Deploy weekly Lv.5-8 golden quota strictly on A-shop/competitor precision pools")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--legacy-ui", action="store_true", help="Disable Turbo in-page API and use legacy UI clicks")
@@ -1033,6 +1071,7 @@ def main() -> int:
         force=args.force,
         turbo_api=not args.legacy_ui,
         target_sku=args.target_sku,
+        new_skus_only=args.new_skus_only,
     )
     return 0
 
