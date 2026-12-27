@@ -2287,6 +2287,12 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertEqual(act2, "confirm_review")
         self.assertIn("@ID", msg2)
 
+        # RSI 06:15 self-heal: VN texting shorthand 'mẫu j' / 'nói rõ' must send full 6-SKU links
+        act3, msg3, nums3 = zdaemon._classify_and_build_reply("Thu Yếnn", "Bạn nói rõ bên bạn là mẫu j nhiều đi ạ", ledger)
+        self.assertEqual(act3, "matched_links")
+        self.assertEqual(nums3, [1, 2, 3, 4, 5, 6])
+        self.assertIn("Góc Nhà Của Nàng", msg3)
+
         # Pure polite acks must STILL remain ignore_polite (no spam loop!)
         act_pol, _, _ = zdaemon._classify_and_build_reply("Test", "Dạ ok cảm ơn shop ạ", ledger)
         self.assertEqual(act_pol, "ignore_polite")
