@@ -2255,6 +2255,7 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         wf3f_src = (ROOT / "workflows" / "wf3f_affiliate_zalo_harvester.py").read_text(encoding="utf-8")
         self.assertIn("source LIKE '%fm_orig_%'", wf3f_src)
         self.assertIn("checked_handles_lower", wf3f_src)
+        self.assertIn("cdp_connect_timeout", wf3f_src)
 
         wf31_src = (ROOT / "workflows" / "wf31_zalo_web_koc_cs.py").read_text(encoding="utf-8")
         self.assertNotIn("AND COALESCE(gmv_vnd, 0) < 1000000000", wf31_src)

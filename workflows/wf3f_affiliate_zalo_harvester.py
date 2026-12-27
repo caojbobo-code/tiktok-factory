@@ -293,7 +293,24 @@ def harvest_affiliate_zalo(
     with acquire_cdp_lock("WF3F_ZALO_HARVEST", wait_timeout_s=180, port=cdp_port):
         ensure_cdp_browser(port=cdp_port, sync_from_port=9222 if cdp_port == 9223 else 9223)
         with sync_playwright() as p:
-            br = p.chromium.connect_over_cdp(f"http://127.0.0.1:{cdp_port}", timeout=25000)
+            br = None
+            last_cdp_err: Exception | None = None
+            for attempt in range(1, 4):
+                try:
+                    br = p.chromium.connect_over_cdp(f"http://127.0.0.1:{cdp_port}", timeout=25000)
+                    break
+                except Exception as cdp_exc:
+                    last_cdp_err = cdp_exc
+                    _record_rsi(
+                        "cdp_connect_timeout",
+                        f"WF3F connect_over_cdp port={cdp_port} attempt {attempt}/3 failed: {str(cdp_exc).splitlines()[0][:140]}",
+                        category="CDP_TRANSIENT",
+                        severity="P2",
+                    )
+                    if attempt < 3:
+                        time.sleep(3.0 * attempt)
+            if br is None:
+                raise RuntimeError(f"WF3F failed to connect_over_cdp on {cdp_port} after 3 attempts: {last_cdp_err}")
             ctx = br.contexts[0]
             page = ctx.new_page()
             install_bytedance_blocker(page)
