@@ -2268,6 +2268,42 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         wf0_src = (ROOT / "workflows" / "wf0_7x24_keepawake_watchdog.py").read_text(encoding="utf-8")
         self.assertIn("wf30_public_bio_zalo", wf0_src)
 
+    def test_73_zalo_contact_card_screenshot_reply_and_rsi_noise_guards(self):
+        """RSI cleanup & Zalo reply hardening (2026-12-27 22:55):
+        1) Zalo 15s instant-reply daemon handles Zalo Contact Cards ('Thuỳ Dương 0796807453 Nhắn Tin')
+           and short screenshot/delivery confirmations ('Dạ đây ạ') instead of falling into no_auto_match.
+        2) rsi_telemetry ignores one-off interactive diag/probe workflows (*_diag / *_probe) so they never pollute triage.
+        3) wf_rsi_triage_agent respects legacy_video_pipeline_paused.flag and skips stale 07b/WF29E alerts."""
+        import tempfile
+        import gncn_zalo_instant_reply_daemon as zdaemon
+        import rsi_telemetry as rsi
+
+        ledger = {"matched_links_sent": {}, "opt_out_creators": {}}
+        act1, msg1, _ = zdaemon._classify_and_build_reply("Thuỳ Dương", "Thuỳ Dương 0796807453 Nhắn Tin", ledger)
+        self.assertEqual(act1, "confirm_review")
+        self.assertIn("@ID", msg1)
+
+        act2, msg2, _ = zdaemon._classify_and_build_reply("Võ Loan Thảo", "Dạ đây ạ", ledger)
+        self.assertEqual(act2, "confirm_review")
+        self.assertIn("@ID", msg2)
+
+        # Pure polite acks must STILL remain ignore_polite (no spam loop!)
+        act_pol, _, _ = zdaemon._classify_and_build_reply("Test", "Dạ ok cảm ơn shop ạ", ledger)
+        self.assertEqual(act_pol, "ignore_polite")
+
+        # Ad-hoc diag/probe workflows must NEVER insert into rsi_issues
+        self.assertTrue(rsi.is_adhoc_diag_workflow("bshop_diag"))
+        self.assertTrue(rsi.is_adhoc_diag_workflow("bshop_health_diag"))
+        self.assertFalse(rsi.is_adhoc_diag_workflow("wf3f_affiliate_zalo_harvester"))
+        with tempfile.TemporaryDirectory() as td:
+            dbp = Path(td) / "rsi_test.db"
+            fp = rsi.record_event("bshop_diag", "health", "one-off diag timeout", db_path=dbp)
+            self.assertEqual(fp, "")
+            self.assertEqual(rsi.list_issues(db_path=dbp), [])
+
+        triage_src = (ROOT / "workflows" / "wf_rsi_triage_agent.py").read_text(encoding="utf-8")
+        self.assertIn("legacy_video_pipeline_paused.flag", triage_src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

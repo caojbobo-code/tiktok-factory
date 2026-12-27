@@ -106,44 +106,47 @@ def harvest_workspace_signals() -> dict[str, int]:
             counts["c_outreach"] += 1
 
     # 4) 07b Auditor recurring L0 clip vetoes & qa_hold_clip_swap items
-    lab = _read_json(ROOT / "config" / "auditor_lab_records.json", {"records": []})
-    veto_tally: dict[str, int] = {}
-    for rec in (lab.get("records") or [])[:40]:
-        for v in (rec.get("l0_vetoes") or []):
-            code = v.get("code") if isinstance(v, dict) else str(v)
-            if code:
-                veto_tally[code] = veto_tally.get(code, 0) + 1
-    for code, n in veto_tally.items():
-        if n >= 2:
+    # Skip legacy 07b/WF29E alerts once the legacy video pipeline is officially paused (superseded by Video Factory V2).
+    legacy_video_paused = (ROOT / "config" / "legacy_video_pipeline_paused.flag").exists()
+    if not legacy_video_paused:
+        lab = _read_json(ROOT / "config" / "auditor_lab_records.json", {"records": []})
+        veto_tally: dict[str, int] = {}
+        for rec in (lab.get("records") or [])[:40]:
+            for v in (rec.get("l0_vetoes") or []):
+                code = v.get("code") if isinstance(v, dict) else str(v)
+                if code:
+                    veto_tally[code] = veto_tally.get(code, 0) + 1
+        for code, n in veto_tally.items():
+            if n >= 2:
+                is_new, _ = rsi.record_snapshot_event(
+                    f"video_07b_veto_{code}",
+                    f"{code}|{n}",
+                    "video_factory_07b",
+                    f"recurring_l0_{code.lower()}",
+                    f"07b Auditor triggered {code} {n} times in last 40 renders -> auto-blacklist offending clips or tighten shot-bank filter.",
+                    category="CLIP_QA_REJECT",
+                    severity="P1",
+                    context={"veto_code": code, "recent_hits": n},
+                )
+                if is_new:
+                    counts["video_qa"] += 1
+
+        q = _read_json(ROOT / "config" / "gmvmax_publish_queue.json", {"items": []})
+        items = q.get("items", q) if isinstance(q, dict) else q
+        holds = [x.get("file") for x in items if isinstance(x, dict) and x.get("status") == "qa_hold_clip_swap"]
+        if holds:
             is_new, _ = rsi.record_snapshot_event(
-                f"video_07b_veto_{code}",
-                f"{code}|{n}",
-                "video_factory_07b",
-                f"recurring_l0_{code.lower()}",
-                f"07b Auditor triggered {code} {n} times in last 40 renders -> auto-blacklist offending clips or tighten shot-bank filter.",
+                "wf29e_qa_holds",
+                "|".join(sorted(str(h) for h in holds)),
+                "wf29e_half_card_remix_studio",
+                "chief_agent_2nd_pass_clip_hold",
+                f"{len(holds)} WF29E render(s) held in Chief-Agent 2nd-pass QA for stray source clip cleanup: {holds[:5]}",
                 category="CLIP_QA_REJECT",
-                severity="P1",
-                context={"veto_code": code, "recent_hits": n},
+                severity="P2",
+                context={"held_files": holds[:10]},
             )
             if is_new:
                 counts["video_qa"] += 1
-
-    q = _read_json(ROOT / "config" / "gmvmax_publish_queue.json", {"items": []})
-    items = q.get("items", q) if isinstance(q, dict) else q
-    holds = [x.get("file") for x in items if isinstance(x, dict) and x.get("status") == "qa_hold_clip_swap"]
-    if holds:
-        is_new, _ = rsi.record_snapshot_event(
-            "wf29e_qa_holds",
-            "|".join(sorted(str(h) for h in holds)),
-            "wf29e_half_card_remix_studio",
-            "chief_agent_2nd_pass_clip_hold",
-            f"{len(holds)} WF29E render(s) held in Chief-Agent 2nd-pass QA for stray source clip cleanup: {holds[:5]}",
-            category="CLIP_QA_REJECT",
-            severity="P2",
-            context={"held_files": holds[:10]},
-        )
-        if is_new:
-            counts["video_qa"] += 1
 
     return counts
 

@@ -130,6 +130,20 @@ def classify_fix_zone(workflow: str, step: str, category: str, message: str) -> 
     return "AUTO_FIX_GREEN"
 
 
+def is_adhoc_diag_workflow(workflow: str) -> bool:
+    """Return True for one-off interactive diagnostic/probe scripts so they never pollute production RSI triage."""
+    wf = str(workflow or "").strip().lower()
+    if not wf:
+        return False
+    return (
+        wf.endswith("_diag")
+        or wf.startswith("diag_")
+        or wf.endswith("_probe")
+        or wf.startswith("probe_")
+        or wf in {"diag", "probe", "adhoc_probe"}
+    )
+
+
 def record_event(
     workflow: str,
     step: str,
@@ -145,6 +159,8 @@ def record_event(
     """Thread-safe & multi-process-safe issue recorder with deterministic deduplication.
     NEVER raises back into caller production code! Returns fingerprint (or '' on internal fallback).
     """
+    if is_adhoc_diag_workflow(workflow):
+        return ""
     try:
         exc_type = type(exc).__name__ if exc is not None else category
         tb_txt = ""

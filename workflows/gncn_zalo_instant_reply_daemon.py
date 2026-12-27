@@ -189,6 +189,31 @@ def _classify_and_build_reply(cname: str, last_in: str, ledger: dict) -> tuple[s
         )
         return "confirm_review", msg, []
 
+    # 2a-1) Zalo Contact Card bubble ('Thuỳ Dương 0796807453 Nhắn Tin') or phone contact share
+    if re.search(r"\b(?:\+?84|0)(?:3|5|7|8|9)\d{8}\b", clean) and any(
+        k in low for k in ("nhắn tin", "nhan tin", "gọi điện", "goi dien", "sđt", "sdt", "zalo", "liên hệ", "lien he")
+    ):
+        _record_vip(cname, clean, [])
+        msg = (
+            "Dạ em đã nhận được danh thiếp / thông tin liên hệ của chị rồi ạ ❤️ "
+            "Để bên em gửi đúng link và duyệt mẫu miễn phí 0Đ giao nhanh từ kho Bình Dương, "
+            "chị nhắn thêm giúp em @ID kênh TikTok hoặc mã số 1–6 chị ưng nha ✨"
+        )
+        return "confirm_review", msg, []
+
+    # 2a-2) Short delivery/screenshot confirmation ('Dạ đây ạ', 'đây ạ', 'em gửi ạ', 'gửi shop ạ')
+    if re.fullmatch(
+        r"(?:dạ|da|vâng|vang|em|e|mình|minh|chị|chi|shop)?\s*(?:em|e|mình|minh|chị|chi)?\s*(?:gửi|gui)?\s*(?:đây|day|nè|ne|nha|nhé|nhe|ạ|a)(?:\s+(?:shop|nha|nhé|nhe|ạ|a|chị|chi|em|e))*[.!,\s❤️❤🌸✨🙏😊🥰]*",
+        low,
+    ) and any(k in low for k in ("đây", "day", "gửi", "gui", "nè", "ne")):
+        _record_vip(cname, clean, [])
+        msg = (
+            "Dạ em đã nhận được thông tin của mình rồi ạ ❤️ "
+            "Nếu chị vừa gửi ảnh kênh hoặc ảnh đã bấm yêu cầu mẫu, chị nhắn thêm giúp em @ID kênh TikTok (dạng chữ) "
+            "hoặc mã số 1–6 chị ưng để quản lý bên em vào TikTok Shop duyệt mẫu miễn phí 0Đ nhanh nhất trong ngày cho chị nha ✨"
+        )
+        return "confirm_review", msg, []
+
     # 2b) Creator asks to confirm our shop identity (e.g. 'Cửa hàng của shop đây phai k ạ', 'Này phải của shop mình k ạ')
     if any(k in low for k in (
         "cửa hàng của shop", "cua hang cua shop", "shop đây phải", "shop day phai", "shop đây phai",
