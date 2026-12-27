@@ -2246,6 +2246,21 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
                 self.assertEqual(s["std_comm"], 15)
                 self.assertEqual(s["ads_comm"], 5)
 
+    def test_72_wf3f_6sku_orig_priority_and_wf31_high_gmv_fallback(self):
+        """Boss directive (2026-12-27 21:35):
+        1) WF3F prioritizes 6-SKU original-shop creators (`fm_orig_%`) first when harvesting Zalo phones
+           while preserving calm anti-risk limits (<=8 profiles/run, 8-14s delay).
+        2) WF31 removes the hard `< 1000000000` block and orders mid-tier (<1B) first with >=1B high-sales fallback
+           (and `fm_orig_%` at top priority within each tier) so daily 20-25 Zalo add target never starves."""
+        wf3f_src = (ROOT / "workflows" / "wf3f_affiliate_zalo_harvester.py").read_text(encoding="utf-8")
+        self.assertIn("source LIKE '%fm_orig_%'", wf3f_src)
+        self.assertIn("checked_handles_lower", wf3f_src)
+
+        wf31_src = (ROOT / "workflows" / "wf31_zalo_web_koc_cs.py").read_text(encoding="utf-8")
+        self.assertNotIn("AND COALESCE(gmv_vnd, 0) < 1000000000", wf31_src)
+        self.assertIn("CASE WHEN COALESCE(gmv_vnd, 0) < 1000000000 THEN 0 ELSE 1 END", wf31_src)
+        self.assertIn("WHEN source LIKE '%fm_orig_%' THEN 0", wf31_src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -262,14 +262,24 @@ def harvest_affiliate_zalo(
     checked = st.setdefault("checked_oecids", {})
     conn = init_db(DB_PATH)
 
-    crm_missing = conn.execute(
-        """SELECT handle, nick, gmv_vnd, followers, source
+    checked_handles_lower = {
+        str((v or {}).get("handle") or "").strip().lower()
+        for v in checked.values()
+        if isinstance(v, dict) and (v or {}).get("handle")
+    }
+    crm_missing_raw = conn.execute(
+        """SELECT handle, nick, gmv_vnd, followers, source, COALESCE(units_sold, 0) AS units_sold
            FROM creators
            WHERE tier != 'BLACKLIST' AND (zalo_phone IS NULL OR length(trim(zalo_phone)) < 9)
              AND handle != ''
-           ORDER BY gmv_vnd DESC, followers DESC
-           LIMIT 25"""
+           ORDER BY
+             CASE WHEN source LIKE '%fm_orig_%' THEN 0 ELSE 1 END,
+             COALESCE(units_sold, 0) DESC,
+             gmv_vnd DESC,
+             followers DESC
+           LIMIT 80"""
     ).fetchall()
+    crm_missing = [r for r in crm_missing_raw if r[0].strip().lower() not in checked_handles_lower][:25]
     existing_zalo_handles = {
         r[0].lower()
         for r in conn.execute("SELECT handle_lower FROM creators WHERE length(trim(zalo_phone)) >= 9").fetchall()
@@ -310,6 +320,8 @@ def harvest_affiliate_zalo(
                 elif not home_ready.get("ready"):
                     print(f"[WF3F HALT] 联盟入口网页未完全加载 ({home_ready.get('reason')})，本次退出不瞎操作。", flush=True)
                 else:
+                    # Prioritize newly harvested 6-SKU original-shop creators (`fm_orig_*`) inside lookup pool
+                    crm_orig_handles = {r[0].strip().lower() for r in crm_missing if "fm_orig_" in str(r[4] or "")}
                     # 1. Calmly resolve at most MAX_SUGGEST_HANDLES_PER_RUN handles (1.2–2.1s jitter each)
                     lookup_handles = (list(seed_handles or []) + [r[0] for r in crm_missing])[:MAX_SUGGEST_HANDLES_PER_RUN]
                     res_sug = page.evaluate(
@@ -413,6 +425,7 @@ def harvest_affiliate_zalo(
                         unchecked_cids.sort(
                             key=lambda c: (
                                 1 if candidates[c]["handle"] in (seed_handles or []) else 0,
+                                1 if str(candidates[c].get("handle") or "").lower() in crm_orig_handles else 0,
                                 float(candidates[c].get("gmv") or 0),
                                 int(candidates[c].get("lvl") or 0),
                             ),

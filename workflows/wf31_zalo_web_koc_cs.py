@@ -1238,17 +1238,18 @@ def add_friend_batch(
            FROM creators
            WHERE length(zalo_phone) >= 9
              AND (zalo_status IS NULL OR zalo_status IN ('', '未建联', 'extracted_pending_add'))
-             AND COALESCE(gmv_vnd, 0) < 1000000000
              AND zalo_phone NOT IN (
                  SELECT DISTINCT zalo_phone FROM creators
                  WHERE length(zalo_phone) >= 9 AND zalo_status IN ('已发好友申请', '已加好友')
              )
            GROUP BY zalo_phone
-           ORDER BY CASE
-                      WHEN source LIKE '%vip_proven%' THEN 0
-                      WHEN source LIKE '%store_a%' THEN 1
-                      WHEN source LIKE '%giomat%' OR source LIKE '%thegioi%' OR source LIKE '%fastmoss%' OR source LIKE '%poach%' THEN 2
-                      ELSE 3
+           ORDER BY CASE WHEN COALESCE(gmv_vnd, 0) < 1000000000 THEN 0 ELSE 1 END,
+                    CASE
+                      WHEN source LIKE '%fm_orig_%' THEN 0
+                      WHEN source LIKE '%vip_proven%' THEN 1
+                      WHEN source LIKE '%store_a%' THEN 2
+                      WHEN source LIKE '%giomat%' OR source LIKE '%thegioi%' OR source LIKE '%fastmoss%' OR source LIKE '%poach%' THEN 3
+                      ELSE 4
                     END,
                     CASE WHEN gmv_vnd BETWEEN 5000000 AND 300000000 THEN 0 WHEN gmv_vnd >= 1000000 THEN 1 ELSE 2 END,
                     gmv_vnd DESC,
