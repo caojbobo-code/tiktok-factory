@@ -1,6 +1,6 @@
 {
-  "version": "1.1",
-  "updated_at": "2026-12-26",
+  "version": "1.2",
+  "updated_at": "2026-12-27",
   "roles": [
     "H",
     "C",
@@ -272,9 +272,10 @@
   "qa": {
     "machine": "all",
     "visual_agent": "all_not_renderer",
-    "node_hq": "new_framework_first|new_sku_first3|2_per_batch",
+    "boss_review": "new_framework_first|new_sku_first3",
+    "codex_cross_qa": "code_and_batch_spotcheck",
     "upload_requires": [
-      "node_hq_batch_pass",
+      "visual_agent_pass",
       "in_stock_true",
       "boss_ok_for_new"
     ]

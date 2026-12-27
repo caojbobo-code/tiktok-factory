@@ -48,7 +48,7 @@ def _count_approved_plans(sku: str) -> int:
             d = json.loads(jp.read_text(encoding="utf-8-sig"))
         except Exception:
             continue
-        if d.get("approved_by_node_hq") or d.get("status") == "APPROVED":
+        if d.get("approved_by_boss") or d.get("approved_by_node_hq") or d.get("status") == "APPROVED":
             cnt += len(d.get("videos") or [])
     return cnt
 
@@ -64,7 +64,7 @@ def _count_render_queue(sku: str) -> int:
             d = json.loads(jp.read_text(encoding="utf-8-sig"))
         except Exception:
             continue
-        if not (d.get("approved_by_node_hq") or d.get("status") == "APPROVED"):
+        if not (d.get("approved_by_boss") or d.get("approved_by_node_hq") or d.get("status") == "APPROVED"):
             continue
         for v in d.get("videos") or []:
             vid = v.get("video_id")

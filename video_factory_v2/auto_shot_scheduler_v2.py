@@ -655,7 +655,7 @@ def schedule_sku_batch(
         "batch_code": tr.get("batch_code", code),
         "shop": shop,
         "in_stock": bool(tr.get("in_stock", False)),
-        "upload_allowed": False,  # Always requires node_hq + Boss approval & in_stock=true
+        "upload_allowed": False,  # Always requires independent Visual Agent + Boss approval & in_stock=true
         "requested_count": len(target_queue),
         "planned_count": len(planned_videos),
         "reduced_count": len(target_queue) - len(planned_videos),
