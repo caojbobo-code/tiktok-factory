@@ -2261,6 +2261,7 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertNotIn("AND COALESCE(gmv_vnd, 0) < 1000000000", wf31_src)
         self.assertIn("CASE WHEN COALESCE(gmv_vnd, 0) < 1000000000 THEN 0 ELSE 1 END", wf31_src)
         self.assertIn("WHEN source LIKE '%fm_orig_%' THEN 0", wf31_src)
+        self.assertIn("[SKIP/POST_CLICK]", wf31_src)
 
 
 if __name__ == "__main__":

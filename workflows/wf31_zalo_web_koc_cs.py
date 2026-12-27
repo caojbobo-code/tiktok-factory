@@ -1357,6 +1357,24 @@ def add_friend_batch(
                             added_list.append({"handle": h, "phone": phone, "gmv": gmv})
                             sent_this_item = True
                             print(f"  [✅ 已发送好友申请] @{h} ({phone}) | 今日累计 {already_today}/{daily_hard_cap}", flush=True)
+                        else:
+                            # Inspect post-click modal/toast so blocked/already-sent targets NEVER silently loop forever
+                            post_txt = page.evaluate("() => (document.body.innerText || '').slice(-700)")
+                            if "Thu hồi lời mời" in post_txt or "Đã gửi lời mời" in post_txt:
+                                status_tag = "已发好友申请"
+                            elif any(k in post_txt for k in ("Gọi điện", "Đã là bạn bè")):
+                                status_tag = "已加好友"
+                            elif any(k in post_txt.lower() for k in ("chặn", "không cho phép", "riêng tư", "từ chối", "không thể kết bạn", "không nhận lời mời")):
+                                status_tag = "Zalo查无此号/隐私限制"
+                            else:
+                                status_tag = "Zalo查无此号/隐私限制"
+                            conn.execute(
+                                "UPDATE creators SET zalo_status=?, updated_at=? WHERE handle_lower=?",
+                                (status_tag, _now_vn(), hl),
+                            )
+                            conn.commit()
+                            snip = " ".join(post_txt.splitlines()[-4:])[:120]
+                            print(f"  [SKIP/POST_CLICK] @{h} ({phone}) -> {status_tag} | modal={snip}", flush=True)
                     else:
                         # Already friend (has 'Gọi điện' or 'Thu hồi lời mời') or phone not found / privacy restricted
                         modal_txt = page.evaluate("() => (document.body.innerText || '').slice(-600)")
