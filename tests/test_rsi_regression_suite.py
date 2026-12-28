@@ -2293,6 +2293,16 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertEqual(nums3, [1, 2, 3, 4, 5, 6])
         self.assertIn("Góc Nhà Của Nàng", msg3)
 
+        # RSI 09:15 self-heal: polite refusal 'k thể nhận đc' -> opt_out_silent; 'trên tiktok à?' -> faq_reply
+        act4, msg4, _ = zdaemon._classify_and_build_reply("Thu Yếnn", "Sản phẩm này mik k thể nhận đc nhé shop", ledger)
+        self.assertEqual(act4, "opt_out_silent")
+        self.assertEqual(msg4, "")
+        self.assertIn("Thu Yếnn", ledger["opt_out_creators"])
+
+        act5, msg5, _ = zdaemon._classify_and_build_reply("Trường Nguyễn", "Bạn gửi trực tiếp trên tiktok à?", ledger)
+        self.assertEqual(act5, "faq_reply")
+        self.assertIn("TikTok Shop", msg5)
+
         # Pure polite acks must STILL remain ignore_polite (no spam loop!)
         act_pol, _, _ = zdaemon._classify_and_build_reply("Test", "Dạ ok cảm ơn shop ạ", ledger)
         self.assertEqual(act_pol, "ignore_polite")

@@ -59,6 +59,9 @@ OPT_OUT_RE = re.compile(
     r"(không\s+có\s+nhu\s+cầu|khong\s+co\s+nhu\s+cau|ko\s+có\s+nhu\s+cầu|k\s+có\s+nhu\s+cầu|"
     r"không\s+hợp\s+tác|khong\s+hop\s+tac|ko\s+hợp\s+tác|k\s+hợp\s+tác|"
     r"không\s+nhận\s+mẫu|khong\s+nhan\s+mau|ko\s+nhận\s+mẫu|k\s+nhận\s+mẫu|"
+    r"không\s+thể\s+nhận|khong\s+the\s+nhan|ko\s+thể\s+nhận|k\s+thể\s+nhận|k\s+the\s+nhan|"
+    r"không\s+nhận\s+đc|khong\s+nhan\s+dc|ko\s+nhận\s+đc|k\s+nhận\s+đc|không\s+nhận\s+được|k\s+nhận\s+được|"
+    r"không\s+phù\s+hợp|khong\s+phu\s+hop|ko\s+phù\s+hợp|k\s+phù\s+hợp|chưa\s+phù\s+hợp|"
     r"không\s+làm|khong\s+lam|ko\s+làm|k\s+làm\s+đâu|không\s+quan\s+tâm|khong\s+quan\s+tam|ko\s+quan\s+tâm|"
     r"đừng\s+nhắn|dung\s+nhan|ngừng\s+nhắn|ngung\s+nhan|đừng\s+gửi|dung\s+gui|"
     r"làm\s+phiền|lam\s+phien|bỏ\s+qua\s+nha|hủy\s+nhận\s+tin|\bstop\b|\bunsubscribe\b)",
@@ -240,12 +243,17 @@ def _classify_and_build_reply(cname: str, last_in: str, ledger: dict) -> tuple[s
         )
         return ("matched_links" if not already_nums else "faq_reply"), msg, ([] if already_nums else [1, 2, 3, 4, 5, 6])
 
-    # 4) Common creator FAQs (new shop / free shipping / how many videos / how to apply)
-    if any(k in low for k in ("shop mới", "shop moi", "phí ship", "phi ship", "mất phí", "mat phi", "miễn phí thật", "mấy clip", "may clip", "mấy video", "làm sao", "lam sao", "cách nhận", "cach nhan", "gửi thế nào")):
+    # 4) Common creator FAQs (new shop / free shipping / how many videos / how to apply / direct on TikTok Shop?)
+    if any(k in low for k in (
+        "shop mới", "shop moi", "phí ship", "phi ship", "mất phí", "mat phi", "miễn phí thật",
+        "mấy clip", "may clip", "mấy video", "làm sao", "lam sao", "cách nhận", "cach nhan", "gửi thế nào",
+        "trên tiktok à", "tren tiktok a", "trên tiktok ạ", "qua tiktok à", "qua tiktok ạ",
+        "gửi trực tiếp trên tiktok", "gui truc tiep tren tiktok", "gửi trên tiktok", "gui tren tiktok",
+        "duyệt trên tiktok", "duyet tren tiktok", "đặt trên tiktok", "dat tren tiktok",
+    )):
         msg = (
-            "Dạ bên em là kho tổng mới mở chi nhánh Góc Nhà Của Nàng tại Bình Dương nên đang đẩy mạnh tặng mẫu MIỄN PHÍ 0Đ hoàn toàn qua hệ thống TikTok Shop (không tốn tiền hàng hay phí ship ạ) 🌸\n"
-            "• Bạn chỉ cần chọn ưng mã số mấy (1–6), nhắn lại số mã cho mình gửi đúng link sản phẩm.\n"
-            "• Bạn bấm Yêu cầu mẫu miễn phí trực tiếp trên TikTok Shop là quản lý bên mình vào duyệt ngay, nhận hàng quay 1 clip/mã + bật Ủy quyền Ads (hoa hồng 15% + 7% Ads) là được ạ ✨"
+            "Dạ đúng rồi ạ! Bên em duyệt và gửi mẫu MIỄN PHÍ 0Đ trực tiếp qua hệ thống TikTok Shop (không tốn tiền hàng hay phí ship, tự động tính hoa hồng 15% + 7% Ads ạ) 🌸\n"
+            "• Anh/chị chỉ cần bấm Yêu cầu mẫu miễn phí ở các link phía trên (gộp 2–6 mã gửi chung 1 kiện được luôn), HOẶC nhắn em @ID kênh TikTok để bên em gửi thẳng lời mời hợp tác 0Đ vào hộp thư TikTok Shop duyệt ngay trong ngày ạ ✨"
         )
         return "faq_reply", msg, []
 
