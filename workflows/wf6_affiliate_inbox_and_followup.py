@@ -183,14 +183,22 @@ def run_wf6(
 
     ensure_cdp_browser(port=cdp_port, start_url=IM_URL, sync_from_port=9222)
     with acquire_cdp_lock("WF6", wait_timeout_s=300, port=cdp_port), sync_playwright() as p:
-        try:
-            browser = p.chromium.connect_over_cdp(f"http://127.0.0.1:{cdp_port}", timeout=8000)
-            ctx = browser.contexts[0]
-        except Exception as exc:
-            msg = f"未检测到独立建联专用 Chrome (CDP {cdp_port})：{exc}"
+        browser = None
+        last_err: Exception | None = None
+        for attempt in range(1, 4):
+            try:
+                browser = p.chromium.connect_over_cdp(f"http://127.0.0.1:{cdp_port}", timeout=25000)
+                break
+            except Exception as exc:
+                last_err = exc
+                if attempt < 3:
+                    time.sleep(3.0 * attempt)
+        if browser is None:
+            msg = f"未检测到独立建联专用 Chrome (CDP {cdp_port})：{last_err}"
             print(f"[ERROR] {msg}", flush=True)
             _save_json(STATE_PATH, {"status": "error", "error": msg, "updated_at": now_str})
             return {"ok": False, "error": msg}
+        ctx = browser.contexts[0]
 
         page = ctx.new_page()
         install_bytedance_blocker(page)

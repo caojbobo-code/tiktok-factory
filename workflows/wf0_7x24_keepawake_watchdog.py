@@ -337,7 +337,7 @@ def _run_zero_token_crons(py: str, allowed_jobs: set[str] | None = None) -> list
         ("wf19d_boost_guard", [(h, 50) for h in range(9, 23, 2)], 12, [py, "-u", str(ROOT / "workflows/wf19d_creator_boost_guard.py"), "--apply", "--cdp-port", "9222"], r"wf19d_creator_boost_guard\.py"),
         ("wf13_daily_pnl", [(8, 30)], 15, [py, "-u", str(ROOT / "workflows/wf13_daily_pnl.py")], r"wf13_daily_pnl\.py"),
         ("wf6c_sample_review", [(9, 0), (12, 0), (15, 25)], 12, [py, "-u", str(ROOT / "workflows/wf6c_auto_sample_approver.py"), "--apply", "--cdp-port", "9222"], r"wf6c_auto_sample_approver\.py"),
-        ("wf6_aff_inbox", [(11, 0), (16, 0)], 12, [py, "-u", str(ROOT / "workflows/wf6_affiliate_inbox_and_followup.py"), "--cdp-port", "9222"], r"wf6_affiliate_inbox_and_followup\.py"),
+        ("wf6_aff_inbox", [(11, 0), (16, 0)], 12, [py, "-u", str(ROOT / "workflows/wf6_affiliate_inbox_and_followup.py"), "--cdp-port", "9223"], r"wf6_affiliate_inbox_and_followup\.py"),
         ("wf6d_video_harvest", [(11, 30), (19, 30)], 12, [py, "-u", str(ROOT / "workflows/wf6d_creator_video_tracker.py")], r"wf6d_creator_video_tracker\.py"),
         ("wf31_zalo_add_batch", [(9, 0), (11, 0), (13, 0), (15, 0), (17, 0), (19, 30)], 15, [py, "-u", str(ROOT / "workflows/wf31_zalo_web_koc_cs.py"), "--add-batch", "--max-add", "5", "--apply"], r"wf31_zalo_web_koc_cs\.py.*--add-batch"),
         ("wf31b_vip9_fulfill", [(10, 10), (16, 10)], 12, [py, "-u", str(ROOT / "workflows/wf31b_vip9_fulfillment.py"), "--from-commitments", "--apply", "--notify-zalo", "--cdp-port", "9222"], r"wf31b_vip9_fulfillment\.py"),

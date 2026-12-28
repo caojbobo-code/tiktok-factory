@@ -358,6 +358,8 @@ def _classify_and_build_reply(cname: str, last_in: str, ledger: dict) -> tuple[s
         "chào shop", "chao shop", "em chào", "e chào", "em chao", "e chao", "chào ạ", "chao a", "chào bạn", "chao ban",
         "list mẫu", "list mau", "mẫu của bạn", "mau cua ban", "rất vui", "rat vui", "hợp tác", "hop tac",
         "link shop", "link của shop", "link cua shop", "link sp", "gửi giúp", "gui giup",
+        "báo giúp", "bao giup", "báo em", "bao em", "báo e", "bao e", "báo mình", "bao minh",
+        "nhắn giúp", "nhan giup", "tư vấn", "tu van",
         "xem trc", "xem trước", "xem truoc", "xem sp", "xem sản phẩm", "xem san pham", "cho xem", "để xem", "de xem",
     )):
         if not already_nums:

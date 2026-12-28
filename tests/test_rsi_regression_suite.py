@@ -2303,6 +2303,15 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertEqual(act5, "faq_reply")
         self.assertIn("TikTok Shop", msg5)
 
+        # RSI 12:15 self-heal: 'Dạ anh báo giúp em nha' -> matched_links; WF6 pinned to 9223 + 3x CDP retry
+        act6, msg6, nums6 = zdaemon._classify_and_build_reply("Phan Mỹ Tâm", "Dạ anh báo giúp em nha", ledger)
+        self.assertEqual(act6, "matched_links")
+        self.assertEqual(nums6, [1, 2, 3, 4, 5, 6])
+        wf0_src = (ROOT / "workflows" / "wf0_7x24_keepawake_watchdog.py").read_text(encoding="utf-8")
+        self.assertIn('"wf6_aff_inbox", [(11, 0), (16, 0)], 12, [py, "-u", str(ROOT / "workflows/wf6_affiliate_inbox_and_followup.py"), "--cdp-port", "9223"]', wf0_src)
+        wf6_src = (ROOT / "workflows" / "wf6_affiliate_inbox_and_followup.py").read_text(encoding="utf-8")
+        self.assertIn("for attempt in range(1, 4):", wf6_src)
+
         # Pure polite acks must STILL remain ignore_polite (no spam loop!)
         act_pol, _, _ = zdaemon._classify_and_build_reply("Test", "Dạ ok cảm ơn shop ạ", ledger)
         self.assertEqual(act_pol, "ignore_polite")
