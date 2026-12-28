@@ -1,8 +1,8 @@
 # B 店（Kim Cát Tâm Điện）独立官网与 TikTok 官方 API 对接台账（脱敏版）
 
-> **最后更新**：`2026-12-26 14:52 GMT+7`（外部部署机协同同步）  
-> **目标范围**：仅限 **B 店 `Kim Cát Tâm Điện`**（越南本土店，`shop_id=7494953502464379278`，广告户 `advertiser_id=7711302844036775943`）；**0 触碰 C 店**，**0 运行国内主机自动化脚本**。  
-> **安全声明**：本文件为**全量脱敏协作台账**，严禁包含任何 `App Secret`、`Client Secret`、`Access Token`、`Refresh Token`、邮箱密码或个人手机号。所有敏感密钥仅存放于本机已被 `.gitignore` 屏蔽的 `config/tiktok_api_secrets.json`。
+> **最后更新**：`2026-12-28 13:40 GMT+8`（国内主控机完成 P1 OAuth 长期 Token 换取与 B 店 5 项纯只读接口实盘验真）  
+> **目标范围**：仅限 **B 店 `Kim Cát Tâm Điện`**（越南本土店，`shop_id=7494953502464379278`，广告户 `advertiser_id=7711302844036775943`）；**L0 铁律：严禁触碰 C 店**，严禁泄露任何 `App Secret / Access Token`。  
+> **安全声明**：本文件为**全量脱敏协作台账**，严禁包含任何 `App Secret`、`Client Secret`、`Access Token`、`Refresh Token`、邮箱密码或个人手机号。所有敏感密钥仅存放于本机已被 `.gitignore` 屏蔽的 `config/tiktok_api_secrets.json` 与 `config/tiktok_ads.json`。
 
 ---
 
@@ -49,7 +49,7 @@
 | 优先级 | 平台与入口 | 应用名称 / 公开标识 | 当前状态 | 回调地址 | 只读 API 验真状态 | 关键待办 / 卡点说明 |
 |---|---|---|---|---|---|---|
 | **P0** | **TikTok Shop Partner Center**<br>`partner.tiktokshop.com` | **`KimCat B-Shop Internal OMS`**<br>Partner ID: `7495062251069736690`<br>Service ID: `7722954195050022663`<br>App Key: `6mb70go5qq2n1`<br>类型：越南 · 本地商家 · 自定义服务 | **`草稿`（20 项权限已全部开启 `生效 20`，含打单 + 图文/视频挂车）** | `https://kimcat.vnoms88.cfd/oauth/callback` | 待上线授权后验真 | 发布前官方要求「服务商注册审核」提交**注册满 1 年的真实公司营业执照**；因 B 店为个人店暂无满 1 年合法主体（严禁使用虚假/他人执照或混用 C 店新执照），当前安全保留草稿。打单暂走现有合规 ERP/ISV 授权，具备合法满 1 年主体后即可一键发布授权。 |
-| **P1** | **TikTok For Business Marketing API v1.3**<br>`business-api.tiktok.com/portal/` | **Profile**：`Kim Cat Tam Dien` (`Direct Advertiser`)<br>**App**：**`KimCat B-Shop Ads v1.3`**<br>对接代码：`engine/05_push_to_tiktok_ads.py` | **Profile：已正式通过（Approved）！**<br>**App：`Pending`（9 项精准子权限 + 1对1说明已重提）** | `https://kimcat.vnoms88.cfd/oauth/callback` | 待 App 过审拿到 App ID/Secret 后，用 B 店广告户 `7711302844036775943` OAuth 授权并跑 `/advertiser/info/` 与只读报表验真 | 开发者资质已彻底过关并确认新条款；已剔除误带冗余权限，精准勾选 9 项最小权限并 1 对 1 写入说明重提，等待 App 放行（过审通常 1–4 小时）。 |
+| **P1** | **TikTok For Business Marketing API v1.3**<br>`business-api.tiktok.com/portal/` | **Profile**：`Kim Cat Tam Dien` (`Direct Advertiser`)<br>**App**：**`KimCat B-Shop Ads v1.3`**<br>App ID: `7723521154090008584`<br>对接代码：`engine/05_push_to_tiktok_ads.py` | **已正式通过（Approved · Online: ON）！**<br>9 项精准权限全部获批并完成 B 店 OAuth 授权 | `https://kimcat.vnoms88.cfd/oauth/callback` | **✅ 5 项 B 店纯只读接口全部实盘验真通过（`2026-12-28`）**：<br>1. `GET /advertiser/info/` (`Kim Cát Tâm Điện`, `STATUS_ENABLE`)<br>2. `GET /gmv_max/store/list/` (`store_id=7494953502464379278`, `VNLCNYW2NE`, `ACTIVE`)<br>3. `GET /gmv_max/campaign/get/` + `/campaign/gmv_max/info/`（22 个计划 / 8 在跑，精确读取 `budget`、`roas_bid`、`item_group_ids`）<br>4. `GET /gmv_max/report/get/` (`campaign_id` 维度，近 7 天 `1,919,207₫` 消耗 / `97` 单 / `3,221,143₫` GMV / ROI `1.68`)<br>5. `GET /gmv_max/report/get/` (`item_id` 创意视频维度，含 2s/6s 留存、CTR、CVR、消耗/单量/ROI、投放状态，笔记本支架单品即返回 `813` 条视频明细；注：`/gmv_max/video_list/report/get/` 为 404，v1.3 官方统一走 `/gmv_max/report/get/` + `dimensions=["item_id"]`) | 长期 `access_token` 已安全写入国内主控机本地 `.gitignore` 屏蔽文件（`config/tiktok_api_secrets.json` 与 `config/tiktok_ads.json`，当前保持 `mode="browser"` 零自动写操作）；待老板拍板改造方案后正式接入 `WF12`、`WF27/WF19F`、`05_push_to_tiktok_ads.py`。 |
 | **P2** | **TikTok for Developers**<br>`developers.tiktok.com/portal/apps` | **`KimCat B-Shop Video Publisher`**<br>账号：`support@vnoms88.cfd`<br>App ID: `7723231197987358738`<br>Client Key: `awdcdu3rhnpuvusy`<br>Sandbox Key: `sbawjytp2r7zpgx0ei` | **`Production · In review`（已正式送审！）** | `https://kimcat.vnoms88.cfd/oauth/callback` | **Sandbox 全 4 项接口实盘验真通过！**<br>`user.info.basic` + `video.list (HTTP 200)` + `video.upload (SEND_TO_USER_INBOX)` + `video.publish (PUBLISH_COMPLETE)` | 已实录并上传端到端合规 Sandbox 演示视频 `kimcat_p2_sandbox_demo.mp4`（2m14s / 1.51 MB），0 报错提交成功，静待官方审核放行。 |
 
 ---
@@ -101,10 +101,11 @@ TikTok for Developers 官方规则要求：**首次提审必须使用开发者�
 
 ---
 
-## 六、本地密钥安全存储规范（仅外部部署机本地保留，严禁入库）
+## 六、本地密钥安全存储规范与 2026-12-28 验真落库记录（严禁入库）
 
-- 本地密钥路径：`config/tiktok_api_secrets.json`（已在 `.gitignore` 中明确屏蔽：`config/tiktok_api_secrets.json`、`config/*_secrets.json`、`config/*_tokens.json`、`config/tiktok_ads.json`）。
-- 待 **P1 过审** 后立即执行闭环：
-  1. 在 `business-api.tiktok.com/portal/apps` 拿到 `KimCat B-Shop Ads Ops` 的 `App ID` 与 `Secret`，填入本地 `config/tiktok_api_secrets.json`；
-  2. 生成官方 OAuth 链接并用已登录 B 店广告户（`7711302844036775943`）的 Chrome 完成授权，在 `https://kimcat.vnoms88.cfd/oauth/callback` 一键复制 `auth_code` 换取 `access_token` 写入本地；
-  3. 调用只读接口 `GET /open_api/v1.3/advertiser/info/` 及只读报表接口验真，并更新本台账的验真状态后同步推送 `main`！
+- **本地隔离路径**：`config/tiktok_api_secrets.json` 与 `config/tiktok_ads.json`（已通过 `git check-ignore -v` 双重确认被 `.gitignore:22` 与 `.gitignore:24` 严格屏蔽，永不随 `git push` 上传）。
+- **单店硬锁红线**：OAuth 授权回调返回多个广告户 ID 时，所有 B 店脚本代码层**强制锁死** `advertiser_id == "7711302844036775943"` 且 `store_id == "7494953502464379278"`（`Kim Cát Tâm Điện`），绝不访问其他广告户或 C 店。
+- **P1 实盘只读验真闭环（`2026-12-28 13:38 GMT+8` 已完成）**：
+  1. 在国内主控机通过 `POST /open_api/v1.3/oauth2/access_token/` 成功换取 B 店长期 `access_token`（`code=0`，9 项权限全齐）并写入上述 2 个 `.gitignore` 隔离文件（保持 `mode="browser"` 不擅自切写操作）；
+  2. `engine/05_push_to_tiktok_ads.py::test_api_connection()` 及 `/gmv_max/store/list/`、`/gmv_max/campaign/get/`、`/campaign/gmv_max/info/`、`/gmv_max/report/get/`（`campaign_id` 与 `item_id` 双维度）共 **5 项纯只读接口全部 `code=0 OK`**；
+  3. 后续接入按「**先全量切只读监控（WF12 / WF27 / WF19F）→ 再开素材库安全直传（05，仅传库不自动改在跑计划预算/ROI）→ 写操作继续受 `guardrails.json` 审批锁保护**」三步推进。
