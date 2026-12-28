@@ -2544,6 +2544,42 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn('id="opsSuitePanel"', idx_src)
         self.assertIn("loadOpsSuite", idx_src)
 
+    def test_79_c_shop_corp_site_zero_ads_and_p0_p2_scope_lock(self):
+        """Boss directive (2026-12-28): C-shop (`Góc Nhà Của Nàng`) P0 (Fulfillment/Shoppable Video) + P2 (TikTok
+        Content Posting API) isolated portal (`docs/gncn_corp_site/`).
+        Enforces L0 hard lock: ZERO Marketing API / Advertising / GMV Max references anywhere in C-shop portal."""
+        import py_compile
+
+        gncn_dir = ROOT / "docs" / "gncn_corp_site"
+        required = (
+            "index.html",
+            "privacy-policy.html",
+            "terms-of-service.html",
+            "oauth-callback.html",
+            "publisher.html",
+            "publisher_api.py",
+            "nginx_static.conf",
+            "styles.css",
+        )
+        for fn in required:
+            p = gncn_dir / fn
+            self.assertTrue(p.exists(), f"Missing C-shop corp site file: {fn}")
+            txt = p.read_text(encoding="utf-8")
+            # L0 ZERO-ADS LOCK across every public HTML/Python file!
+            for forbidden in ("Marketing API", "GMV Max", "advertiser_id", "Advertising Policies", "ad_account"):
+                self.assertNotIn(forbidden.lower(), txt.lower(), f"L0 VIOLATION: {forbidden!r} found in {fn}")
+
+        py_compile.compile(str(gncn_dir / "publisher_api.py"), doraise=True)
+        api_src = (gncn_dir / "publisher_api.py").read_text(encoding="utf-8")
+        self.assertIn("gocnha.vnoms88.cfd/oauth/callback", api_src)
+        self.assertIn('PORT", "8092"', api_src)
+        self.assertIn("user.info.basic,video.list,video.upload,video.publish", api_src)
+
+        ledger_p = ROOT / "knowledge_base" / "13_C店TikTok官方API对接台账.md"
+        self.assertTrue(ledger_p.exists())
+        self.assertIn("gocnha.vnoms88.cfd", ledger_p.read_text(encoding="utf-8"))
+        self.assertTrue((ROOT / "tools" / "deploy_gncn_corp_site_sg.sh").exists())
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
