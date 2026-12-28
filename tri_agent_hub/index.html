@@ -942,6 +942,42 @@
       <!-- Compact Secondary 4-Stat Strip -->
       <div class="ap-mini-strip" id="ckMiniStrip" data-ck-mod="mini"></div>
 
+      <!-- B-Shop Official Marketing API v1.3 Live Card (8799 Mission Control · 0 C-Shop Touch) -->
+      <div class="mc-card" id="ckOfficialApiCard" data-ck-mod="official_api">
+        <div class="mc-head">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <div class="mc-title">⚡ B店官方 Marketing API v1.3 实时投流盘面</div>
+            <span class="mc-badge mc-b-ok" id="ckApiP1Badge">P1 Approved · App 7723521154090008584</span>
+            <span class="mc-badge mc-b-warn" id="ckApiP2Badge">P2 In review · 7723231197987358738</span>
+            <span class="mc-badge mc-b-info" id="ckApiLockBadge">B店硬锁 7494953502464379278 · 0碰C店</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <span class="mc-sub" id="ckApiMeta">读取中...</span>
+            <button class="ap-btn" id="ckApiRefreshBtn" onclick="refreshHubOfficialApi()">🔄 刷新官方 API</button>
+            <button class="ap-btn" id="ckApiWf27Btn" onclick="triggerHubWf27ApiSync()">📊 同步单视频漏斗 (API)</button>
+          </div>
+        </div>
+        <div id="ckApiSummaryRow" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px"></div>
+        <div class="mc-tbl-wrap">
+          <table class="mc-tbl" style="font-size:12px">
+            <thead>
+              <tr>
+                <th>计划名称 (B店 7711302844036775943)</th>
+                <th>状态</th>
+                <th style="text-align:right">实时预算</th>
+                <th style="text-align:right">目标 ROI</th>
+                <th style="text-align:right">今日花费 / 单 / ROI</th>
+                <th style="text-align:right">近7天花费 / 单 / GMV / ROI</th>
+              </tr>
+            </thead>
+            <tbody id="ckApiCampTbody">
+              <tr><td colspan="6" class="mc-sub" style="text-align:center;padding:12px">正在加载官方 Marketing API v1.3 计划明细...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="ckApiV2GateRow" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:11.5px"></div>
+      </div>
+
       <!-- Dual Store Bento Cards -->
       <div class="mc-grid2" id="ckStores" data-ck-mod="stores"></div>
 
@@ -2714,12 +2750,18 @@ async function refreshCockpit() {
     const pnlCtx = pnl.context || {};
     const adsDash = pnlCtx.ads_dashboard || {};
     const todayLive = pnlCtx.today_live || {};
-    const liveAdCost = pnl.ad_cost != null ? pnl.ad_cost : adsDash.cost;
-    const liveAdRev = pnl.ad_revenue != null ? pnl.ad_revenue : adsDash.revenue;
-    const liveAdRoi = pnl.ad_roi != null ? pnl.ad_roi : adsDash.roi;
+    const bApi = d.bshop_official_api || {};
+    const apiTd = (bApi.ok && bApi.summary_today) ? bApi.summary_today : {};
+    const api7d = (bApi.ok && bApi.summary_7d) ? bApi.summary_7d : {};
+    const liveAdCost = pnl.ad_cost != null ? pnl.ad_cost : (api7d.cost != null ? api7d.cost : adsDash.cost);
+    const liveAdRev = pnl.ad_revenue != null ? pnl.ad_revenue : (api7d.gmv != null ? api7d.gmv : adsDash.revenue);
+    const liveAdRoi = pnl.ad_roi != null ? pnl.ad_roi : (api7d.roi != null ? api7d.roi : adsDash.roi);
     const hasLiveAd = liveAdCost != null || liveAdRoi != null;
-    const todayGmv = todayLive.shop_gmv != null ? todayLive.shop_gmv : todayLive.revenue;
-    const todayOrders = todayLive.shop_orders != null ? todayLive.shop_orders : todayLive.ad_orders;
+    const todayAdCost = apiTd.cost != null ? apiTd.cost : todayLive.cost;
+    const todayAdRoi = apiTd.roi != null ? apiTd.roi : todayLive.roi;
+    const todayGmv = todayLive.shop_gmv != null ? todayLive.shop_gmv : (apiTd.gmv != null ? apiTd.gmv : todayLive.revenue);
+    const todayOrders = todayLive.shop_orders != null ? todayLive.shop_orders : (apiTd.orders != null ? apiTd.orders : todayLive.ad_orders);
+    const liveBalance = adsDash.balance != null ? adsDash.balance : bApi.ad_balance_vnd;
     const spsVal = hm.shop_rating != null ? `${Number(hm.shop_rating).toFixed(1)} / 5.0` : "—";
     const netNum = pnl.net_profit_est != null ? Number(pnl.net_profit_est) : null;
     const netColor = netNum == null ? "var(--text)" : (netNum >= 0 ? "var(--apple-green)" : "var(--apple-red)");
@@ -2761,12 +2803,12 @@ async function refreshCockpit() {
         </div>
         <div class="ap-kpi-val">${liveAdCost != null ? fmtVnd(liveAdCost) : "—"}</div>
         <div class="ap-kpi-live">
-          <span style="color:var(--muted)">今日消耗</span>
-          <b>${todayLive.cost != null ? fmtVnd(todayLive.cost) : "—"}</b>
+          <span style="color:var(--muted)">今日消耗${bApi.ok ? " (API)" : ""}</span>
+          <b>${todayAdCost != null ? fmtVnd(todayAdCost) : "—"}</b>
           <span style="color:var(--dim)">·</span>
-          <span style="color:${Number(todayLive.roi || 0) >= 2.0 ? "var(--apple-green)" : "var(--apple-orange)"}">ROI ${todayLive.roi ?? "—"}</span>
+          <span style="color:${Number(todayAdRoi || 0) >= 2.0 ? "var(--apple-green)" : "var(--apple-orange)"}">ROI ${todayAdRoi != null ? Number(todayAdRoi).toFixed(2) : "—"}</span>
         </div>
-        <div class="ap-kpi-sub">广告成交 ${fmtVnd(liveAdRev)}${adsDash.balance != null ? ` · 余额 ${fmtVnd(adsDash.balance)}` : ""}</div>
+        <div class="ap-kpi-sub">广告成交 ${fmtVnd(liveAdRev)}${liveBalance != null ? ` · 余额 ${fmtVnd(liveBalance)}` : ""}</div>
       </div>
 
       <div class="ap-kpi">
@@ -2873,7 +2915,7 @@ async function refreshCockpit() {
           </div>
           <div style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 10px">
             <div class="mc-sub" style="font-size:11px">广告账户余额</div>
-            <div class="mc-num" style="font-size:13.5px;color:var(--text);margin-top:2px">${adsDash.balance != null ? fmtVnd(adsDash.balance) : "—"}</div>
+            <div class="mc-num" style="font-size:13.5px;color:var(--text);margin-top:2px">${liveBalance != null ? fmtVnd(liveBalance) : "—"}</div>
           </div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -2996,8 +3038,108 @@ async function refreshCockpit() {
     }).join("") || '<div class="mc-sub">暂无近期大促</div>';
 
     document.getElementById("ckChangeLog").innerHTML = renderChangeLogList(d.change_log || []);
+    renderOfficialApiCard(bApi);
     renderDailyOpsPlanCard(d.daily_ops_plan || null);
   } catch (e) { console.warn("cockpit refresh failed", e); }
+}
+
+function renderOfficialApiCard(bApi) {
+  const card = document.getElementById("ckOfficialApiCard");
+  if (!card) return;
+  const metaEl = document.getElementById("ckApiMeta");
+  const sumEl = document.getElementById("ckApiSummaryRow");
+  const tbody = document.getElementById("ckApiCampTbody");
+  const gateEl = document.getElementById("ckApiV2GateRow");
+  const p1Badge = document.getElementById("ckApiP1Badge");
+  if (!bApi || !bApi.ok) {
+    if (p1Badge) p1Badge.textContent = bApi && bApi.p1_api ? `P1: ${bApi.p1_api.status}` : "P1 API 待刷新";
+    if (metaEl) metaEl.textContent = (bApi && bApi.error) ? `⚠️ ${bApi.error}` : "点击「刷新官方 API」拉取实时盘面";
+    return;
+  }
+  const td = bApi.summary_today || {};
+  const d7 = bApi.summary_7d || {};
+  const camps = bApi.campaigns || [];
+  const activeCnt = camps.filter(c => c.operation_status === "ENABLE").length;
+  const pausedCnt = camps.filter(c => c.operation_status !== "ENABLE").length;
+  const fm = bApi.wf27_funnel_meta || {};
+  const v2g = bApi.v2_gates || [];
+  if (p1Badge) p1Badge.textContent = `P1 Approved · Online (App ${(bApi.p1_api || {}).app_id || "7723521154090008584"})`;
+  if (metaEl) {
+    const ageTxt = bApi.cache_age_s != null && bApi.cache_age_s > 0 ? `缓存 ${Math.round(bApi.cache_age_s)}s` : "刚刚实时直连";
+    metaEl.textContent = `${bApi.updated_at_vn || ""} · ${ageTxt}`;
+  }
+  if (sumEl) {
+    sumEl.innerHTML = `
+      <div style="background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:9px 12px">
+        <div class="mc-sub">今日实时 GMV Max (官方 API)</div>
+        <div class="mc-num" style="font-size:16px;color:${Number(td.roi||0)>=2.0?'#34d399':'#fbbf24'};margin-top:2px">ROI ${Number(td.roi||0).toFixed(2)} · ${fmtNum(td.orders)} 单</div>
+        <div class="mc-sub">消耗 ${fmtVnd(td.cost)} · GMV ${fmtVnd(td.gmv)}</div>
+      </div>
+      <div style="background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:9px 12px">
+        <div class="mc-sub">近 7 天累计 (官方 API)</div>
+        <div class="mc-num" style="font-size:16px;color:#60a5fa;margin-top:2px">ROI ${Number(d7.roi||0).toFixed(2)} · ${fmtNum(d7.orders)} 单</div>
+        <div class="mc-sub">消耗 ${fmtVnd(d7.cost)} · GMV ${fmtVnd(d7.gmv)}</div>
+      </div>
+      <div style="background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:9px 12px">
+        <div class="mc-sub">B店在跑计划 &amp; 钱包水位</div>
+        <div class="mc-num" style="font-size:16px;color:var(--text);margin-top:2px">${activeCnt} 在跑 / ${pausedCnt} 暂停</div>
+        <div class="mc-sub">钱包 ${bApi.ad_balance_vnd != null ? fmtVnd(bApi.ad_balance_vnd) : "Seller钱包"} · ${(bApi.store || {}).store_code || "VNLCNYW2NE"}</div>
+      </div>
+      <div style="background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:9px 12px">
+        <div class="mc-sub">WF27 单视频漏斗 (官方 API)</div>
+        <div class="mc-num" style="font-size:16px;color:#d8b4fe;margin-top:2px">${fmtNum(fm.total_creatives)} 条创意</div>
+        <div class="mc-sub">${fm.data_source === "official_marketing_api_v1.3" ? "✅ 官方API直拉" : "缓存"} · ${(fm.updated_at_vn || "").slice(5, 16)}</div>
+      </div>
+    `;
+  }
+  if (tbody) {
+    tbody.innerHTML = camps.map(c => {
+      const isOn = c.operation_status === "ENABLE";
+      return `<tr>
+        <td><b>${esc(c.name)}</b> <span style="color:var(--dim);font-family:Consolas,monospace;font-size:10.5px">${esc(c.campaign_id)}</span></td>
+        <td><span class="mc-badge ${isOn ? "mc-b-ok" : "mc-b-dim"}">${isOn ? "投放中" : "已暂停"}</span></td>
+        <td class="mc-num" style="text-align:right">${c.budget != null ? fmtVnd(c.budget) : "—"}</td>
+        <td class="mc-num" style="text-align:right;color:#60a5fa">${c.roi_target != null ? Number(c.roi_target).toFixed(2) : "—"}</td>
+        <td class="mc-num" style="text-align:right">${fmtVnd(c.today_cost)} / ${fmtNum(c.today_orders)}单 / <span style="color:${Number(c.today_roi||0)>=2.2?'#34d399':'#fbbf24'}">${Number(c.today_roi||0).toFixed(2)}</span></td>
+        <td class="mc-num" style="text-align:right">${fmtVnd(c.cost)} / ${fmtNum(c.orders)}单 / ${fmtVnd(c.gmv)} / <span style="color:${Number(c.roi||0)>=2.2?'#34d399':'var(--text)'}">${Number(c.roi||0).toFixed(2)}</span></td>
+      </tr>`;
+    }).join("") || `<tr><td colspan="6" class="mc-sub" style="text-align:center;padding:10px">暂无 B 店 GMV Max 计划</td></tr>`;
+  }
+  if (gateEl && v2g.length) {
+    gateEl.innerHTML = `<span style="color:var(--muted);font-weight:700">V2 到仓 &amp; 视觉双门禁：</span>` + v2g.map(g =>
+      `<span class="mc-badge ${g.in_stock ? "mc-b-ok" : "mc-b-bad"}">${g.in_stock ? "✅" : "🔒"} ${esc(g.batch_code || g.sku)} · ${g.in_stock ? "已到仓" : "未到仓禁传"} · 过审 ${g.approved_ready_count} 条</span>`
+    ).join("");
+  }
+}
+
+async function refreshHubOfficialApi() {
+  const btn = document.getElementById("ckApiRefreshBtn");
+  const meta = document.getElementById("ckApiMeta");
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ 直连刷新中..."; }
+  if (meta) meta.textContent = "正在直连 TikTok Marketing API v1.3...";
+  try {
+    const res = await fetch("/api/bshop_official_api?refresh=1").then(r => r.json());
+    renderOfficialApiCard(res);
+    refreshCockpit();
+  } catch (e) {
+    if (meta) meta.textContent = "⚠️ 刷新失败：" + e;
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "🔄 刷新官方 API"; }
+  }
+}
+
+async function triggerHubWf27ApiSync() {
+  const btn = document.getElementById("ckApiWf27Btn");
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ 官方 API 拉取中..."; }
+  try {
+    await fetch("/api/bshop_official_api/sync_wf27", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    setTimeout(() => {
+      if (btn) { btn.disabled = false; btn.textContent = "📊 同步单视频漏斗 (API)"; }
+      refreshCockpit();
+    }, 35000);
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.textContent = "📊 同步单视频漏斗 (API)"; }
+  }
 }
 
 function renderDailyOpsPlanCard(plan) {

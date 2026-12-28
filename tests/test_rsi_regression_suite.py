@@ -2379,6 +2379,8 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn("check_v2_upload_gate", (ROOT / "engine" / "05_push_to_tiktok_ads.py").read_text(encoding="utf-8"))
         self.assertIn("/api/bshop_official_api", (ROOT / "web" / "app.py").read_text(encoding="utf-8"))
         self.assertIn("bshopApiPanel", (ROOT / "web" / "index.html").read_text(encoding="utf-8"))
+        self.assertIn("/api/bshop_official_api", (ROOT / "tri_agent_hub" / "hub_web.py").read_text(encoding="utf-8"))
+        self.assertIn("ckOfficialApiCard", (ROOT / "tri_agent_hub" / "index.html").read_text(encoding="utf-8"))
 
         # 4) Masking check: never expose raw token
         self.assertNotIn("abcdef1234567890", tt_api.mask_token("abcdef1234567890"))

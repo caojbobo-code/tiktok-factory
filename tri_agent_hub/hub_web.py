@@ -453,6 +453,7 @@ def _cockpit_sync_worker(reason: str):
     if reason != "manual":
         wf14_cmd.append("--offline")
     steps = [
+        ("p1_official_api", [py, "-u", str(ROOT_DIR / "engine" / "tiktok_marketing_api_client.py")], 60),
         ("wf13_pnl", [py, "-u", str(WF_DIR / "wf13_daily_pnl.py"), "--no-share"], 180),
         ("wf14_health", wf14_cmd, 120),
         ("profit_engine", [py, "-u", str(WF_DIR / "profit_engine.py")], 45),
@@ -1007,6 +1008,47 @@ def _outreach_ledger_summary() -> dict:
     return _cached("outreach_sum", 15.0, _q)
 
 
+def _bshop_official_api_snapshot(force_refresh: bool = False) -> dict:
+    """Pure read-only B-shop Marketing API v1.3 snapshot for 8799 Mission Control (ZERO secrets, ZERO C-shop touch)."""
+    try:
+        eng_dir = str(ROOT_DIR / "engine")
+        if eng_dir not in sys.path:
+            sys.path.insert(0, eng_dir)
+        import tiktok_marketing_api_client as tt_api
+        # Instant read from disk cache unless force_refresh=True so /api/cockpit NEVER blocks!
+        if not force_refresh:
+            cp = tt_api.SNAPSHOT_CACHE_PATH
+            if cp.exists():
+                cached = _read_json_file(cp, None)
+                if isinstance(cached, dict) and cached.get("ok"):
+                    cached["cache_age_s"] = round(max(0.0, time.time() - cp.stat().st_mtime), 1)
+                    cached["v2_gates"] = tt_api.get_v2_sku_gate_summary()
+                    return cached
+            # If cache missing, return fast metadata without blocking cockpit load
+            creds = tt_api.load_p1_credentials()
+            return {
+                "ok": False,
+                "needs_refresh": True,
+                "p1_api": {
+                    "app_name": tt_api.B_SHOP_APP_NAME,
+                    "app_id": tt_api.B_SHOP_APP_ID,
+                    "status": "Approved · Online" if creds["has_token"] else "Missing Token",
+                    "has_token": creds["has_token"],
+                    "masked_token": creds["masked_token"],
+                    "advertiser_id": tt_api.B_SHOP_ADVERTISER_ID,
+                    "store_id": tt_api.B_SHOP_STORE_ID,
+                },
+                "p2_api": {"app_name": "KimCat B-Shop Video Publisher", "app_id": tt_api.P2_APP_ID, "status": tt_api.P2_APP_STATUS},
+                "v2_gates": tt_api.get_v2_sku_gate_summary(),
+                "campaigns": [],
+                "summary_today": {},
+                "summary_7d": {},
+            }
+        return tt_api.load_cached_b_shop_snapshot(max_age_s=0, force_refresh=True, days=7)
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)[:240], "campaigns": []}
+
+
 def _cockpit_data() -> dict:
     pnl = _read_json_file(PNL_FILE, {})
     if not isinstance(pnl, dict):
@@ -1130,6 +1172,7 @@ def _cockpit_data() -> dict:
         "video_strategy": video_strategy,
         "rising": rising,
         "telemetry_sync": _get_cockpit_sync_state(),
+        "bshop_official_api": _bshop_official_api_snapshot(force_refresh=False),
         "videos_summary": {
             "uploaded_count": uploaded_cnt,
             "queued_count": queued_cnt,
@@ -1778,6 +1821,10 @@ class HubHandler(BaseHTTPRequestHandler):
         if path == "/api/cockpit":
             self._send_json(_cockpit_data())
             return
+        if path == "/api/bshop_official_api":
+            force_ref = (qs.get("refresh") or ["0"])[0] in ("1", "true", "yes")
+            self._send_json(_bshop_official_api_snapshot(force_refresh=force_ref))
+            return
         if path == "/api/daily-ops/latest":
             history = []
             if DAILY_OPS_PLANS_DIR.exists():
@@ -2374,6 +2421,18 @@ class HubHandler(BaseHTTPRequestHandler):
         if path == "/api/cockpit/refresh-live":
             started = _trigger_cockpit_live_sync(reason="manual")
             self._send_json({"ok": True, "started": started, "state": _get_cockpit_sync_state()})
+            return
+
+        if path == "/api/bshop_official_api/sync_wf27":
+            def _run_wf27_api():
+                py_exe = Path(sys.executable or "python")
+                py = str(py_exe.with_name("python.exe")) if (py_exe.name.lower() == "pythonw.exe" and py_exe.with_name("python.exe").exists()) else str(py_exe)
+                sub_env = dict(os.environ)
+                sub_env["PYTHONUTF8"] = "1"
+                subprocess.run([py, "-u", str(WF_DIR / "wf27_video_asset_iteration_engine.py"), "--pull-live"], cwd=str(ROOT_DIR), env=sub_env, timeout=240, check=False, creationflags=_NOWIN)
+                _bshop_official_api_snapshot(force_refresh=True)
+            threading.Thread(target=_run_wf27_api, daemon=True).start()
+            self._send_json({"ok": True, "started": True, "message": "已启动官方 Marketing API v1.3 同步 B 店 5 主品单视频漏斗 (WF27)，约 30–60 秒完成后自动刷新"})
             return
 
         if path == "/api/cockpit/sync-interval":
