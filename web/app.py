@@ -978,9 +978,37 @@ class FactoryHandler(BaseHTTPRequestHandler):
 
         if path == "/api/b_affiliate_turbo/bootstrap":
             shop_id = (qs.get("shop_id") or [""])[0]
+            allow_c = (qs.get("allow_c_shop") or ["0"])[0] in ("1", "true", "yes")
             br_mod = _load_cached_mod("b_aff_turbo_bridge", ENGINE_DIR / "b_affiliate_turbo_bridge.py")
-            res = br_mod.get_bootstrap(shop_id)
+            res = br_mod.get_bootstrap(shop_id, allow_c_shop=allow_c)
             self._send_json(res, 200 if res.get("ok") else 403)
+            return
+
+        if path.startswith("/api/ops_suite/"):
+            suite = _load_cached_mod("ops_suite_engine", ENGINE_DIR / "ops_suite_engine.py")
+            force_ref = (qs.get("refresh") or ["0"])[0] in ("1", "true", "yes")
+            if path == "/api/ops_suite/overview":
+                self._send_json(suite.get_suite_overview(force_refresh_ads=force_ref))
+                return
+            if path == "/api/ops_suite/m1_ads":
+                self._send_json(suite.get_m1_ads_state(force_refresh=force_ref))
+                return
+            if path == "/api/ops_suite/m2_affiliate":
+                self._send_json(suite.get_m2_affiliate_state())
+                return
+            if path == "/api/ops_suite/m3_catalog":
+                self._send_json(suite.get_m3_catalog_promo_state())
+                return
+            if path == "/api/ops_suite/m4_samples":
+                self._send_json(suite.get_m4_samples_cs_state())
+                return
+            if path == "/api/ops_suite/m5_video_v2":
+                self._send_json(suite.get_m5_video_v2_state())
+                return
+            if path == "/api/ops_suite/m6_dshop_zalo":
+                self._send_json(suite.get_m6_dshop_zalo_state())
+                return
+            self._send_json({"ok": False, "error": f"Unknown ops_suite GET path: {path}"}, 404)
             return
 
         if path in ("/", "/index.html"):
@@ -1157,6 +1185,46 @@ class FactoryHandler(BaseHTTPRequestHandler):
             res = br_mod.report_captcha(body)
             self._send_json(res, 200 if res.get("ok") else 400)
             return
+
+        if path.startswith("/api/ops_suite/"):
+            suite = _load_cached_mod("ops_suite_engine", ENGINE_DIR / "ops_suite_engine.py")
+            try:
+                if path == "/api/ops_suite/m1_ads/toggle":
+                    res = suite.m1_toggle_campaign(body)
+                    self._send_json(res, 200 if res.get("ok") else 400)
+                    return
+                if path == "/api/ops_suite/m1_ads/tune":
+                    res = suite.m1_tune_campaign(body)
+                    self._send_json(res, 200 if res.get("ok") else 400)
+                    return
+                if path == "/api/ops_suite/m2_affiliate/save_contacts":
+                    res = suite.save_extension_contacts(body)
+                    self._send_json(res, 200 if res.get("ok") else 400)
+                    return
+                if path == "/api/ops_suite/m3_catalog/sync":
+                    res = suite.save_catalog_snapshot(body)
+                    self._send_json(res, 200 if res.get("ok") else 400)
+                    return
+                if path == "/api/ops_suite/m4_samples/score":
+                    scored = suite.score_sample_applicants(body.get("applicants") or [])
+                    self._send_json({"ok": True, "manual_approval_only": True, "count": len(scored), "applicants": scored})
+                    return
+                if path == "/api/ops_suite/m4_samples/sync":
+                    res = suite.save_sample_snapshot(body)
+                    self._send_json(res, 200 if res.get("ok") else 400)
+                    return
+                if path == "/api/ops_suite/m5_video_v2/action":
+                    res = suite.trigger_v2_action(body)
+                    self._send_json(res, 200 if res.get("ok") else 400)
+                    return
+                self._send_json({"ok": False, "error": f"Unknown ops_suite POST path: {path}"}, 404)
+                return
+            except PermissionError as exc:
+                self._send_json({"ok": False, "l0_blocked": True, "error": str(exc)}, 403)
+                return
+            except ValueError as exc:
+                self._send_json({"ok": False, "error": str(exc)}, 400)
+                return
 
         if path == "/api/sku/create":
             sku_id = "".join(c for c in body.get("sku_id", "").strip() if c.isalnum() or c in ("_", "-"))

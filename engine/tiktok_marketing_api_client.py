@@ -700,6 +700,224 @@ def upload_ad_video(
 
 
 # =============================================================================
+# MODULE 1 SOFTWARE CONTROLS: B-SHOP GMV MAX WRITE APIs (STRICTLY B-SHOP LOCKED)
+# =============================================================================
+OPS_CHANGE_LOG_PATH = ROOT / "config" / "ops_change_log.json"
+
+
+def _append_ops_audit(entry: dict[str, Any]) -> None:
+    try:
+        log = json.loads(OPS_CHANGE_LOG_PATH.read_text(encoding="utf-8")) if OPS_CHANGE_LOG_PATH.exists() else []
+        if not isinstance(log, list):
+            log = []
+        log.append({"ts_vn": now_vn().strftime("%Y-%m-%d %H:%M:%S GMT+7"), **entry})
+        OPS_CHANGE_LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+        OPS_CHANGE_LOG_PATH.write_text(json.dumps(log[-600:], ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def _assert_not_codex_protected(campaign_name: str) -> None:
+    try:
+        import sys as _sys
+        wf_dir = str(ROOT / "workflows")
+        if wf_dir not in _sys.path:
+            _sys.path.insert(0, wf_dir)
+        import codex_isolation_guard as _cg  # type: ignore
+        _cp = _cg.is_codex_protected(campaign_name or "")
+        is_prot = bool(_cp[0]) if isinstance(_cp, tuple) else bool(_cp)
+        if is_prot:
+            raise PermissionError(f"L0 隔离拦截：计划 [{campaign_name}] 属于 Codex 保护组，禁止自动修改！")
+    except PermissionError:
+        raise
+    except Exception:
+        pass
+
+
+def update_gmv_max_status(
+    campaign_id: str,
+    operation_status: str,
+    *,
+    actor: str = "ops_suite_m1",
+    reason: str = "",
+) -> dict[str, Any]:
+    """Toggle a single B-shop GMV Max campaign ENABLE/DISABLE via official P1 API + mandatory re-read verify."""
+    op = str(operation_status or "").strip().upper()
+    if op not in ("ENABLE", "DISABLE"):
+        raise ValueError(f"Invalid operation_status={op}; must be ENABLE or DISABLE")
+    creds = load_p1_credentials()
+    adv, sid = assert_b_shop_only(creds["advertiser_id"], creds["store_id"])
+    tok = creds["access_token"]
+
+    before = get_gmv_max_campaign_info(str(campaign_id))
+    cname = str(before.get("campaign_name") or campaign_id)
+    _assert_not_codex_protected(cname)
+    st_before = str(before.get("operation_status") or "")
+
+    r = _http_json(
+        "POST",
+        "/campaign/gmv_max/status/update/",
+        tok,
+        payload={"advertiser_id": adv, "campaign_id": str(campaign_id), "operation_status": op},
+    )
+    if r.get("code") != 0:
+        raise RuntimeError(f"/campaign/gmv_max/status/update/ code={r.get('code')}: {r.get('message')}")
+
+    after = get_gmv_max_campaign_info(str(campaign_id))
+    st_after = str(after.get("operation_status") or "")
+    verified = st_after == op
+    _append_ops_audit({
+        "actor": actor,
+        "shop_id": sid,
+        "advertiser_id": adv,
+        "action": "p1_api_gmv_max_status_update",
+        "campaign_id": str(campaign_id),
+        "campaign_name": cname,
+        "before": st_before,
+        "after": st_after,
+        "verified": verified,
+        "reason": reason,
+    })
+    return {
+        "ok": verified,
+        "campaign_id": str(campaign_id),
+        "campaign_name": cname,
+        "before": st_before,
+        "after": st_after,
+        "verified_status": st_after,
+        "verified": verified,
+    }
+
+
+def update_gmv_max_bid_budget(
+    campaign_id: str,
+    *,
+    roas_bid: float | None = None,
+    budget: int | None = None,
+    actor: str = "ops_suite_m1",
+    reason: str = "",
+) -> dict[str, Any]:
+    """Safely tune B-shop GMV Max target ROI (`roas_bid`) and/or daily `budget` via official P1 API + re-read verify."""
+    if roas_bid is None and budget is None:
+        raise ValueError("Must provide roas_bid and/or budget")
+    creds = load_p1_credentials()
+    adv, sid = assert_b_shop_only(creds["advertiser_id"], creds["store_id"])
+    tok = creds["access_token"]
+
+    before = get_gmv_max_campaign_info(str(campaign_id))
+    cname = str(before.get("campaign_name") or campaign_id)
+    _assert_not_codex_protected(cname)
+
+    payload: dict[str, Any] = {
+        "advertiser_id": adv,
+        "campaign_id": str(campaign_id),
+        "store_id": sid,
+    }
+    if before.get("store_authorized_bc_id"):
+        payload["store_authorized_bc_id"] = str(before["store_authorized_bc_id"])
+
+    if roas_bid is not None:
+        rb = round(float(roas_bid), 2)
+        min_roi = 3.0 if "新品" in cname else 2.0
+        if rb < min_roi or rb > 15.0:
+            raise ValueError(f"GUARDRAIL BLOCK: roas_bid={rb} 超出安全范围 [{min_roi}, 15.0] ({cname})")
+        payload["roas_bid"] = rb
+    if budget is not None:
+        bud = int(round(float(budget)))
+        if bud < 50000 or bud > 500000:
+            raise ValueError(f"GUARDRAIL BLOCK: budget={bud} 超出安全日预算范围 [50,000, 500,000] VND")
+        payload["budget"] = bud
+
+    r = _http_json("POST", "/campaign/gmv_max/update/", tok, payload=payload)
+    if r.get("code") != 0:
+        raise RuntimeError(f"/campaign/gmv_max/update/ code={r.get('code')}: {r.get('message')}")
+
+    after = get_gmv_max_campaign_info(str(campaign_id))
+    verified_roi = (roas_bid is None) or (abs(_to_float(after.get("roas_bid")) - round(float(roas_bid), 2)) < 0.05)
+    verified_bud = (budget is None) or (abs(_to_int(after.get("budget")) - int(round(float(budget)))) <= 100)
+    verified = bool(verified_roi and verified_bud)
+    _append_ops_audit({
+        "actor": actor,
+        "shop_id": sid,
+        "advertiser_id": adv,
+        "action": "p1_api_gmv_max_tune",
+        "campaign_id": str(campaign_id),
+        "campaign_name": cname,
+        "before": {"roas_bid": before.get("roas_bid"), "budget": before.get("budget")},
+        "after": {"roas_bid": after.get("roas_bid"), "budget": after.get("budget")},
+        "verified": verified,
+        "reason": reason,
+    })
+    after_roi = _to_float(after.get("roas_bid"))
+    after_bud = _to_int(after.get("budget"))
+    return {
+        "ok": verified,
+        "campaign_id": str(campaign_id),
+        "campaign_name": cname,
+        "before": {"roas_bid": _to_float(before.get("roas_bid")), "budget": _to_int(before.get("budget"))},
+        "after": {"roas_bid": after_roi, "budget": after_bud},
+        "verified_roas_bid": after_roi,
+        "verified_budget": after_bud,
+        "verified": verified,
+    }
+
+
+def get_weak_videos_summary(limit: int = 25) -> dict[str, Any]:
+    """Read-only weak-video diagnostic preview from WF27 P1 Official API funnel cache (feeds Module 1 UI & WF19F)."""
+    rows: list[dict[str, Any]] = []
+    updated_at = ""
+    src = "none"
+    if WF27_FUNNEL_CACHE.exists():
+        try:
+            d = json.loads(WF27_FUNNEL_CACHE.read_text(encoding="utf-8"))
+            rows = list(d.get("rows") or [])
+            updated_at = str(d.get("updated_at_vn") or "")
+            src = str(d.get("data_source") or "official_marketing_api_v1.3")
+        except Exception:
+            rows = []
+
+    weak: list[dict[str, Any]] = []
+    winners: list[dict[str, Any]] = []
+    for r in rows:
+        cost = _to_int(r.get("cost_vnd") if r.get("cost_vnd") is not None else r.get("cost"))
+        orders = _to_int(r.get("orders"))
+        gmv = _to_int(r.get("gmv_vnd") if r.get("gmv_vnd") is not None else r.get("gmv"))
+        roi = round(_to_float(r.get("roi")), 2)
+        if roi == 0.0 and cost > 0 and gmv > 0:
+            roi = round(gmv / cost, 2)
+        ctr = round(_to_float(r.get("ctr_pct") if r.get("ctr_pct") is not None else r.get("ctr")), 2)
+        item = {
+            "item_id": str(r.get("item_id") or r.get("video_id") or ""),
+            "sku": str(r.get("sku") or ""),
+            "campaign_name": str(r.get("campaign_name") or r.get("category") or ""),
+            "cost": cost,
+            "orders": orders,
+            "gmv": gmv,
+            "roi": roi,
+            "ctr": ctr,
+        }
+        if (orders == 0 and cost >= 20000) or (cost >= 35000 and roi < 2.2):
+            item["verdict"] = "ZERO_CONV_BURN" if orders == 0 else "LOW_ROI_BLEED"
+            weak.append(item)
+        elif orders >= 2 and roi >= 3.2:
+            item["verdict"] = "WINNER"
+            winners.append(item)
+
+    weak.sort(key=lambda x: (-x["cost"], x["roi"]))
+    winners.sort(key=lambda x: (-x["orders"], -x["roi"]))
+    return {
+        "ok": True,
+        "updated_at_vn": updated_at,
+        "data_source": src,
+        "total_creatives": len(rows),
+        "weak_count": len(weak),
+        "winner_count": len(winners),
+        "weak_candidates": weak[:limit],
+        "top_winners": winners[:10],
+    }
+
+
+# =============================================================================
 # 8788 COMMAND CENTER LIVE SNAPSHOT (100% READ-ONLY · ZERO SECRETS)
 # =============================================================================
 def get_b_shop_live_snapshot(days: int = 7, include_daily_series: bool = False) -> dict[str, Any]:
@@ -797,15 +1015,46 @@ def get_b_shop_live_snapshot(days: int = 7, include_daily_series: bool = False) 
     return snapshot
 
 
+import threading as _threading
+
+_BG_REFRESH_LOCK = _threading.Lock()
+_BG_REFRESH_INFLIGHT = False
+
+
+def trigger_async_b_shop_refresh(days: int = 7) -> bool:
+    """Spawn a single deduplicated background refresh of `bshop_official_api_snapshot.json` (never blocks HTTP)."""
+    global _BG_REFRESH_INFLIGHT
+    with _BG_REFRESH_LOCK:
+        if _BG_REFRESH_INFLIGHT:
+            return False
+        _BG_REFRESH_INFLIGHT = True
+
+    def _worker() -> None:
+        global _BG_REFRESH_INFLIGHT
+        try:
+            get_b_shop_live_snapshot(days=days)
+        except Exception:
+            pass
+        finally:
+            with _BG_REFRESH_LOCK:
+                _BG_REFRESH_INFLIGHT = False
+
+    t = _threading.Thread(target=_worker, daemon=True, name="bshop_p1_api_swr")
+    t.start()
+    return True
+
+
 def load_cached_b_shop_snapshot(max_age_s: int = 180, force_refresh: bool = False, days: int = 7) -> dict[str, Any]:
-    """Fast read-only snapshot loader for 8788 dashboard (serves cached disk snapshot instantly if fresh)."""
+    """Stale-While-Revalidate fast snapshot loader (<5ms when cache exists; background-refreshes when stale)."""
     if not force_refresh and SNAPSHOT_CACHE_PATH.exists():
         try:
             age = time.time() - SNAPSHOT_CACHE_PATH.stat().st_mtime
             cached = json.loads(SNAPSHOT_CACHE_PATH.read_text(encoding="utf-8"))
-            if isinstance(cached, dict) and cached.get("ok") and age <= max_age_s:
+            if isinstance(cached, dict) and cached.get("ok"):
                 cached["cache_age_s"] = round(age, 1)
                 cached["v2_gates"] = get_v2_sku_gate_summary()
+                if age > max_age_s:
+                    cached["bg_refreshing"] = trigger_async_b_shop_refresh(days=days)
                 return cached
         except Exception:
             pass

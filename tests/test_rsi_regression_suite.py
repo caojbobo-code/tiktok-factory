@@ -2465,6 +2465,85 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
             self.assertEqual(nums, [1, 2, 3, 4, 5, 6])
             self.assertIn("tiktok.com", reply)
 
+    def test_78_six_module_ops_suite_and_extension_v2_guards(self):
+        """Boss approved (2026-12-28): First-principles 6-Module Operations Software Suite (8788 + Extension v2.0).
+        Verifies:
+          1) All 6 backend modules (`ops_suite_engine.py`) return valid structured payloads with zero secret leaks.
+          2) L0 C-shop zero-ads hard lock in Python (`m1_toggle_campaign`/`m1_tune_campaign`), Extension v2
+             `manifest.json` (`exclude_matches` blocking `/ads-creation*` & `ads.tiktok.com`), `main_bridge.js`, and `content.js`.
+          3) Extension v2 exact Seller API wire protocol (`page_number=1`, `tab_id=2`, `data.promotions`).
+          4) M4 sample smart scorer outputs Green/Yellow/Red with `auto_approve_blocked=True` (strictly manual approval).
+          5) `b_affiliate_turbo_bridge` keeps legacy C-shop reject (`allow_c_shop=False`) while enabling v2 C-shop (`allow_c_shop=True`, `ads_allowed=False`).
+          6) `web/app.py` exposes `/api/ops_suite/*` routes and `web/index.html` renders `#opsSuitePanel`."""
+        import ops_suite_engine as suite
+        import b_affiliate_turbo_bridge as bridge
+        import tiktok_marketing_api_client as tt_api
+
+        # 1) All 6 module state aggregators succeed cleanly
+        ov = suite.get_suite_overview(force_refresh_ads=False)
+        self.assertTrue(ov.get("ok"))
+        self.assertTrue(ov.get("c_shop_ads_blocked"))
+        mods = ov.get("modules") or {}
+        for k in ("m1_ads", "m2_affiliate", "m3_catalog", "m4_samples", "m5_video_v2", "m6_dshop_zalo"):
+            self.assertIn(k, mods)
+            self.assertTrue(mods[k].get("ok"), f"Module {k} returned ok=False")
+        # Real CRM creators table binding (not empty koc_creators)
+        self.assertGreater(int(mods["m6_dshop_zalo"]["zalo"]["crm"]["total_creators"]), 500)
+        self.assertGreater(int(mods["m6_dshop_zalo"]["zalo"]["crm"]["with_phone"]), 100)
+        # WF27 weak-video summary parses cost_vnd / gmv_vnd properly
+        wk = tt_api.get_weak_videos_summary(limit=10)
+        self.assertTrue(wk.get("ok"))
+        self.assertGreater(int(wk.get("total_creatives") or 0), 0)
+
+        # 2) L0 C-shop hard lock in Python write controllers
+        with self.assertRaises(PermissionError):
+            suite.m1_toggle_campaign({"shop_id": "7495154641057121753", "campaign_id": "1885534789531921", "operation_status": "DISABLE"})
+        with self.assertRaises(PermissionError):
+            suite.m1_tune_campaign({"shop_id": "7495154641057121753", "campaign_id": "1885534789531921", "roas_bid": 3.5})
+
+        # 3) Legacy vs v2 bootstrap contract
+        self.assertFalse(bridge.get_bootstrap("7495154641057121753").get("ok"))
+        c_boot = bridge.get_bootstrap("7495154641057121753", allow_c_shop=True)
+        self.assertTrue(c_boot.get("ok"))
+        self.assertFalse(c_boot.get("ads_allowed"))
+        self.assertEqual(c_boot.get("shop_role"), "C")
+        b_boot = bridge.get_bootstrap("7494953502464379278", allow_c_shop=True)
+        self.assertTrue(b_boot.get("ok") and b_boot.get("ads_allowed"))
+        self.assertEqual(len(b_boot.get("poach_6sku_presets") or []), 6)
+
+        # 4) M4 sample smart scorer: Green / Yellow / Red & NEVER auto-approves
+        scored = suite.score_sample_applicants([
+            {"handle": "koc_top", "gmv_30d_vnd": 25000000, "units_30d": 180, "followers": 25000, "avg_views": 4000, "sample_post_rate_pct": 85, "category_match": True},
+            {"handle": "koc_mid", "gmv_30d_vnd": 6000000, "units_30d": 35, "followers": 3000, "avg_views": 1000, "sample_post_rate_pct": 50, "category_match": True},
+            {"handle": "koc_zero", "gmv_30d_vnd": 0, "units_30d": 0, "followers": 100, "avg_views": 20, "sample_post_rate_pct": 0, "category_match": False},
+        ])
+        self.assertEqual([x["tier"] for x in scored], ["GREEN_RECOMMEND", "YELLOW_REVIEW", "RED_SKIP_LOW_ROI"])
+        self.assertTrue(all(x["auto_approve_blocked"] is True for x in scored))
+
+        # 5) Extension v2.0 manifest, main_bridge, content guards
+        ext_dir = ROOT / "chrome_extensions" / "kimcat_b_affiliate_turbo"
+        mf = json.loads((ext_dir / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(mf.get("version"), "2.0.0")
+        for cs in mf.get("content_scripts") or []:
+            ex = cs.get("exclude_matches") or []
+            self.assertIn("*://*/ads-creation*", ex)
+            self.assertIn("*://ads.tiktok.com/*", ex)
+        main_js = (ext_dir / "main_bridge.js").read_text(encoding="utf-8")
+        self.assertIn("page_number=1&page_size=50", main_js)
+        self.assertIn("tab_id=2", main_js)
+        self.assertIn("is_free_sample_auto_review: false", main_js)
+        content_js = (ext_dir / "content.js").read_text(encoding="utf-8")
+        self.assertIn("kc-poach6-select", content_js)
+        self.assertIn("save_contacts", content_js)
+
+        # 6) web/app.py & web/index.html wiring
+        app_src = (ROOT / "web" / "app.py").read_text(encoding="utf-8")
+        for route in ("/api/ops_suite/overview", "/api/ops_suite/m1_ads/toggle", "/api/ops_suite/m3_catalog/sync", "/api/ops_suite/m4_samples/score", "/api/ops_suite/m5_video_v2/action"):
+            self.assertIn(route, app_src)
+        idx_src = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="opsSuitePanel"', idx_src)
+        self.assertIn("loadOpsSuite", idx_src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

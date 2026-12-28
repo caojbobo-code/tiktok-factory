@@ -374,6 +374,36 @@
     /* Modal */
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); align-items: center; justify-content: center; z-index: 99; }
     .modal { background: var(--panel); border: 1px solid var(--border-hi); border-radius: 14px; padding: 20px; width: 420px; }
+
+    /* 6-Module Operations Software Suite */
+    .suite-tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin-bottom: 12px; }
+    @media (max-width: 1180px) { .suite-tabs { grid-template-columns: repeat(3, 1fr); } }
+    .suite-tab {
+      background: #0a101d; border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px;
+      cursor: pointer; text-align: left; transition: all .15s ease; color: #cbd5e1;
+    }
+    .suite-tab:hover { border-color: rgba(45, 212, 191, .5); background: rgba(13, 148, 136, .08); }
+    .suite-tab.active {
+      border-color: #2dd4bf; background: linear-gradient(135deg, rgba(13,148,136,.22), rgba(15,23,42,.92));
+      box-shadow: 0 0 0 1px rgba(45,212,191,.28); color: #f0fdfa;
+    }
+    .suite-tab-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 12px; }
+    .suite-tab-sub { font-size: 10.5px; color: #94a3b8; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .suite-pane { display: none; }
+    .suite-pane.active { display: block; }
+    .suite-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; text-align: left; }
+    .suite-tbl th { padding: 7px 8px; color: #94a3b8; border-bottom: 1px solid var(--border); background: rgba(255,255,255,.02); }
+    .suite-tbl td { padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,.05); color: #e2e8f0; }
+    .suite-pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
+    .suite-pill.ok { background: rgba(16,185,129,.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,.42); }
+    .suite-pill.warn { background: rgba(245,158,11,.16); color: #fde68a; border: 1px solid rgba(245,158,11,.42); }
+    .suite-pill.bad { background: rgba(239,68,68,.16); color: #fca5a5; border: 1px solid rgba(239,68,68,.42); }
+    .suite-btn-xs { padding: 3px 8px; font-size: 11px; border-radius: 6px; border: 1px solid rgba(148,163,184,.35); background: #1e293b; color: #e2e8f0; cursor: pointer; }
+    .suite-btn-xs:hover { border-color: #2dd4bf; color: #5eead4; }
+    .suite-btn-xs.ok { border-color: rgba(16,185,129,.55); color: #6ee7b7; }
+    .suite-btn-xs.bad { border-color: rgba(239,68,68,.55); color: #fca5a5; }
+    .suite-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 960px) { .suite-grid2 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -496,6 +526,155 @@
           <b id="kpiLogLines">第 0 行</b>
           <small>每一步决策都有原因留痕</small>
         </div>
+      </div>
+    </section>
+
+    <!-- 2A. UNIFIED 6-MODULE OPERATIONS SOFTWARE SUITE (FIRST-PRINCIPLES ARCHITECTURE) -->
+    <section class="panel" id="opsSuitePanel">
+      <div class="sec-head" style="flex-wrap:wrap;gap:8px">
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <span style="color:#5eead4;font-weight:800;font-size:13.5px">🧭 全能店铺运营软件中控台 v2.0 · 6 大独立业务板块（插件 + 官方API + 本地守护）</span>
+          <span class="suite-pill ok">🛡️ C店广告 L0 硬隔离</span>
+          <span class="suite-pill warn">🔒 审样绝不自动批</span>
+        </div>
+        <div class="row" style="gap:6px">
+          <span id="suiteUpdatedAt" style="font-size:11px;color:var(--muted)">同步中...</span>
+          <button class="sec" onclick="loadOpsSuite(true)" style="padding:4px 10px;font-size:11.5px;border-color:rgba(45,212,191,.5);color:#5eead4">🔄 刷新全 6 板块</button>
+        </div>
+      </div>
+
+      <div class="suite-tabs" id="suiteTabBar">
+        <button class="suite-tab active" data-smod="m1_ads" onclick="switchOpsSuiteTab('m1_ads')">
+          <div class="suite-tab-top"><span>① 投流API</span><span class="suite-pill ok" id="st-badge-m1">--</span></div>
+          <div class="suite-tab-sub" id="st-sub-m1">B店 P1 官方 GMV Max</div>
+        </button>
+        <button class="suite-tab" data-smod="m2_affiliate" onclick="switchOpsSuiteTab('m2_affiliate')">
+          <div class="suite-tab-top"><span>② 达人建联</span><span class="suite-pill ok" id="st-badge-m2">--</span></div>
+          <div class="suite-tab-sub" id="st-sub-m2">6品撬单 + 提号进CRM</div>
+        </button>
+        <button class="suite-tab" data-smod="m3_catalog" onclick="switchOpsSuiteTab('m3_catalog')">
+          <div class="suite-tab-top"><span>③ 商品促销</span><span class="suite-pill warn" id="st-badge-m3">--</span></div>
+          <div class="suite-tab-sub" id="st-sub-m3">B/C 库存与 50% 折巡检</div>
+        </button>
+        <button class="suite-tab" data-smod="m4_samples" onclick="switchOpsSuiteTab('m4_samples')">
+          <div class="suite-tab-top"><span>④ 审样客服</span><span class="suite-pill ok" id="st-badge-m4">手审</span></div>
+          <div class="suite-tab-sub" id="st-sub-m4">红黄绿打分 + 差评守卫</div>
+        </button>
+        <button class="suite-tab" data-smod="m5_video_v2" onclick="switchOpsSuiteTab('m5_video_v2')">
+          <div class="suite-tab-top"><span>⑤ 视频V2</span><span class="suite-pill ok" id="st-badge-m5">--</span></div>
+          <div class="suite-tab-sub" id="st-sub-m5">6品精工库 + P1直传</div>
+        </button>
+        <button class="suite-tab" data-smod="m6_dshop_zalo" onclick="switchOpsSuiteTab('m6_dshop_zalo')">
+          <div class="suite-tab-top"><span>⑥ D店/Zalo</span><span class="suite-pill ok" id="st-badge-m6">--</span></div>
+          <div class="suite-tab-sub" id="st-sub-m6">跨境测品 + 15s私域CRM</div>
+        </button>
+      </div>
+
+      <!-- MODULE 1: B-SHOP OFFICIAL P1 API GMV MAX CONTROL -->
+      <div class="suite-pane active" id="suite-pane-m1_ads">
+        <div id="suiteM1Summary" class="kpi-row4" style="margin-bottom:8px"></div>
+        <div style="overflow-x:auto;border:1px solid var(--border);border-radius:9px;background:#090d16">
+          <table class="suite-tbl">
+            <thead>
+              <tr>
+                <th>B店计划 (仅限7494953502464379278)</th>
+                <th>状态</th>
+                <th style="text-align:right">日预算</th>
+                <th style="text-align:right">目标ROI</th>
+                <th style="text-align:right">今日花费/单/ROI</th>
+                <th style="text-align:right">7日花费/单/ROI</th>
+                <th style="text-align:right">API 实盘操控 (带重读核验)</th>
+              </tr>
+            </thead>
+            <tbody id="suiteM1Tbody"><tr><td colspan="7" style="text-align:center;color:var(--muted)">加载中...</td></tr></tbody>
+          </table>
+        </div>
+        <div id="suiteM1WeakBox" style="margin-top:8px;font-size:11.5px;color:#cbd5e1"></div>
+      </div>
+
+      <!-- MODULE 2: AFFILIATE OUTREACH & 6-SKU POACHING -->
+      <div class="suite-pane" id="suite-pane-m2_affiliate">
+        <div id="suiteM2Summary" class="kpi-row4" style="margin-bottom:8px"></div>
+        <div style="overflow-x:auto;border:1px solid var(--border);border-radius:9px;background:#090d16">
+          <table class="suite-tbl">
+            <thead>
+              <tr>
+                <th>到仓6品</th>
+                <th>B店 PID / C店 PID</th>
+                <th>原店佣金</th>
+                <th>Phase 1 撬单佣金 (0寄样)</th>
+                <th style="text-align:right">FastMoss 原店池</th>
+                <th style="text-align:right">VN 视频种子池</th>
+              </tr>
+            </thead>
+            <tbody id="suiteM2Tbody"><tr><td colspan="6" style="text-align:center;color:var(--muted)">加载中...</td></tr></tbody>
+          </table>
+        </div>
+        <div id="suiteM2ExtTip" style="margin-top:8px;font-size:11.5px;color:#99f6e4"></div>
+      </div>
+
+      <!-- MODULE 3: B/C CATALOG & 50% PROMO AUDIT -->
+      <div class="suite-pane" id="suite-pane-m3_catalog">
+        <div class="suite-grid2">
+          <div style="border:1px solid var(--border);border-radius:9px;background:#090d16;overflow-x:auto">
+            <div style="padding:7px 9px;font-weight:700;color:#6ee7b7;border-bottom:1px solid var(--border)" id="suiteM3BHead">B店商品与 50% 折扣状态</div>
+            <table class="suite-tbl">
+              <thead><tr><th>商品</th><th style="text-align:right">库存</th><th>原价/折后</th><th>50%折</th></tr></thead>
+              <tbody id="suiteM3BTbody"></tbody>
+            </table>
+          </div>
+          <div style="border:1px solid var(--border);border-radius:9px;background:#090d16;overflow-x:auto">
+            <div style="padding:7px 9px;font-weight:700;color:#93c5fd;border-bottom:1px solid var(--border)" id="suiteM3CHead">C店商品与 50% 折扣状态 (0广告触碰)</div>
+            <table class="suite-tbl">
+              <thead><tr><th>商品</th><th style="text-align:right">库存</th><th>原价/折后</th><th>50%折</th></tr></thead>
+              <tbody id="suiteM3CTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODULE 4: SAMPLES SMART SCORER (MANUAL ONLY) + CS GUARD -->
+      <div class="suite-pane" id="suite-pane-m4_samples">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:6px">
+          <div id="suiteM4Summary" style="font-size:12px;color:#fde68a">🔒 L0铁律：只打分排序，绝不自动批样</div>
+          <button class="suite-btn-xs ok" onclick="runM4SampleScoreDemo()">🧪 试跑样品智能打分器 (API 实时测)</button>
+        </div>
+        <div style="overflow-x:auto;border:1px solid var(--border);border-radius:9px;background:#090d16">
+          <table class="suite-tbl">
+            <thead><tr><th>达人 @Handle</th><th style="text-align:right">30天销量/GMV</th><th style="text-align:right">履约率</th><th>综合评分与红黄绿建议</th><th>判定理由</th></tr></thead>
+            <tbody id="suiteM4Tbody"><tr><td colspan="5" style="text-align:center;color:var(--muted)">等待插件同步或点击右上角“试跑智能打分器”</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- MODULE 5: VIDEO FACTORY V2 6-SKU PIPELINE -->
+      <div class="suite-pane" id="suite-pane-m5_video_v2">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:6px">
+          <div id="suiteM5Summary" style="font-size:12px;color:#cbd5e1">加载 V2 产线状态...</div>
+          <button class="suite-btn-xs ok" onclick="runM5Action('refresh_dashboard', '')">📊 刷新 V2 每日库存看板</button>
+        </div>
+        <div style="overflow-x:auto;border:1px solid var(--border);border-radius:9px;background:#090d16">
+          <table class="suite-tbl">
+            <thead>
+              <tr>
+                <th>V2 商品线</th>
+                <th>到仓门禁</th>
+                <th style="text-align:right">原片/精审</th>
+                <th style="text-align:right">干净切片</th>
+                <th style="text-align:right">待审/过审</th>
+                <th style="text-align:right">C店E盘金库</th>
+                <th style="text-align:right">一键操控</th>
+              </tr>
+            </thead>
+            <tbody id="suiteM5Tbody"><tr><td colspan="7" style="text-align:center;color:var(--muted)">加载中...</td></tr></tbody>
+          </table>
+        </div>
+        <pre id="suiteM5Log" style="display:none;margin-top:8px;padding:8px;background:#020617;border:1px solid var(--border);border-radius:8px;font-size:11px;color:#99f6e4;max-height:130px;overflow:auto;white-space:pre-wrap"></pre>
+      </div>
+
+      <!-- MODULE 6: D-SHOP LIGHT-ASSET TESTER + ZALO CRM -->
+      <div class="suite-pane" id="suite-pane-m6_dshop_zalo">
+        <div class="suite-grid2" id="suiteM6Grid"></div>
       </div>
     </section>
 
@@ -1939,9 +2118,245 @@ async function createSku() {
   await loadSku();
 }
 
+let _activeSuiteTab = "m1_ads";
+function switchOpsSuiteTab(mod) {
+  _activeSuiteTab = mod;
+  document.querySelectorAll("#suiteTabBar .suite-tab").forEach(b => b.classList.toggle("active", b.dataset.smod === mod));
+  document.querySelectorAll("#opsSuitePanel .suite-pane").forEach(p => p.classList.toggle("active", p.id === "suite-pane-" + mod));
+}
+
+async function loadOpsSuite(forceRefresh = false) {
+  const upd = document.getElementById("suiteUpdatedAt");
+  if (upd) upd.textContent = forceRefresh ? "正在并发刷新 6 大业务板块..." : "加载中...";
+  try {
+    const ov = await fetch(`/api/ops_suite/overview${forceRefresh ? "?refresh=1" : ""}`).then(r => r.json());
+    if (!ov || !ov.ok || !ov.modules) {
+      if (upd) upd.textContent = "⚠️ 6板块加载失败";
+      return;
+    }
+    const m = ov.modules;
+    if (upd) upd.textContent = `更新于 ${ov.updated_at_vn || ""} · 6/6 模块在线`;
+
+    // ---- Module 1: Ads ----
+    const m1 = m.m1_ads || {};
+    const td = m1.summary_today || {}, d7 = m1.summary_7d || {};
+    document.getElementById("st-badge-m1").textContent = `${m1.active_count || 0}在跑`;
+    document.getElementById("st-sub-m1").textContent = `今ROI ${(Number(td.roi)||0).toFixed(2)} · 7日 ${(Number(d7.roi)||0).toFixed(2)}`;
+    document.getElementById("suiteM1Summary").innerHTML = `
+      <div class="kpi-box"><span>B店今日 GMV Max</span><b style="color:#34d399">ROI ${(Number(td.roi)||0).toFixed(2)}</b><small>${_fmtVnd(td.cost)} · ${td.orders||0}单</small></div>
+      <div class="kpi-box"><span>B店近7天累计</span><b style="color:#60a5fa">ROI ${(Number(d7.roi)||0).toFixed(2)}</b><small>${_fmtVnd(d7.cost)} · ${d7.orders||0}单</small></div>
+      <div class="kpi-box"><span>计划与广告钱包</span><b>${m1.active_count||0}开 / ${m1.paused_count||0}关</b><small>余额 ${_fmtVnd(m1.ad_balance_vnd)}</small></div>
+      <div class="kpi-box"><span>弱视频复盘 (WF27)</span><b style="color:${(m1.weak_videos?.weak_count||0)>0?'#fbbf24':'#34d399'}">${m1.weak_videos?.weak_count||0} 候选</b><small>爆款 ${m1.weak_videos?.winner_count||0} · 共 ${m1.weak_videos?.total_creatives||0} 条</small></div>
+    `;
+    const camps = m1.campaigns || [];
+    document.getElementById("suiteM1Tbody").innerHTML = camps.length ? camps.map(c => {
+      const isOn = c.operation_status === "ENABLE";
+      const nextOp = isOn ? "DISABLE" : "ENABLE";
+      return `<tr>
+        <td>${escapeHtml(c.name)} <span style="color:#64748b;font-size:10.5px">${c.campaign_id}</span></td>
+        <td><span class="suite-pill ${isOn ? 'ok' : 'warn'}">${isOn ? '投放中' : '已暂停'}</span></td>
+        <td style="text-align:right;font-family:Consolas,monospace">${c.budget != null ? _fmtVnd(c.budget) : '--'}</td>
+        <td style="text-align:right;font-family:Consolas,monospace;color:#93c5fd">${c.roi_target != null ? Number(c.roi_target).toFixed(2) : '--'}</td>
+        <td style="text-align:right;font-family:Consolas,monospace">${_fmtVnd(c.today_cost)} / ${c.today_orders||0} / <b>${(Number(c.today_roi)||0).toFixed(2)}</b></td>
+        <td style="text-align:right;font-family:Consolas,monospace">${_fmtVnd(c.cost)} / ${c.orders||0} / <b>${(Number(c.roi)||0).toFixed(2)}</b></td>
+        <td style="text-align:right;white-space:nowrap">
+          <button class="suite-btn-xs ${isOn ? 'bad' : 'ok'}" onclick="suiteToggleCamp('${c.campaign_id}','${nextOp}','${escapeHtml(c.name)}')">${isOn ? '⏸ 暂停' : '▶ 开启'}</button>
+          <button class="suite-btn-xs" onclick="suiteTuneCamp('${c.campaign_id}','${escapeHtml(c.name)}','${c.roi_target ?? ''}','${c.budget ?? ''}')">🎯 调ROI/预算</button>
+        </td>
+      </tr>`;
+    }).join("") : `<tr><td colspan="7" style="text-align:center;color:var(--muted)">暂无 B 店计划</td></tr>`;
+
+    const wk = m1.weak_videos || {};
+    const wkList = (wk.weak_candidates || []).slice(0, 5);
+    const winList = (wk.top_winners || []).slice(0, 3);
+    document.getElementById("suiteM1WeakBox").innerHTML =
+      `<b>🛡️ 弱视频淘汰监控：</b>` +
+      (wkList.length ? wkList.map(w => `<span class="suite-pill bad" style="margin:2px">${escapeHtml(w.sku || w.item_id)} 耗${_fmtVnd(w.cost)} / ${w.orders}单 / ROI ${Number(w.roi||0).toFixed(2)}</span>`).join("") : `<span class="suite-pill ok">当前无须淘汰弱视频</span>`) +
+      (winList.length ? ` &nbsp; <b>🔥 头部爆款：</b>` + winList.map(w => `<span class="suite-pill ok" style="margin:2px">${escapeHtml(w.sku || w.item_id)} ${w.orders}单 · ROI ${Number(w.roi||0).toFixed(2)}</span>`).join("") : "");
+
+    // ---- Module 2: Affiliate ----
+    const m2 = m.m2_affiliate || {};
+    const mb = m2.b_shop || {}, mc = m2.c_shop || {};
+    document.getElementById("st-badge-m2").textContent = `今${mb.today_confirmed_sent||0}`;
+    document.getElementById("st-sub-m2").textContent = `去重池 ${mb.known_total_unique||0} · 6品撬单`;
+    document.getElementById("suiteM2Summary").innerHTML = `
+      <div class="kpi-box"><span>B店今日确认建联</span><b style="color:#34d399">${mb.today_confirmed_sent||0} 人</b><small>${mb.today_batches||0} 批 · 冷却 ${mb.captcha_cooldown_min||0}m</small></div>
+      <div class="kpi-box"><span>B店跨渠道去重池</span><b style="color:#60a5fa">${mb.known_total_unique||0} 人</b><small>累计建联 ${mb.ledger_total_invited||0}</small></div>
+      <div class="kpi-box"><span>Phase1 / Phase2</span><b>${mb.wf3i_phase1_sent||0} / ${mb.wf3i_phase2_sent||0}</b><small>6品原店优先 → 高销15%+5%</small></div>
+      <div class="kpi-box"><span>C店定向额度 (0广告)</span><b style="color:#fbbf24">${mc.targeted_used_est||498}/${mc.targeted_cap||500}</b><small>${escapeHtml(mc.open_collab_rate||"")}</small></div>
+    `;
+    document.getElementById("suiteM2Tbody").innerHTML = (m2.six_sku_poach_matrix || []).map(r => `<tr>
+      <td><b>${escapeHtml(r.code)}</b> ${escapeHtml(r.name_zh)}</td>
+      <td style="font-family:Consolas,monospace;font-size:11px">B:${escapeHtml((r.b_pid||"").slice(-6))} / C:${escapeHtml((r.c_pid||"").slice(-6))}</td>
+      <td>${r.orig_comm_pct}%</td>
+      <td><span class="suite-pill ok">${r.poach_std_comm_pct}% + ${r.poach_ads_comm_pct}% Ads</span></td>
+      <td style="text-align:right;font-family:Consolas,monospace">${r.fastmoss_original_count||0} 人</td>
+      <td style="text-align:right;font-family:Consolas,monospace">${r.vn_video_seed_count||0} 人</td>
+    </tr>`).join("");
+    document.getElementById("suiteM2ExtTip").innerHTML = `🧩 Chrome 扩展 v2.0 路径：<code>${escapeHtml(m2.extension_path || "")}</code>（在 chrome://extensions 点「重新加载」即可在 B/C 店后台自动弹出 4 板块浮球并自动提号入 Zalo CRM）`;
+
+    // ---- Module 3: Catalog & 50% Promo ----
+    const m3 = m.m3_catalog || {};
+    const b3 = m3.b_shop || {}, c3 = m3.c_shop || {};
+    const missTotal = (b3.missing_50pct_count || 0) + (c3.missing_50pct_count || 0);
+    document.getElementById("st-badge-m3").textContent = missTotal > 0 ? `缺折${missTotal}` : "全生效";
+    document.getElementById("st-badge-m3").className = "suite-pill " + (missTotal > 0 ? "warn" : "ok");
+    document.getElementById("st-sub-m3").textContent = `B店${(b3.products||[]).length}品 · C店${(c3.products||[]).length}品`;
+    document.getElementById("suiteM3BHead").textContent = `B店 Kim Cát Tâm Điện · 同步于 ${b3.synced_at_vn || ""}`;
+    document.getElementById("suiteM3CHead").textContent = `C店 Góc Nhà Của Nàng (0广告) · 同步于 ${c3.synced_at_vn || ""}`;
+    const renderCatRows = (arr) => (arr || []).map(p => `<tr>
+      <td><b>${escapeHtml(p.code || "")}</b> ${escapeHtml(p.name)} <span style="color:#64748b;font-size:10px">${escapeHtml((p.pid||"").slice(-6))}</span></td>
+      <td style="text-align:right;font-family:Consolas,monospace;color:${(p.stock||0)<100?'#fca5a5':'#6ee7b7'}">${p.stock||0}</td>
+      <td style="font-size:11px">${escapeHtml(p.orig_price||"--")} → ${escapeHtml(p.promo_price||"--")}</td>
+      <td><span class="suite-pill ${p.has_50pct ? 'ok' : 'bad'}">${p.has_50pct ? '✅50%折' : '⚠️缺促销'}</span></td>
+    </tr>`).join("");
+    document.getElementById("suiteM3BTbody").innerHTML = renderCatRows(b3.products);
+    document.getElementById("suiteM3CTbody").innerHTML = renderCatRows(c3.products);
+
+    // ---- Module 4: Samples & CS ----
+    const m4 = m.m4_samples || {};
+    const b4 = m4.b_shop || {}, c4 = m4.c_shop || {};
+    document.getElementById("st-badge-m4").textContent = `待审${(b4.pending_count||0)+(c4.pending_samples||0)}`;
+    document.getElementById("st-sub-m4").textContent = `WF28护评${m4.wf28_replied_reviews||0} · 仅手审`;
+    document.getElementById("suiteM4Summary").textContent =
+      `🔒 L0严格人工批样 | B店已同步待审 ${b4.pending_count||0}（🟢${b4.green_count||0}/🟡${b4.yellow_count||0}/🔴${b4.red_count||0}） | C店待审 ${c4.pending_samples||0} · 未读客服 ${c4.unread_buyer_im||0} | WF28 已护评 ${m4.wf28_replied_reviews||0} 条`;
+    if ((b4.applicants || []).length) renderM4Table(b4.applicants);
+
+    // ---- Module 5: Video Factory V2 ----
+    const m5 = m.m5_video_v2 || {};
+    document.getElementById("st-badge-m5").textContent = `过审${m5.approved_ready_total||0}`;
+    document.getElementById("st-sub-m5").textContent = `在仓${m5.in_stock_count||0}/${m5.sku_count||6} · BGM${m5.bgm_tracks_ready||0}`;
+    document.getElementById("suiteM5Summary").textContent =
+      `✅ 到仓解锁 ${m5.in_stock_count}/${m5.sku_count} 品 | 已过审待传 ${m5.approved_ready_total} 条 | 待审 ${m5.pending_review_total} 条 | 商用 CC BY 4.0 配乐 ${m5.bgm_tracks_ready} 首 | 老产线暂停=${m5.legacy_pipeline_paused ? '是' : '否'}`;
+    document.getElementById("suiteM5Tbody").innerHTML = (m5.skus || []).map(s => `<tr>
+      <td><b>${escapeHtml(s.batch_code || s.sku)}</b> <span style="color:#94a3b8;font-size:10.5px">${escapeHtml(s.sku)}</span></td>
+      <td><span class="suite-pill ${s.in_stock ? 'ok' : 'bad'}">${s.in_stock ? '✅ 已到仓' : '🔒 未到仓'}</span></td>
+      <td style="text-align:right;font-family:Consolas,monospace">${s.raw_inbox_count||0} / ${s.verified_raw_count||0}</td>
+      <td style="text-align:right;font-family:Consolas,monospace">${s.clean_shots_count||0}</td>
+      <td style="text-align:right;font-family:Consolas,monospace">${s.pending_review_count||0} / <b style="color:#34d399">${s.approved_ready_count||0}</b></td>
+      <td style="text-align:right;font-family:Consolas,monospace">${s.c_reserve_vault_count||0} 条</td>
+      <td style="text-align:right;white-space:nowrap">
+        <button class="suite-btn-xs" onclick="runM5Action('auto_schedule','${s.sku}')">📋 自动排镜</button>
+        <button class="suite-btn-xs" onclick="runM5Action('p1_upload_approved','${s.sku}', true)">🔍 干跑直传</button>
+        <button class="suite-btn-xs ok" onclick="runM5Action('p1_upload_approved','${s.sku}', false)">🚀 P1直传B店</button>
+      </td>
+    </tr>`).join("");
+
+    // ---- Module 6: D-Shop & Zalo CRM ----
+    const m6 = m.m6_dshop_zalo || {};
+    const ds = m6.d_shop || {}, zl = m6.zalo || {}, crm = zl.crm || {};
+    document.getElementById("st-badge-m6").textContent = `号${crm.with_phone||0}`;
+    document.getElementById("st-sub-m6").textContent = `Zalo加${crm.added_total||0} · D店探${ds.total_scouted||0}品`;
+    document.getElementById("suiteM6Grid").innerHTML = `
+      <div style="border:1px solid var(--border);border-radius:9px;background:#090d16;padding:12px">
+        <div style="font-weight:700;color:#93c5fd;margin-bottom:6px">🌏 D店跨境测品先锋 · ${escapeHtml(ds.shop_name || "jackcao")}</div>
+        <div style="font-size:12px;line-height:1.75;color:#cbd5e1">
+          • 店铺 ID：<code>${escapeHtml(ds.shop_id || "")}</code><br>
+          • 单主类目白名单：<b>${escapeHtml(ds.category_lock || "")}</b><br>
+          • 履约与活动：文华货代 <b>¥${ds.wenhua_fee_rmb || 1.5}/单</b> · Voucher Xtra 标准版 <b>${ds.voucher_xtra_pct || 5}%</b><br>
+          • 每日选品流：目标 <b>${ds.daily_target_skus || 5} 品/天</b> · 累计探品 <b>${ds.total_scouted || 0}</b> 款 · 在售测品 <b>${ds.published_live_count || 0}</b> 款
+        </div>
+      </div>
+      <div style="border:1px solid var(--border);border-radius:9px;background:#090d16;padding:12px">
+        <div style="font-weight:700;color:#6ee7b7;margin-bottom:6px">💬 Zalo 私域 CRM · ${escapeHtml(zl.account || "")} <span class="suite-pill ${zl.daemon_running ? 'ok' : 'bad'}">${zl.daemon_running ? '15s守护在线 PID ' + (zl.daemon_pid || '') : '守护离线'}</span></div>
+        <div style="font-size:12px;line-height:1.75;color:#cbd5e1">
+          • CRM 达人总库：<b>${crm.total_creators || 0}</b> 人 · 已提手机号：<b>${crm.with_phone || 0}</b> 个（待加池 <b>${crm.pending_add_with_phone || 0}</b>）<br>
+          • 主动加人：累计发送 <b>${crm.added_total || 0}</b> 人 · 今日新增 <b>${crm.added_today || 0}</b> 人（目标 ${escapeHtml(zl.daily_add_target || "20-25 人/天")}）<br>
+          • 15s 自动秒回：已自动回复 <b>${zl.replied_total || 0}</b> 次 · 历史交互记录 <b>${crm.interactions_total || 0}</b> 条<br>
+          • 最近心跳：${escapeHtml(zl.daemon_updated_at_vn || "--")}
+        </div>
+      </div>
+    `;
+  } catch (e) {
+    if (upd) upd.textContent = "6板块加载异常: " + String(e);
+  }
+}
+
+async function suiteToggleCamp(cid, nextOp, name) {
+  const actZh = nextOp === "ENABLE" ? "开启投放" : "暂停投放";
+  if (!confirm(`确认通过 B店官方 P1 API 对计划【${name}】执行【${actZh}】？\n(将自动执行强刷重读核验并写入台账，0触碰C店)`)) return;
+  const r = await fetch("/api/ops_suite/m1_ads/toggle", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ campaign_id: cid, operation_status: nextOp, shop_id: "7494953502464379278", reason: "Boss 8788 M1 1-click toggle" })
+  }).then(x => x.json());
+  if (!r.ok) return alert("❌ 操作被护栏拦截或失败：" + (r.error || JSON.stringify(r)));
+  alert(`✅ 已完成【${actZh}】并重读核实！当前状态=${r.verified_status}`);
+  loadOpsSuite(true);
+  loadBShopOfficialApi(true);
+}
+
+async function suiteTuneCamp(cid, name, curRoi, curBudget) {
+  const newRoi = prompt(`调整计划【${name}】目标 ROI（留空不改；新品下限 3.0）：`, curRoi || "");
+  if (newRoi === null) return;
+  const newBud = prompt(`调整计划【${name}】日预算 VND（留空不改；护栏范围 50,000 - 500,000）：`, curBudget || "");
+  if (newBud === null) return;
+  if (!newRoi.trim() && !newBud.trim()) return;
+  const body = { campaign_id: cid, shop_id: "7494953502464379278", reason: "Boss 8788 M1 inline tune" };
+  if (newRoi.trim()) body.roas_bid = parseFloat(newRoi.trim());
+  if (newBud.trim()) body.budget = parseInt(newBud.trim(), 10);
+  const r = await fetch("/api/ops_suite/m1_ads/tune", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  }).then(x => x.json());
+  if (!r.ok) return alert("❌ 调参被护栏拦截或失败：" + (r.error || JSON.stringify(r)));
+  alert(`✅ 调参生效并已重读核实！ROI=${r.verified_roas_bid} · 预算=${_fmtVnd(r.verified_budget)}`);
+  loadOpsSuite(true);
+  loadBShopOfficialApi(true);
+}
+
+function renderM4Table(list) {
+  const tb = document.getElementById("suiteM4Tbody");
+  if (!tb) return;
+  tb.innerHTML = (list || []).map(a => {
+    const cls = a.tier === "GREEN_RECOMMEND" ? "ok" : (a.tier === "YELLOW_REVIEW" ? "warn" : "bad");
+    const ico = a.tier === "GREEN_RECOMMEND" ? "🟢" : (a.tier === "YELLOW_REVIEW" ? "🟡" : "🔴");
+    return `<tr>
+      <td><b>@${escapeHtml(a.handle)}</b></td>
+      <td style="text-align:right;font-family:Consolas,monospace">${a.units_30d||0}单 / ${_fmtVnd(a.gmv_30d_vnd||0)}</td>
+      <td style="text-align:right;font-family:Consolas,monospace">${Number(a.sample_post_rate_pct||0).toFixed(0)}%</td>
+      <td><span class="suite-pill ${cls}">${ico} ${a.score}分 · ${escapeHtml(a.action_hint)}</span></td>
+      <td style="font-size:11px;color:#94a3b8">${escapeHtml((a.reasons||[]).join(" · "))}</td>
+    </tr>`;
+  }).join("");
+}
+
+async function runM4SampleScoreDemo() {
+  const r = await fetch("/api/ops_suite/m4_samples/score", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      applicants: [
+        { handle: "review_nhacua_pro", gmv_30d_vnd: 28000000, units_30d: 210, followers: 32000, avg_views: 5500, sample_post_rate_pct: 88, category_match: true },
+        { handle: "me_bim_saigon", gmv_30d_vnd: 6500000, units_30d: 45, followers: 4800, avg_views: 1200, sample_post_rate_pct: 55, category_match: true },
+        { handle: "freebie_hunter_01", gmv_30d_vnd: 0, units_30d: 0, followers: 350, avg_views: 90, sample_post_rate_pct: 10, category_match: false }
+      ]
+    })
+  }).then(x => x.json());
+  if (r.ok) renderM4Table(r.applicants || []);
+}
+
+async function runM5Action(action, sku, dryRun = true) {
+  if (action === "p1_upload_approved" && !dryRun) {
+    if (!confirm(`确认将 V2 已过审目录【05_approved_ready/${sku}】中的视频通过官方 P1 API 正式上传至 B 店素材库？`)) return;
+  }
+  const logEl = document.getElementById("suiteM5Log");
+  if (logEl) { logEl.style.display = "block"; logEl.textContent = `⏳ 正在执行 V2 动作: ${action} (${sku || "ALL"})...`; }
+  const r = await fetch("/api/ops_suite/m5_video_v2/action", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action, sku, dry_run: dryRun, max_videos: 6 })
+  }).then(x => x.json());
+  if (logEl) logEl.textContent = JSON.stringify(r, null, 2);
+  if (r.ok) loadOpsSuite(false);
+}
+
 init();
 loadBShopOfficialApi(false);
+loadOpsSuite(false);
 setInterval(() => loadBShopOfficialApi(false), 180000);
+setInterval(() => loadOpsSuite(false), 180000);
 </script>
 </body>
 </html>

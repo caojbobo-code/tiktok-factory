@@ -68,6 +68,16 @@ def _save_json(path: Path, data: Any) -> None:
     tmp.replace(path)
 
 
+def validate_supported_shop(shop_id: str) -> tuple[bool, str, str]:
+    """Allow BOTH B-shop (full mode) and C-shop (strictly ZERO Ads mode!), rejecting unknown shops."""
+    sid = str(shop_id or "").strip()
+    if sid == B_SHOP_ID:
+        return True, "B", "Kim Cát Tâm Điện (B店)"
+    if sid == C_SHOP_ID:
+        return True, "C", "Góc Nhà Của Nàng (C店 · L0严禁广告)"
+    return False, "", f"店铺校验未通过：仅允许 B店 ({B_SHOP_ID}) 或 C店 ({C_SHOP_ID})，当前={sid or '空'}"
+
+
 def validate_b_shop_only(shop_id: str) -> tuple[bool, str]:
     sid = str(shop_id or "").strip()
     if sid == C_SHOP_ID:
@@ -75,6 +85,68 @@ def validate_b_shop_only(shop_id: str) -> tuple[bool, str]:
     if sid != B_SHOP_ID:
         return False, f"店铺校验未通过：仅允许 B店 ({B_SHOP_ID})，当前={sid or '空'}"
     return True, "ok"
+
+
+def _load_c_skus() -> list[dict[str, Any]]:
+    reg = _load_json(CFG / "gncn_shop_registry.json", {}) or {}
+    out: list[dict[str, Any]] = []
+    for slug, it in (reg.get("products") or {}).items():
+        if not isinstance(it, dict) or not it.get("product_id"):
+            continue
+        code = str(it.get("code") or slug)
+        out.append({
+            "pid": str(it["product_id"]),
+            "sku": slug,
+            "name_zh": f"{code} {str(it.get('title_vi') or slug)[:26]} (C店免样手审)",
+            "plan_prefix": f"GNCN_{code.replace('#','')}",
+            "std_comm": 15,
+            "ads_comm": 5,
+            "free_sample_default": True,
+            "keywords": ["gia dụng", "làm đẹp", "dọn nhà"],
+            "msg_vi": (
+                "Chào {{user_name}}! Kho tổng Bình Dương 5.000m² (Góc Nhà Của Nàng) mời hợp tác mã "
+                f"{code}: Hoa hồng 15%+5%, hỗ trợ mẫu miễn phí 0Đ (duyệt tay nhanh trong ngày). "
+                "Zalo hỗ trợ: 0789.350.721 ❤️"
+            ),
+        })
+    return out
+
+
+def _load_six_sku_poach_presets(shop_role: str = "B") -> list[dict[str, Any]]:
+    raw = _load_json(CFG / "six_sku_original_creators_pool.json", {}) or {}
+    presets: list[dict[str, Any]] = []
+    for code, info in (raw.get("skus") or {}).items():
+        if not isinstance(info, dict):
+            continue
+        pid = str(info.get("b_pid") if shop_role == "B" else info.get("c_pid") or "").strip()
+        if not pid:
+            continue
+        handles = []
+        for lst_key in ("fastmoss_creators", "vn_video_seed_creators"):
+            for c in (info.get(lst_key) or []):
+                if isinstance(c, dict) and c.get("handle"):
+                    handles.append(str(c.get("handle") or "").strip().lstrip("@").lower())
+                elif isinstance(c, str) and c.strip():
+                    handles.append(c.strip().lstrip("@").lower())
+        orig = int(info.get("orig_comm_pct") or 10)
+        std_c = int(info.get("poach_std_comm_pct") or min(20, orig + 4))
+        ads_c = int(info.get("poach_ads_comm_pct") or 5)
+        presets.append({
+            "code": code,
+            "pid": pid,
+            "name_zh": str(info.get("name_zh") or code),
+            "orig_comm": orig,
+            "std_comm": std_c,
+            "ads_comm": ads_c,
+            "free_sample": False,
+            "handles": list(dict.fromkeys(handles))[:300],
+            "msg_vi": (
+                f"Chào {{{{user_name}}}}! Team kho tổng Bình Dương 5.000m² thấy kênh bạn review mã {code} cực đỉnh! "
+                f"Bên mình mở riêng hoa hồng {std_c}% chuẩn + {ads_c}% Ads (cao hơn shop cũ {std_c - orig}%), "
+                "không cần chờ gửi mẫu — bạn có sẵn hàng quay 1 clip mới gắn link mình duyệt đẩy Ads ngay nha! Zalo 0789.350.721 ❤️"
+            ),
+        })
+    return presets
 
 
 def _load_b_skus() -> list[dict[str, Any]]:
@@ -128,10 +200,16 @@ def _load_precision_pools() -> dict[str, list[str]]:
     return pools
 
 
-def get_bootstrap(shop_id: str) -> dict[str, Any]:
-    ok, err = validate_b_shop_only(shop_id)
-    if not ok:
-        return {"ok": False, "error": err, "shop_id": shop_id}
+def get_bootstrap(shop_id: str, allow_c_shop: bool = False) -> dict[str, Any]:
+    if allow_c_shop:
+        ok, role, sname = validate_supported_shop(shop_id)
+        if not ok:
+            return {"ok": False, "error": sname, "shop_id": shop_id}
+    else:
+        ok, err = validate_b_shop_only(shop_id)
+        if not ok:
+            return {"ok": False, "error": err, "shop_id": shop_id}
+        role, sname = "B", "Kim Cát Tâm Điện (B店)"
 
     with _BRIDGE_LOCK:
         ledger = _load_json(LEDGER_PATH, {}) or {}
@@ -159,13 +237,56 @@ def get_bootstrap(shop_id: str) -> dict[str, Any]:
     cd_until = float(st.get("captcha_cooldown_until_ts") or 0.0)
     cd_rem_min = max(0, int((cd_until - time.time()) // 60) + 1) if cd_until > time.time() else 0
 
+    skus_out = _load_b_skus() if role == "B" else _load_c_skus()
+    # Ensure arrived #14 and #07 are always present in B-shop SKU dropdown!
+    if role == "B":
+        have_pids = {s["pid"] for s in skus_out}
+        extra_b = [
+            {
+                "pid": "1739046797641680270",
+                "sku": "crevice_brush_vn",
+                "name_zh": "#14 合金夹条硬毛缝隙刷 (15%+5%原店撬单/高销)",
+                "plan_prefix": "B_CoKhe15_5",
+                "std_comm": 15,
+                "ads_comm": 5,
+                "keywords": ["bàn chải cọ khe", "vệ sinh nhà bếp", "dọn nhà cửa"],
+                "msg_vi": "Chào {{user_name}}! Kho tổng Bình Dương (Kim Cát) mời gắn link Bàn Chải Cọ Khe Nẹp Hợp Kim 23cm: Hoa hồng 20% (15% chuẩn + 5% Ads) + Sale 50% từ 24.9K! Zalo 0789.350.721 ❤️",
+            },
+            {
+                "pid": "1739412889486132622",
+                "sku": "peeler_stainless_y_vn",
+                "name_zh": "#07 加厚不锈钢Y字削皮刀 (12-15%+5%)",
+                "plan_prefix": "B_DaoBao15_5",
+                "std_comm": 15,
+                "ads_comm": 5,
+                "keywords": ["dao bào rau củ", "dụng cụ nhà bếp", "nấu ăn"],
+                "msg_vi": "Chào {{user_name}}! Kho tổng Bình Dương (Kim Cát) mời gắn link Dao Bào Inox Nguyên Khối Chữ Y 5.3cm: Hoa hồng 20% (15% chuẩn + 5% Ads) + Sale 50% chỉ 42K! Zalo 0789.350.721 ❤️",
+            },
+            {
+                "pid": "1739046736000812430",
+                "sku": "pu_lotion_applicator_vn",
+                "name_zh": "#04 超大号PU身体乳涂抹扑 (15-18%+5%)",
+                "plan_prefix": "B_MutPU18_5",
+                "std_comm": 18,
+                "ads_comm": 5,
+                "keywords": ["mút thoa kem body", "kem dưỡng thể", "skincare"],
+                "msg_vi": "Chào {{user_name}}! Kho tổng Bình Dương (Kim Cát) mời gắn link Bông Mút Da PU Cỡ Đại Không Hút Kem: Hoa hồng 23% (18% chuẩn + 5% Ads) + Sale 50% 64K! Zalo 0789.350.721 ❤️",
+            },
+        ]
+        for ex in extra_b:
+            if ex["pid"] not in have_pids:
+                skus_out.append(ex)
+
     return {
         "ok": True,
-        "shop_id": B_SHOP_ID,
-        "shop_name": "Kim Cát Tâm Điện (B店)",
+        "shop_id": B_SHOP_ID if role == "B" else C_SHOP_ID,
+        "shop_role": role,
+        "ads_allowed": (role == "B"),
+        "shop_name": sname,
         "zalo_phone": "789350721",
         "zalo_display": "0789.350.721",
-        "skus": _load_b_skus(),
+        "skus": skus_out,
+        "poach_6sku_presets": _load_six_sku_poach_presets(role),
         "known_by_pid": known_by_pid,
         "known_total_unique": len(all_known),
         "ledger_total_invited": int(ledger.get("total_invited") or 0),
@@ -189,6 +310,39 @@ def get_bootstrap(shop_id: str) -> dict[str, Any]:
 
 def log_batch(payload: dict[str, Any]) -> dict[str, Any]:
     shop_id = str(payload.get("shop_id") or "")
+    allow_c = bool(payload.get("allow_c_shop", False))
+    if allow_c and shop_id == C_SHOP_ID:
+        # C-shop outreach logging: ONLY write to gncn_outreach_ledger.json + ops_change_log (ZERO Ads touch, ZERO B-shop pollution!)
+        inv_id = str(payload.get("invitation_id") or "").strip()
+        pid = str(payload.get("product_id") or "").strip()
+        if not inv_id or not pid:
+            return {"ok": False, "error": "Missing invitation_id or product_id"}
+        handles = [str(h).strip().lstrip("@").lower() for h in (payload.get("handles") or []) if str(h).strip()]
+        sent_cnt = int(payload.get("sent_cnt") or len(handles) or 0)
+        plan_name = str(payload.get("plan_name") or f"GNCN_{pid[-4:]}")[:30]
+        now_str = _now_vn_str()
+        c_ledger_path = CFG / "gncn_outreach_ledger.json"
+        with _BRIDGE_LOCK:
+            cl = _load_json(c_ledger_path, {"shop_name": "Góc Nhà Của Nàng", "shop_id": C_SHOP_ID, "ads_touched": False, "target_batches": [], "invited_handles": []}) or {}
+            cl["ads_touched"] = False
+            ih = set(str(x).strip().lstrip("@").lower() for x in (cl.get("invited_handles") or []) if x)
+            ih.update(handles)
+            cl["invited_handles"] = sorted(ih)
+            cl.setdefault("target_batches", []).append({
+                "plan_name": plan_name,
+                "invitation_id": inv_id,
+                "product_id": pid,
+                "sent_cnt": sent_cnt,
+                "std_comm": int(payload.get("std_comm") or 15),
+                "ads_comm": int(payload.get("ads_comm") or 5),
+                "free_sample": bool(payload.get("free_sample", False)),
+                "source": str(payload.get("source") or "Ops_Suite_V2_C"),
+                "sent_at": now_str,
+            })
+            cl["updated_at"] = now_str
+            _save_json(c_ledger_path, cl)
+        return {"ok": True, "shop_role": "C", "ads_touched": False, "invitation_id": inv_id, "sent_cnt": sent_cnt}
+
     ok, err = validate_b_shop_only(shop_id)
     if not ok:
         return {"ok": False, "error": err}
@@ -290,7 +444,11 @@ def log_batch(payload: dict[str, Any]) -> dict[str, Any]:
 
 def report_captcha(payload: dict[str, Any]) -> dict[str, Any]:
     shop_id = str(payload.get("shop_id") or "")
-    ok, err = validate_b_shop_only(shop_id)
+    allow_c = bool(payload.get("allow_c_shop", False))
+    if allow_c:
+        ok, _, err = validate_supported_shop(shop_id)
+    else:
+        ok, err = validate_b_shop_only(shop_id)
     if not ok:
         return {"ok": False, "error": err}
     cooldown_hours = max(1.0, min(6.0, float(payload.get("cooldown_hours") or 3.0)))
@@ -303,12 +461,13 @@ def report_captcha(payload: dict[str, Any]) -> dict[str, Any]:
         _save_json(WF3H_STATE_PATH, st)
     try:
         import rsi_telemetry as rsi
-        rsi.log_error(
-            workflow="kimcat_b_affiliate_turbo",
-            step="captcha_circuit_breaker",
-            error_type="CAPTCHA_TRIGGERED",
-            message=reason,
-            zone="HUMAN_GATE_RED",
+        rsi.record_event(
+            "kimcat_b_affiliate_turbo",
+            "captcha_circuit_breaker",
+            reason,
+            category="CAPTCHA_RATE_LIMIT",
+            severity="P1",
+            context={"shop_id": shop_id, "cooldown_hours": cooldown_hours},
         )
     except Exception:
         pass

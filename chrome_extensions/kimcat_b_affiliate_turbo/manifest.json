@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "KimCat B店达人极速建联助手 (Turbo)",
-  "version": "1.0.0",
-  "description": "专供 B店 Kim Cát Tâm Điện (7494953502464379278) 的零成本原生接口达人极速建联插件：15%+7%零寄样一键发包、2.9万+历史跨渠道去重、0-4级锁定、A店精准名单导入、遇滑块秒熔断、自动回写三店日报。",
+  "name": "KimCat / GNCN 全能电商运营助手 v2.0",
+  "version": "2.0.0",
+  "description": "第一性原理软件化运营插件 v2.0：支持 B店 (Kim Cát Tâm Điện) & C店 (Góc Nhà Của Nàng · L0硬隔离严禁广告页)。4大原生同源API板块：极速建联+6品原店撬单+自动提号进Zalo CRM、商品库存与50%促销实时巡检同步、样品智能打分(绝不自动批样)、直连8788六板块软件中控。",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -23,7 +23,15 @@
     {
       "matches": [
         "https://seller-vn.tiktok.com/affiliate*",
-        "https://affiliate.tiktok.com/*"
+        "https://affiliate.tiktok.com/*",
+        "https://seller-vn.tiktok.com/product*",
+        "https://seller-vn.tiktok.com/promotion*"
+      ],
+      "exclude_matches": [
+        "*://*/ads-creation*",
+        "*://ads.tiktok.com/*",
+        "*://*/gmv-max*",
+        "*://*/compass/gmv*"
       ],
       "js": ["main_bridge.js"],
       "world": "MAIN",
@@ -32,7 +40,15 @@
     {
       "matches": [
         "https://seller-vn.tiktok.com/affiliate*",
-        "https://affiliate.tiktok.com/*"
+        "https://affiliate.tiktok.com/*",
+        "https://seller-vn.tiktok.com/product*",
+        "https://seller-vn.tiktok.com/promotion*"
+      ],
+      "exclude_matches": [
+        "*://*/ads-creation*",
+        "*://ads.tiktok.com/*",
+        "*://*/gmv-max*",
+        "*://*/compass/gmv*"
       ],
       "js": ["content.js"],
       "css": ["panel.css"],
