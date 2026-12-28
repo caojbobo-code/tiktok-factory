@@ -2329,6 +2329,60 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         triage_src = (ROOT / "workflows" / "wf_rsi_triage_agent.py").read_text(encoding="utf-8")
         self.assertIn("legacy_video_pipeline_paused.flag", triage_src)
 
+    def test_74_p1_bshop_official_api_hard_lock_v2_gates_and_dashboard(self):
+        """Boss directive (2026-12-28 13:43): P1 B-shop Marketing API v1.3 full integration:
+        1) Hard-locks ONLY B-shop (7711302844036775943 / 7494953502464379278); blocks C-shop & other advertiser IDs.
+        2) Enforces Video Factory V2 double-gate (in_stock=true + 05_approved_ready / approved) before upload.
+        3) Wires official API read-only data into WF12, WF27, WF19F, WF13 & 8788 Command Center (/api/bshop_official_api)."""
+        import tempfile
+        import tiktok_marketing_api_client as tt_api
+
+        # 1) Single-shop L0 hard lock
+        self.assertEqual(
+            tt_api.assert_b_shop_only("7711302844036775943", "7494953502464379278"),
+            ("7711302844036775943", "7494953502464379278"),
+        )
+        with self.assertRaises(PermissionError):
+            tt_api.assert_b_shop_only("7711302844036775943", "7495154641057121753")  # C-shop forbidden!
+        with self.assertRaises(PermissionError):
+            tt_api.assert_b_shop_only("7711575627945541650", "7494953502464379278")  # Other OAuth advertiser forbidden!
+
+        # 2) Video Factory V2 Double-Gate (in_stock + 05_approved_ready)
+        with tempfile.TemporaryDirectory() as td:
+            vroot = Path(td) / "TK_Video_Factory_V2"
+            for sku, stock in (("sku_oos", False), ("sku_ok", True)):
+                (vroot / "00_sku_truth" / sku).mkdir(parents=True)
+                (vroot / "00_sku_truth" / sku / "truth.json").write_text(
+                    json.dumps({"sku": sku, "in_stock": stock}), encoding="utf-8"
+                )
+                (vroot / "04_pending_review" / sku).mkdir(parents=True)
+                (vroot / "05_approved_ready" / sku).mkdir(parents=True)
+                (vroot / "04_pending_review" / sku / "p.mp4").write_bytes(b"00")
+                (vroot / "05_approved_ready" / sku / "a.mp4").write_bytes(b"00")
+
+            ok1, r1 = tt_api.check_v2_upload_gate("sku_oos", vroot / "05_approved_ready" / "sku_oos" / "a.mp4", v2_vault_root=vroot)
+            self.assertFalse(ok1, f"Out-of-stock SKU must be blocked: {r1}")
+            self.assertIn("in_stock=false", r1)
+
+            ok2, r2 = tt_api.check_v2_upload_gate("sku_ok", vroot / "04_pending_review" / "sku_ok" / "p.mp4", v2_vault_root=vroot)
+            self.assertFalse(ok2, f"Unapproved pending_review MP4 must be blocked: {r2}")
+            self.assertIn("05_approved_ready", r2)
+
+            ok3, r3 = tt_api.check_v2_upload_gate("sku_ok", vroot / "05_approved_ready" / "sku_ok" / "a.mp4", v2_vault_root=vroot)
+            self.assertTrue(ok3, f"In-stock + approved_ready MP4 must pass: {r3}")
+
+        # 3) Integration hooks present across WF12, WF27, WF19F, WF13, 05, 8788 WebUI
+        self.assertIn("read_campaigns_for_wf12", (ROOT / "workflows" / "wf12_gmvmax_tuner.py").read_text(encoding="utf-8"))
+        self.assertIn("pull_live_gmvmax_video_funnel_api", (ROOT / "workflows" / "wf27_video_asset_iteration_engine.py").read_text(encoding="utf-8"))
+        self.assertIn("funnel_source", (ROOT / "workflows" / "wf19f_b_shop_weak_video_culler.py").read_text(encoding="utf-8"))
+        self.assertIn("get_daily_ads_series", (ROOT / "workflows" / "wf13_daily_pnl.py").read_text(encoding="utf-8"))
+        self.assertIn("check_v2_upload_gate", (ROOT / "engine" / "05_push_to_tiktok_ads.py").read_text(encoding="utf-8"))
+        self.assertIn("/api/bshop_official_api", (ROOT / "web" / "app.py").read_text(encoding="utf-8"))
+        self.assertIn("bshopApiPanel", (ROOT / "web" / "index.html").read_text(encoding="utf-8"))
+
+        # 4) Masking check: never expose raw token
+        self.assertNotIn("abcdef1234567890", tt_api.mask_token("abcdef1234567890"))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -1002,19 +1002,30 @@ class FactoryHandler(BaseHTTPRequestHandler):
                 "ollama_online": _check_port("127.0.0.1", 11434),
             })
             return
+        if path == "/api/bshop_official_api":
+            force_ref = (qs.get("refresh") or ["0"])[0] in ("1", "true", "yes")
+            try:
+                tt_api = _load_cached_mod("tt_api", ENGINE_DIR / "tiktok_marketing_api_client.py")
+                snap = tt_api.load_cached_b_shop_snapshot(max_age_s=180, force_refresh=force_ref, days=7)
+                self._send_json(snap)
+            except Exception as exc:
+                self._send_json({"ok": False, "error": str(exc)}, 500)
+            return
         if path == "/api/ads_config":
             sku_id = (qs.get("sku") or [""])[0]
             ads_m = _load_cached_mod("ads_m", ENGINE_DIR / "05_push_to_tiktok_ads.py")
             cfg = ads_m.load_ads_config()
             tok = cfg.get("access_token", "")
             masked = (tok[:6] + "..." + tok[-4:]) if len(tok) > 12 else ("已配置" if tok else "")
-            q_info = {"pending_count": 0, "pushed_count": 0, "skipped_rejected": 0, "pending_names": []}
+            q_info = {"pending_count": 0, "pushed_count": 0, "skipped_rejected": 0, "skipped_gate": 0, "v2_gate": None, "pending_names": []}
             if sku_id and (PRODUCTS_DIR / sku_id).exists():
                 q = ads_m.get_push_queue(PRODUCTS_DIR / sku_id, only_approved=cfg["only_approved"])
                 q_info = {
                     "pending_count": len(q["pending_names"]),
                     "pushed_count": q["pushed_count"],
                     "skipped_rejected": q["skipped_rejected"],
+                    "skipped_gate": q.get("skipped_gate", 0),
+                    "v2_gate": q.get("v2_gate"),
                     "pending_names": q["pending_names"][:20],
                 }
             self._send_json({
@@ -1521,6 +1532,9 @@ class FactoryHandler(BaseHTTPRequestHandler):
             elif action == "enqueue_gmvmax":
                 cmd = [py, str(ENGINE_DIR / "05_auto_publish_queue.py"), "--sku", sku_id]
                 ok, msg = run_background_cmd(f"成片自动入队 → GMV Max 发布队列 ({sku_id})", cmd, agent="autopilot", sku_label=sku_id, channel="ingest")
+            elif action == "sync_wf27_api":
+                cmd = [py, "-u", str(ROOT / "workflows" / "wf27_video_asset_iteration_engine.py"), "--pull-live"]
+                ok, msg = run_background_cmd("官方 Marketing API v1.3 同步 B 店单视频漏斗 (WF27)", cmd, agent="autopilot", sku_label=sku_id, channel="ingest")
             else:
                 self._send_json({"error": f"Unknown action: {action}"}, 400)
                 return

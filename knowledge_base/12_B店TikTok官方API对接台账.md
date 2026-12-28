@@ -108,4 +108,8 @@ TikTok for Developers 官方规则要求：**首次提审必须使用开发者�
 - **P1 实盘只读验真闭环（`2026-12-28 13:38 GMT+8` 已完成）**：
   1. 在国内主控机通过 `POST /open_api/v1.3/oauth2/access_token/` 成功换取 B 店长期 `access_token`（`code=0`，9 项权限全齐）并写入上述 2 个 `.gitignore` 隔离文件（保持 `mode="browser"` 不擅自切写操作）；
   2. `engine/05_push_to_tiktok_ads.py::test_api_connection()` 及 `/gmv_max/store/list/`、`/gmv_max/campaign/get/`、`/campaign/gmv_max/info/`、`/gmv_max/report/get/`（`campaign_id` 与 `item_id` 双维度）共 **5 项纯只读接口全部 `code=0 OK`**；
-  3. 后续接入按「**先全量切只读监控（WF12 / WF27 / WF19F）→ 再开素材库安全直传（05，仅传库不自动改在跑计划预算/ROI）→ 写操作继续受 `guardrails.json` 审批锁保护**」三步推进。
+  3. **阶段 1 + 阶段 2 + 8788 中控台全量落地验收通过（`2026-12-28 13:55 GMT+8`）**：
+     - 新建 B 店单户硬锁客户端 `engine/tiktok_marketing_api_client.py`（强制锁死 `7711302844036775943` / `7494953502464379278`，严禁 C 店与其他广告户）；
+     - **阶段 1（只读切换）**：`WF12 --read`（官方 API 优先）、`WF27 --pull-live`（实盘拉取 5 主品 `405` 条单视频漏斗，`data_source=official_marketing_api_v1.3`）、`WF19F`（透传官方 API 漏斗源）与 `WF13`（精确合入官方 API 逐日花费/收入）全部实跑通过；
+     - **阶段 2（V2 双门禁安全直传）**：`engine/05_push_to_tiktok_ads.py` 接入 `in_stock=true` + 视觉终审 (`05_approved_ready` / `approved`) 双门禁与单店硬锁，默认仅传 B 店素材库（0 改在跑预算与 ROI）；
+     - **8788 中控台同步升级**：`web/app.py` 新增 `/api/bshop_official_api`（含 12ms 磁盘缓存与强制刷新）与 `sync_wf27_api` 一键同步；`web/index.html` 上线顶部 P1 实时状态胶囊、B 店官方 API 实时盘面表、V2 到仓双门禁看板与 TAB 5 官方计划快捷下拉；永久回归测试 **`74/74 PASS`**（含 `test_74`）。

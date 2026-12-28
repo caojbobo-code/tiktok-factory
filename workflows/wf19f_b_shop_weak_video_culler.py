@@ -349,6 +349,7 @@ def run_daily_cull(
 
     funnel = _load_json(FUNNEL_CACHE, {"rows": []})
     rows = funnel.get("rows") if isinstance(funnel, dict) else []
+    funnel_source = str((funnel or {}).get("data_source") or "browser_xhr")
     prev_ledger = _load_json(SURVIVAL_LEDGER, {"items": {}})
 
     res = evaluate_creative_survival(
@@ -357,6 +358,7 @@ def run_daily_cull(
         min_roi_threshold=min_roi,
         max_cull_per_sku=max_cull_per_sku,
     )
+    res["data_source"] = funnel_source
     items_next = res.pop("_ledger_items_next", {})
     boost_actions: list[dict[str, Any]] = []
     if apply:

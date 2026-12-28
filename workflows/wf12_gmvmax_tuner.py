@@ -381,10 +381,25 @@ def main():
     ap.add_argument("--approval-id", default=None, help="Explicit Boss/HQ approval ID (e.g. ORD_20261226_009)")
     ap.add_argument("--emergency-stop-loss", action="store_true", help="Emergency stop-loss mode (alert-only unless approval_id provided)")
     ap.add_argument("--read", action="store_true")
+    ap.add_argument("--source", default="auto", choices=["auto", "api", "browser"], help="Read source: auto (Official API first, browser fallback), api, or browser")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--cdp", default="http://127.0.0.1:9222")
     ap.add_argument("--actor", default="wf12_gmvmax_tuner")
     a = ap.parse_args()
+    if (a.read or not (a.roi or a.budget)) and a.source in ("auto", "api"):
+        try:
+            eng_dir = str(Path(__file__).resolve().parent.parent / "engine")
+            if eng_dir not in sys.path:
+                sys.path.insert(0, eng_dir)
+            import tiktok_marketing_api_client as tt_api
+            rows = tt_api.read_campaigns_for_wf12(days=7)
+            if rows or a.source == "api":
+                print(json.dumps(rows, ensure_ascii=False, indent=1))
+                return 0
+        except Exception as api_exc:
+            if a.source == "api":
+                raise
+            print(f"[wf12] Official API read fallback to browser: {api_exc}", file=sys.stderr, flush=True)
     if str(a.cdp).strip().isdigit():
         a.cdp = f"http://127.0.0.1:{str(a.cdp).strip()}"
     m_port = re.search(r":(\d+)", a.cdp)

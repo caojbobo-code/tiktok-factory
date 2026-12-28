@@ -21,6 +21,7 @@ config/ai_vision.json
 config/ops_events.json
 config/tiktok_ads.json
 config/tiktok_api_secrets.json
+config/bshop_official_api_snapshot_latest.json
 config/*_secrets.json
 config/*_tokens.json
 config/seller_browser_profile/

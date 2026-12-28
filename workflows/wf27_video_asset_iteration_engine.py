@@ -181,8 +181,121 @@ def archive_rendered_mp4s_to_e() -> tuple[int, dict[str, str]]:
     return copied, e_map
 
 
-def pull_live_gmvmax_video_funnel(cdp_port: int = 9222) -> list[dict]:
-    """Pull live video-level GMV Max funnel metrics across all 5 main campaigns on CDP 9222."""
+def pull_live_gmvmax_video_funnel_api(days: int = 7) -> list[dict]:
+    """Pull live video-level GMV Max funnel metrics across all active B-shop campaigns via Official Marketing API v1.3 (zero CDP browser!)."""
+    eng_dir = str(ROOT / "engine")
+    if eng_dir not in sys.path:
+        sys.path.insert(0, eng_dir)
+    import tiktok_marketing_api_client as tt_api
+
+    camps = tt_api.list_gmv_max_campaigns(["PRODUCT_GMV_MAX"])
+    rows_all: list[dict] = []
+    seen_pairs: set[tuple[str, str]] = set()
+
+    for sku, _folder, zh, pid, camp_match in SKU_CATEGORIES:
+        matched_c = next(
+            (c for c in camps if str(c.get("operation_status") or "").upper() == "ENABLE" and camp_match in str(c.get("campaign_name") or "")),
+            None,
+        )
+        if not matched_c:
+            matched_c = next((c for c in camps if camp_match in str(c.get("campaign_name") or "")), None)
+        if not matched_c:
+            continue
+        cid = str(matched_c.get("campaign_id") or "")
+        ig_id = str(pid)
+        try:
+            cinfo = tt_api.get_gmv_max_campaign_info(cid)
+            igs = [str(x) for x in (cinfo.get("item_group_ids") or []) if x]
+            if igs:
+                ig_id = igs[0]
+        except Exception:
+            pass
+        if (cid, ig_id) in seen_pairs:
+            continue
+        seen_pairs.add((cid, ig_id))
+
+        vlist, total_num = tt_api.get_creative_video_report(cid, ig_id, days=days, max_pages=6)
+        sku_added = 0
+        for item in vlist:
+            iid = str((item.get("dimensions") or {}).get("item_id") or "")
+            if not iid or iid == "-1":
+                continue
+            m = item.get("metrics") or {}
+            cost = _num_val(m.get("cost"))
+            orders = int(round(_num_val(m.get("orders"))))
+            impr = int(round(_num_val(m.get("product_impressions"))))
+            clicks = int(round(_num_val(m.get("product_clicks"))))
+            gmv = _num_val(m.get("gross_revenue"))
+            roi = _num_val(m.get("roi"))
+            if roi == 0.0 and cost > 0 and gmv > 0:
+                roi = gmv / cost
+            raw_st = str(m.get("creative_delivery_status") or "").upper()
+            # Keep videos that have delivery/impressions/spend/orders (skip completely unserved excluded 0-impr noise beyond first 40)
+            if impr == 0 and cost == 0 and orders == 0 and sku_added >= 40:
+                continue
+            st_lbl = "已探索" if raw_st in ("EXCLUDED", "NOT_DELIVERING", "REJECTED", "COMPLETED") else "探索中"
+            ctr_raw = _num_val(m.get("product_click_rate"))
+            cvr_raw = _num_val(m.get("ad_conversion_rate"))
+            v2s_raw = _num_val(m.get("ad_video_view_rate_2s"))
+            v6s_raw = _num_val(m.get("ad_video_view_rate_6s"))
+            ctr = round(clicks / impr * 100.0, 2) if (impr > 0 and clicks > 0) else round(ctr_raw * 100.0 if 0 < ctr_raw <= 1.0 else ctr_raw, 2)
+            cvr = round(orders / clicks * 100.0, 2) if (clicks > 0 and orders > 0) else round(cvr_raw * 100.0 if 0 < cvr_raw <= 1.0 else cvr_raw, 2)
+            v2s = round(v2s_raw * 100.0 if 0 < v2s_raw <= 1.0 else v2s_raw, 1)
+            v6s = round(v6s_raw * 100.0 if 0 < v6s_raw <= 1.0 else v6s_raw, 1)
+            cap = str(m.get("title") or "").strip()[:90]
+            cap_l = cap.lower()
+            is_own = any(h in cap_l for h in ("kimcat", "kim cat", "kim cát"))
+            rows_all.append({
+                "sku": sku,
+                "category": zh,
+                "product_id": ig_id,
+                "campaign_id": cid,
+                "item_id": iid,
+                "source_type": "官号自产(0%佣)" if is_own else "真人达人/混池",
+                "account": "Kim Cát Official" if is_own else "B-Shop Pool",
+                "caption": cap,
+                "explore_status": st_lbl,
+                "creative_delivery_status": raw_st,
+                "cost_vnd": round(cost),
+                "impressions": impr,
+                "clicks": clicks,
+                "v2s_pct": v2s,
+                "v6s_pct": v6s,
+                "ctr_pct": ctr,
+                "cvr_pct": cvr,
+                "orders": orders,
+                "gmv_vnd": round(gmv),
+                "roi": round(roi, 2),
+            })
+            sku_added += 1
+        print(f"  [WF27 OFFICIAL API v1.3] {zh} (camp={cid}): captured {sku_added} / {total_num} creatives", flush=True)
+
+    rows_all.sort(key=lambda x: (x["orders"], x["cost_vnd"], x["impressions"]), reverse=True)
+    LIVE_FUNNEL_CACHE.write_text(
+        json.dumps(
+            {
+                "updated_at_vn": _now_vn(),
+                "data_source": "official_marketing_api_v1.3",
+                "total": len(rows_all),
+                "rows": rows_all,
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+    return rows_all
+
+
+def pull_live_gmvmax_video_funnel(cdp_port: int = 9222, force_browser: bool = False) -> list[dict]:
+    """Pull live video-level GMV Max funnel metrics: Official Marketing API v1.3 first (zero CDP!), browser XHR fallback."""
+    if not force_browser:
+        try:
+            api_rows = pull_live_gmvmax_video_funnel_api(days=7)
+            if api_rows:
+                return api_rows
+        except Exception as exc:
+            print(f"  [WF27] Official API pull fallback to browser CDP {cdp_port}: {exc}", flush=True)
     from playwright.sync_api import sync_playwright
 
     rows_all: list[dict] = []

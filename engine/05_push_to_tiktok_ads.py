@@ -31,16 +31,25 @@ PROFILE_DIR = ROOT / "config/seller_browser_profile"
 API_BASE = "https://business-api.tiktok.com/open_api/v1.3"
 
 DEFAULT_ADS_CONFIG = {
-    "mode": "browser",  # "browser" | "api"
+    "mode": "api",  # "browser" | "api" (P1 Approved: safe library upload with V2 double-gate!)
     "seller_gmv_url": "https://seller-vn.tiktok.com/compass/gmv-max",
     "access_token": "",
-    "advertiser_id": "",
-    "store_id": "",
+    "advertiser_id": "7711302844036775943",
+    "store_id": "7494953502464379278",
     "campaign_id": "",
     "item_group_id": "",
     "batch_size": 10,
-    "only_approved": False,
+    "only_approved": True,
 }
+
+
+def _load_api_client():
+    import sys
+    eng_dir = str(ROOT / "engine")
+    if eng_dir not in sys.path:
+        sys.path.insert(0, eng_dir)
+    import tiktok_marketing_api_client as tt_api
+    return tt_api
 
 
 def load_ads_config() -> dict:
@@ -61,12 +70,17 @@ def load_ads_config() -> dict:
 def save_ads_config(updates: dict) -> dict:
     old = load_ads_config()
     new_tok = str(updates.get("access_token", "") or "").strip()
+    adv = str(updates.get("advertiser_id", old["advertiser_id"]) or "").strip()
+    sid = str(updates.get("store_id", old["store_id"]) or "").strip()
+    tt_api = _load_api_client()
+    if adv or sid:
+        adv, sid = tt_api.assert_b_shop_only(adv or tt_api.B_SHOP_ADVERTISER_ID, sid or tt_api.B_SHOP_STORE_ID)
     merged = {
         "mode": "api" if updates.get("mode", old["mode"]) == "api" else "browser",
         "seller_gmv_url": str(updates.get("seller_gmv_url", old["seller_gmv_url"]) or "").strip() or DEFAULT_ADS_CONFIG["seller_gmv_url"],
         "access_token": new_tok if new_tok else old.get("access_token", ""),
-        "advertiser_id": str(updates.get("advertiser_id", old["advertiser_id"]) or "").strip(),
-        "store_id": str(updates.get("store_id", old["store_id"]) or "").strip(),
+        "advertiser_id": adv,
+        "store_id": sid,
         "campaign_id": str(updates.get("campaign_id", old["campaign_id"]) or "").strip(),
         "item_group_id": str(updates.get("item_group_id", old["item_group_id"]) or "").strip(),
         "batch_size": max(1, min(100, int(updates.get("batch_size", old["batch_size"]) or 10))),
@@ -94,8 +108,9 @@ def save_push_ledger(out_dir: Path, ledger: dict):
     (out_dir / "_pushed_ads_ledger.json").write_text(json.dumps(ledger, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def get_push_queue(sku_dir: Path, only_approved: bool = False) -> dict:
-    """Return pending-to-push MP4s (excluding rejected and already-pushed videos)."""
+def get_push_queue(sku_dir: Path, only_approved: bool = True) -> dict:
+    """Return pending-to-push MP4s (checking Video Factory V2 `05_approved_ready` + `in_stock` gate + legacy output)."""
+    sku_id = sku_dir.name
     out_dir = sku_dir / "output"
     ledger = load_push_ledger(out_dir)
     ometa = {}
@@ -106,11 +121,34 @@ def get_push_queue(sku_dir: Path, only_approved: bool = False) -> dict:
         except Exception:
             ometa = {}
 
+    tt_api = _load_api_client()
+    v2_gates = {r["sku"]: r for r in tt_api.get_v2_sku_gate_summary()}
+    v2_info = v2_gates.get(sku_id)
+
     pending: list[Path] = []
     pushed: list[str] = []
     skipped_rejected = 0
+    skipped_gate = 0
+
+    # Priority 1: Video Factory V2 visual-agent approved MP4s (`E:\TK_Video_Factory_V2\05_approved_ready\<sku>\`)
+    v2_ap_dir = tt_api.V2_VAULT_ROOT / "05_approved_ready" / sku_id
+    if v2_ap_dir.exists():
+        for mp4 in sorted(v2_ap_dir.glob("*.mp4"), key=lambda x: x.stat().st_mtime):
+            if mp4.name in ledger:
+                pushed.append(mp4.name)
+                continue
+            ok_g, _ = tt_api.check_v2_upload_gate(sku_id, mp4, require_approved=only_approved)
+            if ok_g:
+                pending.append(mp4)
+            else:
+                skipped_gate += 1
+
+    # Priority 2: Workspace `products/<sku>/output/` MP4s (still subject to V2 `in_stock` & approval gate!)
     if out_dir.exists():
+        seen_names = {p.name for p in pending} | set(pushed)
         for mp4 in sorted(out_dir.glob("*.mp4"), key=lambda x: x.stat().st_mtime):
+            if mp4.name in seen_names:
+                continue
             st = (ometa.get(mp4.name) or {}).get("status", "pending")
             if st == "rejected":
                 skipped_rejected += 1
@@ -118,14 +156,19 @@ def get_push_queue(sku_dir: Path, only_approved: bool = False) -> dict:
             if mp4.name in ledger:
                 pushed.append(mp4.name)
                 continue
-            if only_approved and st != "approved":
+            ok_g, _ = tt_api.check_v2_upload_gate(sku_id, mp4, require_approved=only_approved)
+            if not ok_g:
+                skipped_gate += 1
                 continue
             pending.append(mp4)
+
     return {
         "pending": pending,
         "pending_names": [p.name for p in pending],
         "pushed_count": len(pushed),
         "skipped_rejected": skipped_rejected,
+        "skipped_gate": skipped_gate,
+        "v2_gate": v2_info,
         "ledger": ledger,
     }
 
@@ -207,11 +250,14 @@ def _api_upload_video(mp4: Path, token: str, advertiser_id: str) -> str:
 
 
 def test_api_connection(cfg: dict | None = None) -> dict:
+    tt_api = _load_api_client()
     c = cfg or load_ads_config()
     tok = c.get("access_token", "").strip()
-    adv = c.get("advertiser_id", "").strip()
-    if not tok or not adv:
-        return {"ok": False, "error": "请先填写 TikTok Marketing API 的 Access Token 和 Advertiser ID 并保存。"}
+    adv = c.get("advertiser_id", "").strip() or tt_api.B_SHOP_ADVERTISER_ID
+    sid = c.get("store_id", "").strip() or tt_api.B_SHOP_STORE_ID
+    adv, sid = tt_api.assert_b_shop_only(adv, sid)
+    if not tok:
+        return {"ok": False, "error": "请先填写 TikTok Marketing API 的 Access Token 并保存。"}
     t0 = time.time()
     q = f"advertiser_ids=%5B%22{adv}%22%5D"
     res = _api_json_request("GET", "/advertiser/info/", tok, query=q, timeout=20)
@@ -221,58 +267,74 @@ def test_api_connection(cfg: dict | None = None) -> dict:
     return {
         "ok": True,
         "latency_s": round(time.time() - t0, 2),
+        "advertiser_id": adv,
+        "store_id": sid,
         "advertiser_name": info.get("name", adv),
         "status": info.get("status", "OK"),
+        "shop_lock": "B_SHOP_ONLY",
     }
 
 
 def push_via_api(sku_dir: Path, cfg: dict, batch: list[Path], ledger: dict) -> int:
+    tt_api = _load_api_client()
     tok = cfg.get("access_token", "").strip()
-    adv = cfg.get("advertiser_id", "").strip()
+    adv = cfg.get("advertiser_id", "").strip() or tt_api.B_SHOP_ADVERTISER_ID
     camp_id = cfg.get("campaign_id", "").strip()
-    store_id = cfg.get("store_id", "").strip()
-    if not tok or not adv:
-        raise RuntimeError("官方 API 模式缺少 Access Token 或 Advertiser ID，请先在【🚀 投流推送】页填写并保存。")
+    store_id = cfg.get("store_id", "").strip() or tt_api.B_SHOP_STORE_ID
+    adv, store_id = tt_api.assert_b_shop_only(adv, store_id)
+    if not tok:
+        raise RuntimeError("官方 API 模式缺少 B 店 Access Token，请先在【🚀 投流推送】页确认配置。")
 
+    sku_id = sku_dir.name
+    require_approved = bool(cfg.get("only_approved", True))
     out_dir = sku_dir / "output"
     uploaded_ids: list[str] = []
     uploaded_files: list[str] = []
     total = len(batch)
-    print(f"=== TikTok Marketing API 投流推送启动 | 广告主={adv} | 目标计划={camp_id or '素材库'} | 待推={total} 条 ===", flush=True)
+    print(
+        f"=== TikTok Marketing API v1.3 安全直传启动 | B店硬锁={adv} | 目标={camp_id or '仅传B店素材库(0动预算/ROI)'} | 双门禁=ON | 待推={total} 条 ===",
+        flush=True,
+    )
 
     for idx, mp4 in enumerate(batch, 1):
         try:
+            ok_gate, gate_reason = tt_api.check_v2_upload_gate(sku_id, mp4, require_approved=require_approved)
+            if not ok_gate:
+                print(f"  [拦截·V2双门禁] {mp4.name}: {gate_reason}", flush=True)
+                continue
             vid = _api_upload_video(mp4, tok, adv)
             uploaded_ids.append(vid)
             uploaded_files.append(mp4.name)
             ledger[mp4.name] = {
                 "mode": "api",
                 "video_id": vid,
+                "advertiser_id": adv,
                 "campaign_id": camp_id,
+                "gate_reason": gate_reason,
                 "pushed_at": time.strftime("%Y-%m-%d %H:%M:%S"),
                 "status": "uploaded_library",
             }
             save_push_ledger(out_dir, ledger)
-            print(f"[PROGRESS {idx}/{total} | 已上传={len(uploaded_ids)}] {mp4.name} -> video_id={vid}", flush=True)
+            print(f"[PROGRESS {idx}/{total} | 已上传={len(uploaded_ids)}] {mp4.name} -> video_id={vid} ({gate_reason})", flush=True)
         except Exception as exc:
             print(f"  [API Error] {mp4.name}: {exc}", flush=True)
 
+    # Only attach custom_anchor_video_id if Boss explicitly picked a target campaign_id (NEVER touches budget/roas_bid/status!)
     if uploaded_ids and camp_id:
-        print(f"正在将 {len(uploaded_ids)} 条 video_id 绑定到 GMV Max 计划 ({camp_id})...", flush=True)
+        print(f"正在将 {len(uploaded_ids)} 条 video_id 绑定到 B 店 GMV Max 计划 ({camp_id} · 绝不修改预算/ROI)...", flush=True)
         upd_payload: dict = {
             "advertiser_id": adv,
             "campaign_id": camp_id,
             "custom_anchor_video_id": uploaded_ids,
+            "store_id": store_id,
         }
-        if store_id:
-            upd_payload["store_id"] = store_id
         try:
             res = _api_json_request("POST", "/campaign/gmv_max/update/", tok, payload=upd_payload, timeout=30)
             if res.get("code") == 0:
                 for fn in uploaded_files:
                     ledger[fn]["status"] = "attached_gmv_max"
                 save_push_ledger(out_dir, ledger)
-                print(f"=== 已成功把 {len(uploaded_ids)} 条视频追加到 GMV Max 计划 {camp_id}！ ===", flush=True)
+                print(f"=== 已成功把 {len(uploaded_ids)} 条视频追加到 B 店 GMV Max 计划 {camp_id}！ ===", flush=True)
             else:
                 print(f"  [提示] 视频已全部传进广告素材库，但自动挂计划返回 code={res.get('code')}: {res.get('message')}", flush=True)
         except Exception as exc:

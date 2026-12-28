@@ -388,6 +388,7 @@
   </div>
   <div class="chrome-right">
     <span id="gpuBadge" class="badge-pill ok">● RTX 4080 SUPER · 本地零Token引擎</span>
+    <span id="p1ApiBadge" class="badge-pill ok" onclick="document.getElementById('bshopApiPanel')?.scrollIntoView({behavior:'smooth'}); loadBShopOfficialApi(true);" style="cursor:pointer;border-color:rgba(16,185,129,.55);background:rgba(16,185,129,.14);color:#6ee7b7" title="B店 TikTok Marketing API v1.3 已通过 (7723521154090008584) · 点击强制刷新实时盘面">⚡ P1 API v1.3 · B店同步中...</span>
     <span id="comfyBadge" class="badge-pill" onclick="openOrStartComfy()" style="cursor:pointer" title="点击启动或打开 ComfyUI 4080 换刀工作台">● ComfyUI 4080 待命</span>
     <a href="http://127.0.0.1:8799" target="_blank" class="badge-pill" style="text-decoration:none;border-color:rgba(168,85,247,.5);background:rgba(168,85,247,.14);color:#e9d5ff" title="打开 Antigravity × Codex × GrokBot 三方协作中枢">🔗 三方协作 (:8799)</a>
     <select id="skuSelect" style="width:225px;padding:5px 9px" onchange="loadSku()"></select>
@@ -496,6 +497,65 @@
           <small>每一步决策都有原因留痕</small>
         </div>
       </div>
+    </section>
+
+    <!-- 2B. B-SHOP OFFICIAL MARKETING API v1.3 LIVE PANEL (READ-ONLY · ZERO C-SHOP TOUCH) -->
+    <section class="panel" id="bshopApiPanel">
+      <div class="sec-head" style="flex-wrap:wrap;gap:8px">
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <span style="color:#6ee7b7;font-weight:700">⚡ B店官方 Marketing API v1.3 实时盘面 · Kim Cát Tâm Điện（单店硬锁 · 0触碰C店）</span>
+          <span id="apiP1Pill" class="badge-pill ok" style="font-size:11px;padding:2px 8px">P1: Approved · App 7723521154090008584</span>
+          <span id="apiP2Pill" class="badge-pill" style="font-size:11px;padding:2px 8px;border-color:rgba(251,191,36,.45);color:#fde68a">P2: Production · In review</span>
+        </div>
+        <div class="row" style="gap:6px">
+          <span id="apiUpdatedAt" style="font-size:11px;color:var(--muted)">同步中...</span>
+          <button class="sec" onclick="loadBShopOfficialApi(true)" style="padding:4px 10px;font-size:11.5px">🔄 刷新官方 API</button>
+          <button class="sec" onclick="runAction('sync_wf27_api')" style="padding:4px 10px;font-size:11.5px;border-color:rgba(56,189,248,.45);color:#7dd3fc">📊 同步单视频漏斗 (WF27 API)</button>
+        </div>
+      </div>
+
+      <div class="kpi-row4" style="margin-bottom:10px">
+        <div class="kpi-box">
+          <span>B店今日实时 GMV Max (官方 API)</span>
+          <b id="apiTodayRoi" style="color:#34d399">--</b>
+          <small id="apiTodaySub">消耗 -- · 0 单 · GMV --</small>
+        </div>
+        <div class="kpi-box">
+          <span>B店近 7 天累计 (官方 API)</span>
+          <b id="api7dRoi" style="color:#60a5fa">--</b>
+          <small id="api7dSub">消耗 -- · 0 单 · GMV --</small>
+        </div>
+        <div class="kpi-box">
+          <span>在跑计划 & 广告钱包水位</span>
+          <b id="apiActiveCnt">--</b>
+          <small id="apiBalSub">钱包余额 --</small>
+        </div>
+        <div class="kpi-box">
+          <span>单视频漏斗库 (WF27) & V2 门禁</span>
+          <b id="apiFunnelCnt">--</b>
+          <small id="apiFunnelSub">数据源：--</small>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;border:1px solid var(--border);border-radius:9px;background:#090d16">
+        <table style="width:100%;border-collapse:collapse;font-size:11.5px;text-align:left">
+          <thead>
+            <tr style="border-bottom:1px solid var(--border);color:#94a3b8;background:rgba(255,255,255,.02)">
+              <th style="padding:7px 9px">计划名称 (B店 7711302844036775943)</th>
+              <th style="padding:7px 8px">状态</th>
+              <th style="padding:7px 8px;text-align:right">实时预算</th>
+              <th style="padding:7px 8px;text-align:right">目标 ROI</th>
+              <th style="padding:7px 8px;text-align:right">今日花费 / 单 / ROI</th>
+              <th style="padding:7px 9px;text-align:right">近7天花费 / 单 / GMV / ROI</th>
+            </tr>
+          </thead>
+          <tbody id="apiCampTbody">
+            <tr><td colspan="6" style="padding:10px;color:var(--muted);text-align:center">正在从 TikTok Marketing API v1.3 拉取 B 店实时计划...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="apiV2GateRow" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;font-size:11px"></div>
     </section>
 
     <!-- 3. MIDDLE SPLIT: Dual-Mode Pre-Index Engine (Left) + Live Ops Terminal (Right) -->
@@ -660,9 +720,10 @@
         <div class="tab-pane" id="tab-ads">
           <div style="padding:9px 11px;border-radius:10px;background:#090d16;border:1px solid var(--border);margin-bottom:8px">
             <div class="row" style="justify-content:space-between;font-size:12px">
-              <span>🚀 待推成片队列（自动跳过已推 & 已作废）</span>
+              <span>🚀 待推成片队列（V2 到仓 + 视觉终审双门禁）</span>
               <strong id="adsQueueStat" style="color:#34d399">待推 0 条 · 已推 0 条</strong>
             </div>
+            <div id="adsV2GateBanner" style="font-size:11px;margin-top:5px;color:#94a3b8">门禁校验中...</div>
           </div>
           <div class="mode-grid">
             <div class="mode-card active" id="am-browser" onclick="selectAdsMode('browser')">
@@ -686,8 +747,16 @@
               <div style="flex:1"><label style="margin-top:0">Advertiser ID (广告主ID)</label><input id="adsAdvId" placeholder="7xxxxxxxxxxxxxxx" /></div>
             </div>
             <div class="row">
-              <div style="flex:1"><label>GMV Max Campaign ID (留空则只传素材库)</label><input id="adsCampId" placeholder="18xxxxxxxxxxxxxx" /></div>
-              <div style="flex:1"><label>Store ID (店铺ID · 可选)</label><input id="adsStoreId" placeholder="7xxxxxxxxxxxxxxx" /></div>
+              <div style="flex:1">
+                <label>GMV Max Campaign ID (推荐留空仅传B店素材库 · 0动预算/ROI)</label>
+                <div class="row" style="gap:5px">
+                  <select id="adsCampPicker" onchange="document.getElementById('adsCampId').value=this.value" style="flex:1;padding:6px 8px;font-size:11.5px">
+                    <option value="">🛡️ 仅传 B 店素材库（推荐 · 0动预算/ROI）</option>
+                  </select>
+                  <input id="adsCampId" placeholder="留空=仅素材库" style="width:145px" />
+                </div>
+              </div>
+              <div style="flex:0.7"><label>Store ID (B店硬锁)</label><input id="adsStoreId" placeholder="7494953502464379278" /></div>
             </div>
             <div class="row" style="margin-top:7px">
               <button class="sec" onclick="testAdsApi()" style="flex:1">🔌 测试官方 API 连通</button>
@@ -1454,7 +1523,119 @@ async function loadAdsConfig() {
   document.getElementById("adsBatchSize").value = c.batch_size || 10;
   document.getElementById("adsOnlyApproved").checked = !!c.only_approved;
   document.getElementById("adsTokBadge").textContent = c.has_token ? `(${c.masked_token})` : "(未配置)";
-  document.getElementById("adsQueueStat").textContent = `待推 ${q.pending_count || 0} 条 · 已推 ${q.pushed_count || 0} 条 · 跳过作废 ${q.skipped_rejected || 0} 条`;
+  document.getElementById("adsQueueStat").textContent = `待推 ${q.pending_count || 0} 条 · 已推 ${q.pushed_count || 0} 条 · 跳过作废 ${q.skipped_rejected || 0} · 门禁拦截 ${q.skipped_gate || 0}`;
+  const gb = document.getElementById("adsV2GateBanner");
+  if (gb) {
+    if (q.v2_gate) {
+      const vg = q.v2_gate;
+      gb.style.color = vg.in_stock ? "#6ee7b7" : "#fca5a5";
+      gb.textContent = `${vg.in_stock ? "✅" : "🔒"} V2 双门禁 [${vg.batch_code || vg.sku}]：${vg.gate_reason}（05_approved_ready: ${vg.approved_ready_count} 条）`;
+    } else {
+      gb.style.color = "#93c5fd";
+      gb.textContent = "🛡️ B 店硬锁 (7711302844036775943 / 7494953502464379278) · 仅上传【✅ 通过/视觉终审 PASS】成片，绝不自动改预算/ROI";
+    }
+  }
+}
+
+function _fmtVnd(v) {
+  const n = Math.round(Number(v || 0));
+  return n.toLocaleString("en-US") + "₫";
+}
+
+async function loadBShopOfficialApi(forceRefresh = false) {
+  const updEl = document.getElementById("apiUpdatedAt");
+  const badgeEl = document.getElementById("p1ApiBadge");
+  if (updEl) updEl.textContent = forceRefresh ? "正在直连 TikTok 官方 API v1.3..." : "读取中...";
+  try {
+    const res = await fetch(`/api/bshop_official_api${forceRefresh ? "?refresh=1" : ""}`).then(r => r.json());
+    if (!res || !res.ok) {
+      if (updEl) updEl.textContent = `⚠️ ${(res && res.error) || "未连接"}`;
+      if (badgeEl) { badgeEl.className = "badge-pill"; badgeEl.textContent = "⚠️ P1 API 待检"; }
+      return;
+    }
+    const td = res.summary_today || {};
+    const d7 = res.summary_7d || {};
+    const camps = res.campaigns || [];
+    const activeCnt = camps.filter(c => c.operation_status === "ENABLE").length;
+    const pausedCnt = camps.filter(c => c.operation_status !== "ENABLE").length;
+
+    if (badgeEl) {
+      badgeEl.className = "badge-pill ok";
+      badgeEl.textContent = `⚡ P1 API v1.3 在线 · B店今日 ROI ${(td.roi || 0).toFixed(2)} | 7日 ROI ${(d7.roi || 0).toFixed(2)}`;
+    }
+    if (updEl) {
+      const ageTxt = res.cache_age_s ? ` (缓存 ${Math.round(res.cache_age_s)}s)` : " (刚刚实时拉取)";
+      updEl.textContent = `更新于 ${res.updated_at_vn || ""}${ageTxt}`;
+    }
+
+    const elTd = document.getElementById("apiTodayRoi");
+    if (elTd) elTd.textContent = `ROI ${(td.roi || 0).toFixed(2)}`;
+    const elTdS = document.getElementById("apiTodaySub");
+    if (elTdS) elTdS.textContent = `消耗 ${_fmtVnd(td.cost)} · ${td.orders || 0} 单 · GMV ${_fmtVnd(td.gmv)}`;
+
+    const el7 = document.getElementById("api7dRoi");
+    if (el7) el7.textContent = `ROI ${(d7.roi || 0).toFixed(2)}`;
+    const el7S = document.getElementById("api7dSub");
+    if (el7S) el7S.textContent = `消耗 ${_fmtVnd(d7.cost)} · ${d7.orders || 0} 单 · GMV ${_fmtVnd(d7.gmv)}`;
+
+    const elAc = document.getElementById("apiActiveCnt");
+    if (elAc) elAc.textContent = `${activeCnt} 在跑 / ${pausedCnt} 暂停`;
+    const elBal = document.getElementById("apiBalSub");
+    if (elBal) {
+      const bTxt = res.ad_balance_vnd != null ? _fmtVnd(res.ad_balance_vnd) : "Seller钱包";
+      elBal.textContent = `钱包水位 ${bTxt} · 店铺 ${(res.store || {}).store_code || "VNLCNYW2NE"}`;
+    }
+
+    const fm = res.wf27_funnel_meta || {};
+    const v2g = res.v2_gates || [];
+    const unlockedV2 = v2g.filter(x => x.in_stock).length;
+    const elFn = document.getElementById("apiFunnelCnt");
+    if (elFn) elFn.textContent = `${fm.total_creatives || 0} 条创意`;
+    const elFnS = document.getElementById("apiFunnelSub");
+    if (elFnS) elFnS.textContent = `${fm.data_source === "official_marketing_api_v1.3" ? "✅ 官方API" : "历史缓存"} · V2到仓 ${unlockedV2}/${v2g.length}`;
+
+    // Render live campaign table
+    const tbody = document.getElementById("apiCampTbody");
+    if (tbody) {
+      tbody.innerHTML = camps.length ? camps.map(c => {
+        const isOn = c.operation_status === "ENABLE";
+        const stColor = isOn ? "#34d399" : "#94a3b8";
+        const bgt = c.budget != null ? _fmtVnd(c.budget) : "--";
+        const rTgt = c.roi_target != null ? Number(c.roi_target).toFixed(2) : "--";
+        return `<tr style="border-bottom:1px solid rgba(255,255,255,.05)">
+          <td style="padding:6px 9px;color:#e2e8f0">${escapeHtml(c.name)} <span style="color:#64748b;font-family:Consolas,monospace;font-size:10.5px">${c.campaign_id}</span></td>
+          <td style="padding:6px 8px;color:${stColor};font-weight:600">${isOn ? "● 投放中" : "○ 已暂停"}</td>
+          <td style="padding:6px 8px;text-align:right;font-family:Consolas,monospace">${bgt}</td>
+          <td style="padding:6px 8px;text-align:right;font-family:Consolas,monospace;color:#93c5fd">${rTgt}</td>
+          <td style="padding:6px 8px;text-align:right;font-family:Consolas,monospace">${_fmtVnd(c.today_cost)} / ${c.today_orders || 0}单 / <b style="color:${(c.today_roi||0)>=2.2?'#34d399':'#fbbf24'}">${(c.today_roi||0).toFixed(2)}</b></td>
+          <td style="padding:6px 9px;text-align:right;font-family:Consolas,monospace">${_fmtVnd(c.cost)} / ${c.orders || 0}单 / ${_fmtVnd(c.gmv)} / <b style="color:${(c.roi||0)>=2.2?'#34d399':'#e2e8f0'}">${(c.roi||0).toFixed(2)}</b></td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="6" style="padding:10px;color:var(--muted);text-align:center">暂无 B 店 GMV Max 计划</td></tr>`;
+    }
+
+    // Render V2 Double-Gate pills
+    const gateRow = document.getElementById("apiV2GateRow");
+    if (gateRow && v2g.length) {
+      gateRow.innerHTML = `<span style="color:#94a3b8;padding:3px 4px">V2 双门禁：</span>` + v2g.map(g => {
+        const bg = g.in_stock ? "rgba(16,185,129,.12)" : "rgba(239,68,68,.1)";
+        const bd = g.in_stock ? "rgba(16,185,129,.45)" : "rgba(239,68,68,.38)";
+        const cl = g.in_stock ? "#6ee7b7" : "#fca5a5";
+        return `<span style="padding:3px 8px;border-radius:999px;background:${bg};border:1px solid ${bd};color:${cl}">${g.in_stock ? "✅" : "🔒"} ${escapeHtml(g.batch_code || g.sku)} · ${g.in_stock ? "在仓" : "未到仓禁传"} · 过审 ${g.approved_ready_count} 条</span>`;
+      }).join("");
+    }
+
+    // Populate TAB 5 Campaign quick picker with live ENABLE B-shop campaigns
+    const picker = document.getElementById("adsCampPicker");
+    if (picker) {
+      const curVal = document.getElementById("adsCampId")?.value || "";
+      picker.innerHTML = `<option value="">🛡️ 仅传 B 店素材库（推荐 · 0动预算/ROI）</option>` +
+        camps.filter(c => c.operation_status === "ENABLE").map(c =>
+          `<option value="${c.campaign_id}" ${curVal === c.campaign_id ? "selected" : ""}>${escapeHtml(c.name)} (ROI目标 ${c.roi_target ?? "--"})</option>`
+        ).join("");
+    }
+  } catch (e) {
+    if (updEl) updEl.textContent = "官方 API 面板加载异常";
+  }
 }
 
 async function saveAdsConfig(silent = false) {
@@ -1759,6 +1940,8 @@ async function createSku() {
 }
 
 init();
+loadBShopOfficialApi(false);
+setInterval(() => loadBShopOfficialApi(false), 180000);
 </script>
 </body>
 </html>

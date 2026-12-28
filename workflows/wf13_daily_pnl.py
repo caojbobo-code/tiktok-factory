@@ -279,6 +279,36 @@ def scrape() -> dict:
                 except Exception:
                     pass
 
+    # Enrich exact daily GMV Max ad spend/revenue/orders from B-shop Official Marketing API v1.3 first (0 browser flake!)
+    try:
+        eng_dir = str(ROOT / "engine")
+        if eng_dir not in sys.path:
+            sys.path.insert(0, eng_dir)
+        import tiktok_marketing_api_client as tt_api
+        api_daily = tt_api.get_daily_ads_series(days=8)
+        for ds, arec in (api_daily or {}).items():
+            rec = daily_captured.setdefault(ds, {})
+            rec["cost"] = arec.get("cost")
+            rec["revenue"] = arec.get("revenue")
+            rec["ad_orders"] = arec.get("ad_orders")
+            rec["roi"] = arec.get("roi")
+            rec["ads_source"] = "official_marketing_api_v1.3"
+        if api_daily:
+            ads_sec = res.setdefault("ads", {})
+            dates_sorted = sorted(api_daily.keys())
+            tot_c = sum(float(v.get("cost") or 0) for v in api_daily.values())
+            tot_r = sum(float(v.get("revenue") or 0) for v in api_daily.values())
+            tot_o = sum(float(v.get("ad_orders") or 0) for v in api_daily.values())
+            ads_sec["range"] = f"{dates_sorted[0]} - {dates_sorted[-1]}"
+            ads_sec["cost"] = float(round(tot_c))
+            ads_sec["revenue"] = float(round(tot_r))
+            ads_sec["sku_orders"] = float(round(tot_o))
+            ads_sec["roi"] = round(tot_r / tot_c, 2) if tot_c > 0 else 0.0
+            ads_sec["data_source"] = "official_marketing_api_v1.3"
+            print(f"[wf13] Official Marketing API v1.3 daily series merged ({len(api_daily)} days, cost={tot_c:,.0f}₫, rev={tot_r:,.0f}₫)", flush=True)
+    except Exception as api_exc:
+        print(f"[wf13] Official API ads enrichment skipped (using XHR fallback): {api_exc}", flush=True)
+
     res["ads_daily"] = daily_captured
     return res
 
