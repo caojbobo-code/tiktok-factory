@@ -13,7 +13,7 @@
 |---|---|---|---|---|
 | **P0** | **TikTok Shop Partner Center**<br>打单 + 图文/视频挂小黄车 | `Fulfillment Basic`（打单发货）、`Order Information`、`Logistics Basic`、`Product Basic/Modify`、**`Shoppable Carousel`（图文挂车）**、**`Content Posting` (`creator.video.write`，视频挂小黄车)** | **✅ 同主体已有过审应用 + DDingERP 多店就绪（待登录授权核验）** | C 店与 B 店/ERP 共用同一满 1 年越南合规主体；先通过 `DDingERP Pro` (`https://vnoms88.cfd/#/shops`) 核验并授权绑定 `Service ID 7722954195050022663`（20 项权限已过审上线，含打单 + 视频挂车）；若平台限制单店自定义服务，则在同 Partner ID (`7495062251069736690`) 下增建 C 店专属 `GocNha C-Shop OMS`（免重审公司执照）。 |
 | **P1** | **TikTok For Business Marketing API** | **🚫 永久跳过（老板明令不申请）** | **BLOCKED BY L0** | 严禁在任何页面、脚本或开发者后台为 C 店申请或关联广告户。 |
-| **P2** | **TikTok for Developers**<br>TikTok 号直接发视频 API | `Login Kit` + `Content Posting API (Direct Post: ON)`<br>Scopes：`user.info.basic`、`video.list`、`video.upload`、`video.publish` | **🟡 官网/后端源码已就绪，待部署子域 + Hubstudio 注册提审** | 独立子域 `https://gocnha.vnoms88.cfd` + 独立邮 `gocnha@vnoms88.cfd`（新加坡服务器 `43.134.88.201` 零重启隔离容器 `gncn-corp-site` + `gncn-publisher-api:8092`），在 Hubstudio `新建环境2` (`57880`) 起手申请。 |
+| **P2** | **TikTok for Developers**<br>TikTok 号直接发视频 API | `Login Kit` + `Content Posting API (Direct Post: ON)`<br>Scopes：`user.info.basic`、`video.list`、`video.upload`、`video.publish` | **🟡 应用与 Sandbox 已在 Hubstudio 创建，正部署 `gocnha.vnoms88.cfd` 上线验域** | 开发者账号 `gocnha@vnoms88.cfd`（Zoho 别名已验通）；Org ID `7724387646360929301` (`Goc Nha Cua Nang`)；**App ID `7724381425270130709`** (`GocNha C-Shop Video Publisher`)；**Client Key `awp1fsb3p0zio055`**；**Sandbox ID `7724380072517584916`**；官方归属验证文件 `tiktokeEst24xmdsin8CAXmzO0Ou6c5am0XGkI.txt` 已原文件下载并合入 `docs/gncn_corp_site/`。 |
 
 ---
 
