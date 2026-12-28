@@ -204,8 +204,35 @@ def ensure_cdp_browser(
     return True
 
 
+DEFAULT_MAX_LOCK_AGE_S = 2400  # 40 min hard ceiling: evicts hung zombie processes (e.g. 5.5h stuck CDP holder)
+
+
+def _terminate_hung_pid(pid: int) -> bool:
+    """Best-effort terminate a provably hung CDP lock holder (>max_lock_age_s)."""
+    if pid <= 0 or pid == os.getpid():
+        return False
+    try:
+        if os.name == "nt":
+            subprocess.run(
+                ["taskkill", "/PID", str(int(pid)), "/F"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=8,
+            )
+            return True
+        os.kill(int(pid), 9)
+        return True
+    except Exception:
+        return False
+
+
 @contextmanager
-def acquire_cdp_lock(owner: str, wait_timeout_s: int = 600, port: int = 9222):
+def acquire_cdp_lock(
+    owner: str,
+    wait_timeout_s: int = 600,
+    port: int = 9222,
+    max_lock_age_s: int = DEFAULT_MAX_LOCK_AGE_S,
+):
     lpath = lock_path_for_port(port)
     lpath.parent.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
@@ -214,15 +241,41 @@ def acquire_cdp_lock(owner: str, wait_timeout_s: int = 600, port: int = 9222):
         try:
             fd = os.open(str(lpath), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
             with os.fdopen(fd, "w", encoding="utf-8") as f:
-                json.dump({"owner": owner, "port": port, "pid": os.getpid(), "acquired_at": time.strftime("%Y-%m-%d %H:%M:%S")}, f)
+                json.dump(
+                    {
+                        "owner": owner,
+                        "port": port,
+                        "pid": os.getpid(),
+                        "acquired_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+                        "acquired_ts": time.time(),
+                    },
+                    f,
+                )
             break
         except FileExistsError:
             stale = False
             holder = "unknown"
             try:
                 info = json.loads(lpath.read_text(encoding="utf-8"))
-                holder = f"{info.get('owner')} (PID {info.get('pid')})"
-                if not _pid_alive(int(info.get("pid") or 0)):
+                holder_pid = int(info.get("pid") or 0)
+                holder = f"{info.get('owner')} (PID {holder_pid})"
+                lock_age_s = max(0.0, time.time() - float(info.get("acquired_ts") or lpath.stat().st_mtime))
+                if not _pid_alive(holder_pid):
+                    stale = True
+                elif max_lock_age_s > 0 and lock_age_s > float(max_lock_age_s):
+                    print(
+                        f"[{owner}] ⚠️ CDP {port} 锁已被 {holder} 僵死占用 {int(lock_age_s)}s (>{max_lock_age_s}s)，自动清理僵尸锁防饥饿！",
+                        flush=True,
+                    )
+                    _inline_rsi_log(
+                        owner,
+                        "cdp_lock_zombie_evict",
+                        f"Evicted hung CDP {port} lock held by {holder} for {int(lock_age_s)}s (> {max_lock_age_s}s)",
+                        category="LOCK_STARVATION",
+                        severity="P1",
+                        context={"port": port, "holder": holder, "lock_age_s": int(lock_age_s)},
+                    )
+                    _terminate_hung_pid(holder_pid)
                     stale = True
             except Exception:
                 if lpath.exists() and (time.time() - lpath.stat().st_mtime > 10):

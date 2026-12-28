@@ -2418,6 +2418,38 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
                 )
             )
 
+    def test_76_cdp_lock_hung_zombie_ttl_eviction(self):
+        """Instant RSI fix (2026-12-28): Hung zombie process (5.5h PID 6856 on 9223) must be evicted
+        automatically by acquire_cdp_lock once lock age exceeds max_lock_age_s."""
+        import cdp_lock
+        import time as _time
+        import unittest.mock as _mock
+
+        fake_port = 19987
+        lpath = cdp_lock.lock_path_for_port(fake_port)
+        try:
+            lpath.parent.mkdir(parents=True, exist_ok=True)
+            lpath.write_text(
+                json.dumps({
+                    "owner": "HUNG_ZOMBIE_TEST",
+                    "port": fake_port,
+                    "pid": 999999,
+                    "acquired_at": "2026-12-28 00:00:00",
+                    "acquired_ts": _time.time() - 5000,
+                }),
+                encoding="utf-8",
+            )
+            killed: list[int] = []
+            with _mock.patch.object(cdp_lock, "_pid_alive", return_value=True), \
+                 _mock.patch.object(cdp_lock, "_terminate_hung_pid", side_effect=lambda p: killed.append(p) or True), \
+                 _mock.patch.object(cdp_lock, "_inline_rsi_log", return_value=None):
+                with cdp_lock.acquire_cdp_lock("TEST_CALLER", wait_timeout_s=5, port=fake_port, max_lock_age_s=60):
+                    cur = json.loads(lpath.read_text(encoding="utf-8"))
+                    self.assertEqual(cur["owner"], "TEST_CALLER")
+            self.assertEqual(killed, [999999])
+        finally:
+            lpath.unlink(missing_ok=True)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
