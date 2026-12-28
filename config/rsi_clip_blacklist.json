@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated_at": "2026-12-26 12:40:21 VN",
+  "updated_at": "2026-12-26 12:41:25 VN",
   "global": {
     "sha256s": {},
     "filenames": {},
@@ -160,6 +160,31 @@
           "reason": "boss_catch_wrong_product_comb_06",
           "actor": "boss_1336_visual_audit",
           "ts_vn": "2026-12-26 12:40:21 VN"
+        },
+        "wf24_facebook_ads_1711685316399173": {
+          "reason": "wf24e_4080_wrong_product:视频内容与产品无关",
+          "actor": "wf24e_4080_identity_scrubber",
+          "ts_vn": "2026-12-26 12:41:20 VN"
+        },
+        "wf24b_fm_seed_7115162666427092229": {
+          "reason": "wf24e_4080_wrong_product:显示了白色发夹，不符合产品标准。",
+          "actor": "wf24e_4080_identity_scrubber",
+          "ts_vn": "2026-12-26 12:41:22 VN"
+        },
+        "wf24b_fm_seed_7150465603197832490": {
+          "reason": "wf24e_4080_wrong_product:梳子颜色不符，且视频中显示不同产品",
+          "actor": "wf24e_4080_identity_scrubber",
+          "ts_vn": "2026-12-26 12:41:23 VN"
+        },
+        "wf24b_fm_seed_7345086244843523330": {
+          "reason": "wf24e_4080_wrong_product:显示了错误的产品，使用了喷雾而非梳子。",
+          "actor": "wf24e_4080_identity_scrubber",
+          "ts_vn": "2026-12-26 12:41:24 VN"
+        },
+        "wf24b_fm_seed_7362040267903421713": {
+          "reason": "wf24e_4080_wrong_product:视频中显示的工具与产品图片不符",
+          "actor": "wf24e_4080_identity_scrubber",
+          "ts_vn": "2026-12-26 12:41:25 VN"
         }
       },
       "strikes": {
@@ -693,5 +718,9 @@
         }
       }
     }
+  },
+  "bathroom_magic_eraser_vn": {
+    "V368_": "L0_WRONG_PRODUCT: hourglass single-sided mint sponge with competitor logo Y3·YUJIAO (Step-5 Visual Audit 2026-12-28)",
+    "V406_": "L0_WRONG_PRODUCT: 2-layer seafoam-green single-sided block lacking white bevels/5-layer core (Step-5 Visual Audit 2026-12-28)"
   }
 }
