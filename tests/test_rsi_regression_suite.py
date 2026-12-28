@@ -2450,6 +2450,21 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         finally:
             lpath.unlink(missing_ok=True)
 
+    def test_77_zalo_daemon_typo_and_channel_fit_intents(self):
+        """Auto-healed RSI (2026-12-28 17:15): Common VN typo 'sản pẩm' and channel-fit inquiry
+        'E xem có phù hợp kênh k ạ' must auto-send the 6-SKU catalog & 0Đ sample links."""
+        import gncn_zalo_instant_reply_daemon as zd
+
+        for sample_msg in (
+            "Mình xem sản pẩm ạ",
+            "E xem có phù hợp kênh k ạ",
+            "Cho mình xem có hợp kênh không nhé",
+        ):
+            intent, reply, nums = zd._classify_and_build_reply("TestCreator", sample_msg, {})
+            self.assertEqual(intent, "matched_links", f"Expected matched_links for {sample_msg!r}, got {intent}")
+            self.assertEqual(nums, [1, 2, 3, 4, 5, 6])
+            self.assertIn("tiktok.com", reply)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
