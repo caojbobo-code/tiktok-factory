@@ -30,5 +30,7 @@
       "body": "{\"code\":0,\"msg\":\"\",\"extra\":null,\"data\":{\"session_id\":1884559585307890}}"
     }
   ],
-  "reload_verified": true
+  "reload_verified": true,
+  "guard_completed": true,
+  "guard_completed_at_vn": "2026-12-24 13:35:00 (UTC+7)"
 }

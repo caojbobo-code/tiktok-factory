@@ -2575,6 +2575,9 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn('PORT", "8092"', api_src)
         self.assertIn("user.info.basic,video.list,video.upload,video.publish", api_src)
 
+        idx_html = (gncn_dir / "index.html").read_text(encoding="utf-8")
+        self.assertIn("CÔNG TY TNHH DONGDING CÔNG THƯƠNG", idx_html)
+        self.assertIn("0319057297", idx_html)
         ledger_p = ROOT / "knowledge_base" / "13_C店TikTok官方API对接台账.md"
         self.assertTrue(ledger_p.exists())
         self.assertIn("gocnha.vnoms88.cfd", ledger_p.read_text(encoding="utf-8"))
