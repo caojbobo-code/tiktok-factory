@@ -2385,6 +2385,39 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         # 4) Masking check: never expose raw token
         self.assertNotIn("abcdef1234567890", tt_api.mask_token("abcdef1234567890"))
 
+    def test_75_bshop_6sku_arrived_v2_dynamic_unlock_and_07_14_sync(self):
+        """Boss directive (2026-12-28 14:07 CST): All 6 Yiwu SKUs arrived in Ho Chi Minh / Binh Duong.
+        1) WF5 must include #14 (1739046797641680270) & #07 (1739412889486132622) in SKU_PRODUCT_MAP,
+           keep blocking legacy unverified files via is_in_transit_hold_sku(sku), while dynamically unlocking
+           Video Factory V2 05_approved_ready MP4s once truth.json in_stock=true.
+        2) WF3I & six_sku_original_creators_pool.json must both carry live B-shop #07 PID (1739412889486132622)."""
+        import wf5_auto_creative_uploader as wf5
+        import wf3i_6sku_poach_and_scale as wf3i
+
+        self.assertEqual(wf5.SKU_PRODUCT_MAP["crevice_brush_vn"]["product_id"], "1739046797641680270")
+        self.assertEqual(wf5.SKU_PRODUCT_MAP["peeler_stainless_y_vn"]["product_id"], "1739412889486132622")
+        self.assertEqual(wf3i.SKU_META["#07"]["b_pid"], "1739412889486132622")
+
+        pool = json.loads((ROOT / "config" / "six_sku_original_creators_pool.json").read_text(encoding="utf-8"))
+        self.assertEqual(pool["skus"]["#07"]["b_pid"], "1739412889486132622")
+
+        # Legacy unverified path stays held; V2 05_approved_ready path with in_stock=true unlocks dynamically
+        self.assertTrue(wf5.is_in_transit_hold_sku("nano_hair_remover_vn"))
+        self.assertTrue(
+            wf5.is_in_transit_hold_sku(
+                "nano_hair_remover_vn",
+                r"D:\tk视频工作站\products\nano_hair_remover_vn\elite_v3\legacy_demo.mp4",
+            )
+        )
+        truth_n8 = Path(r"E:\TK_Video_Factory_V2\00_sku_truth\nano_hair_remover_vn\truth.json")
+        if truth_n8.exists() and json.loads(truth_n8.read_text(encoding="utf-8-sig")).get("in_stock"):
+            self.assertFalse(
+                wf5.is_in_transit_hold_sku(
+                    "nano_hair_remover_vn",
+                    r"E:\TK_Video_Factory_V2\05_approved_ready\nano_hair_remover_vn\N8_V2_Pilot01_NativeLegProof.mp4",
+                )
+            )
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

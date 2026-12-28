@@ -122,8 +122,8 @@ SKU_META: dict[str, dict[str, Any]] = {
         ],
     },
     "#07": {
-        "slug": "stainless_peeler_vn",
-        "b_pid": "",  # Not yet listed on B-shop
+        "slug": "peeler_stainless_y_vn",
+        "b_pid": "1739412889486132622",
         "c_pid": "1739317285828134361",
         "vi_short": "Dao Bào Gọt Vỏ Rau Củ Inox Nguyên Khối Chữ Y",
         "price_tag": "42K-70K",

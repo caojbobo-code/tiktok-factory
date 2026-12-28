@@ -170,9 +170,30 @@ SKU_PRODUCT_MAP: dict[str, dict] = {
             "Bản cỡ đại có quai đeo tay cầm siêu êm, tán kem chống nắng toàn thân 30 giây xong #lamdep",
         ],
     },
+    "crevice_brush_vn": {
+        "product_id": "1739046797641680270",
+        "name_zh": "#14 合金夹条硬毛缝隙清洁刷",
+        "caption_vi": "Bàn chải cọ khe hở lông cứng nẹp hợp kim 23cm chà sạch ron gạch ray cửa sổ bếp #giadung #donnha",
+        "captions_vi": [
+            "Bàn chải cọ khe hở lông cứng nẹp hợp kim 23cm chà sạch ron gạch ray cửa sổ bếp #giadung #donnha",
+            "Khe gạch nhà tắm đóng rêu đen? Chà 1 đường bằng bàn chải lông cứng nẹp hợp kim sạch bong #vesinh",
+            "Combo 3-10 cây bàn chải cọ khe dùng cả nhà siêu bền chỉ từ 24.9K kho Bình Dương #sandeal",
+        ],
+    },
+    "peeler_stainless_y_vn": {
+        "product_id": "1739412889486132622",
+        "name_zh": "#07 加厚不锈钢宽口Y字削皮刀",
+        "caption_vi": "Dao bào gọt vỏ rau củ inox nguyên khối chữ Y bản rộng 5.3cm sắc bén không gỉ #dobep #giadung",
+        "captions_vi": [
+            "Dao bào gọt vỏ rau củ inox nguyên khối chữ Y bản rộng 5.3cm sắc bén không gỉ #dobep #giadung",
+            "Gọt dưa leo khoai tây mỏng đều không nát quả, inox đúc liền khối rửa 5 giây sạch #noitro",
+            "Combo 2 dao bào inox chữ Y riêng rau củ & trái cây sale 50% kho Bình Dương giao nhanh #sandeal",
+        ],
+    },
 }
 
-# Boss directive (2026-12-25/26): In-transit SKUs (1-2d to Binh Duong warehouse) MUST NOT upload to B-shop Creative Works!
+# Legacy in-transit hold set (blocks unverified legacy WF17B outputs; Video Factory V2 `05_approved_ready` files
+# with `00_sku_truth/<sku>/truth.json` -> `in_stock: true` are explicitly unlocked once warehouse arrival is confirmed!)
 IN_TRANSIT_HOLD_SKUS: set[str] = {
     "nano_hair_remover_vn",
     "volume_magic_comb_vn",
@@ -182,8 +203,21 @@ IN_TRANSIT_HOLD_SKUS: set[str] = {
 }
 
 
-def is_in_transit_hold_sku(sku: str) -> bool:
-    return str(sku or "").strip().lower() in IN_TRANSIT_HOLD_SKUS
+def is_in_transit_hold_sku(sku: str, file_path: str = "") -> bool:
+    s = str(sku or "").strip().lower()
+    if s not in IN_TRANSIT_HOLD_SKUS:
+        return False
+    # If explicitly passing a Video Factory V2 visual-agent-approved MP4, verify V2 `truth.json` `in_stock == true`!
+    fp = str(file_path or "").replace("\\", "/").lower()
+    if fp and ("tk_video_factory_v2" in fp) and (f"/05_approved_ready/{s}/" in fp):
+        truth_p = Path(r"E:\TK_Video_Factory_V2\00_sku_truth") / s / "truth.json"
+        if truth_p.exists():
+            try:
+                if bool(json.loads(truth_p.read_text(encoding="utf-8-sig")).get("in_stock")):
+                    return False
+            except Exception:
+                pass
+    return True
 
 
 DEFAULT_FOCUS_SKUS = [
@@ -587,7 +621,7 @@ def run_uploader(
             fp = str(it.get("path", "") or "")
             if s not in allowed_skus or s not in SKU_PRODUCT_MAP:
                 continue
-            if is_in_transit_hold_sku(s):
+            if is_in_transit_hold_sku(s, fp):
                 continue
             if is_forbidden_c_vault_path(fp):
                 continue
