@@ -2583,6 +2583,51 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn("gocnha.vnoms88.cfd", ledger_p.read_text(encoding="utf-8"))
         self.assertTrue((ROOT / "tools" / "deploy_gncn_corp_site_sg.sh").exists())
 
+    def test_80_cdp_lock_404_fast_fail_no_timeout_spin(self):
+        """RSI auto-heal (fingerprint 9c3bf7fcf5199894): dead 404 routes (e.g. /apps/my-apps returning 17-char
+        '404 Page not found') must fast-fail with not_found=True instead of spinning 22s+ and retrying."""
+        from workflows import cdp_lock
+
+        class _Mock404Page:
+            def __init__(self):
+                self.url = "https://seller-vn.tiktok.com/apps/my-apps?shop_region=VN"
+                self.goto_calls = 0
+
+            def goto(self, url, **kwargs):
+                self.goto_calls += 1
+                self.url = url
+
+            def wait_for_timeout(self, ms):
+                import time
+                time.sleep(min(ms, 450) / 1000.0)
+
+            def evaluate(self, script, arg=None):
+                if "captcha" in script.lower() or "secsdk" in script.lower():
+                    return False
+                return {
+                    "ready_state": "complete",
+                    "text_len": 17,
+                    "loading_only": False,
+                    "visible_loaders": 0,
+                    "blocking_masks": 0,
+                    "sel_ok": True,
+                    "txt_ok": False,
+                    "is_not_found": True,
+                }
+
+        pg = _Mock404Page()
+        res = cdp_lock.goto_and_wait_ready(
+            pg,
+            "https://seller-vn.tiktok.com/apps/my-apps?shop_region=VN",
+            ready_timeout_ms=10000,
+            retries=2,
+            workflow="test_rsi_80",
+        )
+        self.assertFalse(res.get("ready"))
+        self.assertTrue(res.get("not_found"))
+        self.assertEqual(res.get("reason"), "http_404_not_found")
+        self.assertEqual(pg.goto_calls, 1, "Must NOT retry dead 404 routes!")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

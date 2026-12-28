@@ -525,6 +525,14 @@ def wait_page_ready(
                         const low = txt.toLowerCase();
                         txtOk = cfg.ready_text_any.some(k => low.includes(String(k).toLowerCase()));
                     }
+                    const isNotFound = (
+                        rs === 'complete'
+                        && visibleLoaders === 0
+                        && blockingMasks === 0
+                        && textLen > 0
+                        && textLen < 240
+                        && /(404|page not found|cannot get|not found|页面不存在|找不到页面)/i.test(txt)
+                    );
                     return {
                         ready_state: rs,
                         text_len: textLen,
@@ -533,6 +541,7 @@ def wait_page_ready(
                         blocking_masks: blockingMasks,
                         sel_ok: selOk,
                         txt_ok: txtOk,
+                        is_not_found: isNotFound,
                     };
                 }""",
                 {
@@ -554,6 +563,17 @@ def wait_page_ready(
             )
             b_masks = int(last_snap.get("blocking_masks") or 0)
             v_loaders = int(last_snap.get("visible_loaders") or 0)
+            if last_snap.get("is_not_found") and stable_polls >= 1 and elapsed_ms >= 800:
+                url_now = getattr(page, "url", "") or ""
+                return {
+                    "ready": False,
+                    "captcha": False,
+                    "not_found": True,
+                    "reason": "http_404_not_found",
+                    "elapsed_ms": elapsed_ms,
+                    "url": url_now,
+                    **last_snap,
+                }
             content_ok = (
                 rs_ok
                 and not last_snap.get("loading_only")
@@ -672,7 +692,7 @@ def goto_and_wait_ready(
             step=step,
         )
         last_res = res
-        if res.get("ready") or res.get("captcha"):
+        if res.get("ready") or res.get("captcha") or res.get("not_found"):
             return res
         if attempt < int(retries):
             print(f"  [PAGE_READY RETRY] {workflow or 'cdp'} 网页尚未完全加载，冷静等待后重试一次...", flush=True)
