@@ -693,11 +693,13 @@ def _download_and_strip_video(play_url: str, shop_key: str, handle: str, vidx: i
 
 
 def _resolve_shop_runtime(shop_key: str) -> tuple[str, int, bool]:
-    """Return `(shop_id, cdp_port, is_c_shop)` cleanly."""
+    """Return `(shop_id, cdp_port, is_c_shop)` cleanly; for B-shop, auto-fallback to 9222 when 9223 is busy with outreach."""
     if shop_key == "c_shop":
         import gncn_affiliate_and_zalo_outreach as gncn
         port = gncn.detect_hubstudio_cdp_port()
         return C_SHOP_ID, int(port), True
+    if (CFG / ".cdp9223.lock").exists():
+        return B_SHOP_ID, 9222, False
     return B_SHOP_ID, 9223, False
 
 
