@@ -85,6 +85,12 @@ SKU_COVER_NEG_KEYWORDS: dict[str, tuple[str, ...]] = {
     "pu_lotion_applicator_vn": (
         "beauty blender", "foundation sponge", "makeup puff", "phấn nền", "che khuyết điểm",
     ),
+    "crevice_brush_vn": (
+        "electric brush", "toilet brush", "makeup brush", "hair brush", "toothbrush", "bàn chải đánh răng",
+    ),
+    "peeler_stainless_y_vn": (
+        "electric peeler", "apple corer machine", "food processor", "blender", "meat grinder",
+    ),
 }
 GENERIC_COVER_NEG_KEYWORDS: tuple[str, ...] = (
     "podcast", "asmr sleep", "compilation 1 hour", "live stream replay", "music video",
@@ -1643,7 +1649,7 @@ def harvest_sku(
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="WF24B v3.0 V2-Inbox Multi-Region Harvester (Fail-Cooldown + Cover Pre-Filter + Zero 4080)")
-    ap.add_argument("--skus", default="bathroom_magic_eraser_vn,volume_magic_comb_vn,nano_hair_remover_vn,pu_lotion_applicator_vn")
+    ap.add_argument("--skus", default="bathroom_magic_eraser_vn,volume_magic_comb_vn,nano_hair_remover_vn,pu_lotion_applicator_vn,crevice_brush_vn,peeler_stainless_y_vn")
     ap.add_argument("--max-videos", type=int, default=20, help="Max downloaded raw videos per SKU per run")
     ap.add_argument("--max-attempts", type=int, default=0, help="Max candidates attempted per SKU per run")
     ap.add_argument("--target-clips", type=int, default=350, help="Legacy target clips (unused in V2 inbox mode)")

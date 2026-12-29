@@ -826,9 +826,11 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         import wf3h_b_nosample_daily_wave as wf3h
 
         pids = {s["pid"] for s in wf3h.B_NOSAMPLE_SKUS}
-        self.assertEqual(len(wf3h.B_NOSAMPLE_SKUS), 8)
+        self.assertEqual(len(wf3h.B_NOSAMPLE_SKUS), 10)
         self.assertIn("1739046736000812430", pids, "#04 PU applicator must be included in B_NOSAMPLE_SKUS")
-        self.assertEqual(len(wf3h.B_WEIGHTED_ROTATION), 12, "4 gap SKUs x2 + 4 core SKUs x1 = 12 weighted slots")
+        self.assertIn("1739046797641680270", pids, "#14 Crevice brush must be included in B_NOSAMPLE_SKUS")
+        self.assertIn("1739412889486132622", pids, "#07 Y-peeler must be included in B_NOSAMPLE_SKUS")
+        self.assertEqual(len(wf3h.B_WEIGHTED_ROTATION), 16, "6 arrived new SKUs x2 + 4 core SKUs x1 = 16 weighted slots")
         n8_slots = sum(1 for x in wf3h.B_WEIGHTED_ROTATION if x["sku"] == "nano_hair_remover_vn")
         dc_slots = sum(1 for x in wf3h.B_WEIGHTED_ROTATION if x["sku"] == "dishcloth_zero_vn")
         self.assertEqual(n8_slots, 2)
@@ -2169,7 +2171,7 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
 
         new_skus = [s for s in wf3h.B_NOSAMPLE_SKUS if s.get("is_new_sku")]
         old_skus = [s for s in wf3h.B_NOSAMPLE_SKUS if not s.get("is_new_sku")]
-        self.assertEqual(len(new_skus), 4)
+        self.assertEqual(len(new_skus), 6)
         self.assertEqual(len(old_skus), 4)
         for s in new_skus:
             self.assertTrue(s.get("free_sample"), f"New SKU {s['sku']} must enable free_sample=True")

@@ -126,18 +126,26 @@ SKU_META: dict[str, dict[str, Any]] = {
         "b_pid": "1739412889486132622",
         "c_pid": "1739317285828134361",
         "vi_short": "Dao Bào Gọt Vỏ Rau Củ Inox Nguyên Khối Chữ Y",
-        "price_tag": "42K-70K",
+        "price_tag": "42K-77K",
         "plan_tag": "DaoBao",
-        "phase2_keywords": ["dao bào rau củ", "dụng cụ nhà bếp", "nấu ăn", "đồ bếp tiện ích"],
+        "phase2_keywords": [
+            "dao bào rau củ", "gọt vỏ trái cây", "dụng cụ nhà bếp", "đồ bếp tiện ích",
+            "nấu ăn ngon", "mẹo vặt nhà bếp", "gia dụng thông minh", "review đồ bếp",
+            "nội trợ đảm đang", "chế biến món ăn", "đồ gia dụng inox", "gọt xoài khoai tây",
+        ],
     },
     "#14": {
         "slug": "crevice_brush_vn",
         "b_pid": "1739046797641680270",
         "c_pid": "1739317084282324441",
         "vi_short": "Bàn Chải Cọ Khe Hở Lông Cứng Nẹp Hợp Kim",
-        "price_tag": "42K-81K",
+        "price_tag": "24.9K-49.9K",
         "plan_tag": "CoKhe",
-        "phase2_keywords": ["bàn chải cọ khe", "vệ sinh nhà bếp", "dọn nhà cửa", "đồ gia dụng"],
+        "phase2_keywords": [
+            "bàn chải cọ khe", "chà ron gạch", "vệ sinh nhà bếp", "vệ sinh nhà tắm",
+            "dọn dẹp nhà cửa", "mẹo vặt nhà cửa", "đồ gia dụng tiện ích", "dụng cụ vệ sinh",
+            "lau dọn cửa sổ", "tẩy rửa bếp gas", "gia dụng thông minh", "review đồ gia dụng",
+        ],
     },
 }
 
@@ -833,6 +841,7 @@ def run_blitz(
     include_vn_seeds_in_phase1: bool = False,
     lv56_phase2_cap: int = 250,
     cdp_port: int = 9223,
+    skus: list[str] | None = None,
 ) -> dict[str, Any]:
     if not POOL_JSON.exists():
         raise FileNotFoundError(f"Missing {POOL_JSON}; run wf3e_fastmoss_6sku_original_creators.py first!")
@@ -883,8 +892,14 @@ def run_blitz(
         if isinstance(_rec, dict):
             all_known_b.update(str(x).strip().lstrip("@").lower() for x in (_rec.get("invited_handles") or []))
 
-    # Active B-shop inbound SKUs (4 live in-stock SKUs; #14 checked if in-stock, #07 not yet listed on B-shop)
-    active_b_codes = ["#N8", "#06", "#04", "#01B"]
+    # Active B-shop inbound SKUs (all 6 arrived at Binh Duong warehouse 2026-12-28 with live 50% promo & GMV Max)
+    default_b_codes = ["#14", "#07", "#N8", "#06", "#04", "#01B"]
+    if skus:
+        active_b_codes = [c for c in skus if c in SKU_META]
+        if not active_b_codes:
+            active_b_codes = default_b_codes
+    else:
+        active_b_codes = default_b_codes
 
     with acquire_cdp_lock("WF3I_6SKU_POACH_AND_SCALE", wait_timeout_s=300, port=cdp_port):
         ensure_cdp_browser(port=cdp_port, sync_from_port=9222)
@@ -1196,7 +1211,9 @@ def main() -> int:
     ap.add_argument("--include-vn-seeds", action="store_true", help="Also include unverified Bing VN video seeds in Phase 1 (default: FastMoss verified originals only)")
     ap.add_argument("--lv56-phase2-cap", type=int, default=250)
     ap.add_argument("--cdp-port", type=int, default=9223)
+    ap.add_argument("--skus", default="", help="Optional comma-separated SKU codes e.g. '#14,#07' (default: all 6 arrived SKUs)")
     args = ap.parse_args()
+    sku_list = [s.strip() for s in args.skus.split(",") if s.strip()] if args.skus else None
     run_blitz(
         phase=args.phase,
         target_total=args.target_total,
@@ -1204,6 +1221,7 @@ def main() -> int:
         include_vn_seeds_in_phase1=bool(args.include_vn_seeds),
         lv56_phase2_cap=args.lv56_phase2_cap,
         cdp_port=args.cdp_port,
+        skus=sku_list,
     )
     return 0
 

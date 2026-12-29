@@ -126,6 +126,42 @@ B_NOSAMPLE_SKUS: list[dict[str, Any]] = [
         ),
     },
     {
+        "pid": "1739046797641680270",
+        "sku": "crevice_brush_vn",
+        "name_zh": "#14 合金夹条硬毛缝隙刷 (15%+5%免费寄样·手动审核·2x急补)",
+        "plan_prefix": "B_NewFS15_5_CoKhe",
+        "std_comm": 15,
+        "ads_comm": 5,
+        "free_sample": True,
+        "is_new_sku": True,
+        "weight": 2,
+        "keywords": ["bàn chải cọ khe", "chà ron gạch", "vệ sinh nhà bếp", "dọn dẹp nhà cửa", "đồ gia dụng tiện ích"],
+        "msg_vi": (
+            "Chào {{user_name}}! Đội ngũ Tổng kho 5.000m² Bình Dương (Shop Kim Cát) thấy kênh bạn làm clip mẹo dọn nhà/gia dụng rất cuốn!\n"
+            "Team TẶNG MẪU MIỄN PHÍ 0Đ mã Combo 3-10 Bàn Chải Cọ Khe Hở Lông Cứng Nẹp Hợp Kim:\n"
+            "• Hoa hồng 20% (15% chuẩn + 5% Ads GMV Max) + giá sale 50% (24.9K-49.9K) + Freeship cực dễ chốt.\n"
+            "• Bấm nhận mẫu 0Đ & nhắn Zalo 0789.350.721 gửi @ID để duyệt mẫu ưu tiên + bơm quỹ Ads đẩy clip ❤️"
+        ),
+    },
+    {
+        "pid": "1739412889486132622",
+        "sku": "peeler_stainless_y_vn",
+        "name_zh": "#07 加厚不锈钢宽口Y字削皮刀 (15%+5%免费寄样·手动审核·2x急补)",
+        "plan_prefix": "B_NewFS15_5_DaoBao",
+        "std_comm": 15,
+        "ads_comm": 5,
+        "free_sample": True,
+        "is_new_sku": True,
+        "weight": 2,
+        "keywords": ["dao bào rau củ", "gọt vỏ trái cây", "dụng cụ nhà bếp", "đồ bếp tiện ích", "mẹo vặt nhà bếp"],
+        "msg_vi": (
+            "Chào {{user_name}}! Đội ngũ Tổng kho 5.000m² Bình Dương (Shop Kim Cát) thấy kênh bạn làm clip nấu ăn/đồ bếp rất hút!\n"
+            "Team TẶNG MẪU MIỄN PHÍ 0Đ mã Dao Bào Gọt Vỏ Rau Củ Inox Nguyên Khối Chữ Y bản rộng 5.3cm:\n"
+            "• Hoa hồng 20% (15% chuẩn + 5% Ads GMV Max) + giá sale 50% (42K-77K) + Freeship siêu dễ chốt.\n"
+            "• Bấm nhận mẫu 0Đ & nhắn Zalo 0789.350.721 gửi @ID để duyệt mẫu ưu tiên + bơm quỹ Ads đẩy clip ❤️"
+        ),
+    },
+    {
         "pid": "1738703397814371726",
         "sku": "eyebrow_razor_fulltest",
         "name_zh": "淡紫色双头修眉刀 (15%+7%零寄样)",
