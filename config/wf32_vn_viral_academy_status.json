@@ -1,0 +1,22 @@
+{
+  "updated_at_vn": "2026-12-30 02:52:59 GMT+7",
+  "message": "COMPLETE! 1209 real VN creator videos across 10 categories",
+  "total_videos": 1214,
+  "by_status": {
+    "done": 1209,
+    "download_failed": 5
+  },
+  "by_category": {
+    "01_居家日用_HomeSupplies": 118,
+    "02_美妆个护_BeautyPersonalCare": 118,
+    "03_厨具餐厨_Kitchenware": 119,
+    "04_家用电器_HouseholdAppliances": 123,
+    "05_家装五金_HomeImprovement": 126,
+    "06_3C数码办公_TechOffice": 117,
+    "07_服饰女装_Womenswear": 121,
+    "08_食品饮料_FoodBeverage": 129,
+    "09_母婴宠物_BabyPets": 118,
+    "10_健康保健_Health": 125
+  },
+  "db_path": "E:\\TK_Video_Asset_Center\\09_VN_Viral_Academy_10Cat\\academy_v5.db"
+}

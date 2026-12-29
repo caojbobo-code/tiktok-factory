@@ -1080,6 +1080,11 @@ class FactoryHandler(BaseHTTPRequestHandler):
                 shop_k = "b_shop"
             self._send_json(sa.get_dashboard_state(shop_k))
             return
+        if path == "/api/sample_audit/v5_rubric":
+            v5 = _load_cached_mod("viral_dna_scoring_v5", ENGINE_DIR / "viral_dna_scoring_v5.py")
+            rub = v5.load_v5_rubric()
+            self._send_json({"ok": bool(rub), "rubric": rub})
+            return
         if path.startswith("/api/sample_audit/media/"):
             sa = _load_cached_mod("sample_audit_v4", ENGINE_DIR / "sample_audit_v4.py")
             rel = unquote(path[len("/api/sample_audit/media/"):]).strip("/")

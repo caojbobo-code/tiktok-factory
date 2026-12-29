@@ -493,6 +493,7 @@ function renderCards() {
                 <span class="pill blue">Lv.${a.level ?? 0}</span>
                 ${a.mcn_name ? `<span class="pill amber">🏢 MCN: ${esc(a.mcn_name)}</span>` : ""}
                 <span class="pill ${a.tier === 'GREEN_PASS' ? 'green' : (a.tier === 'YELLOW_REVIEW' ? 'amber' : 'red')}">${esc(a.tier_label)}</span>
+                ${a.v5_category_slug ? `<span class="pill purple">🎓 ${esc(a.v5_category_slug.split('_').slice(0,2).join('_'))}</span>` : ""}
               </div>
               <div class="nick-sub">${esc(a.nickname)} · 粉丝 ${Number(a.followers || 0).toLocaleString()} · 样品分 ${a.sample_credit_total_score || '--'} · 30天带货片 ${a.ec_video_publish_cnt_30d || 0} 条</div>
             </div>
@@ -520,6 +521,7 @@ function renderCards() {
 
         ${redFlagHtml}
         ${warnHtml}
+        ${a.v5_visual_critique ? `<div class="flag-box" style="background:rgba(59,130,246,.12);border:1px solid rgba(96,165,250,.45);color:#dbeafe">🤖 <b>视觉Agent实看评语：</b>${esc(a.v5_visual_critique)}</div>` : ""}
 
         <ul class="reasons">${(a.reasons || []).map(r => `<li>${esc(r)}</li>`).join("")}</ul>
         <div class="verdict-line"><b>💡 审核建议：</b>${esc(a.recommended_action)}</div>
@@ -544,9 +546,14 @@ function renderCards() {
 
 function renderVideoInner(cid, v) {
   const va = v.visual_audit || {};
-  const isTrap = va.is_screen_recording;
+  const v5m = v.v5_metrics || {};
+  const v5d = v.v5_dna || {};
+  const isTrap = va.is_screen_recording || v5d.is_screen_recording;
   const tagCls = isTrap ? "red" : (va.is_dark_low_effort ? "amber" : "green");
   const prodsHtml = (v.products || []).map(p => `<span class="prod-chip">🛒 ${esc(p)}</span>`).join("") || '<span style="color:var(--muted);font-size:11px">未附商品标签</span>';
+  const v5LineHtml = v5m.analyzed_v5
+    ? `<div style="font-size:11px;color:#93c5fd;background:#0d1a30;border:1px solid #1e3a5f;border-radius:6px;padding:4px 7px">🎓 V5实测：DNA <b>${v5d.v5_video_dna_50 ?? '--'}/50</b> · 均镜 ${v5m.avg_shot_s || '--'}s (${v5m.shot_count || 1}镜) · 0-3s动势 ${v5m.opening_motion_0_3s || '--'} · 人手 ${v5m.skin_hand_ratio_pct || 0}%${v5m.hook_0_3s_vi ? `<br/>🎙️ 越语开头：${esc(v5m.hook_0_3s_vi)}` : ""}</div>`
+    : "";
   const playerHtml = v.local_mp4_url
     ? `<video controls preload="metadata" playsinline src="${esc(v.local_mp4_url)}" poster="${esc(v.cover_url || '')}"></video>`
     : (v.cover_url ? `<img src="${esc(v.cover_url)}" style="width:100%;border-radius:8px" />` : `<div style="padding:30px;color:var(--muted)">无MP4</div>`);
@@ -557,6 +564,7 @@ function renderVideoInner(cid, v) {
     <div class="vid-box">${playerHtml}</div>
     <div class="vid-meta">
       <div><span class="pill ${tagCls}">AI看片：${esc(va.visual_label || va.visual_tag || '待检测')}</span></div>
+      ${v5LineHtml}
       <div style="font-weight:700;color:#f1f5f9">${esc(v.title || '无标题')}</div>
       <div style="color:var(--muted)">时长 ${v.duration_s || 0}s · 播放 ${Number(v.play_cnt || 0).toLocaleString()} · 点赞 ${v.like_cnt || 0} · 评论 ${v.comment_cnt || 0}</div>
       <div>${prodsHtml}</div>

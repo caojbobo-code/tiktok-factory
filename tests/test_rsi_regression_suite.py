@@ -3056,6 +3056,74 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn('id="bshopP0SubPanel"', idx_src)
         self.assertIn("renderBShopP0Dashboard", idx_src)
 
+    def test_88_vn_viral_academy_10cat_and_v5_scoring_engine(self):
+        """2026-12-30 Overnight Boss Directive: 10-Category 1,000+ Real Affiliate GMV-Desc Viral Academy
+        (`wf32_vn_viral_academy_10cat.py`) + V5 Category-Calibrated Shooting DNA Scorer (`viral_dna_scoring_v5.py`):
+        1) Covers 10 official TikTok Shop VN L1 categories with L1+L2 `category_list` filter & `algorithm=18` GMV-DESC sort.
+        2) Strict ZERO CAPTCHA bypass (`has_captcha` circuit breaker) + RTX 4080 GPU CUDA `faster-whisper` ASR.
+        3) `viral_dna_scoring_v5.py` maps B/C shop SKUs to exact categories, zeroes out screen-recording traps (L0 veto),
+           grades real-shot VN-voice videos cleanly on 0..50 Shooting DNA scale, and preserves Mode A safety lock.
+        4) Wired into `sample_audit_v4.py`, `web/app.py` (`/api/sample_audit/v5_rubric`), and `web/sample_audit.html`."""
+        import wf32_vn_viral_academy_10cat as wf32
+        import viral_dna_scoring_v5 as v5
+        import sample_audit_v4 as sa
+
+        # 1) 10 VN official L1 categories + L1+L2 filter protocol
+        self.assertEqual(len(wf32.TEN_VN_CATEGORIES), 10)
+        wf32_src = (ROOT / "workflows" / "wf32_vn_viral_academy_10cat.py").read_text(encoding="utf-8")
+        self.assertIn("filter_params: {category_list: p.cat_list}", wf32_src)
+        self.assertIn('"string_list"', wf32_src)
+        self.assertIn("has_captcha", wf32_src)
+
+        # 2) SKU -> Category mapping & V5 Shooting DNA rubric
+        self.assertEqual(v5.resolve_category_slug("1739046218178463118", "#01B 浴室魔力擦"), "01_居家日用_HomeSupplies")
+        self.assertEqual(v5.resolve_category_slug("1739227277968115086", "#N8 纳米玻璃脱毛器"), "02_美妆个护_BeautyPersonalCare")
+        self.assertEqual(v5.resolve_category_slug("1739412889486132622", "#07 不锈钢削皮刀"), "03_厨具餐厨_Kitchenware")
+        self.assertEqual(v5.resolve_category_slug("1738967337902704014", "7mm笔记本支架"), "06_3C数码办公_TechOffice")
+
+        # L0 screen-recording trap -> 0/50
+        trap_dna = v5.score_video_v5_dna({"is_screen_recording": True, "duration_s": 20.0}, "01_居家日用_HomeSupplies")
+        self.assertEqual(trap_dna["v5_video_dna_50"], 0)
+        self.assertTrue(trap_dna["is_screen_recording"])
+
+        # High-DNA real-shot creator video -> >= 40/50
+        ace_dna = v5.score_video_v5_dna({
+            "is_screen_recording": False,
+            "duration_s": 32.0,
+            "avg_shot_s": 5.2,
+            "opening_motion_0_3s": 18.5,
+            "avg_brightness": 128.0,
+            "sharpness_laplacian": 240.0,
+            "skin_hand_ratio_pct": 18.0,
+            "is_9_16_native": 1,
+            "has_letterbox": 0,
+            "has_voiceover": 1,
+            "speech_start_s": 0.4,
+            "has_cta_close": 1,
+            "has_pain_hook": 1,
+        }, "01_居家日用_HomeSupplies", qual_sc=86)
+        self.assertGreaterEqual(ace_dna["v5_video_dna_50"], 42)
+
+        # Vision Agent REJECT_TRAP enforces RED_BLOCK in sample_audit_v4
+        rej = sa.score_applicant_v4({
+            "handle": "fake_unboxer_test",
+            "requested_product_title": "#04 PU涂抹扑",
+            "total_gmv_vnd": 15_000_000,
+            "video_gmv_vnd": 12_000_000,
+            "units_sold": 120,
+            "fulfillment_rate_pct": 98.0,
+            "v5_vision_agent_verdict": "REJECT_TRAP",
+            "v5_visual_critique": "实看抽帧为暗桌盗拍搬运片，无真手演示",
+            "videos": [{"play_cnt": 2000, "duration_s": 25.0, "visual_audit": {"ok": True, "visual_tag": "REAL_SHOT_NORMAL"}, "v5_dna": ace_dna}],
+        })
+        self.assertEqual(rej["tier"], "RED_BLOCK")
+
+        # 3) Web API & UI wiring
+        self.assertIn("/api/sample_audit/v5_rubric", (ROOT / "web" / "app.py").read_text(encoding="utf-8"))
+        sa_html = (ROOT / "web" / "sample_audit.html").read_text(encoding="utf-8")
+        self.assertIn("v5_visual_critique", sa_html)
+        self.assertIn("v5_category_slug", sa_html)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

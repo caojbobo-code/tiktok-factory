@@ -407,7 +407,7 @@ def score_applicant_v4(item: dict[str, Any], cfg: dict[str, Any] | None = None) 
     videos = list(item.get("videos") or [])
     deep_audited = bool(item.get("deep_audited") or videos)
 
-    # Inspect visual audit results across cached videos (ZERO credit for screen-recorded videos!)
+    # Inspect visual audit results + V5 Category Viral-DNA metrics across cached videos (ZERO credit for screen-recorded videos!)
     screen_rec_cnt = 0
     static_cnt = 0
     dark_cnt = 0
@@ -415,16 +415,24 @@ def score_applicant_v4(item: dict[str, Any], cfg: dict[str, Any] | None = None) 
     real_any_cnt = 0
     golden_dur_cnt = 0
     max_real_play = 0
+    v5_dna_scores: list[int] = []
+    v5_best_tags: list[str] = []
     promoted_products: list[str] = []
     for v in videos:
         for pn in (v.get("products") or []):
             if pn:
                 promoted_products.append(str(pn))
         va = v.get("visual_audit") or {}
+        v5d = v.get("v5_dna") or {}
         dur_s = float(v.get("duration_s") or 0)
-        if va.get("is_screen_recording"):
+        if va.get("is_screen_recording") or v5d.get("is_screen_recording"):
             screen_rec_cnt += 1
             continue  # NEVER count screen-recording views or duration!
+        if isinstance(v5d, dict) and v5d.get("v5_video_dna_50") is not None:
+            sc50 = int(v5d.get("v5_video_dna_50") or 0)
+            v5_dna_scores.append(sc50)
+            if sc50 >= max(v5_dna_scores):
+                v5_best_tags = list(v5d.get("tags") or [])
         max_real_play = max(max_real_play, int(v.get("play_cnt") or 0))
         if 12.0 <= dur_s <= 48.0:
             golden_dur_cnt += 1
@@ -487,6 +495,16 @@ def score_applicant_v4(item: dict[str, Any], cfg: dict[str, Any] | None = None) 
             d1_qual += 2
         if golden_dur_cnt >= 1:
             d1_qual += 4
+        # V5 Viral Academy Category-Calibrated Shooting DNA blend (70% empirical category DNA + 30% studio cadence)
+        if v5_dna_scores:
+            v5_best = max(v5_dna_scores)
+            d1_qual = int(round(0.70 * v5_best + 0.30 * d1_qual))
+        # Multimodal Vision Agent final human-like visual adjustment (never overrides L0 screen-rec veto!)
+        va_verdict = str(item.get("v5_vision_agent_verdict") or "").upper()
+        if va_verdict == "APPROVE_STRONG":
+            d1_qual = min(50, d1_qual + 4)
+        elif va_verdict == "REJECT_TRAP":
+            d1_qual = min(d1_qual, 12)
     else:
         # Stage-1 pre-screen (before video download): conservative cap at 26/50 so uninspected creators stay YELLOW until watched!
         if sample_sc >= 82:
@@ -587,6 +605,9 @@ def score_applicant_v4(item: dict[str, Any], cfg: dict[str, Any] | None = None) 
     if screen_rec_cnt >= 1:
         red_flags.append(f"命中录屏红线（检出 {screen_rec_cnt} 条秒杀/商品页录屏视频，按第一生产力铁律严禁放行！）")
 
+    if str(item.get("v5_vision_agent_verdict") or "").upper() == "REJECT_TRAP":
+        red_flags.append(f"🤖 视觉Agent复核拦截：{str(item.get('v5_visual_critique') or '画面质量/实拍基因不达标')[:90]}")
+
     if ful_pct is not None and ful_pct < ful_redline and video_gmv < 50_000_000:
         red_flags.append(f"重度低履约白嫖风险 ({ful_pct:.1f}% < {ful_redline:.0f}%)，拿样不交片率过高")
     elif ful_pct is not None and ful_pct < 80.0:
@@ -629,6 +650,8 @@ def score_applicant_v4(item: dict[str, Any], cfg: dict[str, Any] | None = None) 
     reasons: list[str] = []
     if mcn_name:
         reasons.append(f"🏢 官方归属 MCN：{mcn_name}")
+    if v5_best_tags:
+        reasons.append(f"🎓 V5千条爆款对标({item.get('v5_category_slug') or '居家'})：{' · '.join(v5_best_tags[:4])}")
     reasons.append(
         f"🎬 短视频质量 {d1_qual}/50 分 · 30天发带货片 {ec_pub_30d} 条 · 官方内容分 {qual_sc or '--'} · 实拍检测：干净实拍 {real_clean_cnt} / 录屏 {screen_rec_cnt} / 昏暗 {dark_cnt}"
     )
