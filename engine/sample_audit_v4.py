@@ -861,25 +861,42 @@ def sync_pending_samples(
                                 req_pid = m_pid.group(0)
 
                         # Fetch all 107 official fields + playable shoppable video URLs (`profile_types: [1],[2],[3],[5]`)
+                        # Uses Promise.race([fetch, wall-clock watchdog]) because ByteDance secsdk can swallow AbortController!
                         prof_res = pg.evaluate(
                             """async (p) => {
                                 const q = `locale=zh-CN&language=zh-CN&oec_seller_id=${p.shop_id}&user_language=zh-CN&shop_region=VN&aid=4331&app_name=i18n_ecom_alliance`;
+                                const hasCap = () => {
+                                    const t = (document.body && document.body.innerText) || '';
+                                    return t.includes('请完成下列验证后继续') || t.includes('拖动滑块');
+                                };
                                 async function postFast(path, body) {
+                                    if (hasCap()) return {captcha: true};
                                     const ctl = new AbortController();
-                                    const t = setTimeout(() => ctl.abort(), 9000);
-                                    try {
-                                        const r = await fetch(path + '?' + q, {
-                                            method: 'POST', credentials: 'include',
-                                            headers: {'content-type': 'application/json'},
-                                            body: JSON.stringify(body), signal: ctl.signal
-                                        });
-                                        return await r.json();
-                                    } catch (e) { return {err: String(e)}; }
-                                    finally { clearTimeout(t); }
+                                    let done = false;
+                                    const fp = (async () => {
+                                        try {
+                                            const r = await fetch(path + '?' + q, {
+                                                method: 'POST', credentials: 'include',
+                                                headers: {'content-type': 'application/json'},
+                                                body: JSON.stringify(body), signal: ctl.signal
+                                            });
+                                            return await r.json();
+                                        } catch (e) { return {err: String(e)}; }
+                                    })();
+                                    const wp = new Promise((resolve) => {
+                                        const st = Date.now();
+                                        const iv = setInterval(() => {
+                                            if (done) { clearInterval(iv); return; }
+                                            if (hasCap()) { clearInterval(iv); try { ctl.abort(); } catch (_) {} resolve({captcha: true}); return; }
+                                            if (Date.now() - st >= 9000) { clearInterval(iv); try { ctl.abort(); } catch (_) {} resolve({timeout: true}); }
+                                        }, 350);
+                                    });
+                                    try { return await Promise.race([fp, wp]); } finally { done = true; }
                                 }
                                 const s = await postFast('/api/v1/oec/affiliate/seller/invitation_group/search/creator', {
                                     query: p.handle, size: 5, offset: 0, hasMore: true, need_live_permission: true
                                 });
+                                if (s && s.captcha) return {found: false, captcha: true};
                                 const cs = ((s || {}).data || {}).creators || [];
                                 const ex = cs.find(c => String(c.user_name || '').toLowerCase() === p.handle.toLowerCase()) || cs[0];
                                 if (!ex || !ex.creator_oec_id) return {found: false};
@@ -889,6 +906,7 @@ def sync_pending_samples(
                                     const r = await postFast('/api/v1/oec/affiliate/creator/marketplace/profile', {
                                         creator_oec_id: oid, profile_types: pt
                                     });
+                                    if (r && r.captcha) return {found: true, oid, level: ex.creator_level, captcha: true, profile: merged};
                                     const cp = (r && r.creator_profile) || {};
                                     for (const [k, v] of Object.entries(cp)) merged[k] = v;
                                 }
@@ -896,6 +914,9 @@ def sync_pending_samples(
                             }""",
                             {"shop_id": shop_id, "handle": handle},
                         )
+                        if isinstance(prof_res, dict) and prof_res.get("captcha"):
+                            print(f"  [CAPTCHA STOP] @{handle} 触发滑块，已零绕过中止同步，保留已体检 {len(audited)} 位", flush=True)
+                            break
                         p_obj = (prof_res.get("profile") or {}) if isinstance(prof_res, dict) else {}
 
                         # Extract top shoppable videos (prefer `ec_top_video_data`, fallback `top_video_data`)
@@ -981,7 +1002,13 @@ def sync_pending_samples(
                             "ec_video_med_view_cnt": _to_int(_gv(p_obj, "ec_video_med_view_cnt"), ci.get("content_video_views")),
                             "videos": vid_entries,
                         }
-                        audited.append(score_applicant_v4(rec, cfg))
+                        scored = score_applicant_v4(rec, cfg)
+                        audited.append(scored)
+                        print(
+                            f"  [{idx:02d}/{len(targets):02d}] @{handle:18s} | {scored['tier_label']} {scored['total_score']:2d}分 | "
+                            f"vGMV={rec['video_gmv_vnd']//1_000_000}M/{rec['total_gmv_vnd']//1_000_000}M | vids={len(vid_entries)} | MCN={rec['mcn_name'] or '-'}",
+                            flush=True,
+                        )
                         time.sleep(0.35)
 
                     audited.sort(key=lambda x: (-int(x["tier"] == "GREEN_PASS"), -int(x["tier"] == "YELLOW_REVIEW"), -x["total_score"]))
