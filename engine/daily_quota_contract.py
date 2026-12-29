@@ -250,20 +250,23 @@ def _count_video_v2_today(today_vn: str) -> dict[str, Any]:
             per_sku[sku_dir.name] = {"approved_total": len(mp4s), "approved_today": t_cnt, "clean_shots": 0}
     pr_root = V2_VAULT_ROOT / "04_pending_review"
     if pr_root.exists():
-        for f in pr_root.rglob("*.mp4"):
-            pending_total += 1
+        for sku_dir in sorted(pr_root.iterdir()):
+            if sku_dir.is_dir():
+                pending_total += len(list(sku_dir.glob("*.mp4")))
     cs_root = V2_VAULT_ROOT / "03_clean_shots"
     if cs_root.exists():
         for sku_dir in sorted(cs_root.iterdir()):
             if not sku_dir.is_dir():
                 continue
             lib = sku_dir / "shot_library_v2.json"
-            cnt = 0
+            lib_cnt = 0
             if lib.exists():
                 try:
-                    cnt = len((json.loads(lib.read_text(encoding="utf-8-sig"))).get("shots") or [])
+                    lib_cnt = len((json.loads(lib.read_text(encoding="utf-8-sig"))).get("shots") or [])
                 except Exception:
-                    cnt = 0
+                    lib_cnt = 0
+            mp4_cnt = len(list(sku_dir.rglob("*.mp4")))
+            cnt = max(lib_cnt, mp4_cnt)
             per_sku.setdefault(sku_dir.name, {"approved_total": 0, "approved_today": 0, "clean_shots": 0})["clean_shots"] = cnt
             if cnt < 25:
                 scarce_skus.append({"sku": sku_dir.name, "clean_shots": cnt})
