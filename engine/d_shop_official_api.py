@@ -425,6 +425,217 @@ def get_d_shop_shipping_document(package_id: str, doc_type: str = "SHIPPING_LABE
     )
 
 
+def get_d_shop_affiliate_summary() -> dict[str, Any]:
+    """Pull live Affiliate & Sample data from official 33-scope TikTok Shop P0 APIs (ZERO CAPTCHA)."""
+    smp_res = call_d_p0_api(
+        "/affiliate_seller/202508/sample_applications/search",
+        method="POST",
+        query_params={"page_size": 20},
+        json_body={},
+        include_shop_cipher=True,
+    )
+    aff_ord_res = call_d_p0_api(
+        "/affiliate_seller/202410/orders/search",
+        method="POST",
+        query_params={"page_size": 20},
+        json_body={},
+        include_shop_cipher=True,
+    )
+    open_res = call_d_p0_api(
+        "/affiliate_seller/202412/open_collaborations/search",
+        method="POST",
+        query_params={"page_size": 20},
+        json_body={},
+        include_shop_cipher=True,
+    )
+    target_res = call_d_p0_api(
+        "/affiliate_seller/202508/target_collaborations/search",
+        method="POST",
+        query_params={"page_size": 20},
+        json_body={"collaboration_status": "ONGOING"},
+        include_shop_cipher=True,
+    )
+
+    raw_samples = ((smp_res.get("data") or {}).get("sample_applications") or []) if smp_res.get("ok") else []
+    samples_list: list[dict[str, Any]] = []
+    pending_cnt = 0
+    completed_cnt = 0
+    for s in raw_samples:
+        st = str(s.get("status") or "").upper()
+        if st in ("PENDING", "TO_REVIEW", "WAIT_APPROVE"):
+            pending_cnt += 1
+        elif st == "COMPLETED":
+            completed_cnt += 1
+        cr = s.get("creator") or {}
+        pr = s.get("product") or {}
+        gmv_amt = _parse_vnd((cr.get("gmv") or {}).get("amount"))
+        samples_list.append({
+            "application_id": str(s.get("id") or ""),
+            "status": st,
+            "is_approvable": bool(s.get("is_approvable")),
+            "username": str(cr.get("username") or ""),
+            "nickname": str(cr.get("nickname") or ""),
+            "level": str(cr.get("creator_level") or ""),
+            "followers": int(cr.get("follower_count") or 0),
+            "fulfillment_pct": str(cr.get("fulfillment_percentage") or ""),
+            "gmv_vnd": gmv_amt,
+            "ec_video_view": int(cr.get("ec_video_view") or 0),
+            "product_id": str(pr.get("id") or ""),
+            "product_title": str(pr.get("title") or "")[:44],
+            "sku_name": str(pr.get("sku_name") or "")[:24],
+            "commission_rate": str(s.get("commission_rate") or ""),
+        })
+
+    return {
+        "ok": any(x.get("ok") for x in (smp_res, aff_ord_res, open_res, target_res)),
+        "live_from_api": True,
+        "samples_total": int((smp_res.get("data") or {}).get("total_count") or len(raw_samples)) if smp_res.get("ok") else 0,
+        "samples_pending": pending_cnt,
+        "samples_completed": completed_cnt,
+        "recent_samples": samples_list[:10],
+        "affiliate_orders_total": int((aff_ord_res.get("data") or {}).get("total_count") or 0) if aff_ord_res.get("ok") else 0,
+        "open_collaborations_total": int((open_res.get("data") or {}).get("total_count") or 0) if open_res.get("ok") else 0,
+        "target_collaborations_ongoing": int((target_res.get("data") or {}).get("total_count") or 0) if target_res.get("ok") else 0,
+    }
+
+
+def review_d_sample_application(
+    application_id: str,
+    decision: str,
+    reject_reason: str = "",
+    *,
+    confirmed_by_boss: bool = False,
+) -> dict[str, Any]:
+    """Mode A Hard-Locked Official Sample Review API (NEVER runs without confirmed_by_boss=True!)."""
+    if not confirmed_by_boss:
+        raise PermissionError("模式 A 安全锁：D 店官方 API 批样/拒样必须由老板确认 (confirmed_by_boss=True) 才允许执行！")
+    act = str(decision or "").upper().strip()
+    if act not in ("APPROVE", "REJECT"):
+        raise ValueError("decision must be APPROVE or REJECT")
+    body: dict[str, Any] = {"review_result": act}
+    if act == "REJECT" and reject_reason:
+        body["reject_reason"] = reject_reason
+    return call_d_p0_api(
+        f"/affiliate_seller/202508/sample_applications/{application_id}/review",
+        method="POST",
+        json_body=body,
+        include_shop_cipher=True,
+    )
+
+
+def get_d_shop_video_and_product_analytics(days: int = 7) -> dict[str, Any]:
+    """Pull official 7-day Shop, Video (202605), and Product (202405) funnel analytics."""
+    today = datetime.now(VN_TZ).date()
+    start_s = (today - timedelta(days=max(1, int(days)))).isoformat()
+    end_s = today.isoformat()
+
+    vid_res = call_d_p0_api(
+        "/analytics/202605/shop_videos/performance",
+        method="GET",
+        query_params={"start_date_ge": start_s, "end_date_lt": end_s, "page_size": 10, "currency": "LOCAL"},
+        include_shop_cipher=True,
+    )
+    prod_res = call_d_p0_api(
+        "/analytics/202405/shop_products/performance",
+        method="GET",
+        query_params={"start_date_ge": start_s, "end_date_lt": end_s, "page_size": 10, "currency": "LOCAL"},
+        include_shop_cipher=True,
+    )
+
+    raw_vids = ((vid_res.get("data") or {}).get("videos") or []) if vid_res.get("ok") else []
+    top_videos: list[dict[str, Any]] = []
+    vid_gmv_sum = 0
+    for v in raw_vids:
+        gmv = _parse_vnd((v.get("attributed_gmv") or {}).get("amount"))
+        vid_gmv_sum += gmv
+        cr = v.get("creator") or {}
+        try:
+            ctr_pct = round(float(v.get("click_through_rate") or 0) * 100.0, 2)
+        except Exception:
+            ctr_pct = 0.0
+        top_videos.append({
+            "video_id": str(v.get("id") or ""),
+            "title": str(v.get("title") or "")[:44],
+            "creator": str(cr.get("user_name") or cr.get("nick_name") or ""),
+            "author_type": str(cr.get("author_type") or ""),
+            "gmv_vnd": gmv,
+            "ctr_pct": ctr_pct,
+            "views": int(v.get("views") or 0),
+            "orders": int(v.get("sku_orders") or v.get("orders") or 0),
+            "avg_customers": int(v.get("avg_customers") or 0),
+            "likes": int(v.get("likes") or 0),
+        })
+
+    raw_prods = ((prod_res.get("data") or {}).get("products") or []) if prod_res.get("ok") else []
+    top_products: list[dict[str, Any]] = []
+    for p in raw_prods[:8]:
+        try:
+            ctr_pct = round(float(p.get("click_through_rate") or 0) * 100.0, 2)
+        except Exception:
+            ctr_pct = 0.0
+        top_products.append({
+            "pid": str(p.get("id") or ""),
+            "gmv_vnd": _parse_vnd((p.get("gmv") or {}).get("amount")),
+            "orders": int(p.get("orders") or 0),
+            "units_sold": int(p.get("units_sold") or 0),
+            "ctr_pct": ctr_pct,
+        })
+
+    return {
+        "ok": bool(vid_res.get("ok") or prod_res.get("ok")),
+        "live_from_api": True,
+        "days": days,
+        "videos_total": int((vid_res.get("data") or {}).get("total_count") or len(raw_vids)) if vid_res.get("ok") else 0,
+        "videos_latest_date": str((vid_res.get("data") or {}).get("latest_available_date") or "") if vid_res.get("ok") else "",
+        "videos_top_gmv_vnd": vid_gmv_sum,
+        "top_videos": top_videos[:10],
+        "products_analytics_total": int((prod_res.get("data") or {}).get("total_count") or len(raw_prods)) if prod_res.get("ok") else 0,
+        "top_products": top_products,
+    }
+
+
+def get_d_shop_promotions_and_finance() -> dict[str, Any]:
+    """Pull live ongoing Promotions, Finance Statements, and Return/Refund counts."""
+    promo_res = call_d_p0_api(
+        "/promotion/202309/activities/search",
+        method="POST",
+        json_body={"status": "ONGOING", "page_size": 20},
+        include_shop_cipher=True,
+    )
+    fin_res = call_d_p0_api(
+        "/finance/202309/statements",
+        method="GET",
+        query_params={"page_size": 5, "sort_field": "statement_time", "sort_order": "DESC"},
+        include_shop_cipher=True,
+    )
+    ret_res = call_d_p0_api(
+        "/return_refund/202309/returns/search",
+        method="POST",
+        query_params={"page_size": 10},
+        json_body={},
+        include_shop_cipher=True,
+    )
+
+    acts = ((promo_res.get("data") or {}).get("activities") or []) if promo_res.get("ok") else []
+    promos = [
+        {"id": str(a.get("id") or ""), "title": str(a.get("title") or "")[:40], "type": str(a.get("activity_type") or ""), "status": str(a.get("status") or "")}
+        for a in acts[:10]
+    ]
+    stmts = ((fin_res.get("data") or {}).get("statements") or []) if fin_res.get("ok") else []
+    settled_sum = sum(_parse_vnd(s.get("settlement_amount")) for s in stmts)
+    revenue_sum = sum(_parse_vnd(s.get("revenue_amount")) for s in stmts)
+
+    return {
+        "ok": any(x.get("ok") for x in (promo_res, fin_res, ret_res)),
+        "promotions_ongoing_count": int((promo_res.get("data") or {}).get("total_count") or len(acts)) if promo_res.get("ok") else 0,
+        "promotions": promos,
+        "finance_statements_count": len(stmts),
+        "finance_recent_settled_vnd": settled_sum,
+        "finance_recent_revenue_vnd": revenue_sum,
+        "returns_total": int((ret_res.get("data") or {}).get("total_count") or 0) if ret_res.get("ok") else 0,
+    }
+
+
 def get_d_shop_api_status() -> dict[str, Any]:
     """100% masked, secret-free readiness & authorization status for :8788 console."""
     sec = load_secrets()
@@ -517,6 +728,9 @@ def load_cached_d_shop_dashboard(max_age_s: int = 180, force_refresh: bool = Fal
             "live_from_api": False,
         },
         "products": {"count": 0, "total_stock": 0, "items": [], "live_from_api": False},
+        "affiliate": {"samples_total": 0, "samples_pending": 0, "samples_completed": 0, "recent_samples": [], "affiliate_orders_total": 0, "open_collaborations_total": 0, "target_collaborations_ongoing": 0, "live_from_api": False},
+        "analytics": {"videos_total": 0, "videos_top_gmv_vnd": 0, "top_videos": [], "top_products": [], "live_from_api": False},
+        "ops_extras": {"promotions_ongoing_count": 0, "promotions": [], "finance_recent_settled_vnd": 0, "finance_recent_revenue_vnd": 0, "returns_total": 0},
         "updated_at_vn": now_vn_str(),
         "_cached_ts": time.time(),
     }
@@ -526,6 +740,9 @@ def load_cached_d_shop_dashboard(max_age_s: int = 180, force_refresh: bool = Fal
         ord_res = get_d_shop_orders_summary(days=7)
         prod_res = search_d_shop_products(page_size=50, status="ACTIVATE")
         wh_res = get_d_shop_warehouses()
+        aff_res = get_d_shop_affiliate_summary()
+        ana_res = get_d_shop_video_and_product_analytics(days=7)
+        ext_res = get_d_shop_promotions_and_finance()
 
         if ord_res.get("ok"):
             dashboard["orders"] = {
@@ -551,6 +768,12 @@ def load_cached_d_shop_dashboard(max_age_s: int = 180, force_refresh: bool = Fal
 
         if wh_res.get("ok") and wh_res.get("warehouses"):
             dashboard["warehouses"] = wh_res["warehouses"]
+        if aff_res.get("ok"):
+            dashboard["affiliate"] = aff_res
+        if ana_res.get("ok"):
+            dashboard["analytics"] = ana_res
+        if ext_res.get("ok"):
+            dashboard["ops_extras"] = ext_res
 
         dashboard["api_status"] = get_d_shop_api_status()
 

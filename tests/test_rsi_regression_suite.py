@@ -2785,6 +2785,10 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         idx_src = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
         self.assertIn('id="dshopApiPanel"', idx_src)
         self.assertIn("renderDShopDashboard", idx_src)
+        self.assertIn('id="dApiVidTbody"', idx_src)
+        self.assertIn('id="dApiSmpTbody"', idx_src)
+        with self.assertRaises(PermissionError):
+            d_api.review_d_sample_application("8071923250788009234", "APPROVE", confirmed_by_boss=False)
 
     def test_85_daily_quota_contract_nested_conflict_and_graduated_backoff(self):
         """2026-12-29 Boss Outreach & Quota Governance Upgrade:
