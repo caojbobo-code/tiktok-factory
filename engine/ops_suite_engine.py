@@ -310,8 +310,8 @@ DEFAULT_B_ARRIVED_6 = [
     {"code": "#06", "pid": "1739046694427854222", "name": "透灰双层高颅顶魔力梳", "stock": 1500, "orig_price": "88K-210K₫", "promo_price": "44K-105K₫", "has_50pct": True, "status": "在售"},
     {"code": "#04", "pid": "1739046736000812430", "name": "超大号PU身体乳涂抹扑", "stock": 2500, "orig_price": "128K-300K₫", "promo_price": "64K-150K₫", "has_50pct": True, "status": "在售"},
     {"code": "#01B", "pid": "1739046218178463118", "name": "浴室玻璃水垢魔力擦", "stock": 8940, "orig_price": "35.8K-114K₫", "promo_price": "17.9K-49K₫", "has_50pct": True, "status": "在售"},
-    {"code": "#14", "pid": "1739046797641680270", "name": "合金夹条硬毛缝隙刷", "stock": 1500, "orig_price": "49.8K-99.8K₫", "promo_price": "待挂50%折", "has_50pct": False, "status": "在售"},
-    {"code": "#07", "pid": "1739412889486132622", "name": "加厚不锈钢Y字削皮刀", "stock": 1000, "orig_price": "84K-154K₫", "promo_price": "待挂50%折", "has_50pct": False, "status": "在售"},
+    {"code": "#14", "pid": "1739046797641680270", "name": "合金夹条硬毛缝隙刷", "stock": 1500, "orig_price": "49.8K-99.8K₫", "promo_price": "24.9K-49.9K₫", "has_50pct": True, "status": "在售"},
+    {"code": "#07", "pid": "1739412889486132622", "name": "加厚不锈钢Y字削皮刀", "stock": 999, "orig_price": "84K-154K₫", "promo_price": "42K-77K₫", "has_50pct": True, "status": "在售"},
 ]
 
 
@@ -723,17 +723,21 @@ def get_m6_dshop_zalo_state() -> dict[str, Any]:
 # UNIFIED 6-MODULE OVERVIEW (FAST <150ms AGGREGATOR FOR 8788 & EXTENSION V2)
 # =============================================================================
 def get_suite_overview(force_refresh_ads: bool = False) -> dict[str, Any]:
+    import c_shop_official_api as c_api
+
     m1 = get_m1_ads_state(force_refresh=force_refresh_ads)
     m2 = get_m2_affiliate_state()
     m3 = get_m3_catalog_promo_state()
     m4 = get_m4_samples_cs_state()
     m5 = get_m5_video_v2_state()
     m6 = get_m6_dshop_zalo_state()
+    c_shop_api = c_api.get_c_shop_api_status()
     return {
         "ok": True,
-        "version": "2.0.0",
+        "version": "2.1.0",
         "updated_at_vn": _now_vn(),
         "c_shop_ads_blocked": True,
+        "c_shop_api": c_shop_api,
         "modules": {
             "m1_ads": m1,
             "m2_affiliate": m2,

@@ -1008,6 +1008,17 @@ class FactoryHandler(BaseHTTPRequestHandler):
             if path == "/api/ops_suite/m6_dshop_zalo":
                 self._send_json(suite.get_m6_dshop_zalo_state())
                 return
+            if path == "/api/ops_suite/c_shop_api":
+                c_api = _load_cached_mod("c_shop_official_api", ENGINE_DIR / "c_shop_official_api.py")
+                self._send_json(c_api.get_c_shop_api_status())
+                return
+            if path == "/api/ops_suite/c_shop_api/orders":
+                c_api = _load_cached_mod("c_shop_official_api", ENGINE_DIR / "c_shop_official_api.py")
+                psz = int((qs.get("page_size") or ["20"])[0])
+                ost = (qs.get("order_status") or [""])[0] or None
+                res = c_api.search_c_shop_orders(page_size=psz, order_status=ost)
+                self._send_json(res, 200 if res.get("ok") else 400)
+                return
             self._send_json({"ok": False, "error": f"Unknown ops_suite GET path: {path}"}, 404)
             return
 
@@ -1215,6 +1226,31 @@ class FactoryHandler(BaseHTTPRequestHandler):
                     return
                 if path == "/api/ops_suite/m5_video_v2/action":
                     res = suite.trigger_v2_action(body)
+                    self._send_json(res, 200 if res.get("ok") else 400)
+                    return
+                if path == "/api/ops_suite/c_shop_api/exchange_code":
+                    c_api = _load_cached_mod("c_shop_official_api", ENGINE_DIR / "c_shop_official_api.py")
+                    slot = str(body.get("app_slot") or "oms_erp").strip()
+                    code = str(body.get("auth_code") or body.get("code") or "").strip()
+                    if not code:
+                        self._send_json({"ok": False, "error": "Missing auth_code"}, 400)
+                        return
+                    res = c_api.exchange_p0_auth_code(slot, code)
+                    self._send_json(res, 200 if res.get("ok") else 400)
+                    return
+                if path == "/api/ops_suite/c_shop_api/refresh_token":
+                    c_api = _load_cached_mod("c_shop_official_api", ENGINE_DIR / "c_shop_official_api.py")
+                    slot = str(body.get("app_slot") or "oms_erp").strip()
+                    res = c_api.refresh_p0_token(slot)
+                    self._send_json(res, 200 if res.get("ok") else 400)
+                    return
+                if path == "/api/ops_suite/c_shop_api/shipping_label":
+                    c_api = _load_cached_mod("c_shop_official_api", ENGINE_DIR / "c_shop_official_api.py")
+                    pkg_id = str(body.get("package_id") or "").strip()
+                    if not pkg_id:
+                        self._send_json({"ok": False, "error": "Missing package_id"}, 400)
+                        return
+                    res = c_api.get_c_shop_shipping_document(pkg_id)
                     self._send_json(res, 200 if res.get("ok") else 400)
                     return
                 self._send_json({"ok": False, "error": f"Unknown ops_suite POST path: {path}"}, 404)

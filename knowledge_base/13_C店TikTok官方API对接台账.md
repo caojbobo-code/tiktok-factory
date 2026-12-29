@@ -42,5 +42,9 @@
    - 若未来接 `DDingERP Pro` 打单：在 Partner Center 将对应 App 的 `Redirect URL` 指向 ERP 回调或在 `https://gocnha.vnoms88.cfd/oauth/callback` 拿授权码；
    - 两款 P0 应用（`7724225882109806343` OMS 打单 / `7724054998649587463` 视频挂车+打单）均已处于 **`On`** 态且权限全绿 `Active`，老板随时可从 Partner Center 复制 `Seller Authorization Link`（与挂车所需 `Creator Authorization Link`）用 C 店账号点授权即可立即调用！
    - 若后续需在 ERP 明文展示买家姓名/电话，再按需在 `Order Information` / `Fulfillment Basic` 点 `Request access` 补申 PII 敏感数据（不阻碍当前拉单与官方 PDF 面单打印）。
-2. **P2 已过审 `Live`，随时可直接切换正式号部署**：
+2. **P0-A / P0-B / P2 生产密钥与本机 `:8788` 已全部就绪（2026-12-29 12:30 VN）**：
+   - P0-A (`6mc7ouoehcd3p`, 40位)、P0-B (`6mcfqu2m8qu8s`, 40位)、P2 (`awp1fsb3p0zio055`, 32位) 生产密钥已安全写入 `.gitignore` 屏蔽的 `config/c_shop_api_secrets.json`（0 明文入库）；
+   - 本机 `:8788` 已上线独立引擎 `engine/c_shop_official_api.py`（硬锁 `ADS_API_ALLOWED=False`）与 **⑦ C店API** 面板（支持粘贴回调 `code` 一键换 Token、拉单、查官方面单 PDF）；
+   - **发现两个必须等老板介入 1 次的实盘门禁**：(a) Hubstudio `57880` 当前登录的是 C 店**子账号**，TikTok 官方授权页提示“无法授权子账号，请使用商家主账号重试”，需老板在已登 **C 店主账号** 的浏览器点 2 条官方授权链（P0-A `7724225882109806343` + P0-B `7724054998649587463`）并把回调页 `code` 粘给我；(b) 新加坡腾讯云 OrcaTerm WebShell 因超时掉线，需老板在已打开的内置浏览器重登 1 次，随后我立即切换 `gncn-publisher-api` 至 P2 生产 + 在 `DDingERP Pro` 新增 per-shop `app_key` 并入 C 店（完全不动 B 店 `6mb70go5qq2n1`）。
+3. **P2 已过审 `Live`，随时可直接切换正式号部署**：
    - `App ID 7724381425270130709`（`Client Key: awp1fsb3p0zio055`）已于 `Dec 28, 2026 2:00 PM` 正式过审 **`Production · Live ✅`**！只需把新加坡服务器 `/etc/gncn_sandbox.env` 切换为 Production `Client Key + Client Secret`（0 重启其他容器），再用 C 店官方 TikTok 账号扫码授权 1 次，即可直连 `https://gocnha.vnoms88.cfd/publisher` 与本地自动化发片！

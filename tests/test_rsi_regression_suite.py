@@ -2628,6 +2628,64 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertEqual(res.get("reason"), "http_404_not_found")
         self.assertEqual(pg.goto_calls, 1, "Must NOT retry dead 404 routes!")
 
+    def test_81_c_shop_official_api_l0_zero_ads_and_hmac_sign(self):
+        """C-shop Official P0 (OMS + Shoppable Video) & P2 (Video Publisher) API client must:
+        1) Strictly block any Ads/Marketing API URL or non-C-shop ID (L0 zero-ads lock);
+        2) Produce deterministic TikTok Shop Open API v2 HMAC-SHA256 signatures;
+        3) Never leak plaintext app_secret / client_secret / access_token in status snapshots;
+        4) Be wired cleanly into web/app.py `/api/ops_suite/c_shop_api` routes."""
+        import py_compile
+        from engine import c_shop_official_api as c_api
+
+        py_compile.compile(str(ROOT / "engine" / "c_shop_official_api.py"), doraise=True)
+        py_compile.compile(str(ROOT / "web" / "app.py"), doraise=True)
+        self.assertFalse(c_api.ADS_API_ALLOWED)
+
+        # L0 zero-ads hard block
+        for bad_url in (
+            "https://business-api.tiktok.com/open_api/v1.3/gmv_max/report/get/",
+            "https://ads.tiktok.com/gmv_max/campaign/list",
+            "/campaign/gmv_max/update/",
+        ):
+            with self.assertRaises(PermissionError):
+                c_api.assert_c_shop_zero_ads(bad_url)
+        with self.assertRaises(PermissionError):
+            c_api.assert_c_shop_zero_ads("/order/202309/orders/search", shop_id="7494953502464379278")
+
+        # Deterministic TikTok Shop v2 HMAC-SHA256 sign (excludes sign & access_token)
+        sig1 = c_api.sign_tiktok_shop_request(
+            "/authorization/202309/shops",
+            {"app_key": "6mc7ouoehcd3p", "timestamp": "1735449600", "access_token": "IGNORED", "sign": "IGNORED"},
+            "test_secret_123",
+        )
+        sig2 = c_api.sign_tiktok_shop_request(
+            "/authorization/202309/shops",
+            {"timestamp": "1735449600", "app_key": "6mc7ouoehcd3p"},
+            "test_secret_123",
+        )
+        self.assertEqual(sig1, sig2)
+        self.assertEqual(len(sig1), 64)
+
+        # Status snapshot must never leak secret values
+        st = c_api.get_c_shop_api_status()
+        self.assertTrue(st["ok"])
+        self.assertFalse(st["ads_api_allowed"])
+        self.assertEqual(st["p1_ads_status"], "BLOCKED_BY_L0_PERMANENT")
+        raw_st = json.dumps(st, ensure_ascii=False)
+        sec = c_api.load_secrets()
+        for leak_val in (
+            (sec.get("p2_tiktok_developers") or {}).get("client_secret"),
+            (sec.get("p2_tiktok_developers") or {}).get("sandbox_client_secret"),
+            (((sec.get("p0_tiktok_shop_partner") or {}).get("apps") or {}).get("oms_erp") or {}).get("app_secret"),
+            (((sec.get("p0_tiktok_shop_partner") or {}).get("apps") or {}).get("shoppable_video") or {}).get("app_secret"),
+        ):
+            if leak_val:
+                self.assertNotIn(str(leak_val), raw_st, "Plaintext secret leaked in get_c_shop_api_status()!")
+
+        app_src = (ROOT / "web" / "app.py").read_text(encoding="utf-8")
+        self.assertIn("/api/ops_suite/c_shop_api", app_src)
+        self.assertIn("/api/ops_suite/c_shop_api/exchange_code", app_src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

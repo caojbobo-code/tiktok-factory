@@ -376,8 +376,8 @@
     .modal { background: var(--panel); border: 1px solid var(--border-hi); border-radius: 14px; padding: 20px; width: 420px; }
 
     /* 6-Module Operations Software Suite */
-    .suite-tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin-bottom: 12px; }
-    @media (max-width: 1180px) { .suite-tabs { grid-template-columns: repeat(3, 1fr); } }
+    .suite-tabs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; margin-bottom: 12px; }
+    @media (max-width: 1280px) { .suite-tabs { grid-template-columns: repeat(4, 1fr); } }
     .suite-tab {
       background: #0a101d; border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px;
       cursor: pointer; text-align: left; transition: all .15s ease; color: #cbd5e1;
@@ -568,6 +568,10 @@
           <div class="suite-tab-top"><span>⑥ D店/Zalo</span><span class="suite-pill ok" id="st-badge-m6">--</span></div>
           <div class="suite-tab-sub" id="st-sub-m6">跨境测品 + 15s私域CRM</div>
         </button>
+        <button class="suite-tab" data-smod="c_shop_api" onclick="switchOpsSuiteTab('c_shop_api')">
+          <div class="suite-tab-top"><span>⑦ C店API</span><span class="suite-pill ok" id="st-badge-capi">P0+P2</span></div>
+          <div class="suite-tab-sub" id="st-sub-capi">打单+挂车+发片 (0广告)</div>
+        </button>
       </div>
 
       <!-- MODULE 1: B-SHOP OFFICIAL P1 API GMV MAX CONTROL -->
@@ -675,6 +679,11 @@
       <!-- MODULE 6: D-SHOP LIGHT-ASSET TESTER + ZALO CRM -->
       <div class="suite-pane" id="suite-pane-m6_dshop_zalo">
         <div class="suite-grid2" id="suiteM6Grid"></div>
+      </div>
+
+      <!-- MODULE 7: C-SHOP OFFICIAL P0 (OMS + SHOPPABLE VIDEO) & P2 (VIDEO PUBLISHER) · ZERO ADS -->
+      <div class="suite-pane" id="suite-pane-c_shop_api">
+        <div id="suiteCShopApiGrid" class="suite-grid2"></div>
       </div>
     </section>
 
@@ -2267,8 +2276,72 @@ async function loadOpsSuite(forceRefresh = false) {
         </div>
       </div>
     `;
+
+    // ---- Module 7: C-Shop Official P0 (OMS + Shoppable Video) & P2 (Video Publisher) · ZERO ADS ----
+    const capi = ov.c_shop_api || {};
+    const p0a = capi.p0_oms_erp || {}, p0b = capi.p0_shoppable_video || {}, p2c = capi.p2_video_publisher || {};
+    const cBadge = document.getElementById("st-badge-capi");
+    const cSub = document.getElementById("st-sub-capi");
+    if (cBadge) {
+      const authCnt = (p0a.authorized ? 1 : 0) + (p0b.authorized ? 1 : 0);
+      cBadge.textContent = authCnt === 2 ? "已全通" : `P0(${authCnt}/2)·P2活`;
+      cBadge.className = "suite-pill " + (authCnt === 2 ? "ok" : "warn");
+    }
+    if (cSub) cSub.textContent = `P0密钥${p0a.has_secret && p0b.has_secret ? "就绪" : "缺"} · P2 Live · 0广告`;
+    const cGrid = document.getElementById("suiteCShopApiGrid");
+    if (cGrid) {
+      const p0aLink = (p0a.authorization_links && p0a.authorization_links[0] && p0a.authorization_links[0].auth_link) || "https://services.tiktokshop.com/open/authorize?service_id=7724225882109806343";
+      const p0bLink = (p0b.authorization_links && p0b.authorization_links[0] && p0b.authorization_links[0].auth_link) || "https://services.tiktokshop.com/open/authorize?service_id=7724054998649587463";
+      cGrid.innerHTML = `
+        <div style="border:1px solid var(--border);border-radius:9px;background:#090d16;padding:12px">
+          <div style="font-weight:700;color:#6ee7b7;margin-bottom:6px">📦 C店官方 P0-A 打单 + P0-B 视频挂车 · Góc Nhà Của Nàng <span class="suite-pill bad">P1广告永久禁止</span></div>
+          <div style="font-size:12px;line-height:1.75;color:#cbd5e1">
+            • <b>P0-A OMS 打单</b> (<code>${escapeHtml(p0a.app_key||"6mc7ouoehcd3p")}</code>)：密钥 ${p0a.has_secret?"✅ 已隔离入库":"❌"} · 授权 ${p0a.authorized ? "✅ 已授权 ("+escapeHtml(p0a.seller_name||"C店")+")" : "⏳ 待C店主账号授权"} · <a href="${escapeHtml(p0aLink)}" target="_blank" style="color:#38bdf8">官方授权链↗</a><br>
+            • <b>P0-B 视频挂车</b> (<code>${escapeHtml(p0b.app_key||"6mcfqu2m8qu8s")}</code>)：密钥 ${p0b.has_secret?"✅ 已隔离入库":"❌"} · 授权 ${p0b.authorized ? "✅ 已授权" : "⏳ 待C店主账号授权"} · <a href="${escapeHtml(p0bLink)}" target="_blank" style="color:#38bdf8">官方授权链↗</a><br>
+            <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+              <select id="cshopP0Slot" style="background:#0f172a;color:#e2e8f0;border:1px solid var(--border);border-radius:6px;padding:4px 6px;font-size:11.5px">
+                <option value="oms_erp">P0-A 打单 OMS (6mc7ouoehcd3p)</option>
+                <option value="shoppable_video">P0-B 视频挂车 (6mcfqu2m8qu8s)</option>
+              </select>
+              <input id="cshopP0Code" placeholder="粘贴回调页 code..." style="flex:1;min-width:140px;background:#0f172a;color:#e2e8f0;border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:11.5px" />
+              <button class="suite-btn-xs ok" onclick="exchangeCShopP0Code()">🔑 一键换Token</button>
+            </div>
+            <div id="cshopP0Msg" style="margin-top:6px;font-size:11.5px;color:#99f6e4"></div>
+          </div>
+        </div>
+        <div style="border:1px solid var(--border);border-radius:9px;background:#090d16;padding:12px">
+          <div style="font-weight:700;color:#93c5fd;margin-bottom:6px">🎬 C店官方 P2 发视频 API · Production Live ✅</div>
+          <div style="font-size:12px;line-height:1.75;color:#cbd5e1">
+            • 应用：<b>${escapeHtml(p2c.app_name||"GocNha C-Shop Video Publisher")}</b> (App <code>${escapeHtml(p2c.app_id||"7724381425270130709")}</code>)<br>
+            • Client Key：<code>${escapeHtml(p2c.client_key||"awp1fsb3p0zio055")}</code> · 生产密钥：${p2c.has_prod_secret?"✅ 已隔离入库":"❌"}<br>
+            • 官方直发工作台：<a href="${escapeHtml(p2c.publisher_url||"https://gocnha.vnoms88.cfd/publisher")}" target="_blank" style="color:#38bdf8">${escapeHtml(p2c.publisher_url||"https://gocnha.vnoms88.cfd/publisher")} ↗</a><br>
+            • 新加坡统一打单：<a href="https://vnoms88.cfd/#/shops" target="_blank" style="color:#38bdf8">DDingERP Pro 多店打单中台 ↗</a>（独立隔离 · 不碰C店广告户）
+          </div>
+        </div>
+      `;
+    }
   } catch (e) {
     if (upd) upd.textContent = "6板块加载异常: " + String(e);
+  }
+}
+
+async function exchangeCShopP0Code() {
+  const slot = document.getElementById("cshopP0Slot").value;
+  const code = (document.getElementById("cshopP0Code").value || "").trim();
+  const msg = document.getElementById("cshopP0Msg");
+  if (!code) { msg.textContent = "请先粘贴回调页拿到的 code"; return; }
+  msg.textContent = "正在通过官方 API 换取长期 Token 并验真 C 店...";
+  const r = await fetch("/api/ops_suite/c_shop_api/exchange_code", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ app_slot: slot, auth_code: code })
+  }).then(x => x.json());
+  if (r.ok) {
+    msg.textContent = `✅ 授权成功！店铺=${r.seller_name||"C店"} · 权限=${r.granted_scopes_count}项`;
+    document.getElementById("cshopP0Code").value = "";
+    loadOpsSuiteOverview(false);
+  } else {
+    msg.textContent = `❌ 换 Token 失败: ${r.message || r.error || JSON.stringify(r)}`;
   }
 }
 
