@@ -1052,6 +1052,10 @@ class FactoryHandler(BaseHTTPRequestHandler):
                 res = c_api.search_c_shop_orders(page_size=psz, order_status=ost)
                 self._send_json(res, 200 if res.get("ok") else 400)
                 return
+            if path == "/api/ops_suite/b_shop_p0/dashboard":
+                b_p0 = _load_cached_mod("b_shop_p0_official_api", ENGINE_DIR / "b_shop_p0_official_api.py")
+                self._send_json(b_p0.load_cached_b_shop_p0_dashboard(max_age_s=180, force_refresh=force_ref))
+                return
             if path == "/api/ops_suite/d_shop_api":
                 d_api = _load_cached_mod("d_shop_official_api", ENGINE_DIR / "d_shop_official_api.py")
                 self._send_json(d_api.get_d_shop_api_status())

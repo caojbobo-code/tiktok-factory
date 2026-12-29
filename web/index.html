@@ -747,6 +747,86 @@
       </div>
 
       <div id="apiV2GateRow" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;font-size:11px"></div>
+
+      <!-- B-SHOP ISOLATED OFFICIAL P0 CONSOLE & SAMPLES BOARD (ZERO CAPTCHA · 0 ERP COLLISION) -->
+      <div id="bshopP0SubPanel" style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--border)">
+        <div class="sec-head" style="flex-wrap:wrap;gap:8px;margin-bottom:8px">
+          <div class="row" style="gap:8px;flex-wrap:wrap">
+            <span style="color:#a7f3d0;font-weight:700">🎁 B店官方 P0 联盟 / 样品 / 带货短视频盘面（0 滑块 · 隔离应用 6mcqcdunr9640 · 0 干扰 ERP）</span>
+            <span id="bP0Pill" class="badge-pill ok" style="font-size:11px;padding:2px 8px">P0 专属应用: 加载中...</span>
+          </div>
+          <div class="row" style="gap:6px">
+            <span id="bP0UpdatedAt" style="font-size:11px;color:var(--muted)">同步中...</span>
+            <button class="sec" onclick="loadBShopP0Dashboard(true)" style="padding:4px 10px;font-size:11.5px;border-color:rgba(52,211,153,.45);color:#6ee7b7">🔄 刷新B店P0</button>
+            <a href="/sample-audit" class="sec" style="padding:4px 10px;font-size:11.5px;text-decoration:none;border-color:rgba(251,191,36,.5);color:#fde68a">🎁 打开0滑块审样台 ↗</a>
+          </div>
+        </div>
+
+        <div class="kpi-row4" style="margin-bottom:10px">
+          <div class="kpi-box">
+            <span>🎁 待审样品 & 达人联盟出单 (202508 API)</span>
+            <b id="bP0AffOrders" style="color:#a78bfa">--</b>
+            <small id="bP0AffSub">待审样品 0 · 公开合作 0 · 定向计划 0</small>
+          </div>
+          <div class="kpi-box">
+            <span>🎬 近7天活跃带货短视频 (202605 API)</span>
+            <b id="bP0VidCount" style="color:#38bdf8">--</b>
+            <small id="bP0VidSub">Top10 归因 GMV --</small>
+          </div>
+          <div class="kpi-box">
+            <span>📦 今日实时订单 & 在跑促销 (官方 API)</span>
+            <b id="bP0OrdPromo" style="color:#34d399">--</b>
+            <small id="bP0OrdSub">今日GMV -- · 待发 0 · 促销 0 个</small>
+          </div>
+          <div class="kpi-box">
+            <span>💰 财务结算 & 退货监控 (官方 API)</span>
+            <b id="bP0FinSettle" style="color:#fbbf24">--</b>
+            <small id="bP0FinSub">近5期结算 · 退货退款 0 笔</small>
+          </div>
+        </div>
+
+        <div class="suite-grid2">
+          <div style="overflow-x:auto;border:1px solid var(--border);border-radius:9px;background:#090d16">
+            <div style="padding:7px 9px;font-weight:700;color:#38bdf8;border-bottom:1px solid var(--border);display:flex;justify-content:space-between">
+              <span>🎬 B店达人带货短视频 TOP 榜 (官方 202605 API · 0滑块)</span>
+              <span id="bP0VidSrc" style="font-size:11px;font-weight:400;color:var(--muted)">--</span>
+            </div>
+            <table style="width:100%;border-collapse:collapse;font-size:11.5px;text-align:left">
+              <thead>
+                <tr style="border-bottom:1px solid var(--border);color:#94a3b8;background:rgba(255,255,255,.02)">
+                  <th style="padding:6px 8px">达人 / 视频</th>
+                  <th style="padding:6px 8px;text-align:right">归因GMV</th>
+                  <th style="padding:6px 8px;text-align:right">点击率CTR</th>
+                  <th style="padding:6px 8px;text-align:right">成交客/赞</th>
+                </tr>
+              </thead>
+              <tbody id="bP0VidTbody">
+                <tr><td colspan="4" style="padding:10px;color:var(--muted);text-align:center">正在从官方 202605 API 拉取 B 店带货短视频...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="overflow-x:auto;border:1px solid var(--border);border-radius:9px;background:#090d16">
+            <div style="padding:7px 9px;font-weight:700;color:#fde68a;border-bottom:1px solid var(--border);display:flex;justify-content:space-between">
+              <span>🎁 B店最新待审免费样品 (官方 202508 API · 0滑块)</span>
+              <span id="bP0SmpSrc" style="font-size:11px;font-weight:400;color:var(--muted)">--</span>
+            </div>
+            <table style="width:100%;border-collapse:collapse;font-size:11.5px;text-align:left">
+              <thead>
+                <tr style="border-bottom:1px solid var(--border);color:#94a3b8;background:rgba(255,255,255,.02)">
+                  <th style="padding:6px 8px">达人 / 等级 / 履约</th>
+                  <th style="padding:6px 8px">申请商品</th>
+                  <th style="padding:6px 8px;text-align:right">30日GMV</th>
+                  <th style="padding:6px 8px">状态</th>
+                </tr>
+              </thead>
+              <tbody id="bP0SmpTbody">
+                <tr><td colspan="4" style="padding:10px;color:var(--muted);text-align:center">正在从官方 202508 API 拉取 B 店待审样品...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- 2C. C-SHOP OFFICIAL P0+P2 LIVE STORE DATA PANEL (ALWAYS VISIBLE · ZERO ADS L0 LOCK) -->
@@ -3023,10 +3103,90 @@ async function runM5Action(action, sku, dryRun = true) {
   if (r.ok) loadOpsSuite(false);
 }
 
+function renderBShopP0Dashboard(d) {
+  if (!d) return;
+  const st = d.api_status || {}, aff = d.affiliate || {}, ana = d.analytics || {}, ext = d.ops_extras || {};
+  const pill = document.getElementById("bP0Pill");
+  if (pill) {
+    const yr = st.refresh_token_valid_until_year || 2125;
+    pill.textContent = d.official_p0_live
+      ? `P0 永久自动续期至${yr} (本轮余${st.token_days_left ?? "--"}天 · ${st.scopes_count || 28}权限)`
+      : "P0 待授权";
+  }
+  const upd = document.getElementById("bP0UpdatedAt");
+  if (upd) upd.textContent = `更新 ${d.updated_at_vn || "--"}`;
+
+  const affEl = document.getElementById("bP0AffOrders");
+  const affSub = document.getElementById("bP0AffSub");
+  if (affEl) affEl.textContent = `待审 ${aff.samples_pending || 0} · 联盟 ${Number(aff.affiliate_orders_total || 0).toLocaleString()} 单`;
+  if (affSub) affSub.textContent = `公开合作 ${aff.open_collaborations_total || 0} 品 · 在跑定向计划 ${aff.target_collaborations_ongoing || 0} 个`;
+
+  const vidEl = document.getElementById("bP0VidCount");
+  const vidSub = document.getElementById("bP0VidSub");
+  if (vidEl) vidEl.textContent = `${Number(ana.videos_total || 0).toLocaleString()} 条带货片`;
+  if (vidSub) vidSub.textContent = `Top10 归因 GMV ${_fmtVnd(ana.videos_top_gmv_vnd)} · 截止 ${ana.videos_latest_date || "--"}`;
+
+  const ordEl = document.getElementById("bP0OrdPromo");
+  const ordSub = document.getElementById("bP0OrdSub");
+  if (ordEl) ordEl.textContent = `今日 ${ext.today_orders || 0} 单 · 促销 ${ext.promotions_ongoing_count || 0} 个`;
+  if (ordSub) ordSub.textContent = `今日GMV ${_fmtVnd(ext.today_gmv_vnd)} · 近7日 ${ext.orders_7d_total || 0} 单 · 待发 ${ext.pending_shipment || 0}`;
+
+  const finEl = document.getElementById("bP0FinSettle");
+  const finSub = document.getElementById("bP0FinSub");
+  if (finEl) finEl.textContent = _fmtVnd(ext.finance_recent_settled_vnd);
+  if (finSub) finSub.textContent = `近${ext.finance_statements_count || 0}期账单 · 退货退款 ${ext.returns_total || 0} 笔`;
+
+  const vSrc = document.getElementById("bP0VidSrc");
+  if (vSrc) vSrc.textContent = ana.live_from_api ? `活跃 ${Number(ana.videos_total || 0).toLocaleString()} 条 · 官方直连` : "--";
+  const vTb = document.getElementById("bP0VidTbody");
+  if (vTb) {
+    const vids = ana.top_videos || [];
+    if (!vids.length) {
+      vTb.innerHTML = `<tr><td colspan="4" style="padding:10px;text-align:center;color:var(--muted)">近 7 天暂无带货短视频产出</td></tr>`;
+    } else {
+      vTb.innerHTML = vids.slice(0, 8).map(v => `<tr style="border-bottom:1px solid rgba(148,163,184,.12)">
+        <td style="padding:6px 8px"><b>@${escapeHtml(v.creator || "达人")}</b><br><span style="font-size:10px;color:var(--dim)">${escapeHtml(v.title || v.video_id || "")}</span></td>
+        <td style="padding:6px 8px;text-align:right;font-family:Consolas,monospace;color:#6ee7b7">${_fmtVnd(v.gmv_vnd)}</td>
+        <td style="padding:6px 8px;text-align:right;font-family:Consolas,monospace;color:#38bdf8">${v.ctr_pct || 0}%</td>
+        <td style="padding:6px 8px;text-align:right;font-family:Consolas,monospace">${v.avg_customers || v.orders || 0}客 / ${v.likes || 0}赞</td>
+      </tr>`).join("");
+    }
+  }
+
+  const sSrc = document.getElementById("bP0SmpSrc");
+  if (sSrc) sSrc.textContent = aff.live_from_api ? `实时待审 ${aff.samples_pending || 0} 条 · 0滑块` : "--";
+  const sTb = document.getElementById("bP0SmpTbody");
+  if (sTb) {
+    const smps = aff.recent_samples || [];
+    if (!smps.length) {
+      sTb.innerHTML = `<tr><td colspan="4" style="padding:10px;text-align:center;color:var(--muted)">暂无待审样品</td></tr>`;
+    } else {
+      sTb.innerHTML = smps.slice(0, 8).map(s => `<tr style="border-bottom:1px solid rgba(148,163,184,.12)">
+        <td style="padding:6px 8px"><b>@${escapeHtml(s.username || "")}</b> <span style="color:#93c5fd">${escapeHtml(s.level || "")}</span><br><span style="font-size:10px;color:var(--dim)">履约 ${escapeHtml(s.fulfillment_pct || "--")}% · 均播 ${s.ec_video_view || 0}</span></td>
+        <td style="padding:6px 8px">${escapeHtml(s.product_title || s.product_id || "")}<br><span style="font-size:10px;color:var(--dim)">${escapeHtml(s.sku_name || "")}</span></td>
+        <td style="padding:6px 8px;text-align:right;font-family:Consolas,monospace;color:#fbbf24">${_fmtVnd(s.gmv_vnd)}</td>
+        <td style="padding:6px 8px"><span class="suite-pill warn">${escapeHtml(s.status || "PENDING")}</span></td>
+      </tr>`).join("");
+    }
+  }
+}
+
+async function loadBShopP0Dashboard(forceRefresh = false) {
+  try {
+    const d = await fetch(`/api/ops_suite/b_shop_p0/dashboard${forceRefresh ? "?refresh=1" : ""}`).then(x => x.json());
+    renderBShopP0Dashboard(d);
+  } catch (e) {
+    const u = document.getElementById("bP0UpdatedAt");
+    if (u) u.textContent = "加载失败: " + String(e);
+  }
+}
+
 init();
 loadBShopOfficialApi(false);
+loadBShopP0Dashboard(false);
 loadOpsSuite(false);
 setInterval(() => loadBShopOfficialApi(false), 180000);
+setInterval(() => loadBShopP0Dashboard(false), 180000);
 setInterval(() => loadOpsSuite(false), 180000);
 </script>
 </body>

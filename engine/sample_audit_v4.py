@@ -778,6 +778,107 @@ def _persist_shop_snapshot(
     return summary
 
 
+def _sync_stage1_via_b_official_p0_api(
+    prev_by_handle: dict[str, dict[str, Any]],
+    cfg: dict[str, Any],
+    max_creators: int = 150,
+) -> tuple[dict[str, dict[str, Any]], list[str], int] | None:
+    """ZERO-CAPTCHA Stage 1 for B-shop via isolated Official P0 API (`KimCat B-Shop Console & Samples`, 202508)."""
+    try:
+        import b_shop_p0_official_api as b_p0
+        st = b_p0.get_b_shop_p0_status()
+        if not st.get("authorized"):
+            return None
+        res = b_p0.get_all_b_pending_sample_applications(max_pages=10)
+        if not res.get("ok"):
+            return None
+        raw_apps = res.get("sample_applications") or []
+        total_api = int(res.get("total_api_count") or len(raw_apps))
+    except Exception:
+        return None
+
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    ordered_hks: list[str] = []
+    for a in raw_apps:
+        cr = a.get("creator") or {}
+        handle = str(cr.get("username") or "").strip().lstrip("@")
+        if not handle:
+            continue
+        hk = handle.lower()
+        if hk not in grouped:
+            if len(ordered_hks) >= max_creators:
+                continue
+            grouped[hk] = []
+            ordered_hks.append(hk)
+        grouped[hk].append(a)
+
+    stage1_map: dict[str, dict[str, Any]] = {}
+    for hk in ordered_hks:
+        items = grouped[hk]
+        a0 = items[0]
+        cr = a0.get("creator") or {}
+        pr = a0.get("product") or {}
+        handle = str(cr.get("username") or hk).strip().lstrip("@")
+        prev_rec = prev_by_handle.get(hk) or {}
+        has_prev_deep = bool(prev_rec.get("deep_audited") and (prev_rec.get("videos") or prev_rec.get("profile_fetched")))
+
+        lvl_raw = str(cr.get("creator_level") or "")
+        m_lvl = re.search(r"(\d+)", lvl_raw)
+        lvl_int = int(m_lvl.group(1)) if m_lvl else _to_int(prev_rec.get("level"), 0)
+
+        req_pid = str(pr.get("id") or "")
+        req_title = str(pr.get("title") or "") or _guess_sku_name_from_pid(req_pid)
+        gmv_amt = _parse_money_vnd((cr.get("gmv") or {}).get("amount")) or int(prev_rec.get("total_gmv_vnd") or 0)
+        ful_raw = cr.get("fulfillment_percentage")
+        ful_pct = _parse_fulfillment_pct(None, ful_raw)
+        if ful_pct is None or (ful_pct == 0.0 and str(ful_raw or "").strip() in ("", "0")):
+            # Official API returns "0" for new creators with 0 prior samples when prev_rec has None
+            ful_pct = prev_rec.get("fulfillment_rate_pct") if str(ful_raw or "").strip() in ("", "0") else ful_pct
+
+        app_ids = [str(x.get("id") or "") for x in items if str(x.get("id") or "").strip()]
+        base_rec = {
+            "group_id": str(prev_rec.get("group_id") or app_ids[0] if app_ids else ""),
+            "application_ids": app_ids,
+            "official_p0_api": True,
+            "shop_key": "b_shop",
+            "shop_id": B_SHOP_ID,
+            "handle": handle,
+            "nickname": str(cr.get("nickname") or prev_rec.get("nickname") or handle),
+            "creator_oec_id": str(prev_rec.get("creator_oec_id") or ""),
+            "avatar_url": str(cr.get("avatar_url") or prev_rec.get("avatar_url") or ""),
+            "bio": str(prev_rec.get("bio") or ""),
+            "level": lvl_int,
+            "followers": _to_int(cr.get("follower_count"), prev_rec.get("followers")),
+            "mcn_name": str(prev_rec.get("mcn_name") or ""),
+            "categories": list(prev_rec.get("categories") or []),
+            "requested_product_id": req_pid,
+            "requested_product_title": _guess_sku_name_from_pid(req_pid) if req_pid in (
+                "1739046218178463118", "1739227277968115086", "1739046694427854222",
+                "1739046736000812430", "1739046797641680270", "1739412889486132622",
+            ) else req_title,
+            "requested_product_img": str(pr.get("sku_image_url") or prev_rec.get("requested_product_img") or ""),
+            "request_count": len(items),
+            "total_gmv_vnd": gmv_amt,
+            "video_gmv_vnd": int(prev_rec.get("video_gmv_vnd") or 0),
+            "live_gmv_vnd": int(prev_rec.get("live_gmv_vnd") or 0),
+            "ec_video_gpm_vnd": int(prev_rec.get("ec_video_gpm_vnd") or 0),
+            "units_sold": int(prev_rec.get("units_sold") or 0),
+            "fulfillment_rate_pct": ful_pct,
+            "sample_credit_total_score": int(prev_rec.get("sample_credit_total_score") or 0),
+            "sample_credit_content_quality_score": int(prev_rec.get("sample_credit_content_quality_score") or 0),
+            "sample_credit_sales_ability_score": int(prev_rec.get("sample_credit_sales_ability_score") or 0),
+            "sample_credit_fulfillment_score": int(prev_rec.get("sample_credit_fulfillment_score") or 0),
+            "ec_video_publish_cnt_30d": int(prev_rec.get("ec_video_publish_cnt_30d") or 0),
+            "video_publish_cnt_30d": int(prev_rec.get("video_publish_cnt_30d") or 0),
+            "ec_video_med_view_cnt": _to_int(cr.get("ec_video_view"), prev_rec.get("ec_video_med_view_cnt")),
+            "videos": list(prev_rec.get("videos") or []),
+            "deep_audited": has_prev_deep,
+            "profile_fetched": bool(prev_rec.get("profile_fetched") or has_prev_deep),
+        }
+        stage1_map[hk] = score_applicant_v4(base_rec, cfg)
+    return stage1_map, ordered_hks, total_api
+
+
 def sync_pending_samples(
     shop_key: str = "b_shop",
     max_creators: int = 150,
@@ -822,6 +923,35 @@ def sync_pending_samples(
     })
 
     try:
+        # ZERO-CAPTCHA Official P0 API Fast Path for B-shop (when max_deep_audit == 0 or before browser Stage 2)!
+        if shop_key == "b_shop":
+            api_s1 = _sync_stage1_via_b_official_p0_api(prev_by_handle, cfg, max_creators=max_creators)
+            if api_s1 is not None:
+                api_map, api_handles, api_total = api_s1
+                api_sum = _persist_shop_snapshot(shop_key, shop_id, api_total, list(api_map.values()), cfg)
+                print(
+                    f"[STAGE 1 OFFICIAL P0 API] 0-CAPTCHA pulled ALL {len(api_map)} unique creators ({api_total} pending apps)! "
+                    f"(🟢{api_sum['green_count']} 🟡{api_sum['yellow_count']} 🔴{api_sum['red_count']})",
+                    flush=True,
+                )
+                if max_deep_audit <= 0:
+                    _SYNC_STATE.update({
+                        "running": False,
+                        "finished_at_vn": _now_vn(),
+                        "message": f"官方 P0 API 秒级同步完成！0滑块拉回全部 {len(api_map)} 位（{api_total} 条待审：🟢{api_sum['green_count']} / 🟡{api_sum['yellow_count']} / 🔴{api_sum['red_count']}）",
+                    })
+                    return {
+                        "ok": True,
+                        "via": "OFFICIAL_TIKTOK_SHOP_P0_API_202508",
+                        "shop_key": shop_key,
+                        "total_api": api_total,
+                        "summary": api_sum,
+                        "synced_count": len(api_map),
+                    }
+                # Update prev_by_handle so browser pass preserves official application_ids cleanly!
+                for hk, rec in api_map.items():
+                    prev_by_handle[hk] = rec
+
         lock_ctx = acquire_cdp_lock("SAMPLE_AUDIT_V4_SYNC", wait_timeout_s=180, port=cdp_port)
         with lock_ctx:
             if not is_c:
@@ -946,6 +1076,8 @@ def sync_pending_samples(
 
                         base_rec = {
                             "group_id": str(ag.get("group_id") or ""),
+                            "application_ids": list(prev_rec.get("application_ids") or []),
+                            "official_p0_api": bool(prev_rec.get("official_p0_api")),
                             "shop_key": shop_key,
                             "shop_id": shop_id,
                             "handle": handle,
@@ -1375,6 +1507,89 @@ def execute_boss_batch_decisions(
 
     cfg = load_config()
     shop_id, cdp_port, is_c = _resolve_shop_runtime(shop_key)
+
+    # ---------------- ZERO-CAPTCHA OFFICIAL P0 API EXECUTE PATH (B-SHOP) ----------------
+    if shop_key == "b_shop":
+        try:
+            import b_shop_p0_official_api as b_p0
+            if b_p0.get_b_shop_p0_status().get("authorized"):
+                snap_cur = _load_json(SNAPSHOT_PATH, {"shops": {}}) or {"shops": {}}
+                cur_apps = (((snap_cur.get("shops") or {}).get("b_shop") or {}).get("applicants") or [])
+                by_hk = {str(a.get("handle") or "").lower(): a for a in cur_apps if a.get("handle")}
+                # Ensure application_ids are loaded fresh if missing on any targeted handle
+                if any(not (by_hk.get(h) or {}).get("application_ids") for h in (app_set | rej_set)):
+                    fresh_res = b_p0.get_all_b_pending_sample_applications(max_pages=10)
+                    if fresh_res.get("ok"):
+                        for item in (fresh_res.get("sample_applications") or []):
+                            u = str(((item.get("creator") or {}).get("username")) or "").strip().lstrip("@").lower()
+                            aid = str(item.get("id") or "").strip()
+                            if u and aid:
+                                by_hk.setdefault(u, {"handle": u, "application_ids": []}).setdefault("application_ids", [])
+                                if aid not in by_hk[u]["application_ids"]:
+                                    by_hk[u]["application_ids"].append(aid)
+
+                if all((by_hk.get(h) or {}).get("application_ids") for h in (app_set | rej_set)):
+                    before_res = b_p0.get_all_b_pending_sample_applications(max_pages=2)
+                    before_pending = int(before_res.get("total_api_count") or len(cur_apps)) if before_res.get("ok") else len(cur_apps)
+                    approved_done_api: list[str] = []
+                    rejected_done_api: list[str] = []
+                    api_errors: list[str] = []
+
+                    for h in sorted(app_set):
+                        aids = list((by_hk.get(h) or {}).get("application_ids") or [])
+                        ok_any = False
+                        for aid in aids:
+                            rr = b_p0.review_b_sample_application(aid, "APPROVE", confirmed_by_boss=True)
+                            if rr.get("ok"):
+                                ok_any = True
+                            else:
+                                api_errors.append(f"@{h}({aid}): {rr.get('message') or rr.get('code')}")
+                        if ok_any:
+                            approved_done_api.append(h)
+
+                    for h in sorted(rej_set):
+                        aids = list((by_hk.get(h) or {}).get("application_ids") or [])
+                        ok_any = False
+                        for aid in aids:
+                            rr = b_p0.review_b_sample_application(aid, "REJECT", confirmed_by_boss=True)
+                            if rr.get("ok"):
+                                ok_any = True
+                            else:
+                                api_errors.append(f"@{h}({aid}): {rr.get('message') or rr.get('code')}")
+                        if ok_any:
+                            rejected_done_api.append(h)
+
+                    after_res = b_p0.get_all_b_pending_sample_applications(max_pages=2)
+                    after_pending = int(after_res.get("total_api_count") or 0) if after_res.get("ok") else None
+                    unit_cost = float(cfg.get("unit_sample_cost_rmb") or 7.5)
+                    entry = {
+                        "ts_vn": _now_vn(),
+                        "shop": shop_key,
+                        "via": "OFFICIAL_TIKTOK_SHOP_P0_API_202508",
+                        "confirmed_by_boss": True,
+                        "approved_handles": approved_done_api,
+                        "rejected_handles": rejected_done_api,
+                        "before_pending": before_pending,
+                        "after_pending": after_pending,
+                        "spent_rmb": round(len(approved_done_api) * unit_cost, 1),
+                        "saved_rmb": round(len(rejected_done_api) * unit_cost, 1),
+                        "api_errors": api_errors[:5],
+                    }
+                    with _LOCK:
+                        dlog = _load_json(DECISIONS_LOG_PATH, []) or []
+                        dlog.append(entry)
+                        _save_json(DECISIONS_LOG_PATH, dlog[-300:])
+                        acted = set(approved_done_api) | set(rejected_done_api)
+                        snap2 = _load_json(SNAPSHOT_PATH, {"shops": {}}) or {"shops": {}}
+                        srec2 = (snap2.get("shops") or {}).get(shop_key)
+                        if isinstance(srec2, dict) and isinstance(srec2.get("applicants"), list):
+                            srec2["applicants"] = [a for a in srec2["applicants"] if str(a.get("handle") or "").lower() not in acted]
+                            srec2["summary"] = _summarize_applicants(srec2["applicants"], cfg, shop_key)
+                            _save_json(SNAPSHOT_PATH, snap2)
+                    return {"ok": True, **entry}
+        except Exception as _api_exc:
+            print(f"[SAMPLE_AUDIT_V4] Official B-shop P0 execute fallback to browser: {_api_exc}", flush=True)
+
     sample_url = f"https://seller-vn.tiktok.com/affiliate/sample/sample-request?shop_region=VN&shop_id={shop_id}"
     if is_c:
         gncn.assert_safe_url(sample_url)

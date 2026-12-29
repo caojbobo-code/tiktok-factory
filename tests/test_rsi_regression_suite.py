@@ -3000,6 +3000,39 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         idx_src = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
         self.assertIn('href="/sample-audit"', idx_src)
 
+    def test_87_b_shop_p0_isolated_console_api_and_zero_captcha_sample_flow(self):
+        """2026-12-29 B-Shop Isolated Official P0 Console & Samples API (`KimCat B-Shop Console & Samples`,
+        Service ID 7724597845596620551, App Key 6mcqcdunr9640, isolated from DDingERP Pro):
+        1) L0 Shop Lock blocks C-shop (`7495154641057121753`) with PermissionError.
+        2) Mode A Lock blocks `review_b_sample_application` unless `confirmed_by_boss=True`.
+        3) `get_b_shop_p0_status()` returns masked status with ZERO plaintext secrets/tokens.
+        4) Wired into `sample_audit_v4.py`, `web/app.py`, and `web/index.html`."""
+        import b_shop_p0_official_api as b_p0
+
+        self.assertEqual(b_p0.assert_b_shop_only("7494953502464379278"), "7494953502464379278")
+        with self.assertRaises(PermissionError):
+            b_p0.assert_b_shop_only("7495154641057121753")
+        with self.assertRaises(PermissionError):
+            b_p0.review_b_sample_application("8071935766949365272", "APPROVE", confirmed_by_boss=False)
+
+        st = b_p0.get_b_shop_p0_status()
+        self.assertTrue(st["ok"])
+        self.assertTrue(st["isolated_from_ddingerp"])
+        raw_st = json.dumps(st, ensure_ascii=False)
+        sec = b_p0.load_secrets()
+        app_sec = (((sec.get("p0_tiktok_shop_partner") or {}).get("apps") or {}).get("console_samples") or {})
+        tok = app_sec.get("oauth_token") or {}
+        for leak_val in (app_sec.get("app_secret"), tok.get("access_token"), tok.get("refresh_token")):
+            if leak_val:
+                self.assertNotIn(str(leak_val), raw_st, "Plaintext B-shop P0 secret leaked!")
+
+        self.assertIn("_sync_stage1_via_b_official_p0_api", (ROOT / "engine" / "sample_audit_v4.py").read_text(encoding="utf-8"))
+        self.assertIn("OFFICIAL_TIKTOK_SHOP_P0_API_202508", (ROOT / "engine" / "sample_audit_v4.py").read_text(encoding="utf-8"))
+        self.assertIn("/api/ops_suite/b_shop_p0/dashboard", (ROOT / "web" / "app.py").read_text(encoding="utf-8"))
+        idx_src = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="bshopP0SubPanel"', idx_src)
+        self.assertIn("renderBShopP0Dashboard", idx_src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
