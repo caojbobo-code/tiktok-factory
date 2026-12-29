@@ -1,0 +1,43 @@
+# D 店（跨境店 `jackcao`）独立官网与 TikTok 官方 API 对接台账（脱敏版）
+
+> **最后更新**：`2026-12-29 17:19 GMT+7`  
+> **目标范围**：仅限 **D 店跨境先锋店 `jackcao`**（中国大陆主体跨境越南店，`shop_id=7494941859874899251`，店铺码 `CNVNCBRELN9J`，Chrome `9224`；单主类目 `600001 家居用品` 128 叶类目）。  
+> **安全声明**：本文件为**全量脱敏协作台账**，严禁写入任何 `App Secret`、`Client Secret`、`Access Token`、`Refresh Token`、邮箱密码、个人证件号或手机号。所有本地敏感凭据仅存 `.gitignore` 屏蔽的 `config/d_shop_api_secrets.json` 与 `config/bcd_zoho_and_portal_secrets.json`。
+
+---
+
+## 一、D 店 TikTok 官方 API 进度总表（P0 已正式上线并接入 `DDingERP Pro` · P1/P2 就绪待开申）
+
+| 优先级 | 平台与主体 | 应用名称 / 公开标识 | 当前状态 | 已激活权限（Scopes） | 回调地址 & ERP 验收状态 |
+|---|---|---|---|---|---|
+| **P0**<br>打单 + 跨境 OMS + 图文视频挂车 | **TikTok Shop Partner Center**<br>`partner.tiktokshop.com`<br>Partner ID: `7494941859874899251`<br>类型：`商家内部开发者 -> TikTok Shop 商家`（中国大陆跨境 → 越南） | **`JackCao D-Shop In-House OMS`**<br>类型：`自定义` (`Custom`)<br>市场：`越南 · 跨境商家 (中国)`<br>**Service ID**: `7724540019369953032`<br>**App Key**: `6mcg3sd6ctehe` | **✅ 资质 `已获批准` + 应用 `开启 (Live)` + 已授权接入 `DDingERP Pro` 三店联调全绿！** | **`生效 26 / 26`（实盘 OAuth 获批 25 项）**：<br>• **打单履约 (5)**：`seller.fulfillment.basic`、`seller.logistics`、`seller.fulfillment.package.write`、`seller.delivery.status.write`、`seller.return_refund.basic`<br>• **订单 (1)**：`seller.order.info`<br>• **跨境全球商品 + 本土商品 (9)**：`seller.global_product.info/write/delete/category.info/image_trans_task`、`seller.product.basic/write/delete`、`serller.product.optimize`<br>• **促销/财务/分析/店铺 (9)**：`seller.promotion.info/write`、`seller.finance.info`、`seller.shop.info`、`seller.authorization.info`、`data.shop_analytics.public.read`、`seller.account_health.read/write`、`seller.official_messages.read`<br>• **图文/视频挂车 (2)**：`seller.shoppable.carousel`、`creator.video.write` | 回调：`https://jackcao.vnoms88.cfd/oauth/callback`<br>**✅ 已授权 `7494941859874899251` (`CNVNCBRELN9J`, `CROSS_BORDER`, `has_cipher: true`)**<br>**✅ 已接入 `https://vnoms88.cfd` (`tk_7494941859874899251`)**：首轮 `api_sync_orders` 实盘秒拉 **`4` 笔新订单**，B/C/D 三店 `ACTIVE` 全绿，主仓 `VN-01 Unitown (7697667364599875335)` 等 4 仓启用 |
+| **P1**<br>广告 API | **TikTok For Business Marketing API v1.3**<br>`business-api.tiktok.com/portal/` | 拟定：`JackCao D-Shop Ads v1.3`<br>独立邮箱：`jackcao@vnoms88.cfd` | **⏳ 待老板确认退出内置浏览器旧非开发者号 `user6609402572106` 后立即注册提审** | 拟申与 B 店同款 9 项最小精准权限（含 GMV Max 19 接口 + 素材直传 + 报表） | 回调：`https://jackcao.vnoms88.cfd/oauth/callback` |
+| **P2**<br>TikTok 号发视频 API | **TikTok for Developers**<br>`developers.tiktok.com` | 拟定：`JackCao D-Shop Video Publisher`<br>独立邮箱：`jackcao@vnoms88.cfd` | **⏳ 官网与发布台已就绪，待老板拍板退出旧号后立即开申** | `Login Kit` + `Content Posting API (Direct Post: ON)`（`user.info.basic`、`video.list`、`video.upload`、`video.publish`） | 回调：`https://jackcao.vnoms88.cfd/oauth/callback`<br>发布台：`https://jackcao.vnoms88.cfd/publisher` |
+
+---
+
+## 二、新加坡服务器 (`43.134.88.201`) 零中断隔离部署验收（B/C 店与 ERP 零重启）
+
+源码路径：`docs/jackcao_corp_site/` 与 `tools/deploy_jackcao_corp_site_sg.sh`，宿主机目录 `/var/www/jackcao_corp_site/`，独立容器 `jackcao-corp-site` + `jackcao-publisher-api:8093`，独立 Let's Encrypt 证书有效期至 `2027-03-29`，独立 Zoho 企业邮箱别名 `jackcao@vnoms88.cfd`（归属主邮箱 `support@vnoms88.cfd`）：
+
+| HTTPS URL | 实测状态 | 说明 |
+|---|---|---|
+| `https://jackcao.vnoms88.cfd/` | **HTTP 200** | 英文跨境运营官网，展示主体 `Yongkang Qiyang E-Commerce Firm` (`USCC 92330784MAK7GM424H`) 与 `jackcao@vnoms88.cfd` |
+| `https://jackcao.vnoms88.cfd/privacy-policy` | **HTTP 200** | 隐私政策（覆盖 P0 跨境 OMS + P1 Marketing API + P2 Content Posting API 与 48h 删数承诺） |
+| `https://jackcao.vnoms88.cfd/terms-of-service` | **HTTP 200** | 服务条款 |
+| `https://jackcao.vnoms88.cfd/oauth/callback` | **HTTP 200** | 无日志前端纯内存 OAuth 回调页（`access_log off`，支持 P0/P1 一键复制 `code` + P2 自动换 Token） |
+| `https://jackcao.vnoms88.cfd/publisher` | **HTTP 200** | 100% 合规 TikTok Direct Post 发布工作台 |
+| `https://jackcao.vnoms88.cfd/api/tiktok/health` | **HTTP 200** | 隔离后端健康探针（端口 `8093`，密钥仅存 `/etc/jackcao_sandbox.env` `chmod 600`） |
+| `https://vnoms88.cfd/api/v1/health`、`https://kimcat.vnoms88.cfd/`、`https://gocnha.vnoms88.cfd/` | **HTTP 200** | 防回归核验全绿（`ddingerp-pro-app` / `ddingerp-postgres` / `ddingerp-nginx` / `kimcat-*` / `gncn-*` 零重启） |
+
+---
+
+## 三、新加坡 `DDingERP Pro` (`https://vnoms88.cfd`) B / C / D 三店联合实盘验收 (`2026-12-29 17:18 GMT+7`)
+
+| 店铺 Key | 店铺名称 | 状态 | App Key / Service ID | Token 剩余 | ERP 订单数 | 最近同步 |
+|---|---|---|---|---|---|---|
+| `tk_7494953502464379278` | **B店 `Kim Cát Tâm Điện`** | `ACTIVE` | 全局默认 `6mb70go5qq2n1` | `6 天` | `36` | `2026-12-29 17:18` |
+| `tk_7495154641057121753` | **C店 `Góc Nhà Của Nàng`** | `ACTIVE` | `6mc7ouoehcd3p` (`7724225882109806343`) | `6 天` | `10` | `2026-12-29 17:18` |
+| `tk_7494941859874899251` | **D店 `jackcao`** | `ACTIVE` | `6mcg3sd6ctehe` (`7724540019369953032`) | `7 天` | `4`（首轮新拉） | `2026-12-29 17:18` |
+
+> **关键经验沉淀**：跨境店（`seller.tiktokshopglobalselling.com`）若走第三方中国 ISV（`企业资源规划`）会触发 10 人门头照 + 一镜到底办公室视频严审；改用 **店铺自有登录邮箱** 注册 Partner Center 并选择 **`商家内部开发者 -> TikTok Shop 商家`**（`category_id=837776`），可直接选 `越南 · 跨境商家 (中国)`、免办公室视频秒批 `开启`，且与本店 `shop_id` 1:1 匹配畅通授权！
