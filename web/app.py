@@ -1023,6 +1023,14 @@ class FactoryHandler(BaseHTTPRequestHandler):
                 res = c_api.search_c_shop_orders(page_size=psz, order_status=ost)
                 self._send_json(res, 200 if res.get("ok") else 400)
                 return
+            if path == "/api/ops_suite/d_shop_api":
+                d_api = _load_cached_mod("d_shop_official_api", ENGINE_DIR / "d_shop_official_api.py")
+                self._send_json(d_api.get_d_shop_api_status())
+                return
+            if path == "/api/ops_suite/d_shop_api/dashboard":
+                d_api = _load_cached_mod("d_shop_official_api", ENGINE_DIR / "d_shop_official_api.py")
+                self._send_json(d_api.load_cached_d_shop_dashboard(max_age_s=180, force_refresh=force_ref))
+                return
             self._send_json({"ok": False, "error": f"Unknown ops_suite GET path: {path}"}, 404)
             return
 
@@ -1261,6 +1269,20 @@ class FactoryHandler(BaseHTTPRequestHandler):
                         self._send_json({"ok": False, "error": "Missing package_id"}, 400)
                         return
                     res = c_api.get_c_shop_shipping_document(pkg_id)
+                    self._send_json(res, 200 if res.get("ok") else 400)
+                    return
+                if path == "/api/ops_suite/d_shop_api/refresh_token":
+                    d_api = _load_cached_mod("d_shop_official_api", ENGINE_DIR / "d_shop_official_api.py")
+                    res = d_api.refresh_d_p0_token("oms_erp")
+                    self._send_json(res, 200 if res.get("ok") else 400)
+                    return
+                if path == "/api/ops_suite/d_shop_api/shipping_label":
+                    d_api = _load_cached_mod("d_shop_official_api", ENGINE_DIR / "d_shop_official_api.py")
+                    pkg_id = str(body.get("package_id") or "").strip()
+                    if not pkg_id:
+                        self._send_json({"ok": False, "error": "Missing package_id"}, 400)
+                        return
+                    res = d_api.get_d_shop_shipping_document(pkg_id)
                     self._send_json(res, 200 if res.get("ok") else 400)
                     return
                 self._send_json({"ok": False, "error": f"Unknown ops_suite POST path: {path}"}, 404)

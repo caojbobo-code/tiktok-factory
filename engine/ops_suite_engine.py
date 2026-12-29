@@ -724,6 +724,7 @@ def get_m6_dshop_zalo_state() -> dict[str, Any]:
 # =============================================================================
 def get_suite_overview(force_refresh_ads: bool = False) -> dict[str, Any]:
     import c_shop_official_api as c_api
+    import d_shop_official_api as d_api
 
     m1 = get_m1_ads_state(force_refresh=force_refresh_ads)
     m2 = get_m2_affiliate_state()
@@ -733,13 +734,17 @@ def get_suite_overview(force_refresh_ads: bool = False) -> dict[str, Any]:
     m6 = get_m6_dshop_zalo_state()
     c_shop_dashboard = c_api.load_cached_c_shop_dashboard(max_age_s=180, force_refresh=force_refresh_ads)
     c_shop_api = c_shop_dashboard.get("api_status") or c_api.get_c_shop_api_status()
+    d_shop_dashboard = d_api.load_cached_d_shop_dashboard(max_age_s=180, force_refresh=force_refresh_ads)
+    d_shop_api = d_shop_dashboard.get("api_status") or d_api.get_d_shop_api_status()
     return {
         "ok": True,
-        "version": "2.2.0",
+        "version": "2.3.0",
         "updated_at_vn": _now_vn(),
         "c_shop_ads_blocked": True,
         "c_shop_api": c_shop_api,
         "c_shop_dashboard": c_shop_dashboard,
+        "d_shop_api": d_shop_api,
+        "d_shop_dashboard": d_shop_dashboard,
         "modules": {
             "m1_ads": m1,
             "m2_affiliate": m2,

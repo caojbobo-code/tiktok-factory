@@ -830,6 +830,89 @@
       </div>
     </section>
 
+    <!-- 2D. D-SHOP CROSS-BORDER OFFICIAL P0 LIVE STORE DATA PANEL (ALWAYS VISIBLE · B/C/D 3-SHOP CONSOLE) -->
+    <section class="panel" id="dshopApiPanel">
+      <div class="sec-head" style="flex-wrap:wrap;gap:8px">
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <span style="color:#f5d0fe;font-weight:700">🌏 D店跨境官方 API 实时店铺盘面 · jackcao（shop_id 7494941859874899251 · CNVNCBRELN9J）</span>
+          <span id="dApiP0Pill" class="badge-pill ok" style="font-size:11px;padding:2px 8px">P0 OMS: 加载中...</span>
+          <span id="dApiP1Pill" class="badge-pill" style="font-size:11px;padding:2px 8px;border-color:rgba(251,191,36,.45);color:#fde68a">P1 广告: 申请中</span>
+          <span id="dApiP2Pill" class="badge-pill" style="font-size:11px;padding:2px 8px;border-color:rgba(96,165,250,.45);color:#93c5fd">P2 发片: 申请中</span>
+        </div>
+        <div class="row" style="gap:6px">
+          <span id="dApiUpdatedAt" style="font-size:11px;color:var(--muted)">同步中...</span>
+          <button class="sec" onclick="loadDShopDashboard(true)" style="padding:4px 10px;font-size:11.5px;border-color:rgba(216,180,254,.5);color:#e9d5ff">🔄 刷新D店数据</button>
+          <a href="https://jackcao.vnoms88.cfd/" target="_blank" class="sec" style="padding:4px 10px;font-size:11.5px;text-decoration:none;border-color:rgba(96,165,250,.45);color:#93c5fd">🌐 D店官网 ↗</a>
+          <a href="https://vnoms88.cfd/#/shops" target="_blank" class="sec" style="padding:4px 10px;font-size:11.5px;text-decoration:none;border-color:rgba(52,211,153,.45);color:#6ee7b7">🖨️ DDingERP Pro 三店打单 ↗</a>
+        </div>
+      </div>
+
+      <div class="kpi-row4" style="margin-bottom:10px">
+        <div class="kpi-box">
+          <span>D店今日订单 & GMV (官方 P0)</span>
+          <b id="dApiTodayOrders" style="color:#34d399">--</b>
+          <small id="dApiTodaySub">GMV -- · 取消 0 单</small>
+        </div>
+        <div class="kpi-box">
+          <span>D店近 7 天 & 待发货队列</span>
+          <b id="dApi7dOrders" style="color:#60a5fa">--</b>
+          <small id="dApi7dSub">7日GMV -- · 待发货 0 单</small>
+        </div>
+        <div class="kpi-box">
+          <span>跨境在售商品 & 实时总库存</span>
+          <b id="dApiStockTotal" style="color:#f472b6">--</b>
+          <small id="dApiWhSub">默认仓 VN-01 Unitown (4仓启用)</small>
+        </div>
+        <div class="kpi-box">
+          <span>历史累计单量 & 永久自动续期</span>
+          <b id="dApiAllOrders" style="color:#fbbf24">--</b>
+          <small id="dApiTokenSub">刷新钥匙有效至 2125 年 · 自动续期</small>
+        </div>
+      </div>
+
+      <div class="suite-grid2">
+        <div style="overflow-x:auto;border:1px solid var(--border);border-radius:9px;background:#090d16">
+          <div style="padding:7px 9px;font-weight:700;color:#e9d5ff;border-bottom:1px solid var(--border);display:flex;justify-content:space-between">
+            <span>📦 D店跨境在售商品与库存 (jackcao)</span>
+            <span id="dApiProdSrc" style="font-size:11px;font-weight:400;color:var(--muted)">--</span>
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:11.5px;text-align:left">
+            <thead>
+              <tr style="border-bottom:1px solid var(--border);color:#94a3b8;background:rgba(255,255,255,.02)">
+                <th style="padding:6px 8px">商品 / PID</th>
+                <th style="padding:6px 8px;text-align:right">库存</th>
+                <th style="padding:6px 8px;text-align:right">售价区间</th>
+                <th style="padding:6px 8px">状态</th>
+              </tr>
+            </thead>
+            <tbody id="dApiProdTbody">
+              <tr><td colspan="4" style="padding:10px;color:var(--muted);text-align:center">正在从官方 P0 API 拉取 D 店商品...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="overflow-x:auto;border:1px solid var(--border);border-radius:9px;background:#090d16">
+          <div style="padding:7px 9px;font-weight:700;color:#6ee7b7;border-bottom:1px solid var(--border);display:flex;justify-content:space-between">
+            <span>🧾 D店近 7 天订单与一键打印官方 A6 面单</span>
+            <span id="dApiOrdSrc" style="font-size:11px;font-weight:400;color:var(--muted)">--</span>
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:11.5px;text-align:left">
+            <thead>
+              <tr style="border-bottom:1px solid var(--border);color:#94a3b8;background:rgba(255,255,255,.02)">
+                <th style="padding:6px 8px">时间 / 订单号</th>
+                <th style="padding:6px 8px">商品</th>
+                <th style="padding:6px 8px;text-align:right">金额</th>
+                <th style="padding:6px 8px">状态 / 面单</th>
+              </tr>
+            </thead>
+            <tbody id="dApiOrdTbody">
+              <tr><td colspan="4" style="padding:10px;color:var(--muted);text-align:center">正在从官方 P0 API 拉取 D 店近 7 天订单...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- 3. MIDDLE SPLIT: Dual-Mode Pre-Index Engine (Left) + Live Ops Terminal (Right) -->
     <div class="mid-split">
       <!-- Left Operational Card -->
@@ -2365,6 +2448,7 @@ async function loadOpsSuite(forceRefresh = false) {
     const capi = ov.c_shop_api || {};
     const cdash = ov.c_shop_dashboard || null;
     if (cdash) renderCShopDashboard(cdash);
+    if (ov.d_shop_dashboard) renderDShopDashboard(ov.d_shop_dashboard);
     const p0a = capi.p0_oms_erp || {}, p0b = capi.p0_shoppable_video || {}, p2c = capi.p2_video_publisher || {};
     const cBadge = document.getElementById("st-badge-capi");
     const cSub = document.getElementById("st-sub-capi");
@@ -2429,7 +2513,7 @@ function renderCShopDashboard(d) {
   const p0Pill = document.getElementById("cApiP0Pill");
   if (p0Pill) {
     if (d.official_p0_live) {
-      p0Pill.textContent = `P0 官方API直连中 · 剩${p0a.token_days_left ?? "--"}天`;
+      p0Pill.textContent = `P0 永久自动续期 (本轮余${p0a.token_days_left ?? "--"}天)`;
       p0Pill.className = "badge-pill ok";
     } else {
       p0Pill.textContent = "P0 越南/ERP已通 · 待同步本机Token";
@@ -2547,6 +2631,117 @@ async function fetchCShopLabel(pkgId) {
     window.open(url, "_blank");
   } else {
     alert("拉取官方 A6 面单失败：" + (r.message || r.error || JSON.stringify(r)));
+  }
+}
+
+function renderDShopDashboard(d) {
+  if (!d) return;
+  const st = d.api_status || {};
+  const p0 = st.p0_oms_erp || {}, p1 = st.p1_marketing_api || {}, p2 = st.p2_video_publisher || {};
+  const ord = d.orders || {}, td = ord.today || {}, d7 = ord.d7 || {}, ful = ord.fulfillment || {};
+  const prod = d.products || {}, whs = d.warehouses || [];
+
+  const p0Pill = document.getElementById("dApiP0Pill");
+  if (p0Pill) {
+    const yr = p0.refresh_token_valid_until_year || 2125;
+    p0Pill.textContent = d.official_p0_live
+      ? `P0 永久自动续期至${yr} (本轮余${p0.token_days_left ?? "--"}天 · ${p0.scopes_count || 25}权限)`
+      : "P0 待同步";
+  }
+  const p1Pill = document.getElementById("dApiP1Pill");
+  if (p1Pill) p1Pill.textContent = `P1 广告: ${p1.status || "申请中"}`;
+  const p2Pill = document.getElementById("dApiP2Pill");
+  if (p2Pill) p2Pill.textContent = `P2 发片: ${p2.status || "申请中"}`;
+  const updEl = document.getElementById("dApiUpdatedAt");
+  if (updEl) updEl.textContent = `更新 ${d.updated_at_vn || "--"}`;
+
+  const tEl = document.getElementById("dApiTodayOrders");
+  const tSub = document.getElementById("dApiTodaySub");
+  if (tEl) tEl.textContent = `${td.orders || 0} 单`;
+  if (tSub) tSub.textContent = `GMV ${_fmtVnd(td.gmv_vnd)} · 取消 ${td.cancelled || 0} 单`;
+
+  const d7El = document.getElementById("dApi7dOrders");
+  const d7Sub = document.getElementById("dApi7dSub");
+  if (d7El) d7El.textContent = `${d7.orders || 0} 单 · 待发 ${ful.pending_shipment || 0}`;
+  if (d7Sub) d7Sub.textContent = `7日GMV ${_fmtVnd(d7.gmv_vnd)} · 在途 ${ful.in_transit || 0} · 完结 ${ful.completed || 0}`;
+
+  const stkEl = document.getElementById("dApiStockTotal");
+  const whSub = document.getElementById("dApiWhSub");
+  if (stkEl) stkEl.textContent = `${prod.count || 0} 款 / ${(prod.total_stock || 0).toLocaleString()} 件`;
+  const defWh = whs.find(w => w.is_default) || whs[0] || {};
+  if (whSub) whSub.textContent = `主仓 ${defWh.name || "VN-01 Unitown"} · 共 ${whs.length || 1} 仓启用`;
+
+  const allEl = document.getElementById("dApiAllOrders");
+  const tokSub = document.getElementById("dApiTokenSub");
+  if (allEl) allEl.textContent = `累计 ${(ord.total_all_time || 0).toLocaleString()} 单`;
+  if (tokSub) tokSub.textContent = `永久刷新钥匙至 ${p0.refresh_token_valid_until_year || 2125} 年 · 自动续期不断线`;
+
+  const pSrc = document.getElementById("dApiProdSrc");
+  if (pSrc) pSrc.textContent = prod.live_from_api ? `来源：官方 P0 API 实时 (${prod.count || 0}款)` : "--";
+  const pTb = document.getElementById("dApiProdTbody");
+  if (pTb) {
+    const items = (prod.items || []).slice(0, 12);
+    if (!items.length) {
+      pTb.innerHTML = `<tr><td colspan="4" style="padding:10px;text-align:center;color:var(--muted)">暂无在售商品</td></tr>`;
+    } else {
+      pTb.innerHTML = items.map(it => {
+        const priceStr = (it.min_price_vnd || it.max_price_vnd)
+          ? `${Math.round((it.min_price_vnd||0)/1000)}K-${Math.round((it.max_price_vnd||0)/1000)}K₫`
+          : "--";
+        return `<tr style="border-bottom:1px solid rgba(148,163,184,.12)">
+          <td style="padding:6px 8px"><b>${escapeHtml(it.name || it.pid)}</b><br><span style="font-size:10.5px;color:var(--dim)">${escapeHtml(it.pid || "")} · ${it.sku_count||1} SKU</span></td>
+          <td style="padding:6px 8px;text-align:right;font-family:Consolas,monospace">${(Number(it.stock)||0).toLocaleString()}</td>
+          <td style="padding:6px 8px;text-align:right;font-family:Consolas,monospace;color:#6ee7b7">${escapeHtml(priceStr)}</td>
+          <td style="padding:6px 8px"><span class="suite-pill ok">${escapeHtml(it.status || "ACTIVATE")}</span></td>
+        </tr>`;
+      }).join("");
+    }
+  }
+
+  const oSrc = document.getElementById("dApiOrdSrc");
+  if (oSrc) oSrc.textContent = ord.live_from_api ? "来源：官方 P0 API 实时" : "--";
+  const oTb = document.getElementById("dApiOrdTbody");
+  if (oTb) {
+    const rords = ord.recent_orders || [];
+    if (!rords.length) {
+      oTb.innerHTML = `<tr><td colspan="4" style="padding:12px;text-align:center;color:#6ee7b7">✅ D店官方 P0 API 实时在线 · 近 7 天暂无新订单</td></tr>`;
+    } else {
+      oTb.innerHTML = rords.map(o => {
+        const lblBtn = o.package_id
+          ? `<button class="suite-btn-xs ok" onclick="fetchDShopLabel('${escapeHtml(o.package_id)}')">🖨️面单</button>`
+          : "";
+        return `<tr style="border-bottom:1px solid rgba(148,163,184,.12)">
+          <td style="padding:6px 8px;font-family:Consolas,monospace">${escapeHtml(o.create_time_vn||"")}<br><span style="font-size:10px;color:var(--dim)">${escapeHtml(o.order_id||"")}</span></td>
+          <td style="padding:6px 8px">${escapeHtml(o.first_item||"")} <span style="color:var(--dim)">×${o.item_count||1}</span></td>
+          <td style="padding:6px 8px;text-align:right;font-family:Consolas,monospace;color:#6ee7b7">${_fmtVnd(o.amount_vnd)}</td>
+          <td style="padding:6px 8px"><span class="suite-pill ok">${escapeHtml(o.status||"")}</span> ${lblBtn}</td>
+        </tr>`;
+      }).join("");
+    }
+  }
+}
+
+async function loadDShopDashboard(forceRefresh = false) {
+  try {
+    const d = await fetch(`/api/ops_suite/d_shop_api/dashboard${forceRefresh ? "?refresh=1" : ""}`).then(x => x.json());
+    renderDShopDashboard(d);
+  } catch (e) {
+    const u = document.getElementById("dApiUpdatedAt");
+    if (u) u.textContent = "加载失败: " + String(e);
+  }
+}
+
+async function fetchDShopLabel(pkgId) {
+  const r = await fetch("/api/ops_suite/d_shop_api/shipping_label", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ package_id: pkgId })
+  }).then(x => x.json());
+  const url = r && r.data && (r.data.doc_url || r.data.url);
+  if (r.ok && url) {
+    window.open(url, "_blank");
+  } else {
+    alert("拉取 D 店官方 A6 面单失败：" + (r.message || r.error || JSON.stringify(r)));
   }
 }
 

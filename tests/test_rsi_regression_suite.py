@@ -2758,6 +2758,34 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn("importCShopTokenJson", idx_src)
         self.assertNotIn("loadOpsSuiteOverview(", idx_src)
 
+    def test_84_d_shop_official_p0_api_dashboard_and_zero_secret_leak(self):
+        """2026-12-29 D-Shop (`jackcao`, 7494941859874899251) live P0 API dashboard on :8788 console:
+        1) `d_shop_official_api.get_d_shop_api_status()` returns masked readiness + ~100y refresh_token year & ZERO plaintext secrets.
+        2) `web/app.py` exposes `/api/ops_suite/d_shop_api/dashboard` & `/api/ops_suite/d_shop_api/shipping_label`.
+        3) `web/index.html` renders always-visible `#dshopApiPanel` alongside B & C shops."""
+        import d_shop_official_api as d_api
+
+        st = d_api.get_d_shop_api_status()
+        self.assertTrue(st["ok"])
+        self.assertEqual(st["shop_id"], "7494941859874899251")
+        self.assertEqual(st["shop_code"], "CNVNCBRELN9J")
+        self.assertTrue(st["p0_oms_erp"]["auto_refresh_enabled"])
+        raw_st = json.dumps(st, ensure_ascii=False)
+        sec = d_api.load_secrets()
+        app_sec = (((sec.get("p0_tiktok_shop_partner") or {}).get("apps") or {}).get("oms_erp") or {})
+        tok = app_sec.get("oauth_token") or {}
+        for leak_val in (app_sec.get("app_secret"), tok.get("access_token"), tok.get("refresh_token")):
+            if leak_val:
+                self.assertNotIn(str(leak_val), raw_st, "Plaintext D-shop secret leaked in get_d_shop_api_status()!")
+
+        app_src = (ROOT / "web" / "app.py").read_text(encoding="utf-8")
+        self.assertIn("/api/ops_suite/d_shop_api/dashboard", app_src)
+        self.assertIn("/api/ops_suite/d_shop_api/shipping_label", app_src)
+
+        idx_src = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="dshopApiPanel"', idx_src)
+        self.assertIn("renderDShopDashboard", idx_src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
