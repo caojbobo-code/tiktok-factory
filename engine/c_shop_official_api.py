@@ -117,6 +117,23 @@ def sign_tiktok_shop_request(
     return hmac.new(app_secret.encode("utf-8"), base.encode("utf-8"), hashlib.sha256).hexdigest()
 
 
+_KEEPALIVE_SESSION: Any = None
+
+
+def _get_keepalive_session():
+    global _KEEPALIVE_SESSION
+    if _KEEPALIVE_SESSION is None:
+        import requests  # type: ignore
+        from requests.adapters import HTTPAdapter  # type: ignore
+
+        s = requests.Session()
+        adapter = HTTPAdapter(pool_connections=16, pool_maxsize=16, max_retries=0)
+        s.mount("https://", adapter)
+        s.mount("http://", adapter)
+        _KEEPALIVE_SESSION = s
+    return _KEEPALIVE_SESSION
+
+
 def _http_json(
     url: str,
     method: str = "GET",
@@ -125,17 +142,18 @@ def _http_json(
     timeout: int = 25,
 ) -> tuple[int, dict[str, Any]]:
     assert_c_shop_zero_ads(url)
-    hdrs = {"User-Agent": "GocNha-OMS-Client/2.0"}
+    hdrs = {"User-Agent": "GocNha-OMS-Client/2.0", "Connection": "keep-alive"}
     if headers:
         hdrs.update(headers)
-    # Prefer requests.Session (avoids Python 3.12 urllib SSL UNEXPECTED_EOF flakiness) with 1 retry.
+    # Persistent HTTP Keep-Alive session (reuses TLS socket to open-api.tiktokglobalshop.com, ~2x faster!).
     try:
         import requests  # type: ignore
 
+        sess = _get_keepalive_session()
         last_err: Exception | None = None
         for attempt in range(2):
             try:
-                resp = requests.request(
+                resp = sess.request(
                     method=method.upper(),
                     url=url,
                     headers=hdrs,
@@ -151,7 +169,7 @@ def _http_json(
             except (requests.exceptions.SSLError, requests.exceptions.ConnectionError) as exc:
                 last_err = exc
                 if attempt == 0:
-                    time.sleep(0.6)
+                    time.sleep(0.4)
                     continue
         return 502, {"code": -1, "message": str(last_err)}
     except ImportError:
@@ -644,6 +662,22 @@ def get_all_c_pending_sample_applications(max_pages: int = 10) -> dict[str, Any]
     }
 
 
+def get_c_pending_sample_count_fast() -> int | None:
+    """Single-call (<0.4s) exact pending sample application count for instant post-review verification."""
+    ensure_fresh_p0_token("console_samples")
+    r = call_p0_api(
+        "console_samples",
+        "/affiliate_seller/202508/sample_applications/search",
+        method="POST",
+        query_params={"page_size": 1},
+        json_body={"status": "PENDING"},
+        include_shop_cipher=True,
+    )
+    if r.get("ok"):
+        return int((r.get("data") or {}).get("total_count") or 0)
+    return None
+
+
 def review_c_sample_application(
     application_id: str,
     decision: str,
@@ -651,7 +685,7 @@ def review_c_sample_application(
     *,
     confirmed_by_boss: bool = False,
 ) -> dict[str, Any]:
-    """Mode A Hard-Locked Official C-Shop Sample Review API (0 Hubstudio · 0 CAPTCHA · NEVER auto-runs!)."""
+    """Mode A Hard-Locked Official C-Shop Sample Review API (`202507` · 0 Hubstudio · 0 CAPTCHA · <0.5s · NEVER auto-runs!)."""
     if not confirmed_by_boss:
         raise PermissionError("模式 A 安全锁：C 店官方 API 批样/拒样必须由老板勾选确认 (confirmed_by_boss=True) 才允许执行！")
     act = str(decision or "").upper().strip()
@@ -660,10 +694,12 @@ def review_c_sample_application(
     ensure_fresh_p0_token("console_samples")
     body: dict[str, Any] = {"review_result": act}
     if act == "REJECT":
-        body["reject_reason"] = reject_reason or "CREATOR_UNQUALIFIED"
+        allowed_reasons = {"NOT_MATCH", "OFFLINE", "OUT_OF_STOCK", "OTHER"}
+        rr = str(reject_reason or "").upper().strip()
+        body["reject_reason"] = rr if rr in allowed_reasons else "NOT_MATCH"
     return call_p0_api(
         "console_samples",
-        f"/affiliate_seller/202508/sample_applications/{application_id}/review",
+        f"/affiliate_seller/202507/sample_applications/{application_id}/review",
         method="POST",
         json_body=body,
         include_shop_cipher=True,

@@ -2993,6 +2993,14 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertEqual(y_stage1_unauth["tier"], "YELLOW_REVIEW")
         self.assertEqual(y_stage1_unauth["red_flags"], [])
         self.assertGreaterEqual(y_stage1_unauth["breakdown"]["d2_video_sales"], 18)
+        # V4.3.1 Anti-Slider Lightning Engine checks: clean 9222 video channel + Official 202508 USD->VND conversion + TRUE 1-call `marketplace/find` (size: 20, query_type: 1) + 1-call pt=[5] fallback
+        self.assertEqual(sa._resolve_shop_runtime("b_shop", prefer_clean_video_port=True)[1], 9222)
+        self.assertEqual(sa._money_obj_to_vnd({"amount": "100", "currency": "USD"}), 2_550_000)
+        sa_src = (ROOT / "engine" / "sample_audit_v4.py").read_text(encoding="utf-8")
+        self.assertIn("videos_only ? [[5]]", sa_src)
+        self.assertIn("query_type: 1, pagination: {size: 20, page: 0}", sa_src)
+        self.assertNotIn("pagination: {size: 5, page: 0}", sa_src)
+        self.assertIn("OFFICIAL_TIKTOK_SHOP_P0_API_202507", sa_src)
 
         # 3) Web routing & standalone studio UI wiring
         app_src = (ROOT / "web" / "app.py").read_text(encoding="utf-8")
@@ -3034,6 +3042,15 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
 
         self.assertIn("_sync_stage1_via_b_official_p0_api", (ROOT / "engine" / "sample_audit_v4.py").read_text(encoding="utf-8"))
         self.assertIn("OFFICIAL_TIKTOK_SHOP_P0_API_202508", (ROOT / "engine" / "sample_audit_v4.py").read_text(encoding="utf-8"))
+        # Permanent regression locks (2026-12-29): Review endpoint MUST use `202507` + valid `NOT_MATCH` enum (never 202508 / CREATOR_UNQUALIFIED!)
+        b_api_src = (ROOT / "engine" / "b_shop_p0_official_api.py").read_text(encoding="utf-8")
+        c_api_src = (ROOT / "engine" / "c_shop_official_api.py").read_text(encoding="utf-8")
+        self.assertIn("/affiliate_seller/202507/sample_applications/{application_id}/review", b_api_src)
+        self.assertIn("/affiliate_seller/202507/sample_applications/{application_id}/review", c_api_src)
+        self.assertNotIn("202508/sample_applications/{application_id}/review", b_api_src)
+        self.assertNotIn("202508/sample_applications/{application_id}/review", c_api_src)
+        self.assertNotIn("CREATOR_UNQUALIFIED", b_api_src)
+        self.assertNotIn("CREATOR_UNQUALIFIED", c_api_src)
         self.assertIn("/api/ops_suite/b_shop_p0/dashboard", (ROOT / "web" / "app.py").read_text(encoding="utf-8"))
         idx_src = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
         self.assertIn('id="bshopP0SubPanel"', idx_src)

@@ -19,6 +19,7 @@ Boss Directive (2026-12-29 · Mode A Semi-Auto Rollout):
 """
 from __future__ import annotations
 
+import concurrent.futures
 import json
 import os
 import re
@@ -49,6 +50,8 @@ CONFIG_PATH = CFG / "sample_audit_v4_config.json"
 SNAPSHOT_PATH = CFG / "sample_audit_v4_snapshot.json"
 DECISIONS_LOG_PATH = CFG / "sample_audit_v4_decisions_log.json"
 MEDIA_ROOT = CFG / "sample_audit_v4_media"
+SHARED_VIDEO_CACHE_PATH = MEDIA_ROOT / "_shared_creator_videos.json"
+USD_TO_VND = 25500.0
 
 _LOCK = threading.Lock()
 _SYNC_STATE: dict[str, Any] = {
@@ -739,13 +742,30 @@ def _download_and_strip_video(play_url: str, shop_key: str, handle: str, vidx: i
     }
 
 
-def _resolve_shop_runtime(shop_key: str) -> tuple[str, int, bool]:
-    """Return `(shop_id, cdp_port, is_c_shop)` cleanly; for B-shop, auto-fallback to 9222 when 9223 is busy with outreach."""
+def _load_shared_video_cache() -> dict[str, Any]:
+    return _load_json(SHARED_VIDEO_CACHE_PATH, {}) or {}
+
+
+def _save_shared_video_cache(cache: dict[str, Any]) -> None:
+    MEDIA_ROOT.mkdir(parents=True, exist_ok=True)
+    _save_json(SHARED_VIDEO_CACHE_PATH, cache)
+
+
+def _resolve_shop_runtime(shop_key: str, *, prefer_clean_video_port: bool = False) -> tuple[str, int, bool]:
+    """Return `(shop_id, cdp_port, is_c_shop)`.
+    V4.3 Anti-Slider Rule: For video fetching (`prefer_clean_video_port=True`), prefer Chrome `9222` (ZERO outreach heat!)
+    over hot `9223` (which runs 2,000+/day outreach waves) to cut slider triggers by ~4x!"""
     if shop_key == "c_shop":
         import gncn_affiliate_and_zalo_outreach as gncn
-        port = gncn.detect_hubstudio_cdp_port()
-        return C_SHOP_ID, int(port), True
-    if (CFG / ".cdp9223.lock").exists():
+        try:
+            port = gncn.detect_hubstudio_cdp_port()
+            return C_SHOP_ID, int(port), True
+        except Exception:
+            if prefer_clean_video_port:
+                # Public creator marketplace videos can be queried cleanly via 9222 without touching any C-shop ads!
+                return B_SHOP_ID, 9222, False
+            raise
+    if prefer_clean_video_port or (CFG / ".cdp9223.lock").exists():
         return B_SHOP_ID, 9222, False
     return B_SHOP_ID, 9223, False
 
@@ -778,13 +798,51 @@ def _persist_shop_snapshot(
     return summary
 
 
+def _money_obj_to_vnd(obj: Any) -> int:
+    """Convert Official API money dict `{"amount": "488.84", "currency": "USD"}` or VND string to integer VND."""
+    if not isinstance(obj, dict):
+        return _parse_money_vnd(obj)
+    try:
+        amt = float(str(obj.get("amount") or "0").replace(",", "").strip())
+    except Exception:
+        return 0
+    if amt <= 0:
+        return 0
+    cur = str(obj.get("currency") or "VND").upper().strip()
+    if cur == "USD":
+        return int(round(amt * USD_TO_VND))
+    return int(round(amt))
+
+
+def _enrich_creator_via_official_202508(shop_key: str, creator_open_id: str) -> dict[str, Any] | None:
+    """ZERO-CAPTCHA Official `GET /affiliate_seller/202508/marketplace_creators/{creator_open_id}` (~0.3s)."""
+    if not creator_open_id:
+        return None
+    try:
+        if shop_key == "c_shop":
+            import c_shop_official_api as c_p0
+            r = c_p0.call_p0_api("console_samples", f"/affiliate_seller/202508/marketplace_creators/{creator_open_id}", method="GET", include_shop_cipher=True)
+        else:
+            import b_shop_p0_official_api as b_p0
+            r = b_p0.call_b_p0_api(f"/affiliate_seller/202508/marketplace_creators/{creator_open_id}", method="GET", include_shop_cipher=True)
+        if not r.get("ok"):
+            return None
+        return (r.get("data") or {}).get("creator") or None
+    except Exception:
+        return None
+
+
 def _sync_stage1_via_official_p0_api(
     shop_key: str,
     prev_by_handle: dict[str, dict[str, Any]],
     cfg: dict[str, Any],
     max_creators: int = 150,
 ) -> tuple[dict[str, dict[str, Any]], list[str], int] | None:
-    """ZERO-CAPTCHA Stage 1 for BOTH B-shop & C-shop via isolated Official P0 APIs (202508, ZERO Hubstudio/Ads!)."""
+    """ZERO-CAPTCHA Stage 1 for BOTH B-shop & C-shop via Official P0 APIs (202508, ZERO Hubstudio/Ads!):
+    1) Fetches ALL pending sample applications (`sample_applications/search`).
+    2) Enriches every un-enriched applicant in 8 parallel threads via `GET /marketplace_creators/{creator_open_id}`
+       (ZERO CAPTCHA! Gives real video_gmv, live_gmv, units_sold, video_gpm, ec_video_count, categories, bio!).
+    3) Reuses shared cross-shop video cache so previously fetched videos appear in 0.00s!"""
     try:
         if shop_key == "c_shop":
             import c_shop_official_api as c_p0
@@ -807,6 +865,7 @@ def _sync_stage1_via_official_p0_api(
     except Exception:
         return None
 
+    shared_cache = _load_shared_video_cache()
     grouped: dict[str, list[dict[str, Any]]] = {}
     ordered_hks: list[str] = []
     for a in raw_apps:
@@ -822,6 +881,29 @@ def _sync_stage1_via_official_p0_api(
             ordered_hks.append(hk)
         grouped[hk].append(a)
 
+    # 8-thread parallel ZERO-CAPTCHA Official Creator Detail enrichment for all un-enriched applicants!
+    need_enrich: list[tuple[str, str]] = []
+    for hk in ordered_hks:
+        prev_rec = prev_by_handle.get(hk) or {}
+        if prev_rec.get("official_profile_enriched") and (prev_rec.get("ec_video_publish_cnt_30d") or prev_rec.get("units_sold")):
+            continue
+        coid = str(((grouped[hk][0].get("creator") or {}).get("creator_open_id")) or "").strip()
+        if coid:
+            need_enrich.append((hk, coid))
+
+    official_details: dict[str, dict[str, Any]] = {}
+    if need_enrich:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+            futs = {pool.submit(_enrich_creator_via_official_202508, shop_key, coid): hk for hk, coid in need_enrich}
+            for fut in concurrent.futures.as_completed(futs):
+                hk = futs[fut]
+                try:
+                    det = fut.result()
+                    if det:
+                        official_details[hk] = det
+                except Exception:
+                    pass
+
     known_pids = {
         "1739046218178463118", "1739227277968115086", "1739046694427854222",
         "1739046736000812430", "1739046797641680270", "1739412889486132622",
@@ -835,17 +917,36 @@ def _sync_stage1_via_official_p0_api(
         a0 = items[0]
         cr = a0.get("creator") or {}
         pr = a0.get("product") or {}
+        det = official_details.get(hk) or {}
+        sc_rec = shared_cache.get(hk) or {}
         handle = str(cr.get("username") or hk).strip().lstrip("@")
         prev_rec = prev_by_handle.get(hk) or {}
-        has_prev_deep = bool(prev_rec.get("deep_audited") and (prev_rec.get("videos") or prev_rec.get("profile_fetched")))
+        cached_vids = list(prev_rec.get("videos") or sc_rec.get("videos") or [])
+        has_prev_deep = bool((prev_rec.get("deep_audited") or sc_rec.get("videos")) and (cached_vids or prev_rec.get("profile_fetched")))
 
         lvl_raw = str(cr.get("creator_level") or "")
         m_lvl = re.search(r"(\d+)", lvl_raw)
-        lvl_int = int(m_lvl.group(1)) if m_lvl else _to_int(prev_rec.get("level"), 0)
+        lvl_int = _to_int(det.get("creator_level"), int(m_lvl.group(1)) if m_lvl else _to_int(prev_rec.get("level"), 0))
 
         req_pid = str(pr.get("id") or "")
         req_title = str(pr.get("title") or "") or _guess_sku_name_from_pid(req_pid)
-        gmv_amt = _parse_money_vnd((cr.get("gmv") or {}).get("amount")) or int(prev_rec.get("total_gmv_vnd") or 0)
+        gmv_amt = _money_obj_to_vnd(det.get("gmv")) or _parse_money_vnd((cr.get("gmv") or {}).get("amount")) or int(prev_rec.get("total_gmv_vnd") or 0)
+        vid_gmv = _money_obj_to_vnd(det.get("video_gmv")) or int(prev_rec.get("video_gmv_vnd") or 0)
+        live_gmv = int(prev_rec.get("live_gmv_vnd") or 0)
+        # Compute live_gmv from content_gmv_distribution if Official 202508 returned it!
+        for dist in (det.get("content_gmv_distribution") or []):
+            if str(dist.get("content_type") or "").lower() == "live_gmv":
+                try:
+                    live_gmv = int(round(gmv_amt * float(dist.get("value") or 0)))
+                except Exception:
+                    pass
+        if live_gmv == 0 and gmv_amt > vid_gmv and vid_gmv > 0:
+            live_gmv = max(0, gmv_amt - vid_gmv)
+        vid_gpm = _money_obj_to_vnd(det.get("video_gpm") or det.get("gpm")) or int(prev_rec.get("ec_video_gpm_vnd") or 0)
+        units_s = _to_int(det.get("units_sold"), prev_rec.get("units_sold"))
+        ec_pub = _to_int(det.get("ec_video_count"), prev_rec.get("ec_video_publish_cnt_30d"))
+        med_vw = _to_int(det.get("avg_ec_video_play_count"), _to_int(cr.get("ec_video_view"), prev_rec.get("ec_video_med_view_cnt")))
+
         ful_raw = cr.get("fulfillment_percentage")
         ful_pct = _parse_fulfillment_pct(None, ful_raw)
         if ful_pct is None or (ful_pct == 0.0 and str(ful_raw or "").strip() in ("", "0")):
@@ -855,36 +956,38 @@ def _sync_stage1_via_official_p0_api(
         base_rec = {
             "group_id": str(prev_rec.get("group_id") or (app_ids[0] if app_ids else "")),
             "application_ids": app_ids,
+            "creator_open_id": str(cr.get("creator_open_id") or prev_rec.get("creator_open_id") or ""),
             "official_p0_api": True,
+            "official_profile_enriched": bool(det or prev_rec.get("official_profile_enriched")),
             "shop_key": shop_key,
             "shop_id": target_shop_id,
             "handle": handle,
-            "nickname": str(cr.get("nickname") or prev_rec.get("nickname") or handle),
-            "creator_oec_id": str(prev_rec.get("creator_oec_id") or ""),
-            "avatar_url": str(cr.get("avatar_url") or prev_rec.get("avatar_url") or ""),
-            "bio": str(prev_rec.get("bio") or ""),
+            "nickname": str(det.get("nickname") or cr.get("nickname") or prev_rec.get("nickname") or handle),
+            "creator_oec_id": str(prev_rec.get("creator_oec_id") or sc_rec.get("creator_oec_id") or ""),
+            "avatar_url": str((det.get("avatar") or {}).get("url") or cr.get("avatar_url") or prev_rec.get("avatar_url") or ""),
+            "bio": str(det.get("bio_description") or prev_rec.get("bio") or "")[:160],
             "level": lvl_int,
-            "followers": _to_int(cr.get("follower_count"), prev_rec.get("followers")),
-            "mcn_name": str(prev_rec.get("mcn_name") or ""),
+            "followers": _to_int(det.get("follower_count"), _to_int(cr.get("follower_count"), prev_rec.get("followers"))),
+            "mcn_name": str(prev_rec.get("mcn_name") or sc_rec.get("mcn_name") or ""),
             "categories": list(prev_rec.get("categories") or []),
             "requested_product_id": req_pid,
             "requested_product_title": _guess_sku_name_from_pid(req_pid) if req_pid in known_pids else req_title,
             "requested_product_img": str(pr.get("sku_image_url") or prev_rec.get("requested_product_img") or ""),
             "request_count": len(items),
             "total_gmv_vnd": gmv_amt,
-            "video_gmv_vnd": int(prev_rec.get("video_gmv_vnd") or 0),
-            "live_gmv_vnd": int(prev_rec.get("live_gmv_vnd") or 0),
-            "ec_video_gpm_vnd": int(prev_rec.get("ec_video_gpm_vnd") or 0),
-            "units_sold": int(prev_rec.get("units_sold") or 0),
+            "video_gmv_vnd": vid_gmv,
+            "live_gmv_vnd": live_gmv,
+            "ec_video_gpm_vnd": vid_gpm,
+            "units_sold": units_s,
             "fulfillment_rate_pct": ful_pct,
-            "sample_credit_total_score": int(prev_rec.get("sample_credit_total_score") or 0),
-            "sample_credit_content_quality_score": int(prev_rec.get("sample_credit_content_quality_score") or 0),
+            "sample_credit_total_score": int(prev_rec.get("sample_credit_total_score") or sc_rec.get("sample_credit_total_score") or 0),
+            "sample_credit_content_quality_score": int(prev_rec.get("sample_credit_content_quality_score") or sc_rec.get("sample_credit_content_quality_score") or 0),
             "sample_credit_sales_ability_score": int(prev_rec.get("sample_credit_sales_ability_score") or 0),
             "sample_credit_fulfillment_score": int(prev_rec.get("sample_credit_fulfillment_score") or 0),
-            "ec_video_publish_cnt_30d": int(prev_rec.get("ec_video_publish_cnt_30d") or 0),
-            "video_publish_cnt_30d": int(prev_rec.get("video_publish_cnt_30d") or 0),
-            "ec_video_med_view_cnt": _to_int(cr.get("ec_video_view"), prev_rec.get("ec_video_med_view_cnt")),
-            "videos": list(prev_rec.get("videos") or []),
+            "ec_video_publish_cnt_30d": ec_pub,
+            "video_publish_cnt_30d": ec_pub or int(prev_rec.get("video_publish_cnt_30d") or 0),
+            "ec_video_med_view_cnt": med_vw,
+            "videos": cached_vids,
             "deep_audited": has_prev_deep,
             "profile_fetched": bool(prev_rec.get("profile_fetched") or has_prev_deep),
         }
@@ -941,13 +1044,16 @@ def sync_pending_samples(
 
     try:
         # ZERO-CAPTCHA Official P0 API Fast Path for BOTH B-shop & C-shop (works even when Hubstudio is CLOSED!)
+        api_stage1_map: dict[str, dict[str, Any]] | None = None
+        api_ordered_handles: list[str] = []
+        api_total_count: int = 0
         if shop_key in ("b_shop", "c_shop"):
             api_s1 = _sync_stage1_via_official_p0_api(shop_key, prev_by_handle, cfg, max_creators=max_creators)
             if api_s1 is not None:
-                api_map, api_handles, api_total = api_s1
-                api_sum = _persist_shop_snapshot(shop_key, shop_id, api_total, list(api_map.values()), cfg)
+                api_stage1_map, api_ordered_handles, api_total_count = api_s1
+                api_sum = _persist_shop_snapshot(shop_key, shop_id, api_total_count, list(api_stage1_map.values()), cfg)
                 print(
-                    f"[STAGE 1 OFFICIAL P0 API] 0-CAPTCHA pulled ALL {len(api_map)} unique creators ({api_total} pending apps) for {shop_key}! "
+                    f"[STAGE 1 OFFICIAL P0 API] 0-CAPTCHA pulled ALL {len(api_stage1_map)} unique creators ({api_total_count} pending apps) for {shop_key}! "
                     f"(🟢{api_sum['green_count']} 🟡{api_sum['yellow_count']} 🔴{api_sum['red_count']})",
                     flush=True,
                 )
@@ -955,25 +1061,24 @@ def sync_pending_samples(
                     _SYNC_STATE.update({
                         "running": False,
                         "finished_at_vn": _now_vn(),
-                        "message": f"官方 P0 API 秒级同步完成！0滑块拉回 {shop_key} 全部 {len(api_map)} 位（{api_total} 条待审：🟢{api_sum['green_count']} / 🟡{api_sum['yellow_count']} / 🔴{api_sum['red_count']}）",
+                        "message": f"官方 P0 API 秒级同步完成！0滑块拉回 {shop_key} 全部 {len(api_stage1_map)} 位（{api_total_count} 条待审：🟢{api_sum['green_count']} / 🟡{api_sum['yellow_count']} / 🔴{api_sum['red_count']}）",
                     })
                     return {
                         "ok": True,
                         "via": "OFFICIAL_TIKTOK_SHOP_P0_API_202508",
                         "shop_key": shop_key,
-                        "total_api": api_total,
+                        "total_api": api_total_count,
                         "summary": api_sum,
-                        "synced_count": len(api_map),
+                        "synced_count": len(api_stage1_map),
                     }
-                for hk, rec in api_map.items():
+                for hk, rec in api_stage1_map.items():
                     prev_by_handle[hk] = rec
 
-        # Only resolve CDP browser port when entering browser Stage 2 (so C-shop Stage-1 works even when Hubstudio is closed!)
+        # Only resolve CDP browser port when entering browser Stage 2 (prefer CLEAN 9222 with ZERO outreach heat!)
         try:
-            shop_id, cdp_port, is_c = _resolve_shop_runtime(shop_key)
+            browser_shop_id, cdp_port, is_c = _resolve_shop_runtime(shop_key, prefer_clean_video_port=True)
         except Exception as _cdp_exc:
             if shop_key in ("b_shop", "c_shop") and prev_by_handle:
-                # Official Stage 1 already succeeded and saved all pending applicants; return gracefully if Hubstudio is closed!
                 s_now = _load_json(SNAPSHOT_PATH, {"shops": {}}) or {"shops": {}}
                 s_rec = (s_now.get("shops") or {}).get(shop_key) or {}
                 _SYNC_STATE.update({
@@ -990,8 +1095,9 @@ def sync_pending_samples(
                     "synced_count": s_rec.get("synced_count", 0),
                 }
             raise _cdp_exc
-        sample_url = f"https://seller-vn.tiktok.com/affiliate/sample/sample-request?shop_region=VN&shop_id={shop_id}"
-        aff_home_url = f"https://affiliate.tiktok.com/affiliate/assets/quota/overview?shop_region=VN&shop_id={shop_id}"
+
+        sample_url = f"https://seller-vn.tiktok.com/affiliate/sample/sample-request?shop_region=VN&shop_id={browser_shop_id}"
+        aff_home_url = f"https://affiliate.tiktok.com/affiliate/assets/quota/overview?shop_region=VN&shop_id={browser_shop_id}"
         if is_c:
             gncn.assert_safe_url(sample_url)
             gncn.assert_safe_url(aff_home_url)
@@ -1004,180 +1110,183 @@ def sync_pending_samples(
                 br = pw.chromium.connect_over_cdp(f"http://127.0.0.1:{cdp_port}", timeout=15000)
                 ctx = br.contexts[0]
                 pg = ctx.new_page()
-                group_reqs: list[tuple[str, dict]] = []
-                group_resps: list[dict] = []
-
-                def on_resp(resp):
-                    if "affiliate/sample/group/list" in resp.url and resp.request.method == "POST" and resp.status == 200:
-                        try:
-                            group_reqs.append((resp.url, json.loads(resp.request.post_data or "{}")))
-                            group_resps.append(resp.json())
-                        except Exception:
-                            pass
-
-                pg.on("response", on_resp)
                 try:
-                    pg.goto(sample_url, wait_until="domcontentloaded", timeout=45000)
-                    if is_c:
-                        gncn.assert_safe_url(pg.url)
-                    t0 = time.time()
-                    while time.time() - t0 < 18.0:
-                        if group_resps:
-                            pg.wait_for_timeout(1200)
-                            break
-                        pg.wait_for_timeout(400)
+                    # V4.3 LIGHTNING SKIP: When Official P0 API ALREADY delivered 100% of Stage 1,
+                    # skip slow `seller-vn.tiktok.com/affiliate/sample/sample-request` completely and jump straight to Stage 2!
+                    if api_stage1_map is not None:
+                        stage1_map = api_stage1_map
+                        ordered_handles = api_ordered_handles
+                        total_api = api_total_count
+                    else:
+                        group_reqs: list[tuple[str, dict]] = []
+                        group_resps: list[dict] = []
 
-                    if has_captcha(pg):
-                        raise RuntimeError("样品页触发滑块验证，已安全停手（0 绕过）")
+                        def on_resp(resp):
+                            if "affiliate/sample/group/list" in resp.url and resp.request.method == "POST" and resp.status == 200:
+                                try:
+                                    group_reqs.append((resp.url, json.loads(resp.request.post_data or "{}")))
+                                    group_resps.append(resp.json())
+                                except Exception:
+                                    pass
 
-                    # Direct same-origin fallback if passive listener missed initial group/list call
-                    if not group_resps:
-                        direct_res = pg.evaluate(
-                            """async (sid) => {
-                                const u = `/api/v1/affiliate/sample/group/list?locale=zh-CN&language=zh-CN&oec_seller_id=${sid}&shop_region=VN&aid=4068&app_name=i18n_ecom_shop`;
-                                const body = {tab: 10, cur_page: 1, page_size: 50, search_params: [{search_key: 1, search_type: 2, value: ""}], order_params: [{order_key: 1, order_type: 2}]};
-                                const r = await fetch(u, {method:'POST', credentials:'include', headers:{'content-type':'application/json'}, body: JSON.stringify(body)});
-                                return {url: location.origin + u, body, json: await r.json()};
-                            }""",
-                            shop_id,
-                        )
-                        if direct_res and isinstance(direct_res.get("json"), dict) and direct_res["json"].get("agg_info") is not None:
-                            group_reqs.append((direct_res["url"], direct_res["body"]))
-                            group_resps.append(direct_res["json"])
-
-                    if not group_resps:
-                        raise RuntimeError("未捕获到待审样品列表接口，请确认浏览器已登录该店铺后台")
-
-                    all_groups: list[dict[str, Any]] = []
-                    seen_gids: set[str] = set()
-
-                    def _ingest(arr):
-                        for g in (arr or []):
-                            ag = g.get("apply_group") or {}
-                            gid = str(ag.get("group_id") or "")
-                            if gid and gid not in seen_gids:
-                                seen_gids.add(gid)
-                                all_groups.append(g)
-
-                    _ingest(group_resps[0].get("agg_info"))
-                    total_api = _to_int(group_resps[0].get("total_count"), len(all_groups))
-                    has_more = bool(group_resps[0].get("has_more"))
-                    g_url, g_base = group_reqs[0]
-                    cur_pg = 2
-                    while (has_more or len(all_groups) < total_api) and len(all_groups) < max_creators and cur_pg <= 12:
-                        q_body = json.loads(json.dumps(g_base))
-                        q_body["cur_page"] = cur_pg
-                        q_body["page_size"] = 50
-                        rj = pg.evaluate(
-                            """async ([u, body]) => {
-                                const r = await fetch(u, {method:'POST', credentials:'include', headers:{'content-type':'application/json'}, body: JSON.stringify(body)});
-                                return await r.json();
-                            }""",
-                            [g_url, q_body],
-                        )
-                        before_n = len(all_groups)
-                        _ingest((rj or {}).get("agg_info"))
-                        if len(all_groups) == before_n:
-                            break
-                        has_more = bool((rj or {}).get("has_more"))
-                        cur_pg += 1
-
-                    # ---------------- STAGE 1: BUILD & PERSIST ALL PENDING APPLICANTS IMMEDIATELY! ----------------
-                    targets = all_groups[:max_creators]
-                    stage1_map: dict[str, dict[str, Any]] = {}
-                    ordered_handles: list[str] = []
-                    for g in targets:
-                        ag = g.get("apply_group") or {}
-                        ci = ag.get("creator_info") or {}
-                        handle = str(ci.get("name") or "").strip().lstrip("@")
-                        if not handle:
-                            continue
-                        hk = handle.lower()
-                        req_prods = ag.get("product_infos") or ag.get("apply_infos") or g.get("apply_infos") or []
-                        req_title, req_pid, req_img = "", "", ""
-                        if isinstance(req_prods, list) and req_prods:
-                            p0 = req_prods[0] or {}
-                            req_title = str(p0.get("product_name") or p0.get("title") or p0.get("name") or "")
-                            req_pid = str(p0.get("product_id") or "")
-                            req_img = str(p0.get("product_img") or p0.get("image") or "")
-                        if not req_img and isinstance(ag.get("sku_images"), list) and ag["sku_images"]:
-                            im0 = ag["sku_images"][0]
-                            req_img = str(im0.get("url") if isinstance(im0, dict) else im0)
-                        if not req_pid:
-                            m_pid = re.search(r"173\d{16}", json.dumps(g, ensure_ascii=False))
-                            if m_pid:
-                                req_pid = m_pid.group(0)
-
-                        known_oid = ""
-                        for _ck in ("creator_oec_id", "creator_oecuid", "oec_id", "creator_id", "group_id"):
-                            _cv = str(ci.get(_ck) or ag.get(_ck) or "").strip()
-                            if len(_cv) >= 15 and _cv.isdigit():
-                                known_oid = _cv
+                        pg.on("response", on_resp)
+                        pg.goto(sample_url, wait_until="domcontentloaded", timeout=45000)
+                        if is_c:
+                            gncn.assert_safe_url(pg.url)
+                        t0 = time.time()
+                        while time.time() - t0 < 18.0:
+                            if group_resps:
+                                pg.wait_for_timeout(1200)
                                 break
+                            pg.wait_for_timeout(400)
 
-                        prev_rec = prev_by_handle.get(hk) or {}
-                        has_prev_deep = bool(prev_rec.get("deep_audited") and (prev_rec.get("videos") or prev_rec.get("profile_fetched")))
+                        if has_captcha(pg):
+                            raise RuntimeError("样品页触发滑块验证，已安全停手（0 绕过）")
 
-                        base_rec = {
-                            "group_id": str(ag.get("group_id") or ""),
-                            "application_ids": list(prev_rec.get("application_ids") or []),
-                            "official_p0_api": bool(prev_rec.get("official_p0_api")),
-                            "shop_key": shop_key,
-                            "shop_id": shop_id,
-                            "handle": handle,
-                            "nickname": str(ci.get("nick_name") or prev_rec.get("nickname") or handle),
-                            "creator_oec_id": known_oid or str(prev_rec.get("creator_oec_id") or ""),
-                            "avatar_url": str(ci.get("avatar_url") or prev_rec.get("avatar_url") or ""),
-                            "bio": str(prev_rec.get("bio") or ""),
-                            "level": _to_int(ci.get("ecom_level"), prev_rec.get("level")),
-                            "followers": _to_int(ci.get("follower_num"), prev_rec.get("followers")),
-                            "mcn_name": str(prev_rec.get("mcn_name") or ""),
-                            "categories": list(prev_rec.get("categories") or ([str(ci.get("category_name"))] if ci.get("category_name") else [])),
-                            "requested_product_id": req_pid,
-                            "requested_product_title": req_title or _guess_sku_name_from_pid(req_pid),
-                            "requested_product_img": req_img,
-                            "request_count": _to_int(ag.get("apply_cnt"), 1) or 1,
-                            "total_gmv_vnd": _parse_money_vnd(ci.get("gmv")) or int(prev_rec.get("total_gmv_vnd") or 0),
-                            "video_gmv_vnd": int(prev_rec.get("video_gmv_vnd") or 0),
-                            "live_gmv_vnd": int(prev_rec.get("live_gmv_vnd") or 0),
-                            "ec_video_gpm_vnd": int(prev_rec.get("ec_video_gpm_vnd") or 0),
-                            "units_sold": _to_int(ci.get("item_sold"), prev_rec.get("units_sold")),
-                            "fulfillment_rate_pct": _parse_fulfillment_pct(ci.get("fulfillment_rate"), prev_rec.get("fulfillment_rate_pct")),
-                            "sample_credit_total_score": _to_int(ci.get("credit_score_overall"), prev_rec.get("sample_credit_total_score")),
-                            "sample_credit_content_quality_score": int(prev_rec.get("sample_credit_content_quality_score") or 0),
-                            "sample_credit_sales_ability_score": int(prev_rec.get("sample_credit_sales_ability_score") or 0),
-                            "sample_credit_fulfillment_score": int(prev_rec.get("sample_credit_fulfillment_score") or 0),
-                            "ec_video_publish_cnt_30d": int(prev_rec.get("ec_video_publish_cnt_30d") or 0),
-                            "video_publish_cnt_30d": int(prev_rec.get("video_publish_cnt_30d") or 0),
-                            "ec_video_med_view_cnt": _to_int(ci.get("content_video_views"), prev_rec.get("ec_video_med_view_cnt")),
-                            "videos": list(prev_rec.get("videos") or []),
-                            "deep_audited": has_prev_deep,
-                            "profile_fetched": bool(prev_rec.get("profile_fetched") or has_prev_deep),
-                        }
-                        scored1 = score_applicant_v4(base_rec, cfg)
-                        stage1_map[hk] = scored1
-                        ordered_handles.append(hk)
+                        if not group_resps:
+                            direct_res = pg.evaluate(
+                                """async (sid) => {
+                                    const u = `/api/v1/affiliate/sample/group/list?locale=zh-CN&language=zh-CN&oec_seller_id=${sid}&shop_region=VN&aid=4068&app_name=i18n_ecom_shop`;
+                                    const body = {tab: 10, cur_page: 1, page_size: 50, search_params: [{search_key: 1, search_type: 2, value: ""}], order_params: [{order_key: 1, order_type: 2}]};
+                                    const r = await fetch(u, {method:'POST', credentials:'include', headers:{'content-type':'application/json'}, body: JSON.stringify(body)});
+                                    return {url: location.origin + u, body, json: await r.json()};
+                                }""",
+                                browser_shop_id,
+                            )
+                            if direct_res and isinstance(direct_res.get("json"), dict) and direct_res["json"].get("agg_info") is not None:
+                                group_reqs.append((direct_res["url"], direct_res["body"]))
+                                group_resps.append(direct_res["json"])
 
-                    s1_summary = _persist_shop_snapshot(shop_key, shop_id, total_api, list(stage1_map.values()), cfg)
-                    print(
-                        f"[STAGE 1 COMPLETE] ALL {len(stage1_map)}/{total_api} pending rows persisted! "
-                        f"(🟢{s1_summary['green_count']} 🟡{s1_summary['yellow_count']} 🔴{s1_summary['red_count']})",
-                        flush=True,
-                    )
+                        if not group_resps:
+                            raise RuntimeError("未捕获到待审样品列表接口，请确认浏览器已登录该店铺后台")
 
-                    # ---------------- STAGE 2: SMART DEEP VIDEO AUDIT ON QUALIFIED CANDIDATES ONLY! ----------------
-                    # Skip Stage-1 obvious RED freeloards (fulfillment <80% or 0-sales low-score) to cut API calls by ~60%!
+                        all_groups: list[dict[str, Any]] = []
+                        seen_gids: set[str] = set()
+
+                        def _ingest(arr):
+                            for g in (arr or []):
+                                ag = g.get("apply_group") or {}
+                                gid = str(ag.get("group_id") or "")
+                                if gid and gid not in seen_gids:
+                                    seen_gids.add(gid)
+                                    all_groups.append(g)
+
+                        _ingest(group_resps[0].get("agg_info"))
+                        total_api = _to_int(group_resps[0].get("total_count"), len(all_groups))
+                        has_more = bool(group_resps[0].get("has_more"))
+                        g_url, g_base = group_reqs[0]
+                        cur_pg = 2
+                        while (has_more or len(all_groups) < total_api) and len(all_groups) < max_creators and cur_pg <= 12:
+                            q_body = json.loads(json.dumps(g_base))
+                            q_body["cur_page"] = cur_pg
+                            q_body["page_size"] = 50
+                            rj = pg.evaluate(
+                                """async ([u, body]) => {
+                                    const r = await fetch(u, {method:'POST', credentials:'include', headers:{'content-type':'application/json'}, body: JSON.stringify(body)});
+                                    return await r.json();
+                                }""",
+                                [g_url, q_body],
+                            )
+                            before_n = len(all_groups)
+                            _ingest((rj or {}).get("agg_info"))
+                            if len(all_groups) == before_n:
+                                break
+                            has_more = bool((rj or {}).get("has_more"))
+                            cur_pg += 1
+
+                        targets = all_groups[:max_creators]
+                        stage1_map = {}
+                        ordered_handles = []
+                        for g in targets:
+                            ag = g.get("apply_group") or {}
+                            ci = ag.get("creator_info") or {}
+                            handle = str(ci.get("name") or "").strip().lstrip("@")
+                            if not handle:
+                                continue
+                            hk = handle.lower()
+                            req_prods = ag.get("product_infos") or ag.get("apply_infos") or g.get("apply_infos") or []
+                            req_title, req_pid, req_img = "", "", ""
+                            if isinstance(req_prods, list) and req_prods:
+                                p0 = req_prods[0] or {}
+                                req_title = str(p0.get("product_name") or p0.get("title") or p0.get("name") or "")
+                                req_pid = str(p0.get("product_id") or "")
+                                req_img = str(p0.get("product_img") or p0.get("image") or "")
+                            if not req_img and isinstance(ag.get("sku_images"), list) and ag["sku_images"]:
+                                im0 = ag["sku_images"][0]
+                                req_img = str(im0.get("url") if isinstance(im0, dict) else im0)
+                            if not req_pid:
+                                m_pid = re.search(r"173\d{16}", json.dumps(g, ensure_ascii=False))
+                                if m_pid:
+                                    req_pid = m_pid.group(0)
+
+                            known_oid = ""
+                            for _ck in ("creator_oec_id", "creator_oecuid", "oec_id", "creator_id", "group_id"):
+                                _cv = str(ci.get(_ck) or ag.get(_ck) or "").strip()
+                                if len(_cv) >= 15 and _cv.isdigit():
+                                    known_oid = _cv
+                                    break
+
+                            prev_rec = prev_by_handle.get(hk) or {}
+                            has_prev_deep = bool(prev_rec.get("deep_audited") and (prev_rec.get("videos") or prev_rec.get("profile_fetched")))
+
+                            base_rec = {
+                                "group_id": str(ag.get("group_id") or ""),
+                                "application_ids": list(prev_rec.get("application_ids") or []),
+                                "official_p0_api": bool(prev_rec.get("official_p0_api")),
+                                "shop_key": shop_key,
+                                "shop_id": shop_id,
+                                "handle": handle,
+                                "nickname": str(ci.get("nick_name") or prev_rec.get("nickname") or handle),
+                                "creator_oec_id": known_oid or str(prev_rec.get("creator_oec_id") or ""),
+                                "avatar_url": str(ci.get("avatar_url") or prev_rec.get("avatar_url") or ""),
+                                "bio": str(prev_rec.get("bio") or ""),
+                                "level": _to_int(ci.get("ecom_level"), prev_rec.get("level")),
+                                "followers": _to_int(ci.get("follower_num"), prev_rec.get("followers")),
+                                "mcn_name": str(prev_rec.get("mcn_name") or ""),
+                                "categories": list(prev_rec.get("categories") or ([str(ci.get("category_name"))] if ci.get("category_name") else [])),
+                                "requested_product_id": req_pid,
+                                "requested_product_title": req_title or _guess_sku_name_from_pid(req_pid),
+                                "requested_product_img": req_img,
+                                "request_count": _to_int(ag.get("apply_cnt"), 1) or 1,
+                                "total_gmv_vnd": _parse_money_vnd(ci.get("gmv")) or int(prev_rec.get("total_gmv_vnd") or 0),
+                                "video_gmv_vnd": int(prev_rec.get("video_gmv_vnd") or 0),
+                                "live_gmv_vnd": int(prev_rec.get("live_gmv_vnd") or 0),
+                                "ec_video_gpm_vnd": int(prev_rec.get("ec_video_gpm_vnd") or 0),
+                                "units_sold": _to_int(ci.get("item_sold"), prev_rec.get("units_sold")),
+                                "fulfillment_rate_pct": _parse_fulfillment_pct(ci.get("fulfillment_rate"), prev_rec.get("fulfillment_rate_pct")),
+                                "sample_credit_total_score": _to_int(ci.get("credit_score_overall"), prev_rec.get("sample_credit_total_score")),
+                                "sample_credit_content_quality_score": int(prev_rec.get("sample_credit_content_quality_score") or 0),
+                                "sample_credit_sales_ability_score": int(prev_rec.get("sample_credit_sales_ability_score") or 0),
+                                "sample_credit_fulfillment_score": int(prev_rec.get("sample_credit_fulfillment_score") or 0),
+                                "ec_video_publish_cnt_30d": int(prev_rec.get("ec_video_publish_cnt_30d") or 0),
+                                "video_publish_cnt_30d": int(prev_rec.get("video_publish_cnt_30d") or 0),
+                                "ec_video_med_view_cnt": _to_int(ci.get("content_video_views"), prev_rec.get("ec_video_med_view_cnt")),
+                                "videos": list(prev_rec.get("videos") or []),
+                                "deep_audited": has_prev_deep,
+                                "profile_fetched": bool(prev_rec.get("profile_fetched") or has_prev_deep),
+                            }
+                            scored1 = score_applicant_v4(base_rec, cfg)
+                            stage1_map[hk] = scored1
+                            ordered_handles.append(hk)
+
+                        s1_summary = _persist_shop_snapshot(shop_key, shop_id, total_api, list(stage1_map.values()), cfg)
+                        print(
+                            f"[STAGE 1 COMPLETE] ALL {len(stage1_map)}/{total_api} pending rows persisted! "
+                            f"(🟢{s1_summary['green_count']} 🟡{s1_summary['yellow_count']} 🔴{s1_summary['red_count']})",
+                            flush=True,
+                        )
+
+                    # ---------------- STAGE 2: V4.3 ZERO-SLIDER LIGHTNING VIDEO FETCH (1-CALL pt=[5] ON CLEAN 9222!) ----------------
                     deep_queue = [
                         hk for hk in ordered_handles
                         if (not stage1_map[hk].get("deep_audited"))
-                        and stage1_map[hk].get("creator_oec_id")
                         and stage1_map[hk].get("tier") != "RED_BLOCK"
                     ]
-                    # Sort deep_queue by highest Stage-1 score / GMV / units first so top creators get videos FIRST!
                     deep_queue.sort(
                         key=lambda hk: (
+                            int(bool(stage1_map[hk].get("creator_oec_id"))),
                             int(stage1_map[hk].get("total_score") or 0),
-                            int(stage1_map[hk].get("total_gmv_vnd") or 0),
+                            int(stage1_map[hk].get("video_gmv_vnd") or stage1_map[hk].get("total_gmv_vnd") or 0),
                             int(stage1_map[hk].get("units_sold") or 0),
                         ),
                         reverse=True,
@@ -1186,12 +1295,12 @@ def sync_pending_samples(
                     _SYNC_STATE.update({
                         "total": len(deep_queue),
                         "progress": 0,
-                        "message": f"Stage 1 已同步全部 {len(stage1_map)} 位！Stage 2 正对 {len(deep_queue)} 位非红线达人深挖带黄车视频...",
+                        "message": f"Stage 1 已由官方 API 同步全部 {len(stage1_map)} 位！Stage 2 正走干净通道(:{cdp_port}) 单次拉片 ({len(deep_queue)} 位)...",
                     })
 
                     if deep_queue:
                         pg.goto(aff_home_url, wait_until="domcontentloaded", timeout=35000)
-                        pg.wait_for_timeout(2500)
+                        pg.wait_for_timeout(2200)
                         if is_c:
                             gncn.assert_safe_url(pg.url)
 
@@ -1199,9 +1308,9 @@ def sync_pending_samples(
                         for idx, hk in enumerate(deep_queue, 1):
                             cur = stage1_map[hk]
                             handle = cur["handle"]
-                            oid = cur["creator_oec_id"]
+                            oid = str(cur.get("creator_oec_id") or "").strip()
                             _SYNC_STATE["progress"] = idx
-                            _SYNC_STATE["message"] = f"Stage 2 深度看片 ({idx}/{len(deep_queue)}) @{handle}..."
+                            _SYNC_STATE["message"] = f"Stage 2 防滑块极速看片 ({idx}/{len(deep_queue)}) @{handle}..."
 
                             prof_res = pg.evaluate(
                                 """async (p) => {
@@ -1235,21 +1344,46 @@ def sync_pending_samples(
                                         try { return await Promise.race([fp, wp]); } finally { done = true; }
                                     }
                                     const merged = {};
-                                    for (const pt of [[1], [2], [3], [5]]) {
-                                        const r = await postFast('/api/v1/oec/affiliate/creator/marketplace/profile', {
-                                            creator_oec_id: p.oid, profile_types: pt
+                                    let targetOid = p.oid || '';
+                                    // V4.3.1 TRUE 1-CALL ENGINE: `marketplace/find` with `size: 20, query_type: 1` returns ALL 68 fields + `creator_oecuid` + `top_video_data` (playable MP4 URLs + video_products!) in 1 SINGLE CALL!
+                                    if (!targetOid && p.handle) {
+                                        const sr = await postFast('/api/v1/oec/affiliate/creator/marketplace/find', {
+                                            query: p.handle, query_type: 1, pagination: {size: 20, page: 0}
                                         });
-                                        if (r && r.captcha) return {captcha: true, profile: merged};
-                                        const cp = (r && r.creator_profile) || {};
-                                        for (const [k, v] of Object.entries(cp)) merged[k] = v;
+                                        if (sr && sr.captcha) return {captcha: true, profile: merged};
+                                        const lst = (sr && sr.creator_profile_list) || [];
+                                        const hit = lst.find(x => String((x.handle && x.handle.value) || '').toLowerCase() === p.handle.toLowerCase()) || lst[0];
+                                        if (hit) {
+                                            if (hit.creator_oecuid && hit.creator_oecuid.value) targetOid = String(hit.creator_oecuid.value);
+                                            for (const [k, v] of Object.entries(hit)) merged[k] = v;
+                                        }
                                     }
-                                    return {ok: true, profile: merged};
+                                    const alreadyHasVids = Boolean(
+                                        (merged.ec_top_video_data && Array.isArray(merged.ec_top_video_data.value) && merged.ec_top_video_data.value.length) ||
+                                        (merged.top_video_data && Array.isArray(merged.top_video_data.value) && merged.top_video_data.value.length)
+                                    );
+                                    if (!alreadyHasVids) {
+                                        if (!targetOid) return {ok: false, no_oid: true, profile: merged};
+                                        // Only call `marketplace/profile` with 1 single `[5]` when videos were not already returned by `find`!
+                                        const ptList = p.videos_only ? [[5]] : [[1], [2], [3], [5]];
+                                        for (const pt of ptList) {
+                                            const r = await postFast('/api/v1/oec/affiliate/creator/marketplace/profile', {
+                                                creator_oec_id: targetOid, profile_types: pt
+                                            });
+                                            if (r && r.captcha) return {captcha: true, profile: merged};
+                                            const cp = (r && r.creator_profile) || {};
+                                            for (const [k, v] of Object.entries(cp)) merged[k] = v;
+                                        }
+                                    }
+                                    return {ok: true, resolved_oid: targetOid, one_call_hit: alreadyHasVids, profile: merged};
                                 }""",
-                                {"shop_id": shop_id, "oid": oid},
+                                {"shop_id": browser_shop_id, "oid": oid, "handle": hk, "videos_only": bool(cur.get("official_profile_enriched"))},
                             )
                             if isinstance(prof_res, dict) and prof_res.get("captcha"):
                                 print(f"  [CAPTCHA STOP] Stage 2 @{handle} 触发滑块，保留全部 {len(stage1_map)} 位及已深挖 {deep_done} 位视频", flush=True)
                                 break
+                            if isinstance(prof_res, dict) and prof_res.get("resolved_oid"):
+                                cur["creator_oec_id"] = str(prof_res["resolved_oid"])
 
                             p_obj = (prof_res.get("profile") or {}) if isinstance(prof_res, dict) else {}
                             if not p_obj:
@@ -1261,6 +1395,18 @@ def sync_pending_samples(
                                 download_videos=download_videos,
                             )
                             stage1_map[hk] = score_applicant_v4(cur, cfg)
+                            # Persist to shared cross-shop video cache so C-shop & future runs get instant 0-call hits!
+                            if cur.get("videos"):
+                                sc = _load_shared_video_cache()
+                                sc[hk] = {
+                                    "creator_oec_id": cur.get("creator_oec_id", ""),
+                                    "videos": cur.get("videos", []),
+                                    "mcn_name": cur.get("mcn_name", ""),
+                                    "sample_credit_total_score": cur.get("sample_credit_total_score", 0),
+                                    "sample_credit_content_quality_score": cur.get("sample_credit_content_quality_score", 0),
+                                    "updated_at_vn": _now_vn(),
+                                }
+                                _save_shared_video_cache(sc)
                             deep_done += 1
                             sc = stage1_map[hk]
                             print(
@@ -1301,21 +1447,36 @@ def _apply_profile_to_applicant(
     raw_vids = _gv(p_obj, "ec_top_video_data") or _gv(p_obj, "top_video_data") or []
     if not isinstance(raw_vids, list):
         raw_vids = []
+    chosen_vids = raw_vids[: max(1, int(max_videos_per_creator))]
+    media_results: dict[int, dict[str, Any]] = {}
+    if download_videos and chosen_vids:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(4, len(chosen_vids))) as dl_pool:
+            dl_futs = {}
+            for vi_idx, v in enumerate(chosen_vids):
+                vo = v.get("video") or {}
+                play_url = ""
+                for vinf in (vo.get("video_infos") or []):
+                    u = vinf.get("main_url") or vinf.get("backup_url") or ""
+                    if u:
+                        play_url = u
+                        break
+                if play_url:
+                    dl_futs[dl_pool.submit(_download_and_strip_video, play_url, shop_key, handle, vi_idx, float(vo.get("duration") or 0))] = vi_idx
+            for fut in concurrent.futures.as_completed(dl_futs):
+                vi_idx = dl_futs[fut]
+                try:
+                    media_results[vi_idx] = fut.result()
+                except Exception:
+                    pass
+
     vid_entries: list[dict[str, Any]] = []
-    for vi_idx, v in enumerate(raw_vids[: max(1, int(max_videos_per_creator))]):
+    for vi_idx, v in enumerate(chosen_vids):
         vo = v.get("video") or {}
-        play_url = ""
-        for vinf in (vo.get("video_infos") or []):
-            u = vinf.get("main_url") or vinf.get("backup_url") or ""
-            if u:
-                play_url = u
-                break
         dur_s = float(vo.get("duration") or 0)
         prods = [str(pr.get("name") or "")[:65] for pr in (v.get("video_products") or []) if pr.get("name")]
-        media_info = (
-            _download_and_strip_video(play_url, shop_key, handle, vi_idx, dur_s)
-            if (download_videos and play_url)
-            else {"local_mp4_url": "", "local_strip_url": "", "visual_audit": {"ok": False, "visual_tag": "SKIPPED", "is_screen_recording": False, "is_dark_low_effort": False}}
+        media_info = media_results.get(
+            vi_idx,
+            {"local_mp4_url": "", "local_strip_url": "", "visual_audit": {"ok": False, "visual_tag": "SKIPPED", "is_screen_recording": False, "is_dark_low_effort": False}},
         )
         vid_entries.append({
             "item_id": str(v.get("item_id") or ""),
@@ -1342,7 +1503,7 @@ def _apply_profile_to_applicant(
         "avatar_url": av_url,
         "bio": str(_gv(p_obj, "bio") or cur.get("bio") or "")[:160],
         "followers": _to_int(_gv(p_obj, "follower_cnt"), cur.get("followers")),
-        "mcn_name": str(_gv(p_obj, "bounded_partner_name_offline") or cur.get("mcn_name") or "").strip(),
+        "mcn_name": str(_gv(p_obj, "bounded_partner_name_offline") or _gv(p_obj, "creator_bind_mcn_name") or cur.get("mcn_name") or "").strip(),
         "categories": cats or list(cur.get("categories") or []),
         "total_gmv_vnd": _parse_money_vnd(_gv(p_obj, "med_gmv_revenue")) or int(cur.get("total_gmv_vnd") or 0),
         "video_gmv_vnd": _parse_money_vnd(_gv(p_obj, "video_gmv")) or int(cur.get("video_gmv_vnd") or 0),
@@ -1378,15 +1539,42 @@ def deep_audit_one_creator(shop_key: str, handle: str, max_videos: int = 2) -> d
     if target_idx < 0:
         return {"ok": False, "error": f"当前待审池中未找到 @{hk}"}
     cur = dict(apps[target_idx])
-    oid = str(cur.get("creator_oec_id") or "").strip()
-    if not oid:
-        return {"ok": False, "error": f"@{hk} 缺少 creator_oec_id，请先点击右上角刷新同步列表"}
+    sc_cache = _load_shared_video_cache()
+    if hk in sc_cache and (sc_cache[hk].get("videos") or []):
+        # Instant 0.00s cross-shop cache hit!
+        cur["videos"] = list(sc_cache[hk]["videos"])
+        cur["creator_oec_id"] = cur.get("creator_oec_id") or str(sc_cache[hk].get("creator_oec_id") or "")
+        cur["mcn_name"] = cur.get("mcn_name") or str(sc_cache[hk].get("mcn_name") or "")
+        cur["deep_audited"] = True
+        cur["profile_fetched"] = True
+        scored = score_applicant_v4(cur, cfg)
+        apps[target_idx] = scored
+        summary = _persist_shop_snapshot(shop_key, str(srec.get("shop_id") or (C_SHOP_ID if shop_key == "c_shop" else B_SHOP_ID)), int(srec.get("total_api_pending") or len(apps)), apps, cfg)
+        return {"ok": True, "cached": True, "applicant": scored, "summary": summary, "videos_found": len(scored.get("videos") or [])}
+
+    oid = str(cur.get("creator_oec_id") or (sc_cache.get(hk) or {}).get("creator_oec_id") or "").strip()
 
     from playwright.sync_api import sync_playwright
     from cdp_lock import acquire_cdp_lock, ensure_cdp_browser, has_captcha
     import gncn_affiliate_and_zalo_outreach as gncn
 
-    shop_id, cdp_port, is_c = _resolve_shop_runtime(shop_key)
+    shop_id, cdp_port, is_c = _resolve_shop_runtime(shop_key, prefer_clean_video_port=True)
+    # Step A (0 CAPTCHA): Enrich financial/short-video DNA via Official 202508 API first!
+    if cur.get("creator_open_id") and not cur.get("official_profile_enriched"):
+        det = _enrich_creator_via_official_202508(shop_key, str(cur["creator_open_id"]))
+        if det:
+            gmv_amt = _money_obj_to_vnd(det.get("gmv")) or int(cur.get("total_gmv_vnd") or 0)
+            vid_gmv = _money_obj_to_vnd(det.get("video_gmv")) or int(cur.get("video_gmv_vnd") or 0)
+            cur.update({
+                "total_gmv_vnd": gmv_amt,
+                "video_gmv_vnd": vid_gmv,
+                "ec_video_gpm_vnd": _money_obj_to_vnd(det.get("video_gpm") or det.get("gpm")) or int(cur.get("ec_video_gpm_vnd") or 0),
+                "units_sold": _to_int(det.get("units_sold"), cur.get("units_sold")),
+                "ec_video_publish_cnt_30d": _to_int(det.get("ec_video_count"), cur.get("ec_video_publish_cnt_30d")),
+                "ec_video_med_view_cnt": _to_int(det.get("avg_ec_video_play_count"), cur.get("ec_video_med_view_cnt")),
+                "official_profile_enriched": True,
+            })
+
     aff_home_url = f"https://affiliate.tiktok.com/affiliate/assets/quota/overview?shop_region=VN&shop_id={shop_id}"
     if is_c:
         gncn.assert_safe_url(aff_home_url)
@@ -1437,17 +1625,39 @@ def deep_audit_one_creator(shop_key: str, handle: str, max_videos: int = 2) -> d
                             try { return await Promise.race([fp, wp]); } finally { done = true; }
                         }
                         const merged = {};
-                        for (const pt of [[1], [2], [3], [5]]) {
-                            const r = await postFast('/api/v1/oec/affiliate/creator/marketplace/profile', {
-                                creator_oec_id: p.oid, profile_types: pt
+                        let targetOid = p.oid || '';
+                        // V4.3.1 TRUE 1-CALL ENGINE: `marketplace/find` (`size: 20, query_type: 1`) returns ALL 68 fields + playable MP4 `top_video_data` in 1 SINGLE CALL!
+                        if (!targetOid && p.handle) {
+                            const sr = await postFast('/api/v1/oec/affiliate/creator/marketplace/find', {
+                                query: p.handle, query_type: 1, pagination: {size: 20, page: 0}
                             });
-                            if (r && r.captcha) return {captcha: true, profile: merged};
-                            const cp = (r && r.creator_profile) || {};
-                            for (const [k, v] of Object.entries(cp)) merged[k] = v;
+                            if (sr && sr.captcha) return {captcha: true, profile: merged};
+                            const lst = (sr && sr.creator_profile_list) || [];
+                            const hit = lst.find(x => String((x.handle && x.handle.value) || '').toLowerCase() === p.handle.toLowerCase()) || lst[0];
+                            if (hit) {
+                                if (hit.creator_oecuid && hit.creator_oecuid.value) targetOid = String(hit.creator_oecuid.value);
+                                for (const [k, v] of Object.entries(hit)) merged[k] = v;
+                            }
                         }
-                        return {ok: true, profile: merged};
+                        const alreadyHasVids = Boolean(
+                            (merged.ec_top_video_data && Array.isArray(merged.ec_top_video_data.value) && merged.ec_top_video_data.value.length) ||
+                            (merged.top_video_data && Array.isArray(merged.top_video_data.value) && merged.top_video_data.value.length)
+                        );
+                        if (!alreadyHasVids) {
+                            if (!targetOid) return {ok: false, no_oid: true, profile: merged};
+                            const ptList = p.videos_only ? [[5]] : [[1], [2], [3], [5]];
+                            for (const pt of ptList) {
+                                const r = await postFast('/api/v1/oec/affiliate/creator/marketplace/profile', {
+                                    creator_oec_id: targetOid, profile_types: pt
+                                });
+                                if (r && r.captcha) return {captcha: true, profile: merged};
+                                const cp = (r && r.creator_profile) || {};
+                                for (const [k, v] of Object.entries(cp)) merged[k] = v;
+                            }
+                        }
+                        return {ok: true, resolved_oid: targetOid, one_call_hit: alreadyHasVids, profile: merged};
                     }""",
-                    {"shop_id": shop_id, "oid": oid},
+                    {"shop_id": shop_id, "oid": oid, "handle": hk, "videos_only": bool(cur.get("official_profile_enriched"))},
                 )
             finally:
                 try:
@@ -1457,11 +1667,23 @@ def deep_audit_one_creator(shop_key: str, handle: str, max_videos: int = 2) -> d
 
     if isinstance(prof_res, dict) and prof_res.get("captcha"):
         return {"ok": False, "captcha": True, "error": "拉取视频时触发短时滑块验证，已安全停手（0 绕过）；请在浏览器轻划验证后重试！"}
+    if isinstance(prof_res, dict) and prof_res.get("resolved_oid"):
+        cur["creator_oec_id"] = str(prof_res["resolved_oid"])
     p_obj = (prof_res.get("profile") or {}) if isinstance(prof_res, dict) else {}
     if not p_obj:
         return {"ok": False, "error": "暂未返回达人档案（可能触发了短时限流，请稍后再试）"}
 
     enriched = _apply_profile_to_applicant(cur, p_obj, shop_key, max_videos_per_creator=max_videos, download_videos=True)
+    if enriched.get("videos"):
+        sc_cache[hk] = {
+            "creator_oec_id": enriched.get("creator_oec_id", ""),
+            "videos": enriched.get("videos", []),
+            "mcn_name": enriched.get("mcn_name", ""),
+            "sample_credit_total_score": enriched.get("sample_credit_total_score", 0),
+            "sample_credit_content_quality_score": enriched.get("sample_credit_content_quality_score", 0),
+            "updated_at_vn": _now_vn(),
+        }
+        _save_shared_video_cache(sc_cache)
     scored = score_applicant_v4(enriched, cfg)
     apps[target_idx] = scored
     summary = _persist_shop_snapshot(shop_key, shop_id, int(srec.get("total_api_pending") or len(apps)), apps, cfg)
@@ -1551,23 +1773,27 @@ def execute_boss_batch_decisions(
 
     cfg = load_config()
 
-    # ---------------- ZERO-CAPTCHA OFFICIAL P0 API EXECUTE PATH (B-SHOP & C-SHOP · ZERO HUBSTUDIO NEEDED!) ----------------
+    # ---------------- ZERO-CAPTCHA OFFICIAL P0 API EXECUTE PATH (B-SHOP & C-SHOP · `202507` INSTANT <1s!) ----------------
     if shop_key in ("b_shop", "c_shop"):
         try:
+            t_exec0 = time.time()
             if shop_key == "c_shop":
                 import c_shop_official_api as _api_mod
                 _is_auth = bool((_api_mod.get_c_shop_api_status().get("p0_console_samples") or {}).get("authorized"))
                 _fetch_all = _api_mod.get_all_c_pending_sample_applications
+                _fast_count = _api_mod.get_c_pending_sample_count_fast
                 _review_one = _api_mod.review_c_sample_application
             else:
                 import b_shop_p0_official_api as _api_mod
                 _is_auth = bool(_api_mod.get_b_shop_p0_status().get("authorized"))
                 _fetch_all = _api_mod.get_all_b_pending_sample_applications
+                _fast_count = _api_mod.get_b_pending_sample_count_fast
                 _review_one = _api_mod.review_b_sample_application
 
             if _is_auth:
                 snap_cur = _load_json(SNAPSHOT_PATH, {"shops": {}}) or {"shops": {}}
-                cur_apps = (((snap_cur.get("shops") or {}).get(shop_key) or {}).get("applicants") or [])
+                srec_cur = (snap_cur.get("shops") or {}).get(shop_key) or {}
+                cur_apps = list(srec_cur.get("applicants") or [])
                 by_hk = {str(a.get("handle") or "").lower(): a for a in cur_apps if a.get("handle")}
                 if any(not (by_hk.get(h) or {}).get("application_ids") for h in (app_set | rej_set)):
                     fresh_res = _fetch_all(max_pages=10)
@@ -1581,43 +1807,70 @@ def execute_boss_batch_decisions(
                                     by_hk[u]["application_ids"].append(aid)
 
                 if all((by_hk.get(h) or {}).get("application_ids") for h in (app_set | rej_set)):
-                    before_res = _fetch_all(max_pages=2)
-                    before_pending = int(before_res.get("total_api_count") or len(cur_apps)) if before_res.get("ok") else len(cur_apps)
+                    before_pending = int(srec_cur.get("total_api_pending") or len(cur_apps))
                     approved_done_api: list[str] = []
                     rejected_done_api: list[str] = []
                     api_errors: list[str] = []
 
+                    # Parallel batch review via Official `202507` API (~0.5s single / ~1.0s batch!)
+                    tasks: list[tuple[str, str, str]] = []
                     for h in sorted(app_set):
-                        aids = list((by_hk.get(h) or {}).get("application_ids") or [])
-                        ok_any = False
-                        for aid in aids:
-                            rr = _review_one(aid, "APPROVE", confirmed_by_boss=True)
-                            if rr.get("ok"):
-                                ok_any = True
-                            else:
-                                api_errors.append(f"@{h}({aid}): {rr.get('message') or rr.get('code')}")
-                        if ok_any:
-                            approved_done_api.append(h)
-
+                        for aid in list((by_hk.get(h) or {}).get("application_ids") or []):
+                            tasks.append((h, aid, "APPROVE"))
                     for h in sorted(rej_set):
-                        aids = list((by_hk.get(h) or {}).get("application_ids") or [])
-                        ok_any = False
-                        for aid in aids:
-                            rr = _review_one(aid, "REJECT", confirmed_by_boss=True)
+                        for aid in list((by_hk.get(h) or {}).get("application_ids") or []):
+                            tasks.append((h, aid, "REJECT"))
+
+                    ok_by_handle: dict[tuple[str, str], bool] = {}
+                    acted_app_cnt = 0
+                    with concurrent.futures.ThreadPoolExecutor(max_workers=min(6, max(1, len(tasks)))) as ex_pool:
+                        futs = {
+                            ex_pool.submit(_review_one, aid, act, confirmed_by_boss=True): (h, aid, act)
+                            for (h, aid, act) in tasks
+                        }
+                        for fut in concurrent.futures.as_completed(futs):
+                            h, aid, act = futs[fut]
+                            try:
+                                rr = fut.result()
+                            except Exception as _re:
+                                rr = {"ok": False, "message": str(_re)}
                             if rr.get("ok"):
-                                ok_any = True
+                                ok_by_handle[(h, act)] = True
+                                acted_app_cnt += 1
                             else:
                                 api_errors.append(f"@{h}({aid}): {rr.get('message') or rr.get('code')}")
-                        if ok_any:
-                            rejected_done_api.append(h)
 
-                    after_res = _fetch_all(max_pages=2)
-                    after_pending = int(after_res.get("total_api_count") or 0) if after_res.get("ok") else None
+                    approved_done_api = [h for h in sorted(app_set) if ok_by_handle.get((h, "APPROVE"))]
+                    rejected_done_api = [h for h in sorted(rej_set) if ok_by_handle.get((h, "REJECT"))]
+
+                    # TikTok's 202507 `code == 0` IS the authoritative commit confirmation!
+                    # Avoid blocking 3s on TikTok's ES eventual-consistency index (which previously returned stale `92 -> 92`!);
+                    # immediately decrement accurately AND reconcile live ES total_count quietly 4s later in background!
+                    after_pending = max(0, before_pending - acted_app_cnt)
+
+                    def _bg_reconcile_es_count(_sk=shop_key, _fn=_fast_count):
+                        try:
+                            live_cnt = _fn()
+                            if live_cnt is not None:
+                                with _LOCK:
+                                    sn = _load_json(SNAPSHOT_PATH, {"shops": {}}) or {"shops": {}}
+                                    sr = (sn.get("shops") or {}).get(_sk)
+                                    if isinstance(sr, dict):
+                                        sr["total_api_pending"] = int(live_cnt)
+                                        _save_json(SNAPSHOT_PATH, sn)
+                        except Exception:
+                            pass
+
+                    if acted_app_cnt > 0:
+                        threading.Timer(4.0, _bg_reconcile_es_count).start()
+
+                    elapsed_ms = int(round((time.time() - t_exec0) * 1000))
                     unit_cost = float(cfg.get("unit_sample_cost_rmb") or 7.5)
                     entry = {
                         "ts_vn": _now_vn(),
                         "shop": shop_key,
-                        "via": "OFFICIAL_TIKTOK_SHOP_P0_API_202508",
+                        "via": "OFFICIAL_TIKTOK_SHOP_P0_API_202507",
+                        "elapsed_ms": elapsed_ms,
                         "confirmed_by_boss": True,
                         "approved_handles": approved_done_api,
                         "rejected_handles": rejected_done_api,
@@ -1632,12 +1885,17 @@ def execute_boss_batch_decisions(
                         dlog.append(entry)
                         _save_json(DECISIONS_LOG_PATH, dlog[-300:])
                         acted = set(approved_done_api) | set(rejected_done_api)
-                        snap2 = _load_json(SNAPSHOT_PATH, {"shops": {}}) or {"shops": {}}
-                        srec2 = (snap2.get("shops") or {}).get(shop_key)
-                        if isinstance(srec2, dict) and isinstance(srec2.get("applicants"), list):
-                            srec2["applicants"] = [a for a in srec2["applicants"] if str(a.get("handle") or "").lower() not in acted]
-                            srec2["summary"] = _summarize_applicants(srec2["applicants"], cfg, shop_key)
-                            _save_json(SNAPSHOT_PATH, snap2)
+                        if acted:
+                            snap2 = _load_json(SNAPSHOT_PATH, {"shops": {}}) or {"shops": {}}
+                            srec2 = (snap2.get("shops") or {}).get(shop_key)
+                            if isinstance(srec2, dict) and isinstance(srec2.get("applicants"), list):
+                                srec2["applicants"] = [a for a in srec2["applicants"] if str(a.get("handle") or "").lower() not in acted]
+                                srec2["synced_count"] = len(srec2["applicants"])
+                                srec2["total_api_pending"] = int(after_pending)
+                                srec2["summary"] = _summarize_applicants(srec2["applicants"], cfg, shop_key)
+                                _save_json(SNAPSHOT_PATH, snap2)
+                    if not approved_done_api and not rejected_done_api and api_errors:
+                        return {"ok": False, "error": "官方 API 审核返回异常：" + " | ".join(api_errors[:3]), **entry}
                     return {"ok": True, **entry}
         except Exception as _api_exc:
             print(f"[SAMPLE_AUDIT_V4] Official {shop_key} P0 execute fallback to browser: {_api_exc}", flush=True)

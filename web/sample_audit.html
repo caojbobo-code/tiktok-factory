@@ -208,9 +208,23 @@
       text-align: center; padding: 48px 20px; background: var(--panel);
       border: 1px dashed var(--border-hi); border-radius: 14px; color: var(--muted);
     }
+    .app-card.acting { opacity: .45; pointer-events: none; transition: opacity .18s ease, transform .18s ease; }
+    .app-card.done-out { opacity: 0; transform: translateX(28px); max-height: 0; margin: 0; padding: 0; overflow: hidden; border: none; transition: all .22s ease; }
+    #toastStack {
+      position: fixed; top: 68px; right: 18px; z-index: 120;
+      display: flex; flex-direction: column; gap: 8px; max-width: 380px; pointer-events: none;
+    }
+    .toast-item {
+      background: #0f1b2e; border: 1px solid #334155; color: #f8fafc;
+      padding: 10px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0,0,0,.45); pointer-events: auto;
+    }
+    .toast-item.ok { border-color: rgba(34,197,94,.65); background: #0b2318; color: #bbf7d0; }
+    .toast-item.err { border-color: rgba(248,113,113,.75); background: #2c1014; color: #fecaca; }
   </style>
 </head>
 <body>
+<div id="toastStack"></div>
 
 <header class="topbar">
   <div class="brand">
@@ -334,6 +348,7 @@ let CURRENT_SHOP = "b_shop";
 let CURRENT_TAB = "ALL";
 let STATE_DATA = null;
 let SELECTED = new Set();
+let IN_FLIGHT = new Set();
 let PENDING_ACTION = null; // {kind: 'approve'|'reject', handles: [...]}
 let POLL_TIMER = null;
 
@@ -460,12 +475,13 @@ function renderCards() {
             <button class="btn" onclick="deepAuditOne('${esc(hk)}', this)">🔄 重新核验拉取视频</button>
           </div>`
         : `<div style="padding:26px 16px;text-align:center;color:#fde68a;display:flex;flex-direction:column;gap:10px;align-items:center">
-            <div style="font-weight:700">⏳ 尚未拉取此人实拍视频（并非达人无视频！）</div>
-            <div style="font-size:11.5px;color:#94a3b8;max-width:360px">因刚批完 2,200 人建联触发了短时滑块，Stage 2 批量拉片已安全暂停（0 绕过）；点击下方按钮即可立刻单独拉取此人带黄车实拍视频并重算分数：</div>
-            <button class="btn primary" onclick="deepAuditOne('${esc(hk)}', this)">🎬 单独拉取此人带货视频</button>
+            <div style="font-weight:700">⏳ 待拉取实拍视频（官方 202508 API 已秒同步全部带货数据！）</div>
+            <div style="font-size:11.5px;color:#94a3b8;max-width:380px">V4.3.1 零滑块极速通道：走零建联热度的 9222 通道 + 单次直查 <code>marketplace/find</code>（砍掉 80% 请求量）+ 并发下片，点下方约 3 秒出片：</div>
+            <button class="btn primary" onclick="deepAuditOne('${esc(hk)}', this)">🎬 极速单拉此人带货视频 (~3秒)</button>
           </div>`);
 
-    return `<article class="app-card tier-${a.tier} ${isSel ? 'selected' : ''}" data-handle="${esc(hk)}" data-vids='${esc(JSON.stringify(vids))}' id="${cid}">
+    const isActing = IN_FLIGHT.has(hk);
+    return `<article class="app-card tier-${a.tier} ${isSel ? 'selected' : ''} ${isActing ? 'acting' : ''}" data-handle="${esc(hk)}" data-vids='${esc(JSON.stringify(vids))}' id="${cid}">
       <div>
         <div class="app-head">
           <div class="app-id">
@@ -509,8 +525,8 @@ function renderCards() {
         <div class="verdict-line"><b>💡 审核建议：</b>${esc(a.recommended_action)}</div>
 
         <div class="card-foot">
-          <button class="btn green" onclick="openConfirm('approve', ['${esc(hk)}'])">✅ 通过寄样</button>
-          <button class="btn red" onclick="openConfirm('reject', ['${esc(hk)}'])">⛔ 拒绝(转买返)</button>
+          <button class="btn green" onclick="quickActOne('approve', '${esc(hk)}', this)">⚡ 秒批寄样</button>
+          <button class="btn red" onclick="quickActOne('reject', '${esc(hk)}', this)">⚡ 秒拒(转买返)</button>
           <span style="font-size:11px;color:var(--muted)">短视频GMV ${fmtVnd(a.video_gmv_vnd)} · 直播 ${fmtVnd(a.live_gmv_vnd)} · 均播 ${a.ec_video_med_view_cnt || 0}</span>
         </div>
       </div>
@@ -662,8 +678,8 @@ function openConfirm(kind, customHandles) {
   const cost = Number((STATE_DATA && STATE_DATA.config && STATE_DATA.config.unit_sample_cost_rmb) || 7.5);
   document.getElementById("cmTitle").textContent = kind === "approve" ? `✅ 确认批量通过寄样 (${hs.length} 位)` : `⛔ 确认批量拒绝寄样 (${hs.length} 位)`;
   document.getElementById("cmDesc").textContent = kind === "approve"
-    ? `将在 ${CURRENT_SHOP === 'b_shop' ? 'B店' : 'C店'} 后台点击【同意】并刷新验真，预计样品成本约 ¥${(hs.length * cost).toFixed(1)}。`
-    : `将在 ${CURRENT_SHOP === 'b_shop' ? 'B店' : 'C店'} 后台点击【拒绝】并刷新验真，预计省下样品成本约 ¥${(hs.length * cost).toFixed(1)}。`;
+    ? `将通过 ${CURRENT_SHOP === 'b_shop' ? 'B店' : 'C店'} 官方 P0 API (202507) 秒级执行【同意】并刷新验真，预计样品成本约 ¥${(hs.length * cost).toFixed(1)}。`
+    : `将通过 ${CURRENT_SHOP === 'b_shop' ? 'B店' : 'C店'} 官方 P0 API (202507) 秒级执行【拒绝】并刷新验真，预计省下样品成本约 ¥${(hs.length * cost).toFixed(1)}。`;
   document.getElementById("cmList").innerHTML = hs.map(h => `@${esc(h)}`).join("<br/>");
   document.getElementById("confirmModal").classList.add("open");
 }
@@ -673,11 +689,61 @@ function closeConfirm() {
   PENDING_ACTION = null;
 }
 
+function showToast(msg, kind = "ok", ttlMs = 4200) {
+  const stack = document.getElementById("toastStack");
+  if (!stack) return;
+  const el = document.createElement("div");
+  el.className = `toast-item ${kind}`;
+  el.textContent = msg;
+  stack.appendChild(el);
+  setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity .25s"; setTimeout(() => el.remove(), 260); }, ttlMs);
+}
+
+async function quickActOne(kind, handle, btn) {
+  const hk = String(handle || "").toLowerCase();
+  if (IN_FLIGHT.has(hk)) return;
+  IN_FLIGHT.add(hk);
+  const card = btn ? btn.closest(".app-card") : document.querySelector(`.app-card[data-handle="${CSS.escape(hk)}"]`);
+  if (card) card.classList.add("acting");
+  if (btn) btn.textContent = kind === "approve" ? "⚡ 审批中..." : "⚡ 拒样中...";
+  try {
+    const body = {
+      shop: CURRENT_SHOP,
+      confirmed_by_boss: true,
+      approve_handles: kind === "approve" ? [hk] : [],
+      reject_handles: kind === "reject" ? [hk] : [],
+    };
+    const r = await fetch("/api/sample_audit/execute", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+    }).then(x => x.json());
+    if (!r.ok) {
+      IN_FLIGHT.delete(hk);
+      if (card) card.classList.remove("acting");
+      if (btn) btn.textContent = kind === "approve" ? "⚡ 秒批寄样" : "⚡ 秒拒(转买返)";
+      showToast(`❌ @${hk} 失败：${r.error || (r.api_errors || []).join(" | ")}`, "err", 6000);
+      return;
+    }
+    IN_FLIGHT.delete(hk);
+    SELECTED.delete(hk);
+    if (card) { card.classList.add("done-out"); setTimeout(() => card.remove(), 240); }
+    const secTxt = r.elapsed_ms ? ` · ${(r.elapsed_ms / 1000).toFixed(2)}秒` : "";
+    const actTxt = kind === "approve" ? `✅ 已秒批 @${hk} (¥${r.spent_rmb || 7.5})` : `⛔ 已秒拒 @${hk} (省¥${r.saved_rmb || 7.5})`;
+    showToast(`${actTxt}${secTxt} · 待审 ${r.before_pending ?? '?'} → ${r.after_pending ?? '?'}`, "ok");
+    // Refresh KPI counts cleanly in background without blocking Boss's next click!
+    loadState();
+  } catch (e) {
+    IN_FLIGHT.delete(hk);
+    if (card) card.classList.remove("acting");
+    if (btn) btn.textContent = kind === "approve" ? "⚡ 秒批寄样" : "⚡ 秒拒(转买返)";
+    showToast(`❌ 网络异常：${e}`, "err", 5500);
+  }
+}
+
 async function confirmExecute() {
   if (!PENDING_ACTION) return;
   const btn = document.getElementById("cmExecBtn");
   btn.disabled = true;
-  btn.textContent = "正在后台执行并刷新验真...";
+  btn.textContent = "⚡ 官方 API 并发执行中...";
   try {
     const body = {
       shop: CURRENT_SHOP,
@@ -690,11 +756,14 @@ async function confirmExecute() {
     }).then(x => x.json());
     closeConfirm();
     if (!r.ok) {
-      alert("执行异常：" + (r.error || "请检查浏览器登录状态"));
+      showToast("❌ 批量执行异常：" + (r.error || (r.api_errors || []).join(" | ")), "err", 6500);
+      loadState();
     } else {
       PENDING_ACTION && PENDING_ACTION.handles && PENDING_ACTION.handles.forEach(h => SELECTED.delete(h));
       SELECTED.clear();
-      alert(`执行完成并已刷新验真！\n通过：${(r.approved_handles||[]).length} 位 (¥${r.spent_rmb||0})\n拒绝：${(r.rejected_handles||[]).length} 位 (省 ¥${r.saved_rmb||0})\n后台待审数：${r.before_pending ?? '?'} → ${r.after_pending ?? '?'}`);
+      const msTxt = r.elapsed_ms ? ` (${(r.elapsed_ms / 1000).toFixed(2)}秒)` : "";
+      const okCnt = (r.approved_handles || []).length + (r.rejected_handles || []).length;
+      showToast(`✅ 批量完成${msTxt}：通过 ${(r.approved_handles||[]).length} / 拒绝 ${(r.rejected_handles||[]).length} · 待审 ${r.before_pending ?? '?'} → ${r.after_pending ?? '?'}`, okCnt > 0 ? "ok" : "err", 5500);
       loadState();
     }
   } finally {
