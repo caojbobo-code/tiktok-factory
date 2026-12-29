@@ -1272,6 +1272,17 @@ class FactoryHandler(BaseHTTPRequestHandler):
             self._send_json(res, 200 if res.get("ok") else 409)
             return
 
+        if path == "/api/sample_audit/deep_one":
+            sa = _load_cached_mod("sample_audit_v4", ENGINE_DIR / "sample_audit_v4.py")
+            shop_k = str(body.get("shop") or "b_shop")
+            if shop_k not in ("b_shop", "c_shop"):
+                shop_k = "b_shop"
+            handle = str(body.get("handle") or "").strip().lstrip("@")
+            max_v = max(1, min(3, int(body.get("max_videos") or 2)))
+            res = sa.deep_audit_one_creator(shop_k, handle, max_videos=max_v)
+            self._send_json(res, 200 if res.get("ok") else 400)
+            return
+
         if path == "/api/sample_audit/config":
             sa = _load_cached_mod("sample_audit_v4", ENGINE_DIR / "sample_audit_v4.py")
             cfg = sa.save_config(body or {})

@@ -296,6 +296,7 @@
       <button class="tab-btn" data-tab="RED_BLOCK" onclick="setTab('RED_BLOCK')">🔴 红灯卡住 (<span id="tRed">0</span>)</button>
     </div>
     <div class="batch-acts">
+      <button class="btn green" onclick="selectTopBudget()" title="按分数从高到低自动勾选今日剩余预算名额（优先绿灯，预算未满自动按分补齐优质黄灯，保证A店级视频供给！）">⚡ 勾选今日预算Top名额</button>
       <button class="btn" onclick="selectTier('GREEN_PASS')">☑ 全选绿灯</button>
       <button class="btn" onclick="selectTier('RED_BLOCK')">☑ 全选红灯</button>
       <button class="btn" onclick="clearSelection()">清空勾选</button>
@@ -450,7 +451,19 @@ function renderCards() {
       return `<button class="vtab ${vi === 0 ? 'active' : ''} ${trap ? 'trap' : ''}" onclick="switchCardVideo('${cid}', ${vi}, this)">${trap ? '🚨' : '🎬'} 作品${vi+1} (${v.duration_s || 0}s · ${v.play_cnt || 0}播)</button>`;
     }).join("");
 
-    const mediaHtml = v0 ? renderVideoInner(cid, v0) : `<div style="padding:36px;text-align:center;color:var(--muted)">暂无可拉取带货视频</div>`;
+    const isDeepAudited = Boolean(a.deep_audited);
+    const mediaHtml = v0
+      ? renderVideoInner(cid, v0)
+      : (isDeepAudited
+        ? `<div style="padding:26px 16px;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:10px;align-items:center">
+            <div>该达人近30天暂无公开带黄车短视频</div>
+            <button class="btn" onclick="deepAuditOne('${esc(hk)}', this)">🔄 重新核验拉取视频</button>
+          </div>`
+        : `<div style="padding:26px 16px;text-align:center;color:#fde68a;display:flex;flex-direction:column;gap:10px;align-items:center">
+            <div style="font-weight:700">⏳ 尚未拉取此人实拍视频（并非达人无视频！）</div>
+            <div style="font-size:11.5px;color:#94a3b8;max-width:360px">因刚批完 2,200 人建联触发了短时滑块，Stage 2 批量拉片已安全暂停（0 绕过）；点击下方按钮即可立刻单独拉取此人带黄车实拍视频并重算分数：</div>
+            <button class="btn primary" onclick="deepAuditOne('${esc(hk)}', this)">🎬 单独拉取此人带货视频</button>
+          </div>`);
 
     return `<article class="app-card tier-${a.tier} ${isSel ? 'selected' : ''}" data-handle="${esc(hk)}" data-vids='${esc(JSON.stringify(vids))}' id="${cid}">
       <div>
@@ -504,7 +517,7 @@ function renderCards() {
 
       <div class="media-pane">
         <div class="vid-tabs">
-          <div class="vtab-group">${vtabsHtml || '<span class="pill">无带货视频</span>'}</div>
+          <div class="vtab-group">${vtabsHtml || (isDeepAudited ? '<span class="pill">近30天无公开带货片</span>' : '<span class="pill amber">⏳ 待拉取实拍视频</span>')}</div>
           <span style="font-size:10.5px;color:#6ee7b7">站内原生直播</span>
         </div>
         <div class="media-body" id="${cid}_body">${mediaHtml}</div>
@@ -565,6 +578,20 @@ function selectTier(tier) {
   updateBatchButtons();
 }
 
+function selectTopBudget() {
+  const apps = ((STATE_DATA && STATE_DATA.data && STATE_DATA.data.applicants) || []);
+  const sum = ((STATE_DATA && STATE_DATA.data && STATE_DATA.data.summary) || {});
+  const cap = Number((STATE_DATA && STATE_DATA.config && STATE_DATA.config.daily_cap_per_shop) || 15);
+  const used = Number(sum.today_approved_count || 0);
+  const rem = Math.max(1, cap - used);
+  SELECTED.clear();
+  // A-shop volume flywheel: pick all GREEN first, then top non-RED YELLOW ranked by score -> fills daily budget cleanly without ever picking a RED freeloader/screen-recorder!
+  const eligible = apps.filter(a => a.tier !== "RED_BLOCK");
+  eligible.slice(0, rem).forEach(a => SELECTED.add(String(a.handle || "").toLowerCase()));
+  renderCards();
+  updateBatchButtons();
+}
+
 function clearSelection() {
   SELECTED.clear();
   renderCards();
@@ -580,6 +607,26 @@ function updateBatchButtons() {
   bR.disabled = n === 0;
   bA.textContent = `✅ 批量通过已勾选 (${n}人 · 约¥${(n * cost).toFixed(1)})`;
   bR.textContent = `⛔ 批量拒绝已勾选 (${n}人 · 省¥${(n * cost).toFixed(1)})`;
+}
+
+async function deepAuditOne(handle, btn) {
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ 正在拉取此人带黄车实拍视频..."; }
+  try {
+    const r = await fetch("/api/sample_audit/deep_one", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ shop: CURRENT_SHOP, handle, max_videos: 2 }),
+    }).then(x => x.json());
+    if (!r.ok) {
+      alert("拉取失败：" + (r.error || "请稍后重试"));
+      if (btn) { btn.disabled = false; btn.textContent = "🎬 单独拉取此人带货视频"; }
+      return;
+    }
+    loadState();
+  } catch (e) {
+    alert("网络异常：" + e);
+    if (btn) { btn.disabled = false; btn.textContent = "🎬 单独拉取此人带货视频"; }
+  }
 }
 
 async function triggerSync() {

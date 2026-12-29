@@ -2966,13 +2966,33 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertTrue(any("录屏" in f for f in r_mixed_rec["red_flags"]))
         self.assertGreaterEqual(g_case["breakdown"]["d1_video_quality"], 35)  # 50-pt Short-Video Quality dominates!
 
+        # 2e) V4.2 A-Shop Flywheel Guards:
+        #     (i) Un-watched Stage-1 creator (`videos=[]`, 0 hard red flags) MUST stay YELLOW_REVIEW (never falsely killed to RED_BLOCK!)
+        #     (ii) Un-authorized GMV (`total_gmv=0`) with high `units_sold=500` gets fair `d2_video_sales >= 18`!
+        y_stage1_unauth = sa.score_applicant_v4({
+            "handle": "nguoidep_riviu",
+            "requested_product_title": "#04 Mút Da PU Thoa Kem Body",
+            "total_gmv_vnd": 0,
+            "video_gmv_vnd": 0,
+            "units_sold": 500,
+            "fulfillment_rate_pct": 95.0,
+            "sample_credit_total_score": 82,
+            "videos": [],
+            "deep_audited": False,
+        }, cfg)
+        self.assertEqual(y_stage1_unauth["tier"], "YELLOW_REVIEW")
+        self.assertEqual(y_stage1_unauth["red_flags"], [])
+        self.assertGreaterEqual(y_stage1_unauth["breakdown"]["d2_video_sales"], 18)
+
         # 3) Web routing & standalone studio UI wiring
         app_src = (ROOT / "web" / "app.py").read_text(encoding="utf-8")
-        for rpath in ("/sample-audit", "/api/sample_audit/state", "/api/sample_audit/media/", "/api/sample_audit/sync", "/api/sample_audit/execute", "Accept-Ranges"):
+        for rpath in ("/sample-audit", "/api/sample_audit/state", "/api/sample_audit/media/", "/api/sample_audit/sync", "/api/sample_audit/deep_one", "/api/sample_audit/execute", "Accept-Ranges"):
             self.assertIn(rpath, app_src)
         sa_html = (ROOT / "web" / "sample_audit.html").read_text(encoding="utf-8")
         self.assertIn("confirmed_by_boss: true", sa_html)
         self.assertIn("站内原生直播", sa_html)
+        self.assertIn("selectTopBudget", sa_html)
+        self.assertIn("deepAuditOne", sa_html)
         idx_src = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
         self.assertIn('href="/sample-audit"', idx_src)
 
