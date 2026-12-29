@@ -8,14 +8,14 @@
 
 ---
 
-## 一、C 店 TikTok 官方 API 申请总表（P0 已秒批上线 · P2 审核中 · P1 永久跳过）
+## 一、C 店 TikTok 官方 API 申请总表（P0 已秒批上线 · P2 已正式 `Live` · P1 永久跳过）
 
 | 优先级 | 平台与主体 | 应用名称 / 公开标识 | 当前状态 | 已激活权限（Scopes） | 回调地址 & 授权状态 |
 |---|---|---|---|---|---|
 | **P0-A**<br>打单 + ERP | **TikTok Shop Partner Center**<br>`partner.tiktokshop.com`<br>Partner ID: `7495159521882310374`<br>主体：`CÔNG TY TNHH DONGDING CÔNG THƯƠNG` (`0319057297`, 满1年) | **`GocNha C-Shop Internal OMS`**<br>类型：`Custom · Enterprise Resource Planning`<br>市场：`Vietnam · Local sellers`<br>**Service ID**: `7724225882109806343`<br>**App Key**: `6mc7ouoehcd3p` | **✅ 资质 `Approved` + 已上线 (`On · Beta Testing`)！**<br>（支持授权最多 25 家店，0 待审、0 报错） | **`Active 14 / 14`（0 审核中）**：<br>• **打单履约 (4)**：`seller.fulfillment.basic`（面单打印/发货）、`seller.logistics`、`seller.fulfillment.package.write`、`seller.return_refund.basic`<br>• **订单 (1)**：`seller.order.info`<br>• **商品促销 (4)**：`seller.product.basic`、`seller.product.write`、`seller.promotion.info`、`seller.promotion.write`<br>• **财务/店铺/分析 (5)**：`seller.finance.info`、`seller.authorization.info`、`data.shop_analytics.public.read`、`seller.account_health.read`、`seller.official_messages.read` | 回调：`https://gocnha.vnoms88.cfd/oauth/callback`<br>**授权状态：待老板拍板后授权 C 店（当前 0 授权）** |
 | **P0-B**<br>视频挂车 + 打单一体化 | **TikTok Shop Partner Center**<br>同满 1 年主体 `Partner ID: 7495159521882310374` | **`GocNha C-Shop Shoppable Video`**<br>类型：`Custom · Shoppable Content`<br>市场：`Vietnam · Local sellers`<br>**Service ID**: `7724054998649587463`<br>**App Key**: `6mcfqu2m8qu8s` | **✅ 资质 `Approved` + 已上线 (`On · Beta Testing`)！**<br>（单应用同时拥有视频/图文挂车 + 打单全能力） | **`Active 13 / 13`（0 审核中）**：<br>• **视频/图文挂小黄车 (4)**：**`creator.video.write`（官方视频挂车）**、**`seller.shoppable.carousel`（官方图文挂车）**、**`creator.showcase.write`（橱窗挂品）**、`creator.affiliate.info`<br>• **打单/订单/商品/财务 (9)**：`seller.fulfillment.basic`、`seller.logistics`、`seller.fulfillment.package.write`、`seller.order.info`、`seller.product.basic`、`seller.product.write`、`seller.finance.info`、`seller.authorization.info`、`seller.account_health.read` | 回调：`https://gocnha.vnoms88.cfd/oauth/callback`<br>**授权状态：待老板拍板后授权 C 店（当前 0 授权）** |
 | **P1**<br>广告 API | **TikTok For Business Marketing API** | **🚫 永久跳过（老板明令不申请）** | **BLOCKED BY L0** | 0 申请、0 广告户关联、0 广告代码 | 严禁触碰 C 店广告户 |
-| **P2**<br>TikTok 号发视频 API | **TikTok for Developers**<br>`developers.tiktok.com`<br>账号：`gocnha@vnoms88.cfd`<br>Org ID: `7724387646360929301` (`Goc Nha Cua Nang`) | **`GocNha C-Shop Video Publisher`**<br>**App ID**: `7724381425270130709`<br>**Client Key**: `awp1fsb3p0zio055`<br>Sandbox ID: `7724380072517584916`<br>Sandbox Key: `sbawqj46y04ai9ngsn` | **⏳ `Production · In review`（0 报错，排队审核中）**<br>• URL 归属：`Verified ✅`<br>• 沙盒 4 接口端到端实跑通过<br>• 1280p Demo 录屏已提交 | **Products**：`Login Kit` + `Content Posting API (Direct Post: ON)`<br>**Scopes (4)**：`user.info.basic`、`video.list`、`video.upload`、`video.publish` | 回调：`https://gocnha.vnoms88.cfd/oauth/callback`<br>Sandbox 实测目标号：`@user6951250569930`（`SEND_TO_USER_INBOX` + `PUBLISH_COMPLETE` 双通） |
+| **P2**<br>TikTok 号发视频 API | **TikTok for Developers**<br>`developers.tiktok.com`<br>账号：`gocnha@vnoms88.cfd`<br>Org ID: `7724387646360929301` (`Goc Nha Cua Nang`) | **`GocNha C-Shop Video Publisher`**<br>**App ID**: `7724381425270130709`<br>**Client Key**: `awp1fsb3p0zio055`<br>Sandbox ID: `7724380072517584916`<br>Sandbox Key: `sbawqj46y04ai9ngsn` | **✅ `Production · Live`（已正式过审上线！）**<br>• 上线时间：`Dec 28, 2026 2:00 PM`<br>• URL 归属：`Verified ✅`<br>• 沙盒 4 接口全通 + Demo 录屏已过审 | **Products**：`Login Kit` + `Content Posting API (Direct Post: ON)`<br>**Scopes (4)**：`user.info.basic`、`video.list`、`video.upload`、`video.publish` | 回调：`https://gocnha.vnoms88.cfd/oauth/callback`<br>Sandbox 实测目标号：`@user6951250569930`（`SEND_TO_USER_INBOX` + `PUBLISH_COMPLETE` 双通） |
 
 ---
 
@@ -42,5 +42,5 @@
    - 若未来接 `DDingERP Pro` 打单：在 Partner Center 将对应 App 的 `Redirect URL` 指向 ERP 回调或在 `https://gocnha.vnoms88.cfd/oauth/callback` 拿授权码；
    - 两款 P0 应用（`7724225882109806343` OMS 打单 / `7724054998649587463` 视频挂车+打单）均已处于 **`On`** 态且权限全绿 `Active`，老板随时可从 Partner Center 复制 `Seller Authorization Link`（与挂车所需 `Creator Authorization Link`）用 C 店账号点授权即可立即调用！
    - 若后续需在 ERP 明文展示买家姓名/电话，再按需在 `Order Information` / `Fulfillment Basic` 点 `Request access` 补申 PII 敏感数据（不阻碍当前拉单与官方 PDF 面单打印）。
-2. **P2 过审后切换正式号**：
-   - 盯紧 `gocnha@vnoms88.cfd`（Zoho Mail `Notification` 文件夹）；等 `App ID 7724381425270130709` 从 `In review` 变为 `Live` 后，把服务器 `/etc/gncn_sandbox.env` 切换为 Production 凭据，即可用 C 店官方 TikTok 号授权直发视频。
+2. **P2 已过审 `Live`，随时可直接切换正式号部署**：
+   - `App ID 7724381425270130709`（`Client Key: awp1fsb3p0zio055`）已于 `Dec 28, 2026 2:00 PM` 正式过审 **`Production · Live ✅`**！只需把新加坡服务器 `/etc/gncn_sandbox.env` 切换为 Production `Client Key + Client Secret`（0 重启其他容器），再用 C 店官方 TikTok 账号扫码授权 1 次，即可直连 `https://gocnha.vnoms88.cfd/publisher` 与本地自动化发片！
