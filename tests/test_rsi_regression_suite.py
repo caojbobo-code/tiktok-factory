@@ -2878,6 +2878,9 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
 
         cfg = sa.load_config()
         self.assertFalse(cfg.get("auto_approve_enabled"))
+        # Regression lock for blank TikTok metric dicts without `value` key (live run fix 2026-12-29)
+        self.assertIsNone(sa._gv({"x": {"is_authorized": True, "status": 0}}, "x"))
+        self.assertEqual(sa._to_int({"is_authorized": True, "status": 0}, "380"), 380)
 
         # 2a) GREEN_PASS: Real-shot short-video converter matching #01B
         g_case = sa.score_applicant_v4({

@@ -183,9 +183,31 @@ def save_config(patch: dict[str, Any]) -> dict[str, Any]:
 
 def _gv(p: dict[str, Any], key: str) -> Any:
     v = p.get(key)
-    if isinstance(v, dict) and "value" in v:
-        return v.get("value")
+    if isinstance(v, dict):
+        if "value" in v:
+            return v.get("value")
+        # TikTok returns `{"is_authorized": true, "status": 0}` with NO `value` key when blank/unreported!
+        if "is_authorized" in v or "status" in v:
+            return None
     return v
+
+
+def _to_int(val: Any, fallback: Any = 0) -> int:
+    for cand in (val, fallback):
+        if cand is None or isinstance(cand, (dict, list, bool)):
+            continue
+        if isinstance(cand, (int, float)):
+            return int(round(float(cand)))
+        s = str(cand).strip()
+        if not s or s == "-":
+            continue
+        try:
+            return int(round(float(s)))
+        except Exception:
+            dig = re.sub(r"[^\d]", "", s)
+            if dig:
+                return int(dig)
+    return 0
 
 
 def _parse_money_vnd(val: Any) -> int:
@@ -936,27 +958,27 @@ def sync_pending_samples(
                             "creator_oec_id": str(prof_res.get("oid") or ""),
                             "avatar_url": avatar_url,
                             "bio": str(_gv(p_obj, "bio") or "")[:160],
-                            "level": int(prof_res.get("level") if prof_res.get("level") is not None else (ci.get("ecom_level") or 0)),
-                            "followers": int(_gv(p_obj, "follower_cnt") or re.sub(r"[^\d]", "", str(ci.get("follower_num") or "0")) or 0),
+                            "level": _to_int(prof_res.get("level"), ci.get("ecom_level")),
+                            "followers": _to_int(_gv(p_obj, "follower_cnt"), ci.get("follower_num")),
                             "mcn_name": str(_gv(p_obj, "bounded_partner_name_offline") or "").strip(),
                             "categories": cats,
                             "requested_product_id": req_pid,
                             "requested_product_title": req_title or _guess_sku_name_from_pid(req_pid),
                             "requested_product_img": req_img,
-                            "request_count": int(ag.get("apply_cnt") or 1),
+                            "request_count": _to_int(ag.get("apply_cnt"), 1) or 1,
                             "total_gmv_vnd": _parse_money_vnd(_gv(p_obj, "med_gmv_revenue")) or _parse_money_vnd(ci.get("gmv")),
                             "video_gmv_vnd": _parse_money_vnd(_gv(p_obj, "video_gmv")),
                             "live_gmv_vnd": _parse_money_vnd(_gv(p_obj, "live_gmv")),
                             "ec_video_gpm_vnd": _parse_money_vnd(_gv(p_obj, "ec_video_gpm")),
-                            "units_sold": int(_gv(p_obj, "units_sold") or re.sub(r"[^\d]", "", str(ci.get("item_sold") or "0")) or 0),
+                            "units_sold": _to_int(_gv(p_obj, "units_sold"), ci.get("item_sold")),
                             "fulfillment_rate_pct": _parse_fulfillment_pct(ci.get("fulfillment_rate"), _gv(p_obj, "sample_fulfillment_rate")),
-                            "sample_credit_total_score": int(_gv(p_obj, "sample_credit_total_score") or re.sub(r"[^\d]", "", str(ci.get("credit_score_overall") or "0")) or 0),
-                            "sample_credit_content_quality_score": int(_gv(p_obj, "sample_credit_content_quality_score") or 0),
-                            "sample_credit_sales_ability_score": int(_gv(p_obj, "sample_credit_sales_ability_score") or 0),
-                            "sample_credit_fulfillment_score": int(_gv(p_obj, "sample_credit_fulfillment_score") or 0),
-                            "ec_video_publish_cnt_30d": int(_gv(p_obj, "ec_video_publish_cnt_30d") or 0),
-                            "video_publish_cnt_30d": int(_gv(p_obj, "video_publish_cnt_30d") or 0),
-                            "ec_video_med_view_cnt": int(_gv(p_obj, "ec_video_med_view_cnt") or re.sub(r"[^\d]", "", str(ci.get("content_video_views") or "0")) or 0),
+                            "sample_credit_total_score": _to_int(_gv(p_obj, "sample_credit_total_score"), ci.get("credit_score_overall")),
+                            "sample_credit_content_quality_score": _to_int(_gv(p_obj, "sample_credit_content_quality_score"), 0),
+                            "sample_credit_sales_ability_score": _to_int(_gv(p_obj, "sample_credit_sales_ability_score"), 0),
+                            "sample_credit_fulfillment_score": _to_int(_gv(p_obj, "sample_credit_fulfillment_score"), 0),
+                            "ec_video_publish_cnt_30d": _to_int(_gv(p_obj, "ec_video_publish_cnt_30d"), 0),
+                            "video_publish_cnt_30d": _to_int(_gv(p_obj, "video_publish_cnt_30d"), 0),
+                            "ec_video_med_view_cnt": _to_int(_gv(p_obj, "ec_video_med_view_cnt"), ci.get("content_video_views")),
                             "videos": vid_entries,
                         }
                         audited.append(score_applicant_v4(rec, cfg))
