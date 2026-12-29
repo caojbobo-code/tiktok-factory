@@ -2688,6 +2688,40 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn("/api/ops_suite/c_shop_api", app_src)
         self.assertIn("/api/ops_suite/c_shop_api/exchange_code", app_src)
 
+    def test_82_rsi_zalo_safe_eval_and_auto_reply_question_intent(self):
+        """RSI 13:15 self-heal (fingerprints e44bc50461b14e23, 66e858c0b1567fdc, 756d672d1aa57971):
+        1) Zalo daemon `_safe_eval` must recover cleanly from transient 'Execution context was destroyed' navigation errors.
+        2) Creator message asking if replies are automated ('sao bên shop cứ nhắn như tin nhắn tự động vậy ạ?')
+           must receive warm human reassurance (`faq_reply`) from Huy instead of `no_auto_match`."""
+        import gncn_zalo_instant_reply_daemon as zdaem
+
+        class _FlakyNavPage:
+            def __init__(self):
+                self.calls = 0
+
+            def evaluate(self, expr):
+                self.calls += 1
+                if self.calls == 1:
+                    raise RuntimeError("Page.evaluate: Execution context was destroyed, most likely because of a navigation")
+                return "RECOVERED_OK"
+
+            def wait_for_timeout(self, ms):
+                pass
+
+        pg = _FlakyNavPage()
+        self.assertEqual(zdaem._safe_eval(pg, "() => 1", default="FALLBACK", retries=2), "RECOVERED_OK")
+        self.assertEqual(pg.calls, 2)
+
+        act, reply, nums = zdaem._classify_and_build_reply(
+            "Phan Mỹ Tâm",
+            "sao bên shop cứ nhắn như tin nhắn tự động vậy ạ?",
+            {"matched_links_sent": {}},
+        )
+        self.assertEqual(act, "faq_reply")
+        self.assertEqual(nums, [])
+        self.assertIn("Huy", reply)
+        self.assertIn("Bình Dương", reply)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

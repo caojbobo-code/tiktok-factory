@@ -217,6 +217,18 @@ def _classify_and_build_reply(cname: str, last_in: str, ledger: dict) -> tuple[s
         )
         return "confirm_review", msg, []
 
+    # 2b-0) Creator asks whether messages are automated/bot ('nhắn như tin nhắn tự động', 'tin nhắn tự động', 'trả lời tự động')
+    if any(k in low for k in (
+        "tin nhắn tự động", "tin nhan tu dong", "nhắn tự động", "nhan tu dong",
+        "trả lời tự động", "tra loi tu dong", "như bot", "nhu bot", "auto reply", "trả lời auto",
+    )):
+        msg = (
+            "Dạ em Huy bên team kho Bình Dương đang trực tiếp nhắn với chị đây ạ 😊 "
+            "Lúc nãy em có copy sẵn mẫu danh sách 6 sản phẩm gửi cho nhanh thôi ạ! "
+            "Chị đang cần tìm sản phẩm nào hay gặp khó gì khi xin mẫu, cứ nhắn thẳng cho em ở đây em hỗ trợ riêng ngay nha ❤️"
+        )
+        return "faq_reply", msg, []
+
     # 2b) Creator asks to confirm our shop identity (e.g. 'Cửa hàng của shop đây phai k ạ', 'Này phải của shop mình k ạ')
     if any(k in low for k in (
         "cửa hàng của shop", "cua hang cua shop", "shop đây phải", "shop day phai", "shop đây phai",
@@ -376,6 +388,27 @@ def _classify_and_build_reply(cname: str, last_in: str, ledger: dict) -> tuple[s
     return "no_auto_match", "", []
 
 
+def _safe_eval(pg, expr: str, default: Any = None, retries: int = 2) -> Any:
+    """Navigation-tolerant pg.evaluate wrapper (RSI fix for transient 'Execution context was destroyed')."""
+    last_exc: Exception | None = None
+    for attempt in range(max(1, retries)):
+        try:
+            return pg.evaluate(expr)
+        except Exception as exc:
+            last_exc = exc
+            msg = str(exc)
+            if any(k in msg for k in ("Execution context was destroyed", "Cannot find context", "navigation")):
+                try:
+                    pg.wait_for_timeout(1500)
+                except Exception:
+                    time.sleep(1.5)
+                continue
+            raise
+    if last_exc is not None:
+        return default
+    return default
+
+
 def run_daemon() -> int:
     if not _acquire_single_instance():
         print("[ZALO INSTANT] Another instant-reply daemon is already running; exiting cleanly.", flush=True)
@@ -399,7 +432,7 @@ def run_daemon() -> int:
                 # Ensure page alive & activated on Messages -> Tất cả
                 if pg.is_closed():
                     br, pg = zpush._boot_zalo(p)
-                bt = pg.evaluate("() => (document.body.innerText || '').slice(0, 600)") or ""
+                bt = _safe_eval(pg, "() => (document.body.innerText || '').slice(0, 600)", default="") or ""
                 if "Kích hoạt" in bt or "Activate" in bt:
                     act = pg.locator("button:has-text('Kích hoạt'), div:has-text('Kích hoạt'), span:has-text('Kích hoạt')").last
                     if act.count() > 0:
@@ -422,7 +455,7 @@ def run_daemon() -> int:
                 state["status"] = "watching_15s"
 
                 # Scan top 8 visible active conversations (any new incoming message in Zalo jumps straight to the top!)
-                sidebar_rows = pg.evaluate("""() => {
+                sidebar_rows = _safe_eval(pg, """() => {
                   const out = [];
                   const nodes = Array.from(document.querySelectorAll('.msg-item, [id^="conv-item"], [data-id="div_Conv_Item"]')).filter(e => e.getBoundingClientRect().height > 20).slice(0, 8);
                   nodes.forEach((el, idx) => {
@@ -436,7 +469,7 @@ def run_daemon() -> int:
                     out.push({idx, name, rest: rest.slice(0, 120), hasUnread, isFromMe, isNewHello});
                   });
                   return out;
-                }""")
+                }""", default=[])
 
                 for row in (sidebar_rows or []):
                     cname = (row.get("name") or "").strip()
