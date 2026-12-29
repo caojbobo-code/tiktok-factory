@@ -1,0 +1,63 @@
+{
+  "version": "1.0.0",
+  "updated_at_vn": "2026-12-29 19:35:00 GMT+7",
+  "owner": "Antigravity Main Controller (Boss Directive 2026-12-29)",
+  "captcha_policy": {
+    "mode": "graduated_calm_backoff_zero_bypass",
+    "bypass_allowed": false,
+    "backoff_minutes_steps": [30, 60, 120],
+    "max_calm_rechecks_per_day": 3,
+    "reset_streak_on_success": true,
+    "pivot_lanes_while_cooling": [
+      "official_p0_p1_api",
+      "video_factory_v2_editing",
+      "zalo_15s_private_cs"
+    ],
+    "note": "严禁绕过/破解滑块或瞬间盲刷新重试；触发滑块后自动按 30分->60分->120分 阶梯冷静，冷静期到期打开新洁净页只读复检，同时自动将算力让位给 0 滑块的官方 API、V2 视频剪辑与 Zalo 私域客服。"
+  },
+  "shops": {
+    "b_shop": {
+      "shop_alias": "B店",
+      "shop_name": "Kim Cát Tâm Điện",
+      "shop_id": "7494953502464379278",
+      "cdp_port": 9223,
+      "ads_allowed": true,
+      "daily_outreach_target": 2000,
+      "outreach_catchup_slots_vn": ["13:20", "16:20", "19:20"],
+      "daily_video_v2_target": 6,
+      "daily_gmv_max_guard_runs": 3,
+      "free_sample_auto_review": false
+    },
+    "c_shop": {
+      "shop_alias": "C店",
+      "shop_name": "Góc Nhà Của Nàng",
+      "shop_id": "7495154641057121753",
+      "browser_runtime": "Hubstudio 新建环境2",
+      "ads_allowed": false,
+      "dynamic_quota_probe": true,
+      "daily_outreach_target": 200,
+      "max_per_calm_wave": 35,
+      "daily_video_reserve_target": 3,
+      "free_sample_auto_review": false
+    },
+    "d_shop": {
+      "shop_alias": "D店",
+      "shop_name": "jackcao (跨境测品先锋店)",
+      "shop_id": "7494941859874899251",
+      "cdp_port": 9224,
+      "ads_allowed": true,
+      "daily_outreach_target": 200,
+      "daily_scout_skus_target": 5,
+      "category_lock": "600001 家居用品 (128 叶类目)",
+      "free_sample_auto_review": false
+    },
+    "zalo_crm": {
+      "shop_alias": "Zalo私域",
+      "account": "Huy · 0789.350.721",
+      "cdp_port": 9225,
+      "daily_friend_add_target": 25,
+      "daily_phone_harvest_target": 30,
+      "cs_15s_daemon_required": true
+    }
+  }
+}

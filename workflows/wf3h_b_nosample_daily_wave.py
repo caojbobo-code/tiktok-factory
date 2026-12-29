@@ -322,46 +322,79 @@ def _run_turbo_api_batch(page, cfg: dict[str, Any], kw: str, batch_size: int, kn
             const picked = [];
             let skippedDup = 0;
 
-            // Try targeted keyword first, then fallback to broad VN 0-4 pool if fewer than batch_size found
+            // Try targeted keyword first, then broad VN 0-4 pool across multiple ranking algorithms so we never starve!
             const queries = p.keyword ? [p.keyword, ''] : [''];
-            for (const q of queries) {
+            const algOrder = [1, 5, 4, 3];
+            for (const alg of algOrder) {
                 if (picked.length >= p.batch_size) break;
-                let pgIdx = 0;
-                let skey = '';
-                let cursor = null;
-                for (let step = 0; step < 12 && picked.length < p.batch_size; step++) {
-                    const pag = {size: 20, page: pgIdx};
-                    if (skey) pag.search_key = skey;
-                    if (cursor !== null && pgIdx > 0) pag.next_item_cursor = cursor;
-                    const fRes = await postApi('/api/v1/oec/affiliate/creator/marketplace/find', {
-                        query: q,
-                        pagination: pag,
-                        filter_params: {has_invited_before_90d: true, creator_levels: [0, 1, 2, 3, 4]},
-                        algorithm: 1
-                    });
-                    if (fRes.captcha) return {ok: false, captcha: true, message: fRes.message};
-                    if (!fRes.ok) return {ok: false, fallback_ui: true, code: fRes.code, message: fRes.message};
-                    const raw = (fRes.data && fRes.data.creator_profile_list) || [];
-                    const np = (fRes.data && fRes.data.next_pagination) || {};
-                    if (!raw.length) break;
-                    for (const c of raw) {
-                        const oid = String((c.creator_oecuid && c.creator_oecuid.value) || '');
-                        const h = String((c.handle && c.handle.value) || '').trim().toLowerCase();
-                        if (!oid || seenOec.has(oid)) continue;
-                        if (h && known.has(h)) { skippedDup++; continue; }
-                        seenOec.add(oid);
-                        picked.push({oec_id: oid, handle: h});
-                        if (picked.length >= p.batch_size) break;
+                for (const q of queries) {
+                    if (picked.length >= p.batch_size) break;
+                    let pgIdx = 0;
+                    let skey = '';
+                    let cursor = null;
+                    for (let step = 0; step < 10 && picked.length < p.batch_size; step++) {
+                        const pag = {size: 20, page: pgIdx};
+                        if (skey) pag.search_key = skey;
+                        if (cursor !== null && pgIdx > 0) pag.next_item_cursor = cursor;
+                        const fRes = await postApi('/api/v1/oec/affiliate/creator/marketplace/find', {
+                            query: q,
+                            pagination: pag,
+                            filter_params: {has_invited_before_90d: true, creator_levels: [0, 1, 2, 3, 4]},
+                            algorithm: alg
+                        });
+                        if (fRes.captcha) return {ok: false, captcha: true, message: fRes.message};
+                        if (!fRes.ok) {
+                            if (alg === 1 && step === 0) return {ok: false, fallback_ui: true, code: fRes.code, message: fRes.message};
+                            break;
+                        }
+                        const raw = (fRes.data && fRes.data.creator_profile_list) || [];
+                        const np = (fRes.data && fRes.data.next_pagination) || {};
+                        if (!raw.length) break;
+                        for (const c of raw) {
+                            const oid = String((c.creator_oecuid && c.creator_oecuid.value) || '');
+                            const h = String((c.handle && c.handle.value) || '').trim().toLowerCase();
+                            if (!oid || seenOec.has(oid)) continue;
+                            if (h && known.has(h)) { skippedDup++; continue; }
+                            seenOec.add(oid);
+                            picked.push({oec_id: oid, handle: h});
+                            if (picked.length >= p.batch_size) break;
+                        }
+                        if (!np.has_more) break;
+                        pgIdx = Number(np.next_page !== undefined ? np.next_page : pgIdx + 1);
+                        if (np.search_key) skey = np.search_key;
+                        cursor = np.next_item_cursor !== undefined ? np.next_item_cursor : null;
+                        await sleep(900 + Math.floor(Math.random() * 600));
                     }
-                    if (!np.has_more) break;
-                    pgIdx = Number(np.next_page !== undefined ? np.next_page : pgIdx + 1);
-                    if (np.search_key) skey = np.search_key;
-                    cursor = np.next_item_cursor !== undefined ? np.next_item_cursor : null;
-                    await sleep(1100 + Math.floor(Math.random() * 800));
                 }
             }
 
             if (!picked.length) return {ok: false, note: 'no_fresh_creators', skipped_dup: skippedDup};
+
+            // Helper: extract BOTH flat creator_oec_id AND nested conflict_list[].creator_id_list[].base_info.creator_oec_id!
+            function extractConflictIds(respObj) {
+                const bad = new Set();
+                const visit = (it) => {
+                    if (!it) return;
+                    if (typeof it === 'string') { bad.add(it); return; }
+                    if (typeof it !== 'object') return;
+                    const id = it.creator_oec_id || (it.base_info && it.base_info.creator_oec_id) || '';
+                    if (id) bad.add(String(id));
+                    for (const nk of ['creator_id_list', 'creator_list', 'creators', 'conflict_creators', 'conflict_creator_info_list']) {
+                        if (Array.isArray(it[nk])) {
+                            for (const sub of it[nk]) visit(sub);
+                        }
+                    }
+                };
+                try {
+                    const cd = (respObj && respObj.data && respObj.data.data) || (respObj && respObj.data) || respObj || {};
+                    for (const key of ['conflict_creator_id_list', 'conflict_creators', 'conflict_list', 'creator_conflict_list', 'overlap_creator_list']) {
+                        if (Array.isArray(cd[key])) {
+                            for (const it of cd[key]) visit(it);
+                        }
+                    }
+                } catch (_e) {}
+                return bad;
+            }
 
             // Pre-flight conflict_check so 0 old plans are overwritten
             const chk = await postApi('/api/v1/oec/affiliate/seller/invitation_group/conflict_check', {
@@ -373,25 +406,13 @@ def _run_turbo_api_batch(page, cfg: dict[str, Any], kw: str, batch_size: int, kn
             });
             if (chk.captcha) return {ok: false, captcha: true, message: chk.message};
 
-            const badIds = new Set();
-            try {
-                const cd = (chk.data && chk.data.data) || chk.data || {};
-                for (const key of ['conflict_creator_id_list', 'conflict_creators', 'conflict_list', 'creator_conflict_list']) {
-                    if (Array.isArray(cd[key])) {
-                        for (const it of cd[key]) {
-                            const id = typeof it === 'string' ? it : (it.creator_oec_id || (it.base_info && it.base_info.creator_oec_id) || '');
-                            if (id) badIds.add(String(id));
-                        }
-                    }
-                }
-            } catch (_e) {}
-
-            const finalList = picked.filter(c => !badIds.has(c.oec_id));
-            const overlapRm = picked.length - finalList.length;
+            const badIds = extractConflictIds(chk);
+            let finalList = picked.filter(c => !badIds.has(c.oec_id));
+            let overlapRm = picked.length - finalList.length;
             if (!finalList.length) return {ok: false, note: 'all_overlap', overlap_removed: overlapRm};
 
             const endMs = String(Date.now() + Number(p.expiry_days || 14) * 86400 * 1000);
-            const cRes = await postApi('/api/v1/oec/affiliate/seller/invitation_group/create', {
+            const buildCreateBody = (list) => ({
                 invitation_group: {
                     name: p.plan_name,
                     message: p.msg_vi,
@@ -406,23 +427,41 @@ def _run_turbo_api_batch(page, cfg: dict[str, Any], kw: str, batch_size: int, kn
                         target_commission: p.std_comm * 100,
                         target_ads_commission: p.ads_comm * 100
                     }],
-                    creator_id_list: finalList.map(c => ({
+                    creator_id_list: list.map(c => ({
                         base_info: {creator_id: '', nick_name: '', creator_oec_id: c.oec_id}
                     })),
                     delivery_requirements: {content_option: 1}
                 }
             });
+            let cRes = await postApi('/api/v1/oec/affiliate/seller/invitation_group/create', buildCreateBody(finalList));
             if (cRes.captcha) return {ok: false, captcha: true, message: cRes.message};
-            const d0 = (cRes.data && cRes.data.data) || cRes.data || {};
-            const invId = String(
-                (d0 && d0.invitation && d0.invitation.id) ||
-                (d0 && d0.invitation_group && d0.invitation_group.id) ||
-                (d0 && d0.invitation_group_id) ||
-                (d0 && d0.invitation_id) ||
-                (d0 && d0.id) ||
-                (cRes.data && cRes.data.invitation_group_id) ||
-                (cRes.data && cRes.data.invitation_id) || ''
-            );
+            const parseInvId = (r) => {
+                const d0 = (r && r.data && r.data.data) || (r && r.data) || {};
+                return String(
+                    (d0 && d0.invitation && d0.invitation.id) ||
+                    (d0 && d0.invitation_group && d0.invitation_group.id) ||
+                    (d0 && d0.invitation_group_id) ||
+                    (d0 && d0.invitation_id) ||
+                    (d0 && d0.id) ||
+                    (r && r.data && r.data.invitation_group_id) ||
+                    (r && r.data && r.data.invitation_id) || ''
+                );
+            };
+            let invId = parseInvId(cRes);
+            // Auto-heal: if create still returned conflict_list, strip those nested creators and retry ONCE!
+            if (!invId && cRes.ok) {
+                const lateBad = extractConflictIds(cRes);
+                if (lateBad.size > 0) {
+                    const retryList = finalList.filter(c => !lateBad.has(c.oec_id));
+                    if (retryList.length > 0 && retryList.length < finalList.length) {
+                        overlapRm += (finalList.length - retryList.length);
+                        finalList = retryList;
+                        cRes = await postApi('/api/v1/oec/affiliate/seller/invitation_group/create', buildCreateBody(finalList));
+                        if (cRes.captcha) return {ok: false, captcha: true, message: cRes.message};
+                        invId = parseInvId(cRes);
+                    }
+                }
+            }
             const rawResp = !invId ? JSON.stringify(cRes.data || {}).slice(0, 320) : '';
             return {
                 ok: Boolean(cRes.ok && invId),
@@ -855,10 +894,24 @@ def run_wave(
                     pass
 
     if captcha_hit:
-        st["captcha_cooldown_until_ts"] = round(time.time() + 3 * 3600, 1)
-        st["captcha_cooldown_note"] = f"触发滑块于 {_now_vn()}，已自动冷静 3 小时保护 9223 账号"
+        # Graduated Calm Backoff (30m -> 60m -> 120m, ZERO CAPTCHA bypass!):
+        # Lets TikTok's soft velocity throttle decay naturally instead of freezing the entire day.
+        today_key = datetime.now(VN_TZ).strftime("%Y-%m-%d")
+        if st.get("captcha_streak_day") != today_key:
+            st["captcha_streak_day"] = today_key
+            st["captcha_streak"] = 0
+        streak = int(st.get("captcha_streak") or 0) + 1
+        st["captcha_streak"] = streak
+        backoff_mins = (30, 60, 120)[min(streak - 1, 2)]
+        st["captcha_cooldown_until_ts"] = round(time.time() + backoff_mins * 60, 1)
+        st["captcha_cooldown_note"] = (
+            f"触发滑块于 {_now_vn()}（今日第{streak}次），阶梯冷静 {backoff_mins} 分钟后静默新页复检（0绕过、自动让位给API/视频/Zalo）"
+        )
     else:
         st.pop("captcha_cooldown_until_ts", None)
+        if any(r.get("sent") for r in results):
+            st["captcha_streak"] = 0
+            st.pop("captcha_cooldown_note", None)
     if forced_cfg is None:
         st["cursor"] = (cursor + max_batches) % (len(deck) * 4)
     st["history"] = (st.get("history") or [])[-60:] + [{"ts_vn": _now_vn(), "batches": results}]

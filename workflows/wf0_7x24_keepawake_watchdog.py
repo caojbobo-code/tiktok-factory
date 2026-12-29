@@ -55,11 +55,12 @@ VIDEO_ONLY_CRON_JOBS = {
     "wf_rsi_triage_3h",
 }
 OUTREACH_CRON_JOBS = {
-    "wf3b_jackcao",
     "wf3g_vip_repeat_binder",
     "wf3e_fastmoss_creators",
     "wf31d_tiktok_im_bridge",
 }
+# NOTE (2026-12-29): `wf3b_jackcao` (D-shop cross-border 15% zero-sample) MUST NEVER be blocked by legacy
+# B-shop sample-pause flag `wf3_outreach_paused.flag`; it now runs its formal Daily Quota Contract (200/day)!
 # NOTE (RSI 2026-12-25): wf3_outreach_paused.flag only pauses legacy sample-offering WF3 / old outreach jobs.
 # Boss-approved B-shop ZERO-SAMPLE 15%+7% Turbo 4-Track jobs (`wf3h_b_*`) MUST NEVER be blocked by wf3_outreach_paused.flag!
 B_NOSAMPLE_4TRACK_JOBS = {
@@ -342,7 +343,7 @@ def _run_zero_token_crons(py: str, allowed_jobs: set[str] | None = None) -> list
         ("wf31_zalo_add_batch", [(9, 0), (11, 0), (13, 0), (15, 0), (17, 0), (19, 30)], 15, [py, "-u", str(ROOT / "workflows/wf31_zalo_web_koc_cs.py"), "--add-batch", "--max-add", "5", "--apply"], r"wf31_zalo_web_koc_cs\.py.*--add-batch"),
         ("wf31b_vip9_fulfill", [(10, 10), (16, 10)], 12, [py, "-u", str(ROOT / "workflows/wf31b_vip9_fulfillment.py"), "--from-commitments", "--apply", "--notify-zalo", "--cdp-port", "9222"], r"wf31b_vip9_fulfillment\.py"),
         ("wf31d_tiktok_im_bridge", [(h, m) for h in range(24) for m in (20, 50)], 12, [py, "-u", str(ROOT / "workflows/wf31d_tiktok_im_bridge.py"), "--apply", "--max-targets", "5", "--cdp-port", "9222"], r"wf31d_tiktok_im_bridge\.py"),
-        ("wf3b_jackcao", [(10, 0), (16, 0)], 12, [py, "-u", str(ROOT / "workflows/wf3b_jackcao_outreach.py"), "--cdp-port", "9224"], r"wf3b_jackcao_outreach\.py"),
+        ("wf3b_jackcao", [(10, 0), (13, 0), (16, 0), (19, 0)], 15, [py, "-u", str(ROOT / "workflows/wf3b_jackcao_outreach.py"), "--cdp-port", "9224"], r"wf3b_jackcao_outreach\.py"),
         # D店 (jackcao) Daily 5-SKU 100%-Matched Home Supplies S+ Blue-Ocean Scout (starts 2026-12-25, 09:20 VN daily)
         ("wf_d_shop_daily5_home", [(9, 20)], 15, [py, "-u", str(ROOT / "workflows/wf_d_shop_daily5_home_scout.py"), "--count", "5", "--cdp-port", "9224"], r"wf_d_shop_daily5_home_scout\.py"),
         # FastMoss Vietnam 5-Wave Daily Blue-Ocean Product Scouting (09:15 / 11:15 / 13:15 / 15:15 / 17:15 VN) + 18:45 Summary
@@ -352,9 +353,11 @@ def _run_zero_token_crons(py: str, allowed_jobs: set[str] | None = None) -> list
         ("wf22b_fastmoss_w4", [(15, 15)], 15, [py, "-u", str(ROOT / "workflows/wf22b_fastmoss_blueocean_5wave.py"), "--wave", "4", "--cdp-port", "9222"], r"wf22b_fastmoss_blueocean_5wave\.py"),
         ("wf22b_fastmoss_w5", [(17, 15)], 15, [py, "-u", str(ROOT / "workflows/wf22b_fastmoss_blueocean_5wave.py"), "--wave", "5", "--cdp-port", "9222"], r"wf22b_fastmoss_blueocean_5wave\.py"),
         ("wf22b_fastmoss_summary", [(18, 45)], 15, [py, "-u", str(ROOT / "workflows/wf22b_fastmoss_blueocean_5wave.py"), "--summary"], r"wf22b_fastmoss_blueocean_5wave\.py"),
-        # C店 (Góc Nhà Của Nàng) 2x Daily Ops Patrol (Manual Sample Alert + Buyer IM + 50% Promo | 0 Ad Touch) & 4x Daily A-Creator Wave (4x22 = 88/day -> clears ~255 remaining in 3 days safely <=25/wave!)
+        # C店 (Góc Nhà Của Nàng) 2x Daily Ops Patrol & 6x Daily Dynamic-Quota A-Creator Wave (0 Ad Touch; live probes refreshed quota!)
         ("wf_c_ops_patrol_2x", [(9, 40), (19, 40)], 15, [py, "-u", str(ROOT / "workflows/wf_c_shop_ops_guard.py"), "--mode", "patrol"], r"wf_c_shop_ops_guard\.py"),
-        ("wf_c_a_outreach_4x", [(9, 50), (12, 50), (15, 50), (18, 50)], 15, [py, "-u", str(ROOT / "workflows/wf_c_shop_ops_guard.py"), "--mode", "outreach-wave", "--max-creators", "22"], r"wf_c_shop_ops_guard\.py"),
+        ("wf_c_a_outreach_4x", [(9, 50), (11, 50), (13, 50), (15, 50), (17, 50), (19, 50)], 15, [py, "-u", str(ROOT / "workflows/wf_c_shop_ops_guard.py"), "--mode", "outreach-wave", "--max-creators", "35"], r"wf_c_shop_ops_guard\.py"),
+        # B店 Daily Quota Contract Auto-Catchup (13:20 / 16:20 / 19:20 VN): auto-launches WF3I high-sales 15%+5% if B-shop < 2,000/day!
+        ("wf3i_b_quota_catchup", [(13, 20), (16, 20), (19, 20)], 15, [py, "-u", str(ROOT / "workflows/wf3i_6sku_poach_and_scale.py"), "--phase", "scale", "--no-c-shop", "--target-total", "2000", "--cdp-port", "9223"], r"wf3i_6sku_poach_and_scale\.py"),
         # B店 4-Track Turbo Outreach System (Target 1,800/day Lv.0-4 + Monday 650 Lv.5-8 Golden Sniper, Chrome 9223, 3h CAPTCHA cooldown!)
         # Track 1: 12 hourly half-past waves x 2 batches x 50 = 1,200/day (2x weighted toward #N8/#06/#01B/#04!)
         ("wf3h_b_nosample_15_7", [(h, 30) for h in range(8, 20)], 15, [py, "-u", str(ROOT / "workflows/wf3h_b_nosample_daily_wave.py"), "--max-batches", "2", "--batch-size", "50", "--cdp-port", "9223"], r"wf3h_b_nosample_daily_wave\.py"),
@@ -421,6 +424,18 @@ def _run_zero_token_crons(py: str, allowed_jobs: set[str] | None = None) -> list
                     try:
                         rc = json.loads((ROOT / "config/ab_lane_horse_race.json").read_text(encoding="utf-8"))
                         if ((rc.get("lanes") or {}).get("lane_b_codex") or {}).get("status") != "ACTIVE":
+                            continue
+                    except Exception:
+                        pass
+                # B-shop Daily Quota Catch-up guard: skip if today's confirmed count already >= daily contract target or in CAPTCHA cooldown!
+                if job_id == "wf3i_b_quota_catchup":
+                    try:
+                        sys.path.insert(0, str(ROOT / "engine"))
+                        import daily_quota_contract as dqc
+                        b_lane = ((dqc.get_daily_contract_progress().get("lanes") or {}).get("b_shop_outreach") or {})
+                        if int(b_lane.get("remaining") or 0) <= 0 or int(b_lane.get("captcha_cooldown_min") or 0) > 0:
+                            ledger[job_id] = slot_key
+                            dirty = True
                             continue
                     except Exception:
                         pass

@@ -196,7 +196,11 @@ def get_m2_affiliate_state() -> dict[str, Any]:
             "total_poach_pool": fm_cnt + seed_cnt,
         })
 
-    c_invited_total = len(c_ledger.get("invited_handles") or []) or int(c_ledger.get("total_sent") or 498)
+    c_ops = _load_json(CFG / "c_shop_ops_state.json", {}) or {}
+    c_live_q = c_ops.get("live_quota") or {}
+    c_invited_total = len(c_ledger.get("invited_handles") or []) or int(c_ledger.get("total_sent") or 0)
+    import daily_quota_contract as dqc
+    hub_online, hub_port = dqc.detect_hubstudio_online()
     return {
         "module": "m2_affiliate",
         "title": "② B/C店 达人极速建联与提号中心",
@@ -217,8 +221,13 @@ def get_m2_affiliate_state() -> dict[str, Any]:
         "c_shop": {
             "shop_id": C_SHOP_ID,
             "ads_touched": False,
-            "targeted_used_est": min(500, max(498, c_invited_total)),
-            "targeted_cap": 500,
+            "hubstudio_online": hub_online,
+            "hubstudio_port": hub_port,
+            "cumulative_invited": c_invited_total,
+            "live_quota": c_live_q,
+            "targeted_used_live": c_live_q.get("used_num"),
+            "targeted_cap_live": c_live_q.get("max_quota"),
+            "targeted_rem_live": c_live_q.get("rem_total"),
             "open_collab_rate": "15% + 7% (免样老板手审)",
         },
         "six_sku_poach_matrix": sku_poach_rows,
@@ -725,6 +734,7 @@ def get_m6_dshop_zalo_state() -> dict[str, Any]:
 def get_suite_overview(force_refresh_ads: bool = False) -> dict[str, Any]:
     import c_shop_official_api as c_api
     import d_shop_official_api as d_api
+    import daily_quota_contract as dqc
 
     m1 = get_m1_ads_state(force_refresh=force_refresh_ads)
     m2 = get_m2_affiliate_state()
@@ -736,11 +746,13 @@ def get_suite_overview(force_refresh_ads: bool = False) -> dict[str, Any]:
     c_shop_api = c_shop_dashboard.get("api_status") or c_api.get_c_shop_api_status()
     d_shop_dashboard = d_api.load_cached_d_shop_dashboard(max_age_s=180, force_refresh=force_refresh_ads)
     d_shop_api = d_shop_dashboard.get("api_status") or d_api.get_d_shop_api_status()
+    daily_contract = dqc.get_daily_contract_progress()
     return {
         "ok": True,
-        "version": "2.3.0",
+        "version": "2.4.0",
         "updated_at_vn": _now_vn(),
         "c_shop_ads_blocked": True,
+        "daily_contract": daily_contract,
         "c_shop_api": c_shop_api,
         "c_shop_dashboard": c_shop_dashboard,
         "d_shop_api": d_shop_api,

@@ -168,25 +168,32 @@
 
   function extractConflictOecIds(conflictResp) {
     const bad = new Set();
+    const visit = (item) => {
+      if (!item) return;
+      if (typeof item === "string") { bad.add(item); return; }
+      if (typeof item !== "object") return;
+      const id = item.creator_oec_id || (item.base_info && item.base_info.creator_oec_id) || item.creator_id || "";
+      if (id) bad.add(String(id));
+      for (const nk of ["creator_id_list", "creator_list", "creators", "conflict_creators", "conflict_creator_info_list"]) {
+        if (Array.isArray(item[nk])) {
+          for (const sub of item[nk]) visit(sub);
+        }
+      }
+    };
     try {
-      const d = (conflictResp && conflictResp.data) || {};
+      const d = (conflictResp && conflictResp.data) || conflictResp || {};
       const lists = [
         d.conflict_creator_id_list,
         d.conflict_creators,
         d.overlap_creator_list,
+        d.conflict_list,
         d.data && d.data.conflict_creator_id_list,
         d.data && d.data.conflict_list,
         d.data && d.data.creator_conflict_list,
       ];
       for (const lst of lists) {
         if (!Array.isArray(lst)) continue;
-        for (const item of lst) {
-          if (typeof item === "string") bad.add(item);
-          else if (item && typeof item === "object") {
-            const id = item.creator_oec_id || (item.base_info && item.base_info.creator_oec_id) || item.creator_id || "";
-            if (id) bad.add(String(id));
-          }
-        }
+        for (const item of lst) visit(item);
       }
     } catch (_e) {}
     return bad;

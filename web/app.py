@@ -990,6 +990,10 @@ class FactoryHandler(BaseHTTPRequestHandler):
             if path == "/api/ops_suite/overview":
                 self._send_json(suite.get_suite_overview(force_refresh_ads=force_ref))
                 return
+            if path == "/api/ops_suite/daily_contract":
+                dqc = _load_cached_mod("daily_quota_contract", ENGINE_DIR / "daily_quota_contract.py")
+                self._send_json(dqc.get_daily_contract_progress())
+                return
             if path == "/api/ops_suite/m1_ads":
                 self._send_json(suite.get_m1_ads_state(force_refresh=force_ref))
                 return

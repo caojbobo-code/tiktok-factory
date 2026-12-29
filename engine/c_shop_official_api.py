@@ -742,13 +742,22 @@ def _collect_local_c_shop_ops() -> dict[str, Any]:
             reserve_videos = sum(1 for f in C_RESERVE_VAULT.rglob("*.mp4"))
     except Exception:
         pass
-    sent_cnt = len(outreach.get("sent_handles") or outreach.get("invited_creators") or [])
+    sent_cnt = len(outreach.get("invited_handles") or outreach.get("sent_handles") or outreach.get("invited_creators") or [])
+    c_ops: dict[str, Any] = {}
+    c_ops_p = CFG / "c_shop_ops_state.json"
+    if c_ops_p.exists():
+        try:
+            c_ops = json.loads(c_ops_p.read_text(encoding="utf-8-sig")) or {}
+        except Exception:
+            c_ops = {}
+    live_q = c_ops.get("live_quota") or {}
     return {
         "products": products,
         "product_count": len(products),
         "total_stock": sum(int(p.get("stock") or 0) for p in products),
-        "affiliate_targeted_used": max(sent_cnt, 498),
-        "affiliate_targeted_cap": 500,
+        "affiliate_targeted_used": int(live_q.get("used_num")) if live_q.get("used_num") is not None else sent_cnt,
+        "affiliate_targeted_cap": int(live_q.get("max_quota")) if live_q.get("max_quota") is not None else 0,
+        "affiliate_live_quota": live_q,
         "reserve_videos_count": reserve_videos,
     }
 

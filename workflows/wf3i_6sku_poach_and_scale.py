@@ -355,20 +355,33 @@ def _post_aff_api(page, shop_id: str, path: str, body_obj: dict[str, Any], timeo
 
 
 def _extract_conflict_ids(chk: dict[str, Any]) -> set[str]:
+    """Extract conflicting creator_oec_ids from BOTH flat lists and TikTok's nested
+    `conflict_list[].creator_id_list[].base_info.creator_oec_id` plan-conflict objects."""
     bad: set[str] = set()
     cd = ((chk.get("data") or {}).get("data") or chk.get("data") or {}) if isinstance(chk, dict) else {}
     if not isinstance(cd, dict):
         return bad
-    for key in ("conflict_creator_id_list", "conflict_creators", "conflict_list", "creator_conflict_list"):
+
+    def _collect_item(it: Any) -> None:
+        if isinstance(it, str) and it.strip():
+            bad.add(it.strip())
+            return
+        if not isinstance(it, dict):
+            return
+        cid = it.get("creator_oec_id") or ((it.get("base_info") or {}).get("creator_oec_id")) or ""
+        if cid:
+            bad.add(str(cid))
+        for nested_k in ("creator_id_list", "creator_list", "creators", "conflict_creators", "conflict_creator_info_list"):
+            sub = it.get(nested_k)
+            if isinstance(sub, list):
+                for sub_it in sub:
+                    _collect_item(sub_it)
+
+    for key in ("conflict_creator_id_list", "conflict_creators", "conflict_list", "creator_conflict_list", "overlap_creator_list"):
         arr = cd.get(key)
         if isinstance(arr, list):
             for it in arr:
-                if isinstance(it, str) and it:
-                    bad.add(it)
-                elif isinstance(it, dict):
-                    cid = it.get("creator_oec_id") or ((it.get("base_info") or {}).get("creator_oec_id")) or ""
-                    if cid:
-                        bad.add(str(cid))
+                _collect_item(it)
     return bad
 
 
@@ -692,6 +705,40 @@ def _send_phase2_high_sales_batch(
     if c_res.get("captcha"):
         return {"ok": False, "captcha": True, "message": c_res.get("message")}
     inv_id = _extract_inv_id(c_res)
+    # Auto-heal: if create returned nested conflict_list without invitation_id, strip those exact creators and retry ONCE!
+    if not inv_id and c_res.get("ok"):
+        late_bad = _extract_conflict_ids(c_res)
+        if late_bad:
+            retry_list = [c for c in final_list if c["oec_id"] not in late_bad]
+            if retry_list and len(retry_list) < len(final_list):
+                overlap_rm += (len(final_list) - len(retry_list))
+                final_list = retry_list
+                c_res = _post_aff_api(
+                    page, B_SHOP_ID, "/api/v1/oec/affiliate/seller/invitation_group/create",
+                    {
+                        "invitation_group": {
+                            "name": plan_name[:30],
+                            "message": msg_vi[:495],
+                            "contacts_info": [{"title": "", "field": 42, "value": SELLER_ZALO_LOCAL, "country_code": "VN#84"}],
+                            "group_type": 1,
+                            "free_sample_rule": {"has_free_sample": True, "is_free_sample_auto_review": False},
+                            "end_time": end_ms,
+                            "product_list": [{
+                                "product_id": str(pid),
+                                "target_commission": PHASE2_STD_COMM * 100,
+                                "target_ads_commission": PHASE2_ADS_COMM * 100,
+                            }],
+                            "creator_id_list": [
+                                {"base_info": {"creator_id": "", "nick_name": "", "creator_oec_id": c["oec_id"]}}
+                                for c in final_list
+                            ],
+                            "delivery_requirements": {"content_option": 1},
+                        }
+                    },
+                )
+                if c_res.get("captcha"):
+                    return {"ok": False, "captcha": True, "message": c_res.get("message")}
+                inv_id = _extract_inv_id(c_res)
     avg_units = int(round(sum(x["units"] for x in final_list) / len(final_list))) if final_list else 0
     max_units = max((x["units"] for x in final_list), default=0)
     return {

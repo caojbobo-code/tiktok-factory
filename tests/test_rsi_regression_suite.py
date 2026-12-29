@@ -669,7 +669,7 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         wf0_src = (ROOT / "workflows" / "wf0_7x24_keepawake_watchdog.py").read_text(encoding="utf-8")
         self.assertIn("range(8, 20)", wf0_src, "WF3H must be scheduled for 12 hourly waves (08:30..19:30 VN)")
         self.assertIn("wf_c_a_outreach_4x", wf0_src)
-        self.assertIn('"--max-creators", "22"', wf0_src)
+        self.assertIn('"--max-creators", "35"', wf0_src)
         self.assertIn("wf_d_shop_daily5_home", wf0_src)
         self.assertIn("wf19f_b_weak_video_cull", wf0_src)
 
@@ -2785,6 +2785,83 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         idx_src = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
         self.assertIn('id="dshopApiPanel"', idx_src)
         self.assertIn("renderDShopDashboard", idx_src)
+
+    def test_85_daily_quota_contract_nested_conflict_and_graduated_backoff(self):
+        """2026-12-29 Boss Outreach & Quota Governance Upgrade:
+        1) TikTok nested `conflict_list[].creator_id_list[].base_info.creator_oec_id` extraction works in WF3I, WF3H, Extension v2.
+        2) Graduated Calm CAPTCHA Backoff returns 30m -> 60m -> 120m with `bypass_allowed=False`.
+        3) Daily Per-Shop Quota Contract (`daily_quota_contract.py`) aggregates B/C/D/Zalo/V2 without hardcoding C-shop 498/500.
+        4) WF0 unblocks D-shop `wf3b_jackcao` from legacy pause flag and schedules `wf3i_b_quota_catchup`.
+        5) `wf_c_shop_ops_guard.py` dynamically probes C-shop live quota instead of hardcoded `>= 495` stop.
+        6) `:8788` exposes `/api/ops_suite/daily_contract` and `#dailyContractBar`."""
+        import daily_quota_contract as dqc
+        import wf3i_6sku_poach_and_scale as wf3i
+        import wf0_7x24_keepawake_watchdog as wf0
+
+        # 1) Nested conflict_list extraction (real TikTok API shape!)
+        sample_conflict_resp = {
+            "data": {
+                "code": 0,
+                "message": "success",
+                "data": {
+                    "conflict_list": [
+                        {
+                            "id": "7723109591285892871",
+                            "name": "B_NoSamp15_7_DaoMay_122512",
+                            "creator_id_list": [
+                                {"base_info": {"user_name": "mai.ngoc5952", "creator_oec_id": "7494012260788700911"}},
+                                {"base_info": {"user_name": "diem.ne", "creator_oec_id": "7494012260788700999"}},
+                            ],
+                        }
+                    ]
+                },
+            }
+        }
+        extracted = wf3i._extract_conflict_ids(sample_conflict_resp)
+        self.assertEqual(extracted, {"7494012260788700911", "7494012260788700999"})
+
+        wf3h_src = (ROOT / "workflows" / "wf3h_b_nosample_daily_wave.py").read_text(encoding="utf-8")
+        self.assertIn("creator_id_list", wf3h_src)
+        self.assertIn("extractConflictIds", wf3h_src)
+        self.assertIn("(30, 60, 120)", wf3h_src)
+
+        ext_js = (ROOT / "chrome_extensions" / "kimcat_b_affiliate_turbo" / "content.js").read_text(encoding="utf-8")
+        self.assertIn("creator_id_list", ext_js)
+
+        # 2) Graduated Calm CAPTCHA Backoff (ZERO bypass)
+        b1 = dqc.compute_graduated_captcha_backoff(1)
+        b2 = dqc.compute_graduated_captcha_backoff(2)
+        b3 = dqc.compute_graduated_captcha_backoff(3)
+        b4 = dqc.compute_graduated_captcha_backoff(4)
+        self.assertEqual((b1["backoff_minutes"], b2["backoff_minutes"], b3["backoff_minutes"]), (30, 60, 120))
+        self.assertFalse(b1["bypass_allowed"] or b3["bypass_allowed"])
+        self.assertFalse(b3["needs_human_assist"])
+        self.assertTrue(b4["needs_human_assist"])
+
+        # 3) Live Daily Contract Progress
+        prog = dqc.get_daily_contract_progress()
+        self.assertTrue(prog.get("ok"))
+        lanes = prog.get("lanes") or {}
+        for k in ("b_shop_outreach", "c_shop_outreach", "d_shop_outreach", "zalo_adds", "video_v2"):
+            self.assertIn(k, lanes)
+        self.assertFalse(lanes["c_shop_outreach"]["ads_allowed"])
+        self.assertEqual(lanes["b_shop_outreach"]["target"], 2000)
+
+        # 4) WF0 unblocks D-shop & schedules B-shop auto-catchup
+        self.assertNotIn("wf3b_jackcao", wf0.OUTREACH_CRON_JOBS)
+        wf0_src = (ROOT / "workflows" / "wf0_7x24_keepawake_watchdog.py").read_text(encoding="utf-8")
+        self.assertIn("wf3i_b_quota_catchup", wf0_src)
+
+        # 5) C-shop guard removed hardcoded 495 stop
+        c_guard_src = (ROOT / "workflows" / "wf_c_shop_ops_guard.py").read_text(encoding="utf-8")
+        self.assertNotIn("total_before >= 495", c_guard_src)
+        self.assertIn("_probe_c_shop_live_quota", c_guard_src)
+
+        # 6) :8788 route & UI bar
+        app_src = (ROOT / "web" / "app.py").read_text(encoding="utf-8")
+        self.assertIn("/api/ops_suite/daily_contract", app_src)
+        idx_src = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="dailyContractBar"', idx_src)
 
 
 if __name__ == "__main__":

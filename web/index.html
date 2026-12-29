@@ -543,6 +543,8 @@
         </div>
       </div>
 
+      <div id="dailyContractBar" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px"></div>
+
       <div class="suite-tabs" id="suiteTabBar">
         <button class="suite-tab active" data-smod="m1_ads" onclick="switchOpsSuiteTab('m1_ads')">
           <div class="suite-tab-top"><span>① 投流API</span><span class="suite-pill ok" id="st-badge-m1">--</span></div>
@@ -2313,6 +2315,30 @@ async function loadOpsSuite(forceRefresh = false) {
     const m = ov.modules;
     if (upd) upd.textContent = `更新于 ${ov.updated_at_vn || ""} · 6/6 模块在线`;
 
+    // ---- Daily Per-Shop Hard Quota Contract Bar ----
+    const dcBox = document.getElementById("dailyContractBar");
+    if (dcBox && ov.daily_contract && ov.daily_contract.lanes) {
+      const lanes = ov.daily_contract.lanes;
+      const order = ["b_shop_outreach", "c_shop_outreach", "d_shop_outreach", "zalo_adds", "video_v2"];
+      dcBox.innerHTML = order.map(k => {
+        const l = lanes[k] || {};
+        const pct = Math.min(100, Number(l.pct || 0));
+        const st = l.status || "IN_PROGRESS";
+        const barCol = st === "DONE" ? "#34d399" : (st.includes("BLOCKED") || st.includes("COOLDOWN") ? "#f59e0b" : "#38bdf8");
+        const pillCls = st === "DONE" ? "ok" : (st.includes("BLOCKED") || st.includes("COOLDOWN") ? "bad" : "warn");
+        const stLbl = st === "DONE" ? "达标" : (st === "BLOCKED_HUBSTUDIO_CLOSED" ? "Hubstudio未开" : (st === "COOLDOWN_BACKOFF" ? `冷静${l.captcha_cooldown_min||0}m` : `${pct}%`));
+        return `<div style="background:#090d16;border:1px solid var(--border);border-radius:9px;padding:8px 10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-bottom:4px">
+            <span style="color:#cbd5e1;font-weight:700">${escapeHtml(l.label || k)}</span>
+            <span class="suite-pill ${pillCls}">${escapeHtml(stLbl)}</span>
+          </div>
+          <div style="font-size:15px;font-weight:800;color:${barCol};font-family:Consolas,monospace">${l.actual ?? 0} <span style="font-size:11px;color:#64748b;font-weight:400">/ ${l.target ?? 0}</span></div>
+          <div style="height:4px;background:#1e293b;border-radius:999px;margin:5px 0;overflow:hidden"><div style="height:100%;width:${pct}%;background:${barCol}"></div></div>
+          <div style="font-size:10.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${escapeHtml(l.detail || '')}">${escapeHtml(l.detail || '')}</div>
+        </div>`;
+      }).join("");
+    }
+
     // ---- Module 1: Ads ----
     const m1 = m.m1_ads || {};
     const td = m1.summary_today || {}, d7 = m1.summary_7d || {};
@@ -2355,11 +2381,14 @@ async function loadOpsSuite(forceRefresh = false) {
     const mb = m2.b_shop || {}, mc = m2.c_shop || {};
     document.getElementById("st-badge-m2").textContent = `今${mb.today_confirmed_sent||0}`;
     document.getElementById("st-sub-m2").textContent = `去重池 ${mb.known_total_unique||0} · 6品撬单`;
+    const cQuotaMain = !mc.hubstudio_online
+      ? "Hubstudio 未开"
+      : (mc.live_quota && mc.live_quota.is_unlimited ? "无限额" : (mc.targeted_rem_live != null ? `剩 ${mc.targeted_rem_live} (${mc.targeted_used_live}/${mc.targeted_cap_live})` : `累计 ${mc.cumulative_invited||0}`));
     document.getElementById("suiteM2Summary").innerHTML = `
       <div class="kpi-box"><span>B店今日确认建联</span><b style="color:#34d399">${mb.today_confirmed_sent||0} 人</b><small>${mb.today_batches||0} 批 · 冷却 ${mb.captcha_cooldown_min||0}m</small></div>
       <div class="kpi-box"><span>B店跨渠道去重池</span><b style="color:#60a5fa">${mb.known_total_unique||0} 人</b><small>累计建联 ${mb.ledger_total_invited||0}</small></div>
       <div class="kpi-box"><span>Phase1 / Phase2</span><b>${mb.wf3i_phase1_sent||0} / ${mb.wf3i_phase2_sent||0}</b><small>6品原店优先 → 高销15%+5%</small></div>
-      <div class="kpi-box"><span>C店定向额度 (0广告)</span><b style="color:#fbbf24">${mc.targeted_used_est||498}/${mc.targeted_cap||500}</b><small>${escapeHtml(mc.open_collab_rate||"")}</small></div>
+      <div class="kpi-box"><span>C店实时额度 (动态·0广告)</span><b style="color:${mc.hubstudio_online ? '#34d399' : '#fbbf24'}">${escapeHtml(cQuotaMain)}</b><small>${escapeHtml(mc.open_collab_rate||"")}</small></div>
     `;
     document.getElementById("suiteM2Tbody").innerHTML = (m2.six_sku_poach_matrix || []).map(r => `<tr>
       <td><b>${escapeHtml(r.code)}</b> ${escapeHtml(r.name_zh)}</td>

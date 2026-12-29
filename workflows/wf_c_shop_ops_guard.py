@@ -249,20 +249,87 @@ def _pick_next_pool(invited_lower: set[str]) -> tuple[Path | None, int]:
     return None, 0
 
 
-def run_outreach_wave(max_creators: int = 25, pace_sec: float = 2.5) -> dict[str, Any]:
-    """Run one safe <=25 creator Store-A Target Collab wave on C店 Hubstudio (0 Ad Account touch!)."""
+def _probe_c_shop_live_quota() -> dict[str, Any]:
+    """Read C-shop's LIVE target collaboration quota from TikTok Affiliate via Hubstudio CDP (0 Ads touch!).
+    NEVER assumes hardcoded 498/500 — reports exact live `used_num/max_quota/rem_total` or `hubstudio_closed`."""
+    try:
+        port = gncn.detect_hubstudio_cdp_port()
+    except Exception as exc:
+        return {
+            "ok": False,
+            "hubstudio_online": False,
+            "error": str(exc)[:180],
+            "probed_at_vn": _now_vn(),
+        }
+
+    target_url = f"https://seller-vn.tiktok.com/affiliate/creator?shop_region=VN&shop_id={C_SHOP_ID}"
+    gncn.assert_safe_url(target_url)
+    with sync_playwright() as p:
+        br = p.chromium.connect_over_cdp(f"http://127.0.0.1:{port}", timeout=15000)
+        ctx = br.contexts[0]
+        pg = ctx.new_page()
+        try:
+            rd = _safe_goto(pg, target_url, ready_text_any=("查找达人", "达人", "联盟"))
+            if rd.get("captcha") or has_captcha(pg):
+                return {
+                    "ok": False,
+                    "hubstudio_online": True,
+                    "cdp_port": port,
+                    "captcha": True,
+                    "probed_at_vn": _now_vn(),
+                }
+            raw = pg.evaluate(
+                """async (sid) => {
+                    const q = `locale=zh-CN&language=zh-CN&oec_seller_id=${sid}&user_language=zh-CN&shop_region=VN&aid=4331&app_name=i18n_ecom_alliance`;
+                    const r = await window.fetch('/api/v1/oec/affiliate/seller/quota/info?' + q, {
+                        method: 'POST', credentials: 'include',
+                        headers: {'content-type': 'application/json'}, body: '{}'
+                    });
+                    return await r.json();
+                }""",
+                C_SHOP_ID,
+            )
+            qobj = (((raw or {}).get("data") or {}).get("quota") or {})
+            rate = (((raw or {}).get("data") or {}).get("invitation_rate_limit_info") or {})
+            max_q = int(qobj.get("max_quota") if qobj.get("max_quota") is not None else -1)
+            used_q = int(qobj.get("used_num") or 0)
+            is_unlim = bool(qobj.get("is_unlimited")) or max_q < 0
+            rem_total = 99999 if is_unlim else max(0, max_q - used_q)
+            return {
+                "ok": True,
+                "hubstudio_online": True,
+                "cdp_port": port,
+                "is_unlimited": is_unlim,
+                "max_quota": max_q,
+                "used_num": used_q,
+                "rem_total": rem_total,
+                "can_invite": bool(rate.get("can_invite", True)),
+                "probed_at_vn": _now_vn(),
+            }
+        finally:
+            try:
+                pg.close()
+            except Exception:
+                pass
+
+
+def run_outreach_wave(max_creators: int = 35, pace_sec: float = 2.5) -> dict[str, Any]:
+    """Run one safe calm Store-A Target Collab wave on C店 Hubstudio governed by LIVE quota (0 Ad Account touch!)."""
     t0 = time.time()
     st = _load_state()
     led = gncn._load_ledger()
     invited = {str(h).strip().lstrip("@").lower() for h in (led.get("invited_handles") or []) if h}
     total_before = len(invited)
 
-    if total_before >= 495:
+    live_q = _probe_c_shop_live_quota()
+    st["live_quota"] = live_q
+    if not live_q.get("hubstudio_online"):
         out = {
             "ts_vn": _now_vn(),
-            "status": "quota_nearly_complete",
+            "status": "hubstudio_closed",
             "total_invited": total_before,
-            "note": "C店 500 无限额 A店定向邀约已基本清完，可转查找达人模式",
+            "live_quota": live_q,
+            "note": "Hubstudio 新建环境2 未开启，无法实时探测 C店刷新额度；请打开 Hubstudio 窗口后自动恢复建联（0广告）",
         }
         st["last_outreach"] = out
         _save_state(st)
@@ -270,12 +337,45 @@ def run_outreach_wave(max_creators: int = 25, pace_sec: float = 2.5) -> dict[str
         print(json.dumps(out, ensure_ascii=False, indent=2), flush=True)
         return out
 
+    if live_q.get("captcha"):
+        out = {
+            "ts_vn": _now_vn(),
+            "status": "captcha_paused",
+            "total_invited": total_before,
+            "live_quota": live_q,
+            "note": "C店探测额度时触发滑块，已零绕过冷静停手",
+        }
+        st["last_outreach"] = out
+        _save_state(st)
+        _write_markdown_brief(st)
+        print(json.dumps(out, ensure_ascii=False, indent=2), flush=True)
+        return out
+
+    rem_live = int(live_q.get("rem_total") or 0)
+    if (not live_q.get("is_unlimited")) and rem_live <= 0:
+        out = {
+            "ts_vn": _now_vn(),
+            "status": "quota_exhausted_live",
+            "total_invited": total_before,
+            "live_quota": live_q,
+            "note": f"实时探测 C店额度暂满 ({live_q.get('used_num')}/{live_q.get('max_quota')})，等待平台刷新",
+        }
+        st["last_outreach"] = out
+        _save_state(st)
+        _write_markdown_brief(st)
+        print(json.dumps(out, ensure_ascii=False, indent=2), flush=True)
+        return out
+
+    wave_cap = min(50, max(10, max_creators))
+    if not live_q.get("is_unlimited"):
+        wave_cap = min(wave_cap, rem_live)
+
     pool_p, rem_cnt = _pick_next_pool(invited)
     cmd = [
         sys.executable, "-u", str(ROOT / "workflows" / "gncn_affiliate_and_zalo_outreach.py"),
         "--mode", "target_turbo",
-        "--max-creators", str(min(50, max(10, max_creators))),
-        "--batch-size", str(min(50, max(10, max_creators))),
+        "--max-creators", str(wave_cap),
+        "--batch-size", str(wave_cap),
         "--plan-prefix", f"GNCN_AutoA_{datetime.now(VN_TZ).strftime('%m%d_%H')}",
     ]
 
@@ -293,8 +393,8 @@ def run_outreach_wave(max_creators: int = 25, pace_sec: float = 2.5) -> dict[str
         "pool_remaining_before": rem_cnt,
         "added_delta": added_delta,
         "total_invited": total_after,
-        "remaining_of_500": max(0, 500 - total_after),
-        "note": f"本波新增 +{added_delta} 人（累计 {total_after}/500）" + (" · 触发滑块已安全停手" if captcha_hit else ""),
+        "live_quota": live_q,
+        "note": f"本波新增 +{added_delta} 人（实时剩余额度={rem_live if not live_q.get('is_unlimited') else '无限'}）" + (" · 触发滑块已安全停手" if captcha_hit else ""),
         "log_tail": tail[-400:],
     }
     st["last_outreach"] = out
