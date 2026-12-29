@@ -304,17 +304,35 @@ def _run_turbo_api_batch(page, cfg: dict[str, Any], kw: str, batch_size: int, kn
             };
             async function postApi(path, bodyObj) {
                 if (hasCap()) return {ok: false, captcha: true, code: -999, message: 'DOM CAPTCHA'};
-                const r = await window.fetch(path + '?' + qBase, {
-                    method: 'POST',
-                    credentials: 'include',
-                    headers: {'content-type': 'application/json'},
-                    body: JSON.stringify(bodyObj || {})
+                const ctl = new AbortController();
+                let done = false;
+                const fp = (async () => {
+                    try {
+                        const r = await window.fetch(path + '?' + qBase, {
+                            method: 'POST',
+                            credentials: 'include',
+                            headers: {'content-type': 'application/json'},
+                            body: JSON.stringify(bodyObj || {}),
+                            signal: ctl.signal
+                        });
+                        const j = await r.json();
+                        const code = Number(j && j.code !== undefined ? j.code : -1);
+                        const msg = String((j && (j.message || j.msg)) || '');
+                        const cap = r.status === 429 || code === 10000 || /captcha|verify|risk|频繁|验证/i.test(msg) || hasCap();
+                        return {ok: r.ok && code === 0 && !cap, code, message: msg, captcha: cap, data: j};
+                    } catch (e) {
+                        return {ok: false, captcha: hasCap(), code: -408, message: String(e)};
+                    }
+                })();
+                const wp = new Promise((resolve) => {
+                    const st = Date.now();
+                    const iv = setInterval(() => {
+                        if (done) { clearInterval(iv); return; }
+                        if (hasCap()) { clearInterval(iv); try { ctl.abort(); } catch (_) {} resolve({ok: false, captcha: true, code: -999, message: 'SECSDK DOM CAPTCHA'}); return; }
+                        if (Date.now() - st >= 15000) { clearInterval(iv); try { ctl.abort(); } catch (_) {} resolve({ok: false, captcha: hasCap(), code: -408, message: 'FETCH_WATCHDOG_TIMEOUT'}); }
+                    }, 400);
                 });
-                const j = await r.json();
-                const code = Number(j && j.code !== undefined ? j.code : -1);
-                const msg = String((j && (j.message || j.msg)) || '');
-                const cap = r.status === 429 || code === 10000 || /captcha|verify|risk|频繁|验证/i.test(msg) || hasCap();
-                return {ok: r.ok && code === 0 && !cap, code, message: msg, captcha: cap, data: j};
+                try { return await Promise.race([fp, wp]); } finally { done = true; }
             }
 
             const known = new Set(p.known_handles || []);

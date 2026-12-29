@@ -2944,23 +2944,27 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertEqual(r_zero["tier"], "RED_BLOCK")
         self.assertLess(r_zero["total_score"], 60)
 
-        # 2d) RED_BLOCK L0 Veto: Screen-recording flash-sale spammer with 490 units & 72% fulfillment
-        r_trap = sa.score_applicant_v4({
-            "handle": "mebemi211",
+        # 2d) RED_BLOCK L0 Veto: EVEN 1 screen-recording post blocks GREEN (Boss zero-tolerance rule!)
+        r_mixed_rec = sa.score_applicant_v4({
+            "handle": "vanhanh946",
             "requested_product_title": "#04 Mút Da PU Thoa Kem Body",
-            "total_gmv_vnd": 15_000_000,
-            "video_gmv_vnd": 15_000_000,
-            "units_sold": 490,
-            "ec_video_gpm_vnd": 42_626,
-            "fulfillment_rate_pct": 72.22,
-            "sample_credit_total_score": 76,
+            "total_gmv_vnd": 18_703_910,
+            "video_gmv_vnd": 15_301_702,
+            "units_sold": 218,
+            "ec_video_gpm_vnd": 46_208,
+            "fulfillment_rate_pct": 100.0,
+            "sample_credit_total_score": 82,
             "sample_credit_content_quality_score": 80,
-            "ec_video_publish_cnt_30d": 63,
-            "videos": [{"play_cnt": 7457, "products": [], "visual_audit": {"ok": True, "visual_tag": "SCREEN_RECORD_UI", "is_screen_recording": True, "is_dark_low_effort": False}}],
+            "ec_video_publish_cnt_30d": 111,
+            "videos": [
+                {"play_cnt": 189916, "duration_s": 15.6, "products": [], "visual_audit": {"ok": True, "visual_tag": "SCREEN_RECORD_UI", "is_screen_recording": True, "is_dark_low_effort": False}},
+                {"play_cnt": 16142, "duration_s": 37.7, "products": ["Ngũ hoa hạt"], "visual_audit": {"ok": True, "visual_tag": "REAL_SHOT_CLEAN", "is_screen_recording": False, "is_dark_low_effort": False}},
+            ],
         }, cfg)
-        self.assertEqual(r_trap["tier"], "RED_BLOCK")
-        self.assertTrue(any("录屏" in f for f in r_trap["red_flags"]))
-        self.assertTrue(any("履约率" in f for f in r_trap["red_flags"]))
+        self.assertEqual(r_mixed_rec["tier"], "RED_BLOCK")
+        self.assertEqual(r_mixed_rec["breakdown"]["d1_video_quality"], 0)
+        self.assertTrue(any("录屏" in f for f in r_mixed_rec["red_flags"]))
+        self.assertGreaterEqual(g_case["breakdown"]["d1_video_quality"], 35)  # 50-pt Short-Video Quality dominates!
 
         # 3) Web routing & standalone studio UI wiring
         app_src = (ROOT / "web" / "app.py").read_text(encoding="utf-8")
