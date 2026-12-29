@@ -860,6 +860,14 @@ def sync_pending_samples(
                             if m_pid:
                                 req_pid = m_pid.group(0)
 
+                        # Reuse creator_oec_id directly from sample/group/list when present (avoids rate-limited search/creator!)
+                        known_oid = ""
+                        for _ck in ("creator_oec_id", "creator_oecuid", "oec_id", "creator_id"):
+                            _cv = str(ci.get(_ck) or ag.get(_ck) or "").strip()
+                            if len(_cv) >= 15 and _cv.isdigit():
+                                known_oid = _cv
+                                break
+
                         # Fetch all 107 official fields + playable shoppable video URLs (`profile_types: [1],[2],[3],[5]`)
                         # Uses Promise.race([fetch, wall-clock watchdog]) because ByteDance secsdk can swallow AbortController!
                         prof_res = pg.evaluate(
@@ -893,29 +901,41 @@ def sync_pending_samples(
                                     });
                                     try { return await Promise.race([fp, wp]); } finally { done = true; }
                                 }
-                                const s = await postFast('/api/v1/oec/affiliate/seller/invitation_group/search/creator', {
-                                    query: p.handle, size: 5, offset: 0, hasMore: true, need_live_permission: true
-                                });
-                                if (s && s.captcha) return {found: false, captcha: true};
-                                const cs = ((s || {}).data || {}).creators || [];
-                                const ex = cs.find(c => String(c.user_name || '').toLowerCase() === p.handle.toLowerCase()) || cs[0];
-                                if (!ex || !ex.creator_oec_id) return {found: false};
-                                const oid = String(ex.creator_oec_id);
+                                let oid = p.known_oid || '';
+                                let level = null;
+                                if (!oid) {
+                                    const s = await postFast('/api/v1/oec/affiliate/seller/invitation_group/search/creator', {
+                                        query: p.handle, size: 5, offset: 0, hasMore: true, need_live_permission: true
+                                    });
+                                    if (s && s.captcha) return {found: false, captcha: true};
+                                    const cs = ((s || {}).data || {}).creators || [];
+                                    const ex = cs.find(c => String(c.user_name || '').toLowerCase() === p.handle.toLowerCase()) || cs[0];
+                                    if (!ex || !ex.creator_oec_id) return {found: false};
+                                    oid = String(ex.creator_oec_id);
+                                    level = ex.creator_level;
+                                }
                                 const merged = {};
                                 for (const pt of [[1], [2], [3], [5]]) {
                                     const r = await postFast('/api/v1/oec/affiliate/creator/marketplace/profile', {
                                         creator_oec_id: oid, profile_types: pt
                                     });
-                                    if (r && r.captcha) return {found: true, oid, level: ex.creator_level, captcha: true, profile: merged};
+                                    if (r && r.captcha) return {found: true, oid, level, captcha: true, profile: merged};
                                     const cp = (r && r.creator_profile) || {};
                                     for (const [k, v] of Object.entries(cp)) merged[k] = v;
                                 }
-                                return {found: true, oid, level: ex.creator_level, profile: merged};
+                                return {found: true, oid, level, profile: merged};
                             }""",
-                            {"shop_id": shop_id, "handle": handle},
+                            {"shop_id": shop_id, "handle": handle, "known_oid": known_oid},
                         )
                         if isinstance(prof_res, dict) and prof_res.get("captcha"):
                             print(f"  [CAPTCHA STOP] @{handle} 触发滑块，已零绕过中止同步，保留已体检 {len(audited)} 位", flush=True)
+                            if not audited:
+                                _SYNC_STATE.update({
+                                    "running": False,
+                                    "last_error": "触发滑块验证（0绕过已停手，保留历史列表），请稍候或顺手滑一下再点同步",
+                                    "message": "触发滑块验证（0绕过已停手，保留历史列表）",
+                                })
+                                return {"ok": False, "captcha": True, "error": "触发滑块验证，已保留原有待审列表"}
                             break
                         p_obj = (prof_res.get("profile") or {}) if isinstance(prof_res, dict) else {}
 
