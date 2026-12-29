@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎁 独立样品智能审核台 V4 · 挂车视频原生播放 + MCN基因打分</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0e1525;
+      --card: #111a2e;
+      --border: #1e2a45;
+      --border-hi: #2f4166;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --blue: #60a5fa;
+      --purple: #c084fc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(7, 11, 20, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand h1 { font-size: 16px; font-weight: 800; color: #f8fafc; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      border: 1px solid var(--border-hi); background: #141e33; color: #cbd5e1;
+    }
+    .pill.green { border-color: rgba(52,211,153,.5); background: rgba(16,185,129,.16); color: #6ee7b7; }
+    .pill.amber { border-color: rgba(251,191,36,.5); background: rgba(245,158,11,.16); color: #fde68a; }
+    .pill.red { border-color: rgba(248,113,113,.5); background: rgba(239,68,68,.16); color: #fca5a5; }
+    .pill.purple { border-color: rgba(192,132,252,.5); background: rgba(168,85,247,.16); color: #e9d5ff; }
+    .pill.blue { border-color: rgba(96,165,250,.5); background: rgba(59,130,246,.16); color: #93c5fd; }
+
+    .btn {
+      padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border-hi);
+      background: #17223a; color: #f1f5f9; font-weight: 700; font-size: 12px;
+      cursor: pointer; transition: .15s; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn:hover:not(:disabled) { border-color: #60a5fa; background: #1e2d4d; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: linear-gradient(135deg, #0d9488, #2563eb); border-color: #38bdf8; color: #fff; }
+    .btn.green { background: rgba(16,185,129,.22); border-color: #34d399; color: #6ee7b7; }
+    .btn.green:hover:not(:disabled) { background: rgba(16,185,129,.35); }
+    .btn.red { background: rgba(239,68,68,.2); border-color: #f87171; color: #fca5a5; }
+    .btn.red:hover:not(:disabled) { background: rgba(239,68,68,.35); }
+    .btn.active-shop { border-color: #fbbf24; background: rgba(245,158,11,.22); color: #fde68a; }
+
+    .wrap { max-width: 1520px; margin: 0 auto; padding: 14px 18px 40px; }
+
+    /* KPI Strip */
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 12px; }
+    @media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px;
+    }
+    .kpi span { display: block; font-size: 11px; color: var(--muted); }
+    .kpi b { display: block; font-size: 22px; font-weight: 800; font-family: Consolas, monospace; margin: 2px 0; }
+    .kpi small { font-size: 11px; color: #94a3b8; }
+
+    /* Controls & Threshold Panel */
+    .ctrl-bar {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 14px; margin-bottom: 12px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .sliders { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+    .sl-item { display: flex; align-items: center; gap: 7px; font-size: 12px; }
+    .sl-item input[type=range] { width: 105px; accent-color: #38bdf8; }
+    .sl-item input[type=number] {
+      width: 60px; padding: 3px 6px; border-radius: 6px;
+      border: 1px solid var(--border-hi); background: #090e1a; color: #fff; font-family: Consolas, monospace;
+    }
+
+    /* Sync progress */
+    .sync-banner {
+      display: none; background: linear-gradient(90deg, rgba(37,99,235,.2), rgba(13,148,136,.2));
+      border: 1px solid rgba(56,189,248,.45); border-radius: 10px; padding: 9px 14px; margin-bottom: 12px;
+      align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .sync-banner.show { display: flex; }
+
+    /* Tabs + Batch Action Sticky Bar */
+    .action-bar {
+      background: #0d1526; border: 1px solid var(--border-hi); border-radius: 12px;
+      padding: 10px 14px; margin-bottom: 14px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0a101e; color: var(--muted); font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    .tab-btn.active { background: #1b2844; border-color: #60a5fa; color: #fff; }
+    .batch-acts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    /* Applicant Cards */
+    .card-list { display: flex; flex-direction: column; gap: 14px; }
+    .app-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 16px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px;
+      transition: border-color .15s;
+    }
+    @media (max-width: 1120px) { .app-card { grid-template-columns: 1fr; } }
+    .app-card.tier-GREEN_PASS { border-left: 4px solid var(--green); }
+    .app-card.tier-YELLOW_REVIEW { border-left: 4px solid var(--amber); }
+    .app-card.tier-RED_BLOCK { border-left: 4px solid var(--red); opacity: 0.92; }
+    .app-card.selected { box-shadow: 0 0 0 1px #38bdf8; border-color: #38bdf8; }
+
+    .app-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .app-id { display: flex; align-items: center; gap: 10px; }
+    .app-cb { width: 18px; height: 18px; accent-color: #38bdf8; cursor: pointer; flex-shrink: 0; }
+    .avatar {
+      width: 46px; height: 46px; border-radius: 50%; object-fit: cover;
+      border: 2px solid var(--border-hi); background: #1e293b; flex-shrink: 0;
+    }
+    .handle-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .handle-name { font-size: 15px; font-weight: 800; color: #fff; }
+    .nick-sub { font-size: 11.5px; color: var(--muted); }
+
+    .score-ring {
+      min-width: 72px; text-align: center; padding: 6px 10px; border-radius: 11px;
+      border: 1px solid var(--border-hi); background: #090e1a;
+    }
+    .score-ring b { display: block; font-size: 24px; font-weight: 900; font-family: Consolas, monospace; line-height: 1.1; }
+    .score-ring span { font-size: 10.5px; font-weight: 700; }
+
+    .axes-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
+    .axis-box { background: #090e1a; border: 1px solid var(--border); border-radius: 8px; padding: 6px 7px; }
+    .axis-box .albl { font-size: 10px; color: var(--muted); display: flex; justify-content: space-between; }
+    .axis-bar { height: 4px; background: #1e293b; border-radius: 999px; margin-top: 4px; overflow: hidden; }
+    .axis-bar i { display: block; height: 100%; background: #38bdf8; }
+
+    .req-sku {
+      display: flex; align-items: center; gap: 8px; background: #090e1a;
+      border: 1px solid var(--border); border-radius: 9px; padding: 7px 10px; margin-bottom: 9px;
+    }
+    .req-sku img { width: 34px; height: 34px; border-radius: 6px; object-fit: cover; background: #fff; }
+
+    .flag-box {
+      border-radius: 8px; padding: 7px 10px; margin-bottom: 8px; font-size: 12px; font-weight: 700;
+    }
+    .flag-box.red { background: rgba(239,68,68,.15); border: 1px solid rgba(248,113,113,.5); color: #fecaca; }
+    .flag-box.amber { background: rgba(245,158,11,.15); border: 1px solid rgba(251,191,36,.45); color: #fef08a; }
+
+    .reasons { list-style: none; display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 12px; color: #cbd5e1; }
+    .verdict-line {
+      font-size: 12px; padding: 7px 10px; border-radius: 8px; background: #0a101d;
+      border: 1px dashed var(--border-hi); color: #e2e8f0; margin-bottom: 10px;
+    }
+    .card-foot { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* Right Half: Native Shoppable Video Player + 4-Frame Strip */
+    .media-pane {
+      background: #090e1a; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .vid-tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .vtab-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .vtab {
+      padding: 4px 9px; border-radius: 7px; border: 1px solid var(--border-hi);
+      background: #121b2e; color: #cbd5e1; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .vtab.active { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
+    .vtab.trap { border-color: rgba(248,113,113,.65); color: #fca5a5; }
+    .player-row { display: grid; grid-template-columns: 185px 1fr; gap: 10px; align-items: start; }
+    @media (max-width: 680px) { .player-row { grid-template-columns: 1fr; } }
+    .vid-box video {
+      width: 100%; max-height: 290px; border-radius: 9px; background: #000; border: 1px solid var(--border-hi);
+    }
+    .strip-box img {
+      width: 100%; border-radius: 8px; border: 1px solid var(--border-hi); cursor: zoom-in; display: block;
+    }
+    .vid-meta { font-size: 11.5px; color: #cbd5e1; display: flex; flex-direction: column; gap: 5px; }
+    .prod-chip {
+      display: inline-block; background: #141e33; border: 1px solid var(--border-hi);
+      border-radius: 6px; padding: 2px 7px; font-size: 11px; color: #93c5fd; margin: 2px 4px 2px 0;
+    }
+
+    /* Lightbox modal */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; z-index: 90;
+      background: rgba(0,0,0,.82); align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      background: var(--panel); border: 1px solid var(--border-hi); border-radius: 14px;
+      padding: 20px; max-width: 520px; width: 100%;
+    }
+    .empty-state {
+      text-align: center; padding: 48px 20px; background: var(--panel);
+      border: 1px dashed var(--border-hi); border-radius: 14px; color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <a href="/" class="btn">← 返回主中控台 (:8788)</a>
+    <h1>🎁 独立样品智能审核台 V4</h1>
+    <span class="pill amber">🔒 模式 A · 半自动（老板勾选确认才放行）</span>
+    <span class="pill green">🎬 挂车视频原生直播（0 网页端拦截）</span>
+    <span class="pill purple">🛡️ C店 0 广告硬锁</span>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <button id="btnShopB" class="btn active-shop" onclick="switchShop('b_shop')">🏪 B店 Kim Cát</button>
+    <button id="btnShopC" class="btn" onclick="switchShop('c_shop')">🛍️ C店 Góc Nhà (0广告)</button>
+    <button id="btnSync" class="btn primary" onclick="triggerSync()">🔄 一键同步待审 + 拉带黄车视频打分</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="syncBanner" class="sync-banner">
+    <div id="syncMsg" style="font-weight:700;color:#e0f2fe">正在同步中...</div>
+    <div id="syncProg" style="font-family:Consolas,monospace;color:#6ee7b7">0 / 0</div>
+  </div>
+
+  <!-- 5 KPI Cards -->
+  <section class="kpi-grid">
+    <div class="kpi">
+      <span>当前已体检待审达人</span>
+      <b id="kTotal" style="color:#f8fafc">0</b>
+      <small id="kSyncTime">尚未同步</small>
+    </div>
+    <div class="kpi">
+      <span>🟢 绿灯推荐放行 (≥<span id="kGTh">80</span>分)</span>
+      <b id="kGreen" style="color:var(--green)">0</b>
+      <small id="kGreenCost">预估样费 ¥0</small>
+    </div>
+    <div class="kpi">
+      <span>🟡 黄灯中间复核</span>
+      <b id="kYellow" style="color:var(--amber)">0</b>
+      <small>5秒看右侧实拍定夺</small>
+    </div>
+    <div class="kpi">
+      <span>🔴 红灯卡住 (省下样费!)</span>
+      <b id="kRed" style="color:var(--red)">0</b>
+      <small id="kRedSaved">已拦截省下 ¥0 · 抓获录屏 0 个</small>
+    </div>
+    <div class="kpi">
+      <span>今日已批 / 每日预算上限</span>
+      <b id="kTodayCap" style="color:var(--blue)">0 / 15</b>
+      <small id="kMcnCnt">本批含官方 MCN 达人 0 位</small>
+    </div>
+  </section>
+
+  <!-- Threshold & Cost Control Panel -->
+  <section class="ctrl-bar">
+    <div class="sliders">
+      <div class="sl-item">
+        <span>🟢 绿灯放行线：</span>
+        <input type="range" id="slGreen" min="65" max="95" value="80" oninput="document.getElementById('vGreen').textContent=this.value" />
+        <b id="vGreen" style="color:var(--green);font-family:Consolas,monospace">80</b>分
+      </div>
+      <div class="sl-item">
+        <span>🔴 红灯卡住线：</span>
+        <input type="range" id="slRed" min="35" max="75" value="60" oninput="document.getElementById('vRed').textContent=this.value" />
+        <b id="vRed" style="color:var(--red);font-family:Consolas,monospace">60</b>分
+      </div>
+      <div class="sl-item">
+        <span>单件样费 ¥：</span>
+        <input type="number" id="inCost" step="0.5" min="1" max="50" value="7.5" />
+      </div>
+      <div class="sl-item">
+        <span>每日预算上限(单)：</span>
+        <input type="number" id="inCap" step="1" min="1" max="100" value="15" />
+      </div>
+    </div>
+    <button class="btn" onclick="saveThresholds()">💾 保存阈值并重算全员分数</button>
+  </section>
+
+  <!-- Tabs & Batch Execution Bar -->
+  <section class="action-bar">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="ALL" onclick="setTab('ALL')">📋 全部 (<span id="tAll">0</span>)</button>
+      <button class="tab-btn" data-tab="GREEN_PASS" onclick="setTab('GREEN_PASS')">🟢 绿灯放行 (<span id="tGreen">0</span>)</button>
+      <button class="tab-btn" data-tab="YELLOW_REVIEW" onclick="setTab('YELLOW_REVIEW')">🟡 中间复核 (<span id="tYellow">0</span>)</button>
+      <button class="tab-btn" data-tab="RED_BLOCK" onclick="setTab('RED_BLOCK')">🔴 红灯卡住 (<span id="tRed">0</span>)</button>
+    </div>
+    <div class="batch-acts">
+      <button class="btn" onclick="selectTier('GREEN_PASS')">☑ 全选绿灯</button>
+      <button class="btn" onclick="selectTier('RED_BLOCK')">☑ 全选红灯</button>
+      <button class="btn" onclick="clearSelection()">清空勾选</button>
+      <button id="btnBatchApprove" class="btn green" disabled onclick="openConfirm('approve')">✅ 批量通过已勾选 (0)</button>
+      <button id="btnBatchReject" class="btn red" disabled onclick="openConfirm('reject')">⛔ 批量拒绝已勾选 (0)</button>
+    </div>
+  </section>
+
+  <!-- Main Card List -->
+  <section id="cardList" class="card-list">
+    <div class="empty-state">正在加载样品审核队列...</div>
+  </section>
+</main>
+
+<!-- Confirm Modal (Mode A Safety Gate) -->
+<div id="confirmModal" class="modal-bg">
+  <div class="modal-card">
+    <h3 id="cmTitle" style="font-size:16px;margin-bottom:8px;color:#fff">确认执行</h3>
+    <p id="cmDesc" style="color:#cbd5e1;margin-bottom:12px;font-size:13px"></p>
+    <div id="cmList" style="max-height:180px;overflow-y:auto;background:#090e1a;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-family:Consolas,monospace;font-size:11.5px;color:#93c5fd;margin-bottom:14px"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn" onclick="closeConfirm()">取消</button>
+      <button id="cmExecBtn" class="btn primary" onclick="confirmExecute()">确认由老板执行</button>
+    </div>
+  </div>
+</div>
+
+<!-- Image Zoom Modal -->
+<div id="zoomModal" class="modal-bg" onclick="this.classList.remove('open')">
+  <img id="zoomImg" src="" style="max-width:94vw;max-height:90vh;border-radius:10px;border:2px solid #60a5fa" />
+</div>
+
+<script>
+let CURRENT_SHOP = "b_shop";
+let CURRENT_TAB = "ALL";
+let STATE_DATA = null;
+let SELECTED = new Set();
+let PENDING_ACTION = null; // {kind: 'approve'|'reject', handles: [...]}
+let POLL_TIMER = null;
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+function fmtVnd(n) {
+  const v = Number(n || 0);
+  if (v >= 1e6) return (v / 1e6).toFixed(1) + "M₫";
+  if (v >= 1e3) return (v / 1e3).toFixed(0) + "K₫";
+  return v + "₫";
+}
+
+async function loadState() {
+  try {
+    const r = await fetch(`/api/sample_audit/state?shop=${CURRENT_SHOP}`).then(x => x.json());
+    STATE_DATA = r;
+    renderAll();
+    const ss = r.sync_state || {};
+    const banner = document.getElementById("syncBanner");
+    if (ss.running) {
+      banner.classList.add("show");
+      document.getElementById("syncMsg").textContent = ss.message || "正在深度体检待审达人...";
+      document.getElementById("syncProg").textContent = `${ss.progress || 0} / ${ss.total || "?"}`;
+      document.getElementById("btnSync").disabled = true;
+      if (!POLL_TIMER) POLL_TIMER = setInterval(loadState, 2500);
+    } else {
+      banner.classList.remove("show");
+      document.getElementById("btnSync").disabled = false;
+      if (POLL_TIMER) { clearInterval(POLL_TIMER); POLL_TIMER = null; }
+    }
+  } catch (e) {
+    document.getElementById("cardList").innerHTML = `<div class="empty-state">⚠️ 加载失败：${esc(e)}</div>`;
+  }
+}
+
+function switchShop(shop) {
+  CURRENT_SHOP = shop;
+  SELECTED.clear();
+  document.getElementById("btnShopB").classList.toggle("active-shop", shop === "b_shop");
+  document.getElementById("btnShopC").classList.toggle("active-shop", shop === "c_shop");
+  loadState();
+}
+
+function setTab(tab) {
+  CURRENT_TAB = tab;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  renderCards();
+}
+
+function renderAll() {
+  if (!STATE_DATA) return;
+  const cfg = STATE_DATA.config || {};
+  const d = STATE_DATA.data || {};
+  const sum = d.summary || {};
+
+  document.getElementById("slGreen").value = cfg.green_threshold ?? 80;
+  document.getElementById("vGreen").textContent = cfg.green_threshold ?? 80;
+  document.getElementById("kGTh").textContent = cfg.green_threshold ?? 80;
+  document.getElementById("slRed").value = cfg.red_threshold ?? 60;
+  document.getElementById("vRed").textContent = cfg.red_threshold ?? 60;
+  document.getElementById("inCost").value = cfg.unit_sample_cost_rmb ?? 7.5;
+  document.getElementById("inCap").value = cfg.daily_cap_per_shop ?? 15;
+
+  document.getElementById("kTotal").textContent = sum.total_pending ?? 0;
+  document.getElementById("kSyncTime").textContent = d.synced_at_vn ? `同步于 ${d.synced_at_vn} (后台总计 ${d.total_api_pending || 0})` : "尚未同步，点击右上角一键拉取";
+  document.getElementById("kGreen").textContent = sum.green_count ?? 0;
+  document.getElementById("kGreenCost").textContent = `全批预估样费 ¥${sum.est_green_cost_rmb ?? 0}`;
+  document.getElementById("kYellow").textContent = sum.yellow_count ?? 0;
+  document.getElementById("kRed").textContent = sum.red_count ?? 0;
+  document.getElementById("kRedSaved").textContent = `拦截省下 ¥${sum.est_red_saved_rmb ?? 0} · 抓获录屏 ${sum.screen_record_traps_caught ?? 0} 个`;
+  document.getElementById("kTodayCap").textContent = `${sum.today_approved_count ?? 0} / ${sum.daily_cap_per_shop ?? 15}`;
+  document.getElementById("kMcnCnt").textContent = `本批含官方 MCN 达人 ${sum.mcn_count ?? 0} 位`;
+
+  document.getElementById("tAll").textContent = sum.total_pending ?? 0;
+  document.getElementById("tGreen").textContent = sum.green_count ?? 0;
+  document.getElementById("tYellow").textContent = sum.yellow_count ?? 0;
+  document.getElementById("tRed").textContent = sum.red_count ?? 0;
+
+  renderCards();
+  updateBatchButtons();
+}
+
+function renderCards() {
+  const box = document.getElementById("cardList");
+  const apps = ((STATE_DATA && STATE_DATA.data && STATE_DATA.data.applicants) || []);
+  const list = CURRENT_TAB === "ALL" ? apps : apps.filter(a => a.tier === CURRENT_TAB);
+  if (!list.length) {
+    box.innerHTML = `<div class="empty-state">当前分组暂无待审达人。可点击右上角 <b>「🔄 一键同步待审 + 拉带黄车视频打分」</b> 实时拉取后台队列！</div>`;
+    return;
+  }
+
+  box.innerHTML = list.map((a, idx) => {
+    const h = a.handle || "";
+    const hk = h.toLowerCase();
+    const isSel = SELECTED.has(hk);
+    const scCol = a.tier === "GREEN_PASS" ? "var(--green)" : (a.tier === "YELLOW_REVIEW" ? "var(--amber)" : "var(--red)");
+    const bd = a.breakdown || {};
+    const vids = a.videos || [];
+    const v0 = vids[0] || null;
+    const cid = `card_${idx}_${hk.replace(/[^a-z0-9]/g, "")}`;
+
+    const redFlagHtml = (a.red_flags || []).map(f => `<div class="flag-box red">🚨 一票否决红线：${esc(f)}</div>`).join("");
+    const warnHtml = (a.warnings || []).map(w => `<div class="flag-box amber">⚠️ 重点提醒：${esc(w)}</div>`).join("");
+
+    const axes = [
+      { k: "短视频30", v: bd.d1_video_sales || 0, max: 30 },
+      { k: "视觉MCN30", v: bd.d2_visual_mcn_dna || 0, max: 30 },
+      { k: "履约产能20", v: bd.d3_fulfillment_output || 0, max: 20 },
+      { k: "类目咬合10", v: bd.d4_category_fit || 0, max: 10 },
+      { k: "流量爆发10", v: bd.d5_traffic_mcn_boost || 0, max: 10 },
+    ];
+
+    const vtabsHtml = vids.map((v, vi) => {
+      const trap = v.visual_audit && v.visual_audit.is_screen_recording;
+      return `<button class="vtab ${vi === 0 ? 'active' : ''} ${trap ? 'trap' : ''}" onclick="switchCardVideo('${cid}', ${vi}, this)">${trap ? '🚨' : '🎬'} 作品${vi+1} (${v.duration_s || 0}s · ${v.play_cnt || 0}播)</button>`;
+    }).join("");
+
+    const mediaHtml = v0 ? renderVideoInner(cid, v0) : `<div style="padding:36px;text-align:center;color:var(--muted)">暂无可拉取带货视频</div>`;
+
+    return `<article class="app-card tier-${a.tier} ${isSel ? 'selected' : ''}" data-handle="${esc(hk)}" data-vids='${esc(JSON.stringify(vids))}' id="${cid}">
+      <div>
+        <div class="app-head">
+          <div class="app-id">
+            <input type="checkbox" class="app-cb" ${isSel ? "checked" : ""} onchange="toggleSelect('${esc(hk)}', this.checked)" />
+            ${a.avatar_url ? `<img class="avatar" src="${esc(a.avatar_url)}" onerror="this.style.display='none'" />` : `<div class="avatar"></div>`}
+            <div>
+              <div class="handle-row">
+                <span class="handle-name">@${esc(h)}</span>
+                <span class="pill blue">Lv.${a.level ?? 0}</span>
+                ${a.mcn_name ? `<span class="pill amber">🏢 MCN: ${esc(a.mcn_name)}</span>` : ""}
+                <span class="pill ${a.tier === 'GREEN_PASS' ? 'green' : (a.tier === 'YELLOW_REVIEW' ? 'amber' : 'red')}">${esc(a.tier_label)}</span>
+              </div>
+              <div class="nick-sub">${esc(a.nickname)} · 粉丝 ${Number(a.followers || 0).toLocaleString()} · 样品分 ${a.sample_credit_total_score || '--'} · 30天带货片 ${a.ec_video_publish_cnt_30d || 0} 条</div>
+            </div>
+          </div>
+          <div class="score-ring">
+            <b style="color:${scCol}">${a.total_score}</b>
+            <span style="color:${scCol}">/ 100 分</span>
+          </div>
+        </div>
+
+        <div class="req-sku">
+          ${a.requested_product_img ? `<img src="${esc(a.requested_product_img)}" />` : ""}
+          <div>
+            <div style="font-size:11px;color:var(--muted)">申请免费样品（${a.request_count || 1} 条申请）</div>
+            <div style="font-weight:700;color:#f8fafc">${esc(a.requested_product_title || a.requested_product_id)}</div>
+          </div>
+        </div>
+
+        <div class="axes-grid">
+          ${axes.map(ax => `<div class="axis-box">
+            <div class="albl"><span>${ax.k}</span><b>${ax.v}/${ax.max}</b></div>
+            <div class="axis-bar"><i style="width:${Math.round(100 * ax.v / ax.max)}%;background:${scCol}"></i></div>
+          </div>`).join("")}
+        </div>
+
+        ${redFlagHtml}
+        ${warnHtml}
+
+        <ul class="reasons">${(a.reasons || []).map(r => `<li>${esc(r)}</li>`).join("")}</ul>
+        <div class="verdict-line"><b>💡 审核建议：</b>${esc(a.recommended_action)}</div>
+
+        <div class="card-foot">
+          <button class="btn green" onclick="openConfirm('approve', ['${esc(hk)}'])">✅ 通过寄样</button>
+          <button class="btn red" onclick="openConfirm('reject', ['${esc(hk)}'])">⛔ 拒绝(转买返)</button>
+          <span style="font-size:11px;color:var(--muted)">短视频GMV ${fmtVnd(a.video_gmv_vnd)} · 直播 ${fmtVnd(a.live_gmv_vnd)} · 均播 ${a.ec_video_med_view_cnt || 0}</span>
+        </div>
+      </div>
+
+      <div class="media-pane">
+        <div class="vid-tabs">
+          <div class="vtab-group">${vtabsHtml || '<span class="pill">无带货视频</span>'}</div>
+          <span style="font-size:10.5px;color:#6ee7b7">站内原生直播</span>
+        </div>
+        <div class="media-body" id="${cid}_body">${mediaHtml}</div>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+function renderVideoInner(cid, v) {
+  const va = v.visual_audit || {};
+  const isTrap = va.is_screen_recording;
+  const tagCls = isTrap ? "red" : (va.is_dark_low_effort ? "amber" : "green");
+  const prodsHtml = (v.products || []).map(p => `<span class="prod-chip">🛒 ${esc(p)}</span>`).join("") || '<span style="color:var(--muted);font-size:11px">未附商品标签</span>';
+  const playerHtml = v.local_mp4_url
+    ? `<video controls preload="metadata" playsinline src="${esc(v.local_mp4_url)}" poster="${esc(v.cover_url || '')}"></video>`
+    : (v.cover_url ? `<img src="${esc(v.cover_url)}" style="width:100%;border-radius:8px" />` : `<div style="padding:30px;color:var(--muted)">无MP4</div>`);
+  const stripHtml = v.local_strip_url
+    ? `<div class="strip-box"><div style="font-size:10.5px;color:var(--muted);margin-bottom:3px">🔍 4帧实拍快速扫描条（点击放大）</div><img src="${esc(v.local_strip_url)}" onclick="zoomStrip('${esc(v.local_strip_url)}')" /></div>`
+    : "";
+  return `<div class="player-row">
+    <div class="vid-box">${playerHtml}</div>
+    <div class="vid-meta">
+      <div><span class="pill ${tagCls}">AI看片：${esc(va.visual_label || va.visual_tag || '待检测')}</span></div>
+      <div style="font-weight:700;color:#f1f5f9">${esc(v.title || '无标题')}</div>
+      <div style="color:var(--muted)">时长 ${v.duration_s || 0}s · 播放 ${Number(v.play_cnt || 0).toLocaleString()} · 点赞 ${v.like_cnt || 0} · 评论 ${v.comment_cnt || 0}</div>
+      <div>${prodsHtml}</div>
+      ${stripHtml}
+    </div>
+  </div>`;
+}
+
+function switchCardVideo(cid, vidx, btn) {
+  const card = document.getElementById(cid);
+  if (!card) return;
+  const vids = JSON.parse(card.dataset.vids || "[]");
+  if (!vids[vidx]) return;
+  card.querySelectorAll(".vtab").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById(cid + "_body").innerHTML = renderVideoInner(cid, vids[vidx]);
+}
+
+function zoomStrip(url) {
+  document.getElementById("zoomImg").src = url;
+  document.getElementById("zoomModal").classList.add("open");
+}
+
+function toggleSelect(hk, checked) {
+  if (checked) SELECTED.add(hk); else SELECTED.delete(hk);
+  const el = document.querySelector(`.app-card[data-handle="${CSS.escape(hk)}"]`);
+  if (el) el.classList.toggle("selected", checked);
+  updateBatchButtons();
+}
+
+function selectTier(tier) {
+  const apps = ((STATE_DATA && STATE_DATA.data && STATE_DATA.data.applicants) || []);
+  apps.filter(a => a.tier === tier).forEach(a => SELECTED.add(String(a.handle || "").toLowerCase()));
+  renderCards();
+  updateBatchButtons();
+}
+
+function clearSelection() {
+  SELECTED.clear();
+  renderCards();
+  updateBatchButtons();
+}
+
+function updateBatchButtons() {
+  const n = SELECTED.size;
+  const cost = Number((STATE_DATA && STATE_DATA.config && STATE_DATA.config.unit_sample_cost_rmb) || 7.5);
+  const bA = document.getElementById("btnBatchApprove");
+  const bR = document.getElementById("btnBatchReject");
+  bA.disabled = n === 0;
+  bR.disabled = n === 0;
+  bA.textContent = `✅ 批量通过已勾选 (${n}人 · 约¥${(n * cost).toFixed(1)})`;
+  bR.textContent = `⛔ 批量拒绝已勾选 (${n}人 · 省¥${(n * cost).toFixed(1)})`;
+}
+
+async function triggerSync() {
+  const res = await fetch("/api/sample_audit/sync", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ shop: CURRENT_SHOP, max_creators: 30, max_videos: 2 }),
+  }).then(r => r.json());
+  if (!res.ok) { alert("启动同步失败：" + (res.error || "未知错误")); return; }
+  document.getElementById("syncBanner").classList.add("show");
+  document.getElementById("btnSync").disabled = true;
+  if (!POLL_TIMER) POLL_TIMER = setInterval(loadState, 2500);
+  loadState();
+}
+
+async function saveThresholds() {
+  const payload = {
+    green_threshold: Number(document.getElementById("slGreen").value),
+    red_threshold: Number(document.getElementById("slRed").value),
+    unit_sample_cost_rmb: Number(document.getElementById("inCost").value),
+    daily_cap_per_shop: Number(document.getElementById("inCap").value),
+  };
+  const r = await fetch("/api/sample_audit/config", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+  }).then(x => x.json());
+  if (r.ok) loadState();
+}
+
+function openConfirm(kind, customHandles) {
+  const hs = customHandles || Array.from(SELECTED);
+  if (!hs.length) return;
+  PENDING_ACTION = { kind, handles: hs };
+  const cost = Number((STATE_DATA && STATE_DATA.config && STATE_DATA.config.unit_sample_cost_rmb) || 7.5);
+  document.getElementById("cmTitle").textContent = kind === "approve" ? `✅ 确认批量通过寄样 (${hs.length} 位)` : `⛔ 确认批量拒绝寄样 (${hs.length} 位)`;
+  document.getElementById("cmDesc").textContent = kind === "approve"
+    ? `将在 ${CURRENT_SHOP === 'b_shop' ? 'B店' : 'C店'} 后台点击【同意】并刷新验真，预计样品成本约 ¥${(hs.length * cost).toFixed(1)}。`
+    : `将在 ${CURRENT_SHOP === 'b_shop' ? 'B店' : 'C店'} 后台点击【拒绝】并刷新验真，预计省下样品成本约 ¥${(hs.length * cost).toFixed(1)}。`;
+  document.getElementById("cmList").innerHTML = hs.map(h => `@${esc(h)}`).join("<br/>");
+  document.getElementById("confirmModal").classList.add("open");
+}
+
+function closeConfirm() {
+  document.getElementById("confirmModal").classList.remove("open");
+  PENDING_ACTION = null;
+}
+
+async function confirmExecute() {
+  if (!PENDING_ACTION) return;
+  const btn = document.getElementById("cmExecBtn");
+  btn.disabled = true;
+  btn.textContent = "正在后台执行并刷新验真...";
+  try {
+    const body = {
+      shop: CURRENT_SHOP,
+      confirmed_by_boss: true,
+      approve_handles: PENDING_ACTION.kind === "approve" ? PENDING_ACTION.handles : [],
+      reject_handles: PENDING_ACTION.kind === "reject" ? PENDING_ACTION.handles : [],
+    };
+    const r = await fetch("/api/sample_audit/execute", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+    }).then(x => x.json());
+    closeConfirm();
+    if (!r.ok) {
+      alert("执行异常：" + (r.error || "请检查浏览器登录状态"));
+    } else {
+      PENDING_ACTION && PENDING_ACTION.handles && PENDING_ACTION.handles.forEach(h => SELECTED.delete(h));
+      SELECTED.clear();
+      alert(`执行完成并已刷新验真！\n通过：${(r.approved_handles||[]).length} 位 (¥${r.spent_rmb||0})\n拒绝：${(r.rejected_handles||[]).length} 位 (省 ¥${r.saved_rmb||0})\n后台待审数：${r.before_pending ?? '?'} → ${r.after_pending ?? '?'}`);
+      loadState();
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "确认由老板执行";
+  }
+}
+
+loadState();
+</script>
+</body>
+</html>

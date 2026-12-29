@@ -78,6 +78,8 @@ config/comment_ops_ledger.json
 config/licensed_vn_voices/
 config/koc_zalo_crm.db*
 config/zalo_web_profile*/
+config/sample_audit_v4_media/
+config/sample_audit_v4_snapshot.json
 config/wf31_zalo_cs_ledger.json
 config/giomat_top_creators_*.csv
 config/thegioi_sa227_creators*.csv

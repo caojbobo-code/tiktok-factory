@@ -1,0 +1,1267 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Standalone Sample Intelligent Audit Engine V4 (`engine/sample_audit_v4.py`).
+
+Boss Directive (2026-12-29 · Mode A Semi-Auto Rollout):
+  - Per-sample cost is ~¥7.5 (goods + Binh Duong packing + VN shipping); prevent sample bleed while approving high-ROI MCN/KOC creators.
+  - Solves desktop `tiktok.com` shoppable-video playback block permanently via TikTok Seller Affiliate official
+    `marketplace/profile` (`profile_types=[1,2,3,5]`) -> caches signed playable MP4s & 4-frame visual strips locally for `:8788/sample-audit`.
+  - 100-Point 5-Axis Rubric + L0 Hard Red-Flag Vetoes:
+      ① Pure Short-Video Sales (`video_gmv`, units, `ec_video_gpm`, excluding livestream inflation): 30 pts
+      ② Video Visual Quality & MCN DNA (`qualSc`, official MCN, real-shot vs screen-recording strip analysis): 30 pts
+      ③ Fulfillment Credit & 30d Shoppable Output (`fulfillment_rate`, `fulSc`, `ec_video_publish_cnt_30d`): 20 pts
+      ④ Requested SKU <-> Historical Product Category Fit (`video_products[]`): 10 pts
+      ⑤ Viral Reach & MCN Matrix Boost: 10 pts
+  - Mode A Hard Lock: `auto_approve_enabled=False` by default; real Seller Center Approve/Reject ONLY executes when
+    Boss explicitly submits `confirmed_by_boss=True` from `:8788/sample-audit`.
+  - L0 C-Shop Guard: Strictly ZERO Ad Account URLs touched (`assert_safe_url`).
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+import threading
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any
+
+import imageio_ffmpeg
+import numpy as np
+import requests
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+CFG = ROOT / "config"
+WORKFLOWS_DIR = ROOT / "workflows"
+if str(WORKFLOWS_DIR) not in sys.path:
+    sys.path.insert(0, str(WORKFLOWS_DIR))
+
+VN_TZ = timezone(timedelta(hours=7))
+B_SHOP_ID = "7494953502464379278"
+C_SHOP_ID = "7495154641057121753"
+
+CONFIG_PATH = CFG / "sample_audit_v4_config.json"
+SNAPSHOT_PATH = CFG / "sample_audit_v4_snapshot.json"
+DECISIONS_LOG_PATH = CFG / "sample_audit_v4_decisions_log.json"
+MEDIA_ROOT = CFG / "sample_audit_v4_media"
+
+_LOCK = threading.Lock()
+_SYNC_STATE: dict[str, Any] = {
+    "running": False,
+    "shop": "",
+    "progress": 0,
+    "total": 0,
+    "message": "待命",
+    "started_at_vn": "",
+    "finished_at_vn": "",
+    "last_error": "",
+}
+
+DEFAULT_CONFIG: dict[str, Any] = {
+    "version": "4.0.0",
+    "mode": "mode_a_semi_auto_boss_confirm",
+    "auto_approve_enabled": False,
+    "green_threshold": 80,
+    "red_threshold": 60,
+    "unit_sample_cost_rmb": 7.5,
+    "daily_cap_per_shop": 15,
+    "max_videos_per_creator": 3,
+    "fulfillment_redline_pct": 80.0,
+    "updated_at_vn": "",
+}
+
+# Category semantic dictionary mapping our active SKU titles -> matching Vietnamese product/category terms
+SKU_CATEGORY_KEYWORDS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [
+    (
+        ("canxi", "tẩy kính", "nhà tắm", "mút đánh bóng", "魔力擦", "01b", "1739046218178463118", "1739317132773983705"),
+        ("lau kính", "tẩy", "vệ sinh", "nhà tắm", "nhà bếp", "gia dụng", "dọn", "bồn", "vòi", "chùi", "rửa", "cọ", "khăn lau", "home", "家居"),
+    ),
+    (
+        ("tẩy lông", "đá tẩy", "nano", "脱毛", "n8", "1739227277968115086", "1739316723105105369"),
+        ("tẩy lông", "triệt lông", "body", "dưỡng thể", "skincare", "làm đẹp", "chăm sóc da", "sữa tắm", "kem", "mỹ phẩm", "beauty", "美妆"),
+    ),
+    (
+        ("lược", "tạo phồng", "chân tóc", "魔力梳", "06", "1739046694427854222", "1739317249046185433"),
+        ("lược", "tóc", "gội", "xả", "uốn", "máy sấy", "làm đẹp", "phụ kiện tóc", "kẹp tóc", "hair", "beauty", "美妆"),
+    ),
+    (
+        ("mút", "da pu", "thoa kem", "body", "涂抹扑", "04", "1739046736000812430", "1739317419875796441"),
+        ("kem body", "dưỡng thể", "thoa kem", "chống nắng", "nâng tone", "mút", "skincare", "son", "mỹ phẩm", "tắm trắng", "làm đẹp", "beauty", "美妆"),
+    ),
+    (
+        ("cọ khe", "bàn chải", "ron gạch", "缝隙刷", "14", "1739046797641680270", "1739317084282324441"),
+        ("cọ", "bàn chải", "vệ sinh", "dọn", "nhà bếp", "nhà tắm", "tẩy", "lau", "gia dụng", "home", "家居", "bếp"),
+    ),
+    (
+        ("dao bào", "gọt vỏ", "chữ y", "削皮刀", "07", "1739412889486132622", "1739317285828134361"),
+        ("bếp", "nấu ăn", "dao", "gọt", "bào", "rau củ", "trái cây", "đồ bếp", "gia dụng", "thực phẩm", "kitchen", "厨具", "家居"),
+    ),
+    (
+        ("giá đỡ laptop", "laptop", "支架", "1738967337902704014"),
+        ("laptop", "máy tính", "bàn làm việc", "phụ kiện", "công nghệ", "điện tử", "gia dụng", "3c", "家居", "手机"),
+    ),
+    (
+        ("khăn", "rửa bát", "rửa chén", "洗碗布", "1738679748299097486"),
+        ("khăn", "rửa chén", "rửa bát", "nhà bếp", "lau bếp", "vệ sinh", "gia dụng", "家居", "厨具"),
+    ),
+    (
+        ("rửa mặt", "bọt biển", "洗脸扑", "1738967422904927630"),
+        ("rửa mặt", "skincare", "mỹ phẩm", "làm đẹp", "sữa rửa mặt", "chăm sóc da", "beauty", "美妆"),
+    ),
+    (
+        ("tỉa lông mày", "dao tỉa", "修眉刀", "1738703397814371726"),
+        ("lông mày", "makeup", "trang điểm", "son", "mỹ phẩm", "làm đẹp", "beauty", "美妆"),
+    ),
+]
+
+
+def _now_vn() -> str:
+    return datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M:%S GMT+7")
+
+
+def _today_vn() -> str:
+    return datetime.now(VN_TZ).strftime("%Y-%m-%d")
+
+
+def _load_json(path: Path, default: Any) -> Any:
+    if not path.exists():
+        return default
+    try:
+        return json.loads(path.read_text(encoding="utf-8-sig"))
+    except Exception:
+        return default
+
+
+def _save_json(path: Path, data: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(path)
+
+
+def load_config() -> dict[str, Any]:
+    raw = _load_json(CONFIG_PATH, {}) or {}
+    cfg = dict(DEFAULT_CONFIG)
+    cfg.update({k: v for k, v in raw.items() if k in DEFAULT_CONFIG})
+    # Phase A hard safety lock: keep auto_approve_enabled strictly False unless Boss explicitly flips in future Phase B
+    cfg["green_threshold"] = max(65, min(95, int(cfg.get("green_threshold") or 80)))
+    cfg["red_threshold"] = max(30, min(cfg["green_threshold"] - 5, int(cfg.get("red_threshold") or 60)))
+    cfg["unit_sample_cost_rmb"] = float(cfg.get("unit_sample_cost_rmb") or 7.5)
+    cfg["daily_cap_per_shop"] = max(1, min(100, int(cfg.get("daily_cap_per_shop") or 15)))
+    return cfg
+
+
+def save_config(patch: dict[str, Any]) -> dict[str, Any]:
+    with _LOCK:
+        cfg = load_config()
+        for k in ("green_threshold", "red_threshold", "unit_sample_cost_rmb", "daily_cap_per_shop", "max_videos_per_creator"):
+            if k in patch and patch[k] is not None:
+                cfg[k] = patch[k]
+        # Mode A safety: never allow auto_approve_enabled=True unless explicitly requested in Phase B
+        if patch.get("mode") == "mode_a_semi_auto_boss_confirm":
+            cfg["auto_approve_enabled"] = False
+        cfg["green_threshold"] = max(65, min(95, int(cfg["green_threshold"])))
+        cfg["red_threshold"] = max(30, min(cfg["green_threshold"] - 5, int(cfg["red_threshold"])))
+        cfg["updated_at_vn"] = _now_vn()
+        _save_json(CONFIG_PATH, cfg)
+        # Re-score cached snapshots immediately with the updated thresholds!
+        snap = _load_json(SNAPSHOT_PATH, {}) or {}
+        if isinstance(snap.get("shops"), dict):
+            for sid, srec in snap["shops"].items():
+                if isinstance(srec, dict) and isinstance(srec.get("applicants"), list):
+                    srec["applicants"] = [score_applicant_v4(a, cfg) for a in srec["applicants"]]
+                    srec["applicants"].sort(key=lambda x: (-int(x["tier"] == "GREEN_PASS"), -int(x["tier"] == "YELLOW_REVIEW"), -x["total_score"]))
+                    srec["summary"] = _summarize_applicants(srec["applicants"], cfg, sid)
+            _save_json(SNAPSHOT_PATH, snap)
+        return cfg
+
+
+def _gv(p: dict[str, Any], key: str) -> Any:
+    v = p.get(key)
+    if isinstance(v, dict) and "value" in v:
+        return v.get("value")
+    return v
+
+
+def _parse_money_vnd(val: Any) -> int:
+    if val is None:
+        return 0
+    if isinstance(val, dict):
+        val = val.get("value") or val.get("minimal") or val.get("amount") or 0
+    if isinstance(val, (int, float)):
+        return int(round(float(val)))
+    s = str(val).strip()
+    if not s or "未" in s or s == "-":
+        return 0
+    try:
+        return int(round(float(s)))
+    except Exception:
+        pass
+    m = re.search(r"([\d.,]+)\s*(Tr|tr|M|m|K|k|万)", s)
+    if m:
+        num = float(m.group(1).replace(",", "."))
+        u = m.group(2)
+        if u in ("Tr", "tr", "M", "m"):
+            return int(round(num * 1_000_000))
+        if u in ("K", "k"):
+            return int(round(num * 1_000))
+        if u == "万":
+            return int(round(num * 10_000))
+    dig = re.sub(r"[^\d]", "", s)
+    return int(dig) if dig else 0
+
+
+def _parse_fulfillment_pct(raw_list_val: Any, raw_profile_val: Any = None) -> float | None:
+    # From profile API: `sample_fulfillment_rate` is integer basis points like 9629 (=96.29%), 10000 (=100%), or None
+    if raw_profile_val is not None:
+        try:
+            f = float(raw_profile_val)
+            if f > 100.0:
+                return round(f / 100.0, 2)
+            if f > 0:
+                return round(f, 2)
+        except Exception:
+            pass
+    if raw_list_val is not None and "%" in str(raw_list_val):
+        m = re.search(r"([\d.]+)", str(raw_list_val))
+        if m:
+            return round(float(m.group(1)), 2)
+    return None
+
+
+def analyze_strip_visual_dna(strip_path: Path) -> dict[str, Any]:
+    """Deterministic zero-GPU visual analyzer on a 4-frame horizontal JPEG strip (`4x1`).
+    Detects:
+      1) TikTok Shop / Shopee flash-sale UI screen-recording spam (orange-red flash banner + white bottom card + low frame motion)
+      2) Dark / chaotic low-effort bedroom unboxing (low brightness or static blurry frames)
+      3) Clean real-shot / studio product demo DNA (good lighting, natural color, real inter-frame motion, 0 UI banner)
+    """
+    if not strip_path.exists():
+        return {"ok": False, "visual_tag": "NO_MEDIA", "is_screen_recording": False, "is_dark_low_effort": False}
+    try:
+        im = Image.open(strip_path).convert("RGB")
+        arr = np.asarray(im, dtype=np.float32)
+        h, w, _ = arr.shape
+        if w < 160 or h < 60:
+            return {"ok": False, "visual_tag": "TOO_SMALL", "is_screen_recording": False, "is_dark_low_effort": False}
+        fw = w // 4
+        frames = [arr[:, i * fw : (i + 1) * fw, :] for i in range(4)]
+
+        # 1) Measure orange-red TikTok Shop flash-sale banner ratio in bottom 45% (typical #ee4d2d / #fe2c55 / #f54328)
+        orange_ratios = []
+        white_card_ratios = []
+        brightness_vals = []
+        for f in frames:
+            r, g, b = f[:, :, 0], f[:, :, 1], f[:, :, 2]
+            lum = 0.299 * r + 0.587 * g + 0.114 * b
+            brightness_vals.append(float(np.mean(lum)))
+
+            mid_bot = f[int(h * 0.45) : int(h * 0.85), :, :]
+            mr, mg, mb = mid_bot[:, :, 0], mid_bot[:, :, 1], mid_bot[:, :, 2]
+            orange_mask = (mr > 175) & (mg < 115) & (mb < 95) & ((mr - mg) > 70)
+            orange_ratios.append(float(np.mean(orange_mask)))
+
+            bot = f[int(h * 0.62) :, :, :]
+            br, bg, bb = bot[:, :, 0], bot[:, :, 1], bot[:, :, 2]
+            white_mask = (br > 205) & (bg > 200) & (bb > 200) & (np.abs(br - bg) < 25) & (np.abs(bg - bb) < 25)
+            white_card_ratios.append(float(np.mean(white_mask)))
+
+        # 2) Inter-frame visual motion across the 4 frames (static UI / slideshow has very low diff!)
+        diffs = [float(np.mean(np.abs(frames[i + 1] - frames[i]))) for i in range(3)]
+        top_diffs = [float(np.mean(np.abs(frames[i + 1][: int(h * 0.5), :, :] - frames[i][: int(h * 0.5), :, :]))) for i in range(3)]
+        avg_diff = sum(diffs) / len(diffs)
+        avg_top_diff = sum(top_diffs) / len(top_diffs)
+        avg_orange = sum(orange_ratios) / len(orange_ratios)
+        avg_white_bot = sum(white_card_ratios) / len(white_card_ratios)
+        avg_bright = sum(brightness_vals) / len(brightness_vals)
+
+        # Screen-recording TikTok Shop page signature:
+        # Either strong orange flash-sale strip (>=4.5%) + white product card (>=14%) in bottom half,
+        # OR persistent orange strip across >=3 of 4 frames (>=5%) + very low top-half motion (<22)!
+        orange_frames = sum(1 for x in orange_ratios if x >= 0.035)
+        is_screen_rec = bool(
+            (avg_orange >= 0.04 and avg_white_bot >= 0.14)
+            or (orange_frames >= 3 and avg_orange >= 0.045 and avg_top_diff < 26.0)
+            or (avg_white_bot >= 0.38 and avg_diff < 14.0)
+        )
+        is_static_slideshow = bool((not is_screen_rec) and avg_diff < 9.5)
+        is_dark_low_effort = bool((not is_screen_rec) and avg_bright < 78.0)
+
+        if is_screen_rec:
+            tag = "SCREEN_RECORD_UI"
+            label = "疑似录屏秒杀/商品页(无实物)"
+        elif is_static_slideshow:
+            tag = "STATIC_SLIDESHOW"
+            label = "静态图文/几乎无画面变化"
+        elif is_dark_low_effort:
+            tag = "DARK_LOW_EFFORT"
+            label = "光线昏暗/敷衍开箱感强"
+        elif avg_bright >= 95.0 and avg_diff >= 18.0:
+            tag = "REAL_SHOT_CLEAN"
+            label = "明亮清晰真手/实物动态实拍"
+        else:
+            tag = "REAL_SHOT_NORMAL"
+            label = "普通居家实物拍摄"
+
+        return {
+            "ok": True,
+            "visual_tag": tag,
+            "visual_label": label,
+            "is_screen_recording": is_screen_rec,
+            "is_static_slideshow": is_static_slideshow,
+            "is_dark_low_effort": is_dark_low_effort,
+            "metrics": {
+                "avg_brightness": round(avg_bright, 1),
+                "avg_motion_diff": round(avg_diff, 1),
+                "avg_top_diff": round(avg_top_diff, 1),
+                "orange_banner_pct": round(avg_orange * 100, 2),
+                "white_bottom_card_pct": round(avg_white_bot * 100, 2),
+            },
+        }
+    except Exception as exc:
+        return {"ok": False, "visual_tag": "ANALYZE_ERR", "error": str(exc)[:120], "is_screen_recording": False, "is_dark_low_effort": False}
+
+
+def _match_category_fit(requested_text: str, video_products: list[str], creator_categories: list[str]) -> tuple[int, str]:
+    req_low = (requested_text or "").lower()
+    prod_blob = " | ".join(video_products).lower()
+    cat_blob = " | ".join(creator_categories).lower()
+    combined = prod_blob + " | " + cat_blob
+
+    matched_bucket = None
+    for req_kws, target_kws in SKU_CATEGORY_KEYWORDS:
+        if any(rk in req_low for rk in req_kws):
+            matched_bucket = target_kws
+            break
+    if not matched_bucket:
+        return 6, "通用家居/美妆匹配"
+
+    prod_hits = [k for k in matched_bucket if k in prod_blob]
+    cat_hits = [k for k in matched_bucket if k in cat_blob]
+    if prod_hits:
+        return 10, f"历史带货商品精准命中（{', '.join(prod_hits[:3])}）"
+    if cat_hits:
+        return 7, f"达人主营类目相符（{', '.join(cat_hits[:2])}）"
+    if any(k in combined for k in ("家居", "美妆", "厨具", "个护", "home", "beauty", "gia dụng", "làm đẹp")):
+        return 5, "大类相近（泛家居/泛美妆）"
+    return 2, "历史作品与申请品跨类目较大"
+
+
+def score_applicant_v4(item: dict[str, Any], cfg: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Compute transparent 100-point 5-axis score + L0 red-flag vetoes for a single sample applicant."""
+    c = cfg or load_config()
+    green_th = int(c.get("green_threshold") or 80)
+    red_th = int(c.get("red_threshold") or 60)
+
+    total_gmv = int(item.get("total_gmv_vnd") or 0)
+    video_gmv = int(item.get("video_gmv_vnd") or 0)
+    live_gmv = int(item.get("live_gmv_vnd") or 0)
+    # If profile didn't expose split but total_gmv > 0, conservatively treat 70% as video
+    if video_gmv == 0 and live_gmv == 0 and total_gmv > 0:
+        video_gmv = int(total_gmv * 0.7)
+    units = int(item.get("units_sold") or 0)
+    ec_gpm = int(item.get("ec_video_gpm_vnd") or 0)
+    ful_pct = item.get("fulfillment_rate_pct")
+    if ful_pct is not None:
+        ful_pct = float(ful_pct)
+    sample_sc = int(item.get("sample_credit_total_score") or item.get("sample_score") or 0)
+    qual_sc = int(item.get("sample_credit_content_quality_score") or 0)
+    ful_sc = int(item.get("sample_credit_fulfillment_score") or 0)
+    ec_pub_30d = int(item.get("ec_video_publish_cnt_30d") or 0)
+    ec_med_vw = int(item.get("ec_video_med_view_cnt") or item.get("avg_views") or 0)
+    mcn_name = str(item.get("mcn_name") or "").strip()
+    videos = list(item.get("videos") or [])
+
+    # Inspect visual audit results across cached videos
+    screen_rec_cnt = 0
+    static_cnt = 0
+    dark_cnt = 0
+    real_clean_cnt = 0
+    real_any_cnt = 0
+    max_vid_play = 0
+    promoted_products: list[str] = []
+    for v in videos:
+        max_vid_play = max(max_vid_play, int(v.get("play_cnt") or 0))
+        for pn in (v.get("products") or []):
+            if pn:
+                promoted_products.append(str(pn))
+        va = v.get("visual_audit") or {}
+        if va.get("is_screen_recording"):
+            screen_rec_cnt += 1
+        elif va.get("is_static_slideshow"):
+            static_cnt += 1
+        elif va.get("is_dark_low_effort"):
+            dark_cnt += 1
+            real_any_cnt += 1
+        elif va.get("visual_tag") == "REAL_SHOT_CLEAN":
+            real_clean_cnt += 1
+            real_any_cnt += 1
+        elif va.get("ok"):
+            real_any_cnt += 1
+
+    # Detect livestream-skewed GMV trap (e.g. thuyhan.gocbep: 80% live GMV, only 20% video GMV!)
+    live_share_pct = round(100.0 * live_gmv / max(1, total_gmv), 1) if total_gmv > 0 else 0.0
+    is_live_skewed = bool(total_gmv >= 5_000_000 and live_share_pct >= 65.0 and video_gmv < 10_000_000)
+
+    # ---------------- AXIS 1: Pure Short-Video Sales Power (30 pts) ----------------
+    d1 = 0
+    if video_gmv >= 15_000_000:
+        d1 += 18
+    elif video_gmv >= 10_000_000:
+        d1 += 15
+    elif video_gmv >= 5_000_000:
+        d1 += 11
+    elif video_gmv >= 2_000_000:
+        d1 += 7
+    elif video_gmv > 0:
+        d1 += 3
+
+    if units >= 200:
+        d1 += 6
+    elif units >= 100:
+        d1 += 5
+    elif units >= 50:
+        d1 += 3
+    elif units >= 15:
+        d1 += 1
+
+    if ec_gpm >= 200_000:
+        d1 += 6
+    elif ec_gpm >= 120_000:
+        d1 += 4
+    elif ec_gpm >= 50_000:
+        d1 += 2
+    # Cap when mostly livestream GMV so livestreamers don't sneak past as short-video aces
+    if is_live_skewed:
+        d1 = min(d1, 18)
+    d1 = min(30, d1)
+
+    # ---------------- AXIS 2: Visual Video Quality & MCN DNA (30 pts) ----------------
+    d2 = 0
+    # Official content quality score contribution (0-14)
+    if qual_sc >= 86:
+        d2 += 14
+    elif qual_sc >= 80:
+        d2 += 11
+    elif qual_sc >= 74:
+        d2 += 8
+    elif qual_sc > 0:
+        d2 += 4
+    else:
+        d2 += 6
+
+    # Real-shot visual inspection contribution (0-12)
+    if videos:
+        if screen_rec_cnt >= 2 or (screen_rec_cnt >= 1 and real_any_cnt == 0):
+            d2 = min(d2, 4)
+        elif screen_rec_cnt == 1 and real_any_cnt >= 1:
+            d2 += 6  # Mixed: has real demos alongside 1 flash screen-rec
+        elif real_clean_cnt >= 1:
+            d2 += 12
+        elif real_any_cnt >= 1 and dark_cnt == 0 and static_cnt == 0:
+            d2 += 9
+        elif dark_cnt >= 1:
+            d2 += 2
+        else:
+            d2 += 4
+    else:
+        d2 += 5
+
+    # Official MCN / Studio cadence DNA bonus (0-4)
+    if mcn_name:
+        d2 += 4
+    elif ec_pub_30d >= 60 and real_any_cnt >= 1 and screen_rec_cnt == 0:
+        d2 += 3
+    d2 = min(30, d2)
+
+    # ---------------- AXIS 3: Fulfillment Credit & 30d Output (20 pts) ----------------
+    d3 = 0
+    if ful_pct is not None:
+        if ful_pct >= 95.0:
+            d3 += 12
+        elif ful_pct >= 90.0:
+            d3 += 10
+        elif ful_pct >= 80.0:
+            d3 += 7
+        else:
+            d3 += 1
+    else:
+        # New/no-sample-yet creator: use TikTok's official fulfillment credit score
+        if ful_sc >= 80:
+            d3 += 10
+        elif ful_sc >= 65:
+            d3 += 7
+        else:
+            d3 += 2
+
+    if ec_pub_30d >= 60:
+        d3 += 8
+    elif ec_pub_30d >= 25:
+        d3 += 6
+    elif ec_pub_30d >= 10:
+        d3 += 4
+    elif ec_pub_30d >= 1:
+        d3 += 2
+    d3 = min(20, d3)
+
+    # ---------------- AXIS 4: Requested SKU <-> Historical Product Fit (10 pts) ----------------
+    req_title = str(item.get("requested_product_title") or "") + " " + str(item.get("requested_product_id") or "")
+    d4, fit_reason = _match_category_fit(req_title, promoted_products, list(item.get("categories") or []))
+
+    # ---------------- AXIS 5: Traffic Reach & MCN Matrix Boost (10 pts) ----------------
+    d5 = 0
+    if max_vid_play >= 20_000:
+        d5 += 6
+    elif max_vid_play >= 3_000:
+        d5 += 5
+    elif max_vid_play >= 1_000:
+        d5 += 4
+    elif max_vid_play >= 300:
+        d5 += 2
+
+    if ec_med_vw >= 100:
+        d5 += 3
+    elif ec_med_vw >= 50:
+        d5 += 2
+    elif ec_med_vw >= 20:
+        d5 += 1
+
+    if mcn_name or ec_pub_30d >= 100:
+        d5 += 1
+    d5 = min(10, d5)
+
+    total_score = int(d1 + d2 + d3 + d4 + d5)
+
+    # ---------------- L0 HARD RED-FLAG VETO GATES ----------------
+    red_flags: list[str] = []
+    warnings: list[str] = []
+
+    if screen_rec_cnt >= 2 or (screen_rec_cnt >= 1 and real_any_cnt == 0):
+        red_flags.append("录屏秒杀党（未拍实物，直接录屏TikTok Shop商品/佣金页）")
+    elif screen_rec_cnt >= 1 and ful_pct is not None and ful_pct < float(c.get("fulfillment_redline_pct") or 80.0):
+        red_flags.append("录屏秒杀+低履约高风险号")
+    elif screen_rec_cnt == 1:
+        warnings.append("含 1 条秒杀录屏帖，请核实其余实拍作品")
+
+    if ful_pct is not None and ful_pct < float(c.get("fulfillment_redline_pct") or 80.0) and video_gmv < 50_000_000:
+        red_flags.append(f"履约率过低 ({ful_pct:.1f}% < 80%)，存在拿样不交片风险")
+
+    if units == 0 and video_gmv == 0 and (sample_sc < 65 or ec_pub_30d < 10):
+        red_flags.append(f"0 成交/0 GMV 新手或敷衍号（样品分 {sample_sc} · 30天仅 {ec_pub_30d} 条带货片）")
+
+    if dark_cnt >= 1 and units < 20:
+        red_flags.append("实拍画面昏暗敷衍（疑似低质开箱白嫖号）")
+
+    if is_live_skewed:
+        warnings.append(f"直播占比 {live_share_pct:.0f}%（短视频GMV仅 {video_gmv/1e6:.1f}M₫），建议确认会拍短视频再发样")
+
+    # ---------------- FINAL TIER DECISION ----------------
+    if red_flags or total_score < red_th:
+        tier = "RED_BLOCK"
+        tier_label = "🔴 红灯卡住"
+        recommended_action = f"建议拒绝发样（省下 ¥{c['unit_sample_cost_rmb']:.1f}），改引导走公开高佣/买返样品"
+    elif total_score >= green_th and not is_live_skewed:
+        tier = "GREEN_PASS"
+        tier_label = "🟢 绿灯放行"
+        recommended_action = "建议勾选批样（高转化实拍/MCN基因，优先建联Zalo发卖点脚本）"
+    else:
+        tier = "YELLOW_REVIEW"
+        tier_label = "🟡 中间复核"
+        recommended_action = "请花 5 秒看右侧实拍视频：满意则放行，存疑则先 Zalo 约定实拍对比或转买返"
+
+    # Human-readable Chinese reasons
+    reasons: list[str] = []
+    if mcn_name:
+        reasons.append(f"🏢 官方归属 MCN：{mcn_name}")
+    if video_gmv > 0 or total_gmv > 0:
+        reasons.append(
+            f"💰 纯短视频 GMV {video_gmv/1e6:.1f}M₫ / 总 {total_gmv/1e6:.1f}M₫ · 成交 {units} 件 · 千播 GPM {ec_gpm/1e3:.1f}K₫"
+        )
+    else:
+        reasons.append(f"💰 30天短视频 GMV 未披露/0₫ · 成交 {units} 件 · 千播 GPM {ec_gpm/1e3:.1f}K₫")
+    reasons.append(
+        f"🎬 30天发带货片 {ec_pub_30d} 条 · 官方内容分 {qual_sc or '--'} · 实拍检测：干净实拍 {real_clean_cnt} / 录屏 {screen_rec_cnt} / 昏暗 {dark_cnt}"
+    )
+    ful_txt = f"{ful_pct:.1f}%" if ful_pct is not None else f"暂无样品记录(履约信用分 {ful_sc or '--'})"
+    reasons.append(f"🛡️ 履约：{ful_txt} · {fit_reason}")
+
+    out = dict(item)
+    out.update({
+        "total_score": total_score,
+        "tier": tier,
+        "tier_label": tier_label,
+        "recommended_action": recommended_action,
+        "breakdown": {
+            "d1_video_sales": d1,
+            "d2_visual_mcn_dna": d2,
+            "d3_fulfillment_output": d3,
+            "d4_category_fit": d4,
+            "d5_traffic_mcn_boost": d5,
+        },
+        "live_share_pct": live_share_pct,
+        "is_live_skewed": is_live_skewed,
+        "red_flags": red_flags,
+        "warnings": warnings,
+        "reasons": reasons,
+        "auto_approve_blocked": not bool(c.get("auto_approve_enabled", False)),
+        "scored_at_vn": _now_vn(),
+    })
+    return out
+
+
+def _summarize_applicants(apps: list[dict[str, Any]], cfg: dict[str, Any], shop_key: str) -> dict[str, Any]:
+    unit_cost = float(cfg.get("unit_sample_cost_rmb") or 7.5)
+    g_cnt = sum(1 for a in apps if a.get("tier") == "GREEN_PASS")
+    y_cnt = sum(1 for a in apps if a.get("tier") == "YELLOW_REVIEW")
+    r_cnt = sum(1 for a in apps if a.get("tier") == "RED_BLOCK")
+    mcn_cnt = sum(1 for a in apps if (a.get("mcn_name") or "").strip())
+    rec_trap_cnt = sum(1 for a in apps if any("录屏" in f for f in (a.get("red_flags") or [])))
+
+    dlog = _load_json(DECISIONS_LOG_PATH, []) or []
+    today = _today_vn()
+    today_approved = sum(
+        len(e.get("approved_handles") or [])
+        for e in dlog
+        if isinstance(e, dict) and e.get("shop") == shop_key and str(e.get("ts_vn") or "").startswith(today)
+    )
+    today_rejected = sum(
+        len(e.get("rejected_handles") or [])
+        for e in dlog
+        if isinstance(e, dict) and e.get("shop") == shop_key and str(e.get("ts_vn") or "").startswith(today)
+    )
+    return {
+        "total_pending": len(apps),
+        "green_count": g_cnt,
+        "yellow_count": y_cnt,
+        "red_count": r_cnt,
+        "mcn_count": mcn_cnt,
+        "screen_record_traps_caught": rec_trap_cnt,
+        "est_green_cost_rmb": round(g_cnt * unit_cost, 1),
+        "est_red_saved_rmb": round(r_cnt * unit_cost, 1),
+        "today_approved_count": today_approved,
+        "today_rejected_count": today_rejected,
+        "daily_cap_per_shop": int(cfg.get("daily_cap_per_shop") or 15),
+    }
+
+
+def _safe_slug(s: str) -> str:
+    return re.sub(r"[^a-zA-Z0-9_.-]+", "_", str(s or "").strip().lower()).strip("_")[:48] or "creator"
+
+
+def _download_and_strip_video(play_url: str, shop_key: str, handle: str, vidx: int, duration_s: float) -> dict[str, Any]:
+    """Download playable TikTok CDN MP4 locally & render a crisp 4x1 visual contact strip."""
+    hdir = MEDIA_ROOT / shop_key / _safe_slug(handle)
+    hdir.mkdir(parents=True, exist_ok=True)
+    mp4_p = hdir / f"v{vidx}.mp4"
+    strip_p = hdir / f"v{vidx}_strip.jpg"
+    ff = imageio_ffmpeg.get_ffmpeg_exe()
+
+    if not mp4_p.exists() or mp4_p.stat().st_size < 20_000:
+        try:
+            r = requests.get(play_url, headers={"User-Agent": "Mozilla/5.0"}, timeout=25)
+            if r.status_code == 200 and len(r.content) >= 20_000:
+                tmp = mp4_p.with_suffix(".mp4.part")
+                tmp.write_bytes(r.content)
+                tmp.replace(mp4_p)
+        except Exception:
+            pass
+
+    if mp4_p.exists() and mp4_p.stat().st_size >= 20_000 and not strip_p.exists():
+        try:
+            dur = max(4.0, float(duration_s or 15.0))
+            fps_val = max(0.05, 4.0 / dur)
+            subprocess.run(
+                [ff, "-y", "-i", str(mp4_p), "-vf", f"fps={fps_val:.4f},scale=270:-1,tile=4x1", "-frames:v", "1", "-q:v", "3", str(strip_p)],
+                capture_output=True,
+                timeout=22,
+            )
+        except Exception:
+            pass
+
+    va = analyze_strip_visual_dna(strip_p) if strip_p.exists() else {"ok": False, "visual_tag": "NO_STRIP", "is_screen_recording": False, "is_dark_low_effort": False}
+    rel_slug = _safe_slug(handle)
+    return {
+        "local_mp4_url": f"/api/sample_audit/media/{shop_key}/{rel_slug}/v{vidx}.mp4" if mp4_p.exists() else "",
+        "local_strip_url": f"/api/sample_audit/media/{shop_key}/{rel_slug}/v{vidx}_strip.jpg" if strip_p.exists() else "",
+        "visual_audit": va,
+    }
+
+
+def _resolve_shop_runtime(shop_key: str) -> tuple[str, int, bool]:
+    """Return `(shop_id, cdp_port, is_c_shop)` cleanly."""
+    if shop_key == "c_shop":
+        import gncn_affiliate_and_zalo_outreach as gncn
+        port = gncn.detect_hubstudio_cdp_port()
+        return C_SHOP_ID, int(port), True
+    return B_SHOP_ID, 9223, False
+
+
+def sync_pending_samples(
+    shop_key: str = "b_shop",
+    max_creators: int = 30,
+    max_videos_per_creator: int = 2,
+    download_videos: bool = True,
+) -> dict[str, Any]:
+    """READ-ONLY live sync of pending sample requests + 107 official fields + playable shoppable MP4s + 100-pt scoring.
+    ZERO approve/reject clicks are performed during sync!"""
+    from playwright.sync_api import sync_playwright
+    from cdp_lock import acquire_cdp_lock, ensure_cdp_browser, has_captcha
+    import gncn_affiliate_and_zalo_outreach as gncn
+
+    cfg = load_config()
+    shop_id, cdp_port, is_c = _resolve_shop_runtime(shop_key)
+    sample_url = f"https://seller-vn.tiktok.com/affiliate/sample/sample-request?shop_region=VN&shop_id={shop_id}"
+    aff_home_url = f"https://affiliate.tiktok.com/affiliate/assets/quota/overview?shop_region=VN&shop_id={shop_id}"
+    if is_c:
+        gncn.assert_safe_url(sample_url)
+        gncn.assert_safe_url(aff_home_url)
+
+    _SYNC_STATE.update({
+        "running": True,
+        "shop": shop_key,
+        "progress": 0,
+        "total": 0,
+        "message": f"正在连接 {shop_key} (:{cdp_port}) 读取待审样品列表...",
+        "started_at_vn": _now_vn(),
+        "last_error": "",
+    })
+
+    try:
+        lock_ctx = acquire_cdp_lock("SAMPLE_AUDIT_V4_SYNC", wait_timeout_s=180, port=cdp_port)
+        with lock_ctx:
+            if not is_c:
+                ensure_cdp_browser(port=cdp_port, sync_from_port=9222)
+            with sync_playwright() as pw:
+                br = pw.chromium.connect_over_cdp(f"http://127.0.0.1:{cdp_port}", timeout=15000)
+                ctx = br.contexts[0]
+                pg = ctx.new_page()
+                group_reqs: list[tuple[str, dict]] = []
+                group_resps: list[dict] = []
+
+                def on_resp(resp):
+                    if "affiliate/sample/group/list" in resp.url and resp.request.method == "POST" and resp.status == 200:
+                        try:
+                            group_reqs.append((resp.url, json.loads(resp.request.post_data or "{}")))
+                            group_resps.append(resp.json())
+                        except Exception:
+                            pass
+
+                pg.on("response", on_resp)
+                try:
+                    pg.goto(sample_url, wait_until="domcontentloaded", timeout=45000)
+                    if is_c:
+                        gncn.assert_safe_url(pg.url)
+                    t0 = time.time()
+                    while time.time() - t0 < 16.0:
+                        if group_resps:
+                            pg.wait_for_timeout(1200)
+                            break
+                        pg.wait_for_timeout(400)
+
+                    if has_captcha(pg):
+                        raise RuntimeError("样品页触发滑块验证，已安全停手（0 绕过）")
+                    if not group_resps:
+                        raise RuntimeError("未捕获到待审样品列表接口，请确认浏览器已登录该店铺后台")
+
+                    all_groups: list[dict[str, Any]] = []
+                    seen_gids: set[str] = set()
+
+                    def _ingest(arr):
+                        for g in (arr or []):
+                            ag = g.get("apply_group") or {}
+                            gid = str(ag.get("group_id") or "")
+                            if gid and gid not in seen_gids:
+                                seen_gids.add(gid)
+                                all_groups.append(g)
+
+                    _ingest(group_resps[0].get("agg_info"))
+                    total_api = int(group_resps[0].get("total_count") or len(all_groups))
+                    has_more = bool(group_resps[0].get("has_more"))
+                    g_url, g_base = group_reqs[0]
+                    cur_pg = 2
+                    while has_more and len(all_groups) < max_creators and cur_pg <= 6:
+                        q_body = json.loads(json.dumps(g_base))
+                        q_body["cur_page"] = cur_pg
+                        rj = pg.evaluate(
+                            """async ([u, body]) => {
+                                const r = await fetch(u, {method:'POST', credentials:'include', headers:{'content-type':'application/json'}, body: JSON.stringify(body)});
+                                return await r.json();
+                            }""",
+                            [g_url, q_body],
+                        )
+                        _ingest((rj or {}).get("agg_info"))
+                        has_more = bool((rj or {}).get("has_more"))
+                        cur_pg += 1
+
+                    # Move to affiliate.tiktok.com origin so `marketplace/profile` & `search/creator` are same-origin signed!
+                    pg.goto(aff_home_url, wait_until="domcontentloaded", timeout=35000)
+                    pg.wait_for_timeout(2500)
+                    if is_c:
+                        gncn.assert_safe_url(pg.url)
+
+                    targets = all_groups[:max_creators]
+                    _SYNC_STATE["total"] = len(targets)
+                    audited: list[dict[str, Any]] = []
+
+                    for idx, g in enumerate(targets, 1):
+                        ag = g.get("apply_group") or {}
+                        ci = ag.get("creator_info") or {}
+                        handle = str(ci.get("name") or "").strip().lstrip("@")
+                        if not handle:
+                            continue
+                        _SYNC_STATE["progress"] = idx
+                        _SYNC_STATE["message"] = f"正在深度体检 ({idx}/{len(targets)}) @{handle}..."
+
+                        # Extract requested product title/image from group object
+                        req_prods = ag.get("product_infos") or ag.get("apply_infos") or g.get("apply_infos") or []
+                        req_title = ""
+                        req_pid = ""
+                        req_img = ""
+                        if isinstance(req_prods, list) and req_prods:
+                            p0 = req_prods[0] or {}
+                            req_title = str(p0.get("product_name") or p0.get("title") or p0.get("name") or "")
+                            req_pid = str(p0.get("product_id") or "")
+                            req_img = str(p0.get("product_img") or p0.get("image") or "")
+                        if not req_img and isinstance(ag.get("sku_images"), list) and ag["sku_images"]:
+                            im0 = ag["sku_images"][0]
+                            req_img = str(im0.get("url") if isinstance(im0, dict) else im0)
+                        # Fallback search product_id in blob
+                        if not req_pid:
+                            m_pid = re.search(r"173\d{16}", json.dumps(g, ensure_ascii=False))
+                            if m_pid:
+                                req_pid = m_pid.group(0)
+
+                        # Fetch all 107 official fields + playable shoppable video URLs (`profile_types: [1],[2],[3],[5]`)
+                        prof_res = pg.evaluate(
+                            """async (p) => {
+                                const q = `locale=zh-CN&language=zh-CN&oec_seller_id=${p.shop_id}&user_language=zh-CN&shop_region=VN&aid=4331&app_name=i18n_ecom_alliance`;
+                                async function postFast(path, body) {
+                                    const ctl = new AbortController();
+                                    const t = setTimeout(() => ctl.abort(), 9000);
+                                    try {
+                                        const r = await fetch(path + '?' + q, {
+                                            method: 'POST', credentials: 'include',
+                                            headers: {'content-type': 'application/json'},
+                                            body: JSON.stringify(body), signal: ctl.signal
+                                        });
+                                        return await r.json();
+                                    } catch (e) { return {err: String(e)}; }
+                                    finally { clearTimeout(t); }
+                                }
+                                const s = await postFast('/api/v1/oec/affiliate/seller/invitation_group/search/creator', {
+                                    query: p.handle, size: 5, offset: 0, hasMore: true, need_live_permission: true
+                                });
+                                const cs = ((s || {}).data || {}).creators || [];
+                                const ex = cs.find(c => String(c.user_name || '').toLowerCase() === p.handle.toLowerCase()) || cs[0];
+                                if (!ex || !ex.creator_oec_id) return {found: false};
+                                const oid = String(ex.creator_oec_id);
+                                const merged = {};
+                                for (const pt of [[1], [2], [3], [5]]) {
+                                    const r = await postFast('/api/v1/oec/affiliate/creator/marketplace/profile', {
+                                        creator_oec_id: oid, profile_types: pt
+                                    });
+                                    const cp = (r && r.creator_profile) || {};
+                                    for (const [k, v] of Object.entries(cp)) merged[k] = v;
+                                }
+                                return {found: true, oid, level: ex.creator_level, profile: merged};
+                            }""",
+                            {"shop_id": shop_id, "handle": handle},
+                        )
+                        p_obj = (prof_res.get("profile") or {}) if isinstance(prof_res, dict) else {}
+
+                        # Extract top shoppable videos (prefer `ec_top_video_data`, fallback `top_video_data`)
+                        raw_vids = _gv(p_obj, "ec_top_video_data") or _gv(p_obj, "top_video_data") or []
+                        if not isinstance(raw_vids, list):
+                            raw_vids = []
+                        vid_entries: list[dict[str, Any]] = []
+                        for vi_idx, v in enumerate(raw_vids[: max(1, int(max_videos_per_creator))]):
+                            vo = v.get("video") or {}
+                            play_url = ""
+                            for vinf in (vo.get("video_infos") or []):
+                                u = vinf.get("main_url") or vinf.get("backup_url") or ""
+                                if u:
+                                    play_url = u
+                                    break
+                            dur_s = float(vo.get("duration") or 0)
+                            prods = [str(pr.get("name") or "")[:65] for pr in (v.get("video_products") or []) if pr.get("name")]
+                            media_info = (
+                                _download_and_strip_video(play_url, shop_key, handle, vi_idx, dur_s)
+                                if (download_videos and play_url)
+                                else {"local_mp4_url": "", "local_strip_url": "", "visual_audit": {"ok": False, "visual_tag": "SKIPPED", "is_screen_recording": False, "is_dark_low_effort": False}}
+                            )
+                            vid_entries.append({
+                                "item_id": str(v.get("item_id") or ""),
+                                "title": str(v.get("name") or "")[:95],
+                                "duration_s": round(dur_s, 1),
+                                "play_cnt": int(v.get("play_cnt") or 0),
+                                "like_cnt": int(v.get("like_cnt") or 0),
+                                "comment_cnt": int(v.get("comment_cnt") or 0),
+                                "products": prods,
+                                "cover_url": str(vo.get("post_url") or ""),
+                                "local_mp4_url": media_info["local_mp4_url"],
+                                "local_strip_url": media_info["local_strip_url"],
+                                "visual_audit": media_info["visual_audit"],
+                            })
+
+                        # Extract categories cleanly
+                        cats_raw = _gv(p_obj, "category") or []
+                        cats = []
+                        if isinstance(cats_raw, list):
+                            for cat_it in cats_raw:
+                                if isinstance(cat_it, dict) and cat_it.get("name"):
+                                    cats.append(str(cat_it["name"]))
+                                elif isinstance(cat_it, str):
+                                    cats.append(cat_it)
+
+                        avatar_obj = _gv(p_obj, "avatar") or {}
+                        avatar_url = ""
+                        if isinstance(avatar_obj, dict) and avatar_obj.get("thumb_url_list"):
+                            avatar_url = str(avatar_obj["thumb_url_list"][0])
+                        elif ci.get("avatar_url"):
+                            avatar_url = str(ci.get("avatar_url"))
+
+                        rec = {
+                            "group_id": str(ag.get("group_id") or ""),
+                            "shop_key": shop_key,
+                            "shop_id": shop_id,
+                            "handle": handle,
+                            "nickname": str(_gv(p_obj, "nickname") or ci.get("nick_name") or handle),
+                            "creator_oec_id": str(prof_res.get("oid") or ""),
+                            "avatar_url": avatar_url,
+                            "bio": str(_gv(p_obj, "bio") or "")[:160],
+                            "level": int(prof_res.get("level") if prof_res.get("level") is not None else (ci.get("ecom_level") or 0)),
+                            "followers": int(_gv(p_obj, "follower_cnt") or re.sub(r"[^\d]", "", str(ci.get("follower_num") or "0")) or 0),
+                            "mcn_name": str(_gv(p_obj, "bounded_partner_name_offline") or "").strip(),
+                            "categories": cats,
+                            "requested_product_id": req_pid,
+                            "requested_product_title": req_title or _guess_sku_name_from_pid(req_pid),
+                            "requested_product_img": req_img,
+                            "request_count": int(ag.get("apply_cnt") or 1),
+                            "total_gmv_vnd": _parse_money_vnd(_gv(p_obj, "med_gmv_revenue")) or _parse_money_vnd(ci.get("gmv")),
+                            "video_gmv_vnd": _parse_money_vnd(_gv(p_obj, "video_gmv")),
+                            "live_gmv_vnd": _parse_money_vnd(_gv(p_obj, "live_gmv")),
+                            "ec_video_gpm_vnd": _parse_money_vnd(_gv(p_obj, "ec_video_gpm")),
+                            "units_sold": int(_gv(p_obj, "units_sold") or re.sub(r"[^\d]", "", str(ci.get("item_sold") or "0")) or 0),
+                            "fulfillment_rate_pct": _parse_fulfillment_pct(ci.get("fulfillment_rate"), _gv(p_obj, "sample_fulfillment_rate")),
+                            "sample_credit_total_score": int(_gv(p_obj, "sample_credit_total_score") or re.sub(r"[^\d]", "", str(ci.get("credit_score_overall") or "0")) or 0),
+                            "sample_credit_content_quality_score": int(_gv(p_obj, "sample_credit_content_quality_score") or 0),
+                            "sample_credit_sales_ability_score": int(_gv(p_obj, "sample_credit_sales_ability_score") or 0),
+                            "sample_credit_fulfillment_score": int(_gv(p_obj, "sample_credit_fulfillment_score") or 0),
+                            "ec_video_publish_cnt_30d": int(_gv(p_obj, "ec_video_publish_cnt_30d") or 0),
+                            "video_publish_cnt_30d": int(_gv(p_obj, "video_publish_cnt_30d") or 0),
+                            "ec_video_med_view_cnt": int(_gv(p_obj, "ec_video_med_view_cnt") or re.sub(r"[^\d]", "", str(ci.get("content_video_views") or "0")) or 0),
+                            "videos": vid_entries,
+                        }
+                        audited.append(score_applicant_v4(rec, cfg))
+                        time.sleep(0.35)
+
+                    audited.sort(key=lambda x: (-int(x["tier"] == "GREEN_PASS"), -int(x["tier"] == "YELLOW_REVIEW"), -x["total_score"]))
+                    summary = _summarize_applicants(audited, cfg, shop_key)
+
+                    with _LOCK:
+                        snap = _load_json(SNAPSHOT_PATH, {"shops": {}}) or {"shops": {}}
+                        snap.setdefault("shops", {})[shop_key] = {
+                            "shop_key": shop_key,
+                            "shop_id": shop_id,
+                            "synced_at_vn": _now_vn(),
+                            "total_api_pending": total_api,
+                            "synced_count": len(audited),
+                            "summary": summary,
+                            "applicants": audited,
+                        }
+                        snap["updated_at_vn"] = _now_vn()
+                        _save_json(SNAPSHOT_PATH, snap)
+
+                    _SYNC_STATE.update({
+                        "running": False,
+                        "finished_at_vn": _now_vn(),
+                        "message": f"完成！共同步体检 {len(audited)} 位（🟢{summary['green_count']} / 🟡{summary['yellow_count']} / 🔴{summary['red_count']}）",
+                    })
+                    return {"ok": True, "shop_key": shop_key, "summary": summary, "synced_count": len(audited)}
+                finally:
+                    try:
+                        pg.close()
+                    except Exception:
+                        pass
+    except Exception as exc:
+        _SYNC_STATE.update({"running": False, "last_error": str(exc)[:240], "message": f"同步失败：{str(exc)[:140]}"})
+        return {"ok": False, "error": str(exc)[:240]}
+
+
+def _guess_sku_name_from_pid(pid: str) -> str:
+    m = {
+        "1739046218178463118": "#01B 浴室玻璃水垢魔力擦",
+        "1739317132773983705": "#01B 浴室玻璃水垢魔力擦 (C店)",
+        "1739227277968115086": "#N8 纳米玻璃脱毛器",
+        "1739316723105105369": "#N8 纳米玻璃脱毛器 (C店)",
+        "1739046694427854222": "#06 透灰高颅顶魔力梳",
+        "1739317249046185433": "#06 透灰高颅顶魔力梳 (C店)",
+        "1739046736000812430": "#04 PU身体乳涂抹扑",
+        "1739317419875796441": "#04 PU身体乳涂抹扑 (C店)",
+        "1739046797641680270": "#14 合金硬毛缝隙刷",
+        "1739317084282324441": "#14 合金硬毛缝隙刷 (C店)",
+        "1739412889486132622": "#07 不锈钢Y字削皮刀",
+        "1739317285828134361": "#07 不锈钢Y字削皮刀 (C店)",
+        "1738967337902704014": "7mm迷你笔记本支架",
+        "1738679748299097486": "银丝洗碗布",
+        "1738967422904927630": "椭圆带手带洗脸扑",
+        "1738703397814371726": "双头修眉刀",
+    }
+    return m.get(str(pid or ""), f"商品 {pid}" if pid else "待确认申请商品")
+
+
+def start_async_sync(shop_key: str = "b_shop", max_creators: int = 30, max_videos_per_creator: int = 2) -> dict[str, Any]:
+    if _SYNC_STATE.get("running"):
+        return {"ok": False, "error": "已有同步任务正在运行，请稍候", "sync_state": dict(_SYNC_STATE)}
+    t = threading.Thread(
+        target=sync_pending_samples,
+        kwargs={"shop_key": shop_key, "max_creators": max_creators, "max_videos_per_creator": max_videos_per_creator, "download_videos": True},
+        daemon=True,
+    )
+    t.start()
+    return {"ok": True, "started": True, "shop_key": shop_key}
+
+
+def get_dashboard_state(shop_key: str = "b_shop") -> dict[str, Any]:
+    cfg = load_config()
+    snap = _load_json(SNAPSHOT_PATH, {"shops": {}}) or {"shops": {}}
+    srec = (snap.get("shops") or {}).get(shop_key) or {
+        "shop_key": shop_key,
+        "shop_id": C_SHOP_ID if shop_key == "c_shop" else B_SHOP_ID,
+        "synced_at_vn": "",
+        "total_api_pending": 0,
+        "synced_count": 0,
+        "summary": _summarize_applicants([], cfg, shop_key),
+        "applicants": [],
+    }
+    dlog = _load_json(DECISIONS_LOG_PATH, []) or []
+    recent_decisions = [e for e in dlog if isinstance(e, dict) and e.get("shop") == shop_key][-15:]
+    return {
+        "ok": True,
+        "shop_key": shop_key,
+        "shop_name": "Góc Nhà Của Nàng (C店·0广告)" if shop_key == "c_shop" else "Kim Cát Tâm Điện (B店)",
+        "ads_touched": False,
+        "config": cfg,
+        "sync_state": dict(_SYNC_STATE),
+        "data": srec,
+        "recent_decisions": list(reversed(recent_decisions)),
+    }
+
+
+def execute_boss_batch_decisions(
+    shop_key: str,
+    approve_handles: list[str],
+    reject_handles: list[str],
+    *,
+    confirmed_by_boss: bool = False,
+) -> dict[str, Any]:
+    """Execute Boss-confirmed batch Approve / Reject on TikTok Seller Center Sample Request page
+    with mandatory post-reload server verification! NEVER runs without `confirmed_by_boss=True`."""
+    if not confirmed_by_boss:
+        raise PermissionError("模式 A 安全锁：必须由老板在独立样品审核台勾选并确认 (confirmed_by_boss=True) 才允许执行批样/拒样！")
+
+    app_set = {str(h).strip().lstrip("@").lower() for h in (approve_handles or []) if str(h).strip()}
+    rej_set = {str(h).strip().lstrip("@").lower() for h in (reject_handles or []) if str(h).strip()} - app_set
+    if not app_set and not rej_set:
+        return {"ok": False, "error": "未勾选任何待处理达人"}
+
+    from playwright.sync_api import sync_playwright
+    from cdp_lock import acquire_cdp_lock, ensure_cdp_browser, has_captcha
+    import gncn_affiliate_and_zalo_outreach as gncn
+
+    cfg = load_config()
+    shop_id, cdp_port, is_c = _resolve_shop_runtime(shop_key)
+    sample_url = f"https://seller-vn.tiktok.com/affiliate/sample/sample-request?shop_region=VN&shop_id={shop_id}"
+    if is_c:
+        gncn.assert_safe_url(sample_url)
+
+    approved_done: list[str] = []
+    rejected_done: list[str] = []
+
+    with acquire_cdp_lock("SAMPLE_AUDIT_V4_EXECUTE", wait_timeout_s=180, port=cdp_port):
+        if not is_c:
+            ensure_cdp_browser(port=cdp_port, sync_from_port=9222)
+        with sync_playwright() as pw:
+            br = pw.chromium.connect_over_cdp(f"http://127.0.0.1:{cdp_port}", timeout=15000)
+            ctx = br.contexts[0]
+            pg = ctx.new_page()
+            pg.set_viewport_size({"width": 1600, "height": 1000})
+            try:
+                pg.goto(sample_url, wait_until="domcontentloaded", timeout=45000)
+                if is_c:
+                    gncn.assert_safe_url(pg.url)
+                pg.wait_for_timeout(4500)
+                if has_captcha(pg):
+                    return {"ok": False, "error": "样品页触发滑块，已零绕过停止执行"}
+
+                def _read_pending_count() -> int | None:
+                    txt = pg.inner_text("body")
+                    m = re.search(r"(?:待审核|To Review|Chờ duyệt)\s*(\d+)", txt, re.I)
+                    return int(m.group(1)) if m else None
+
+                before_pending = _read_pending_count()
+
+                def _select_and_act(targets: set[str], action_kind: str) -> list[str]:
+                    if not targets:
+                        return []
+                    # Tick matching visible row checkboxes by Y-alignment with creator handles
+                    matched = pg.evaluate(
+                        """(tlist) => {
+                            const tset = new Set(tlist);
+                            const hYs = [];
+                            for (const el of document.querySelectorAll('span, div, a, p')) {
+                                if (el.children.length > 0) continue;
+                                const t = (el.innerText || '').trim().toLowerCase();
+                                if (!t || !tset.has(t)) continue;
+                                const r = el.getBoundingClientRect();
+                                if (r.width > 5 && r.height > 5 && r.x > 160 && r.x < 720) {
+                                    hYs.push({handle: t, y: r.y + window.scrollY + r.height / 2});
+                                }
+                            }
+                            const cbs = Array.from(document.querySelectorAll('input[type="checkbox"]'));
+                            const picked = [];
+                            const seen = new Set();
+                            for (let i = 0; i < cbs.length; i++) {
+                                const cb = cbs[i];
+                                const r = cb.getBoundingClientRect();
+                                const cy = r.y + window.scrollY + r.height / 2;
+                                if (cb.disabled || r.x > 340 || cy < 250) continue;
+                                let bestH = '', bestDy = 9999;
+                                for (const hy of hYs) {
+                                    const dy = Math.abs(hy.y - cy);
+                                    if (dy < 55 && dy < bestDy) { bestDy = dy; bestH = hy.handle; }
+                                }
+                                if (bestH && !seen.has(bestH)) {
+                                    seen.add(bestH);
+                                    picked.push({idx: i, handle: bestH, checked: !!cb.checked});
+                                }
+                            }
+                            return picked;
+                        }""",
+                        list(targets),
+                    )
+                    if not matched:
+                        return []
+                    for m in matched:
+                        if not m["checked"]:
+                            pg.evaluate(
+                                """(idx) => {
+                                    const cb = document.querySelectorAll('input[type="checkbox"]')[idx];
+                                    if (!cb) return;
+                                    const t = cb.closest('label') || cb.parentElement || cb;
+                                    t.scrollIntoView({block: 'center'});
+                                    t.click();
+                                }""",
+                                m["idx"],
+                            )
+                            pg.wait_for_timeout(120)
+                    pg.wait_for_timeout(600)
+                    aliases = (
+                        ["同意", "批准", "approve", "approve all", "phê duyệt", "duyệt", "chấp nhận"]
+                        if action_kind == "approve"
+                        else ["拒绝", "reject", "reject all", "từ chối"]
+                    )
+                    clicked = pg.evaluate(
+                        """(aliases) => {
+                            const aset = new Set(aliases.map(x => x.toLowerCase()));
+                            const cands = [];
+                            for (const el of document.querySelectorAll('button, [role="button"]')) {
+                                const t = (el.innerText || '').trim().toLowerCase();
+                                if (aset.has(t) && !el.disabled) {
+                                    const r = el.getBoundingClientRect();
+                                    if (r.width > 20 && r.height > 18 && r.y > 300) {
+                                        cands.push({el, y: r.y});
+                                    }
+                                }
+                            }
+                            cands.sort((a, b) => b.y - a.y);
+                            if (cands.length) { cands[0].el.click(); return true; }
+                            return false;
+                        }""",
+                        aliases,
+                    )
+                    if not clicked:
+                        return []
+                    pg.wait_for_timeout(1000)
+                    # Confirm dialog if TikTok pops a secondary confirmation modal (e.g. Reject reason or Confirm)
+                    pg.evaluate(
+                        """(kind) => {
+                            const dlgs = Array.from(document.querySelectorAll('[role="dialog"], .arco-modal, .core-modal'));
+                            const dlg = dlgs[dlgs.length - 1];
+                            if (!dlg) return;
+                            if (kind === 'reject') {
+                                const rad = dlg.querySelector('input[type="radio"], .arco-radio');
+                                if (rad) rad.click();
+                            }
+                            const okLabels = ['确认', '确定', '提交', '同意', '拒绝', 'confirm', 'submit', 'ok', 'xác nhận'];
+                            for (const b of dlg.querySelectorAll('button')) {
+                                const t = (b.innerText || '').trim().toLowerCase();
+                                if (okLabels.includes(t) && !b.disabled) { b.click(); break; }
+                            }
+                        }""",
+                        action_kind,
+                    )
+                    pg.wait_for_timeout(2000)
+                    return [m["handle"] for m in matched]
+
+                approved_done = _select_and_act(app_set, "approve")
+                if approved_done and rej_set:
+                    pg.reload(wait_until="domcontentloaded", timeout=35000)
+                    pg.wait_for_timeout(3500)
+                rejected_done = _select_and_act(rej_set, "reject")
+
+                # Mandatory reload verification!
+                pg.reload(wait_until="domcontentloaded", timeout=35000)
+                pg.wait_for_timeout(3500)
+                after_pending = _read_pending_count()
+            finally:
+                try:
+                    pg.close()
+                except Exception:
+                    pass
+
+    unit_cost = float(cfg.get("unit_sample_cost_rmb") or 7.5)
+    entry = {
+        "ts_vn": _now_vn(),
+        "shop": shop_key,
+        "confirmed_by_boss": True,
+        "approved_handles": approved_done,
+        "rejected_handles": rejected_done,
+        "before_pending": before_pending,
+        "after_pending": after_pending,
+        "spent_rmb": round(len(approved_done) * unit_cost, 1),
+        "saved_rmb": round(len(rejected_done) * unit_cost, 1),
+    }
+    with _LOCK:
+        dlog = _load_json(DECISIONS_LOG_PATH, []) or []
+        dlog.append(entry)
+        _save_json(DECISIONS_LOG_PATH, dlog[-300:])
+        # Remove acted handles from current snapshot so UI updates cleanly right away!
+        acted = set(approved_done) | set(rejected_done)
+        snap = _load_json(SNAPSHOT_PATH, {"shops": {}}) or {"shops": {}}
+        srec = (snap.get("shops") or {}).get(shop_key)
+        if isinstance(srec, dict) and isinstance(srec.get("applicants"), list):
+            srec["applicants"] = [a for a in srec["applicants"] if str(a.get("handle") or "").lower() not in acted]
+            srec["summary"] = _summarize_applicants(srec["applicants"], cfg, shop_key)
+            _save_json(SNAPSHOT_PATH, snap)
+
+    return {"ok": True, **entry}
+
+
+if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser(description="Sample Intelligent Audit V4 CLI")
+    ap.add_argument("--sync", action="store_true")
+    ap.add_argument("--shop", choices=["b_shop", "c_shop"], default="b_shop")
+    ap.add_argument("--max-creators", type=int, default=20)
+    ap.add_argument("--max-videos", type=int, default=2)
+    args = ap.parse_args()
+    if args.sync:
+        print(json.dumps(sync_pending_samples(args.shop, max_creators=args.max_creators, max_videos_per_creator=args.max_videos), ensure_ascii=False, indent=2))
+    else:
+        print(json.dumps(get_dashboard_state(args.shop), ensure_ascii=False, indent=2)[:2000])

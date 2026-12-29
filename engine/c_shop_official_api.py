@@ -744,7 +744,7 @@ def _collect_local_c_shop_ops() -> dict[str, Any]:
         pass
     sent_cnt = len(outreach.get("invited_handles") or outreach.get("sent_handles") or outreach.get("invited_creators") or [])
     c_ops: dict[str, Any] = {}
-    c_ops_p = CFG / "c_shop_ops_state.json"
+    c_ops_p = ROOT / "config" / "c_shop_ops_state.json"
     if c_ops_p.exists():
         try:
             c_ops = json.loads(c_ops_p.read_text(encoding="utf-8-sig")) or {}

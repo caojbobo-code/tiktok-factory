@@ -937,9 +937,34 @@ class FactoryHandler(BaseHTTPRequestHandler):
             self.send_error(404, "File not found")
             return
         mime, _ = mimetypes.guess_type(str(fpath))
+        fsize = fpath.stat().st_size
+        rng = self.headers.get("Range")
+        if rng and rng.startswith("bytes=") and not download:
+            try:
+                spec = rng.split("=", 1)[1].split(",", 1)[0].strip()
+                s_str, e_str = spec.split("-", 1)
+                start = int(s_str) if s_str else 0
+                end = int(e_str) if e_str else fsize - 1
+                start = max(0, min(start, fsize - 1))
+                end = max(start, min(end, fsize - 1))
+                length = end - start + 1
+                with fpath.open("rb") as fh:
+                    fh.seek(start)
+                    chunk = fh.read(length)
+                self.send_response(206)
+                self.send_header("Content-Type", mime or "application/octet-stream")
+                self.send_header("Accept-Ranges", "bytes")
+                self.send_header("Content-Range", f"bytes {start}-{end}/{fsize}")
+                self.send_header("Content-Length", str(len(chunk)))
+                self.end_headers()
+                self._safe_write(chunk)
+                return
+            except Exception:
+                pass
         data = fpath.read_bytes()
         self.send_response(200)
         self.send_header("Content-Type", mime or "application/octet-stream")
+        self.send_header("Accept-Ranges", "bytes")
         self.send_header("Content-Length", str(len(data)))
         if fpath.suffix.lower() in (".html", ".htm", ".js", ".css"):
             self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
@@ -1040,6 +1065,29 @@ class FactoryHandler(BaseHTTPRequestHandler):
 
         if path in ("/", "/index.html"):
             self._serve_file(WEB_DIR / "index.html")
+            return
+        if path in ("/sample-audit", "/sample_audit.html"):
+            self._serve_file(WEB_DIR / "sample_audit.html")
+            return
+        if path == "/api/sample_audit/state":
+            sa = _load_cached_mod("sample_audit_v4", ENGINE_DIR / "sample_audit_v4.py")
+            shop_k = (qs.get("shop") or ["b_shop"])[0]
+            if shop_k not in ("b_shop", "c_shop"):
+                shop_k = "b_shop"
+            self._send_json(sa.get_dashboard_state(shop_k))
+            return
+        if path.startswith("/api/sample_audit/media/"):
+            sa = _load_cached_mod("sample_audit_v4", ENGINE_DIR / "sample_audit_v4.py")
+            rel = unquote(path[len("/api/sample_audit/media/"):]).strip("/")
+            parts = [x for x in rel.split("/") if x and x not in (".", "..")]
+            if len(parts) != 3 or parts[0] not in ("b_shop", "c_shop"):
+                self.send_error(400, "Bad media path")
+                return
+            target = (sa.MEDIA_ROOT / parts[0] / parts[1] / parts[2]).resolve()
+            if not str(target).startswith(str(sa.MEDIA_ROOT.resolve())):
+                self.send_error(403, "Forbidden")
+                return
+            self._serve_file(target)
             return
         if path == "/api/skus":
             self._send_json({"skus": list_skus()})
@@ -1211,6 +1259,41 @@ class FactoryHandler(BaseHTTPRequestHandler):
             br_mod = _load_cached_mod("b_aff_turbo_bridge", ENGINE_DIR / "b_affiliate_turbo_bridge.py")
             res = br_mod.report_captcha(body)
             self._send_json(res, 200 if res.get("ok") else 400)
+            return
+
+        if path == "/api/sample_audit/sync":
+            sa = _load_cached_mod("sample_audit_v4", ENGINE_DIR / "sample_audit_v4.py")
+            shop_k = str(body.get("shop") or "b_shop")
+            if shop_k not in ("b_shop", "c_shop"):
+                shop_k = "b_shop"
+            max_c = max(5, min(60, int(body.get("max_creators") or 30)))
+            max_v = max(1, min(3, int(body.get("max_videos") or 2)))
+            res = sa.start_async_sync(shop_k, max_creators=max_c, max_videos_per_creator=max_v)
+            self._send_json(res, 200 if res.get("ok") else 409)
+            return
+
+        if path == "/api/sample_audit/config":
+            sa = _load_cached_mod("sample_audit_v4", ENGINE_DIR / "sample_audit_v4.py")
+            cfg = sa.save_config(body or {})
+            self._send_json({"ok": True, "config": cfg})
+            return
+
+        if path == "/api/sample_audit/execute":
+            sa = _load_cached_mod("sample_audit_v4", ENGINE_DIR / "sample_audit_v4.py")
+            shop_k = str(body.get("shop") or "b_shop")
+            if shop_k not in ("b_shop", "c_shop"):
+                self._send_json({"ok": False, "error": "不支持的店铺"}, 400)
+                return
+            try:
+                res = sa.execute_boss_batch_decisions(
+                    shop_k,
+                    list(body.get("approve_handles") or []),
+                    list(body.get("reject_handles") or []),
+                    confirmed_by_boss=bool(body.get("confirmed_by_boss", False)),
+                )
+                self._send_json(res, 200 if res.get("ok") else 400)
+            except PermissionError as pe:
+                self._send_json({"ok": False, "error": str(pe)}, 403)
             return
 
         if path.startswith("/api/ops_suite/"):

@@ -2863,6 +2863,112 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         idx_src = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
         self.assertIn('id="dailyContractBar"', idx_src)
 
+    def test_86_sample_audit_v4_visual_dna_rubric_and_mode_a_lock(self):
+        """2026-12-29 Standalone Sample Intelligent Audit Module V4 (Boss Mode A Semi-Auto):
+        1) Mode A safety lock raises PermissionError if `confirmed_by_boss` is False.
+        2) 100-pt 5-axis rubric grades Green (real-shot short-video ace), Yellow (80% livestream-skewed MCN),
+           Red (zero-sales dorm unboxer), and Red L0 veto (screen-recording flash-sale spammer).
+        3) `web/app.py` serves `/sample-audit`, `/api/sample_audit/*`, HTTP 206 Range streaming, and
+           `web/sample_audit.html` + `web/index.html` link cleanly."""
+        import sample_audit_v4 as sa
+
+        # 1) Mode A safety lock: NEVER execute without confirmed_by_boss=True
+        with self.assertRaises(PermissionError):
+            sa.execute_boss_batch_decisions("b_shop", ["linhdan10232"], [], confirmed_by_boss=False)
+
+        cfg = sa.load_config()
+        self.assertFalse(cfg.get("auto_approve_enabled"))
+
+        # 2a) GREEN_PASS: Real-shot short-video converter matching #01B
+        g_case = sa.score_applicant_v4({
+            "handle": "linhdan10232",
+            "requested_product_title": "#01B Mút Đánh Bóng Tẩy Cặn Canxi Kính Nhà Tắm",
+            "total_gmv_vnd": 14_007_608,
+            "video_gmv_vnd": 12_690_469,
+            "live_gmv_vnd": 0,
+            "units_sold": 159,
+            "ec_video_gpm_vnd": 210_380,
+            "fulfillment_rate_pct": None,
+            "sample_credit_total_score": 83,
+            "sample_credit_content_quality_score": 88,
+            "sample_credit_fulfillment_score": 80,
+            "ec_video_publish_cnt_30d": 176,
+            "ec_video_med_view_cnt": 118,
+            "videos": [
+                {"play_cnt": 1607, "products": ["Cây Lau Kính Đa Năng 3 Trong 1"], "visual_audit": {"ok": True, "visual_tag": "REAL_SHOT_CLEAN", "is_screen_recording": False, "is_dark_low_effort": False}},
+            ],
+        }, cfg)
+        self.assertEqual(g_case["tier"], "GREEN_PASS")
+        self.assertGreaterEqual(g_case["total_score"], 80)
+        self.assertEqual(g_case["red_flags"], [])
+
+        # 2b) YELLOW_REVIEW: 80% livestream GMV MCN creator (must NOT auto-pass as green!)
+        y_case = sa.score_applicant_v4({
+            "handle": "thuyhan.gocbep",
+            "mcn_name": "Zocoby Group",
+            "requested_product_title": "#01B Mút Tẩy Cặn Canxi",
+            "total_gmv_vnd": 25_495_876,
+            "video_gmv_vnd": 4_955_339,
+            "live_gmv_vnd": 20_282_613,
+            "units_sold": 420,
+            "ec_video_gpm_vnd": 121_077,
+            "fulfillment_rate_pct": 96.29,
+            "sample_credit_total_score": 85,
+            "sample_credit_content_quality_score": 75,
+            "ec_video_publish_cnt_30d": 337,
+            "ec_video_med_view_cnt": 73,
+            "videos": [
+                {"play_cnt": 1333, "products": ["Viên Diệt Gián Nhà Bếp"], "visual_audit": {"ok": True, "visual_tag": "REAL_SHOT_NORMAL", "is_screen_recording": False, "is_dark_low_effort": False}},
+            ],
+        }, cfg)
+        self.assertEqual(y_case["tier"], "YELLOW_REVIEW")
+        self.assertTrue(y_case["is_live_skewed"])
+
+        # 2c) RED_BLOCK: Zero-sales dorm unboxer
+        r_zero = sa.score_applicant_v4({
+            "handle": "emmeoxinhiua",
+            "requested_product_title": "#04 Mút Da PU Thoa Kem Body",
+            "total_gmv_vnd": 0,
+            "video_gmv_vnd": 0,
+            "units_sold": 0,
+            "ec_video_gpm_vnd": 0,
+            "sample_credit_total_score": 56,
+            "sample_credit_content_quality_score": 75,
+            "sample_credit_fulfillment_score": 36,
+            "ec_video_publish_cnt_30d": 6,
+            "videos": [{"play_cnt": 555, "products": ["Sữa dưỡng thể"], "visual_audit": {"ok": True, "visual_tag": "DARK_LOW_EFFORT", "is_screen_recording": False, "is_dark_low_effort": True}}],
+        }, cfg)
+        self.assertEqual(r_zero["tier"], "RED_BLOCK")
+        self.assertLess(r_zero["total_score"], 60)
+
+        # 2d) RED_BLOCK L0 Veto: Screen-recording flash-sale spammer with 490 units & 72% fulfillment
+        r_trap = sa.score_applicant_v4({
+            "handle": "mebemi211",
+            "requested_product_title": "#04 Mút Da PU Thoa Kem Body",
+            "total_gmv_vnd": 15_000_000,
+            "video_gmv_vnd": 15_000_000,
+            "units_sold": 490,
+            "ec_video_gpm_vnd": 42_626,
+            "fulfillment_rate_pct": 72.22,
+            "sample_credit_total_score": 76,
+            "sample_credit_content_quality_score": 80,
+            "ec_video_publish_cnt_30d": 63,
+            "videos": [{"play_cnt": 7457, "products": [], "visual_audit": {"ok": True, "visual_tag": "SCREEN_RECORD_UI", "is_screen_recording": True, "is_dark_low_effort": False}}],
+        }, cfg)
+        self.assertEqual(r_trap["tier"], "RED_BLOCK")
+        self.assertTrue(any("录屏" in f for f in r_trap["red_flags"]))
+        self.assertTrue(any("履约率" in f for f in r_trap["red_flags"]))
+
+        # 3) Web routing & standalone studio UI wiring
+        app_src = (ROOT / "web" / "app.py").read_text(encoding="utf-8")
+        for rpath in ("/sample-audit", "/api/sample_audit/state", "/api/sample_audit/media/", "/api/sample_audit/sync", "/api/sample_audit/execute", "Accept-Ranges"):
+            self.assertIn(rpath, app_src)
+        sa_html = (ROOT / "web" / "sample_audit.html").read_text(encoding="utf-8")
+        self.assertIn("confirmed_by_boss: true", sa_html)
+        self.assertIn("站内原生直播", sa_html)
+        idx_src = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('href="/sample-audit"', idx_src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
