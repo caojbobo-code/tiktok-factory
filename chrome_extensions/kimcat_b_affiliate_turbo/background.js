@@ -56,6 +56,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         sync_catalog: "/api/ops_suite/m3_catalog/sync",
         score_samples: "/api/ops_suite/m4_samples/score",
         sync_samples: "/api/ops_suite/m4_samples/sync",
+        trigger_sample_v4_sync: "/api/sample_audit/sync",
       };
 
       if (postRoutes[msg.action]) {

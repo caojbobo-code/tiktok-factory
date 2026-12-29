@@ -699,11 +699,15 @@
       <!-- ==================== MODULE 4: SAMPLES SMART SCORER ==================== -->
       <div class="kc-body" id="kc-mod-smp" style="display:none;">
         <div class="kc-banner-warn">🔒 L0 硬规：本板块仅做 0–100 智能打分与红黄绿排序，绝不自动批样！</div>
+        <div class="kc-row2" style="margin-bottom:6px;">
+          <button class="kc-btn kc-btn-primary" id="kc-btn-sync-v4-smp">🔄 同步待审+拉视频</button>
+          <a class="kc-btn kc-btn-sec" style="text-align:center;text-decoration:none" href="http://127.0.0.1:8788/sample-audit" target="_blank">🎁 打开独立审核台</a>
+        </div>
         <div class="kc-row2">
-          <button class="kc-btn kc-btn-primary" id="kc-btn-scan-smp">🔍 抓取当前页并打分</button>
+          <button class="kc-btn kc-btn-sec" id="kc-btn-scan-smp">🔍 抓取当前页并打分</button>
           <button class="kc-btn kc-btn-sec" id="kc-btn-demo-smp">🧪 试跑打分演示</button>
         </div>
-        <div class="kc-mini-sub" id="kc-smp-status">就绪 · 支持在样品管理页一键提取达人数据并识别防薅羊毛风险。</div>
+        <div class="kc-mini-sub" id="kc-smp-status">过完滑块点上方「🔄 同步待审+拉视频」即可原地触发 :8788 样品审核台 V4 拉片打分！</div>
         <div id="kc-smp-list" class="kc-card-list"></div>
       </div>
 
@@ -769,6 +773,19 @@
     });
 
     document.getElementById("kc-btn-pull-cat").addEventListener("click", () => runCatalogPull(true));
+    document.getElementById("kc-btn-sync-v4-smp").addEventListener("click", async () => {
+      const stEl = document.getElementById("kc-smp-status");
+      const shopKey = STATE.shopRole === "C" ? "c_shop" : "b_shop";
+      if (stEl) stEl.textContent = `⏳ 正在触发 ${STATE.shopRole}店 独立样品审核台 V4 同步与拉视频...`;
+      const r = await callBg("trigger_sample_v4_sync", {
+        payload: { shop: shopKey, max_creators: 150, max_videos: 2 },
+      });
+      if (stEl) {
+        stEl.textContent = r && r.ok
+          ? `✅ 已启动 ${STATE.shopRole}店 待审同步与带黄车视频深挖！点击「🎁 打开独立审核台」实时查看红黄绿卡。`
+          : `⚠️ 提示：${(r && r.error) || "本地 :8788 未响应"}`;
+      }
+    });
     document.getElementById("kc-btn-scan-smp").addEventListener("click", () => runSampleScanAndScore(false));
     document.getElementById("kc-btn-demo-smp").addEventListener("click", () => runSampleScanAndScore(true));
     document.getElementById("kc-btn-refresh-suite").addEventListener("click", () => loadSuiteOverview());
