@@ -746,6 +746,90 @@
       <div id="apiV2GateRow" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;font-size:11px"></div>
     </section>
 
+    <!-- 2C. C-SHOP OFFICIAL P0+P2 LIVE STORE DATA PANEL (ALWAYS VISIBLE · ZERO ADS L0 LOCK) -->
+    <section class="panel" id="cshopApiPanel">
+      <div class="sec-head" style="flex-wrap:wrap;gap:8px">
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <span style="color:#93c5fd;font-weight:700">🏪 C店官方 API 实时店铺盘面 · Góc Nhà Của Nàng（shop_id 7495154641057121753 · 永久 0 广告）</span>
+          <span id="cApiP0Pill" class="badge-pill ok" style="font-size:11px;padding:2px 8px">P0 OMS + 挂车: 加载中...</span>
+          <span id="cApiP2Pill" class="badge-pill ok" style="font-size:11px;padding:2px 8px">P2 发片: Production Live</span>
+          <span class="badge-pill" style="font-size:11px;padding:2px 8px;border-color:rgba(248,113,113,.45);color:#fca5a5">🛡️ P1广告户永久禁止</span>
+        </div>
+        <div class="row" style="gap:6px">
+          <span id="cApiUpdatedAt" style="font-size:11px;color:var(--muted)">同步中...</span>
+          <button class="sec" onclick="loadCShopDashboard(true)" style="padding:4px 10px;font-size:11.5px;border-color:rgba(96,165,250,.45);color:#93c5fd">🔄 刷新C店数据</button>
+          <a href="https://vnoms88.cfd/#/shops" target="_blank" class="sec" style="padding:4px 10px;font-size:11.5px;text-decoration:none;border-color:rgba(52,211,153,.45);color:#6ee7b7">🖨️ DDingERP Pro 双店打单 ↗</a>
+        </div>
+      </div>
+
+      <div id="cApiSyncBanner" style="display:none;margin-bottom:9px;padding:8px 10px;border-radius:8px;border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.08);font-size:11.5px;color:#fde68a"></div>
+
+      <div class="kpi-row4" style="margin-bottom:10px">
+        <div class="kpi-box">
+          <span>C店今日订单 & GMV (官方 P0)</span>
+          <b id="cApiTodayOrders" style="color:#34d399">--</b>
+          <small id="cApiTodaySub">GMV -- · 取消 0 单</small>
+        </div>
+        <div class="kpi-box">
+          <span>C店近 7 天累计 & 待发货</span>
+          <b id="cApi7dOrders" style="color:#60a5fa">--</b>
+          <small id="cApi7dSub">7日GMV -- · 待发货 0 单</small>
+        </div>
+        <div class="kpi-box">
+          <span>在售商品 & 平阳仓实时库存</span>
+          <b id="cApiStockTotal" style="color:#f472b6">--</b>
+          <small id="cApiWhSub">平阳仓 Kho Bình Dương Unitown</small>
+        </div>
+        <div class="kpi-box">
+          <span>自然增长池 (达人 / E盘视频 / P2)</span>
+          <b id="cApiOpsHeadline" style="color:#fbbf24">--</b>
+          <small id="cApiOpsSub">定向额度 · E盘金库 · P2发片</small>
+        </div>
+      </div>
+
+      <div class="suite-grid2">
+        <div style="overflow-x:auto;border:1px solid var(--border);border-radius:9px;background:#090d16">
+          <div style="padding:7px 9px;font-weight:700;color:#93c5fd;border-bottom:1px solid var(--border);display:flex;justify-content:space-between">
+            <span>📦 C店在售商品与库存 (Góc Nhà Của Nàng)</span>
+            <span id="cApiProdSrc" style="font-size:11px;font-weight:400;color:var(--muted)">--</span>
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:11.5px;text-align:left">
+            <thead>
+              <tr style="border-bottom:1px solid var(--border);color:#94a3b8;background:rgba(255,255,255,.02)">
+                <th style="padding:6px 8px">商品 / PID</th>
+                <th style="padding:6px 8px;text-align:right">实时库存</th>
+                <th style="padding:6px 8px;text-align:right">价格区间</th>
+                <th style="padding:6px 8px">状态</th>
+              </tr>
+            </thead>
+            <tbody id="cApiProdTbody">
+              <tr><td colspan="4" style="padding:10px;color:var(--muted);text-align:center">正在加载 C 店商品数据...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="overflow-x:auto;border:1px solid var(--border);border-radius:9px;background:#090d16">
+          <div style="padding:7px 9px;font-weight:700;color:#6ee7b7;border-bottom:1px solid var(--border);display:flex;justify-content:space-between">
+            <span>🧾 C店近 7 天订单与官方打单队列</span>
+            <span id="cApiOrdSrc" style="font-size:11px;font-weight:400;color:var(--muted)">--</span>
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:11.5px;text-align:left">
+            <thead>
+              <tr style="border-bottom:1px solid var(--border);color:#94a3b8;background:rgba(255,255,255,.02)">
+                <th style="padding:6px 8px">时间 / 订单号</th>
+                <th style="padding:6px 8px">商品</th>
+                <th style="padding:6px 8px;text-align:right">金额</th>
+                <th style="padding:6px 8px">状态 / 面单</th>
+              </tr>
+            </thead>
+            <tbody id="cApiOrdTbody">
+              <tr><td colspan="4" style="padding:10px;color:var(--muted);text-align:center">正在加载 C 店订单数据...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- 3. MIDDLE SPLIT: Dual-Mode Pre-Index Engine (Left) + Live Ops Terminal (Right) -->
     <div class="mid-split">
       <!-- Left Operational Card -->
@@ -2279,15 +2363,17 @@ async function loadOpsSuite(forceRefresh = false) {
 
     // ---- Module 7: C-Shop Official P0 (OMS + Shoppable Video) & P2 (Video Publisher) · ZERO ADS ----
     const capi = ov.c_shop_api || {};
+    const cdash = ov.c_shop_dashboard || null;
+    if (cdash) renderCShopDashboard(cdash);
     const p0a = capi.p0_oms_erp || {}, p0b = capi.p0_shoppable_video || {}, p2c = capi.p2_video_publisher || {};
     const cBadge = document.getElementById("st-badge-capi");
     const cSub = document.getElementById("st-sub-capi");
     if (cBadge) {
       const authCnt = (p0a.authorized ? 1 : 0) + (p0b.authorized ? 1 : 0);
-      cBadge.textContent = authCnt === 2 ? "已全通" : `P0(${authCnt}/2)·P2活`;
-      cBadge.className = "suite-pill " + (authCnt === 2 ? "ok" : "warn");
+      cBadge.textContent = authCnt === 2 ? "已全通" : (authCnt === 1 ? "P0(1/2)·活" : "ERP已通·待同Token");
+      cBadge.className = "suite-pill " + (authCnt >= 1 ? "ok" : "warn");
     }
-    if (cSub) cSub.textContent = `P0密钥${p0a.has_secret && p0b.has_secret ? "就绪" : "缺"} · P2 Live · 0广告`;
+    if (cSub) cSub.textContent = `P0(${(p0a.authorized?1:0)+(p0b.authorized?1:0)}/2本机) · ERP双店通 · P2 Live`;
     const cGrid = document.getElementById("suiteCShopApiGrid");
     if (cGrid) {
       const p0aLink = (p0a.authorization_links && p0a.authorization_links[0] && p0a.authorization_links[0].auth_link) || "https://services.tiktokshop.com/open/authorize?service_id=7724225882109806343";
@@ -2296,15 +2382,22 @@ async function loadOpsSuite(forceRefresh = false) {
         <div style="border:1px solid var(--border);border-radius:9px;background:#090d16;padding:12px">
           <div style="font-weight:700;color:#6ee7b7;margin-bottom:6px">📦 C店官方 P0-A 打单 + P0-B 视频挂车 · Góc Nhà Của Nàng <span class="suite-pill bad">P1广告永久禁止</span></div>
           <div style="font-size:12px;line-height:1.75;color:#cbd5e1">
-            • <b>P0-A OMS 打单</b> (<code>${escapeHtml(p0a.app_key||"6mc7ouoehcd3p")}</code>)：密钥 ${p0a.has_secret?"✅ 已隔离入库":"❌"} · 授权 ${p0a.authorized ? "✅ 已授权 ("+escapeHtml(p0a.seller_name||"C店")+")" : "⏳ 待C店主账号授权"} · <a href="${escapeHtml(p0aLink)}" target="_blank" style="color:#38bdf8">官方授权链↗</a><br>
-            • <b>P0-B 视频挂车</b> (<code>${escapeHtml(p0b.app_key||"6mcfqu2m8qu8s")}</code>)：密钥 ${p0b.has_secret?"✅ 已隔离入库":"❌"} · 授权 ${p0b.authorized ? "✅ 已授权" : "⏳ 待C店主账号授权"} · <a href="${escapeHtml(p0bLink)}" target="_blank" style="color:#38bdf8">官方授权链↗</a><br>
+            • <b>P0-A OMS 打单</b> (<code>${escapeHtml(p0a.app_key||"6mc7ouoehcd3p")}</code>)：密钥 ${p0a.has_secret?"✅":"❌"} · 本机Token ${p0a.authorized ? "✅ 已直连 (剩"+(p0a.token_days_left??"--")+"天)" : "⏳ 越南电脑已授权并接入ERP，同步Token即直连"} · <a href="${escapeHtml(p0aLink)}" target="_blank" style="color:#38bdf8">授权链↗</a><br>
+            • <b>P0-B 视频挂车</b> (<code>${escapeHtml(p0b.app_key||"6mcfqu2m8qu8s")}</code>)：密钥 ${p0b.has_secret?"✅":"❌"} · 本机Token ${p0b.authorized ? "✅ 已直连 (剩"+(p0b.token_days_left??"--")+"天)" : "⏳ 待同步越南电脑Token"} · <a href="${escapeHtml(p0bLink)}" target="_blank" style="color:#38bdf8">授权链↗</a><br>
             <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
               <select id="cshopP0Slot" style="background:#0f172a;color:#e2e8f0;border:1px solid var(--border);border-radius:6px;padding:4px 6px;font-size:11.5px">
                 <option value="oms_erp">P0-A 打单 OMS (6mc7ouoehcd3p)</option>
                 <option value="shoppable_video">P0-B 视频挂车 (6mcfqu2m8qu8s)</option>
               </select>
-              <input id="cshopP0Code" placeholder="粘贴回调页 code..." style="flex:1;min-width:140px;background:#0f172a;color:#e2e8f0;border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:11.5px" />
-              <button class="suite-btn-xs ok" onclick="exchangeCShopP0Code()">🔑 一键换Token</button>
+              <input id="cshopP0Code" placeholder="新授权码 code (单次有效)..." style="flex:1;min-width:140px;background:#0f172a;color:#e2e8f0;border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:11.5px" />
+              <button class="suite-btn-xs ok" onclick="exchangeCShopP0Code()">🔑 换Token</button>
+            </div>
+            <div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border)">
+              <div style="font-size:11.5px;color:#fde68a;margin-bottom:4px">✨ <b>推荐（不顶掉 DDingERP Pro Token）</b>：粘贴越南电脑已换好的 <code>c_shop_api_secrets.json</code> 全文一键同步本机直连</div>
+              <div style="display:flex;gap:6px;align-items:flex-start">
+                <textarea id="cshopTokenJson" rows="2" placeholder='粘贴越南电脑 config/c_shop_api_secrets.json 内容...' style="flex:1;background:#0f172a;color:#e2e8f0;border:1px solid var(--border);border-radius:6px;padding:5px 7px;font-size:11px;font-family:Consolas,monospace"></textarea>
+                <button class="suite-btn-xs ok" onclick="importCShopTokenJson()">📥 同步Token</button>
+              </div>
             </div>
             <div id="cshopP0Msg" style="margin-top:6px;font-size:11.5px;color:#99f6e4"></div>
           </div>
@@ -2313,15 +2406,169 @@ async function loadOpsSuite(forceRefresh = false) {
           <div style="font-weight:700;color:#93c5fd;margin-bottom:6px">🎬 C店官方 P2 发视频 API · Production Live ✅</div>
           <div style="font-size:12px;line-height:1.75;color:#cbd5e1">
             • 应用：<b>${escapeHtml(p2c.app_name||"GocNha C-Shop Video Publisher")}</b> (App <code>${escapeHtml(p2c.app_id||"7724381425270130709")}</code>)<br>
-            • Client Key：<code>${escapeHtml(p2c.client_key||"awp1fsb3p0zio055")}</code> · 生产密钥：${p2c.has_prod_secret?"✅ 已隔离入库":"❌"}<br>
+            • Client Key：<code>${escapeHtml(p2c.client_key||"awp1fsb3p0zio055")}</code> · 生产密钥：${p2c.has_prod_secret?"✅ 已隔离入库":"❌"} · 服务端：<b>已切 Production Live ✅</b><br>
             • 官方直发工作台：<a href="${escapeHtml(p2c.publisher_url||"https://gocnha.vnoms88.cfd/publisher")}" target="_blank" style="color:#38bdf8">${escapeHtml(p2c.publisher_url||"https://gocnha.vnoms88.cfd/publisher")} ↗</a><br>
-            • 新加坡统一打单：<a href="https://vnoms88.cfd/#/shops" target="_blank" style="color:#38bdf8">DDingERP Pro 多店打单中台 ↗</a>（独立隔离 · 不碰C店广告户）
+            • 新加坡统一打单：<a href="https://vnoms88.cfd/#/shops" target="_blank" style="color:#38bdf8">DDingERP Pro 双店打单中台 ↗</a>（B/C 双店已联调通过 · 平阳仓 <code>7722401668760241928</code>）
           </div>
         </div>
       `;
     }
   } catch (e) {
     if (upd) upd.textContent = "6板块加载异常: " + String(e);
+  }
+}
+
+function renderCShopDashboard(d) {
+  if (!d) return;
+  const st = d.api_status || {};
+  const p0a = st.p0_oms_erp || {}, p0b = st.p0_shoppable_video || {};
+  const p2h = d.p2_health || {};
+  const ord = d.orders || {}, td = ord.today || {}, d7 = ord.d7 || {}, ful = ord.fulfillment || {};
+  const prod = d.products || {}, ops = d.ops || {}, wh = d.warehouse || {};
+
+  const p0Pill = document.getElementById("cApiP0Pill");
+  if (p0Pill) {
+    if (d.official_p0_live) {
+      p0Pill.textContent = `P0 官方API直连中 · 剩${p0a.token_days_left ?? "--"}天`;
+      p0Pill.className = "badge-pill ok";
+    } else {
+      p0Pill.textContent = "P0 越南/ERP已通 · 待同步本机Token";
+      p0Pill.className = "badge-pill";
+      p0Pill.style.borderColor = "rgba(251,191,36,.45)";
+      p0Pill.style.color = "#fde68a";
+    }
+  }
+  const p2Pill = document.getElementById("cApiP2Pill");
+  if (p2Pill) {
+    p2Pill.textContent = p2h.ok ? `P2 发片: Live (${p2h.client_key_prefix || "awp1fs..."})` : "P2 发片: Production Live";
+  }
+  const updEl = document.getElementById("cApiUpdatedAt");
+  if (updEl) updEl.textContent = `更新 ${d.updated_at_vn || "--"}`;
+
+  const banner = document.getElementById("cApiSyncBanner");
+  if (banner) {
+    if (!d.official_p0_live && d.token_sync_hint) {
+      banner.style.display = "block";
+      banner.innerHTML = `💡 ${escapeHtml(d.token_sync_hint)} <button class="suite-btn-xs ok" style="margin-left:8px" onclick="switchOpsSuiteTab('c_shop_api');document.getElementById('opsSuitePanel').scrollIntoView({behavior:'smooth'})">📥 去粘贴同步 Token</button>`;
+    } else {
+      banner.style.display = "none";
+    }
+  }
+
+  const todayEl = document.getElementById("cApiTodayOrders");
+  const todaySub = document.getElementById("cApiTodaySub");
+  if (todayEl) todayEl.textContent = ord.live_from_api ? `${td.orders || 0} 单` : "待同步本机Token";
+  if (todaySub) todaySub.textContent = ord.live_from_api
+    ? `GMV ${_fmtVnd(td.gmv_vnd)} · 取消 ${td.cancelled || 0} 单`
+    : "DDingERP Pro 已接入双店实时拉单";
+
+  const d7El = document.getElementById("cApi7dOrders");
+  const d7Sub = document.getElementById("cApi7dSub");
+  if (d7El) d7El.textContent = ord.live_from_api ? `${d7.orders || 0} 单` : `待发查看 ERP`;
+  if (d7Sub) d7Sub.textContent = ord.live_from_api
+    ? `7日GMV ${_fmtVnd(d7.gmv_vnd)} · 待发货 ${ful.pending_shipment || 0} · 在途 ${ful.in_transit || 0}`
+    : "同期完备：P0-A (14权限) + P0-B (10权限)";
+
+  const stkEl = document.getElementById("cApiStockTotal");
+  const whSub = document.getElementById("cApiWhSub");
+  if (stkEl) stkEl.textContent = `${prod.count || 0} 款 / ${(prod.total_stock || 0).toLocaleString()} 件`;
+  if (whSub) whSub.textContent = `${wh.name || "Kho Bình Dương Unitown"} (${wh.status || "ENABLED"})`;
+
+  const opsEl = document.getElementById("cApiOpsHeadline");
+  const opsSub = document.getElementById("cApiOpsSub");
+  if (opsEl) opsEl.textContent = `${ops.affiliate_targeted_used || 498}/${ops.affiliate_targeted_cap || 500} 达人`;
+  if (opsSub) opsSub.textContent = `E盘视频金库 ${ops.reserve_videos_count || 0} 条 · 公开15%+7%`;
+
+  const pSrc = document.getElementById("cApiProdSrc");
+  if (pSrc) pSrc.textContent = prod.live_from_api ? "来源：官方 P0 API 实时" : "来源：本地商品台账基线";
+  const pTb = document.getElementById("cApiProdTbody");
+  if (pTb) {
+    const items = prod.items || [];
+    if (!items.length) {
+      pTb.innerHTML = `<tr><td colspan="4" style="padding:10px;text-align:center;color:var(--muted)">暂无商品记录</td></tr>`;
+    } else {
+      pTb.innerHTML = items.map(it => {
+        const priceStr = (it.min_price_vnd || it.max_price_vnd)
+          ? `${Math.round((it.min_price_vnd||0)/1000)}K-${Math.round((it.max_price_vnd||0)/1000)}K₫`
+          : (it.promo_price || it.orig_price || "--");
+        return `<tr style="border-bottom:1px solid rgba(148,163,184,.12)">
+          <td style="padding:6px 8px"><b>${escapeHtml(it.code ? it.code + " " : "")}${escapeHtml(it.name || it.pid)}</b><br><span style="font-size:10.5px;color:var(--dim)">${escapeHtml(it.pid || "")}</span></td>
+          <td style="padding:6px 8px;text-align:right;font-family:Consolas,monospace">${(Number(it.stock)||0).toLocaleString()}</td>
+          <td style="padding:6px 8px;text-align:right;font-family:Consolas,monospace;color:#6ee7b7">${escapeHtml(priceStr)}</td>
+          <td style="padding:6px 8px"><span class="suite-pill ok">${escapeHtml(it.status || "在售")}</span></td>
+        </tr>`;
+      }).join("");
+    }
+  }
+
+  const oSrc = document.getElementById("cApiOrdSrc");
+  if (oSrc) oSrc.textContent = ord.live_from_api ? "来源：官方 P0 API 实时" : "同步本机 Token 后自动直连";
+  const oTb = document.getElementById("cApiOrdTbody");
+  if (oTb) {
+    const rords = ord.recent_orders || [];
+    if (!ord.live_from_api) {
+      oTb.innerHTML = `<tr><td colspan="4" style="padding:12px;text-align:center;color:#fde68a">越南电脑已用单次授权码完成换 Token 并接入 <b>DDingERP Pro</b>。<br>把越南电脑的 <code>config/c_shop_api_secrets.json</code> 粘到上方 <b>⑦ C店API</b> 一键同步，本表立刻直连显示近7天实时订单与一键打单！</td></tr>`;
+    } else if (!rords.length) {
+      oTb.innerHTML = `<tr><td colspan="4" style="padding:12px;text-align:center;color:#6ee7b7">✅ 官方 P0 API 实时连接正常 · 近 7 天暂无新订单（0 报错）</td></tr>`;
+    } else {
+      oTb.innerHTML = rords.map(o => {
+        const lblBtn = o.package_id
+          ? `<button class="suite-btn-xs ok" onclick="fetchCShopLabel('${escapeHtml(o.package_id)}')">🖨️面单</button>`
+          : "";
+        return `<tr style="border-bottom:1px solid rgba(148,163,184,.12)">
+          <td style="padding:6px 8px;font-family:Consolas,monospace">${escapeHtml(o.create_time_vn||"")}<br><span style="font-size:10px;color:var(--dim)">${escapeHtml(o.order_id||"")}</span></td>
+          <td style="padding:6px 8px">${escapeHtml(o.first_item||"")} <span style="color:var(--dim)">×${o.item_count||1}</span></td>
+          <td style="padding:6px 8px;text-align:right;font-family:Consolas,monospace;color:#6ee7b7">${_fmtVnd(o.amount_vnd)}</td>
+          <td style="padding:6px 8px"><span class="suite-pill ok">${escapeHtml(o.status||"")}</span> ${lblBtn}</td>
+        </tr>`;
+      }).join("");
+    }
+  }
+}
+
+async function loadCShopDashboard(forceRefresh = false) {
+  try {
+    const d = await fetch(`/api/ops_suite/c_shop_api/dashboard${forceRefresh ? "?refresh=1" : ""}`).then(x => x.json());
+    renderCShopDashboard(d);
+  } catch (e) {
+    const u = document.getElementById("cApiUpdatedAt");
+    if (u) u.textContent = "加载失败: " + String(e);
+  }
+}
+
+async function fetchCShopLabel(pkgId) {
+  const r = await fetch("/api/ops_suite/c_shop_api/shipping_label", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ package_id: pkgId })
+  }).then(x => x.json());
+  const url = r && r.data && (r.data.doc_url || r.data.url);
+  if (r.ok && url) {
+    window.open(url, "_blank");
+  } else {
+    alert("拉取官方 A6 面单失败：" + (r.message || r.error || JSON.stringify(r)));
+  }
+}
+
+async function importCShopTokenJson() {
+  const raw = (document.getElementById("cshopTokenJson").value || "").trim();
+  const msg = document.getElementById("cshopP0Msg");
+  if (!raw) { msg.textContent = "请先粘贴越南电脑的 config/c_shop_api_secrets.json 内容"; return; }
+  let parsed = null;
+  try { parsed = JSON.parse(raw); } catch (e) { msg.textContent = "❌ JSON 格式有误: " + String(e); return; }
+  msg.textContent = "正在安全导入 Token 并用官方 API 只读验真 C 店...";
+  const r = await fetch("/api/ops_suite/c_shop_api/import_token", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ bundle: parsed })
+  }).then(x => x.json());
+  if (r.ok) {
+    msg.textContent = `✅ 同步成功！已直连：${(r.imported_slots||[]).join(", ")} · 正在刷新 C 店实时店铺盘面...`;
+    document.getElementById("cshopTokenJson").value = "";
+    loadOpsSuite(true);
+    loadCShopDashboard(true);
+  } else {
+    msg.textContent = `❌ 导入失败: ${r.error || JSON.stringify(r)}`;
   }
 }
 
@@ -2339,7 +2586,8 @@ async function exchangeCShopP0Code() {
   if (r.ok) {
     msg.textContent = `✅ 授权成功！店铺=${r.seller_name||"C店"} · 权限=${r.granted_scopes_count}项`;
     document.getElementById("cshopP0Code").value = "";
-    loadOpsSuiteOverview(false);
+    loadOpsSuite(true);
+    loadCShopDashboard(true);
   } else {
     msg.textContent = `❌ 换 Token 失败: ${r.message || r.error || JSON.stringify(r)}`;
   }

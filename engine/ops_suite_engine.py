@@ -731,13 +731,15 @@ def get_suite_overview(force_refresh_ads: bool = False) -> dict[str, Any]:
     m4 = get_m4_samples_cs_state()
     m5 = get_m5_video_v2_state()
     m6 = get_m6_dshop_zalo_state()
-    c_shop_api = c_api.get_c_shop_api_status()
+    c_shop_dashboard = c_api.load_cached_c_shop_dashboard(max_age_s=180, force_refresh=force_refresh_ads)
+    c_shop_api = c_shop_dashboard.get("api_status") or c_api.get_c_shop_api_status()
     return {
         "ok": True,
-        "version": "2.1.0",
+        "version": "2.2.0",
         "updated_at_vn": _now_vn(),
         "c_shop_ads_blocked": True,
         "c_shop_api": c_shop_api,
+        "c_shop_dashboard": c_shop_dashboard,
         "modules": {
             "m1_ads": m1,
             "m2_affiliate": m2,

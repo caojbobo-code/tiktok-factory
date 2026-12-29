@@ -1012,6 +1012,10 @@ class FactoryHandler(BaseHTTPRequestHandler):
                 c_api = _load_cached_mod("c_shop_official_api", ENGINE_DIR / "c_shop_official_api.py")
                 self._send_json(c_api.get_c_shop_api_status())
                 return
+            if path == "/api/ops_suite/c_shop_api/dashboard":
+                c_api = _load_cached_mod("c_shop_official_api", ENGINE_DIR / "c_shop_official_api.py")
+                self._send_json(c_api.load_cached_c_shop_dashboard(max_age_s=180, force_refresh=force_ref))
+                return
             if path == "/api/ops_suite/c_shop_api/orders":
                 c_api = _load_cached_mod("c_shop_official_api", ENGINE_DIR / "c_shop_official_api.py")
                 psz = int((qs.get("page_size") or ["20"])[0])
@@ -1236,6 +1240,12 @@ class FactoryHandler(BaseHTTPRequestHandler):
                         self._send_json({"ok": False, "error": "Missing auth_code"}, 400)
                         return
                     res = c_api.exchange_p0_auth_code(slot, code)
+                    self._send_json(res, 200 if res.get("ok") else 400)
+                    return
+                if path == "/api/ops_suite/c_shop_api/import_token":
+                    c_api = _load_cached_mod("c_shop_official_api", ENGINE_DIR / "c_shop_official_api.py")
+                    payload = body.get("bundle") if isinstance(body.get("bundle"), dict) else body
+                    res = c_api.import_p0_token_bundle(payload)
                     self._send_json(res, 200 if res.get("ok") else 400)
                     return
                 if path == "/api/ops_suite/c_shop_api/refresh_token":

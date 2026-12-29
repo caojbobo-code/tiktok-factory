@@ -2722,6 +2722,42 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn("Huy", reply)
         self.assertIn("Bình Dương", reply)
 
+    def test_83_c_shop_dashboard_panel_and_token_import_zero_secret_leak(self):
+        """2026-12-29 C-Shop live store dashboard on :8788 console:
+        1) `load_cached_c_shop_dashboard()` returns structured orders/products/warehouse/ops KPIs with ZERO Ads & ZERO secret leaks.
+        2) `web/app.py` exposes `/api/ops_suite/c_shop_api/dashboard` and `/api/ops_suite/c_shop_api/import_token`.
+        3) `web/index.html` renders always-visible `#cshopApiPanel` and `importCShopTokenJson()` (fixing `loadOpsSuiteOverview` typo)."""
+        import c_shop_official_api as c_api
+
+        dash = c_api.load_cached_c_shop_dashboard(max_age_s=600, force_refresh=False)
+        self.assertTrue(dash["ok"])
+        self.assertEqual(dash["shop_id"], "7495154641057121753")
+        self.assertFalse(dash["ads_api_allowed"])
+        self.assertEqual(dash["p1_ads_status"], "BLOCKED_BY_L0_PERMANENT")
+        self.assertIn("orders", dash)
+        self.assertIn("products", dash)
+        self.assertIn("warehouse", dash)
+        self.assertIn("ops", dash)
+        raw_dash = json.dumps(dash, ensure_ascii=False)
+        sec = c_api.load_secrets()
+        for leak_val in (
+            (sec.get("p2_tiktok_developers") or {}).get("client_secret"),
+            (sec.get("p2_tiktok_developers") or {}).get("password"),
+            (((sec.get("p0_tiktok_shop_partner") or {}).get("apps") or {}).get("oms_erp") or {}).get("app_secret"),
+            (((sec.get("p0_tiktok_shop_partner") or {}).get("apps") or {}).get("shoppable_video") or {}).get("app_secret"),
+        ):
+            if leak_val:
+                self.assertNotIn(str(leak_val), raw_dash, "Plaintext secret leaked in load_cached_c_shop_dashboard()!")
+
+        app_src = (ROOT / "web" / "app.py").read_text(encoding="utf-8")
+        self.assertIn("/api/ops_suite/c_shop_api/dashboard", app_src)
+        self.assertIn("/api/ops_suite/c_shop_api/import_token", app_src)
+
+        idx_src = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="cshopApiPanel"', idx_src)
+        self.assertIn("importCShopTokenJson", idx_src)
+        self.assertNotIn("loadOpsSuiteOverview(", idx_src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

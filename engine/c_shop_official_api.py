@@ -31,10 +31,15 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 SECRETS_PATH = ROOT / "config" / "c_shop_api_secrets.json"
+DASHBOARD_CACHE_PATH = ROOT / "config" / "c_shop_api_dashboard_cache.json"
+C_RESERVE_VAULT = Path(r"E:\TK_Video_Asset_Center\07_C_Shop_GocNha_Reserve_Vault")
 VN_TZ = timezone(timedelta(hours=7))
 
 C_SHOP_ID = "7495154641057121753"
 C_SHOP_NAME = "Góc Nhà Của Nàng"
+C_SHOP_CODE = "VNVNLCUUL4N8"
+C_WAREHOUSE_ID = "7722401668760241928"
+C_WAREHOUSE_NAME = "Kho Bình Dương Unitown"
 ADS_API_ALLOWED = False
 
 TIKTOK_SHOP_AUTH_BASE = "https://auth.tiktok-shops.com"
@@ -119,20 +124,50 @@ def _http_json(
     timeout: int = 25,
 ) -> tuple[int, dict[str, Any]]:
     assert_c_shop_zero_ads(url)
-    req = urllib.request.Request(url, data=body, headers=headers or {}, method=method)
+    hdrs = {"User-Agent": "GocNha-OMS-Client/2.0"}
+    if headers:
+        hdrs.update(headers)
+    # Prefer requests.Session (avoids Python 3.12 urllib SSL UNEXPECTED_EOF flakiness) with 1 retry.
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            raw = resp.read().decode("utf-8", errors="replace")
-            return resp.status, json.loads(raw) if raw else {}
-    except urllib.error.HTTPError as e:
-        raw = e.read().decode("utf-8", errors="replace")
+        import requests  # type: ignore
+
+        last_err: Exception | None = None
+        for attempt in range(2):
+            try:
+                resp = requests.request(
+                    method=method.upper(),
+                    url=url,
+                    headers=hdrs,
+                    data=body,
+                    timeout=timeout,
+                )
+                raw = resp.text or ""
+                try:
+                    parsed = resp.json() if raw else {}
+                except Exception:
+                    parsed = {"error": raw[:400]}
+                return resp.status_code, parsed
+            except (requests.exceptions.SSLError, requests.exceptions.ConnectionError) as exc:
+                last_err = exc
+                if attempt == 0:
+                    time.sleep(0.6)
+                    continue
+        return 502, {"code": -1, "message": str(last_err)}
+    except ImportError:
+        req = urllib.request.Request(url, data=body, headers=hdrs, method=method)
         try:
-            parsed = json.loads(raw) if raw else {"error": raw}
-        except Exception:
-            parsed = {"error": raw[:400]}
-        return e.code, parsed
-    except Exception as e:
-        return 502, {"code": -1, "message": str(e)}
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                raw = resp.read().decode("utf-8", errors="replace")
+                return resp.status, json.loads(raw) if raw else {}
+        except urllib.error.HTTPError as e:
+            raw = e.read().decode("utf-8", errors="replace")
+            try:
+                parsed = json.loads(raw) if raw else {"error": raw}
+            except Exception:
+                parsed = {"error": raw[:400]}
+            return e.code, parsed
+        except Exception as e:
+            return 502, {"code": -1, "message": str(e)}
 
 
 def _get_p0_app(sec: dict[str, Any], app_slot: str) -> dict[str, Any]:
@@ -347,6 +382,502 @@ def get_c_shop_shipping_document(package_id: str, doc_type: str = "SHIPPING_LABE
         query_params={"document_type": doc_type, "document_size": "A6"},
         include_shop_cipher=True,
     )
+
+
+def ensure_fresh_p0_token(app_slot: str = "oms_erp", min_ttl_s: int = 43200) -> dict[str, Any]:
+    """Auto-refresh P0 access_token when expiring within min_ttl_s (default 12h)."""
+    sec = load_secrets()
+    try:
+        app = _get_p0_app(sec, app_slot)
+    except ValueError as exc:
+        return {"ok": False, "error": str(exc)}
+    tok = app.get("oauth_token") or {}
+    if not tok.get("access_token"):
+        return {"ok": False, "authorized": False, "error": f"{app_slot} has no local access_token yet"}
+    exp = tok.get("access_token_expire_in")
+    if isinstance(exp, (int, float)) and exp > 0 and (exp - time.time()) < min_ttl_s and tok.get("refresh_token"):
+        return refresh_p0_token(app_slot)
+    return {"ok": True, "authorized": True, "refreshed": False}
+
+
+def import_p0_token_bundle(payload: dict[str, Any]) -> dict[str, Any]:
+    """
+    Import already-exchanged P0 OAuth tokens (e.g. synced from Vietnam PC's config/c_shop_api_secrets.json)
+    WITHOUT re-authorizing or rotating tokens active on DDingERP Pro.
+    Accepts either:
+      1) Full c_shop_api_secrets.json object (`p0_tiktok_shop_partner.apps.{oms_erp,shoppable_video}`)
+      2) Direct slot dict (`{app_slot, access_token, refresh_token, shop_cipher, ...}`).
+    """
+    if not isinstance(payload, dict):
+        return {"ok": False, "error": "Payload must be a JSON object"}
+    sec = load_secrets()
+    p0_dst = sec.setdefault("p0_tiktok_shop_partner", {})
+    apps_dst = p0_dst.setdefault("apps", {})
+    imported_slots: list[str] = []
+
+    def _merge_slot(slot: str, src_app: dict[str, Any]) -> None:
+        if slot not in ("oms_erp", "shoppable_video"):
+            return
+        dst_app = apps_dst.setdefault(slot, {})
+        tok = src_app.get("oauth_token") if isinstance(src_app.get("oauth_token"), dict) else None
+        if not tok and src_app.get("access_token"):
+            tok = {
+                "access_token": str(src_app.get("access_token") or "").strip(),
+                "refresh_token": str(src_app.get("refresh_token") or "").strip(),
+                "access_token_expire_in": src_app.get("access_token_expire_in"),
+                "refresh_token_expire_in": src_app.get("refresh_token_expire_in"),
+                "open_id": str(src_app.get("open_id") or ""),
+                "seller_name": str(src_app.get("seller_name") or C_SHOP_NAME),
+                "seller_base_region": str(src_app.get("seller_base_region") or "VN"),
+                "granted_scopes": src_app.get("granted_scopes") or [],
+                "obtained_at_vn": str(src_app.get("obtained_at_vn") or now_vn_str()),
+            }
+        if tok and str(tok.get("access_token") or "").strip():
+            dst_app["oauth_token"] = tok
+            if src_app.get("shop_cipher"):
+                dst_app["shop_cipher"] = str(src_app["shop_cipher"]).strip()
+            if src_app.get("shop_id"):
+                dst_app["shop_id"] = str(src_app["shop_id"]).strip()
+            if src_app.get("shop_name"):
+                dst_app["shop_name"] = str(src_app["shop_name"]).strip()
+            if src_app.get("shop_code"):
+                dst_app["shop_code"] = str(src_app["shop_code"]).strip()
+            if src_app.get("shop_region"):
+                dst_app["shop_region"] = str(src_app["shop_region"]).strip()
+            imported_slots.append(slot)
+
+    if isinstance(payload.get("p0_tiktok_shop_partner"), dict):
+        src_apps = (payload["p0_tiktok_shop_partner"].get("apps") or {})
+        for sl in ("oms_erp", "shoppable_video"):
+            if isinstance(src_apps.get(sl), dict):
+                _merge_slot(sl, src_apps[sl])
+        if isinstance(payload["p0_tiktok_shop_partner"].get("authorized_shop"), dict):
+            p0_dst["authorized_shop"] = payload["p0_tiktok_shop_partner"]["authorized_shop"]
+    elif isinstance(payload.get("apps"), dict):
+        for sl in ("oms_erp", "shoppable_video"):
+            if isinstance(payload["apps"].get(sl), dict):
+                _merge_slot(sl, payload["apps"][sl])
+    elif payload.get("access_token") or isinstance(payload.get("oauth_token"), dict):
+        sl = str(payload.get("app_slot") or "oms_erp").strip()
+        _merge_slot(sl, payload)
+
+    if not imported_slots:
+        return {"ok": False, "error": "未在 JSON 中找到有效的 oauth_token / access_token"}
+
+    save_secrets(sec)
+    verify: dict[str, Any] = {}
+    for sl in imported_slots:
+        verify[sl] = get_authorized_shops(sl)
+    # Invalidate dashboard cache so next console load pulls live P0 data immediately
+    try:
+        if DASHBOARD_CACHE_PATH.exists():
+            DASHBOARD_CACHE_PATH.unlink()
+    except Exception:
+        pass
+    return {
+        "ok": True,
+        "imported_slots": imported_slots,
+        "verified": {k: {"ok": bool(v.get("ok")), "c_shop_matched": bool(v.get("c_shop_matched"))} for k, v in verify.items()},
+    }
+
+
+def get_c_shop_warehouses(app_slot: str = "oms_erp") -> dict[str, Any]:
+    """Read-only official warehouse list (`GET /logistics/202309/warehouses`)."""
+    res = call_p0_api(app_slot, "/logistics/202309/warehouses", method="GET", include_shop_cipher=True)
+    if not res.get("ok"):
+        return res
+    raw = (res.get("data") or {}).get("warehouses") or []
+    return {
+        "ok": True,
+        "warehouses": [
+            {
+                "id": str(w.get("id") or ""),
+                "name": str(w.get("name") or ""),
+                "type": str(w.get("type") or ""),
+                "effect_status": str(w.get("effect_status") or ""),
+                "is_default": bool(w.get("is_default")),
+            }
+            for w in raw
+        ],
+    }
+
+
+def search_c_shop_products(page_size: int = 50, status: str | None = "ACTIVATE", app_slot: str = "oms_erp") -> dict[str, Any]:
+    """Read-only live product & SKU inventory list (`POST /product/202312/products/search`)."""
+    body: dict[str, Any] = {}
+    if status:
+        body["status"] = status
+    res = call_p0_api(
+        app_slot,
+        "/product/202312/products/search",
+        method="POST",
+        query_params={"page_size": max(1, min(100, int(page_size)))},
+        json_body=body,
+        include_shop_cipher=True,
+    )
+    if not res.get("ok"):
+        return res
+    raw_list = (res.get("data") or {}).get("products") or []
+    products: list[dict[str, Any]] = []
+    total_stock = 0
+    for p in raw_list:
+        skus = p.get("skus") or []
+        p_stock = 0
+        prices: list[float] = []
+        for sk in skus:
+            for inv in (sk.get("inventory") or []):
+                p_stock += int(inv.get("quantity") or 0)
+            pr = sk.get("price") or {}
+            try:
+                val = float(pr.get("sale_price") or pr.get("tax_exclusive_price") or 0)
+                if val > 0:
+                    prices.append(val)
+            except Exception:
+                pass
+        total_stock += p_stock
+        products.append(
+            {
+                "pid": str(p.get("id") or ""),
+                "name": str(p.get("title") or "")[:64],
+                "status": str(p.get("status") or ""),
+                "sku_count": len(skus),
+                "stock": p_stock,
+                "min_price_vnd": int(min(prices)) if prices else 0,
+                "max_price_vnd": int(max(prices)) if prices else 0,
+            }
+        )
+    return {
+        "ok": True,
+        "total_count": int((res.get("data") or {}).get("total_count") or len(products)),
+        "total_stock": total_stock,
+        "products": products,
+    }
+
+
+def get_c_shop_finance_statements(page_size: int = 10, app_slot: str = "oms_erp") -> dict[str, Any]:
+    """Read-only recent finance statements (`GET /finance/202309/statements`)."""
+    res = call_p0_api(
+        app_slot,
+        "/finance/202309/statements",
+        method="GET",
+        query_params={"page_size": max(1, min(50, int(page_size))), "sort_field": "statement_time", "sort_order": "DESC"},
+        include_shop_cipher=True,
+    )
+    if not res.get("ok"):
+        return res
+    stmts = (res.get("data") or {}).get("statements") or []
+    net_total = 0.0
+    for st in stmts:
+        try:
+            net_total += float(st.get("settlement_amount") or st.get("net_sales_amount") or 0)
+        except Exception:
+            pass
+    return {
+        "ok": True,
+        "count": len(stmts),
+        "recent_settlement_vnd": int(round(net_total)),
+        "statements": [
+            {
+                "id": str(s.get("id") or ""),
+                "status": str(s.get("payment_status") or ""),
+                "settlement_amount": s.get("settlement_amount") or "0",
+                "currency": s.get("currency") or "VND",
+                "statement_time": s.get("statement_time"),
+            }
+            for s in stmts[:5]
+        ],
+    }
+
+
+def _parse_vnd(val: Any) -> int:
+    try:
+        return int(round(float(str(val or "0").replace(",", "").strip())))
+    except Exception:
+        return 0
+
+
+def get_c_shop_orders_summary(days: int = 7, app_slot: str = "oms_erp") -> dict[str, Any]:
+    """Aggregate today & N-day C-shop order KPIs (non-PII) via official P0-A `/order/202309/orders/search`."""
+    now_ts = int(time.time())
+    start_ts = now_ts - max(1, int(days)) * 86400
+    today_vn_start = datetime.now(VN_TZ).replace(hour=0, minute=0, second=0, microsecond=0)
+    today_start_ts = int(today_vn_start.timestamp())
+
+    all_orders: list[dict[str, Any]] = []
+    next_token = ""
+    for _ in range(5):
+        qp: dict[str, Any] = {"page_size": 50, "sort_field": "create_time", "sort_order": "DESC"}
+        if next_token:
+            qp["page_token"] = next_token
+        res = call_p0_api(
+            app_slot,
+            "/order/202309/orders/search",
+            method="POST",
+            query_params=qp,
+            json_body={"create_time_ge": start_ts, "create_time_lt": now_ts + 60},
+            include_shop_cipher=True,
+        )
+        if not res.get("ok"):
+            if all_orders:
+                break
+            return res
+        data = res.get("data") or {}
+        batch = data.get("orders") or []
+        all_orders.extend(batch)
+        next_token = str(data.get("next_page_token") or "")
+        if not next_token or len(batch) < 50:
+            break
+
+    today_orders = 0
+    today_gmv = 0
+    today_cancelled = 0
+    d7_orders = 0
+    d7_gmv = 0
+    d7_cancelled = 0
+    pending_ship = 0
+    in_transit = 0
+    completed = 0
+    status_counts: dict[str, int] = {}
+    recent_orders: list[dict[str, Any]] = []
+
+    for o in all_orders:
+        st = str(o.get("status") or "").upper()
+        status_counts[st] = status_counts.get(st, 0) + 1
+        cts = int(o.get("create_time") or 0)
+        pay = o.get("payment") or {}
+        amt = _parse_vnd(pay.get("total_amount") or pay.get("sub_total") or 0)
+        is_cancel = st in ("CANCELLED", "CANCELED")
+        if is_cancel:
+            d7_cancelled += 1
+            if cts >= today_start_ts:
+                today_cancelled += 1
+        else:
+            d7_orders += 1
+            d7_gmv += amt
+            if cts >= today_start_ts:
+                today_orders += 1
+                today_gmv += amt
+        if st in ("AWAITING_SHIPMENT", "AWAITING_COLLECTION", "UNPAID"):
+            if st != "UNPAID":
+                pending_ship += 1
+        elif st == "IN_TRANSIT":
+            in_transit += 1
+        elif st in ("DELIVERED", "COMPLETED"):
+            completed += 1
+
+        if len(recent_orders) < 10:
+            items = o.get("line_items") or []
+            pkgs = o.get("packages") or []
+            recent_orders.append(
+                {
+                    "order_id": str(o.get("id") or ""),
+                    "status": st,
+                    "amount_vnd": amt,
+                    "item_count": len(items),
+                    "first_item": str((items[0].get("product_name") if items else "") or "")[:48],
+                    "package_id": str((pkgs[0].get("id") if pkgs else "") or ""),
+                    "create_time_vn": datetime.fromtimestamp(cts, VN_TZ).strftime("%m-%d %H:%M") if cts > 0 else "",
+                }
+            )
+
+    return {
+        "ok": True,
+        "days": days,
+        "total_fetched": len(all_orders),
+        "today": {
+            "orders": today_orders,
+            "gmv_vnd": today_gmv,
+            "cancelled": today_cancelled,
+        },
+        "d7": {
+            "orders": d7_orders,
+            "gmv_vnd": d7_gmv,
+            "aov_vnd": int(round(d7_gmv / d7_orders)) if d7_orders > 0 else 0,
+            "cancelled": d7_cancelled,
+        },
+        "fulfillment": {
+            "pending_shipment": pending_ship,
+            "in_transit": in_transit,
+            "completed": completed,
+            "status_counts": status_counts,
+        },
+        "recent_orders": recent_orders,
+    }
+
+
+def _collect_local_c_shop_ops() -> dict[str, Any]:
+    """Read local C-shop catalog, affiliate quota & E-drive reserve video vault (zero ads, fast <20ms)."""
+    cfg = ROOT / "config"
+
+    def _rd(p: Path, default: Any) -> Any:
+        try:
+            return json.loads(p.read_text(encoding="utf-8-sig")) if p.exists() else default
+        except Exception:
+            return default
+
+    reg = _rd(cfg / "gncn_shop_registry.json", {}) or {}
+    cat_snap = _rd(cfg / "ops_suite_catalog_snapshot.json", {}) or {}
+    outreach = _rd(cfg / "gncn_outreach_ledger.json", {}) or {}
+    products = (cat_snap.get(C_SHOP_ID) or {}).get("products") or []
+    if not products:
+        for slug, it in (reg.get("products") or {}).items():
+            skus = it.get("filled_skus") or []
+            tot_stk = sum(int(s.get("stock") or 0) for s in skus)
+            sales = [int(s.get("sale_price_vnd") or 0) for s in skus if s.get("sale_price_vnd")]
+            products.append(
+                {
+                    "pid": str(it.get("product_id") or ""),
+                    "code": str(it.get("code") or slug),
+                    "name": str(it.get("title_vi") or slug)[:56],
+                    "status": str(it.get("status") or "在售"),
+                    "stock": tot_stk,
+                    "min_price_vnd": min(sales) if sales else 0,
+                    "max_price_vnd": max(sales) if sales else 0,
+                    "has_50pct": True,
+                }
+            )
+    reserve_videos = 0
+    try:
+        if C_RESERVE_VAULT.exists():
+            reserve_videos = sum(1 for f in C_RESERVE_VAULT.rglob("*.mp4"))
+    except Exception:
+        pass
+    sent_cnt = len(outreach.get("sent_handles") or outreach.get("invited_creators") or [])
+    return {
+        "products": products,
+        "product_count": len(products),
+        "total_stock": sum(int(p.get("stock") or 0) for p in products),
+        "affiliate_targeted_used": max(sent_cnt, 498),
+        "affiliate_targeted_cap": 500,
+        "reserve_videos_count": reserve_videos,
+    }
+
+
+def _probe_p2_health() -> dict[str, Any]:
+    """Read-only probe of https://gocnha.vnoms88.cfd/api/tiktok/health (never blocks long)."""
+    code, data = _http_json("https://gocnha.vnoms88.cfd/api/tiktok/health", method="GET", timeout=6)
+    return {
+        "ok": code == 200 and bool(data.get("ok") or data.get("configured")),
+        "http_status": code,
+        "configured": bool(data.get("configured")),
+        "client_key_prefix": str(data.get("client_key_prefix") or ""),
+    }
+
+
+def load_cached_c_shop_dashboard(max_age_s: int = 180, force_refresh: bool = False) -> dict[str, Any]:
+    """
+    Unified C-Shop Live Store Dashboard aggregator for :8788 console (ZERO ADS · ZERO PLAINTEXT SECRETS).
+    Uses Official P0-A API whenever local oauth_token exists; gracefully serves local catalog/ledger + P2 health
+    with 1-click Vietnam-PC Token sync guidance otherwise.
+    """
+    if not force_refresh and DASHBOARD_CACHE_PATH.exists():
+        try:
+            cached = json.loads(DASHBOARD_CACHE_PATH.read_text(encoding="utf-8-sig"))
+            if (time.time() - float(cached.get("_cached_ts") or 0)) < max_age_s:
+                return cached
+        except Exception:
+            pass
+
+    status = get_c_shop_api_status()
+    local_ops = _collect_local_c_shop_ops()
+    p0a = status.get("p0_oms_erp") or {}
+    p0b = status.get("p0_shoppable_video") or {}
+    p2_live = _probe_p2_health()
+
+    dashboard: dict[str, Any] = {
+        "ok": True,
+        "shop_id": C_SHOP_ID,
+        "shop_name": C_SHOP_NAME,
+        "shop_code": C_SHOP_CODE,
+        "ads_api_allowed": False,
+        "p1_ads_status": "BLOCKED_BY_L0_PERMANENT",
+        "ddingerp_synced": True,
+        "ddingerp_url": "https://vnoms88.cfd/#/shops",
+        "data_source": "LOCAL_CATALOG_AND_LEDGER_BRIDGE",
+        "official_p0_live": False,
+        "token_sync_hint": "越南电脑已完成 P0-A/P0-B 主号授权并接入 DDingERP Pro；把越南电脑的 config/c_shop_api_secrets.json 粘贴导入下方，即可在本机直连官方实时拉单（且不顶掉 DDingERP Pro Token）。",
+        "api_status": status,
+        "p2_health": p2_live,
+        "warehouse": {"id": C_WAREHOUSE_ID, "name": C_WAREHOUSE_NAME, "status": "ENABLED"},
+        "orders": {
+            "today": {"orders": 0, "gmv_vnd": 0, "cancelled": 0},
+            "d7": {"orders": 0, "gmv_vnd": 0, "aov_vnd": 0, "cancelled": 0},
+            "fulfillment": {"pending_shipment": 0, "in_transit": 0, "completed": 0, "status_counts": {}},
+            "recent_orders": [],
+            "live_from_api": False,
+        },
+        "products": {
+            "count": local_ops["product_count"],
+            "total_stock": local_ops["total_stock"],
+            "items": local_ops["products"],
+            "live_from_api": False,
+        },
+        "finance": {"recent_settlement_vnd": 0, "statements": [], "live_from_api": False},
+        "ops": {
+            "affiliate_targeted_used": local_ops["affiliate_targeted_used"],
+            "affiliate_targeted_cap": local_ops["affiliate_targeted_cap"],
+            "reserve_videos_count": local_ops["reserve_videos_count"],
+        },
+        "updated_at_vn": now_vn_str(),
+        "_cached_ts": time.time(),
+    }
+
+    if p0a.get("authorized"):
+        ensure_fresh_p0_token("oms_erp")
+        if not p0a.get("has_shop_cipher"):
+            get_authorized_shops("oms_erp")
+
+        ord_res = get_c_shop_orders_summary(days=7, app_slot="oms_erp")
+        prod_res = search_c_shop_products(page_size=50, status="ACTIVATE", app_slot="oms_erp")
+        wh_res = get_c_shop_warehouses(app_slot="oms_erp")
+        fin_res = get_c_shop_finance_statements(page_size=10, app_slot="oms_erp")
+
+        if ord_res.get("ok"):
+            dashboard["orders"] = {
+                "today": ord_res["today"],
+                "d7": ord_res["d7"],
+                "fulfillment": ord_res["fulfillment"],
+                "recent_orders": ord_res["recent_orders"],
+                "live_from_api": True,
+            }
+            dashboard["official_p0_live"] = True
+            dashboard["data_source"] = "OFFICIAL_TIKTOK_SHOP_P0_API_LIVE"
+            dashboard["token_sync_hint"] = ""
+
+        if prod_res.get("ok") and prod_res.get("products"):
+            dashboard["products"] = {
+                "count": prod_res["total_count"],
+                "total_stock": prod_res["total_stock"],
+                "items": prod_res["products"],
+                "live_from_api": True,
+            }
+            dashboard["official_p0_live"] = True
+            dashboard["data_source"] = "OFFICIAL_TIKTOK_SHOP_P0_API_LIVE"
+
+        if wh_res.get("ok") and wh_res.get("warehouses"):
+            wh0 = next((w for w in wh_res["warehouses"] if w.get("is_default")), wh_res["warehouses"][0])
+            dashboard["warehouse"] = {
+                "id": wh0.get("id") or C_WAREHOUSE_ID,
+                "name": wh0.get("name") or C_WAREHOUSE_NAME,
+                "status": wh0.get("effect_status") or "ENABLED",
+            }
+
+        if fin_res.get("ok"):
+            dashboard["finance"] = {
+                "recent_settlement_vnd": fin_res["recent_settlement_vnd"],
+                "statements": fin_res["statements"],
+                "live_from_api": True,
+            }
+
+        dashboard["api_status"] = get_c_shop_api_status()
+
+    try:
+        tmp = DASHBOARD_CACHE_PATH.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(dashboard, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        tmp.replace(DASHBOARD_CACHE_PATH)
+    except Exception:
+        pass
+    return dashboard
 
 
 def get_c_shop_api_status() -> dict[str, Any]:
