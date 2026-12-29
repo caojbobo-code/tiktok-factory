@@ -2745,9 +2745,13 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
             (sec.get("p2_tiktok_developers") or {}).get("password"),
             (((sec.get("p0_tiktok_shop_partner") or {}).get("apps") or {}).get("oms_erp") or {}).get("app_secret"),
             (((sec.get("p0_tiktok_shop_partner") or {}).get("apps") or {}).get("shoppable_video") or {}).get("app_secret"),
+            (((sec.get("p0_tiktok_shop_partner") or {}).get("apps") or {}).get("console_samples") or {}).get("app_secret"),
+            ((((sec.get("p0_tiktok_shop_partner") or {}).get("apps") or {}).get("console_samples") or {}).get("oauth_token") or {}).get("access_token"),
         ):
             if leak_val:
                 self.assertNotIn(str(leak_val), raw_dash, "Plaintext secret leaked in load_cached_c_shop_dashboard()!")
+        with self.assertRaises(PermissionError):
+            c_api.review_c_sample_application("8071935766949365272", "APPROVE", confirmed_by_boss=False)
 
         app_src = (ROOT / "web" / "app.py").read_text(encoding="utf-8")
         self.assertIn("/api/ops_suite/c_shop_api/dashboard", app_src)
@@ -2755,6 +2759,8 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
 
         idx_src = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
         self.assertIn('id="cshopApiPanel"', idx_src)
+        self.assertIn('id="cApiSmpTbody"', idx_src)
+        self.assertIn('id="cApiVidTbody"', idx_src)
         self.assertIn("importCShopTokenJson", idx_src)
         self.assertNotIn("loadOpsSuiteOverview(", idx_src)
 

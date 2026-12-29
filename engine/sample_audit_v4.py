@@ -778,18 +778,28 @@ def _persist_shop_snapshot(
     return summary
 
 
-def _sync_stage1_via_b_official_p0_api(
+def _sync_stage1_via_official_p0_api(
+    shop_key: str,
     prev_by_handle: dict[str, dict[str, Any]],
     cfg: dict[str, Any],
     max_creators: int = 150,
 ) -> tuple[dict[str, dict[str, Any]], list[str], int] | None:
-    """ZERO-CAPTCHA Stage 1 for B-shop via isolated Official P0 API (`KimCat B-Shop Console & Samples`, 202508)."""
+    """ZERO-CAPTCHA Stage 1 for BOTH B-shop & C-shop via isolated Official P0 APIs (202508, ZERO Hubstudio/Ads!)."""
     try:
-        import b_shop_p0_official_api as b_p0
-        st = b_p0.get_b_shop_p0_status()
-        if not st.get("authorized"):
-            return None
-        res = b_p0.get_all_b_pending_sample_applications(max_pages=10)
+        if shop_key == "c_shop":
+            import c_shop_official_api as c_p0
+            st = (c_p0.get_c_shop_api_status().get("p0_console_samples") or {})
+            if not st.get("authorized"):
+                return None
+            res = c_p0.get_all_c_pending_sample_applications(max_pages=10)
+            target_shop_id = C_SHOP_ID
+        else:
+            import b_shop_p0_official_api as b_p0
+            st = b_p0.get_b_shop_p0_status()
+            if not st.get("authorized"):
+                return None
+            res = b_p0.get_all_b_pending_sample_applications(max_pages=10)
+            target_shop_id = B_SHOP_ID
         if not res.get("ok"):
             return None
         raw_apps = res.get("sample_applications") or []
@@ -812,6 +822,13 @@ def _sync_stage1_via_b_official_p0_api(
             ordered_hks.append(hk)
         grouped[hk].append(a)
 
+    known_pids = {
+        "1739046218178463118", "1739227277968115086", "1739046694427854222",
+        "1739046736000812430", "1739046797641680270", "1739412889486132622",
+        "1739317132773983705", "1739316723105105369", "1739317249046185433",
+        "1739317419875796441", "1739317084282324441", "1739317285828134361",
+    }
+
     stage1_map: dict[str, dict[str, Any]] = {}
     for hk in ordered_hks:
         items = grouped[hk]
@@ -832,16 +849,15 @@ def _sync_stage1_via_b_official_p0_api(
         ful_raw = cr.get("fulfillment_percentage")
         ful_pct = _parse_fulfillment_pct(None, ful_raw)
         if ful_pct is None or (ful_pct == 0.0 and str(ful_raw or "").strip() in ("", "0")):
-            # Official API returns "0" for new creators with 0 prior samples when prev_rec has None
             ful_pct = prev_rec.get("fulfillment_rate_pct") if str(ful_raw or "").strip() in ("", "0") else ful_pct
 
         app_ids = [str(x.get("id") or "") for x in items if str(x.get("id") or "").strip()]
         base_rec = {
-            "group_id": str(prev_rec.get("group_id") or app_ids[0] if app_ids else ""),
+            "group_id": str(prev_rec.get("group_id") or (app_ids[0] if app_ids else "")),
             "application_ids": app_ids,
             "official_p0_api": True,
-            "shop_key": "b_shop",
-            "shop_id": B_SHOP_ID,
+            "shop_key": shop_key,
+            "shop_id": target_shop_id,
             "handle": handle,
             "nickname": str(cr.get("nickname") or prev_rec.get("nickname") or handle),
             "creator_oec_id": str(prev_rec.get("creator_oec_id") or ""),
@@ -852,10 +868,7 @@ def _sync_stage1_via_b_official_p0_api(
             "mcn_name": str(prev_rec.get("mcn_name") or ""),
             "categories": list(prev_rec.get("categories") or []),
             "requested_product_id": req_pid,
-            "requested_product_title": _guess_sku_name_from_pid(req_pid) if req_pid in (
-                "1739046218178463118", "1739227277968115086", "1739046694427854222",
-                "1739046736000812430", "1739046797641680270", "1739412889486132622",
-            ) else req_title,
+            "requested_product_title": _guess_sku_name_from_pid(req_pid) if req_pid in known_pids else req_title,
             "requested_product_img": str(pr.get("sku_image_url") or prev_rec.get("requested_product_img") or ""),
             "request_count": len(items),
             "total_gmv_vnd": gmv_amt,
@@ -879,6 +892,14 @@ def _sync_stage1_via_b_official_p0_api(
     return stage1_map, ordered_hks, total_api
 
 
+def _sync_stage1_via_b_official_p0_api(
+    prev_by_handle: dict[str, dict[str, Any]],
+    cfg: dict[str, Any],
+    max_creators: int = 150,
+) -> tuple[dict[str, dict[str, Any]], list[str], int] | None:
+    return _sync_stage1_via_official_p0_api("b_shop", prev_by_handle, cfg, max_creators=max_creators)
+
+
 def sync_pending_samples(
     shop_key: str = "b_shop",
     max_creators: int = 150,
@@ -897,12 +918,8 @@ def sync_pending_samples(
     import gncn_affiliate_and_zalo_outreach as gncn
 
     cfg = load_config()
-    shop_id, cdp_port, is_c = _resolve_shop_runtime(shop_key)
-    sample_url = f"https://seller-vn.tiktok.com/affiliate/sample/sample-request?shop_region=VN&shop_id={shop_id}"
-    aff_home_url = f"https://affiliate.tiktok.com/affiliate/assets/quota/overview?shop_region=VN&shop_id={shop_id}"
-    if is_c:
-        gncn.assert_safe_url(sample_url)
-        gncn.assert_safe_url(aff_home_url)
+    shop_id = C_SHOP_ID if shop_key == "c_shop" else B_SHOP_ID
+    is_c = (shop_key == "c_shop")
 
     # Load previous snapshot so previously downloaded videos & 107-field profiles are reused instantaneously!
     prev_snap = _load_json(SNAPSHOT_PATH, {"shops": {}}) or {"shops": {}}
@@ -917,20 +934,20 @@ def sync_pending_samples(
         "shop": shop_key,
         "progress": 0,
         "total": 0,
-        "message": f"Stage 1：正在极速拉取 {shop_key} (:{cdp_port}) 全部待审样品名单...",
+        "message": f"Stage 1：正在极速通过官方 P0 API 拉取 {shop_key} 全部待审样品名单...",
         "started_at_vn": _now_vn(),
         "last_error": "",
     })
 
     try:
-        # ZERO-CAPTCHA Official P0 API Fast Path for B-shop (when max_deep_audit == 0 or before browser Stage 2)!
-        if shop_key == "b_shop":
-            api_s1 = _sync_stage1_via_b_official_p0_api(prev_by_handle, cfg, max_creators=max_creators)
+        # ZERO-CAPTCHA Official P0 API Fast Path for BOTH B-shop & C-shop (works even when Hubstudio is CLOSED!)
+        if shop_key in ("b_shop", "c_shop"):
+            api_s1 = _sync_stage1_via_official_p0_api(shop_key, prev_by_handle, cfg, max_creators=max_creators)
             if api_s1 is not None:
                 api_map, api_handles, api_total = api_s1
                 api_sum = _persist_shop_snapshot(shop_key, shop_id, api_total, list(api_map.values()), cfg)
                 print(
-                    f"[STAGE 1 OFFICIAL P0 API] 0-CAPTCHA pulled ALL {len(api_map)} unique creators ({api_total} pending apps)! "
+                    f"[STAGE 1 OFFICIAL P0 API] 0-CAPTCHA pulled ALL {len(api_map)} unique creators ({api_total} pending apps) for {shop_key}! "
                     f"(🟢{api_sum['green_count']} 🟡{api_sum['yellow_count']} 🔴{api_sum['red_count']})",
                     flush=True,
                 )
@@ -938,7 +955,7 @@ def sync_pending_samples(
                     _SYNC_STATE.update({
                         "running": False,
                         "finished_at_vn": _now_vn(),
-                        "message": f"官方 P0 API 秒级同步完成！0滑块拉回全部 {len(api_map)} 位（{api_total} 条待审：🟢{api_sum['green_count']} / 🟡{api_sum['yellow_count']} / 🔴{api_sum['red_count']}）",
+                        "message": f"官方 P0 API 秒级同步完成！0滑块拉回 {shop_key} 全部 {len(api_map)} 位（{api_total} 条待审：🟢{api_sum['green_count']} / 🟡{api_sum['yellow_count']} / 🔴{api_sum['red_count']}）",
                     })
                     return {
                         "ok": True,
@@ -948,9 +965,36 @@ def sync_pending_samples(
                         "summary": api_sum,
                         "synced_count": len(api_map),
                     }
-                # Update prev_by_handle so browser pass preserves official application_ids cleanly!
                 for hk, rec in api_map.items():
                     prev_by_handle[hk] = rec
+
+        # Only resolve CDP browser port when entering browser Stage 2 (so C-shop Stage-1 works even when Hubstudio is closed!)
+        try:
+            shop_id, cdp_port, is_c = _resolve_shop_runtime(shop_key)
+        except Exception as _cdp_exc:
+            if shop_key in ("b_shop", "c_shop") and prev_by_handle:
+                # Official Stage 1 already succeeded and saved all pending applicants; return gracefully if Hubstudio is closed!
+                s_now = _load_json(SNAPSHOT_PATH, {"shops": {}}) or {"shops": {}}
+                s_rec = (s_now.get("shops") or {}).get(shop_key) or {}
+                _SYNC_STATE.update({
+                    "running": False,
+                    "finished_at_vn": _now_vn(),
+                    "message": f"官方 P0 API 已零滑块拉回 {shop_key} 全部 {s_rec.get('synced_count', 0)} 位待审（浏览器未开，跳过 Stage 2 深度看片）",
+                })
+                return {
+                    "ok": True,
+                    "via": "OFFICIAL_TIKTOK_SHOP_P0_API_202508_NO_BROWSER",
+                    "shop_key": shop_key,
+                    "total_api": s_rec.get("total_api_pending", 0),
+                    "summary": s_rec.get("summary") or {},
+                    "synced_count": s_rec.get("synced_count", 0),
+                }
+            raise _cdp_exc
+        sample_url = f"https://seller-vn.tiktok.com/affiliate/sample/sample-request?shop_region=VN&shop_id={shop_id}"
+        aff_home_url = f"https://affiliate.tiktok.com/affiliate/assets/quota/overview?shop_region=VN&shop_id={shop_id}"
+        if is_c:
+            gncn.assert_safe_url(sample_url)
+            gncn.assert_safe_url(aff_home_url)
 
         lock_ctx = acquire_cdp_lock("SAMPLE_AUDIT_V4_SYNC", wait_timeout_s=180, port=cdp_port)
         with lock_ctx:
@@ -1506,19 +1550,27 @@ def execute_boss_batch_decisions(
     import gncn_affiliate_and_zalo_outreach as gncn
 
     cfg = load_config()
-    shop_id, cdp_port, is_c = _resolve_shop_runtime(shop_key)
 
-    # ---------------- ZERO-CAPTCHA OFFICIAL P0 API EXECUTE PATH (B-SHOP) ----------------
-    if shop_key == "b_shop":
+    # ---------------- ZERO-CAPTCHA OFFICIAL P0 API EXECUTE PATH (B-SHOP & C-SHOP · ZERO HUBSTUDIO NEEDED!) ----------------
+    if shop_key in ("b_shop", "c_shop"):
         try:
-            import b_shop_p0_official_api as b_p0
-            if b_p0.get_b_shop_p0_status().get("authorized"):
+            if shop_key == "c_shop":
+                import c_shop_official_api as _api_mod
+                _is_auth = bool((_api_mod.get_c_shop_api_status().get("p0_console_samples") or {}).get("authorized"))
+                _fetch_all = _api_mod.get_all_c_pending_sample_applications
+                _review_one = _api_mod.review_c_sample_application
+            else:
+                import b_shop_p0_official_api as _api_mod
+                _is_auth = bool(_api_mod.get_b_shop_p0_status().get("authorized"))
+                _fetch_all = _api_mod.get_all_b_pending_sample_applications
+                _review_one = _api_mod.review_b_sample_application
+
+            if _is_auth:
                 snap_cur = _load_json(SNAPSHOT_PATH, {"shops": {}}) or {"shops": {}}
-                cur_apps = (((snap_cur.get("shops") or {}).get("b_shop") or {}).get("applicants") or [])
+                cur_apps = (((snap_cur.get("shops") or {}).get(shop_key) or {}).get("applicants") or [])
                 by_hk = {str(a.get("handle") or "").lower(): a for a in cur_apps if a.get("handle")}
-                # Ensure application_ids are loaded fresh if missing on any targeted handle
                 if any(not (by_hk.get(h) or {}).get("application_ids") for h in (app_set | rej_set)):
-                    fresh_res = b_p0.get_all_b_pending_sample_applications(max_pages=10)
+                    fresh_res = _fetch_all(max_pages=10)
                     if fresh_res.get("ok"):
                         for item in (fresh_res.get("sample_applications") or []):
                             u = str(((item.get("creator") or {}).get("username")) or "").strip().lstrip("@").lower()
@@ -1529,7 +1581,7 @@ def execute_boss_batch_decisions(
                                     by_hk[u]["application_ids"].append(aid)
 
                 if all((by_hk.get(h) or {}).get("application_ids") for h in (app_set | rej_set)):
-                    before_res = b_p0.get_all_b_pending_sample_applications(max_pages=2)
+                    before_res = _fetch_all(max_pages=2)
                     before_pending = int(before_res.get("total_api_count") or len(cur_apps)) if before_res.get("ok") else len(cur_apps)
                     approved_done_api: list[str] = []
                     rejected_done_api: list[str] = []
@@ -1539,7 +1591,7 @@ def execute_boss_batch_decisions(
                         aids = list((by_hk.get(h) or {}).get("application_ids") or [])
                         ok_any = False
                         for aid in aids:
-                            rr = b_p0.review_b_sample_application(aid, "APPROVE", confirmed_by_boss=True)
+                            rr = _review_one(aid, "APPROVE", confirmed_by_boss=True)
                             if rr.get("ok"):
                                 ok_any = True
                             else:
@@ -1551,7 +1603,7 @@ def execute_boss_batch_decisions(
                         aids = list((by_hk.get(h) or {}).get("application_ids") or [])
                         ok_any = False
                         for aid in aids:
-                            rr = b_p0.review_b_sample_application(aid, "REJECT", confirmed_by_boss=True)
+                            rr = _review_one(aid, "REJECT", confirmed_by_boss=True)
                             if rr.get("ok"):
                                 ok_any = True
                             else:
@@ -1559,7 +1611,7 @@ def execute_boss_batch_decisions(
                         if ok_any:
                             rejected_done_api.append(h)
 
-                    after_res = b_p0.get_all_b_pending_sample_applications(max_pages=2)
+                    after_res = _fetch_all(max_pages=2)
                     after_pending = int(after_res.get("total_api_count") or 0) if after_res.get("ok") else None
                     unit_cost = float(cfg.get("unit_sample_cost_rmb") or 7.5)
                     entry = {
@@ -1588,8 +1640,9 @@ def execute_boss_batch_decisions(
                             _save_json(SNAPSHOT_PATH, snap2)
                     return {"ok": True, **entry}
         except Exception as _api_exc:
-            print(f"[SAMPLE_AUDIT_V4] Official B-shop P0 execute fallback to browser: {_api_exc}", flush=True)
+            print(f"[SAMPLE_AUDIT_V4] Official {shop_key} P0 execute fallback to browser: {_api_exc}", flush=True)
 
+    shop_id, cdp_port, is_c = _resolve_shop_runtime(shop_key)
     sample_url = f"https://seller-vn.tiktok.com/affiliate/sample/sample-request?shop_region=VN&shop_id={shop_id}"
     if is_c:
         gncn.assert_safe_url(sample_url)

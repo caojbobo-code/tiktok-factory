@@ -18,6 +18,7 @@ ABSOLUTE L0 GUARDRAILS:
 """
 from __future__ import annotations
 
+import concurrent.futures
 import hashlib
 import hmac
 import json
@@ -589,6 +590,228 @@ def get_c_shop_finance_statements(page_size: int = 10, app_slot: str = "oms_erp"
     }
 
 
+def get_all_c_pending_sample_applications(max_pages: int = 10) -> dict[str, Any]:
+    """Fetch ALL pending C-shop free sample applications via isolated `console_samples` 202508 API
+    (ZERO Hubstudio · ZERO browser · ZERO CAPTCHA · L0 ZERO Ads!)."""
+    ensure_fresh_p0_token("console_samples")
+    all_apps: list[dict[str, Any]] = []
+    next_token = ""
+    total_count = 0
+    for _ in range(max_pages):
+        qp: dict[str, Any] = {"page_size": 50}
+        if next_token:
+            qp["page_token"] = next_token
+        r = call_p0_api(
+            "console_samples",
+            "/affiliate_seller/202508/sample_applications/search",
+            method="POST",
+            query_params=qp,
+            json_body={"status": "PENDING"},
+            include_shop_cipher=True,
+        )
+        if not r.get("ok"):
+            if all_apps:
+                break
+            r2 = call_p0_api(
+                "console_samples",
+                "/affiliate_seller/202508/sample_applications/search",
+                method="POST",
+                query_params=qp,
+                json_body={},
+                include_shop_cipher=True,
+            )
+            if not r2.get("ok"):
+                return r
+            r = r2
+        data = r.get("data") or {}
+        total_count = int(data.get("total_count") or total_count)
+        batch = data.get("sample_applications") or []
+        all_apps.extend(batch)
+        next_token = str(data.get("next_page_token") or "")
+        if not next_token or not batch:
+            break
+    pending_only = [
+        a for a in all_apps
+        if str(a.get("status") or "").upper() in ("PENDING", "TO_REVIEW", "WAIT_APPROVE", "AWAITING_APPROVAL")
+    ]
+    return {
+        "ok": True,
+        "ads_api_allowed": False,
+        "total_api_count": total_count or len(pending_only),
+        "pending_count": len(pending_only),
+        "all_fetched_count": len(all_apps),
+        "sample_applications": pending_only if pending_only else all_apps,
+    }
+
+
+def review_c_sample_application(
+    application_id: str,
+    decision: str,
+    reject_reason: str = "",
+    *,
+    confirmed_by_boss: bool = False,
+) -> dict[str, Any]:
+    """Mode A Hard-Locked Official C-Shop Sample Review API (0 Hubstudio · 0 CAPTCHA · NEVER auto-runs!)."""
+    if not confirmed_by_boss:
+        raise PermissionError("模式 A 安全锁：C 店官方 API 批样/拒样必须由老板勾选确认 (confirmed_by_boss=True) 才允许执行！")
+    act = str(decision or "").upper().strip()
+    if act not in ("APPROVE", "REJECT"):
+        raise ValueError("decision must be APPROVE or REJECT")
+    ensure_fresh_p0_token("console_samples")
+    body: dict[str, Any] = {"review_result": act}
+    if act == "REJECT":
+        body["reject_reason"] = reject_reason or "CREATOR_UNQUALIFIED"
+    return call_p0_api(
+        "console_samples",
+        f"/affiliate_seller/202508/sample_applications/{application_id}/review",
+        method="POST",
+        json_body=body,
+        include_shop_cipher=True,
+    )
+
+
+def get_c_shop_affiliate_summary() -> dict[str, Any]:
+    """Parallelized 4-way official C-shop Affiliate & Sample summary via isolated `console_samples` app."""
+    def _pull_smp():
+        r = call_p0_api(
+            "console_samples",
+            "/affiliate_seller/202508/sample_applications/search",
+            method="POST",
+            query_params={"page_size": 50},
+            json_body={"status": "PENDING"},
+            include_shop_cipher=True,
+        )
+        if not r.get("ok"):
+            r = call_p0_api(
+                "console_samples",
+                "/affiliate_seller/202508/sample_applications/search",
+                method="POST",
+                query_params={"page_size": 50},
+                json_body={},
+                include_shop_cipher=True,
+            )
+        return r
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        f_smp = pool.submit(_pull_smp)
+        f_ord = pool.submit(call_p0_api, "console_samples", "/affiliate_seller/202410/orders/search", "POST", {"page_size": 20}, {}, True)
+        f_opn = pool.submit(call_p0_api, "console_samples", "/affiliate_seller/202412/open_collaborations/search", "POST", {"page_size": 20}, {}, True)
+        f_tgt = pool.submit(call_p0_api, "console_samples", "/affiliate_seller/202508/target_collaborations/search", "POST", {"page_size": 20}, {"collaboration_status": "ONGOING"}, True)
+        smp_res, aff_ord_res, open_res, target_res = f_smp.result(), f_ord.result(), f_opn.result(), f_tgt.result()
+
+    raw_samples = ((smp_res.get("data") or {}).get("sample_applications") or []) if smp_res.get("ok") else []
+    samples_list: list[dict[str, Any]] = []
+    pending_cnt = 0
+    for s in raw_samples:
+        st = str(s.get("status") or "").upper()
+        if st in ("PENDING", "TO_REVIEW", "WAIT_APPROVE", "AWAITING_APPROVAL"):
+            pending_cnt += 1
+        cr = s.get("creator") or {}
+        pr = s.get("product") or {}
+        samples_list.append({
+            "application_id": str(s.get("id") or ""),
+            "status": st,
+            "is_approvable": bool(s.get("is_approvable")),
+            "username": str(cr.get("username") or ""),
+            "nickname": str(cr.get("nickname") or ""),
+            "level": str(cr.get("creator_level") or ""),
+            "followers": int(cr.get("follower_count") or 0),
+            "fulfillment_pct": str(cr.get("fulfillment_percentage") or ""),
+            "gmv_vnd": _parse_vnd((cr.get("gmv") or {}).get("amount")),
+            "ec_video_view": int(cr.get("ec_video_view") or 0),
+            "product_id": str(pr.get("id") or ""),
+            "product_title": str(pr.get("title") or "")[:44],
+            "sku_name": str(pr.get("sku_name") or "")[:24],
+            "commission_rate": str(s.get("commission_rate") or ""),
+        })
+
+    smp_total = int((smp_res.get("data") or {}).get("total_count") or len(raw_samples)) if smp_res.get("ok") else 0
+    return {
+        "ok": any(x.get("ok") for x in (smp_res, aff_ord_res, open_res, target_res)),
+        "live_from_api": True,
+        "samples_total": smp_total,
+        "samples_pending": smp_total if pending_cnt > 0 else pending_cnt,
+        "recent_samples": samples_list[:12],
+        "affiliate_orders_total": int((aff_ord_res.get("data") or {}).get("total_count") or 0) if aff_ord_res.get("ok") else 0,
+        "open_collaborations_total": int((open_res.get("data") or {}).get("total_count") or 0) if open_res.get("ok") else 0,
+        "target_collaborations_ongoing": int((target_res.get("data") or {}).get("total_count") or 0) if target_res.get("ok") else 0,
+    }
+
+
+def get_c_shop_video_and_promo_summary(days: int = 7) -> dict[str, Any]:
+    """Parallelized 3-way official C-shop Shoppable Videos (202605), Promotions (202309), and Returns."""
+    today = datetime.now(VN_TZ).date()
+    start_s = (today - timedelta(days=max(1, int(days)))).isoformat()
+    end_s = today.isoformat()
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+        f_vid = pool.submit(
+            call_p0_api,
+            "console_samples",
+            "/analytics/202605/shop_videos/performance",
+            "GET",
+            {"start_date_ge": start_s, "end_date_lt": end_s, "page_size": 10, "currency": "LOCAL"},
+            None,
+            True,
+        )
+        f_prm = pool.submit(
+            call_p0_api,
+            "console_samples",
+            "/promotion/202309/activities/search",
+            "POST",
+            None,
+            {"status": "ONGOING", "page_size": 20},
+            True,
+        )
+        f_ret = pool.submit(
+            call_p0_api,
+            "console_samples",
+            "/return_refund/202309/returns/search",
+            "POST",
+            {"page_size": 10},
+            {},
+            True,
+        )
+        vid_res, promo_res, ret_res = f_vid.result(), f_prm.result(), f_ret.result()
+
+    raw_vids = ((vid_res.get("data") or {}).get("videos") or []) if vid_res.get("ok") else []
+    top_videos: list[dict[str, Any]] = []
+    vid_gmv_sum = 0
+    for v in raw_vids:
+        gmv = _parse_vnd((v.get("attributed_gmv") or {}).get("amount"))
+        vid_gmv_sum += gmv
+        cr = v.get("creator") or {}
+        try:
+            ctr_pct = round(float(v.get("click_through_rate") or 0) * 100.0, 2)
+        except Exception:
+            ctr_pct = 0.0
+        top_videos.append({
+            "video_id": str(v.get("id") or ""),
+            "title": str(v.get("title") or "")[:44],
+            "creator": str(cr.get("user_name") or cr.get("nick_name") or ""),
+            "gmv_vnd": gmv,
+            "ctr_pct": ctr_pct,
+            "avg_customers": int(v.get("avg_customers") or 0),
+            "likes": int(v.get("likes") or 0),
+        })
+
+    acts = ((promo_res.get("data") or {}).get("activities") or []) if promo_res.get("ok") else []
+    return {
+        "ok": any(x.get("ok") for x in (vid_res, promo_res, ret_res)),
+        "live_from_api": True,
+        "videos_total": int((vid_res.get("data") or {}).get("total_count") or len(raw_vids)) if vid_res.get("ok") else 0,
+        "videos_latest_date": str((vid_res.get("data") or {}).get("latest_available_date") or "") if vid_res.get("ok") else "",
+        "videos_top_gmv_vnd": vid_gmv_sum,
+        "top_videos": top_videos[:10],
+        "promotions_ongoing_count": int((promo_res.get("data") or {}).get("total_count") or len(acts)) if promo_res.get("ok") else 0,
+        "promotions": [
+            {"id": str(a.get("id") or ""), "title": str(a.get("title") or "")[:40], "type": str(a.get("activity_type") or "")}
+            for a in acts[:10]
+        ],
+        "returns_total": int((ret_res.get("data") or {}).get("total_count") or 0) if ret_res.get("ok") else 0,
+    }
+
+
 def _parse_vnd(val: Any) -> int:
     try:
         return int(round(float(str(val or "0").replace(",", "").strip())))
@@ -790,8 +1013,9 @@ def load_cached_c_shop_dashboard(max_age_s: int = 180, force_refresh: bool = Fal
     status = get_c_shop_api_status()
     local_ops = _collect_local_c_shop_ops()
     p0a = status.get("p0_oms_erp") or {}
-    p0b = status.get("p0_shoppable_video") or {}
+    p0c = status.get("p0_console_samples") or {}
     p2_live = _probe_p2_health()
+    active_slot = "console_samples" if p0c.get("authorized") else ("oms_erp" if p0a.get("authorized") else "")
 
     dashboard: dict[str, Any] = {
         "ok": True,
@@ -822,6 +1046,8 @@ def load_cached_c_shop_dashboard(max_age_s: int = 180, force_refresh: bool = Fal
             "live_from_api": False,
         },
         "finance": {"recent_settlement_vnd": 0, "statements": [], "live_from_api": False},
+        "affiliate": {"samples_pending": 0, "samples_total": 0, "recent_samples": [], "affiliate_orders_total": 0, "open_collaborations_total": 0, "target_collaborations_ongoing": 0, "live_from_api": False},
+        "analytics": {"videos_total": 0, "videos_top_gmv_vnd": 0, "top_videos": [], "promotions_ongoing_count": 0, "promotions": [], "returns_total": 0, "live_from_api": False},
         "ops": {
             "affiliate_targeted_used": local_ops["affiliate_targeted_used"],
             "affiliate_targeted_cap": local_ops["affiliate_targeted_cap"],
@@ -831,15 +1057,25 @@ def load_cached_c_shop_dashboard(max_age_s: int = 180, force_refresh: bool = Fal
         "_cached_ts": time.time(),
     }
 
-    if p0a.get("authorized"):
-        ensure_fresh_p0_token("oms_erp")
-        if not p0a.get("has_shop_cipher"):
-            get_authorized_shops("oms_erp")
+    if active_slot:
+        ensure_fresh_p0_token(active_slot)
+        slot_view = p0c if active_slot == "console_samples" else p0a
+        if not slot_view.get("has_shop_cipher"):
+            get_authorized_shops(active_slot)
 
-        ord_res = get_c_shop_orders_summary(days=7, app_slot="oms_erp")
-        prod_res = search_c_shop_products(page_size=50, status="ACTIVATE", app_slot="oms_erp")
-        wh_res = get_c_shop_warehouses(app_slot="oms_erp")
-        fin_res = get_c_shop_finance_statements(page_size=10, app_slot="oms_erp")
+        with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+            f_ord = pool.submit(get_c_shop_orders_summary, 7, active_slot)
+            f_prod = pool.submit(search_c_shop_products, 50, "ACTIVATE", active_slot)
+            f_wh = pool.submit(get_c_shop_warehouses, active_slot)
+            f_fin = pool.submit(get_c_shop_finance_statements, 10, active_slot)
+            f_aff = pool.submit(get_c_shop_affiliate_summary) if p0c.get("authorized") else None
+            f_ana = pool.submit(get_c_shop_video_and_promo_summary, 7) if p0c.get("authorized") else None
+            ord_res = f_ord.result()
+            prod_res = f_prod.result()
+            wh_res = f_wh.result()
+            fin_res = f_fin.result()
+            aff_res = f_aff.result() if f_aff else {"ok": False}
+            ana_res = f_ana.result() if f_ana else {"ok": False}
 
         if ord_res.get("ok"):
             dashboard["orders"] = {
@@ -877,6 +1113,14 @@ def load_cached_c_shop_dashboard(max_age_s: int = 180, force_refresh: bool = Fal
                 "statements": fin_res["statements"],
                 "live_from_api": True,
             }
+
+        if aff_res.get("ok"):
+            dashboard["affiliate"] = aff_res
+            dashboard["official_p0_live"] = True
+            dashboard["token_sync_hint"] = ""
+
+        if ana_res.get("ok"):
+            dashboard["analytics"] = ana_res
 
         dashboard["api_status"] = get_c_shop_api_status()
 
@@ -927,6 +1171,7 @@ def get_c_shop_api_status() -> dict[str, Any]:
         "enterprise_code": p0.get("enterprise_code", ""),
         "p0_oms_erp": _app_view("oms_erp"),
         "p0_shoppable_video": _app_view("shoppable_video"),
+        "p0_console_samples": _app_view("console_samples"),
         "p2_video_publisher": {
             "app_name": p2.get("app_name", "GocNha C-Shop Video Publisher"),
             "app_id": p2.get("app_id", ""),

@@ -870,7 +870,30 @@
         </div>
       </div>
 
-      <div class="suite-grid2">
+      <div class="kpi-row4" style="margin-bottom:10px">
+        <div class="kpi-box">
+          <span>🎁 待审样品 & 达人联盟 (官方 28 权限 · 免开浏览器)</span>
+          <b id="cApiAffOrders" style="color:#a78bfa">--</b>
+          <small id="cApiAffSub">待审样品 0 · 公开合作 0 · 定向计划 0</small>
+        </div>
+        <div class="kpi-box">
+          <span>🎬 带货短视频产出 (202605 API)</span>
+          <b id="cApiVidCount" style="color:#38bdf8">--</b>
+          <small id="cApiVidSub">近7天视频归因 GMV --</small>
+        </div>
+        <div class="kpi-box">
+          <span>🏷️ 进行中促销活动 (官方 Promo API)</span>
+          <b id="cApiPromoCnt" style="color:#fb923c">--</b>
+          <small id="cApiPromoSub">50% 折扣 + 多买多折实时核验</small>
+        </div>
+        <div class="kpi-box">
+          <span>💰 财务结算 & 退货监控 (0 广告安全)</span>
+          <b id="cApiFinSettle" style="color:#4ade80">--</b>
+          <small id="cApiFinSub">近5期结算 · 退货退款 0 笔</small>
+        </div>
+      </div>
+
+      <div class="suite-grid2" style="margin-bottom:10px">
         <div style="overflow-x:auto;border:1px solid var(--border);border-radius:9px;background:#090d16">
           <div style="padding:7px 9px;font-weight:700;color:#93c5fd;border-bottom:1px solid var(--border);display:flex;justify-content:space-between">
             <span>📦 C店在售商品与库存 (Góc Nhà Của Nàng)</span>
@@ -907,6 +930,48 @@
             </thead>
             <tbody id="cApiOrdTbody">
               <tr><td colspan="4" style="padding:10px;color:var(--muted);text-align:center">正在加载 C 店订单数据...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="suite-grid2">
+        <div style="overflow-x:auto;border:1px solid var(--border);border-radius:9px;background:#090d16">
+          <div style="padding:7px 9px;font-weight:700;color:#38bdf8;border-bottom:1px solid var(--border);display:flex;justify-content:space-between">
+            <span>🎬 C店达人带货短视频 TOP 榜 (官方 202605 API · 0广告)</span>
+            <span id="cApiVidSrc" style="font-size:11px;font-weight:400;color:var(--muted)">--</span>
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:11.5px;text-align:left">
+            <thead>
+              <tr style="border-bottom:1px solid var(--border);color:#94a3b8;background:rgba(255,255,255,.02)">
+                <th style="padding:6px 8px">达人 / 视频</th>
+                <th style="padding:6px 8px;text-align:right">归因GMV</th>
+                <th style="padding:6px 8px;text-align:right">点击率CTR</th>
+                <th style="padding:6px 8px;text-align:right">成交客/赞</th>
+              </tr>
+            </thead>
+            <tbody id="cApiVidTbody">
+              <tr><td colspan="4" style="padding:10px;color:var(--muted);text-align:center">正在从官方 202605 API 拉取 C 店带货短视频...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="overflow-x:auto;border:1px solid var(--border);border-radius:9px;background:#090d16">
+          <div style="padding:7px 9px;font-weight:700;color:#fde68a;border-bottom:1px solid var(--border);display:flex;justify-content:space-between">
+            <span>🎁 C店官方 API 待审免费样品 (免开Hubstudio · 0滑块)</span>
+            <span id="cApiSmpSrc" style="font-size:11px;font-weight:400;color:var(--muted)">--</span>
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:11.5px;text-align:left">
+            <thead>
+              <tr style="border-bottom:1px solid var(--border);color:#94a3b8;background:rgba(255,255,255,.02)">
+                <th style="padding:6px 8px">达人 / 等级 / 履约</th>
+                <th style="padding:6px 8px">申请商品</th>
+                <th style="padding:6px 8px;text-align:right">30日GMV</th>
+                <th style="padding:6px 8px">状态</th>
+              </tr>
+            </thead>
+            <tbody id="cApiSmpTbody">
+              <tr><td colspan="4" style="padding:10px;color:var(--muted);text-align:center">正在从官方 202508 API 拉取 C 店待审样品...</td></tr>
             </tbody>
           </table>
         </div>
@@ -2781,6 +2846,63 @@ function renderCShopDashboard(d) {
           <td style="padding:6px 8px"><span class="suite-pill ok">${escapeHtml(o.status||"")}</span> ${lblBtn}</td>
         </tr>`;
       }).join("");
+    }
+  }
+
+  // Row 2: C-shop isolated 28-scope Official API Affiliate, Samples, Videos, Promotions & Finance
+  const aff = d.affiliate || {}, ana = d.analytics || {}, fin = d.finance || {};
+  const affEl = document.getElementById("cApiAffOrders");
+  const affSub = document.getElementById("cApiAffSub");
+  if (affEl) affEl.textContent = `待审 ${aff.samples_pending || 0} · 联盟 ${aff.affiliate_orders_total || 0} 单`;
+  if (affSub) affSub.textContent = `公开合作 ${aff.open_collaborations_total || 0} 品 · 在跑定向计划 ${aff.target_collaborations_ongoing || 0} 个`;
+
+  const vidEl = document.getElementById("cApiVidCount");
+  const vidSub = document.getElementById("cApiVidSub");
+  if (vidEl) vidEl.textContent = `${ana.videos_total || 0} 条带货片`;
+  if (vidSub) vidSub.textContent = `Top10 归因 GMV ${_fmtVnd(ana.videos_top_gmv_vnd)} · 截止 ${ana.videos_latest_date || "--"}`;
+
+  const prEl = document.getElementById("cApiPromoCnt");
+  const prSub = document.getElementById("cApiPromoSub");
+  if (prEl) prEl.textContent = `${ana.promotions_ongoing_count || 0} 个进行中`;
+  const prNames = (ana.promotions || []).slice(0, 2).map(x => x.title).join(" / ");
+  if (prSub) prSub.textContent = prNames || "暂无进行中促销";
+
+  const finEl = document.getElementById("cApiFinSettle");
+  const finSub = document.getElementById("cApiFinSub");
+  if (finEl) finEl.textContent = _fmtVnd(fin.recent_settlement_vnd);
+  if (finSub) finSub.textContent = `近${(fin.statements || []).length}期账单 · 退货退款 ${ana.returns_total || 0} 笔`;
+
+  const vSrc = document.getElementById("cApiVidSrc");
+  if (vSrc) vSrc.textContent = ana.live_from_api ? `活跃 ${ana.videos_total || 0} 条 · 官方直连` : "--";
+  const vTb = document.getElementById("cApiVidTbody");
+  if (vTb) {
+    const vids = ana.top_videos || [];
+    if (!vids.length) {
+      vTb.innerHTML = `<tr><td colspan="4" style="padding:10px;text-align:center;color:var(--muted)">近 7 天暂无带货短视频产出（待达人交片起量）</td></tr>`;
+    } else {
+      vTb.innerHTML = vids.slice(0, 8).map(v => `<tr style="border-bottom:1px solid rgba(148,163,184,.12)">
+        <td style="padding:6px 8px"><b>@${escapeHtml(v.creator || "达人")}</b><br><span style="font-size:10px;color:var(--dim)">${escapeHtml(v.title || v.video_id || "")}</span></td>
+        <td style="padding:6px 8px;text-align:right;font-family:Consolas,monospace;color:#6ee7b7">${_fmtVnd(v.gmv_vnd)}</td>
+        <td style="padding:6px 8px;text-align:right;font-family:Consolas,monospace;color:#38bdf8">${v.ctr_pct || 0}%</td>
+        <td style="padding:6px 8px;text-align:right;font-family:Consolas,monospace">${v.avg_customers || 0}客 / ${v.likes || 0}赞</td>
+      </tr>`).join("");
+    }
+  }
+
+  const sSrc = document.getElementById("cApiSmpSrc");
+  if (sSrc) sSrc.textContent = aff.live_from_api ? `实时待审 ${aff.samples_pending || 0} 条 · 0滑块` : "--";
+  const sTb = document.getElementById("cApiSmpTbody");
+  if (sTb) {
+    const smps = aff.recent_samples || [];
+    if (!smps.length) {
+      sTb.innerHTML = `<tr><td colspan="4" style="padding:10px;text-align:center;color:var(--muted)">暂无待审样品</td></tr>`;
+    } else {
+      sTb.innerHTML = smps.slice(0, 8).map(s => `<tr style="border-bottom:1px solid rgba(148,163,184,.12)">
+        <td style="padding:6px 8px"><b>@${escapeHtml(s.username || "")}</b> <span style="color:#93c5fd">${escapeHtml(s.level || "")}</span><br><span style="font-size:10px;color:var(--dim)">履约 ${escapeHtml(s.fulfillment_pct || "--")}% · 均播 ${s.ec_video_view || 0}</span></td>
+        <td style="padding:6px 8px">${escapeHtml(s.product_title || s.product_id || "")}<br><span style="font-size:10px;color:var(--dim)">${escapeHtml(s.sku_name || "")}</span></td>
+        <td style="padding:6px 8px;text-align:right;font-family:Consolas,monospace;color:#fbbf24">${_fmtVnd(s.gmv_vnd)}</td>
+        <td style="padding:6px 8px"><span class="suite-pill warn">${escapeHtml(s.status || "PENDING")}</span></td>
+      </tr>`).join("");
     }
   }
 }
