@@ -1,6 +1,6 @@
 # B 店（Kim Cát Tâm Điện）独立官网与 TikTok 官方 API 对接台账（脱敏版）
 
-> **最后更新**：`2026-12-28 15:05 GMT+7`（外部部署机协同同步）  
+> **最后更新**：`2026-12-29 21:43 GMT+7`（B 店 P0 应用 `KimCat B-Shop Internal OMS` 权限从 20 项扩容至 **`39 / 47 生效`**，原 `DDingERP Pro` 回调零改动）  
 > **目标范围**：仅限 **B 店 `Kim Cát Tâm Điện`**（越南本土店，`shop_id=7494953502464379278`，广告户 `advertiser_id=7711302844036775943`）；**0 触碰 C 店**，**0 运行国内主机自动化脚本**。  
 > **安全声明**：本文件为**全量脱敏协作台账**，严禁包含任何 `App Secret`、`Client Secret`、`Access Token`、`Refresh Token`、邮箱密码、个人证件号或手机号。所有敏感密钥仅存放于本机已被 `.gitignore` 屏蔽的 `config/tiktok_api_secrets.json`（及 ERP 生产库加密字段）。
 
@@ -48,7 +48,7 @@
 
 | 优先级 | 平台与入口 | 应用名称 / 公开标识 | 当前状态 | 回调地址 | 只读 API 验真状态 | 关键待办 / 运维说明 |
 |---|---|---|---|---|---|---|
-| **P0** | **TikTok Shop Partner Center**<br>`partner.tiktokshop.com` | **`KimCat B-Shop Internal OMS`**<br>Partner ID: `7495062251069736690`<br>Service ID: `7722954195050022663`<br>App Key: `6mb70go5qq2n1`<br>类型：越南 · 本地商家 · 自定义服务 | **✅ 已过审并正式上线（`开启`）！**<br>服务商注册（满 1 年越南合规公司主体）已批，20 项权限全生效，已绑定 `DDingERP Pro` | `https://vnoms88.cfd/api/v1/tiktok/callback` | **✅ 实盘只读验真通过！**<br>`DDingERP Pro`（`https://vnoms88.cfd/#/shops`）显示 `Kim Cát Tâm Điện` (`tk_7494953502464379278` · `OAuth OK`)，`POST /api/v1/orders/sync` 返回 **HTTP 200**，实时拉回 2 条真实待打单订单（`AWAITING_SHIPMENT`），0 报错 | 当前订单收件人字段按 TikTok 默认合规规则脱敏显示（`Order Information` / `Fulfillment Basic` 未申请 PII 敏感数据）；**不阻碍拉单与官方 PDF 面单打印**。若后续需在 ERP 明文查看买家姓名/电话用于 `售后电联 / 差评电话`，可在 Partner Center `管理权限范围` 补申 PII 访问权限。 |
+| **P0** | **TikTok Shop Partner Center**<br>`partner.tiktokshop.com` | **`KimCat B-Shop Internal OMS`**<br>Partner ID: `7495062251069736690`<br>Service ID: `7722954195050022663`<br>App Key: `6mb70go5qq2n1`<br>类型：越南 · 本地商家 · 自定义服务 | **✅ 已过审上线（`开启`）· 权限扩容至 `39 / 47 生效`（2026-12-29 21:41 新增 +19 项秒批）！**<br>已绑定 `DDingERP Pro`（`Order Information` & `Fulfillment Basic` 敏感数据已批准） | `https://vnoms88.cfd/api/v1/tiktok/callback`（100% 未动） | **✅ 实盘只读验真通过！**<br>`DDingERP Pro`（`https://vnoms88.cfd/#/shops`）显示 `Kim Cát Tâm Điện` (`tk_7494953502464379278` · `OAuth OK`)，36 笔订单同步全绿 | 核心 4 项达人样品/联盟权限已全部生效，且新增 `Bestsellers`、`Seller Growth`、`Account Health Management`、`Product Optimization`、`Live Data`、`Showcase` 等 19 项；待客户重授权或新建隔离控制台应用对接本地 `:8788`（避免与新加坡 ERP 抢刷 Token）。 |
 | **P1** | **TikTok For Business Marketing API v1.3**<br>`business-api.tiktok.com/portal/` | **Profile**：`Kim Cat Tam Dien` (`Direct Advertiser`)<br>**App**：**`KimCat B-Shop Ads v1.3`**<br>App ID: `7723521154090008584`<br>对接代码：`engine/05_push_to_tiktok_ads.py` | **✅ Profile + App 全部过审上线（`Approved · Online: ON`）！**<br>9 项最小权限全生效 | `https://kimcat.vnoms88.cfd/oauth/callback` | 已核验广告户归属（仅限 B 店 BC `7711302804811431944`，0 C 店关联）；已于 `2026-12-28` 移交 App ID / Secret 与实时 `auth_code` 给国内主控机落地长期 Token | 国内主控机完成换取后，凭据仅存于国内本地 `config/tiktok_api_secrets.json` & `config/tiktok_ads.json`，禁止入库。 |
 | **P2** | **TikTok for Developers**<br>`developers.tiktok.com/portal/apps` | **`KimCat B-Shop Video Publisher`**<br>账号：`support@vnoms88.cfd`<br>App ID: `7723231197987358738`<br>Client Key: `awdcdu3rhnpuvusy`<br>Sandbox Key: `sbawjytp2r7zpgx0ei` | **⏳ `Production · In review`（排队审核中，0 驳回）** | `https://kimcat.vnoms88.cfd/oauth/callback` | **✅ Sandbox 全 4 项接口实盘验真通过！**<br>`user.info.basic` + `video.list (HTTP 200)` + `video.upload (SEND_TO_USER_INBOX)` + `video.publish (PUBLISH_COMPLETE)` | 已上传端到端合规 Sandbox 演示视频 `kimcat_p2_sandbox_demo.mp4`（2m14s / 1.51 MB），等待官方审核放行后即可用 B 店主号完成 Production 授权。 |
 
@@ -56,16 +56,14 @@
 
 ## 四、已申请 / 已开启权限（Scopes）明细
 
-### 1. P0 — TikTok Shop Partner Center（`KimCat B-Shop Internal OMS`，共 20 项 `生效`）
-- **打单与履约（4 项）**：`Fulfillment Basic`（`seller.fulfillment.basic`，含 `Get Package Shipping Document` 打印面单与 26 个发货接口）、`Logistics Basic`（`seller.logistics`）、`Package Split And Combine`（`seller.fulfillment.package.write`）、`Return & Refund Basic`（`seller.return_refund.basic`）
-- **订单（1 项）**：`Order Information`（`seller.order.info`）
-- **商品与促销（4 项）**：`Product Basic`（`seller.product.basic`）、`Product Modify`（`seller.product.write`）、`Promotion Information`（`seller.promotion.info`）、`Promotion Modify`（`seller.promotion.write`）
-- **财务（1 项）**：`Finance Information`（`seller.finance.info`）
-- **店铺与分析（4 项）**：`Shop Authorized Information`（`seller.authorization.info`）、`TikTok Shop Analytics`（`data.shop_analytics.public.read`）、`Account Health`（`seller.account_health.read`）、`Read Seller Center Messages and Notifications`（`seller.official_messages.read`）
-- **商家达人联盟（4 项）**：`Read Seller Affiliate Collaboration`、`Manage Seller Affiliate Collaboration`、`Manage Affiliate Messages`、`Read Creator Marketplace`
-- **图文挂车 & 视频挂车（2 项，2026-12-25 追开）**：
-  - `Shoppable Carousel`（`seller.shoppable.carousel` — 7 个接口：`Get Shop Carousel Permission`、`Upload Shop Image / Materials`、`List / Delete Shop Materials`、`Check Material Statuses` 等，店铺图文自动发片素材库）
-  - `Content Posting`（`creator.video.write` — 16 个接口：含 **`Post Shoppable Photos` / `Upload Shoppable Photo File`（官方图文挂小黄车）**、**`Post Shoppable Video` / `Upload Shoppable Video File`（官方视频挂小黄车）**、`Create Video Precheck Task`、`Add / Get Showcase Products`、`Search Music` 等）
+### 1. P0 — TikTok Shop Partner Center（`KimCat B-Shop Internal OMS`，共 `39 / 47` 项 `生效`，2026-12-29 扩容 +19 项）
+- **打单与履约（5 项）**：`Fulfillment Basic`（`seller.fulfillment.basic`，**敏感数据已批准**）、`Logistics Basic`（`seller.logistics`）、`Package Split And Combine`（`seller.fulfillment.package.write`）、`Return & Refund Basic`（`seller.return_refund.basic`）、`Update Delivery Status`（`seller.delivery.status.write`，新开）
+- **订单（1 项）**：`Order Information`（`seller.order.info`，**敏感数据已批准**）
+- **商品与促销（7 项）**：`Product Basic`、`Product Modify`、`Product Delete & Recover`（新开）、`Product Optimization`（新开）、`Product Image Translation`（新开）、`Promotion Information`、`Promotion Modify`
+- **财务、店铺、成长与分析（9 项）**：`Finance Information`、`Manage Seller Invoices`（新开）、`Shop Authorized Information`、`TikTok Shop Analytics`、`Bestsellers`（新开畅销榜）、`Account Health`、`Account Health Management`（新开）、`Seller Growth Info/Management`（新开）、`Read Seller Center Messages and Notifications`
+- **商家达人联盟 + 达人侧全套（15 项）**：`Read Seller Affiliate Collaboration`、`Manage Seller Affiliate Collaboration`、`Manage Affiliate Messages`、`Read Creator Marketplace` + 新开 `Affiliate Information`、`Manage Affiliate Tracking Links`、`Read Affiliate Share Link`、`Read Creator Affiliate Collaborations`、`Read/Manage Showcase Products`、`Creator Account Health`、`Live Data`、`Read/Manage Live Promotions`
+- **图文挂车 & 视频挂车（2 项）**：`Shoppable Carousel`（`seller.shoppable.carousel`）、`Content Posting`（`creator.video.write`）
+- *未开 8 项：`Customer Service` 与 `Read Live Activity`（需补交截图申请）；6 项跨境 Global/虚拟券权限（本地店不需要）。*
 
 ### 2. P1 — TikTok For Business Marketing API（`KimCat B-Shop Ads v1.3`，9 项精准最小子权限 · 1对1说明已对齐）
 1. **`Ad account management`** → `Ad account information`（`/advertiser/info/`、`/oauth2/advertiser/get/`）
