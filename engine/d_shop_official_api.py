@@ -17,6 +17,7 @@ Security Guardrails:
 """
 from __future__ import annotations
 
+import concurrent.futures
 import hashlib
 import hmac
 import json
@@ -737,12 +738,19 @@ def load_cached_d_shop_dashboard(max_age_s: int = 180, force_refresh: bool = Fal
 
     if p0a.get("authorized"):
         ensure_fresh_d_p0_token("oms_erp")
-        ord_res = get_d_shop_orders_summary(days=7)
-        prod_res = search_d_shop_products(page_size=50, status="ACTIVATE")
-        wh_res = get_d_shop_warehouses()
-        aff_res = get_d_shop_affiliate_summary()
-        ana_res = get_d_shop_video_and_product_analytics(days=7)
-        ext_res = get_d_shop_promotions_and_finance()
+        with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+            f_ord = pool.submit(get_d_shop_orders_summary, 7)
+            f_prod = pool.submit(search_d_shop_products, 50, "ACTIVATE")
+            f_wh = pool.submit(get_d_shop_warehouses)
+            f_aff = pool.submit(get_d_shop_affiliate_summary)
+            f_ana = pool.submit(get_d_shop_video_and_product_analytics, 7)
+            f_ext = pool.submit(get_d_shop_promotions_and_finance)
+            ord_res = f_ord.result()
+            prod_res = f_prod.result()
+            wh_res = f_wh.result()
+            aff_res = f_aff.result()
+            ana_res = f_ana.result()
+            ext_res = f_ext.result()
 
         if ord_res.get("ok"):
             dashboard["orders"] = {
