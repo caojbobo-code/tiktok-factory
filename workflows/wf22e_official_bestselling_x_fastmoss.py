@@ -58,8 +58,17 @@ except Exception:
     pass
 
 import engine.b_shop_p0_official_api as b_api  # noqa: E402
+import workflows.profit_engine as profit_eng  # noqa: E402
+import engine.d_shop_wenhua_pricing as d_price  # noqa: E402
 
 VN_TZ = timezone(timedelta(hours=7))
+FX_VND_PER_RMB = 3930.0
+LOCAL_DEFAULTS_HOME = {
+    "platform_fee_pct": 19.75, "fixed_fee_vnd": 3000, "packaging_vnd": 1200,
+    "affiliate_comm_pct": 5.0, "standard_comm_pct": 15.0,
+    "first_leg_vnd_per_kg": 16506, "first_leg_vnd_per_cbm": 3065400,
+}
+LOCAL_DEFAULTS_BEAUTY = dict(LOCAL_DEFAULTS_HOME, platform_fee_pct=22.55)
 LATEST_JSON = ROOT / "config" / "wf22e_official_x_fastmoss_latest.json"
 VIRAL_VIDEOS_JSON = ROOT / "config" / "official_viral_videos_202511_latest.json"
 REPORT_MD = ROOT / "tri_agent_hub" / "shared_files" / "官方202511爆款雷达_x_FastMoss选品_latest.md"
@@ -268,11 +277,86 @@ def score_official_black_horse(rec: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def compute_dual_score(official_score: float, fm: dict[str, Any] | None) -> tuple[float, str, list[str]]:
-    """Combine Official 202511 Radar (60%) + FastMoss Blue-Ocean Metrics (40%) into final Dual Score & Grade."""
+def compute_candidate_unit_economics(
+    sell_price_vnd: int,
+    cogs_1688_rmb: float,
+    weight_g: float,
+    vol_cm3: float,
+    *,
+    category_id: str = "600001",
+    ads_comm_pct: float = 5.0,
+) -> dict[str, Any]:
+    """Run Boss's EXACT real Vietnam P&L formula (`workflows/profit_engine.py`: fx=3930, Yiwu->Binh Duong
+    heavy ¥4.2/kg vs bulky ¥780/cbm, real platform fees 19.75% Home / 22.55% Beauty + 3,000₫ fixed + 1,200₫ pack)
+    plus D-shop Wenhua (¥1.50/order) check when category_id == '600001'."""
+    defs = dict(LOCAL_DEFAULTS_BEAUTY if str(category_id) == "601450" else LOCAL_DEFAULTS_HOME)
+    defs["affiliate_comm_pct"] = float(ads_comm_pct)
+    r = profit_eng.compute_sku(
+        {
+            "key": "scout_eval",
+            "name": "scout_eval",
+            "price_vnd_main": int(sell_price_vnd),
+            "unit_cost_rmb": float(cogs_1688_rmb),
+            "weight_g": float(weight_g),
+            "vol_cm3": float(vol_cm3),
+        },
+        FX_VND_PER_RMB,
+        defs,
+        include_commission=True,
+    )
+    freight_kg = (float(weight_g) / 1000.0) * defs["first_leg_vnd_per_kg"]
+    freight_vol = (float(vol_cm3) / 1_000_000.0) * defs["first_leg_vnd_per_cbm"]
+    freight_rmb = round(max(freight_kg, freight_vol) / FX_VND_PER_RMB, 2)
+    m5_vnd = float(r.get("unit_margin_vnd") or 0)
+    net_roi35_rmb = round((m5_vnd - float(sell_price_vnd) / 3.5) / FX_VND_PER_RMB, 2)
+    net_roi40_rmb = round((m5_vnd - float(sell_price_vnd) / 4.0) / FX_VND_PER_RMB, 2)
+    be0 = r.get("break_even_roi_no_affiliate")
+    be5 = r.get("break_even_roi")
+
+    profitable_ads = bool(be5 is not None and be5 <= 2.85 and net_roi35_rmb > 0.5)
+    verdict = (
+        "GREEN_PROFITABLE"
+        if (be5 is not None and be5 <= 2.50 and net_roi35_rmb >= 2.0)
+        else ("YELLOW_TIGHT_MARGIN" if profitable_ads else "RED_LOSS_OR_UNPROFITABLE")
+    )
+    out: dict[str, Any] = {
+        "evaluated": True,
+        "sell_price_vnd": int(sell_price_vnd),
+        "cogs_1688_rmb": round(float(cogs_1688_rmb), 2),
+        "weight_g": float(weight_g),
+        "vol_cm3": float(vol_cm3),
+        "freight_mode": r.get("freight_mode"),
+        "freight_rmb": freight_rmb,
+        "platform_fees_rmb": round(float(r.get("platform_fees_vnd") or 0) / FX_VND_PER_RMB, 2),
+        "margin_before_ads_0pct_rmb": round((float(sell_price_vnd) - float(r.get("landed_cost_vnd") or 0) - float(r.get("platform_fees_vnd") or 0)) / FX_VND_PER_RMB, 2),
+        "breakeven_roi_0pct": be0,
+        "breakeven_roi_5pct": be5,
+        "net_profit_roi35_rmb": net_roi35_rmb,
+        "net_profit_roi40_rmb": net_roi40_rmb,
+        "organic_15pct_net_rmb": r.get("organic_margin_rmb"),
+        "profitable_for_ads": profitable_ads,
+        "pnl_verdict": verdict,
+    }
+    if str(category_id) == "600001":
+        out["d_shop_wenhua"] = d_price.calc_d_shop_economics(float(cogs_1688_rmb), int(sell_price_vnd), ads_commission_rate=0.0)
+    return out
+
+
+def compute_dual_score(
+    official_score: float,
+    fm: dict[str, Any] | None,
+    pnl: dict[str, Any] | None = None,
+) -> tuple[float, str, list[str]]:
+    """Combine Official 202511 Radar (60%) + FastMoss Blue-Ocean Metrics (40%) + Mandatory Commercial Homework Gate.
+    HARD INVARIANT (Boss 2026-12-30):
+      - Un-costed / un-enriched items NEVER receive `S+` (capped at `A-待核价`!).
+      - Red-ocean old links (`creators > 500` or `age_days > 180`) are explicitly flagged & demoted!
+      - Any item with evaluated P&L showing `breakeven_roi_5pct > 2.85` or `net_profit_roi35_rmb <= 0` is HARD-CAPPED to `🔴 PASS`!"""
     if not fm or not fm.get("enriched"):
-        grade = "S+" if official_score >= 82 else ("S" if official_score >= 72 else ("A" if official_score >= 60 else "B"))
-        return official_score, grade, []
+        # Never crown an un-audited item as S+ before FastMoss + 1688 P&L homework is done!
+        capped = min(79.0, float(official_score))
+        grade = "A-待核价" if capped >= 65 else "B-待核价"
+        return round(capped, 1), grade, ["⏳待FastMoss+1688算账"]
 
     fm_score = 0.0
     fm_tags: list[str] = []
@@ -281,52 +365,86 @@ def compute_dual_score(official_score: float, fm: dict[str, Any] | None) -> tupl
     sold_7d = int(fm.get("sold_7d") or 0)
     comm = float(fm.get("commission_pct") or 0.0)
     vid_share = float(fm.get("video_share_pct") or 0.0)
+    ad_share = float(fm.get("ad_traffic_pct") or 0.0)
+    launch_date = str(fm.get("launch_date") or "").strip()
+
+    # Check listing age (catch 2-year-old red-ocean monsters!)
+    is_old_link = False
+    if re.match(r"^\d{4}-\d{2}-\d{2}$", launch_date):
+        try:
+            age_d = (datetime.now(VN_TZ).date() - datetime.strptime(launch_date, "%Y-%m-%d").date()).days
+            if age_d > 180:
+                is_old_link = True
+                fm_score -= 20.0
+                fm_tags.append(f"⚠️老链接({launch_date[:7]})")
+            elif age_d <= 45:
+                fm_score += 10.0
+                fm_tags.append(f"🆕纯新品({launch_date[5:]})")
+        except Exception:
+            pass
 
     # Price sweet spot (45K - 160K VND -> high margin, low COD refusal; >450K VND heavy/high-ticket penalty!)
     if 45_000 <= price <= 160_000:
-        fm_score += 30.0
+        fm_score += 28.0
         fm_tags.append(f"💵甜区价{price//1000}K")
     elif 25_000 <= price < 45_000 or 160_000 < price <= 240_000:
-        fm_score += 18.0
+        fm_score += 14.0
     elif price > 450_000:
-        fm_score -= 25.0
+        fm_score -= 28.0
         fm_tags.append(f"⚠️高价/疑重货({price//1000}K)")
     elif price > 0:
-        fm_score += 6.0
+        fm_score += 5.0
 
-    # Creator scarcity = TRUE BLUE OCEAN!
-    if 1 <= creators <= 25:
+    # Creator scarcity = TRUE BLUE OCEAN! (>500 creators = hard red ocean!)
+    if 1 <= creators <= 30:
         fm_score += 35.0
         fm_tags.append(f"🌊极蓝海({creators}达人)")
-    elif 26 <= creators <= 60:
-        fm_score += 26.0
+    elif 31 <= creators <= 80:
+        fm_score += 24.0
         fm_tags.append(f"🌊蓝海({creators}达人)")
-    elif 61 <= creators <= 150:
-        fm_score += 14.0
-    elif creators > 150:
-        fm_score += 5.0
-        fm_tags.append(f"⚠️红海({creators}达人)")
+    elif 81 <= creators <= 200:
+        fm_score += 12.0
+    elif creators > 500:
+        fm_score -= 18.0
+        fm_tags.append(f"🔴红海({creators}达人)")
     else:
-        fm_score += 16.0
+        fm_score += 8.0
 
-    # 7d volume velocity
-    if sold_7d >= 1000:
-        fm_score += 20.0
-    elif sold_7d >= 200:
-        fm_score += 15.0
-    elif sold_7d >= 50:
-        fm_score += 10.0
-
-    # Video / Product-Card friendly + commission
+    # 7d volume velocity & traffic structure
+    if sold_7d >= 500:
+        fm_score += 14.0
+    elif sold_7d >= 100:
+        fm_score += 9.0
     if vid_share >= 35.0:
-        fm_score += 10.0
-        fm_tags.append(f"📹短视频占{int(vid_share)}%")
+        fm_score += 8.0
+        fm_tags.append(f"📹视频占{int(vid_share)}%")
+    if ad_share >= 65.0:
+        fm_tags.append(f"📣重投流(广占{int(ad_share)}%)")
+    elif ad_share > 0:
+        fm_tags.append(f"📣广占{int(ad_share)}%")
     if comm >= 10.0:
         fm_score += 5.0
 
-    dual = round(min(100.0, official_score * 0.60 + min(100.0, fm_score) * 0.40), 1)
-    grade = "S+" if dual >= 82 else ("S" if dual >= 72 else ("A" if dual >= 60 else "B"))
-    return dual, grade, fm_tags
+    dual = round(max(0.0, min(100.0, official_score * 0.55 + max(0.0, min(100.0, fm_score)) * 0.45)), 1)
+
+    # Hard Profitability Gate when 1688 P&L has been evaluated!
+    if pnl and pnl.get("evaluated"):
+        be5 = pnl.get("breakeven_roi_5pct")
+        net35 = float(pnl.get("net_profit_roi35_rmb") or 0.0)
+        if not pnl.get("profitable_for_ads"):
+            fm_tags.append(f"🔴算账难盈利(5%保本ROI={be5 or '亏'} · R3.5净¥{net35})")
+            return min(48.0, dual), "🔴PASS-难盈利", fm_tags
+        fm_tags.append(f"✅可盈利(5%保本{be5} · R3.5净+¥{net35})")
+        if is_old_link or creators > 500:
+            return min(70.0, dual), "B-红海慎入", fm_tags
+        grade = "S+" if dual >= 82 else ("S" if dual >= 72 else "A")
+        return dual, grade, fm_tags
+
+    if is_old_link or creators > 500:
+        return min(68.0, dual), "B-红海/老品", fm_tags
+    # Without 1688 COGS evaluation yet, cap at A-待核1688!
+    grade = "A-待核1688" if dual >= 68 else "B-待核1688"
+    return min(79.0, dual), grade, fm_tags
 
 
 def fetch_official_202511_market_radar(target_date: str | None = None) -> dict[str, Any]:
@@ -680,11 +798,23 @@ def enrich_candidates_via_fastmoss_cdp(
                     m_cm = re.search(r"(?:佣金比例|佣金率|佣金)[^\d]{0,14}(\d+(?:\.\d+)?)\s*%", body)
                     if m_cm:
                         comm_pct = float(m_cm.group(1))
-                    m_vs = re.search(r"(?:视频占比|短视频占比|视频销量占比)[^\d]{0,14}(\d+(?:\.\d+)?)\s*%", body)
+                    m_vs = re.search(r"(?:视频占比|短视频占比|视频销量占比|视频\s*\n\s*)[^\d]{0,10}(\d+(?:\.\d+)?)\s*%", body)
                     if m_vs:
                         vid_share = float(m_vs.group(1))
+                    m_ld = re.search(r"预估上架日期[：:]\s*\n?\s*(\d{4}-\d{2}-\d{2})", body)
+                    launch_date = m_ld.group(1) if m_ld else ""
+                    ad_traffic_pct = 0.0
+                    for j in xhr_hits:
+                        dt = j.get("data") if isinstance(j, dict) else None
+                        if isinstance(dt, dict) and isinstance(dt.get("ads_distribution"), dict):
+                            u_list = ((dt["ads_distribution"].get("units_sold") or {}).get("list")) or []
+                            for row in u_list:
+                                if isinstance(row, dict) and "adtraffic" in str(row.get("category") or "").lower():
+                                    m_ad = re.search(r"(\d+(?:\.\d+)?)", str(row.get("propotion") or row.get("proportion") or ""))
+                                    if m_ad:
+                                        ad_traffic_pct = float(m_ad.group(1))
 
-                    if price_vnd > 0 or creators > 0 or sold_7d > 0 or comm_pct > 0:
+                    if price_vnd > 0 or creators > 0 or sold_7d > 0 or comm_pct > 0 or ad_traffic_pct > 0:
                         cand["fastmoss"] = {
                             "enriched": True,
                             "source": "fastmoss_live_detail",
@@ -693,10 +823,12 @@ def enrich_candidates_via_fastmoss_cdp(
                             "creators": creators,
                             "commission_pct": comm_pct,
                             "video_share_pct": vid_share,
+                            "ad_traffic_pct": ad_traffic_pct,
+                            "launch_date": launch_date,
                         }
                         enriched_live += 1
                         print(
-                            f"  🔎 [FastMoss精查 {idx:02d}/{len(targets)}] {pid} | 价={price_vnd:,}₫ | 7d销={sold_7d} | 达人={creators} | 佣={comm_pct}% | 视频占={vid_share}%",
+                            f"  🔎 [FastMoss精查 {idx:02d}/{len(targets)}] {pid} | 价={price_vnd:,}₫ | 达人={creators} | 佣={comm_pct}% | 广占={ad_traffic_pct}% | 上架={launch_date}",
                             flush=True,
                         )
                     time.sleep(2.2)

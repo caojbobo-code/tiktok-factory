@@ -3485,14 +3485,30 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn("🔥30天新进黑马", bh["surge_tags"])
         self.assertIn("🎬官方爆款视频实证", bh["surge_tags"])
 
-        # 3) Dual-engine score fusion (Official + FastMoss Blue-Ocean <=25 creators & 89K price -> S+)
+        # 3) Mandatory Commercial Homework Gate (Boss 2026-12-30):
+        #    - Un-costed item NEVER gets S+ (capped at A-待核价 / A-待核1688)
+        #    - Unprofitable P&L (e.g. heavy 900g item or 5-pack lash loss) is HARD-CAPPED to 🔴PASS-难盈利!
+        #    - Profitable light blue-ocean gem (<=30 creators, 1688 ¥4.5, 120g, 109K VND -> 5% BE ROI ~1.87) earns S+!
+        _, g_uncosted, _ = wf22e.compute_dual_score(bh["official_score"], None, None)
+        self.assertNotEqual(g_uncosted, "S+")
+        pnl_loss = wf22e.compute_candidate_unit_economics(87500, 12.0, 900, 2200, category_id="600024")
+        self.assertFalse(pnl_loss["profitable_for_ads"])
+        _, g_loss, _ = wf22e.compute_dual_score(bh["official_score"], {
+            "enriched": True, "price_vnd": 87500, "creators": 20, "sold_7d": 1000, "commission_pct": 10.0,
+        }, pnl_loss)
+        self.assertEqual(g_loss, "🔴PASS-难盈利")
+
+        pnl_win = wf22e.compute_candidate_unit_economics(109000, 4.5, 120, 500, category_id="600001")
+        self.assertTrue(pnl_win["profitable_for_ads"])
+        self.assertLessEqual(pnl_win["breakeven_roi_5pct"], 2.0)
         dual, grade, fm_tags = wf22e.compute_dual_score(bh["official_score"], {
-            "enriched": True, "price_vnd": 89000, "creators": 14, "sold_7d": 1800,
-            "commission_pct": 12.0, "video_share_pct": 65.0,
-        })
+            "enriched": True, "price_vnd": 109000, "creators": 14, "sold_7d": 1800,
+            "commission_pct": 12.0, "video_share_pct": 65.0, "ad_traffic_pct": 45.0,
+        }, pnl_win)
         self.assertEqual(grade, "S+")
-        self.assertGreaterEqual(dual, 90.0)
+        self.assertGreaterEqual(dual, 82.0)
         self.assertTrue(any("极蓝海" in t for t in fm_tags))
+        self.assertTrue(any("可盈利" in t for t in fm_tags))
 
         # 4) Web API, Dashboard UI, and WF0 daily cron wiring
         self.assertIn("/api/ops_suite/scout_radar", (ROOT / "web" / "app.py").read_text(encoding="utf-8"))
