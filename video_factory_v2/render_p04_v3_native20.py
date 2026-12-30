@@ -82,7 +82,7 @@ def build_specs() -> list[dict]:
                 {
                     "beat": 1, "max_dur": 7.0,
                     "spoken_vi": "Chân ái cho mấy chị ghét dính tay luôn nè! Em cũng sợ bôi kem body dính đầy kẽ móng tay xong phải đi rửa, từ ngày xài bông mút da PU bản to này sướng hẳn.",
-                    "clips": [(_s("V019_C1"), 0.0), (_s("V021_C3"), 0.0)],
+                    "clips": [(_s("V019_C1"), 0.0), (_s("V014_C2"), 0.0)],
                     "overlays": [(0.0, 3.4, None, True)],
                 },
                 {
@@ -400,7 +400,7 @@ def build_specs() -> list[dict]:
                 {
                     "beat": 2, "max_dur": 7.0,
                     "spoken_vi": "Chấm kem lên chân tay, xỏ tay lướt nhẹ một phút là thấm mịn đều tăm tắp, không bết rít ra chăn ga mà bàn tay sạch tinh.",
-                    "clips": [(_s("V004_C2"), 0.0), (_s("V019_C2"), 0.0), (_s("V021_C3"), 0.0)],
+                    "clips": [(_s("V004_C2"), 0.0), (_s("V019_C2"), 0.0), (_s("V022_C3"), 0.0)],
                     "overlays": [(0.0, 3.6, "Thấm mịn không bết chăn ga · Bàn tay sạch tinh", False)],
                 },
                 {
