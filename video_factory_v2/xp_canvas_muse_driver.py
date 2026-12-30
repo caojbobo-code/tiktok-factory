@@ -220,12 +220,17 @@ class XpCanvasClient:
                 continue
 
             t0 = time.time()
+            stable_hits = 0
             while time.time() - t0 < wait_per_account_s:
                 time.sleep(2.5)
                 w2 = self.get("/api/status")["web"]
                 if w2.get("open") and w2.get("ready") and w2.get("attachments") and w2.get("accountId") == aid:
-                    print(f"[xpCanvas] Muse READY on {acc['name']} ({aid[:8]}) in {time.time() - t0:.1f}s!", flush=True)
-                    return w2
+                    stable_hits += 1
+                    if stable_hits >= 2:
+                        print(f"[xpCanvas] Muse READY & STABLE on {acc['name']} ({aid[:8]}) in {time.time() - t0:.1f}s!", flush=True)
+                        return w2
+                else:
+                    stable_hits = 0
             print(f"  [xpCanvas] {acc['name']} ({aid[:8]}) did not reach ready in {wait_per_account_s}s -> trying next account...", flush=True)
             self.stop_account_chrome(aid)
         raise RuntimeError("No configured Muse account came online in xpCanvas!")
@@ -377,7 +382,31 @@ class XpCanvasClient:
                 print(f"[xpCanvas] ALL {done_cnt}/{len(job_ids)} Muse jobs DONE!", flush=True)
                 return results
 
-            # Auto-heal connector if headless Chrome dropped offline for >25s mid-batch
+            # Auto-heal connector if a job is stuck unclaimed in `waiting` (`issued=False`, zero spend!) >40s,
+            # or if headless Chrome dropped offline >25s mid-batch.
+            act_id = w.get("active")
+            act_job = jobs_by_id.get(act_id) if act_id else None
+            if (
+                act_id
+                and w.get("phase") == "waiting"
+                and act_job
+                and not act_job.get("issued")
+                and (time.time() - float(act_job.get("updated") or act_job.get("time") or 0) / 1000.0) >= 45.0
+            ):
+                print(f"[xpCanvas] Active job {act_id[:8]} stuck unclaimed in 'waiting' >45s (zero spend) -> detaching & refreshing connector!", flush=True)
+                try:
+                    self.post_json("/api/detach", {"id": act_id})
+                except Exception:
+                    pass
+                cur_aid = w.get("accountId")
+                self.stop_account_chrome(cur_aid)
+                try:
+                    self.ensure_muse_ready(prefer_id=cur_aid)
+                except Exception as e:
+                    print(f"  [xpCanvas] Refresh connector warn: {e}", flush=True)
+                time.sleep(2.0)
+                continue
+
             if not (w.get("open") and w.get("ready")):
                 if not offline_since:
                     offline_since = time.time()

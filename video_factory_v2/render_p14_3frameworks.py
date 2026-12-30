@@ -218,6 +218,8 @@ def render_fullscreen_video(
     bgm_mood: str,
     bgm_used_counts: dict[str, int],
     beats_spec: list[dict],
+    *,
+    copy_desktop: bool = True,
 ) -> dict:
     work_dir = PENDING_DIR / f"_work_{vid_id}"
     work_dir.mkdir(parents=True, exist_ok=True)
@@ -307,7 +309,8 @@ def render_fullscreen_video(
         "rendered_at_vn": datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M:%S GMT+7"),
     }
     final_mp4.with_suffix(".json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
-    shutil.copy2(final_mp4, DESKTOP_DIR / f"{vid_id}.mp4")
+    if copy_desktop:
+        shutil.copy2(final_mp4, DESKTOP_DIR / f"{vid_id}.mp4")
 
     truth = load_truth(SKU)
     ref_jpg = Path(truth["ref_jpg"])
