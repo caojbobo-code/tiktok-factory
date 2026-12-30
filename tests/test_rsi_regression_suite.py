@@ -334,6 +334,44 @@ class TestZaloAntiSpamAndLinkMatching(unittest.TestCase):
         self.assertIn('wf3f_affiliate_zalo_harvester.py"), "--cdp-port", "9223", "--max-inspect", "8"', wf0_src)
         wf6_src = (ROOT / "workflows" / "wf6_affiliate_inbox_and_followup.py").read_text(encoding="utf-8")
         self.assertNotIn('wait_until="commit"', wf6_src)
+        # 4) RSI 2026-12-30: WF3F prunes bloated stale CDP 9223 tabs AND unwedges `bytedance://` iframes BEFORE connect_over_cdp
+        wf3f_src = (ROOT / "workflows" / "wf3f_affiliate_zalo_harvester.py").read_text(encoding="utf-8")
+        self.assertIn("def _prune_stale_cdp_tabs(", wf3f_src)
+        self.assertIn("bytedance://", wf3f_src)
+        self.assertIn("/json/new?about:blank", wf3f_src)
+        self.assertIn("_prune_stale_cdp_tabs(cdp_port, keep_max=3", wf3f_src)
+        self.assertIn("_prune_stale_cdp_tabs(cdp_port, keep_max=1, aggressive=True)", wf3f_src)
+        # Unit-test unwedge flow with mocked urllib (verifies new clean anchor created BEFORE closing wedged pages!)
+        import urllib.request as _ur
+        import wf3f_affiliate_zalo_harvester as wf3f_mod
+        calls = []
+        class _FakeResp:
+            def __init__(self, payload): self._p = payload
+            def read(self): return json.dumps(self._p).encode("utf-8")
+        def _fake_urlopen(req, timeout=3):
+            u = req.full_url if hasattr(req, "full_url") else str(req)
+            calls.append(u)
+            if "/json/list" in u:
+                return _FakeResp([
+                    {"id": "W1", "type": "page", "url": "https://seller-vn.tiktok.com/affiliate/creator"},
+                    {"id": "W2", "type": "page", "url": "https://affiliate.tiktok.com/affiliate/platform/homepage"},
+                    {"id": "IF1", "type": "iframe", "url": "bytedance://dispatch_message/"},
+                ])
+            if "/json/new?about:blank" in u:
+                return _FakeResp({"id": "NEW_CLEAN", "type": "page", "url": "about:blank"})
+            return _FakeResp("Target is closing")
+        orig_uopen = _ur.urlopen
+        _ur.urlopen = _fake_urlopen
+        try:
+            n_closed = wf3f_mod._prune_stale_cdp_tabs(19993, keep_max=3, aggressive=False)
+        finally:
+            _ur.urlopen = orig_uopen
+        self.assertEqual(n_closed, 2)
+        self.assertTrue(any("/json/new?about:blank" in c for c in calls))
+        self.assertLess(
+            next(i for i, c in enumerate(calls) if "/json/new?about:blank" in c),
+            next(i for i, c in enumerate(calls) if "/json/close/W1" in c),
+        )
 
     def test_23_d_shop_hero_images_bind_real_1688_refs_and_remote_env_ready(self):
         # 1) L0 Anti-Hallucination Gate: EVERY D-shop Wave-2 product MUST bind an existing real 1688 reference photo!
