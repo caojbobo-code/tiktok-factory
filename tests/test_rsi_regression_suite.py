@@ -3146,6 +3146,7 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn("enrich_and_rescore_shop_v5", sa_src)
         self.assertIn("VISION_REVIEWS_PATH", sa_src)
         self.assertIn("_attach_saved_vision_review", sa_src)
+        self.assertIn("Execution context was destroyed", sa_src)
         self.assertNotIn('and stage1_map[hk].get("tier") != "RED_BLOCK"', sa_src)
 
         # 3) Durable Vision Agent review restoration works cleanly

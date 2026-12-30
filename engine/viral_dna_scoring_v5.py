@@ -474,6 +474,27 @@ def enrich_and_rescore_shop_v5(
         updated_apps,
         cfg,
     )
+    # Persist V5 GPU metrics & DNA into shared video cache so future syncs skip already-analyzed MP4s in 0.00s!
+    try:
+        sc = sa._load_shared_video_cache()
+        dirty = False
+        for a in updated_apps:
+            hk = str(a.get("handle") or "").strip().lower()
+            vids = a.get("videos") or []
+            if hk and vids:
+                rec = dict(sc.get(hk) or {})
+                rec.update({
+                    "creator_oec_id": a.get("creator_oec_id") or rec.get("creator_oec_id", ""),
+                    "videos": vids,
+                    "mcn_name": a.get("mcn_name") or rec.get("mcn_name", ""),
+                    "updated_at_vn": sa._now_vn(),
+                })
+                sc[hk] = rec
+                dirty = True
+        if dirty:
+            sa._save_shared_video_cache(sc)
+    except Exception:
+        pass
     return {"ok": True, "shop_key": shop_key, "applicants": len(updated_apps), "audited_videos": audited_vids, "summary": summary}
 
 

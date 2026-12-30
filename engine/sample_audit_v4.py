@@ -1388,7 +1388,8 @@ def sync_pending_samples(
 
                             prof_res = None
                             for _try in range(2):
-                                prof_res = pg.evaluate(
+                                try:
+                                    prof_res = pg.evaluate(
                                 """async (p) => {
                                     const q = `locale=zh-CN&language=zh-CN&oec_seller_id=${p.shop_id}&user_language=zh-CN&shop_region=VN&aid=4331&app_name=i18n_ecom_alliance`;
                                     const hasCap = () => {
@@ -1454,7 +1455,20 @@ def sync_pending_samples(
                                     return {ok: true, resolved_oid: targetOid, one_call_hit: alreadyHasVids, profile: merged};
                                 }""",
                                 {"shop_id": browser_shop_id, "oid": oid, "handle": hk, "videos_only": bool(cur.get("official_profile_enriched"))},
-                                )
+                                    )
+                                except Exception as _eval_exc:
+                                    # RSI self-heal: recover cleanly if TikTok SPA triggers a mid-loop navigation redirect!
+                                    if "Execution context was destroyed" in str(_eval_exc) or "navigation" in str(_eval_exc).lower():
+                                        try:
+                                            pg.goto(aff_home_url, wait_until="domcontentloaded", timeout=30000)
+                                            pg.wait_for_timeout(1800)
+                                            if is_c:
+                                                gncn.assert_safe_url(pg.url)
+                                        except Exception:
+                                            pass
+                                        prof_res = None
+                                        continue
+                                    raise
                                 if isinstance(prof_res, dict) and (prof_res.get("captcha") or prof_res.get("profile")):
                                     break
                                 time.sleep(1.0)
