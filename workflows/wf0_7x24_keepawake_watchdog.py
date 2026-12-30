@@ -356,8 +356,10 @@ def _run_zero_token_crons(py: str, allowed_jobs: set[str] | None = None) -> list
         # C店 (Góc Nhà Của Nàng) 2x Daily Ops Patrol & 6x Daily Dynamic-Quota A-Creator Wave (0 Ad Touch; live probes refreshed quota!)
         ("wf_c_ops_patrol_2x", [(9, 40), (19, 40)], 15, [py, "-u", str(ROOT / "workflows/wf_c_shop_ops_guard.py"), "--mode", "patrol"], r"wf_c_shop_ops_guard\.py"),
         ("wf_c_a_outreach_4x", [(9, 50), (11, 50), (13, 50), (15, 50), (17, 50), (19, 50)], 15, [py, "-u", str(ROOT / "workflows/wf_c_shop_ops_guard.py"), "--mode", "outreach-wave", "--max-creators", "35"], r"wf_c_shop_ops_guard\.py"),
-        # B店 Daily Quota Contract Auto-Catchup (13:20 / 16:20 / 19:20 VN): auto-launches WF3I high-sales 15%+5% if B-shop < 2,000/day!
-        ("wf3i_b_quota_catchup", [(13, 20), (16, 20), (19, 20)], 15, [py, "-u", str(ROOT / "workflows/wf3i_6sku_poach_and_scale.py"), "--phase", "scale", "--no-c-shop", "--target-total", "2000", "--cdp-port", "9223"], r"wf3i_6sku_poach_and_scale\.py"),
+        # B+C店 Official P0 Zero-CAPTCHA 4,000+4,000 Category-Bundled Outreach & IM Double-Touch (09:05 / 14:15 / 18:15 VN, L0 C-shop 0 Ads!)
+        ("wf3j_p0_bc_4k_outreach", [(9, 5), (14, 15), (18, 15)], 15, [py, "-u", str(ROOT / "workflows/wf3j_p0_4k_category_outreach_and_im.py"), "--shop", "both", "--target-b", "4000", "--target-c", "4000", "--im-top-k", "60"], r"wf3j_p0_4k_category_outreach_and_im\.py"),
+        # B店 Daily Quota Contract Auto-Catchup (13:20 / 16:20 / 19:20 VN): auto-launches WF3I high-sales 15%+5% if B-shop < target!
+        ("wf3i_b_quota_catchup", [(13, 20), (16, 20), (19, 20)], 15, [py, "-u", str(ROOT / "workflows/wf3i_6sku_poach_and_scale.py"), "--phase", "scale", "--no-c-shop", "--target-total", "4000", "--cdp-port", "9223"], r"wf3i_6sku_poach_and_scale\.py"),
         # B店 4-Track Turbo Outreach System (Target 1,800/day Lv.0-4 + Monday 650 Lv.5-8 Golden Sniper, Chrome 9223, 3h CAPTCHA cooldown!)
         # Track 1: 12 hourly half-past waves x 2 batches x 50 = 1,200/day (2x weighted toward #N8/#06/#01B/#04!)
         ("wf3h_b_nosample_15_7", [(h, 30) for h in range(8, 20)], 15, [py, "-u", str(ROOT / "workflows/wf3h_b_nosample_daily_wave.py"), "--max-batches", "2", "--batch-size", "50", "--cdp-port", "9223"], r"wf3h_b_nosample_daily_wave\.py"),

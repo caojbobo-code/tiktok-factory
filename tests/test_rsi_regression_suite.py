@@ -2855,7 +2855,7 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         for k in ("b_shop_outreach", "c_shop_outreach", "d_shop_outreach", "zalo_adds", "video_v2"):
             self.assertIn(k, lanes)
         self.assertFalse(lanes["c_shop_outreach"]["ads_allowed"])
-        self.assertEqual(lanes["b_shop_outreach"]["target"], 2000)
+        self.assertGreaterEqual(lanes["b_shop_outreach"]["target"], 2000)
 
         # 4) WF0 unblocks D-shop & schedules B-shop auto-catchup
         self.assertNotIn("wf3b_jackcao", wf0.OUTREACH_CRON_JOBS)
@@ -3343,6 +3343,80 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         sa_html = (ROOT / "web" / "sample_audit.html").read_text(encoding="utf-8")
         for marker in ("setV6Filter", "v6_video_score_50", "local_grid9_url", "timeline_segments", "WEAK_BOX_WAVER", "selV6Provider", "planAQueuePill"):
             self.assertIn(marker, sa_html)
+
+    def test_92_wf3j_p0_4k_category_outreach_and_im_optimization(self):
+        """2026-12-30 Boss Directive: B/C 4,000+4,000 Category-Bundled Zero-CAPTCHA Official P0 Outreach & IM Optimization:
+        1) Category-First Multi-SKU Bundling maps 601450/600001/600024/lifestyle to 3-6 arrived in-stock SKUs per 1 quota slot.
+        2) Creator sample-propensity scorer prioritizes exact-category active Lv.2-4 short-video KOCs over Lv.0 zero-view shells.
+        3) Strict Mode A Manual Review lock (`is_sample_approval_exempt=False`) & 30-day invite window (`INVITATION_EXPIRY_DAYS==30`).
+        4) Strict L0 C-Shop Anti-Association & Zero-Ads Guard: C-shop products NEVER carry `shop_ads_commission_rate`, and C-shop
+           titles/messages/IM copy NEVER mention Kim Cát / Ads / GMV Max.
+        5) Daily quota contract raised to B=4,000 & C=4,000 with Official P0 API unblocking C-shop without Hubstudio."""
+        import wf3j_p0_4k_category_outreach_and_im as wf3j
+        import daily_quota_contract as dqc
+
+        # 1) Category-first 4-lane structure & 3-6 SKU bundling
+        lane_ids = [ln["lane_id"] for ln in wf3j.CATEGORY_LANES]
+        self.assertEqual(lane_ids, ["beauty_3pack", "home_3pack", "kitchen_3pack", "lifestyle_6pack"])
+        self.assertEqual(wf3j.CATEGORY_LANES[0]["category_ids"], ["601450"])
+        self.assertEqual(len(wf3j.CATEGORY_LANES[0]["sku_codes"]), 3)
+        self.assertEqual(len(wf3j.CATEGORY_LANES[3]["sku_codes"]), 6)
+        self.assertEqual(wf3j.INVITATION_EXPIRY_DAYS, 30)
+
+        # 2) Sample-propensity scoring prefers exact-category active Lv.3-4 short-video creator over Lv.0 dead account
+        hot_koc = {
+            "creator_level": 3,
+            "avg_ec_video_view_count": 1200,
+            "follower_count": 8500,
+            "category_ids": ["601450"],
+            "video_gmv": {"amount": "450.0", "currency": "USD"},
+        }
+        dead_shell = {
+            "creator_level": 0,
+            "avg_ec_video_view_count": 0,
+            "follower_count": 120,
+            "category_ids": ["999999"],
+            "video_gmv": {"amount": "0", "currency": "USD"},
+        }
+        self.assertGreater(
+            wf3j.score_creator_sample_propensity(hot_koc, ["601450"]),
+            wf3j.score_creator_sample_propensity(dead_shell, ["601450"]) + 80.0,
+        )
+
+        # 3) Copy length caps, B-shop Ads boost vs C-shop STRICT L0 zero-ads & anti-association!
+        for lane in wf3j.CATEGORY_LANES:
+            bt, bm = wf3j.build_invitation_copy("b_shop", lane["lane_id"], batch_seq=7)
+            ct, cm = wf3j.build_invitation_copy("c_shop", lane["lane_id"], batch_seq=7)
+            self.assertLessEqual(len(bt), 30)
+            self.assertLessEqual(len(bm), 495)
+            self.assertLessEqual(len(ct), 30)
+            self.assertLessEqual(len(cm), 495)
+            self.assertIn("0Đ", bm)
+            self.assertIn("0Đ", cm)
+            cim = wf3j.build_im_double_touch_text("c_shop", "testkoc", lane["lane_id"])
+            for bad in wf3j.C_SHOP_FORBIDDEN_WORDS:
+                self.assertNotIn(bad, (ct + " " + cm + " " + cim).lower())
+
+            # Product commission payload: B-shop includes 5% Ads; C-shop STRICTLY omits shop_ads_commission_rate!
+            bp = wf3j.build_product_list_payload("b_shop", lane["sku_codes"], std_comm_pct=15, ads_comm_pct=5)
+            cp = wf3j.build_product_list_payload("c_shop", lane["sku_codes"], std_comm_pct=15, ads_comm_pct=5)
+            self.assertTrue(all(x.get("shop_ads_commission_rate") == 500 for x in bp))
+            self.assertTrue(all("shop_ads_commission_rate" not in x for x in cp))
+
+        # 4) Mode A manual sample review hard lock & Official P0 endpoints
+        src = (ROOT / "workflows" / "wf3j_p0_4k_category_outreach_and_im.py").read_text(encoding="utf-8")
+        self.assertIn('"is_sample_approval_exempt": False', src)
+        self.assertIn("/affiliate_seller/202508/target_collaborations", src)
+        self.assertIn("/affiliate_seller/202508/marketplace_creators/search", src)
+        self.assertIn("/affiliate_seller/202508/conversations", src)
+        self.assertIn("PRODUCT_CARD", src)
+
+        # 5) Daily Quota Contract upgraded to 4,000 + 4,000 & scheduled in WF0
+        contract = dqc.load_contract()
+        self.assertEqual(contract["shops"]["b_shop"]["daily_outreach_target"], 4000)
+        self.assertEqual(contract["shops"]["c_shop"]["daily_outreach_target"], 4000)
+        self.assertFalse(contract["shops"]["c_shop"]["ads_allowed"])
+        self.assertIn("wf3j_p0_bc_4k_outreach", (ROOT / "workflows" / "wf0_7x24_keepawake_watchdog.py").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

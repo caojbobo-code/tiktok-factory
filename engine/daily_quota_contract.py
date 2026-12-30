@@ -138,8 +138,21 @@ def _count_b_shop_outreach_today(today_vn: str) -> dict[str, Any]:
                 wf3h_cnt += cnt
                 total += cnt
 
+    # Also capture WF3J Official P0 Zero-CAPTCHA batches (deduped by invitation_id)
+    wf3j_st = _load_json(CFG / "wf3j_p0_outreach_state.json", {}) or {}
+    wf3j_cnt = 0
+    if wf3j_st.get("date_vn") == today_vn:
+        for b in (((wf3j_st.get("shops") or {}).get("b_shop") or {}).get("batches") or []):
+            iid = str(b.get("invitation_id") or "")
+            cnt = int(b.get("sent_cnt") or 0)
+            if cnt > 0 and (not iid or iid not in seen_inv_ids):
+                if iid:
+                    seen_inv_ids.add(iid)
+                wf3j_cnt += cnt
+                total += cnt
+
     # Also capture any Extension v2 / manual turbo batches recorded directly into wf3_outreach_ledger.json
-    for b in (ledger.get("batches") or [])[-200:]:
+    for b in (ledger.get("batches") or [])[-300:]:
         ts = str(b.get("sent_at") or "")
         if not ts.startswith(today_vn):
             continue
@@ -155,6 +168,7 @@ def _count_b_shop_outreach_today(today_vn: str) -> dict[str, Any]:
         "today_sent": total,
         "wf3i_today": wf3i_cnt,
         "wf3h_today": wf3h_cnt,
+        "wf3j_today": wf3j_cnt,
         "unique_batches_today": len(seen_inv_ids),
         "captcha_cooldown_min": cd_rem_min,
         "captcha_streak": int(wf3h_st.get("captcha_streak") or 0) if wf3h_st.get("captcha_streak_day") == today_vn else 0,
@@ -165,17 +179,34 @@ def _count_b_shop_outreach_today(today_vn: str) -> dict[str, Any]:
 def _count_c_shop_outreach_today(today_vn: str) -> dict[str, Any]:
     c_ledger = _load_json(CFG / "gncn_outreach_ledger.json", {}) or {}
     c_ops = _load_json(CFG / "c_shop_ops_state.json", {}) or {}
+    wf3j_st = _load_json(CFG / "wf3j_p0_outreach_state.json", {}) or {}
+    seen_c_ids: set[str] = set()
     today_cnt = 0
+    if wf3j_st.get("date_vn") == today_vn:
+        for b in (((wf3j_st.get("shops") or {}).get("c_shop") or {}).get("batches") or []):
+            iid = str(b.get("invitation_id") or "")
+            cnt = int(b.get("sent_cnt") or 0)
+            if cnt > 0 and (not iid or iid not in seen_c_ids):
+                if iid:
+                    seen_c_ids.add(iid)
+                today_cnt += cnt
     for b in (c_ledger.get("target_batches") or []):
         ts = str(b.get("ts") or b.get("ts_vn") or b.get("sent_at") or "")
-        if today_vn in ts and (b.get("sent") or b.get("invitation_id")):
+        iid = str(b.get("invitation_id") or "")
+        if today_vn in ts and (b.get("sent") or iid):
+            if iid and iid in seen_c_ids:
+                continue
+            if iid:
+                seen_c_ids.add(iid)
             today_cnt += int(b.get("sent_cnt") or b.get("count") or len(b.get("handles") or []))
     live_q = c_ops.get("live_quota") or {}
     hub_online, hub_port = detect_hubstudio_online()
+    p0_ready = (CFG / "c_shop_api_secrets.json").exists()
     return {
         "today_sent": today_cnt,
         "hubstudio_online": hub_online,
         "hubstudio_port": hub_port,
+        "p0_api_ready": p0_ready,
         "live_quota": live_q,
         "last_outreach": c_ops.get("last_outreach") or {},
         "cumulative_ledger_handles": len(c_ledger.get("invited_handles") or []),
@@ -307,18 +338,21 @@ def get_daily_contract_progress() -> dict[str, Any]:
     else:
         b_status = "IN_PROGRESS"
 
-    # C-shop dynamic target: if live_quota has rem_total, cap target to available quota; if Hubstudio closed, flag clearly!
+    # C-shop dynamic target: Official P0 API (6mchau0c91n69) unlocks ZERO-CAPTCHA outreach even without Hubstudio!
     c_live_q = c_act.get("live_quota") or {}
-    c_tgt = int(c_cfg.get("daily_outreach_target") or 200)
-    if not c_act["hubstudio_online"]:
+    c_tgt = int(c_cfg.get("daily_outreach_target") or 4000)
+    if c_act["today_sent"] >= c_tgt:
+        c_status = "DONE"
+        c_note = "今日 C 店 P0 官方建联达标 (0滑块·0广告)"
+    elif c_act.get("p0_api_ready"):
+        c_status = "READY_TO_RUN"
+        c_note = "官方 P0 API (6mchau0c91n69) 0滑块直连就绪 (无需开 Hubstudio · L0 0广告)"
+    elif not c_act["hubstudio_online"]:
         c_status = "BLOCKED_HUBSTUDIO_CLOSED"
         c_note = "Hubstudio 新建环境2 未开启，无法实时探测 C 店刷新额度；打开后自动探测并建联（L0 0广告）"
     elif c_live_q and not c_live_q.get("is_unlimited") and int(c_live_q.get("rem_total", 1)) == 0:
         c_status = "QUOTA_EXHAUSTED_LIVE"
         c_note = f"实时探测额度已满 ({c_live_q.get('used_num')}/{c_live_q.get('max_quota')})，等待平台刷新"
-    elif c_act["today_sent"] >= c_tgt:
-        c_status = "DONE"
-        c_note = "今日 C 店建联达标"
     else:
         c_status = "READY_TO_RUN"
         c_note = f"Hubstudio 在线 (:{c_act['hubstudio_port']}) · 动态探测额度中"
@@ -345,7 +379,7 @@ def get_daily_contract_progress() -> dict[str, Any]:
                 "remaining": b_rem,
                 "pct": min(100, int(round(100.0 * b_act["today_sent"] / max(1, b_tgt)))),
                 "status": b_status,
-                "detail": f"WF3I={b_act['wf3i_today']} · WF3H={b_act['wf3h_today']} · 批次={b_act['unique_batches_today']}",
+                "detail": f"WF3J(P0)={b_act.get('wf3j_today',0)} · WF3I={b_act['wf3i_today']} · WF3H={b_act['wf3h_today']} · 批次={b_act['unique_batches_today']}",
                 "captcha_cooldown_min": b_act["captcha_cooldown_min"],
                 "captcha_note": b_act["captcha_note"],
             },
