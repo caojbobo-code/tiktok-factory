@@ -346,6 +346,8 @@ def _run_zero_token_crons(py: str, allowed_jobs: set[str] | None = None) -> list
         ("wf3b_jackcao", [(10, 0), (13, 0), (16, 0), (19, 0)], 15, [py, "-u", str(ROOT / "workflows/wf3b_jackcao_outreach.py"), "--cdp-port", "9224"], r"wf3b_jackcao_outreach\.py"),
         # D店 (jackcao) Daily 5-SKU 100%-Matched Home Supplies S+ Blue-Ocean Scout (starts 2026-12-25, 09:20 VN daily)
         ("wf_d_shop_daily5_home", [(9, 20)], 15, [py, "-u", str(ROOT / "workflows/wf_d_shop_daily5_home_scout.py"), "--count", "5", "--cdp-port", "9224"], r"wf_d_shop_daily5_home_scout\.py"),
+        # Official TikTok 202511 Bestselling 1D/7D/30D Black-Horse Radar x FastMoss Dual-Engine Scout (09:00 & 16:00 VN daily, 0 CAPTCHA official core!)
+        ("wf22e_official_x_fastmoss", [(9, 0), (16, 0)], 15, [py, "-u", str(ROOT / "workflows/wf22e_official_bestselling_x_fastmoss.py"), "--enrich-fastmoss", "12", "--cdp-port", "9222"], r"wf22e_official_bestselling_x_fastmoss\.py"),
         # FastMoss Vietnam 5-Wave Daily Blue-Ocean Product Scouting (09:15 / 11:15 / 13:15 / 15:15 / 17:15 VN) + 18:45 Summary
         ("wf22b_fastmoss_w1", [(9, 15)], 15, [py, "-u", str(ROOT / "workflows/wf22b_fastmoss_blueocean_5wave.py"), "--wave", "1", "--cdp-port", "9222"], r"wf22b_fastmoss_blueocean_5wave\.py"),
         ("wf22b_fastmoss_w2", [(11, 15)], 15, [py, "-u", str(ROOT / "workflows/wf22b_fastmoss_blueocean_5wave.py"), "--wave", "2", "--cdp-port", "9222"], r"wf22b_fastmoss_blueocean_5wave\.py"),

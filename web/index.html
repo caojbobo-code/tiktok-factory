@@ -679,9 +679,34 @@
         <pre id="suiteM5Log" style="display:none;margin-top:8px;padding:8px;background:#020617;border:1px solid var(--border);border-radius:8px;font-size:11px;color:#99f6e4;max-height:130px;overflow:auto;white-space:pre-wrap"></pre>
       </div>
 
-      <!-- MODULE 6: D-SHOP LIGHT-ASSET TESTER + ZALO CRM -->
+      <!-- MODULE 6: D-SHOP LIGHT-ASSET TESTER + ZALO CRM + OFFICIAL 202511 x FASTMOSS SCOUT RADAR -->
       <div class="suite-pane" id="suite-pane-m6_dshop_zalo">
         <div class="suite-grid2" id="suiteM6Grid"></div>
+        <div id="scoutRadarPanel" style="margin-top:10px;border:1px solid var(--border);border-radius:9px;background:#090d16;padding:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <div style="font-weight:700;color:#fcd34d">🎯 官方 202511 爆款黑马雷达 × FastMoss 蓝海选品台 <span id="scoutRadarMeta" style="font-weight:400;font-size:11px;color:#94a3b8;margin-left:6px">加载中...</span></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="suite-btn-xs ok" onclick="refreshScoutRadar(0)">⚡ 8秒刷新官方202511榜 (0滑块)</button>
+              <button class="suite-btn-xs" onclick="refreshScoutRadar(12)">🔎 官方+FastMoss精查Top12</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto;max-height:360px;overflow-y:auto">
+            <table style="width:100%;border-collapse:collapse;font-size:11.5px;text-align:left">
+              <thead>
+                <tr style="border-bottom:1px solid var(--border);color:#94a3b8;background:rgba(255,255,255,.02)">
+                  <th style="padding:6px">等级/分</th>
+                  <th style="padding:6px">落店路由</th>
+                  <th style="padding:6px">类目</th>
+                  <th style="padding:6px">1D/7D/30D</th>
+                  <th style="padding:6px">官方7D GMV</th>
+                  <th style="padding:6px">FastMoss 价/达人/佣</th>
+                  <th style="padding:6px">黑马与蓝海信号 / 商品名称</th>
+                </tr>
+              </thead>
+              <tbody id="scoutRadarBody"><tr><td colspan="7" style="padding:10px;color:#94a3b8">加载官方 202511 选品雷达中...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
       </div>
 
       <!-- MODULE 7: C-SHOP OFFICIAL P0 (OMS + SHOPPABLE VIDEO) & P2 (VIDEO PUBLISHER) · ZERO ADS -->
@@ -2465,6 +2490,66 @@ async function saveUrls(silent = false) {
   }
 }
 
+async function loadScoutRadar(force=false) {
+  const tb = document.getElementById("scoutRadarBody");
+  const meta = document.getElementById("scoutRadarMeta");
+  if (!tb) return;
+  try {
+    const r = await fetch("/api/ops_suite/scout_radar" + (force ? "?force=1" : ""));
+    const d = await r.json();
+    if (!d || !d.ok) {
+      if (meta) meta.textContent = "等待首轮扫描";
+      return;
+    }
+    if (meta) {
+      meta.textContent = `日期 ${d.date||"--"} · 扫描 ${d.unique_products_scanned||0} 品 → 轻小过筛 ${d.qualified_count||0} 款 (D店家居 ${d.d_shop_home_count||0} · B/C ${d.bc_shop_count||0}) · FastMoss精补 ${d.fastmoss_enriched_count||0} 款 · 视频库 ${d.viral_videos_indexed||0} 条`;
+    }
+    const rows = (d.candidates || []).slice(0, 20);
+    if (!rows.length) {
+      tb.innerHTML = `<tr><td colspan="7" style="padding:10px;color:#94a3b8">暂无候选品，请点击右上角刷新</td></tr>`;
+      return;
+    }
+    tb.innerHTML = rows.map(c => {
+      const r1 = c.rank_1d ? `#${c.rank_1d}` : "-";
+      const r7 = c.rank_7d ? `#${c.rank_7d}` : "-";
+      const r30 = c.rank_30d ? `#${c.rank_30d}` : "新";
+      const gmvM = ((c.gmv_7d_mid_vnd || c.gmv_1d_mid_vnd || 0) / 1e6).toFixed(0);
+      const fm = c.fastmoss || {};
+      const fmTxt = fm.enriched
+        ? `${Math.round((fm.price_vnd||0)/1000)}K₫ / ${fm.creators||0}达人 / ${fm.commission_pct||0}%`
+        : `<span style="color:#64748b">待点查</span>`;
+      const tags = [...(c.surge_tags||[]), ...(c.fastmoss_tags||[])].slice(0, 4).join(" ");
+      const routeCls = c.category_id === "600001" ? "ok" : "warn";
+      return `<tr style="border-bottom:1px solid rgba(255,255,255,.05)">
+        <td style="padding:6px;white-space:nowrap"><b>${escapeHtml(c.grade||"")}</b> <span style="color:#38bdf8">${c.dual_score||c.official_score}</span></td>
+        <td style="padding:6px;white-space:nowrap"><span class="suite-pill ${routeCls}">${escapeHtml(c.target_shop_route||"")}</span></td>
+        <td style="padding:6px;white-space:nowrap">${escapeHtml(c.category_zh||"")}</td>
+        <td style="padding:6px;font-family:Consolas,monospace;white-space:nowrap">${r1}/${r7}/${r30}</td>
+        <td style="padding:6px;font-family:Consolas,monospace;white-space:nowrap">${gmvM}M₫ · ⭐${c.rating||"-"}</td>
+        <td style="padding:6px;white-space:nowrap">${fmTxt}</td>
+        <td style="padding:6px"><div style="font-size:10.5px;color:#fcd34d">${escapeHtml(tags)}</div><a href="${escapeHtml(c.fastmoss_url||"#")}" target="_blank" style="color:#e2e8f0;text-decoration:none">${escapeHtml((c.name||"").slice(0,62))} ↗</a></td>
+      </tr>`;
+    }).join("");
+  } catch (e) {
+    if (meta) meta.textContent = "加载失败";
+  }
+}
+async function refreshScoutRadar(enrichN) {
+  const meta = document.getElementById("scoutRadarMeta");
+  if (meta) meta.textContent = enrichN > 0 ? `正在跑官方202511 + FastMoss精查Top${enrichN}...` : "正在极速刷新官方202511榜单(约8秒)...";
+  try {
+    const r = await fetch("/api/ops_suite/scout_radar/run", {
+      method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({enrich_fastmoss: enrichN})
+    });
+    const d = await r.json();
+    if (d && d.ok) await loadScoutRadar(false);
+    else if (meta) meta.textContent = "刷新失败: " + (d && d.error || "");
+  } catch (e) {
+    if (meta) meta.textContent = "刷新异常: " + e;
+  }
+}
+
 async function importFastMoss() {
   const f = document.getElementById("fmFile").files[0];
   if (!f) return alert("请先选择 FastMoss 导出的 .csv / .xlsx / .txt 文件");
@@ -2683,6 +2768,7 @@ async function loadOpsSuite(forceRefresh = false) {
         </div>
       </div>
     `;
+    loadScoutRadar(false);
 
     // ---- Module 7: C-Shop Official P0 (OMS + Shoppable Video) & P2 (Video Publisher) · ZERO ADS ----
     const capi = ov.c_shop_api || {};

@@ -1064,6 +1064,17 @@ class FactoryHandler(BaseHTTPRequestHandler):
                 d_api = _load_cached_mod("d_shop_official_api", ENGINE_DIR / "d_shop_official_api.py")
                 self._send_json(d_api.load_cached_d_shop_dashboard(max_age_s=180, force_refresh=force_ref))
                 return
+            if path == "/api/ops_suite/scout_radar":
+                radar_p = ROOT / "config" / "wf22e_official_x_fastmoss_latest.json"
+                if force_ref or not radar_p.exists():
+                    wf22e = _load_cached_mod("wf22e_official_bestselling_x_fastmoss", ROOT / "workflows" / "wf22e_official_bestselling_x_fastmoss.py")
+                    self._send_json(wf22e.run_dual_scout(enrich_fastmoss=0))
+                    return
+                try:
+                    self._send_json(json.loads(radar_p.read_text(encoding="utf-8-sig")))
+                except Exception as exc:
+                    self._send_json({"ok": False, "error": str(exc)}, 500)
+                return
             self._send_json({"ok": False, "error": f"Unknown ops_suite GET path: {path}"}, 404)
             return
 
@@ -1415,6 +1426,12 @@ class FactoryHandler(BaseHTTPRequestHandler):
                         return
                     res = d_api.get_d_shop_shipping_document(pkg_id)
                     self._send_json(res, 200 if res.get("ok") else 400)
+                    return
+                if path == "/api/ops_suite/scout_radar/run":
+                    enrich_n = max(0, min(20, int(body.get("enrich_fastmoss") or 0)))
+                    wf22e = _load_cached_mod("wf22e_official_bestselling_x_fastmoss", ROOT / "workflows" / "wf22e_official_bestselling_x_fastmoss.py")
+                    res = wf22e.run_dual_scout(enrich_fastmoss=enrich_n)
+                    self._send_json(res, 200 if res.get("ok") else 500)
                     return
                 self._send_json({"ok": False, "error": f"Unknown ops_suite POST path: {path}"}, 404)
                 return

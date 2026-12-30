@@ -3451,6 +3451,54 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertFalse(contract["shops"]["c_shop"]["ads_allowed"])
         self.assertIn("wf3j_p0_bc_4k_outreach", (ROOT / "workflows" / "wf0_7x24_keepawake_watchdog.py").read_text(encoding="utf-8"))
 
+    def test_93_wf22e_official_bestselling_x_fastmoss_radar(self):
+        """2026-12-30 Boss Directive ('开干'): Official TikTok 202511 Bestselling 1D/7D/30D Black-Horse Radar x FastMoss Dual Scout:
+        1) Parses official GMV ranges accurately & filters out Mall brands, heavy cartons, liquids/cosmetics, electronics, and <4.5 rating junk.
+        2) Black-horse surge scorer rewards 30D-absent brand-new 1D/7D entrants + official viral video overlap over live-only items.
+        3) Dual-Engine score fuses Official 60% + FastMoss Blue-Ocean 40% (sweet-spot 45K-160K VND & <=25 creators -> S+).
+        4) Wired into :8788 (`/api/ops_suite/scout_radar`), `web/index.html`, and `wf0_7x24_keepawake_watchdog.py`."""
+        import wf22e_official_bestselling_x_fastmoss as wf22e
+
+        # 1) GMV parsing & strict light-goods DNA filtering
+        lo, hi, mid = wf22e.parse_gmv_range_mid_vnd("VND100000000.00~VND300000000.00")
+        self.assertEqual((lo, hi, mid), (100_000_000.0, 300_000_000.0, 200_000_000.0))
+        self.assertFalse(wf22e.is_light_goods_eligible("iPhone 18 Pro Max 256GB", "ShopDunk Store", 4.9)[0])
+        self.assertFalse(wf22e.is_light_goods_eligible("Combo 10 bịch giấy treo 1 thùng", "Caipiao Store", 4.8)[0])
+        self.assertFalse(wf22e.is_light_goods_eligible("Combo móc dán tường siêu chắc", "Gia Dụng Xinh", 4.2)[0])
+        self.assertTrue(wf22e.is_light_goods_eligible("Combo 20 Móc Dán Tường Trong Suốt Siêu Dính Chống Nước", "Kho Gia Dụng Miền Nam", 4.8)[0])
+
+        # 2) Black-horse surge + viral video overlap beats live-only stagnant item
+        bh = wf22e.score_official_black_horse({
+            "name": "Combo 20 Móc Dán Tường Trong Suốt Siêu Dính",
+            "rank_1d": 12, "rank_7d": 18, "rank_30d": None,
+            "gmv_7d_mid_vnd": 350_000_000, "rating": 4.85,
+            "viral_video_hits": [{"video_id": "123", "views": 500000}], "live_hits": 0,
+        })
+        stale_live = wf22e.score_official_black_horse({
+            "name": "Vật dụng bình thường",
+            "rank_1d": 90, "rank_7d": 88, "rank_30d": 40,
+            "gmv_7d_mid_vnd": 10_000_000, "rating": 4.5,
+            "viral_video_hits": [], "live_hits": 1,
+        })
+        self.assertGreater(bh["official_score"], 85.0)
+        self.assertGreater(bh["official_score"], stale_live["official_score"] + 40.0)
+        self.assertIn("🔥30天新进黑马", bh["surge_tags"])
+        self.assertIn("🎬官方爆款视频实证", bh["surge_tags"])
+
+        # 3) Dual-engine score fusion (Official + FastMoss Blue-Ocean <=25 creators & 89K price -> S+)
+        dual, grade, fm_tags = wf22e.compute_dual_score(bh["official_score"], {
+            "enriched": True, "price_vnd": 89000, "creators": 14, "sold_7d": 1800,
+            "commission_pct": 12.0, "video_share_pct": 65.0,
+        })
+        self.assertEqual(grade, "S+")
+        self.assertGreaterEqual(dual, 90.0)
+        self.assertTrue(any("极蓝海" in t for t in fm_tags))
+
+        # 4) Web API, Dashboard UI, and WF0 daily cron wiring
+        self.assertIn("/api/ops_suite/scout_radar", (ROOT / "web" / "app.py").read_text(encoding="utf-8"))
+        self.assertIn("scoutRadarPanel", (ROOT / "web" / "index.html").read_text(encoding="utf-8"))
+        self.assertIn("wf22e_official_x_fastmoss", (ROOT / "workflows" / "wf0_7x24_keepawake_watchdog.py").read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
