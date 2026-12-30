@@ -620,17 +620,22 @@ def main() -> int:
             main_paths.append(out_m4)
             out_m5 = img_dir / "main_05.jpg"
             # Use clean text-free studio photo where physically 100% locked (#N8, #14, #07), otherwise uncropped contain!
-            clean_tf = {
-                "#N8": pdir / "raw_base" / "base_01_hero.jpg",
-                "#14": pdir / "raw_base" / "base_04_bundle10.jpg",
-                "#07": pdir / "raw_base" / "base_01_hero.jpg",
-            }.get(cfg["code"])
-            if clean_tf and clean_tf.exists():
-                combo_src = clean_tf
-                combo_tf = True
-            else:
-                combo_src = plates[0]
+            # For #07 peeler, use 1:1 anchored 1-piece (base_01_hero.jpg) & 2-piece combo (base_03_combo2.jpg) — NEVER old solid-handle image!
+            if cfg["code"] == "#07" and (pdir / "raw_base" / "base_03_combo2.jpg").exists():
+                combo_src = pdir / "raw_base" / "base_03_combo2.jpg"
                 combo_tf = False
+            else:
+                clean_tf = {
+                    "#N8": pdir / "raw_base" / "base_01_hero.jpg",
+                    "#14": pdir / "raw_base" / "base_04_bundle10.jpg",
+                    "#07": pdir / "raw_base" / "base_01_hero.jpg",
+                }.get(cfg["code"])
+                if clean_tf and clean_tf.exists():
+                    combo_src = clean_tf
+                    combo_tf = True
+                else:
+                    combo_src = plates[0]
+                    combo_tf = False
             render_main05_combo(cfg, combo_src, out_m5, is_textfree=combo_tf)
             main_paths.append(out_m5)
             detail_plates = [plates[0], plates[1], plates[2], combo_src]
@@ -651,7 +656,9 @@ def main() -> int:
         }.get(cfg["code"])
         for idx, s in enumerate(cfg["skus"], 1):
             out_s = sku_dir / f"sku_0{idx}.jpg"
-            if clean_sku_photo and clean_sku_photo.exists():
+            if cfg["code"] == "#07" and ("Combo 2" in s["label"] or "2 Chiếc" in s["label"]) and (pdir / "raw_base" / "base_03_combo2.jpg").exists():
+                src_plate, is_tf = pdir / "raw_base" / "base_03_combo2.jpg", True
+            elif clean_sku_photo and clean_sku_photo.exists():
                 src_plate, is_tf = clean_sku_photo, True
             elif len(plates) >= 4 and s["is_hero"] and cfg["code"] == "#01B":
                 src_plate, is_tf = plates[3], False
