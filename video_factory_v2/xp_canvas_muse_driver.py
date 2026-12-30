@@ -171,10 +171,11 @@ class XpCanvasClient:
 
     def ensure_muse_ready(
         self,
-        wait_per_account_s: int = 32,
+        wait_per_account_s: int = 55,
         *,
         exclude_ids: set[str] | None = None,
         prefer_id: str | None = None,
+        strict_prefer: bool = False,
     ) -> dict[str, Any]:
         st = self.get("/api/status")
         w = st["web"]
@@ -194,17 +195,18 @@ class XpCanvasClient:
         accounts = w.get("accounts") or []
         ordered: list[dict[str, Any]] = []
         seen: set[str] = set()
-        for target_id in ([prefer_id] if prefer_id else []) + [cur]:
+        for target_id in ([prefer_id] if prefer_id else []) + ([] if strict_prefer else [cur]):
             for a in accounts:
                 aid = a.get("id")
                 if aid == target_id and aid not in seen and aid not in excl and a.get("configured") and not a.get("exhaustedAt"):
                     ordered.append(a)
                     seen.add(aid)
-        for a in accounts:
-            aid = a.get("id")
-            if aid not in seen and aid not in excl and a.get("configured") and not a.get("exhaustedAt"):
-                ordered.append(a)
-                seen.add(aid)
+        if not strict_prefer:
+            for a in accounts:
+                aid = a.get("id")
+                if aid not in seen and aid not in excl and a.get("configured") and not a.get("exhaustedAt"):
+                    ordered.append(a)
+                    seen.add(aid)
 
         for acc in ordered:
             aid = acc["id"]
