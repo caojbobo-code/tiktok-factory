@@ -382,10 +382,25 @@ class XpCanvasClient:
                 print(f"[xpCanvas] ALL {done_cnt}/{len(job_ids)} Muse jobs DONE!", flush=True)
                 return results
 
-            # Auto-heal connector if a job is stuck unclaimed in `waiting` (`issued=False`, zero spend!) >40s,
-            # or if headless Chrome dropped offline >25s mid-batch.
+            # Auto-heal connector if a job is stuck unclaimed in `waiting` (`issued=False`, zero spend!) >45s,
+            # OR stuck in `running` (`phase=='sent'`) >360s (e.g. Muse replied `model_overloaded` without card).
             act_id = w.get("active")
             act_job = jobs_by_id.get(act_id) if act_id else None
+            if (
+                act_id
+                and w.get("phase") == "sent"
+                and act_job
+                and act_job.get("state") == "running"
+                and (time.time() - float(act_job.get("sentAt") or act_job.get("updated") or act_job.get("time") or 0) / 1000.0) >= 360.0
+            ):
+                print(f"[xpCanvas] Active job {act_id[:8]} stuck in 'running' >360s (likely Muse model_overloaded) -> detaching cleanly!", flush=True)
+                try:
+                    self.post_json("/api/detach", {"id": act_id})
+                except Exception:
+                    pass
+                time.sleep(2.0)
+                continue
+
             if (
                 act_id
                 and w.get("phase") == "waiting"
