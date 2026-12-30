@@ -86,9 +86,9 @@ def build_audit_sheet_for_video(mp4_path: Path, ref_jpg: Path, truth: dict, out_
 
     masked_frames: list[tuple[float, Image.Image]] = []
     for i, ts in enumerate(times, 1):
-        fp = tmp_dir / f"f{i}.jpg"
+        fp = tmp_dir / f"f{i}.png"
         subprocess.run(
-            [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(mp4_path), "-ss", f"{ts:.2f}", "-frames:v", "1", "-q:v", "2", str(fp)],
+            [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(mp4_path), "-ss", f"{ts:.2f}", "-frames:v", "1", str(fp)],
             capture_output=True,
         )
         if fp.exists():
@@ -152,9 +152,9 @@ def build_first3s_3fps_sheet(mp4_path: Path, ref_jpg: Path, truth: dict, out_jpg
     frames: list[tuple[float, Image.Image]] = []
     for i, ts in enumerate(FIRST3S_3FPS_TIMESTAMPS, 1):
         eff_ts = min(ts, max(0.0, dur - 0.05))
-        fp = tmp_dir / f"s{i}.jpg"
+        fp = tmp_dir / f"s{i}.png"
         subprocess.run(
-            [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(mp4_path), "-ss", f"{eff_ts:.2f}", "-frames:v", "1", "-q:v", "2", str(fp)],
+            [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(mp4_path), "-ss", f"{eff_ts:.2f}", "-frames:v", "1", str(fp)],
             capture_output=True,
         )
         if fp.exists():
@@ -260,9 +260,9 @@ def build_boss_3pilot_grid(sku: str, mp4s: list[Path], out_jpg: Path) -> Path:
         tmp_dir.mkdir(parents=True, exist_ok=True)
         x = label_w
         for idx, ts in enumerate([0.8, round(dur * 0.45, 2), round(max(dur - 1.2, dur * 0.85), 2)], 1):
-            fp = tmp_dir / f"b{idx}.jpg"
+            fp = tmp_dir / f"b{idx}.png"
             subprocess.run(
-                [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{ts:.2f}", "-i", str(mp4), "-frames:v", "1", "-q:v", "2", str(fp)],
+                [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{ts:.2f}", "-i", str(mp4), "-frames:v", "1", str(fp)],
                 capture_output=True,
             )
             if fp.exists():

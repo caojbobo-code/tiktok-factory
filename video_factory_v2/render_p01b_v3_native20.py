@@ -387,7 +387,7 @@ def build_specs() -> list[dict]:
                 {
                     "beat": 3, "max_dur": 5.2,
                     "spoken_vi": "Rẻ mà siêu hữu ích, mình gắn link combo hai ba miếng ở góc trái cho mấy bà đặt chung nha!",
-                    "clips": [(_s("V293_S05"), 0.0)],
+                    "clips": [(_s("V293_S05"), 0.0), (_s("V408_S03"), 0.0)],
                     "overlays": [],
                 },
             ],

@@ -189,9 +189,13 @@ def build_realtime_relay(clips: list[tuple[Path, float]], target_dur: float, out
                 str(part_p),
             ]
         else:
-            pts = min(1.0 / 0.88, alloc / max(0.4, d_av))
+            pts = min(1.0 / 0.84, alloc / max(0.4, d_av))
             vspeed = round(1.0 / pts, 2)
-            vf = f"setpts={pts:.4f}*PTS,trim=0:{alloc:.3f},setpts=PTS-STARTPTS,scale={OUT_W}:{OUT_H}:force_original_aspect_ratio=increase,crop={OUT_W}:{OUT_H},fps={OUT_FPS}"
+            vf = (
+                f"setpts={pts:.4f}*PTS,"
+                f"scale={OUT_W}:{OUT_H}:force_original_aspect_ratio=increase,crop={OUT_W}:{OUT_H},fps={OUT_FPS},"
+                f"tpad=stop_mode=clone:stop_duration=4,trim=0:{alloc:.3f},setpts=PTS-STARTPTS"
+            )
             cmd = [
                 FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
                 "-ss", f"{ts:.3f}", "-i", str(p),
