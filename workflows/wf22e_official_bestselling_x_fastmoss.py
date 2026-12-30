@@ -277,6 +277,54 @@ def score_official_black_horse(rec: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def parse_fastmoss_channel_splits(dom_text: str) -> dict[str, float]:
+    """Extract Vietnam FastMoss channel distribution metrics mandated by Boss (2026-12-30):
+    短视频占比 (video_share_pct), 商品卡占比 (product_card_share_pct), 直播占比 (live_share_pct),
+    达人成交占比 (affiliate_share_pct), and 广告投放占比 (ad_traffic_pct)."""
+    text = re.sub(r"\s+", " ", str(dom_text or "")).strip()
+    out: dict[str, float] = {
+        "video_share_pct": 0.0,
+        "product_card_share_pct": 0.0,
+        "live_share_pct": 0.0,
+        "affiliate_share_pct": 0.0,
+        "ad_traffic_pct": 0.0,
+    }
+    if not text:
+        return out
+
+    def _grab(patterns: list[str]) -> float:
+        for pat in patterns:
+            m = re.search(pat, text)
+            if m:
+                try:
+                    return round(float(m.group(1)), 2)
+                except Exception:
+                    pass
+        return 0.0
+
+    out["video_share_pct"] = _grab([
+        r"成交占比.{0,140}?视频\s*\|?\s*(\d+(?:\.\d+)?)\s*%",
+        r"(?:短视频占比|视频占比|视频销量占比)\s*[:：|]?\s*(\d+(?:\.\d+)?)\s*%",
+    ])
+    out["live_share_pct"] = _grab([
+        r"成交占比.{0,220}?直播\s*\|?\s*(\d+(?:\.\d+)?)\s*%",
+        r"(?:直播占比|直播销量占比)\s*[:：|]?\s*(\d+(?:\.\d+)?)\s*%",
+    ])
+    out["product_card_share_pct"] = _grab([
+        r"商品卡\s*\|?\s*(\d+(?:\.\d+)?)\s*%",
+        r"(?:商品卡占比|商品卡销量占比)\s*[:：|]?\s*(\d+(?:\.\d+)?)\s*%",
+    ])
+    out["affiliate_share_pct"] = _grab([
+        r"达人带货\s*\|?\s*(\d+(?:\.\d+)?)\s*%",
+        r"(?:达人占比|达人成交占比)\s*[:：|]?\s*(\d+(?:\.\d+)?)\s*%",
+    ])
+    out["ad_traffic_pct"] = _grab([
+        r"广告投放（视频）\s*\|?\s*(\d+(?:\.\d+)?)\s*%",
+        r"广告投放\(视频\)\s*\|?\s*(\d+(?:\.\d+)?)\s*%",
+    ])
+    return out
+
+
 def compute_candidate_unit_economics(
     sell_price_vnd: int,
     cogs_1688_rmb: float,
@@ -899,14 +947,20 @@ def enrich_candidates_via_fastmoss_cdp(
                     m_cm = re.search(r"(?:佣金比例|佣金率|佣金)[^\d]{0,14}(\d+(?:\.\d+)?)\s*%", body)
                     if m_cm:
                         comm_pct = float(m_cm.group(1))
-                    m_vs = re.search(r"(?:视频占比|短视频占比|视频销量占比|视频\s*\n\s*)[^\d]{0,10}(\d+(?:\.\d+)?)\s*%", body)
-                    if m_vs:
-                        vid_share = float(m_vs.group(1))
+                    ch_splits = parse_fastmoss_channel_splits(body)
+                    vid_share = ch_splits["video_share_pct"]
+                    product_card_share = ch_splits["product_card_share_pct"]
+                    live_share = ch_splits["live_share_pct"]
+                    affiliate_share = ch_splits["affiliate_share_pct"]
+                    if vid_share <= 0:
+                        m_vs = re.search(r"(?:视频占比|短视频占比|视频销量占比|视频\s*\n\s*)[^\d]{0,10}(\d+(?:\.\d+)?)\s*%", body)
+                        if m_vs:
+                            vid_share = float(m_vs.group(1))
                     m_ld = re.search(r"预估上架日期[：:]\s*\n?\s*(\d{4}-\d{2}-\d{2})", body)
                     launch_date = m_ld.group(1) if m_ld else ""
                     m_top_sku = re.search(r"表现最优SKU[：:]\s*([^\n]+)", body)
                     top_sku = m_top_sku.group(1).strip() if m_top_sku else ""
-                    ad_traffic_pct = 0.0
+                    ad_traffic_pct = ch_splits["ad_traffic_pct"]
                     avg_price_28d = ""
                     sold_28d = 0
                     gmv_28d_vnd = 0.0
@@ -1007,6 +1061,9 @@ def enrich_candidates_via_fastmoss_cdp(
                             "creators": creators,
                             "commission_pct": comm_pct,
                             "video_share_pct": vid_share,
+                            "product_card_share_pct": product_card_share,
+                            "live_share_pct": live_share,
+                            "affiliate_share_pct": affiliate_share,
                             "ad_traffic_pct": ad_traffic_pct,
                             "launch_date": launch_date,
                             "ad_videos_roas_sample": ad_videos_roas[:5],
@@ -1041,8 +1098,8 @@ def export_reports(payload: dict[str, Any]) -> None:
         "",
         "## Top 25 越南官方黑马轻小品（按双引擎综合分降序）",
         "",
-        "| # | 等级 | 综合分 | 推荐落店 | 类目 | 1D/7D/30D 排名 | 官方 7D GMV(中值) | 评分 | 蓝海信号 & 标签 | FastMoss 价/达人/佣金 | 商品名称 (点击直达 FastMoss) |",
-        "|---:|:---:|---:|:---|:---|:---|---:|---:|:---|:---|:---|",
+        "| # | 等级 | 综合分 | 推荐落店 | 类目 | 1D/7D/30D 排名 | 官方 7D GMV(中值) | 评分 | 带货达人数 | 短视频% / 商品卡% / 直播% | 蓝海信号 & 标签 | FastMoss 价/佣金 | 商品名称 (点击直达 FastMoss) |",
+        "|---:|:---:|---:|:---|:---|:---|---:|---:|---:|:---|:---|:---|:---|",
     ]
     for i, c in enumerate(cands[:25], 1):
         r1 = f"#{c['rank_1d']}" if c.get("rank_1d") else "-"
@@ -1052,13 +1109,21 @@ def export_reports(payload: dict[str, Any]) -> None:
         all_tags = " ".join((c.get("surge_tags") or []) + (c.get("fastmoss_tags") or []))
         fm = c.get("fastmoss") or {}
         if fm.get("enriched"):
-            fm_s = f"{fm.get('price_vnd',0)//1000}K₫ / {fm.get('creators',0)}人 / {fm.get('commission_pct',0)}%"
+            creators_s = f"{int(fm.get('creators', 0)):,}人"
+            ch_s = (
+                f"视频 {fm.get('video_share_pct', 0):.1f}% / "
+                f"商品卡 {fm.get('product_card_share_pct', 0):.1f}% / "
+                f"直播 {fm.get('live_share_pct', 0):.1f}%"
+            )
+            fm_s = f"{fm.get('price_vnd',0)//1000}K₫ / 佣{fm.get('commission_pct',0)}%"
         else:
+            creators_s = "待点查"
+            ch_s = "待点查"
             fm_s = "待点查"
         name_clean = str(c.get("name") or "").replace("|", "/")[:56]
         lines.append(
             f"| {i} | **{c.get('grade')}** | {c.get('dual_score')} | {c.get('target_shop_route')} | {c.get('category_zh')} | "
-            f"{r1}/{r7}/{r30} | {gmv_m}M₫ | {c.get('rating') or '-'} | {all_tags} | {fm_s} | [{name_clean}]({c.get('fastmoss_url')}) |"
+            f"{r1}/{r7}/{r30} | {gmv_m}M₫ | {c.get('rating') or '-'} | {creators_s} | {ch_s} | {all_tags} | {fm_s} | [{name_clean}]({c.get('fastmoss_url')}) |"
         )
     REPORT_MD.parent.mkdir(parents=True, exist_ok=True)
     REPORT_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -1074,7 +1139,7 @@ def export_reports(payload: dict[str, Any]) -> None:
         headers = [
             "排名", "等级", "双引擎总分", "官方黑马分", "推荐落店", "L1类目",
             "1D排名", "7D排名", "30D排名", "官方7D GMV中值(M₫)", "官方评分",
-            "爆款视频命中", "黑马与蓝海标签", "FastMoss售价(₫)", "7D销量", "达人数", "佣金%",
+            "爆款视频命中", "黑马与蓝海标签", "FastMoss售价(₫)", "7D销量", "带货达人数", "短视频占比%", "商品卡占比%", "直播占比%", "广告占比%", "佣金%",
             "商品ID", "商品标题", "原店铺", "FastMoss链接",
         ]
         ws.append(headers)
@@ -1096,7 +1161,10 @@ def export_reports(payload: dict[str, Any]) -> None:
                 gmv_m, c.get("rating") or "",
                 len(c.get("viral_video_hits") or []),
                 " ".join((c.get("surge_tags") or []) + (c.get("fastmoss_tags") or [])),
-                fm.get("price_vnd") or "", fm.get("sold_7d") or "", fm.get("creators") or "", fm.get("commission_pct") or "",
+                fm.get("price_vnd") or "", fm.get("sold_7d") or "", fm.get("creators") or "",
+                fm.get("video_share_pct") or "", fm.get("product_card_share_pct") or "",
+                fm.get("live_share_pct") or "", fm.get("ad_traffic_pct") or "",
+                fm.get("commission_pct") or "",
                 c.get("product_id"), c.get("name"), c.get("shop_name"), c.get("fastmoss_url"),
             ])
         ws.freeze_panes = "A2"

@@ -199,20 +199,37 @@ def get_m2_affiliate_state() -> dict[str, Any]:
     c_ops = _load_json(CFG / "c_shop_ops_state.json", {}) or {}
     c_live_q = c_ops.get("live_quota") or {}
     c_invited_total = len(c_ledger.get("invited_handles") or []) or int(c_ledger.get("total_sent") or 0)
+    # Merge today's Official P0 WF3J zero-captcha outreach (`4,000 + 4,000`) into :8788 live KPIs!
+    wf3j_st = _load_json(CFG / "wf3j_p0_outreach_state.json", {}) or {}
+    today_vn = _now_vn()[:10]
+    wf3j_b_today = 0
+    wf3j_b_batches = 0
+    wf3j_c_today = 0
+    wf3j_c_batches = 0
+    if str(wf3j_st.get("date_vn") or "") == today_vn:
+        sh_map = wf3j_st.get("shops") or {}
+        b_j = sh_map.get("b_shop") or {}
+        c_j = sh_map.get("c_shop") or {}
+        wf3j_b_today = int(b_j.get("today_sent") or 0)
+        wf3j_b_batches = len(b_j.get("batches") or [])
+        wf3j_c_today = int(c_j.get("today_sent") or 0)
+        wf3j_c_batches = len(c_j.get("batches") or [])
     import daily_quota_contract as dqc
     hub_online, hub_port = dqc.detect_hubstudio_online()
     return {
         "module": "m2_affiliate",
         "title": "② B/C店 达人极速建联与提号中心",
-        "mode": "EXTENSION_V2_NATIVE_API",
+        "mode": "OFFICIAL_P0_API_4K_PLUS_EXTENSION",
         "ok": True,
         "updated_at_vn": _now_vn(),
         "b_shop": {
             "shop_id": B_SHOP_ID,
             "known_total_unique": int(b_boot.get("known_total_unique") or 0),
             "ledger_total_invited": int(b_boot.get("ledger_total_invited") or 0),
-            "today_confirmed_sent": int(b_boot.get("today_confirmed_sent") or 0),
-            "today_batches": int(b_boot.get("today_batches") or 0),
+            "today_confirmed_sent": int(b_boot.get("today_confirmed_sent") or 0) + wf3j_b_today,
+            "today_wf3h_sent": int(b_boot.get("today_confirmed_sent") or 0),
+            "today_wf3j_p0_sent": wf3j_b_today,
+            "today_batches": int(b_boot.get("today_batches") or 0) + wf3j_b_batches,
             "captcha_cooldown_min": int(b_boot.get("captcha_cooldown_min") or 0),
             "wf3i_phase1_sent": int(wf3i_st.get("phase1_sent") or 0),
             "wf3i_phase2_sent": int(wf3i_st.get("phase2_sent") or 0),
@@ -223,12 +240,14 @@ def get_m2_affiliate_state() -> dict[str, Any]:
             "ads_touched": False,
             "hubstudio_online": hub_online,
             "hubstudio_port": hub_port,
-            "cumulative_invited": c_invited_total,
+            "today_wf3j_p0_sent": wf3j_c_today,
+            "today_batches": wf3j_c_batches,
+            "cumulative_invited": max(c_invited_total, wf3j_c_today),
             "live_quota": c_live_q,
             "targeted_used_live": c_live_q.get("used_num"),
             "targeted_cap_live": c_live_q.get("max_quota"),
             "targeted_rem_live": c_live_q.get("rem_total"),
-            "open_collab_rate": "15% + 7% (免样老板手审)",
+            "open_collab_rate": "15% (0广告 · 免样老板手审)",
         },
         "six_sku_poach_matrix": sku_poach_rows,
         "extension_path": str(ROOT / "chrome_extensions" / "kimcat_b_affiliate_turbo"),

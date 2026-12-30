@@ -3551,6 +3551,28 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn("scoutRadarPanel", (ROOT / "web" / "index.html").read_text(encoding="utf-8"))
         self.assertIn("wf22e_official_x_fastmoss", (ROOT / "workflows" / "wf0_7x24_keepawake_watchdog.py").read_text(encoding="utf-8"))
 
+    def test_94_wf22e_mandatory_video_creators_product_card_metrics(self):
+        """2026-12-30 Boss Directive: Every product selection analysis & report MUST include
+        短视频占比 (video_share_pct), 带货达人数 (creators), and 商品卡占比 (product_card_share_pct)."""
+        import wf22e_official_bestselling_x_fastmoss as wf22e
+
+        sample_dom = (
+            "成交渠道占比 | 总销量 | 商品卡 | 17.76% | 2591 | 店铺自营号 | 2.49% | 363 | 达人带货 | 79.75% | 1.16万 | "
+            "成交占比 | 总销量 | 视频 | 68.78% | 1.00万 | 直播 | 13.46% | 1964 | 商品卡 | 17.76% | 2591 | "
+            "成交投放占比 | 广告投放（视频） | 48.79% | 7119"
+        )
+        sp = wf22e.parse_fastmoss_channel_splits(sample_dom)
+        self.assertEqual(sp["video_share_pct"], 68.78)
+        self.assertEqual(sp["product_card_share_pct"], 17.76)
+        self.assertEqual(sp["live_share_pct"], 13.46)
+        self.assertEqual(sp["affiliate_share_pct"], 79.75)
+        self.assertEqual(sp["ad_traffic_pct"], 48.79)
+
+        src = (ROOT / "workflows" / "wf22e_official_bestselling_x_fastmoss.py").read_text(encoding="utf-8")
+        self.assertIn("带货达人数", src)
+        self.assertIn("短视频% / 商品卡% / 直播%", src)
+        self.assertIn("商品卡占比%", src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
