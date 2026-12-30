@@ -88,7 +88,7 @@ def build_specs() -> list[dict]:
                 {
                     "beat": 2, "max_dur": 7.0,
                     "spoken_vi": "Chỉ cần xỏ ngón tay vào quai thun đen rồi lướt nhẹ dọc cánh tay, vai với chân — ba mươi giây xong hết người mà bàn tay vẫn khô ráo sạch tinh.",
-                    "clips": [(_s("V033_C2"), 0.0), (_s("V019_C3"), 0.0), (_s("V026_C4"), 0.0)],
+                    "clips": [(_s("V014_C3"), 0.0), (_s("V019_C3"), 0.0), (_s("V026_C4"), 0.0)],
                     "overlays": [(0.0, 3.8, "Xỏ tay tán 30s toàn thân · Tay sạch không dính rít", False)],
                 },
                 {
@@ -181,7 +181,7 @@ def build_specs() -> list[dict]:
                 {
                     "beat": 3, "max_dur": 5.0,
                     "spoken_vi": "Mấy bà hay đi tiệc nhất định phải có một cặp trong túi nha, link giảm -50% ngay góc trái!",
-                    "clips": [(_s("V020_C4"), 0.0)],
+                    "clips": [(_s("V026_C3"), 0.0)],
                     "overlays": [(0.0, 5.4, "Combo 2 miếng giảm -50% góc trái", False)],
                 },
             ],
@@ -198,7 +198,7 @@ def build_specs() -> list[dict]:
                 {
                     "beat": 1, "max_dur": 6.8,
                     "spoken_vi": "Đúng rồi nha em, hàng nhà chị là bản trơn mịn cao cấp không in hình rối mắt, có sẵn ba màu xinh xỉu là đỏ đô, vàng chanh với xanh lá nha!",
-                    "clips": [(_s("V007_C2"), 0.0), (_s("V029_C2"), 0.0)],
+                    "clips": [(_s("V014_C2"), 0.0), (_s("V029_C2"), 0.0)],
                     "overlays": [(0.0, 3.4, None, True)],
                 },
                 {
@@ -311,7 +311,7 @@ def build_specs() -> list[dict]:
                 {
                     "beat": 1, "max_dur": 6.8,
                     "spoken_vi": "Đặt thử em bông mút da PU màu đỏ về test coi có đúng không hút kem như lời đồn không nha mấy chị! Khui ra bề mặt da mịn lì cầm đã tay ghê.",
-                    "clips": [(_s("V007_C2"), 0.0), (_s("V029_C3"), 0.0)],
+                    "clips": [(_s("V026_C3"), 0.0), (_s("V029_C3"), 0.0)],
                     "overlays": [],  # PURE ZERO TEXT RAW UGC!
                 },
                 {
@@ -433,7 +433,7 @@ def build_specs() -> list[dict]:
                 {
                     "beat": 3, "max_dur": 5.0,
                     "spoken_vi": "Mình để link sẵn ba màu đỏ vàng xanh giảm -50% ngay góc trái nha mấy bà!",
-                    "clips": [(_s("V020_C4"), 0.0)],
+                    "clips": [(_s("V022_C4"), 0.0)],
                     "overlays": [(0.0, 5.4, "3 màu siêu xinh · Deal -50% góc trái", False)],
                 },
             ],
