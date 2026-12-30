@@ -62,6 +62,8 @@ API_DELAY_FIND_MS = (1800, 3000)
 API_DELAY_PROFILE_MS = (1200, 2200)
 CREATOR_DETAIL_PAUSE_S = (8.0, 14.0)
 CAPTCHA_COOLDOWN_HOURS = 6
+MAX_LOCK_WALL_S = 600  # Hard 10-min wall-clock cap inside CDP 9223 lock to prevent zombie lock starvation!
+FETCH_TIMEOUT_MS = 15000  # Per-request AbortController timeout so dropped proxy fetches never hang forever!
 FIND_QUERIES = ["gia dụng", "nhà cửa", "làm đẹp", "bếp", "review", "decor", "phụ kiện"]
 
 
@@ -291,6 +293,7 @@ def harvest_affiliate_zalo(
     not_ready_skipped = 0
 
     with acquire_cdp_lock("WF3F_ZALO_HARVEST", wait_timeout_s=180, port=cdp_port):
+        lock_t0 = time.monotonic()
         ensure_cdp_browser(port=cdp_port, sync_from_port=9222 if cdp_port == 9223 else 9223)
         with sync_playwright() as p:
             br = None
@@ -301,18 +304,24 @@ def harvest_affiliate_zalo(
                     break
                 except Exception as cdp_exc:
                     last_cdp_err = cdp_exc
-                    _record_rsi(
-                        "cdp_connect_timeout",
-                        f"WF3F connect_over_cdp port={cdp_port} attempt {attempt}/3 failed: {str(cdp_exc).splitlines()[0][:140]}",
-                        category="CDP_TRANSIENT",
-                        severity="P2",
-                    )
                     if attempt < 3:
+                        # Auto-revive crashed/unresponsive Chrome before next connect attempt!
+                        try:
+                            ensure_cdp_browser(port=cdp_port, sync_from_port=9222 if cdp_port == 9223 else 9223)
+                        except Exception:
+                            pass
                         time.sleep(3.0 * attempt)
             if br is None:
+                _record_rsi(
+                    "cdp_connect_timeout",
+                    f"WF3F connect_over_cdp port={cdp_port} failed after 3 attempts: {str(last_cdp_err).splitlines()[0][:140]}",
+                    category="CDP_TRANSIENT",
+                    severity="P2",
+                )
                 raise RuntimeError(f"WF3F failed to connect_over_cdp on {cdp_port} after 3 attempts: {last_cdp_err}")
             ctx = br.contexts[0]
             page = ctx.new_page()
+            page.set_default_timeout(30000)
             install_bytedance_blocker(page)
             try:
                 page.set_viewport_size({"width": 1440, "height": 900})
@@ -347,9 +356,12 @@ def harvest_affiliate_zalo(
                             let rateLimited = false;
                             const q = '?user_language=zh-CN&aid=4331&app_name=i18n_ecom_alliance&device_platform=web&shop_region=VN';
                             for (const h of cfg.handles) {
+                                const ctrl = new AbortController();
+                                const tm = setTimeout(() => ctrl.abort(), cfg.fetchTimeoutMs || 15000);
                                 try {
                                     const r = await fetch('/api/v1/insights/affiliate/creator/search/suggestions' + q, {
                                         method: 'POST', credentials: 'include', headers: {'content-type': 'application/json'},
+                                        signal: ctrl.signal,
                                         body: JSON.stringify({request: {query: h, sug_scene: 1, size: 5}})
                                     });
                                     if (r.status === 429 || r.status === 403) { rateLimited = true; break; }
@@ -366,13 +378,13 @@ def harvest_affiliate_zalo(
                                             break;
                                         }
                                     }
-                                } catch (e) {}
+                                } catch (e) {} finally { clearTimeout(tm); }
                                 const d = cfg.minMs + Math.floor(Math.random() * (cfg.maxMs - cfg.minMs));
                                 await new Promise(res => setTimeout(res, d));
                             }
                             return {items: out, rateLimited};
                         }""",
-                        {"handles": lookup_handles, "minMs": API_DELAY_SUGGEST_MS[0], "maxMs": API_DELAY_SUGGEST_MS[1]},
+                        {"handles": lookup_handles, "minMs": API_DELAY_SUGGEST_MS[0], "maxMs": API_DELAY_SUGGEST_MS[1], "fetchTimeoutMs": FETCH_TIMEOUT_MS},
                     )
                     if (res_sug or {}).get("rateLimited"):
                         captcha_hit = True
@@ -391,9 +403,12 @@ def harvest_affiliate_zalo(
                                 let rateLimited = false;
                                 const q = '?user_language=zh-CN&aid=4331&app_name=i18n_ecom_alliance&device_platform=web&shop_region=VN';
                                 for (const kw of cfg.queries) {
+                                    const ctrl = new AbortController();
+                                    const tm = setTimeout(() => ctrl.abort(), cfg.fetchTimeoutMs || 15000);
                                     try {
                                         const r = await fetch('/api/v1/oec/affiliate/creator/marketplace/find' + q, {
                                             method: 'POST', credentials: 'include', headers: {'content-type': 'application/json'},
+                                            signal: ctrl.signal,
                                             body: JSON.stringify({query: kw, query_type: 1, pagination: {size: 20, page: 0}})
                                         });
                                         if (r.status === 429 || r.status === 403) { rateLimited = true; break; }
@@ -414,13 +429,13 @@ def harvest_affiliate_zalo(
                                                 out.push({cid, handle, nick, lvl, star, gmv, vgmv, fol, cats, src: 'find_creators_' + kw});
                                             }
                                         }
-                                    } catch (e) {}
+                                    } catch (e) {} finally { clearTimeout(tm); }
                                     const d = cfg.minMs + Math.floor(Math.random() * (cfg.maxMs - cfg.minMs));
                                     await new Promise(res => setTimeout(res, d));
                                 }
                                 return {items: out, rateLimited};
                             }""",
-                            {"queries": run_queries, "minMs": API_DELAY_FIND_MS[0], "maxMs": API_DELAY_FIND_MS[1]},
+                            {"queries": run_queries, "minMs": API_DELAY_FIND_MS[0], "maxMs": API_DELAY_FIND_MS[1], "fetchTimeoutMs": FETCH_TIMEOUT_MS},
                         )
                         if (res_find or {}).get("rateLimited"):
                             captcha_hit = True
@@ -455,9 +470,12 @@ def harvest_affiliate_zalo(
                                 let rateLimited = false;
                                 const q = '?user_language=zh-CN&aid=4331&app_name=i18n_ecom_alliance&device_platform=web&shop_region=VN';
                                 for (const cid of cfg.cids) {
+                                    const ctrl = new AbortController();
+                                    const tm = setTimeout(() => ctrl.abort(), cfg.fetchTimeoutMs || 15000);
                                     try {
                                         const r = await fetch('/api/v1/oec/affiliate/creator/marketplace/profile' + q, {
                                             method: 'POST', credentials: 'include', headers: {'content-type': 'application/json'},
+                                            signal: ctrl.signal,
                                             body: JSON.stringify({creator_oec_id: cid, profile_types: [1, 2]})
                                         });
                                         if (r.status === 429 || r.status === 403) { rateLimited = true; break; }
@@ -476,13 +494,13 @@ def harvest_affiliate_zalo(
                                             cats: ((cp.category||{}).value || []).map(x => x.name).filter(Boolean).join('/'),
                                             bio: String((cp.bio||{}).value || '').slice(0, 120),
                                         };
-                                    } catch (e) {}
+                                    } catch (e) {} finally { clearTimeout(tm); }
                                     const d = cfg.minMs + Math.floor(Math.random() * (cfg.maxMs - cfg.minMs));
                                     await new Promise(res => setTimeout(res, d));
                                 }
                                 return {profiles: out, rateLimited};
                             }""",
-                            {"cids": precheck_cids, "minMs": API_DELAY_PROFILE_MS[0], "maxMs": API_DELAY_PROFILE_MS[1]},
+                            {"cids": precheck_cids, "minMs": API_DELAY_PROFILE_MS[0], "maxMs": API_DELAY_PROFILE_MS[1], "fetchTimeoutMs": FETCH_TIMEOUT_MS},
                         )
                         if (res_prof or {}).get("rateLimited"):
                             captcha_hit = True
@@ -522,9 +540,12 @@ def harvest_affiliate_zalo(
                         )
                         _save_state(st)
                     else:
-                        # 4. Open Creator Detail slowly (8-14s between pages), halt IMMEDIATELY on CAPTCHA!
+                        # 4. Open Creator Detail slowly (8-14s between pages), halt IMMEDIATELY on CAPTCHA or wall-clock cap!
                         consecutive_not_ready = 0
                         for idx, cand in enumerate(with_contact[:max_inspect]):
+                            if time.monotonic() - lock_t0 > MAX_LOCK_WALL_S:
+                                print(f"  [WF3F WALL_CAP] 已达 CDP 锁内 {MAX_LOCK_WALL_S}s 上限，提前优雅释放锁防饿死其他任务。", flush=True)
+                                break
                             if idx > 0:
                                 human_pause(CREATOR_DETAIL_PAUSE_S[0], CREATOR_DETAIL_PAUSE_S[1], page=page)
                             cid = cand["cid"]

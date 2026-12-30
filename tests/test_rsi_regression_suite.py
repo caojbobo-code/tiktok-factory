@@ -271,6 +271,13 @@ class TestZaloAntiSpamAndLinkMatching(unittest.TestCase):
         self.assertLessEqual(wf3f.MAX_FIND_QUERIES_PER_RUN, 3)
         self.assertLessEqual(wf3f.MAX_PROFILE_PRECHECKS_PER_RUN, 20)
         self.assertGreaterEqual(wf3f.CAPTCHA_COOLDOWN_HOURS, 4)
+        # RSI 2026-12-30 self-heal: hard wall-clock lock cap + AbortController fetch timeout + CDP auto-revive on retry
+        self.assertLessEqual(wf3f.MAX_LOCK_WALL_S, 900)
+        self.assertLessEqual(wf3f.FETCH_TIMEOUT_MS, 20000)
+        wf3f_src = (ROOT / "workflows" / "wf3f_affiliate_zalo_harvester.py").read_text(encoding="utf-8")
+        self.assertIn("new AbortController()", wf3f_src)
+        self.assertIn("page.set_default_timeout(30000)", wf3f_src)
+        self.assertNotIn("attempt {attempt}/3 failed", wf3f_src)
 
         # Cooldown helper blocks while active and releases after expiry
         in_cd, mins = wf3f._is_in_captcha_cooldown({"cooldown_until_ts": 2000.0}, now_ts=1000.0)
