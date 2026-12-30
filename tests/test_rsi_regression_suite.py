@@ -3180,6 +3180,38 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn("max_deep_audit: 200", sa_html)
         self.assertIn("已自动刷新排序", sa_html)
 
+    def test_90_sample_outcome_tracker_results_first_loop(self):
+        """2026-12-30 Boss Directive (以结果论): Closed-loop V5 Sample-to-Ads ROI Cohort Tracker
+        (`engine/sample_outcome_tracker.py`) + auto-enrollment hook in `sample_audit_v4.py` +
+        `:8788/sample-audit` Outcomes tab + strict L0 zero-ads guard for C-shop."""
+        import sample_outcome_tracker as sot
+
+        # 1) Score bucket classification & result-based verdict logic
+        self.assertEqual(sot.score_to_bucket(95), "01_90+分_王牌绿灯")
+        self.assertEqual(sot.score_to_bucket(84), "02_80-89分_强绿灯")
+        self.assertEqual(sot.score_to_bucket(77), "03_75-79分_绿灯门槛")
+        self.assertEqual(sot.score_to_bucket(68), "04_60-74分_黄灯复核")
+
+        code_w, _ = sot._classify_outcome({"sample_status": "COMPLETED", "posted_videos_count": 1, "ad_cost_vnd": 100_000, "ad_orders": 6, "ad_gmv_vnd": 420_000, "ad_roi": 4.2, "total_orders": 6, "total_gmv_vnd": 420_000})
+        self.assertEqual(code_w, "WINNER_VERIFIED")
+        code_b, _ = sot._classify_outcome({"sample_status": "COMPLETED", "posted_videos_count": 1, "ad_cost_vnd": 80_000, "ad_orders": 0, "ad_gmv_vnd": 0, "ad_roi": 0.0, "total_orders": 0, "total_gmv_vnd": 0})
+        self.assertEqual(code_b, "AD_BLEEDER_FALSE_POSITIVE")
+
+        # 2) Auto-enrollment hook wired in sample_audit_v4 & web API + UI tab
+        sa_src = (ROOT / "engine" / "sample_audit_v4.py").read_text(encoding="utf-8")
+        self.assertIn("enroll_approved_creators", sa_src)
+        app_src = (ROOT / "web" / "app.py").read_text(encoding="utf-8")
+        self.assertIn("/api/sample_audit/outcomes", app_src)
+        self.assertIn("/api/sample_audit/outcomes/refresh", app_src)
+        sa_html = (ROOT / "web" / "sample_audit.html").read_text(encoding="utf-8")
+        self.assertIn('data-tab="OUTCOMES"', sa_html)
+        self.assertIn("renderOutcomes", sa_html)
+
+        # 3) Strict L0 C-shop zero-ads guard in outcome tracker
+        sot_src = (ROOT / "engine" / "sample_outcome_tracker.py").read_text(encoding="utf-8")
+        self.assertIn('if "b_shop" in shops:', sot_src)
+        self.assertIn('"ads_touched_c_shop": False', sot_src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

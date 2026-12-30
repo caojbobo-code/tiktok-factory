@@ -308,6 +308,7 @@
       <button class="tab-btn" data-tab="GREEN_PASS" onclick="setTab('GREEN_PASS')">🟢 绿灯放行 (<span id="tGreen">0</span>)</button>
       <button class="tab-btn" data-tab="YELLOW_REVIEW" onclick="setTab('YELLOW_REVIEW')">🟡 中间复核 (<span id="tYellow">0</span>)</button>
       <button class="tab-btn" data-tab="RED_BLOCK" onclick="setTab('RED_BLOCK')">🔴 红灯卡住 (<span id="tRed">0</span>)</button>
+      <button class="tab-btn" data-tab="OUTCOMES" onclick="setTab('OUTCOMES')" style="border-color:rgba(167,139,250,.45);color:#ddd6fe">📊 寄样投流复盘 (<span id="tOut">0</span>)</button>
     </div>
     <div class="batch-acts">
       <button class="btn green" onclick="selectTopBudget()" title="按分数从高到低自动勾选今日剩余预算名额（优先绿灯，预算未满自动按分补齐优质黄灯，保证A店级视频供给！）">⚡ 勾选今日预算Top名额</button>
@@ -352,6 +353,7 @@ let IN_FLIGHT = new Set();
 let PENDING_ACTION = null; // {kind: 'approve'|'reject', handles: [...]}
 let POLL_TIMER = null;
 let WAS_SYNCING = false;
+let OUTCOME_DATA = null;
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
@@ -409,7 +411,133 @@ function switchShop(shop) {
 function setTab(tab) {
   CURRENT_TAB = tab;
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-  renderCards();
+  if (tab === "OUTCOMES") {
+    loadOutcomes(false);
+  } else {
+    renderCards();
+  }
+}
+
+async function loadOutcomes(forceRefresh = false, btn = null) {
+  const box = document.getElementById("cardList");
+  if (forceRefresh && btn) {
+    btn.disabled = true;
+    btn.textContent = "⏳ 正在拉取官方交片与 B店 GMV Max 投流效果...";
+  }
+  try {
+    let r;
+    if (forceRefresh) {
+      r = await fetch("/api/sample_audit/outcomes/refresh", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ shop: "both", days: 30 }),
+      }).then(x => x.json());
+      if (r && r.ok) showToast("✅ 已刷新全部寄样达人的最新交片与 B店投流 ROI，并更新 Excel 复盘总表！", "ok", 5500);
+    }
+    const qShop = CURRENT_SHOP || "b_shop";
+    r = await fetch(`/api/sample_audit/outcomes?shop=${qShop}`).then(x => x.json());
+    OUTCOME_DATA = r;
+    const tOut = document.getElementById("tOut");
+    if (tOut && r && r.kpi) tOut.textContent = r.kpi.tracked_creators ?? 0;
+    if (CURRENT_TAB === "OUTCOMES") renderOutcomes();
+  } catch (e) {
+    if (CURRENT_TAB === "OUTCOMES") box.innerHTML = `<div class="empty-state">⚠️ 加载寄样复盘失败：${esc(e)}</div>`;
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "🔄 实时刷新交片与投流ROI";
+    }
+  }
+}
+
+function renderOutcomes() {
+  const box = document.getElementById("cardList");
+  if (!OUTCOME_DATA || !OUTCOME_DATA.ok) {
+    box.innerHTML = `<div class="empty-state">正在加载「以结果论」寄样投流复盘台账...</div>`;
+    return;
+  }
+  const k = OUTCOME_DATA.kpi || {};
+  const buckets = OUTCOME_DATA.bucket_summary || [];
+  const visions = OUTCOME_DATA.vision_summary || [];
+  const notes = OUTCOME_DATA.calibration_notes || [];
+  const recs = OUTCOME_DATA.records || [];
+
+  const rowStyle = "padding:8px 10px;border-bottom:1px solid #1e293b;font-size:12px";
+  const thStyle = "padding:8px 10px;text-align:left;font-size:11.5px;color:#94a3b8;border-bottom:1px solid #334155;background:#0b1220";
+
+  const bucketRowsHtml = [...buckets, ...visions].map(b => `<tr>
+    <td style="${rowStyle};font-weight:700;color:#f8fafc">${esc(b.group)}</td>
+    <td style="${rowStyle}">${b.shipped_count}</td>
+    <td style="${rowStyle}">¥${b.sample_cost_rmb}</td>
+    <td style="${rowStyle}">${b.posted_count} (${b.post_rate_pct}%)</td>
+    <td style="${rowStyle}">${b.ad_active_count}</td>
+    <td style="${rowStyle}">${b.converting_count} (${b.convert_rate_pct}%)</td>
+    <td style="${rowStyle}">${fmtVnd(b.ad_cost_vnd)}</td>
+    <td style="${rowStyle}">${fmtVnd(b.ad_gmv_vnd)}</td>
+    <td style="${rowStyle};font-weight:800;color:${b.ad_roi>=3?'#34d399':(b.ad_roi>=2?'#fbbf24':'#94a3b8')}">${Number(b.ad_roi||0).toFixed(2)}</td>
+    <td style="${rowStyle}">${b.total_orders}单 / ${fmtVnd(b.total_gmv_vnd)}</td>
+    <td style="${rowStyle};font-weight:700;color:${b.sample_payback_x>=5?'#34d399':'#cbd5e1'}">${Number(b.sample_payback_x||0).toFixed(2)}x</td>
+  </tr>`).join("");
+
+  const recRowsHtml = recs.map(r => `<tr>
+    <td style="${rowStyle};font-weight:700;color:#e2e8f0">@${esc(r.handle)}<div style="font-size:10.5px;color:#94a3b8">Lv.${r.level||0} · ${esc(String(r.approved_at_vn||'').slice(0,10))}</div></td>
+    <td style="${rowStyle};max-width:170px">${esc(r.product_title||r.product_id||'--')}</td>
+    <td style="${rowStyle};font-weight:800;color:${(r.v5_total_score||0)>=80?'#34d399':((r.v5_total_score||0)>=60?'#fbbf24':'#94a3b8')}">${r.v5_total_score||'--'}<div style="font-size:10.5px;color:#94a3b8">${esc(r.v5_vision_agent_verdict||'GPU自动')}</div></td>
+    <td style="${rowStyle}">${esc(r.sample_status||'--')}</td>
+    <td style="${rowStyle}">${r.posted_videos_count||0} 条<div style="font-size:10.5px;color:#94a3b8">${Number(r.video_views||0).toLocaleString()} 播</div></td>
+    <td style="${rowStyle}">${fmtVnd(r.ad_cost_vnd)}</td>
+    <td style="${rowStyle};font-weight:800;color:${(r.ad_roi||0)>=3?'#34d399':((r.ad_roi||0)>0?'#fbbf24':'#94a3b8')}">${Number(r.ad_roi||0).toFixed(2)}<div style="font-size:10.5px;color:#94a3b8">CTR ${r.ad_ctr_pct||0}% / 2s ${r.ad_2s_rate_pct||0}%</div></td>
+    <td style="${rowStyle}">${r.total_orders||0}单 / ${fmtVnd(r.total_gmv_vnd)}</td>
+    <td style="${rowStyle};font-weight:700">${esc(r.outcome_verdict||'--')}</td>
+  </tr>`).join("");
+
+  box.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px 16px">
+      <div>
+        <div style="font-size:15px;font-weight:800;color:#fff">📊 V5 审样寄样 → 交片 & GMV Max 投流 ROI 闭环复盘（以结果论）</div>
+        <div style="font-size:12px;color:#94a3b8;margin-top:3px">最新刷新：${esc(OUTCOME_DATA.last_refresh_vn || '未刷新')} · Excel总表：<code>tri_agent_hub/shared_files/V5审样寄样投流复盘台账_latest.xlsx</code> · C店严格 0 广告触碰</div>
+      </div>
+      <button class="btn primary" onclick="loadOutcomes(true, this)">🔄 实时刷新交片与投流ROI</button>
+    </div>
+
+    <div class="kpi-grid" style="grid-template-columns:repeat(5,1fr)">
+      <div class="kpi"><span>已建档跟踪寄样</span><b style="color:#60a5fa">${k.tracked_creators ?? 0} 位</b><small>累计样费 ¥${k.sample_cost_rmb ?? 0}</small></div>
+      <div class="kpi"><span>已交片 / 交片率</span><b style="color:#34d399">${k.posted_count ?? 0} 位</b><small>交片率 ${k.post_rate_pct ?? 0}%</small></div>
+      <div class="kpi"><span>B店 GMV Max 消耗</span><b style="color:#fbbf24">${fmtVnd(k.ad_cost_vnd)}</b><small>广告 GMV ${fmtVnd(k.ad_gmv_vnd)}</small></div>
+      <div class="kpi"><span>综合投流 ROI</span><b style="color:${(k.ad_roi||0)>=3?'#34d399':'#fbbf24'}">${Number(k.ad_roi||0).toFixed(2)}</b><small>总出单 ${k.total_orders ?? 0} 单</small></div>
+      <div class="kpi"><span>总 GMV / 样费回报</span><b style="color:#c084fc">${fmtVnd(k.total_gmv_vnd)}</b><small>样费回报 ${Number(k.sample_payback_x||0).toFixed(2)}x</small></div>
+    </div>
+
+    <div style="background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px 14px">
+      <div style="font-size:13px;font-weight:700;color:#ddd6fe;margin-bottom:6px">🧠 V5 打分标准动态校准反哺（以结果论）</div>
+      ${notes.map(n => `<div style="font-size:12.5px;color:#cbd5e1;margin:4px 0">${esc(n)}</div>`).join("")}
+    </div>
+
+    <div style="background:#0f172a;border:1px solid #334155;border-radius:12px;overflow-x:auto">
+      <div style="padding:10px 14px;font-weight:700;font-size:13px;color:#f8fafc;border-bottom:1px solid #1e293b">一、按 V5 评分分档 & 视觉结论 实盘结果对照</div>
+      <table style="width:100%;border-collapse:collapse">
+        <thead><tr>
+          <th style="${thStyle}">评分档位 / 视觉结论</th><th style="${thStyle}">寄样人</th><th style="${thStyle}">样费</th>
+          <th style="${thStyle}">交片率</th><th style="${thStyle}">起量人</th><th style="${thStyle}">出单率</th>
+          <th style="${thStyle}">广告花费</th><th style="${thStyle}">广告GMV</th><th style="${thStyle}">投流ROI</th>
+          <th style="${thStyle}">总单/GMV</th><th style="${thStyle}">样费回报</th>
+        </tr></thead>
+        <tbody>${bucketRowsHtml || `<tr><td colspan="11" style="padding:18px;text-align:center;color:#94a3b8">暂无分档数据</td></tr>`}</tbody>
+      </table>
+    </div>
+
+    <div style="background:#0f172a;border:1px solid #334155;border-radius:12px;overflow-x:auto">
+      <div style="padding:10px 14px;font-weight:700;font-size:13px;color:#f8fafc;border-bottom:1px solid #1e293b">二、已寄样达人明细与投流 ROI 跟踪 (${recs.length} 位)</div>
+      <table style="width:100%;border-collapse:collapse">
+        <thead><tr>
+          <th style="${thStyle}">达人 / 批样日</th><th style="${thStyle}">寄样商品</th><th style="${thStyle}">批样前V5分</th>
+          <th style="${thStyle}">样品状态</th><th style="${thStyle}">交片/播放</th><th style="${thStyle}">B店广告花费</th>
+          <th style="${thStyle}">投流ROI / 漏斗</th><th style="${thStyle}">总单/GMV</th><th style="${thStyle}">以结果论定级</th>
+        </tr></thead>
+        <tbody>${recRowsHtml || `<tr><td colspan="9" style="padding:18px;text-align:center;color:#94a3b8">当前店铺暂无已寄样跟踪记录</td></tr>`}</tbody>
+      </table>
+    </div>
+  </div>`;
 }
 
 function renderAll() {
@@ -441,7 +569,16 @@ function renderAll() {
   document.getElementById("tYellow").textContent = sum.yellow_count ?? 0;
   document.getElementById("tRed").textContent = sum.red_count ?? 0;
 
-  renderCards();
+  if (CURRENT_TAB === "OUTCOMES") {
+    loadOutcomes(false);
+  } else {
+    renderCards();
+    // Quietly refresh badge count on the Outcomes tab
+    fetch(`/api/sample_audit/outcomes?shop=${CURRENT_SHOP}`).then(x => x.json()).then(r => {
+      const tOut = document.getElementById("tOut");
+      if (tOut && r && r.kpi) tOut.textContent = r.kpi.tracked_creators ?? 0;
+    }).catch(() => {});
+  }
   updateBatchButtons();
 }
 

@@ -1085,6 +1085,13 @@ class FactoryHandler(BaseHTTPRequestHandler):
             rub = v5.load_v5_rubric()
             self._send_json({"ok": bool(rub), "rubric": rub})
             return
+        if path == "/api/sample_audit/outcomes":
+            sot = _load_cached_mod("sample_outcome_tracker", ENGINE_DIR / "sample_outcome_tracker.py")
+            shop_k = (qs.get("shop") or ["all"])[0]
+            if shop_k not in ("b_shop", "c_shop", "all", "both"):
+                shop_k = "all"
+            self._send_json(sot.get_outcome_report(shop_k))
+            return
         if path.startswith("/api/sample_audit/media/"):
             sa = _load_cached_mod("sample_audit_v4", ENGINE_DIR / "sample_audit_v4.py")
             rel = unquote(path[len("/api/sample_audit/media/"):]).strip("/")
@@ -1286,6 +1293,16 @@ class FactoryHandler(BaseHTTPRequestHandler):
                 auto_v5_gpu_audit=True,
             )
             self._send_json(res, 200 if res.get("ok") else 409)
+            return
+
+        if path == "/api/sample_audit/outcomes/refresh":
+            sot = _load_cached_mod("sample_outcome_tracker", ENGINE_DIR / "sample_outcome_tracker.py")
+            shop_k = str(body.get("shop") or "both")
+            if shop_k not in ("b_shop", "c_shop", "both", "all"):
+                shop_k = "both"
+            days = max(7, min(90, int(body.get("days") or 30)))
+            res = sot.refresh_outcomes(shop_scope=shop_k, days=days, include_backfill=True)
+            self._send_json(res, 200 if res.get("ok") else 500)
             return
 
         if path == "/api/sample_audit/deep_one":

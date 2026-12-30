@@ -2046,6 +2046,20 @@ def execute_boss_batch_decisions(
                                 srec2["total_api_pending"] = int(after_pending)
                                 srec2["summary"] = _summarize_applicants(srec2["applicants"], cfg, shop_key)
                                 _save_json(SNAPSHOT_PATH, snap2)
+                    # Auto-enroll all Boss-approved creators into V5 Sample-to-Ads ROI Outcome Cohort Ledger!
+                    if approved_done_api:
+                        try:
+                            import sample_outcome_tracker as _sot
+                            _approved_recs = [by_hk.get(h) or {"handle": h} for h in approved_done_api]
+                            _sot.enroll_approved_creators(
+                                shop_key,
+                                _approved_recs,
+                                unit_sample_cost_rmb=unit_cost,
+                                approved_at_vn=entry["ts_vn"],
+                                source_tag="BOSS_AUDIT_UI_V5",
+                            )
+                        except Exception as _enr_exc:
+                            print(f"[SAMPLE_OUTCOME_ENROLL WARN] {_enr_exc}", flush=True)
                     if not approved_done_api and not rejected_done_api and api_errors:
                         return {"ok": False, "error": "官方 API 审核返回异常：" + " | ".join(api_errors[:3]), **entry}
                     return {"ok": True, **entry}
@@ -2214,6 +2228,7 @@ def execute_boss_batch_decisions(
         "spent_rmb": round(len(approved_done) * unit_cost, 1),
         "saved_rmb": round(len(rejected_done) * unit_cost, 1),
     }
+    approved_snap_recs: list[dict[str, Any]] = []
     with _LOCK:
         dlog = _load_json(DECISIONS_LOG_PATH, []) or []
         dlog.append(entry)
@@ -2223,9 +2238,26 @@ def execute_boss_batch_decisions(
         snap = _load_json(SNAPSHOT_PATH, {"shops": {}}) or {"shops": {}}
         srec = (snap.get("shops") or {}).get(shop_key)
         if isinstance(srec, dict) and isinstance(srec.get("applicants"), list):
+            for a in srec["applicants"]:
+                if str(a.get("handle") or "").lower() in set(approved_done):
+                    approved_snap_recs.append(a)
             srec["applicants"] = [a for a in srec["applicants"] if str(a.get("handle") or "").lower() not in acted]
             srec["summary"] = _summarize_applicants(srec["applicants"], cfg, shop_key)
             _save_json(SNAPSHOT_PATH, snap)
+
+    if approved_done:
+        try:
+            import sample_outcome_tracker as _sot
+            _by_h = {str(a.get("handle") or "").lower(): a for a in approved_snap_recs}
+            _sot.enroll_approved_creators(
+                shop_key,
+                [_by_h.get(h, {"handle": h}) for h in approved_done],
+                unit_sample_cost_rmb=unit_cost,
+                approved_at_vn=entry["ts_vn"],
+                source_tag="BOSS_AUDIT_BROWSER_V5",
+            )
+        except Exception as _enr_exc:
+            print(f"[SAMPLE_OUTCOME_ENROLL WARN] {_enr_exc}", flush=True)
 
     return {"ok": True, **entry}
 
