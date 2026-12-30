@@ -829,7 +829,12 @@ def enrich_candidates_via_fastmoss_cdp(
                         v_list = dt.get("list")
                         if isinstance(v_list, list):
                             for v in v_list:
-                                if isinstance(v, dict) and v.get("video_id") and (v.get("is_ad") or v.get("roas") or v.get("estimate_cost_amount")):
+                                if (
+                                    isinstance(v, dict)
+                                    and v.get("video_id")
+                                    and str(v.get("product_id") or "") == pid
+                                    and (v.get("is_ad") or v.get("roas") or v.get("estimate_cost_amount"))
+                                ):
                                     ad_videos_roas.append({
                                         "video_id": str(v.get("video_id")),
                                         "author": str((v.get("author") or {}).get("unique_id") or v.get("unique_id") or ""),
