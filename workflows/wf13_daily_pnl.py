@@ -449,11 +449,25 @@ def build_pnl(raw: dict) -> dict:
         ad_cost = round(float(day_rec["cost"]))
         ad_rev = round(float(day_rec["revenue"])) if day_rec.get("revenue") is not None else None
         notes.append(f"ad cost EXACT from post_overview_stat daily series ({yday})")
-        # Prefer full closed-day shop_overview_stat when Compass was missing/off-date or clearly partial
-        if day_rec.get("shop_gmv") is not None and (gmv is None or (day_rec.get("shop_orders") and (orders or 0) < float(day_rec["shop_orders"]) * 0.6)):
-            notes.append(f"shop GMV/orders reconciled from post_shop_overview_stat ({yday}: {day_rec.get('shop_orders')} orders / {day_rec.get('shop_gmv'):,.0f}₫ vs compass {orders}/{gmv})")
-            gmv = float(day_rec["shop_gmv"])
-            orders = float(day_rec["shop_orders"]) if day_rec.get("shop_orders") is not None else orders
+        # Prefer full closed-day shop_overview_stat when Compass was missing/off-date or clearly partial.
+        # RSI Guard (2026-12-31): Right after midnight VN, `post_shop_overview_stat` can briefly report 0₫/0 orders
+        # while official Marketing API v1.3 already reports verified positive `ad_revenue` (e.g. 881,912₫ / 27 orders).
+        # NEVER accept unsettled 0₫ shop_gmv when verified ad_revenue > 0 (prevents bogus -ad_cost 100% loss reports!).
+        shop_gmv_raw = day_rec.get("shop_gmv")
+        shop_ord_raw = day_rec.get("shop_orders")
+        unsettled_zero_shop = (
+            shop_gmv_raw is not None
+            and float(shop_gmv_raw) <= 0.0
+            and ((ad_rev is not None and float(ad_rev) > 0.0) or (day_rec.get("ad_orders") and float(day_rec["ad_orders"]) > 0.0))
+        )
+        if unsettled_zero_shop:
+            notes.append(
+                f"ignored unsettled post_shop_overview_stat 0₫ for {yday} because verified ad_revenue={ad_rev or 0:,.0f}₫ (>0); waiting for shop GMV settlement"
+            )
+        elif shop_gmv_raw is not None and (gmv is None or (shop_ord_raw and (orders or 0) < float(shop_ord_raw) * 0.6)):
+            notes.append(f"shop GMV/orders reconciled from post_shop_overview_stat ({yday}: {shop_ord_raw} orders / {shop_gmv_raw:,.0f}₫ vs compass {orders}/{gmv})")
+            gmv = float(shop_gmv_raw)
+            orders = float(shop_ord_raw) if shop_ord_raw is not None else orders
     elif ads.get("cost") and ads.get("range"):
         parts = re.findall(r"\d{4}-\d{2}-\d{2}", ads["range"])
         if len(parts) >= 2:
@@ -569,6 +583,12 @@ def validate_pnl_sanity(p: dict) -> tuple[bool, list[str]]:
         errors.append(
             f"aov ({float(aov):,.0f}₫) exceeds 500,000₫ sanity ceiling for low-ticket store"
         )
+    ad_rev_chk = p.get("ad_revenue")
+    if gmv is not None and ad_rev_chk is not None and float(ad_rev_chk) > 50_000:
+        if float(gmv) < float(ad_rev_chk) * 0.5:
+            errors.append(
+                f"1d_gmv ({float(gmv):,.0f}₫) < 50% of verified 1d ad_revenue ({float(ad_rev_chk):,.0f}₫) — unsettled shop GMV"
+            )
     return (len(errors) == 0), errors
 
 

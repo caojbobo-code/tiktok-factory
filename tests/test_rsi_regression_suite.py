@@ -3618,6 +3618,54 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         pre_lock_block = wf5_src[wf5_src.find("allowed_skus"):wf5_src.find("acquire_cdp_lock(\"WF5\"")]
         self.assertIn("is_in_transit_hold_sku", pre_lock_block)
 
+    def test_95_wf13_ignores_unsettled_zero_shop_gmv_when_ad_revenue_positive(self):
+        """2026-12-31 RSI Green-Zone Guard: Right after midnight VN, post_shop_overview_stat may return
+        0₫/0 orders for yday while official Marketing API v1.3 already reports verified ad_revenue > 0
+        (exact 12-31 03:25 CST replay: shop_gmv=0 vs ad_revenue=881,912₫ / 27 orders -> bogus -385,761₫ loss).
+        WF13 MUST ignore unsettled 0₫ shop_gmv, keep gmv/net_profit_est None, and reject gmv < 50% of ad_revenue in sanity gate."""
+        import tempfile
+        from datetime import datetime, timedelta
+        from unittest import mock
+        import wf13_daily_pnl as wf13
+
+        vn_today = datetime.now(wf13.VN_TZ).date()
+        yday = (vn_today - timedelta(days=1)).isoformat()
+        d_prev = (vn_today - timedelta(days=2)).strftime("%Y/%m/%d")
+        raw = {
+            "compass": {"range": f"{d_prev} - {d_prev}", "gmv": 887669.0, "orders": 28.0},
+            "home": {"gmv_7d": 23940545.0, "sku_orders_7d": 144.0},
+            "ads": {"range": f"{yday} - {vn_today.isoformat()}", "cost": 2486602.0, "revenue": 4901866.0, "roi": 1.97},
+            "aff": {"aff_gmv_7d": 3181626.0, "aff_comm_7d": 173662.0},
+            "ads_daily": {
+                yday: {
+                    "cost": 385761.0,
+                    "revenue": 881912.0,
+                    "ad_orders": 27.0,
+                    "roi": 2.29,
+                    "shop_gmv": 0.0,
+                    "shop_orders": 0.0,
+                    "ads_source": "official_marketing_api_v1.3",
+                },
+            },
+        }
+        with tempfile.TemporaryDirectory() as td:
+            fake_out = Path(td) / "pnl_latest.json"
+            with mock.patch.object(wf13, "OUT_JSON", fake_out):
+                pnl = wf13.build_pnl(raw)
+
+        self.assertIsNone(pnl["gmv"], f"Unsettled 0₫ shop_gmv must NOT be trusted when ad_revenue=881,912₫! Got: {pnl}")
+        self.assertIsNone(pnl["net_profit_est"], "Must NOT emit bogus -385,761₫ net loss when shop GMV is unsettled!")
+        self.assertIn("gmv", pnl["missing_components"])
+        self.assertTrue(any("unsettled" in n for n in pnl["notes"]))
+
+        # Sanity gate must also hard-reject gmv=0₫ when ad_revenue=881,912₫
+        ok_bad, errs_bad = wf13.validate_pnl_sanity({
+            "date": yday, "gmv": 0.0, "orders": 0.0, "aov": None, "ad_revenue": 881912.0,
+            "context": {"home_7d": {"gmv_7d": 23940545.0, "sku_orders_7d": 144.0}, "ads_daily": {}},
+        })
+        self.assertFalse(ok_bad)
+        self.assertTrue(any("ad_revenue" in e for e in errs_bad))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
