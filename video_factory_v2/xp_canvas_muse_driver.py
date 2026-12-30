@@ -112,6 +112,21 @@ class XpCanvasClient:
             elif not st_now["web"].get("open"):
                 print(f"[xpCanvas] Starting Muse background connector for {acc['name']}", flush=True)
                 self.post_json("/api/browser", {"action": "start", "accountId": cur_now})
+            else:
+                # Already open & syncing: wait briefly first; if still stuck syncing after 15s, cleanly restart browser!
+                t_sync = time.time()
+                while time.time() - t_sync < 15:
+                    time.sleep(2.5)
+                    ws = self.get("/api/status")["web"]
+                    if ws.get("open") and ws.get("ready") and ws.get("attachments"):
+                        return ws
+                print(f"[xpCanvas] Restarting stuck syncing connector for {acc['name']}", flush=True)
+                try:
+                    self.post_json("/api/browser", {"action": "stop", "accountId": cur_now})
+                    time.sleep(3.0)
+                except Exception:
+                    pass
+                self.post_json("/api/browser", {"action": "start", "accountId": cur_now})
 
             t0 = time.time()
             while time.time() - t0 < wait_per_account_s:
