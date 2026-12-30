@@ -87,24 +87,26 @@ EXCLUDED_PRODUCT_RE = re.compile(
     r"dao bào|nạo rau củ|cọ khe|bàn chải khe|"
     # 2) Brushing / fake cards / bags / vouchers
     r"thẻ bảo hành|phiếu bảo hành|thư cảm ơn|hướng dẫn sử dụng|đơn bù|link bù|phụ thu|voucher giảm giá|nhang thần tài|hương thắp|"
-    # 3) Heavy / bulky / large kitchenware / furniture / paper cartons
-    r"mỗi thùng|1 thùng|thùng \d+|giấy treo|giấy ăn|giấy vệ sinh|khăn giấy|bộ nồi|nồi cơm|nồi chiên|nồi áp suất|"
+    # 3) Heavy / bulky / large kitchenware / furniture / paper cartons / live plants & fertilizer
+    r"mỗi thùng|1 thùng|thùng \d+|giấy treo|giấy ăn|giấy vệ sinh|khăn giấy|bộ (?:\d+\s*)?nồi|nồi cơm|nồi chiên|nồi áp suất|"
     r"nồi inox|chảo chống dính|bếp từ|bếp ga|lò vi sóng|máy hút bụi|máy giặt|tủ lạnh|tủ nhựa|tủ quần áo|"
     r"kệ sắt|kệ gỗ|kệ đa năng|kệ để đồ lớn|bàn làm việc|ghế công thái|ghế xoay|chăn lông|chăn ga|đệm|nệm|gối cao su|vali|"
-    r"bình giữ nhiệt \d+ml|thùng rác lớn|cây lau nhà|chổi lau nhà|chậu \+ rổ|xô nhựa|5kg|10kg|2kg|3kg|4kg|5\.5\s*kg|"
-    # 4) Liquids / detergents / regulated cosmetics / perfumes / food / pet food / pharma
+    r"bình giữ nhiệt|thùng rác lớn|cây lau nhà|chổi lau nhà|chậu \+ rổ|xô nhựa|5kg|10kg|2kg|3kg|4kg|5\.5\s*kg|"
+    r"củ tulip|hạt giống|phân bón|npk \d+|cây cảnh|chậu cây|"
+    # 4) Liquids / detergents / regulated cosmetics / perfumes / food / pet food / pharma / diapers
     r"nước giặt|nước xả|nước rửa chén|nước lau sàn|nước tẩy|viên giặt|bột giặt|xịt phòng|tinh dầu \d+ml|"
     r"cushion|kem chống nắng|kem dưỡng|kem nền|serum|toner|sữa rửa mặt|tẩy trang|nước hoa|son môi|son kem|son bóng|"
-    r"phấn phủ|phấn mắt|mascara|dầu gội|dầu xả|sữa tắm|ủ tóc|kem đánh răng|nước súc miệng|băng vệ sinh|tã bỉm|bỉm |"
-    r"thức ăn cho|hạt cho mèo|hạt cho chó|pate cho|cát vệ sinh|cát mèo|sữa bột|thuốc |thực phẩm|bánh |kẹo |trà |cà phê|mật ong|"
-    # 5) Electric / battery / high-return electronics / big power tools
+    r"phấn phủ|phấn mắt|mascara|dầu gội|dầu xả|sữa tắm|ủ tóc|ủ trắng|mặt nạ|tinh chất|viên đông khô|kem đánh răng|nước súc miệng|"
+    r"băng vệ sinh|tã bỉm|tã quần|tã dán|bỉm |"
+    r"thức ăn cho|hạt cho mèo|hạt cho chó|pate cho|súp thưởng|cát vệ sinh|cát mèo|sữa bột|thuốc |thực phẩm|bánh |kẹo |trà |cà phê|mật ong|"
+    # 5) Electric / battery / high-return electronics / big power tools / LEDs
     r"iphone|samsung|ipad|macbook|laptop |màn hình|máy in|máy khoan|máy cắt|máy mài|máy hàn|máy bơm|bơm lốp|kích bình|"
-    r"máy sấy|máy uốn|máy duỗi|máy cạo râu|máy tăm nước|máy rửa mặt|máy massage|máy xay|máy ép|máy pha|máy lọc|"
-    r"quạt tích điện|quạt mini|đèn led|đèn năng lượng|đèn pin|pin sạc|sạc dự phòng|củ sạc|tai nghe|loa bluetooth|camera|"
+    r"thân máy|máy bulon|bulong|máy sấy|máy uốn|máy duỗi|máy cạo râu|máy tăm nước|máy rửa mặt|máy massage|máy xay|máy ép|máy pha|máy lọc|"
+    r"quạt tích điện|quạt mini|đèn led|led kim cương|dây led|đèn năng lượng|đèn pin|pin sạc|sạc dự phòng|củ sạc|tai nghe|loa bluetooth|camera|"
     r"bàn phím cơ|chuột gaming|chuột không dây|ổ cứng|ram |ssd |router|wifi|tv box|đồng hồ thông minh|"
     r"bàn ủi|bàn là|ấm siêu tốc|guitar|xe đạp|mũ bảo hiểm|nhớt xe|dầu nhớt|lốp xe|ắc quy|"
-    # 6) Apparel / shoes / large bags
-    r"áo khoác|áo thun|áo sơ mi|quần jean|quần dài|váy đầm|giày thể thao|dép |túi xách|balo |bộ đồ ngủ"
+    # 6) Apparel / shoes / socks / gloves clothing / large bags
+    r"áo khoác|áo thun|áo sơ mi|áo giữ nhiệt|quần jean|quần dài|váy đầm|giày thể thao|dép |túi xách|balo |bộ đồ ngủ|tất chống trượt|găng tay lông"
     r")",
     re.IGNORECASE,
 )
@@ -536,8 +538,17 @@ def fetch_official_202511_market_radar(target_date: str | None = None) -> dict[s
 
 
 def load_local_fastmoss_cache() -> dict[str, dict[str, Any]]:
-    """Load all local FastMoss daily cache files (0 browser cost) keyed by product_id."""
+    """Load all local FastMoss daily cache files + prior WF22E live enrichments (0 browser cost) keyed by product_id."""
     cache: dict[str, dict[str, Any]] = {}
+    if LATEST_JSON.exists():
+        try:
+            prev = json.loads(LATEST_JSON.read_text(encoding="utf-8-sig"))
+            for rec in (prev.get("candidates") or []):
+                fm = rec.get("fastmoss") or {}
+                if fm.get("enriched") and rec.get("product_id"):
+                    cache[str(rec["product_id"])] = dict(fm)
+        except Exception:
+            pass
     for p in sorted((ROOT / "config").glob("fastmoss_5wave_daily_*.json")):
         try:
             d = json.loads(p.read_text(encoding="utf-8-sig"))
