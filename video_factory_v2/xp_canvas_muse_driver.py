@@ -179,7 +179,13 @@ class XpCanvasClient:
         st = self.get("/api/status")
         w = st["web"]
         excl = set(exclude_ids or set())
-        if w.get("open") and w.get("ready") and w.get("attachments") and w.get("accountId") not in excl:
+        if (
+            w.get("open")
+            and w.get("ready")
+            and w.get("attachments")
+            and w.get("accountId") not in excl
+            and (not prefer_id or w.get("accountId") == prefer_id)
+        ):
             cur_acc = next((a for a in (w.get("accounts") or []) if a.get("id") == w.get("accountId")), None)
             if cur_acc and not cur_acc.get("exhaustedAt"):
                 return w
@@ -391,9 +397,9 @@ class XpCanvasClient:
                 and w.get("phase") == "sent"
                 and act_job
                 and act_job.get("state") == "running"
-                and (time.time() - float(act_job.get("sentAt") or act_job.get("updated") or act_job.get("time") or 0) / 1000.0) >= 360.0
+                and (time.time() - float(act_job.get("sentAt") or act_job.get("updated") or act_job.get("time") or 0) / 1000.0) >= 210.0
             ):
-                print(f"[xpCanvas] Active job {act_id[:8]} stuck in 'running' >360s (likely Muse model_overloaded) -> detaching cleanly!", flush=True)
+                print(f"[xpCanvas] Active job {act_id[:8]} stuck in 'running' >210s (likely Muse model_overloaded) -> detaching cleanly!", flush=True)
                 try:
                     self.post_json("/api/detach", {"id": act_id})
                 except Exception:

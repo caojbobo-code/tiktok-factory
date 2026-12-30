@@ -450,24 +450,43 @@ def run_single_shot_with_rotation(
     sku: str,
     sp: dict,
     cs: dict,
+    ref_lbl: str,
+    ref_asset_id: str,
     start_acc_idx: int,
     inbox_dir: Path,
     verified_dir: Path,
     shots_dir: Path,
 ) -> tuple[bool, int]:
-    """Run 1 Muse shot with automatic 3-account rotation + retry on `model_overloaded` / quota."""
+    """Run 1 Muse shot with automatic 3-account rotation + fresh shot_id retry on `model_overloaded` / quota."""
     tag = sp["tag"]
     acc_idx = start_acc_idx
+    cur_cs = cs
     for attempt in range(3):
         acc_name, acc_id = ACCOUNTS[acc_idx % len(ACCOUNTS)]
+        if attempt > 0:
+            # Create a fresh shot_id so xpCanvas's uncertain-protection on the timed-out shot never blocks retry!
+            proj_r = cli.create_storyboard_project(
+                f"Retry_{sku}_{tag}_A{attempt + 1}",
+                [
+                    {
+                        "name": f"{sp['name']}_R{attempt + 1}",
+                        "prompt": sp["prompt"],
+                        "seconds": sp["seconds"],
+                        "ratio": "9:16",
+                        "video_asset": None,
+                        "image_assets": [(ref_lbl, ref_asset_id)],
+                    }
+                ],
+            )
+            cur_cs = proj_r["shots"][0]
         print(
             f"\n>>> [{sku} · {tag}] Attempt {attempt + 1}/3 | Account={acc_name} ({acc_id[:8]}) | {sp['seconds']}s <<<",
             flush=True,
         )
         try:
-            sub = cli.submit_batch([cs], prefer_id=acc_id)
+            sub = cli.submit_batch([cur_cs], prefer_id=acc_id)
             jids = sub["ids"]
-            res = cli.wait_for_jobs(jids, timeout_s=520, poll_interval_s=8.0, auto_failover=True)
+            res = cli.wait_for_jobs(jids, timeout_s=260, poll_interval_s=8.0, auto_failover=True)
             exported = cli.copy_job_assets_to_dir(res, inbox_dir)
             if exported:
                 e = exported[0]
@@ -485,13 +504,13 @@ def run_single_shot_with_rotation(
                 return True, (acc_idx + 1) % len(ACCOUNTS)
             st_info = res.get(jids[0], {})
             print(
-                f"  [RETRY WARN] {sku}/{tag} no asset returned (state={st_info.get('state')}, note={st_info.get('note')}) -> rotating account & cooling 18s...",
+                f"  [RETRY WARN] {sku}/{tag} no asset returned (state={st_info.get('state')}, note={st_info.get('note')}) -> rotating account & cooling 15s...",
                 flush=True,
             )
         except Exception as exc:
-            print(f"  [RETRY ERR] {sku}/{tag} on {acc_name}: {exc} -> rotating account & cooling 18s...", flush=True)
+            print(f"  [RETRY ERR] {sku}/{tag} on {acc_name}: {exc} -> rotating account & cooling 15s...", flush=True)
         acc_idx = (acc_idx + 1) % len(ACCOUNTS)
-        time.sleep(18.0)
+        time.sleep(15.0)
     print(f"  [FAILED ❌] {sku}/{tag} exhausted 3 attempts across Muse accounts.", flush=True)
     return False, acc_idx
 
@@ -550,7 +569,7 @@ def main() -> int:
             ok_cnt = len(specs) - len(todo)
             for sp, cs in zip(todo, created):
                 ok, acc_cursor = run_single_shot_with_rotation(
-                    cli, sku, sp, cs, acc_cursor, inbox_dir, verified_dir, shots_dir
+                    cli, sku, sp, cs, ref_lbl, ref_asset["id"], acc_cursor, inbox_dir, verified_dir, shots_dir
                 )
                 if ok:
                     ok_cnt += 1
