@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🎁 独立样品智能审核台 V4 · 挂车视频原生播放 + MCN基因打分</title>
+  <title>🎁 独立样品智能审核台 V6 · 全片语义审片(0%→100%) + 千条爆款带货基因打分</title>
   <style>
     :root {
       --bg: #070b14;
@@ -229,15 +229,15 @@
 <header class="topbar">
   <div class="brand">
     <a href="/" class="btn">← 返回主中控台 (:8788)</a>
-    <h1>🎁 独立样品智能审核台 V4</h1>
+    <h1>🎁 独立样品智能审核台 V6</h1>
     <span class="pill amber">🔒 模式 A · 半自动（老板勾选确认才放行）</span>
-    <span class="pill green">🎬 挂车视频原生直播（0 网页端拦截）</span>
+    <span class="pill green">🧠 V6 全片音画语义审片 (0%→100% 抓能卖货vs干晃包装)</span>
     <span class="pill purple">🛡️ C店 0 广告硬锁</span>
   </div>
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
     <button id="btnShopB" class="btn active-shop" onclick="switchShop('b_shop')">🏪 B店 Kim Cát</button>
     <button id="btnShopC" class="btn" onclick="switchShop('c_shop')">🛍️ C店 Góc Nhà (0广告)</button>
-    <button id="btnSync" class="btn primary" onclick="triggerSync()">🔄 一键全自动同步 + 补拉缺失视频 + V5审片打分</button>
+    <button id="btnSync" class="btn primary" onclick="triggerSync()">🔄 一键全自动同步 + 补拉视频 + V6全片审片</button>
   </div>
 </header>
 
@@ -310,6 +310,14 @@
       <button class="tab-btn" data-tab="RED_BLOCK" onclick="setTab('RED_BLOCK')">🔴 红灯卡住 (<span id="tRed">0</span>)</button>
       <button class="tab-btn" data-tab="OUTCOMES" onclick="setTab('OUTCOMES')" style="border-color:rgba(167,139,250,.45);color:#ddd6fe">📊 寄样投流复盘 (<span id="tOut">0</span>)</button>
     </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center" id="v6FilterRow">
+      <span style="font-size:11px;color:var(--muted)">🎯 全片带货判定筛选：</span>
+      <button class="tab-btn active" data-v6="ALL" onclick="setV6Filter('ALL')" style="padding:4px 9px;font-size:11px">全部</button>
+      <button class="tab-btn" data-v6="CAN_SELL_STRONG" onclick="setV6Filter('CAN_SELL_STRONG')" style="padding:4px 9px;font-size:11px;color:#6ee7b7">🔥 能爆单强实证 (<span id="fV6Strong">0</span>)</button>
+      <button class="tab-btn" data-v6="CAN_SELL_OK" onclick="setV6Filter('CAN_SELL_OK')" style="padding:4px 9px;font-size:11px;color:#93c5fd">✅ 合格能卖货 (<span id="fV6Ok">0</span>)</button>
+      <button class="tab-btn" data-v6="WEAK_BOX_WAVER" onclick="setV6Filter('WEAK_BOX_WAVER')" style="padding:4px 9px;font-size:11px;color:#fde68a">⚠️ 干晃难卖货 (<span id="fV6Weak">0</span>)</button>
+      <button class="tab-btn" data-v6="CANNOT_SELL_TRAP" onclick="setV6Filter('CANNOT_SELL_TRAP')" style="padding:4px 9px;font-size:11px;color:#fca5a5">🚫 硬伤不能卖 (<span id="fV6Trap">0</span>)</button>
+    </div>
     <div class="batch-acts">
       <button class="btn green" onclick="selectTopBudget()" title="按分数从高到低自动勾选今日剩余预算名额（优先绿灯，预算未满自动按分补齐优质黄灯，保证A店级视频供给！）">⚡ 勾选今日预算Top名额</button>
       <button class="btn" onclick="selectTier('GREEN_PASS')">☑ 全选绿灯</button>
@@ -347,6 +355,7 @@
 <script>
 let CURRENT_SHOP = "b_shop";
 let CURRENT_TAB = "ALL";
+let CURRENT_V6_FILTER = "ALL";
 let STATE_DATA = null;
 let SELECTED = new Set();
 let IN_FLIGHT = new Set();
@@ -375,21 +384,21 @@ async function loadState() {
     if (ss.running) {
       WAS_SYNCING = true;
       banner.classList.add("show");
-      document.getElementById("syncMsg").textContent = ss.message || "正在全自动同步名单 → 补拉缺失视频 → V5 GPU 审片重算...";
+      document.getElementById("syncMsg").textContent = ss.message || "正在全自动同步名单 → 补拉缺失视频 → V6 全片音画审片重算...";
       document.getElementById("syncProg").textContent = `${ss.progress || 0} / ${ss.total || "?"}`;
       document.getElementById("btnSync").disabled = true;
-      document.getElementById("btnSync").textContent = "⏳ 全自动拉片与 V5 审片中...";
+      document.getElementById("btnSync").textContent = "⏳ 全自动拉片与 V6 全片审片中...";
       if (!POLL_TIMER) POLL_TIMER = setInterval(loadState, 2000);
     } else {
       banner.classList.remove("show");
       document.getElementById("btnSync").disabled = false;
-      document.getElementById("btnSync").textContent = "🔄 一键全自动同步 + 补拉缺失视频 + V5审片打分";
+      document.getElementById("btnSync").textContent = "🔄 一键全自动同步 + 补拉视频 + V6全片审片";
       if (POLL_TIMER) { clearInterval(POLL_TIMER); POLL_TIMER = null; }
       if (WAS_SYNCING) {
         WAS_SYNCING = false;
         const sum = (r.data && r.data.summary) || {};
         showToast(
-          `✅ 全自动同步+拉片+V5审片完成！已自动刷新排序：🟢${sum.green_count ?? 0} / 🟡${sum.yellow_count ?? 0} / 🔴${sum.red_count ?? 0}`,
+          `✅ 全自动同步+拉片+V6全片审片完成！已自动刷新排序：🟢${sum.green_count ?? 0} / 🟡${sum.yellow_count ?? 0} / 🔴${sum.red_count ?? 0}（强实证${sum.v6_can_sell_strong ?? 0}·干晃拦截${sum.v6_weak_box_waver ?? 0}）`,
           "ok",
           6500
         );
@@ -410,9 +419,19 @@ function switchShop(shop) {
 
 function setTab(tab) {
   CURRENT_TAB = tab;
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".tabs .tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
   if (tab === "OUTCOMES") {
     loadOutcomes(false);
+  } else {
+    renderCards();
+  }
+}
+
+function setV6Filter(v6) {
+  CURRENT_V6_FILTER = v6;
+  document.querySelectorAll("#v6FilterRow .tab-btn").forEach(b => b.classList.toggle("active", b.dataset.v6 === v6));
+  if (CURRENT_TAB === "OUTCOMES") {
+    setTab("ALL");
   } else {
     renderCards();
   }
@@ -568,6 +587,10 @@ function renderAll() {
   document.getElementById("tGreen").textContent = sum.green_count ?? 0;
   document.getElementById("tYellow").textContent = sum.yellow_count ?? 0;
   document.getElementById("tRed").textContent = sum.red_count ?? 0;
+  const fS = document.getElementById("fV6Strong"); if (fS) fS.textContent = sum.v6_can_sell_strong ?? 0;
+  const fO = document.getElementById("fV6Ok"); if (fO) fO.textContent = sum.v6_can_sell_ok ?? 0;
+  const fW = document.getElementById("fV6Weak"); if (fW) fW.textContent = sum.v6_weak_box_waver ?? 0;
+  const fT = document.getElementById("fV6Trap"); if (fT) fT.textContent = sum.v6_cannot_sell_trap ?? 0;
 
   if (CURRENT_TAB === "OUTCOMES") {
     loadOutcomes(false);
@@ -585,9 +608,12 @@ function renderAll() {
 function renderCards() {
   const box = document.getElementById("cardList");
   const apps = ((STATE_DATA && STATE_DATA.data && STATE_DATA.data.applicants) || []);
-  const list = CURRENT_TAB === "ALL" ? apps : apps.filter(a => a.tier === CURRENT_TAB);
+  let list = CURRENT_TAB === "ALL" ? apps : apps.filter(a => a.tier === CURRENT_TAB);
+  if (CURRENT_V6_FILTER !== "ALL") {
+    list = list.filter(a => a.v6_best_verdict === CURRENT_V6_FILTER);
+  }
   if (!list.length) {
-    box.innerHTML = `<div class="empty-state">当前分组暂无待审达人。可点击右上角 <b>「🔄 一键同步待审 + 拉带黄车视频打分」</b> 实时拉取后台队列！</div>`;
+    box.innerHTML = `<div class="empty-state">当前分组暂无符合筛选条件的待审达人。可切换上方筛选或点击右上角 <b>「🔄 一键全自动同步 + 补拉视频 + V6全片审片」</b>！</div>`;
     return;
   }
 
@@ -612,8 +638,13 @@ function renderCards() {
     ];
 
     const vtabsHtml = vids.map((v, vi) => {
-      const trap = v.visual_audit && v.visual_audit.is_screen_recording;
-      return `<button class="vtab ${vi === 0 ? 'active' : ''} ${trap ? 'trap' : ''}" onclick="switchCardVideo('${cid}', ${vi}, this)">${trap ? '🚨' : '🎬'} 作品${vi+1} (${v.duration_s || 0}s · ${v.play_cnt || 0}播)</button>`;
+      const v6 = v.v6_audit || {};
+      const trap = (v.visual_audit && v.visual_audit.is_screen_recording) || v6.sellability_verdict === "CANNOT_SELL_TRAP";
+      const weak = v6.sellability_verdict === "WEAK_BOX_WAVER";
+      const strong = v6.sellability_verdict === "CAN_SELL_STRONG";
+      const icon = trap ? '🚫' : (strong ? '🔥' : (weak ? '⚠️' : '🎬'));
+      const scTxt = v6.ok ? ` · V6:${v6.v6_video_score_50}/50` : '';
+      return `<button class="vtab ${vi === 0 ? 'active' : ''} ${trap ? 'trap' : ''}" onclick="switchCardVideo('${cid}', ${vi}, this)">${icon} 作品${vi+1} (${v.duration_s || 0}s${scTxt})</button>`;
     }).join("");
 
     const isDeepAudited = Boolean(a.deep_audited);
@@ -643,6 +674,8 @@ function renderCards() {
                 <span class="pill blue">Lv.${a.level ?? 0}</span>
                 ${a.mcn_name ? `<span class="pill amber">🏢 MCN: ${esc(a.mcn_name)}</span>` : ""}
                 <span class="pill ${a.tier === 'GREEN_PASS' ? 'green' : (a.tier === 'YELLOW_REVIEW' ? 'amber' : 'red')}">${esc(a.tier_label)}</span>
+                ${a.v6_verdict_label ? `<span class="pill ${esc(a.v6_verdict_pill_cls || 'blue')}">${esc(a.v6_verdict_label)}</span>` : ""}
+                ${a.v6_ai_tts_detected ? `<span class="pill red">🤖 AI机械配音</span>` : ""}
                 ${a.v5_category_slug ? `<span class="pill purple">🎓 ${esc(a.v5_category_slug.split('_').slice(0,2).join('_'))}</span>` : ""}
               </div>
               <div class="nick-sub">${esc(a.nickname)} · 粉丝 ${Number(a.followers || 0).toLocaleString()} · 样品分 ${a.sample_credit_total_score || '--'} · 30天带货片 ${a.ec_video_publish_cnt_30d || 0} 条</div>
@@ -671,7 +704,7 @@ function renderCards() {
 
         ${redFlagHtml}
         ${warnHtml}
-        ${a.v5_visual_critique ? `<div class="flag-box" style="background:rgba(59,130,246,.12);border:1px solid rgba(96,165,250,.45);color:#dbeafe">🤖 <b>视觉Agent实看评语：</b>${esc(a.v5_visual_critique)}</div>` : ""}
+        ${a.v6_audited ? `<div class="flag-box" style="background:${a.v6_best_verdict==='CAN_SELL_STRONG'?'rgba(16,185,129,.14)':(a.v6_best_verdict==='CAN_SELL_OK'?'rgba(59,130,246,.14)':(a.v6_best_verdict==='WEAK_BOX_WAVER'?'rgba(245,158,11,.14)':'rgba(239,68,68,.16)'))};border:1px solid ${a.v6_best_verdict==='CAN_SELL_STRONG'?'rgba(52,211,153,.55)':(a.v6_best_verdict==='CAN_SELL_OK'?'rgba(96,165,250,.55)':(a.v6_best_verdict==='WEAK_BOX_WAVER'?'rgba(251,191,36,.55)':'rgba(248,113,113,.65)'))};color:#f8fafc">🧠 <b>V6全片审片结论（${esc(a.v6_verdict_label || a.v6_best_verdict)}）：</b>${esc(a.v6_one_line_verdict_zh || '')}${a.v6_proof_timestamp ? `<div style="font-size:11px;color:#cbd5e1;margin-top:3px">⏱️ 实证动作定位：${esc(a.v6_proof_timestamp)}</div>` : ""}${a.v6_missing_proof_zh && a.v6_missing_proof_zh !== '实证完整' ? `<div style="font-size:11px;color:#fde68a;margin-top:2px">🔍 缺失卖货动作：${esc(a.v6_missing_proof_zh)}</div>` : ""}</div>` : (a.v5_visual_critique ? `<div class="flag-box" style="background:rgba(59,130,246,.12);border:1px solid rgba(96,165,250,.45);color:#dbeafe">🤖 <b>视觉Agent实看评语：</b>${esc(a.v5_visual_critique)}</div>` : "")}
 
         <ul class="reasons">${(a.reasons || []).map(r => `<li>${esc(r)}</li>`).join("")}</ul>
         <div class="verdict-line"><b>💡 审核建议：</b>${esc(a.recommended_action)}</div>
@@ -698,22 +731,58 @@ function renderVideoInner(cid, v) {
   const va = v.visual_audit || {};
   const v5m = v.v5_metrics || {};
   const v5d = v.v5_dna || {};
-  const isTrap = va.is_screen_recording || v5d.is_screen_recording;
-  const tagCls = isTrap ? "red" : (va.is_dark_low_effort ? "amber" : "green");
+  const v6 = v.v6_audit || {};
+  const isTrap = v6.ok ? (v6.sellability_verdict === "CANNOT_SELL_TRAP" || Boolean(v6.traps && v6.traps.is_screen_recording_or_slideshow)) : (va.is_screen_recording || v5d.is_screen_recording);
+  const tagCls = isTrap ? "red" : (v6.ok ? (v6.verdict_pill_cls || "blue") : (va.is_dark_low_effort ? "amber" : "green"));
   const prodsHtml = (v.products || []).map(p => `<span class="prod-chip">🛒 ${esc(p)}</span>`).join("") || '<span style="color:var(--muted);font-size:11px">未附商品标签</span>';
+
+  let v6PanelHtml = "";
+  if (v6 && v6.ok) {
+    const g = v6.gates || {};
+    const tr = v6.traps || {};
+    const seg = v6.timeline_segments || {};
+    const gatePill = (ok, lbl) => `<span style="display:inline-block;padding:1px 6px;border-radius:5px;font-size:10.5px;font-weight:700;margin:2px 3px 2px 0;background:${ok?'rgba(16,185,129,.18)':'rgba(239,68,68,.18)'};border:1px solid ${ok?'rgba(52,211,153,.5)':'rgba(248,113,113,.5)'};color:${ok?'#6ee7b7':'#fca5a5'}">${ok?'✅':'❌'} ${lbl}</span>`;
+    const capTxt = v6.cap_reason ? ` <span style="color:#fde68a">(${esc(v6.cap_reason)})</span>` : "";
+    const ttsTxt = tr.is_ai_tts_voice ? `<span style="display:inline-block;padding:1px 6px;border-radius:5px;font-size:10.5px;font-weight:700;margin:2px 3px 2px 0;background:rgba(239,68,68,.24);border:1px solid #f87171;color:#fecaca">🤖 检出AI机械配音</span>` : "";
+    v6PanelHtml = `<div style="font-size:11.5px;color:#e2e8f0;background:#0d182d;border:1px solid #29416a;border-radius:8px;padding:7px 9px;display:flex;flex-direction:column;gap:5px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+        <span>🧠 <b>V6全片带货分：${v6.v6_video_score_50}/50</b>${capTxt}</span>
+        <span style="font-size:10.5px;color:#94a3b8">${esc(v6.product_shown_zh || '')}</span>
+      </div>
+      <div>
+        ${gatePill(g.opened_real_product, '真拆封')}
+        ${gatePill(g.physical_proof_action, '物理实证')}
+        ${gatePill(g.hook_0_3s_and_scene, '0-3s真场景')}
+        ${gatePill(g.native_clean_screen, '裸屏无硬广')}
+        ${gatePill(g.voice_persuasion_real, '真人口播')}
+        ${gatePill(g.production_trust_clarity, '清晰稳定')}
+        ${ttsTxt}
+      </div>
+      <div style="font-size:11px;color:#cbd5e1;line-height:1.45;background:#091020;border-radius:6px;padding:5px 7px">
+        <div><b style="color:#60a5fa">开场0-3s：</b>${esc(seg.opening_0_3s || '--')}</div>
+        <div><b style="color:#34d399">中段实证：</b>${esc(seg.middle_demo || '--')}</div>
+        <div><b style="color:#c084fc">尾段收口：</b>${esc(seg.ending_close || '--')}</div>
+      </div>
+      <div style="font-size:11px;color:#fde68a">💡 ${esc(v6.one_line_verdict_zh || '')}</div>
+    </div>`;
+  }
+
   const v5LineHtml = v5m.analyzed_v5
-    ? `<div style="font-size:11px;color:#93c5fd;background:#0d1a30;border:1px solid #1e3a5f;border-radius:6px;padding:4px 7px">🎓 V5实测：DNA <b>${v5d.v5_video_dna_50 ?? '--'}/50</b> · 均镜 ${v5m.avg_shot_s || '--'}s (${v5m.shot_count || 1}镜) · 0-3s动势 ${v5m.opening_motion_0_3s || '--'} · 人手 ${v5m.skin_hand_ratio_pct || 0}%${v5m.hook_0_3s_vi ? `<br/>🎙️ 越语开头：${esc(v5m.hook_0_3s_vi)}` : ""}</div>`
+    ? `<div style="font-size:10.5px;color:#94a3b8;background:#0b1426;border:1px solid #1e2e4c;border-radius:6px;padding:3px 7px">📐 基础音画指标：均镜 ${v5m.avg_shot_s || '--'}s (${v5m.shot_count || 1}镜) · 0-3s动势 ${v5m.opening_motion_0_3s || '--'} · 人手 ${v5m.skin_hand_ratio_pct || 0}%${v5m.hook_0_3s_vi ? ` · 🎙️ ${esc(v5m.hook_0_3s_vi)}` : ""}</div>`
     : "";
   const playerHtml = v.local_mp4_url
     ? `<video controls preload="metadata" playsinline src="${esc(v.local_mp4_url)}" poster="${esc(v.cover_url || '')}"></video>`
     : (v.cover_url ? `<img src="${esc(v.cover_url)}" style="width:100%;border-radius:8px" />` : `<div style="padding:30px;color:var(--muted)">无MP4</div>`);
-  const stripHtml = v.local_strip_url
-    ? `<div class="strip-box"><div style="font-size:10.5px;color:var(--muted);margin-bottom:3px">🔍 4帧实拍快速扫描条（点击放大）</div><img src="${esc(v.local_strip_url)}" onclick="zoomStrip('${esc(v.local_strip_url)}')" /></div>`
+  const imgUrl = v.local_grid9_url || v.local_strip_url || "";
+  const imgLbl = v.local_grid9_url ? "🔍 9帧全片时间轴拆解图 (0%→100% · 点击放大核验)" : "🔍 4帧实拍快速扫描条（点击放大）";
+  const stripHtml = imgUrl
+    ? `<div class="strip-box"><div style="font-size:10.5px;color:var(--muted);margin-bottom:3px">${imgLbl}</div><img src="${esc(imgUrl)}" onclick="zoomStrip('${esc(imgUrl)}')" /></div>`
     : "";
   return `<div class="player-row">
     <div class="vid-box">${playerHtml}</div>
     <div class="vid-meta">
-      <div><span class="pill ${tagCls}">AI看片：${esc(va.visual_label || va.visual_tag || '待检测')}</span></div>
+      <div><span class="pill ${tagCls}">${v6.ok ? esc(v6.verdict_label) : ('AI看片：' + esc(va.visual_label || va.visual_tag || '待检测'))}</span></div>
+      ${v6PanelHtml}
       ${v5LineHtml}
       <div style="font-weight:700;color:#f1f5f9">${esc(v.title || '无标题')}</div>
       <div style="color:var(--muted)">时长 ${v.duration_s || 0}s · 播放 ${Number(v.play_cnt || 0).toLocaleString()} · 点赞 ${v.like_cnt || 0} · 评论 ${v.comment_cnt || 0}</div>
@@ -812,9 +881,9 @@ async function triggerSync() {
   if (!res.ok) { alert("启动同步失败：" + (res.error || "未知错误")); return; }
   WAS_SYNCING = true;
   document.getElementById("syncBanner").classList.add("show");
-  document.getElementById("syncMsg").textContent = "已启动全自动流水线：Stage 1 同步名单 → Stage 2 自动补拉全部缺失视频 → Stage 3 V5 GPU 审片重算...";
+  document.getElementById("syncMsg").textContent = "已启动全自动流水线：Stage 1 同步名单 → Stage 2 自动补拉全部缺失视频 → Stage 3 V6全片音画审片重算...";
   document.getElementById("btnSync").disabled = true;
-  document.getElementById("btnSync").textContent = "⏳ 全自动拉片与 V5 审片中...";
+  document.getElementById("btnSync").textContent = "⏳ 全自动拉片与 V6 全片审片中...";
   if (!POLL_TIMER) POLL_TIMER = setInterval(loadState, 2000);
   loadState();
 }

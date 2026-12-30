@@ -80,6 +80,8 @@ config/koc_zalo_crm.db*
 config/zalo_web_profile*/
 config/sample_audit_v4_media/
 config/sample_audit_v4_snapshot.json
+config/sample_audit_v6_fullvideo_cache.json
+config/_v6_before_baseline.json
 config/wf31_zalo_cs_ledger.json
 config/giomat_top_creators_*.csv
 config/thegioi_sa227_creators*.csv

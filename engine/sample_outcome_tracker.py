@@ -195,6 +195,10 @@ def enroll_approved_creators(
                 "d4_fit_traffic_10": _to_int(bd.get("d4_fit_traffic"), _to_int(existing.get("d4_fit_traffic_10"), 0)),
                 "v5_vision_agent_verdict": vr_v,
                 "v5_visual_critique": crit,
+                "v6_best_verdict": str(a.get("v6_best_verdict") or existing.get("v6_best_verdict") or ""),
+                "v6_verdict_label": str(a.get("v6_verdict_label") or existing.get("v6_verdict_label") or ""),
+                "v6_physical_proof": bool(a.get("v6_physical_proof")) if a.get("v6_audited") else existing.get("v6_physical_proof"),
+                "v6_one_line_verdict_zh": str(a.get("v6_one_line_verdict_zh") or existing.get("v6_one_line_verdict_zh") or ""),
                 "pre_ship_video_gmv_vnd": _to_int(a.get("video_gmv_vnd"), _to_int(existing.get("pre_ship_video_gmv_vnd"), 0)),
                 "pre_ship_total_gmv_vnd": _to_int(a.get("total_gmv_vnd"), _to_int(existing.get("pre_ship_total_gmv_vnd"), 0)),
                 "pre_ship_units_sold": _to_int(a.get("units_sold"), _to_int(existing.get("pre_ship_units_sold"), 0)),
@@ -571,7 +575,13 @@ def _compute_summaries_and_calibration(records: list[dict[str, Any]]) -> tuple[l
         return rows
 
     bucket_rows = _agg_groups(lambda r: str(r.get("v5_bucket") or "00_历史未录基线"))
-    vision_rows = _agg_groups(lambda r: f"视觉:{r.get('v5_vision_agent_verdict') or 'GPU自动评分'}")
+    vision_rows = _agg_groups(
+        lambda r: (
+            f"V6全片:{r.get('v6_verdict_label') or r.get('v6_best_verdict')}"
+            if r.get("v6_best_verdict")
+            else f"视觉:{r.get('v5_vision_agent_verdict') or 'GPU自动评分'}"
+        )
+    )
 
     notes: list[str] = []
     tot_n = sum(r["shipped_count"] for r in bucket_rows)

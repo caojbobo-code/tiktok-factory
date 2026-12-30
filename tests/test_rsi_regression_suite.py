@@ -3140,10 +3140,11 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertGreaterEqual(int(sig_async.parameters["max_deep_audit"].default), 150)
         self.assertTrue(bool(sig_async.parameters["auto_v5_gpu_audit"].default))
 
-        # 2) Stage 2 must NOT exclude Stage-1 RED_BLOCK un-fetched cards; Stage 3 must run enrich_and_rescore_shop_v5
+        # 2) Stage 2 must NOT exclude Stage-1 RED_BLOCK un-fetched cards; Stage 3 must run V5 + V6 full-video audit
         sa_src = (ROOT / "engine" / "sample_audit_v4.py").read_text(encoding="utf-8")
-        self.assertIn("STAGE 3: AUTO V5 FFmpeg + RTX 4080 GPU VN ASR AUDIT", sa_src)
+        self.assertIn("STAGE 3: AUTO V5 GPU TELEMETRY + V6 FULL-VIDEO SEMANTIC SELLABILITY AUDIT", sa_src)
         self.assertIn("enrich_and_rescore_shop_v5", sa_src)
+        self.assertIn("enrich_and_rescore_shop_v6", sa_src)
         self.assertIn("VISION_REVIEWS_PATH", sa_src)
         self.assertIn("_attach_saved_vision_review", sa_src)
         self.assertIn("Execution context was destroyed", sa_src)
@@ -3211,6 +3212,134 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         sot_src = (ROOT / "engine" / "sample_outcome_tracker.py").read_text(encoding="utf-8")
         self.assertIn('if "b_shop" in shops:', sot_src)
         self.assertIn('"ads_touched_c_shop": False', sot_src)
+
+    def test_91_sample_audit_v6_full_video_sellability_engine(self):
+        """2026-12-30 Boss Directive (Majestic unopened-sachet fix):
+        V6 Full-Video Semantic Sellability Auditor (`engine/sample_video_semantic_v6.py`) watches 00:00->100%
+        video + full audio track via Gemini multimodal (`gemini-helium`), directly enforcing our 1,209-video
+        Can-Sell vs Cannot-Sell laws:
+          1) Unopened box/pouch waving (`WEAK_BOX_WAVER`) is HARD-CAPPED <=20/50 (<=16/50 if AI TTS!)
+             and can NEVER unlock `GREEN_PASS` (prevents @shopnhasua22 46/50 false high score!).
+          2) Hard traps (`CANNOT_SELL_TRAP`: screen recording, live clip, no product) are capped <=8/50 (0 for screen-rec)
+             and trigger L0 `RED_BLOCK` veto.
+          3) True physical-proof videos (`CAN_SELL_STRONG`) earn 42..50/50 and unlock `GREEN_PASS`.
+          4) UI renders V6 verdict filters, 6-gate checklist, 3-segment timeline, and 9-frame full-video storyboard."""
+        import sample_video_semantic_v6 as v6
+        import sample_audit_v4 as sa
+
+        # 1) Unopened Majestic softener sachet waving + AI TTS -> HARD-CAPPED <=16/50 even if raw subscores inflated!
+        majestic_v6 = v6.enforce_v6_sellability_rules({
+            "sellability_verdict": "WEAK_BOX_WAVER",
+            "opened_real_product": False,
+            "physical_proof_action": False,
+            "hook_0_3s_and_scene": True,
+            "native_clean_screen": True,
+            "voice_persuasion_real": False,
+            "production_trust_clarity": True,
+            "is_ai_tts_voice": True,
+            "is_screen_recording_or_slideshow": False,
+            "is_live_clip_or_repost": False,
+            "is_no_product_or_offtopic": False,
+            "has_blocking_promo_overlay": False,
+            "sub_scores": {"g1_opened_8": 8, "g2_physical_proof_16": 16, "g3_hook_scene_8": 8, "g4_clean_screen_8": 8, "g5_voice_real_6": 6, "g6_clarity_4": 4},
+            "one_line_verdict_zh": "全程只晃未拆封紫色柔顺剂连包且用AI配音，无撕袋倒液实证",
+            "missing_proof_zh": "缺少撕袋倒液与洗护实证动作",
+        })
+        self.assertEqual(majestic_v6["sellability_verdict"], "WEAK_BOX_WAVER")
+        self.assertLessEqual(majestic_v6["v6_video_score_50"], 16)
+        self.assertTrue(majestic_v6["traps"]["is_ai_tts_voice"])
+
+        # Even with high sales/fulfillment, a creator whose ONLY video is WEAK_BOX_WAVER can NEVER be GREEN_PASS!
+        majestic_creator = sa.score_applicant_v4({
+            "handle": "shopnhasua22_test",
+            "requested_product_title": "#04 PU身体乳涂抹扑",
+            "total_gmv_vnd": 35_000_000,
+            "video_gmv_vnd": 30_000_000,
+            "units_sold": 260,
+            "ec_video_gpm_vnd": 190_000,
+            "fulfillment_rate_pct": 98.0,
+            "videos": [{"duration_s": 40.4, "play_cnt": 734, "visual_audit": {"ok": True, "visual_tag": "REAL_SHOT_CLEAN"}, "v6_audit": {**majestic_v6, "ok": True}}],
+        })
+        self.assertNotEqual(majestic_creator["tier"], "GREEN_PASS")
+        self.assertLessEqual(majestic_creator["breakdown"]["d1_video_quality"], 16)
+        self.assertEqual(majestic_creator["v6_best_verdict"], "WEAK_BOX_WAVER")
+
+        # 2) Screen-recording / live-clip hard trap -> <=8/50 (0 for screen-rec) + L0 RED_BLOCK
+        trap_v6 = v6.enforce_v6_sellability_rules({
+            "sellability_verdict": "CAN_SELL_STRONG",
+            "opened_real_product": False,
+            "physical_proof_action": False,
+            "is_screen_recording_or_slideshow": True,
+            "sub_scores": {"g1_opened_8": 8, "g2_physical_proof_16": 16, "g3_hook_scene_8": 8, "g4_clean_screen_8": 8, "g5_voice_real_6": 6, "g6_clarity_4": 4},
+            "one_line_verdict_zh": "电商商品页录屏无实物",
+        })
+        self.assertEqual(trap_v6["sellability_verdict"], "CANNOT_SELL_TRAP")
+        self.assertEqual(trap_v6["v6_video_score_50"], 0)
+        trap_creator = sa.score_applicant_v4({
+            "handle": "sr_trap_test",
+            "requested_product_title": "#N8 脱毛器",
+            "total_gmv_vnd": 50_000_000,
+            "video_gmv_vnd": 50_000_000,
+            "units_sold": 400,
+            "fulfillment_rate_pct": 100.0,
+            "videos": [{"duration_s": 25.0, "play_cnt": 5000, "visual_audit": {"ok": True}, "v6_audit": {**trap_v6, "ok": True}}],
+        })
+        self.assertEqual(trap_creator["tier"], "RED_BLOCK")
+        self.assertEqual(trap_creator["breakdown"]["d1_video_quality"], 0)
+
+        # 3) True physical-proof ace -> 42..50/50 + GREEN_PASS unlocked
+        ace_v6 = v6.enforce_v6_sellability_rules({
+            "sellability_verdict": "CAN_SELL_STRONG",
+            "opened_real_product": True,
+            "physical_proof_action": True,
+            "hook_0_3s_and_scene": True,
+            "native_clean_screen": True,
+            "voice_persuasion_real": True,
+            "production_trust_clarity": True,
+            "is_ai_tts_voice": False,
+            "sub_scores": {"g1_opened_8": 8, "g2_physical_proof_16": 15, "g3_hook_scene_8": 7, "g4_clean_screen_8": 8, "g5_voice_real_6": 6, "g6_clarity_4": 4},
+            "proof_action_timestamp": "00:05-00:18 素颜现场撕下痘痘贴展示白点",
+            "one_line_verdict_zh": "真实素颜拆封并怼镜实证撕贴效果，自然人声说服力强",
+        })
+        self.assertEqual(ace_v6["sellability_verdict"], "CAN_SELL_STRONG")
+        self.assertGreaterEqual(ace_v6["v6_video_score_50"], 45)
+        ace_creator = sa.score_applicant_v4({
+            "handle": "ace_proof_test",
+            "requested_product_title": "#04 PU身体乳涂抹扑",
+            "total_gmv_vnd": 25_000_000,
+            "video_gmv_vnd": 20_000_000,
+            "units_sold": 160,
+            "ec_video_gpm_vnd": 140_000,
+            "fulfillment_rate_pct": 98.0,
+            "videos": [{"duration_s": 36.0, "play_cnt": 12000, "visual_audit": {"ok": True, "visual_tag": "REAL_SHOT_CLEAN"}, "v6_audit": {**ace_v6, "ok": True}}],
+        })
+        self.assertEqual(ace_creator["tier"], "GREEN_PASS")
+        self.assertGreaterEqual(ace_creator["breakdown"]["d1_video_quality"], 45)
+
+        # 3b) V6 authoritative full-video audit MUST clear legacy RGB orange+white false-positive screen-recording flags
+        rgb_fp_creator = sa.score_applicant_v4({
+            "handle": "lisatran19_rgb_fp_test",
+            "requested_product_title": "#01B 浴室玻璃魔力擦",
+            "total_gmv_vnd": 25_000_000,
+            "video_gmv_vnd": 20_000_000,
+            "units_sold": 160,
+            "ec_video_gpm_vnd": 140_000,
+            "fulfillment_rate_pct": 98.0,
+            "videos": [{"duration_s": 28.0, "play_cnt": 12000, "visual_audit": {"ok": True, "is_screen_recording": True}, "v6_audit": {**ace_v6, "ok": True}}],
+        })
+        self.assertEqual(rgb_fp_creator["tier"], "GREEN_PASS")
+        self.assertGreaterEqual(rgb_fp_creator["breakdown"]["d1_video_quality"], 45)
+
+        # 4) UI wiring, 8x-cheaper grid9_asr default + 429 circuit-breaker, & ZERO local weak VLM usage
+        v6_src = (ROOT / "engine" / "sample_video_semantic_v6.py").read_text(encoding="utf-8")
+        self.assertIn('PRIMARY_MODEL = "gemini-helium"', v6_src)
+        self.assertIn('DEFAULT_AUDIT_MODE = "grid9_asr"', v6_src)
+        self.assertIn("quota_stop_event", v6_src)
+        self.assertIn("def ingest_v6_agent_reviews", v6_src)
+        self.assertNotIn("11434", v6_src)
+        sa_html = (ROOT / "web" / "sample_audit.html").read_text(encoding="utf-8")
+        for marker in ("setV6Filter", "v6_video_score_50", "local_grid9_url", "timeline_segments", "WEAK_BOX_WAVER"):
+            self.assertIn(marker, sa_html)
 
 
 if __name__ == "__main__":

@@ -340,6 +340,7 @@ def enrich_and_rescore_shop_v5(
     shop_key: str,
     *,
     run_gpu_asr: bool = True,
+    run_v6_semantic: bool = True,
     progress_cb: Any = None,
 ) -> dict[str, Any]:
     """Run full WF32 FFmpeg/OpenCV + RTX 4080 GPU VN ASR V5 Shooting DNA audit across ALL
@@ -440,13 +441,14 @@ def enrich_and_rescore_shop_v5(
                         if float(sg.start) <= 3.6:
                             h_parts.append(t)
                         all_parts.append(t)
-                    full_t = " ".join(all_parts)[:600]
+                    full_t = " ".join(all_parts)[:2000]
                     hk_t = " ".join(h_parts)[:180]
                     v5m.update({
                         "asr_v5_done": True,
                         "has_voiceover": 1 if words >= 4 else 0,
                         "speech_start_s": sp_start,
                         "hook_0_3s_vi": hk_t,
+                        "full_transcript_vi": full_t,
                         "has_price_hook": 1 if wf32.VI_PRICE_RE.search(full_t) else 0,
                         "has_cta_close": 1 if wf32.VI_CTA_RE.search(full_t) else 0,
                         "has_pain_hook": 1 if wf32.VI_PAIN_HOOK_RE.search(hk_t or full_t[:160]) else 0,
@@ -495,7 +497,17 @@ def enrich_and_rescore_shop_v5(
             sa._save_shared_video_cache(sc)
     except Exception:
         pass
-    return {"ok": True, "shop_key": shop_key, "applicants": len(updated_apps), "audited_videos": audited_vids, "summary": summary}
+    out = {"ok": True, "shop_key": shop_key, "applicants": len(updated_apps), "audited_videos": audited_vids, "summary": summary}
+    if run_v6_semantic:
+        try:
+            import sample_video_semantic_v6 as v6_mod
+            v6_res = v6_mod.enrich_and_rescore_shop_v6(shop_key, max_workers=6)
+            if isinstance(v6_res, dict) and v6_res.get("ok"):
+                out["v6_semantic"] = v6_res
+                out["summary"] = v6_res.get("summary") or summary
+        except Exception as _v6e:
+            out["v6_semantic_warn"] = str(_v6e)[:160]
+    return out
 
 
 if __name__ == "__main__":

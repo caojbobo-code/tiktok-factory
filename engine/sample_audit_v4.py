@@ -417,7 +417,9 @@ def score_applicant_v4(item: dict[str, Any], cfg: dict[str, Any] | None = None) 
     golden_dur_cnt = 0
     max_real_play = 0
     v5_dna_scores: list[int] = []
+    v5_dna_scores: list[int] = []
     v5_best_tags: list[str] = []
+    v6_audits: list[dict[str, Any]] = []
     promoted_products: list[str] = []
     for v in videos:
         for pn in (v.get("products") or []):
@@ -425,8 +427,15 @@ def score_applicant_v4(item: dict[str, Any], cfg: dict[str, Any] | None = None) 
                 promoted_products.append(str(pn))
         va = v.get("visual_audit") or {}
         v5d = v.get("v5_dna") or {}
+        v6a = v.get("v6_audit") or {}
         dur_s = float(v.get("duration_s") or 0)
-        if va.get("is_screen_recording") or v5d.get("is_screen_recording"):
+        v6_ok = isinstance(v6a, dict) and bool(v6a.get("ok"))
+        v6_is_sr = bool((v6a.get("traps") or {}).get("is_screen_recording_or_slideshow")) if v6_ok else False
+        if v6_ok:
+            v6_audits.append(v6a)
+        # V6 full-video semantic judgment supersedes legacy RGB orange+white color heuristic (fixes red sauce / pink foam false positives!)
+        is_sr_vid = v6_is_sr if v6_ok else bool(va.get("is_screen_recording") or v5d.get("is_screen_recording"))
+        if is_sr_vid:
             screen_rec_cnt += 1
             continue  # NEVER count screen-recording views or duration!
         if isinstance(v5d, dict) and v5d.get("v5_video_dna_50") is not None:
@@ -448,16 +457,44 @@ def score_applicant_v4(item: dict[str, Any], cfg: dict[str, Any] | None = None) 
         elif va.get("ok"):
             real_any_cnt += 1
 
+    # Aggregate V6 Full-Video Semantic Sellability across all audited videos for this creator
+    _v6_rank = {"CAN_SELL_STRONG": 4, "CAN_SELL_OK": 3, "WEAK_BOX_WAVER": 2, "CANNOT_SELL_TRAP": 1}
+    v6_audited = bool(v6_audits)
+    v6_best_obj = max(
+        v6_audits,
+        key=lambda x: (_v6_rank.get(str(x.get("sellability_verdict") or ""), 0), int(x.get("v6_video_score_50") or 0)),
+    ) if v6_audits else None
+    v6_best_verdict = str((v6_best_obj or {}).get("sellability_verdict") or "")
+    v6_has_selling_vid = any(str(x.get("sellability_verdict") or "") in ("CAN_SELL_STRONG", "CAN_SELL_OK") for x in v6_audits)
+    v6_all_trap_vids = bool(v6_audits) and all(str(x.get("sellability_verdict") or "") == "CANNOT_SELL_TRAP" for x in v6_audits)
+    v6_any_proof = any(bool((x.get("gates") or {}).get("physical_proof_action")) for x in v6_audits)
+    v6_any_opened = any(bool((x.get("gates") or {}).get("opened_real_product")) for x in v6_audits)
+    v6_any_ai_tts = any(bool((x.get("traps") or {}).get("is_ai_tts_voice")) for x in v6_audits)
+
     live_share_pct = round(100.0 * live_gmv / max(1, total_gmv), 1) if total_gmv > 0 else 0.0
     is_live_skewed = bool(total_gmv >= 5_000_000 and live_share_pct >= 65.0 and video_gmv < 10_000_000)
 
-    # ---------------- AXIS 1: 短视频质量 & MCN实拍基因 (50 分 · 第一生产力!) ----------------
+    # ---------------- AXIS 1: 短视频带货实证质量 (50 分 · 第一生产力 · V6全片语义主导!) ----------------
     d1_qual = 0
     if screen_rec_cnt >= 1:
         # Boss Iron Law: ZERO tolerance for screen-recording flash-sale posts!
         d1_qual = 0
+    elif v6_audits:
+        # V6 Full-Video Semantic Sellability Engine (watches 00:00->100% video + full audio track!)
+        v6_scores = [int(x.get("v6_video_score_50") or 0) for x in v6_audits]
+        v6_best_sc = max(v6_scores)
+        v6_avg_sc = sum(v6_scores) / len(v6_scores)
+        d1_qual = int(round(0.70 * v6_best_sc + 0.30 * v6_avg_sc))
+        # Small MCN/studio tie-breaker (+2 max) ONLY for verified selling creators (NEVER inflates box-wavers!)
+        if v6_has_selling_vid and (mcn_name or qual_sc >= 86 or ec_pub_30d >= 80):
+            d1_qual = min(50, d1_qual + 2)
+        # Ironclad creator-level caps: NEVER let a non-selling creator sneak into high d1!
+        if v6_all_trap_vids:
+            d1_qual = min(d1_qual, 8)
+        elif not v6_has_selling_vid:
+            d1_qual = min(d1_qual, v6_best_sc)
     elif videos:
-        # (a) Real-shot visual quality (0–22 pts)
+        # Fallback before V6 full-video audit runs (V5 FFmpeg/CV + Whisper + legacy 4-frame review)
         if real_clean_cnt >= 2:
             d1_qual += 22
         elif real_clean_cnt == 1 and dark_cnt == 0 and static_cnt == 0:
@@ -468,7 +505,6 @@ def score_applicant_v4(item: dict[str, Any], cfg: dict[str, Any] | None = None) 
             d1_qual += 4
         else:
             d1_qual += 6
-        # (b) TikTok Official Content Quality Score `qualSc` (0–14 pts)
         if qual_sc >= 86:
             d1_qual += 14
         elif qual_sc >= 80:
@@ -479,7 +515,6 @@ def score_applicant_v4(item: dict[str, Any], cfg: dict[str, Any] | None = None) 
             d1_qual += 3
         else:
             d1_qual += 6
-        # (c) MCN / Pro Short-Video Studio Cadence & Golden Duration (0–14 pts)
         if mcn_name:
             d1_qual += 6
         elif ec_pub_30d >= 100:
@@ -496,11 +531,9 @@ def score_applicant_v4(item: dict[str, Any], cfg: dict[str, Any] | None = None) 
             d1_qual += 2
         if golden_dur_cnt >= 1:
             d1_qual += 4
-        # V5 Viral Academy Category-Calibrated Shooting DNA blend (70% empirical category DNA + 30% studio cadence)
         if v5_dna_scores:
             v5_best = max(v5_dna_scores)
             d1_qual = int(round(0.70 * v5_best + 0.30 * d1_qual))
-        # Multimodal Vision Agent final human-like visual adjustment (never overrides L0 screen-rec veto!)
         va_verdict = str(item.get("v5_vision_agent_verdict") or "").upper()
         if va_verdict == "APPROVE_STRONG":
             d1_qual = min(50, d1_qual + 4)
@@ -606,7 +639,18 @@ def score_applicant_v4(item: dict[str, Any], cfg: dict[str, Any] | None = None) 
     if screen_rec_cnt >= 1:
         red_flags.append(f"命中录屏红线（检出 {screen_rec_cnt} 条秒杀/商品页录屏视频，按第一生产力铁律严禁放行！）")
 
-    if str(item.get("v5_vision_agent_verdict") or "").upper() == "REJECT_TRAP":
+    if v6_audited:
+        if v6_all_trap_vids:
+            red_flags.append(
+                f"🚫 V6全片审片一票否决：全部代表作均命中不能卖货硬伤（{(v6_best_obj or {}).get('one_line_verdict_zh') or '录屏/直播切片/无实物'}），严禁发样！"
+            )
+        elif not v6_has_selling_vid:
+            miss_txt = str((v6_best_obj or {}).get("missing_proof_zh") or (v6_best_obj or {}).get("one_line_verdict_zh") or "无物理实证动作")
+            ai_tag = " + 检出AI机械配音" if v6_any_ai_tts else ""
+            warnings.append(
+                f"⚠️ V6全片审片预警：仅干晃包装/缺物理实证{ai_tag}（{miss_txt}），已按1,209条铁律锁死低分，严禁进绿灯！"
+            )
+    elif str(item.get("v5_vision_agent_verdict") or "").upper() == "REJECT_TRAP":
         red_flags.append(f"🤖 视觉Agent复核拦截：{str(item.get('v5_visual_critique') or '画面质量/实拍基因不达标')[:90]}")
 
     if ful_pct is not None and ful_pct < ful_redline and video_gmv < 50_000_000:
@@ -617,7 +661,7 @@ def score_applicant_v4(item: dict[str, Any], cfg: dict[str, Any] | None = None) 
     if units == 0 and total_gmv == 0 and (sample_sc < 65 or (deep_audited and ec_pub_30d < 10)):
         red_flags.append(f"0 成交/0 GMV 空壳或敷衍号（样品分 {sample_sc} · 30天带货片 {ec_pub_30d} 条）")
 
-    if dark_cnt >= 1 and units < 20:
+    if dark_cnt >= 1 and units < 20 and not v6_has_selling_vid:
         red_flags.append("实拍画面昏暗敷衍（疑似低质开箱白嫖号）")
 
     if is_live_skewed:
@@ -629,29 +673,47 @@ def score_applicant_v4(item: dict[str, Any], cfg: dict[str, Any] | None = None) 
         else:
             warnings.append("尚未拉取实拍视频（因建联高峰短时滑块暂停了 Stage 2，并非达人无视频 — 可点右侧【🎬 单独拉取此人视频】立即看片！）")
 
-    # ---------------- FINAL TIER DECISION (A-SHOP VOLUME FLYWHEEL + ZERO FALSE RED KILLS!) ----------------
-    # CRITICAL RULE: Un-watched creators (`videos == []`) with ZERO hard red flags NEVER get dumped into RED_BLOCK!
+    # ---------------- FINAL TIER DECISION (V6 FULL-VIDEO SELLABILITY + A-SHOP FLYWHEEL!) ----------------
+    # CRITICAL RULE 1: Un-watched creators (`videos == []`) with ZERO hard red flags NEVER get dumped into RED_BLOCK!
+    # CRITICAL RULE 2: V6 non-selling creators (`not v6_has_selling_vid`) can NEVER unlock GREEN_PASS!
     if red_flags or (videos and total_score < red_th):
         tier = "RED_BLOCK"
         tier_label = "🔴 红灯卡住"
-        recommended_action = f"建议拒绝发样（省下 ¥{c['unit_sample_cost_rmb']:.1f}），改引导走公开高佣/买返样品"
-    elif total_score >= green_th and videos and not is_live_skewed:
+        if v6_audited and not v6_has_selling_vid and not red_flags:
+            recommended_action = f"V6全片检出仅干晃包装/缺物理实证，难跑出投流 ROI；建议拒绝发样（省 ¥{c['unit_sample_cost_rmb']:.1f}）转公开高佣！"
+        else:
+            recommended_action = f"建议拒绝发样（省下 ¥{c['unit_sample_cost_rmb']:.1f}），改引导走公开高佣/买返样品"
+    elif total_score >= green_th and videos and not is_live_skewed and (not v6_audited or v6_has_selling_vid):
         tier = "GREEN_PASS"
         tier_label = "🟢 绿灯放行"
-        recommended_action = "短视频实拍过硬 + 数据过关，建议纳入今日预算批样，稳定给 GMV Max 供血！"
+        recommended_action = (
+            "🔥 V6全片验证具备真实物理实证卖货动作 + 数据过关，建议纳入今日预算优先批样，直接给 GMV Max 供血！"
+            if v6_best_verdict == "CAN_SELL_STRONG"
+            else "短视频实拍过硬 + 数据过关，建议纳入今日预算批样，稳定给 GMV Max 供血！"
+        )
     else:
         tier = "YELLOW_REVIEW"
-        tier_label = "🟡 待看片/复核" if not videos else "🟡 中间复核"
+        tier_label = "🟡 待看片/复核" if not videos else ("🟡 干晃观察/复核" if (v6_audited and not v6_has_selling_vid) else "🟡 中间复核")
         recommended_action = (
             "数据过关的潜力达人（待 Stage 2 拉片验真后自动升绿灯；若急需扩视频池也可先按件数/履约酌情批样）"
             if not videos
-            else "实拍过关的腰部 KOC：若今日样品预算未满，可纳入放量池补足 GMV Max 视频基数！"
+            else (
+                "历史带货体量尚可但V6全片审片未见强物理实证动作：请点开右侧9帧全片图核查后再决定是否放行！"
+                if (v6_audited and not v6_has_selling_vid)
+                else "实拍过关的腰部 KOC：若今日样品预算未满，可纳入放量池补足 GMV Max 视频基数！"
+            )
         )
 
     reasons: list[str] = []
+    if v6_best_obj:
+        reasons.append(
+            f"🎯 V6全片语义审片【{v6_best_obj.get('verdict_label') or v6_best_verdict} · {d1_qual}/50分】：{v6_best_obj.get('one_line_verdict_zh') or ''}"
+        )
+        if v6_best_obj.get("proof_action_timestamp"):
+            reasons.append(f"⏱️ 核心实证定位：{v6_best_obj.get('proof_action_timestamp')}")
     if mcn_name:
         reasons.append(f"🏢 官方归属 MCN：{mcn_name}")
-    if v5_best_tags:
+    if v5_best_tags and not v6_best_obj:
         reasons.append(f"🎓 V5千条爆款对标({item.get('v5_category_slug') or '居家'})：{' · '.join(v5_best_tags[:4])}")
     reasons.append(
         f"🎬 短视频质量 {d1_qual}/50 分 · 30天发带货片 {ec_pub_30d} 条 · 官方内容分 {qual_sc or '--'} · 实拍检测：干净实拍 {real_clean_cnt} / 录屏 {screen_rec_cnt} / 昏暗 {dark_cnt}"
@@ -677,6 +739,16 @@ def score_applicant_v4(item: dict[str, Any], cfg: dict[str, Any] | None = None) 
             "d3_fulfillment": d3_ful,
             "d4_fit_traffic": d4_comb,
         },
+        "v6_audited": v6_audited,
+        "v6_best_verdict": v6_best_verdict,
+        "v6_verdict_label": str((v6_best_obj or {}).get("verdict_label") or ""),
+        "v6_verdict_pill_cls": str((v6_best_obj or {}).get("verdict_pill_cls") or ""),
+        "v6_physical_proof": v6_any_proof,
+        "v6_opened_product": v6_any_opened,
+        "v6_ai_tts_detected": v6_any_ai_tts,
+        "v6_one_line_verdict_zh": str((v6_best_obj or {}).get("one_line_verdict_zh") or ""),
+        "v6_missing_proof_zh": str((v6_best_obj or {}).get("missing_proof_zh") or ""),
+        "v6_proof_timestamp": str((v6_best_obj or {}).get("proof_action_timestamp") or ""),
         "live_share_pct": live_share_pct,
         "is_live_skewed": is_live_skewed,
         "red_flags": red_flags,
@@ -695,6 +767,11 @@ def _summarize_applicants(apps: list[dict[str, Any]], cfg: dict[str, Any], shop_
     r_cnt = sum(1 for a in apps if a.get("tier") == "RED_BLOCK")
     mcn_cnt = sum(1 for a in apps if (a.get("mcn_name") or "").strip())
     rec_trap_cnt = sum(1 for a in apps if any("录屏" in f for f in (a.get("red_flags") or [])))
+    v6_audited_cnt = sum(1 for a in apps if a.get("v6_audited"))
+    v6_strong_cnt = sum(1 for a in apps if a.get("v6_best_verdict") == "CAN_SELL_STRONG")
+    v6_ok_cnt = sum(1 for a in apps if a.get("v6_best_verdict") == "CAN_SELL_OK")
+    v6_weak_cnt = sum(1 for a in apps if a.get("v6_best_verdict") == "WEAK_BOX_WAVER")
+    v6_trap_cnt = sum(1 for a in apps if a.get("v6_best_verdict") == "CANNOT_SELL_TRAP")
 
     dlog = _load_json(DECISIONS_LOG_PATH, []) or []
     today = _today_vn()
@@ -715,6 +792,11 @@ def _summarize_applicants(apps: list[dict[str, Any]], cfg: dict[str, Any], shop_
         "red_count": r_cnt,
         "mcn_count": mcn_cnt,
         "screen_record_traps_caught": rec_trap_cnt,
+        "v6_audited_creators": v6_audited_cnt,
+        "v6_can_sell_strong": v6_strong_cnt,
+        "v6_can_sell_ok": v6_ok_cnt,
+        "v6_weak_box_waver": v6_weak_cnt,
+        "v6_cannot_sell_trap": v6_trap_cnt,
         "est_green_cost_rmb": round(g_cnt * unit_cost, 1),
         "est_red_saved_rmb": round(r_cnt * unit_cost, 1),
         "today_approved_count": today_approved,
@@ -1532,13 +1614,13 @@ def sync_pending_samples(
                     except Exception:
                         pass
 
-        # ---------------- STAGE 3: AUTO V5 FFmpeg + RTX 4080 GPU VN ASR AUDIT & FINAL SCORE ----------------
-        # Run OUTSIDE CDP lock so browser is freed immediately while 4080 GPU scores all newly pulled MP4s!
+        # ---------------- STAGE 3: AUTO V5 GPU TELEMETRY + V6 FULL-VIDEO SEMANTIC SELLABILITY AUDIT ----------------
+        # Run OUTSIDE CDP lock so browser is freed immediately while Stage 3A (4080 GPU) + Stage 3B (V6 Gemini full-video) audit every MP4!
         v5_audited_vids = 0
         if auto_v5_gpu_audit:
             try:
                 _SYNC_STATE.update({
-                    "message": "Stage 3：缺失视频已拉取完毕！正自动调用 FFmpeg + 4080 GPU 越语口播与 V5 千条类目体系逐条审片重算分数...",
+                    "message": "Stage 3A：缺失视频已拉取完毕！正提取全片音画基础指标与越语口播...",
                     "progress": 0,
                     "total": len(stage1_map),
                 })
@@ -1546,19 +1628,35 @@ def sync_pending_samples(
                 def _v5_prog(done_i: int, tot_n: int, handle_i: str) -> None:
                     _SYNC_STATE["progress"] = done_i
                     _SYNC_STATE["total"] = tot_n
-                    _SYNC_STATE["message"] = f"Stage 3 自动 V5 GPU 审片与重算评分 ({done_i}/{tot_n}) @{handle_i}..."
-                v5_res = v5_mod.enrich_and_rescore_shop_v5(shop_key, run_gpu_asr=True, progress_cb=_v5_prog)
+                    _SYNC_STATE["message"] = f"Stage 3A 基础音画体检 ({done_i}/{tot_n}) @{handle_i}..."
+                v5_res = v5_mod.enrich_and_rescore_shop_v5(shop_key, run_gpu_asr=True, run_v6_semantic=False, progress_cb=_v5_prog)
                 if isinstance(v5_res, dict) and v5_res.get("ok"):
                     final_summary = v5_res.get("summary") or final_summary
                     v5_audited_vids = int(v5_res.get("audited_videos") or 0)
             except Exception as _v5_exc:
-                print(f"[STAGE 3 V5 WARN] {_v5_exc}", flush=True)
+                print(f"[STAGE 3A V5 WARN] {_v5_exc}", flush=True)
+            try:
+                _SYNC_STATE.update({
+                    "message": "Stage 3B：V6全片语义审片启动（0%→100%整条音画核验：能卖货 vs 干晃包装）...",
+                    "progress": 0,
+                    "total": max(1, v5_audited_vids),
+                })
+                import sample_video_semantic_v6 as v6_mod
+                def _v6_prog(done_i: int, tot_n: int, handle_i: str) -> None:
+                    _SYNC_STATE["progress"] = done_i
+                    _SYNC_STATE["total"] = tot_n
+                    _SYNC_STATE["message"] = f"Stage 3B V6全片语义审片 ({done_i}/{tot_n}) @{handle_i}..."
+                v6_res = v6_mod.enrich_and_rescore_shop_v6(shop_key, max_workers=6, progress_cb=_v6_prog)
+                if isinstance(v6_res, dict) and v6_res.get("ok"):
+                    final_summary = v6_res.get("summary") or final_summary
+            except Exception as _v6_exc:
+                print(f"[STAGE 3B V6 WARN] {_v6_exc}", flush=True)
 
         cap_note = "（中途遇短时滑块已安全熔断，可稍后再点补齐剩余）" if captcha_hit_during_s2 else ""
         _SYNC_STATE.update({
             "running": False,
             "finished_at_vn": _now_vn(),
-            "message": f"全部完成！已自动同步+补拉视频+V5审片 {len(stage1_map)}/{total_api} 位（🟢{final_summary['green_count']} / 🟡{final_summary['yellow_count']} / 🔴{final_summary['red_count']}）{cap_note}",
+            "message": f"全部完成！已自动同步+补拉视频+V6全片审片 {len(stage1_map)}/{total_api} 位（🟢{final_summary['green_count']} / 🟡{final_summary['yellow_count']} / 🔴{final_summary['red_count']}）{cap_note}",
         })
         return {
             "ok": True,
@@ -1814,6 +1912,11 @@ def deep_audit_one_creator(shop_key: str, handle: str, max_videos: int = 2) -> d
 
     enriched = _apply_profile_to_applicant(cur, p_obj, shop_key, max_videos_per_creator=max_videos, download_videos=True)
     if enriched.get("videos"):
+        try:
+            import sample_video_semantic_v6 as v6_mod
+            enriched = v6_mod.audit_applicant_videos_v6(enriched, shop_key)
+        except Exception as _v6_one_exc:
+            print(f"[DEEP_ONE V6 WARN] @{hk}: {_v6_one_exc}", flush=True)
         sc_cache[hk] = {
             "creator_oec_id": enriched.get("creator_oec_id", ""),
             "videos": enriched.get("videos", []),
