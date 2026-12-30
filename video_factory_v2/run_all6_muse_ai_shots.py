@@ -522,12 +522,13 @@ def main() -> int:
         default="crevice_brush_vn,peeler_stainless_y_vn,bathroom_magic_eraser_vn,pu_lotion_applicator_vn,volume_magic_comb_vn,nano_hair_remover_vn",
     )
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--start-acc", type=int, default=0, help="Initial account cursor (0=1927, 1=xiaochuang, 2=huggabooimu)")
     args = ap.parse_args()
 
     want_skus = [s.strip() for s in args.skus.split(",") if s.strip()]
     all_specs = build_all_specs()
     cli = XpCanvasClient()
-    acc_cursor = 0
+    acc_cursor = args.start_acc % len(ACCOUNTS)
     report: dict[str, dict] = {}
 
     try:
