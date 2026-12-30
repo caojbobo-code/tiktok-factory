@@ -220,11 +220,13 @@ def _tts_beat(
     tiers = [
         ("interactions", "gemini-3.8-flash-tts", voice_id, style),
         ("interactions", GEMINI_TTS_MODEL, voice_id, style),
+        ("generate_content", "gemini-3.1-flash-tts-preview", studio_v, style),
         ("generate_content", "gemini-2.5-flash-preview-tts", studio_v, style),
+        ("generate_content", "gemini-2.5-pro-preview-tts", studio_v, style),
     ]
     raw_bytes = None
     last_err = ""
-    for retry_round in range(3):
+    for retry_round in range(4):
         for api_kind, mod, vname, st in tiers:
             try:
                 if api_kind == "interactions":
@@ -238,7 +240,7 @@ def _tts_beat(
                 last_err = f"HTTP {e.code} on {mod}"
                 if e.code == 429:
                     print(f"    [TTS 429] {mod} RPM pause -> trying next Google Gemini tier...")
-                    time.sleep(2.0)
+                    time.sleep(1.5)
                     continue
                 print(f"    [TTS HTTP {e.code}] {mod} -> trying next Google Gemini tier...")
             except Exception as e:
@@ -246,8 +248,8 @@ def _tts_beat(
                 print(f"    [TTS err] {mod}: {e} -> trying next Google Gemini tier...")
         if raw_bytes:
             break
-        print("    [TTS RPM cooldown] Sleeping 14s before round-2 Google Gemini retry...")
-        time.sleep(14.0)
+        print(f"    [TTS RPM cooldown] Sleeping 16s before round-{retry_round + 2} Google Gemini retry...")
+        time.sleep(16.0)
 
     if raw_bytes:
         if raw_bytes[:4] == b"RIFF":
