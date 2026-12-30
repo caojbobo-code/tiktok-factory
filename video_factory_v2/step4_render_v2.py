@@ -22,6 +22,7 @@ import asyncio
 import base64
 from datetime import datetime
 import json
+import os
 import re
 import subprocess
 import time
@@ -189,6 +190,49 @@ def _call_gemini25_generate_tts(api_key: str, model: str, voice: str, text: str)
     raise RuntimeError(f"Gemini 2.5 generateContent TTS returned no audio: {str(data)[:220]}")
 
 
+_GOOGLE_SPEND_CAP_HIT = False
+
+_MINIMAX_VN_VOICE_MAP = {
+    "vn_genz_beauty": "Vietnamese_kindhearted_girl",
+    "vn_saigon_bestie": "female-tianmei",
+    "vn_saigon_mom": "female-yujie",
+    "vn_hanoi_reviewer": "Vietnamese_kindhearted_girl",
+    "vn_husband_tester": "male-qn-qingse",
+    "vn_warehouse_boss": "male-qn-qingse",
+}
+
+
+def _call_minimax_vn_tts(text: str, persona_id: str) -> tuple[bytes, str]:
+    """Studio-grade MiniMax `speech-02-hd` Vietnamese TTS (`language_boost='Vietnamese'`)."""
+    mm_key = os.environ.get("MINIMAX_API_KEY", "").strip()
+    if not mm_key:
+        raise RuntimeError("MINIMAX_API_KEY not configured in environment")
+    vid = _MINIMAX_VN_VOICE_MAP.get(persona_id, "Vietnamese_kindhearted_girl")
+    payload = {
+        "model": "speech-02-hd",
+        "text": text,
+        "stream": False,
+        "language_boost": "Vietnamese",
+        "voice_setting": {"voice_id": vid, "speed": 1.06, "vol": 1.0, "pitch": 0},
+        "audio_setting": {"sample_rate": 32000, "bitrate": 128000, "format": "wav", "channel": 1},
+    }
+    req = urllib.request.Request(
+        "https://api.minimaxi.com/v1/t2a_v2",
+        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {mm_key}"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=45) as resp:
+        data = json.loads(resp.read().decode("utf-8", errors="replace"))
+    br = data.get("base_resp") or {}
+    if br.get("status_code") != 0:
+        raise RuntimeError(f"MiniMax TTS error: {br}")
+    hex_aud = (data.get("data") or {}).get("audio") or ""
+    if not hex_aud:
+        raise RuntimeError("MiniMax TTS returned empty audio")
+    return bytes.fromhex(hex_aud), f"minimax-speech-02-hd:{vid}({persona_id})"
+
+
 def _tts_beat(
     text: str,
     persona: dict,
@@ -197,10 +241,11 @@ def _tts_beat(
     rhythm_mode: str = "MEDIUM",
     allow_edge_fallback: bool = False,
 ) -> tuple[float, str]:
-    """Strict Google Gemini Native `vi-VN` TTS bound to Boss's locked `vn_voice_bank.json`:
+    """Strict Studio-Grade Native `vi-VN` TTS bound to Boss's locked `vn_voice_bank.json`:
       1) gemini-3.8-flash-tts      (native vi-VN, Boss locked persona, with polite RPM backoff)
       2) gemini-3.8-flash-lite-tts (separate quota bucket, native vi-VN)
-      3) gemini-2.5-flash-preview-tts (classic :generateContent endpoint, separate quota bucket)
+      3) gemini-3.1-flash-tts-preview / gemini-2.5-flash-preview-tts / gemini-2.5-pro-preview-tts
+      4) MiniMax `speech-02-hd` (`language_boost='Vietnamese'`) if Google project hits monthly spend cap!
     NEVER silently falls back to robotic edge-tts unless `allow_edge_fallback=True`.
     Applies authentic UGC phone-mic EQ + compressor + dynamic snappy `atempo` (no slow dragging!).
     """
@@ -224,32 +269,52 @@ def _tts_beat(
         ("generate_content", "gemini-2.5-flash-preview-tts", studio_v, style),
         ("generate_content", "gemini-2.5-pro-preview-tts", studio_v, style),
     ]
+    global _GOOGLE_SPEND_CAP_HIT
     raw_bytes = None
     last_err = ""
-    for retry_round in range(4):
-        for api_kind, mod, vname, st in tiers:
-            try:
-                if api_kind == "interactions":
-                    raw_bytes = _call_gemini_interactions_tts(api_key, mod, vname, text, st)
-                else:
-                    raw_bytes = _call_gemini25_generate_tts(api_key, mod, vname, text)
-                engine_used = f"{mod}:{vname}({persona.get('id')})"
-                time.sleep(2.2)  # Polite pacing to respect RPM smoothly
+    spend_cap_hit = _GOOGLE_SPEND_CAP_HIT
+    if not spend_cap_hit:
+        for retry_round in range(4):
+            for api_kind, mod, vname, st in tiers:
+                try:
+                    if api_kind == "interactions":
+                        raw_bytes = _call_gemini_interactions_tts(api_key, mod, vname, text, st)
+                    else:
+                        raw_bytes = _call_gemini25_generate_tts(api_key, mod, vname, text)
+                    engine_used = f"{mod}:{vname}({persona.get('id')})"
+                    time.sleep(2.2)  # Polite pacing to respect RPM smoothly
+                    break
+                except urllib.error.HTTPError as e:
+                    err_body = ""
+                    try:
+                        err_body = e.read().decode("utf-8", errors="replace")
+                    except Exception:
+                        pass
+                    last_err = f"HTTP {e.code} on {mod}"
+                    if e.code == 429 and "spending cap" in err_body.lower():
+                        print(f"    [TTS SPEND CAP] Google AI Studio monthly cap reached -> switching directly to MiniMax speech-02-hd Vietnamese!", flush=True)
+                        spend_cap_hit = True
+                        _GOOGLE_SPEND_CAP_HIT = True
+                        break
+                    if e.code == 429:
+                        print(f"    [TTS 429] {mod} RPM pause -> trying next Google Gemini tier...")
+                        time.sleep(1.5)
+                        continue
+                    print(f"    [TTS HTTP {e.code}] {mod} -> trying next Google Gemini tier...")
+                except Exception as e:
+                    last_err = f"{mod}: {e}"
+                    print(f"    [TTS err] {mod}: {e} -> trying next Google Gemini tier...")
+            if raw_bytes or spend_cap_hit:
                 break
-            except urllib.error.HTTPError as e:
-                last_err = f"HTTP {e.code} on {mod}"
-                if e.code == 429:
-                    print(f"    [TTS 429] {mod} RPM pause -> trying next Google Gemini tier...")
-                    time.sleep(1.5)
-                    continue
-                print(f"    [TTS HTTP {e.code}] {mod} -> trying next Google Gemini tier...")
-            except Exception as e:
-                last_err = f"{mod}: {e}"
-                print(f"    [TTS err] {mod}: {e} -> trying next Google Gemini tier...")
-        if raw_bytes:
-            break
-        print(f"    [TTS RPM cooldown] Sleeping 16s before round-{retry_round + 2} Google Gemini retry...")
-        time.sleep(16.0)
+            print(f"    [TTS RPM cooldown] Sleeping 16s before round-{retry_round + 2} Google Gemini retry...")
+            time.sleep(16.0)
+
+    if not raw_bytes and os.environ.get("MINIMAX_API_KEY", "").strip():
+        try:
+            raw_bytes, engine_used = _call_minimax_vn_tts(text, str(persona.get("id") or "vn_genz_beauty"))
+        except Exception as e:
+            last_err = f"{last_err} | MiniMax: {e}"
+            print(f"    [TTS MiniMax err] {e}", flush=True)
 
     if raw_bytes:
         if raw_bytes[:4] == b"RIFF":
