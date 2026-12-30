@@ -232,6 +232,7 @@
     <h1>🎁 独立样品智能审核台 V6</h1>
     <span class="pill amber">🔒 模式 A · 半自动（老板勾选确认才放行）</span>
     <span class="pill green">🧠 V6 全片音画语义审片 (0%→100% 抓能卖货vs干晃包装)</span>
+    <span class="pill blue" id="planAQueuePill">⏳ 方案A套餐队列：加载中...</span>
     <span class="pill purple">🛡️ C店 0 广告硬锁</span>
   </div>
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -297,8 +298,15 @@
         <span>每日预算上限(单)：</span>
         <input type="number" id="inCap" step="1" min="1" max="100" value="15" />
       </div>
+      <div class="sl-item">
+        <span>🧠 V6审片通道：</span>
+        <select id="selV6Provider" style="padding:4px 8px;border-radius:6px;border:1px solid var(--border-hi);background:#090e1a;color:#e2e8f0;font-size:12px;font-weight:700">
+          <option value="api_first">⚡ 当前先用API（省8倍9帧 + 429转方案A兜底）</option>
+          <option value="agent_only">🆓 方案A：纯套餐0额外API费（11:30/16:30/21:30自动审）</option>
+        </select>
+      </div>
     </div>
-    <button class="btn" onclick="saveThresholds()">💾 保存阈值并重算全员分数</button>
+    <button class="btn" onclick="saveThresholds()">💾 保存配置并重算全员分数</button>
   </section>
 
   <!-- Tabs & Batch Execution Bar -->
@@ -572,6 +580,18 @@ function renderAll() {
   document.getElementById("vRed").textContent = cfg.red_threshold ?? 60;
   document.getElementById("inCost").value = cfg.unit_sample_cost_rmb ?? 7.5;
   document.getElementById("inCap").value = cfg.daily_cap_per_shop ?? 15;
+  const selP = document.getElementById("selV6Provider");
+  if (selP) selP.value = cfg.v6_audit_provider || "api_first";
+  const pq = STATE_DATA.v6_plan_a_queue || {};
+  const qPill = document.getElementById("planAQueuePill");
+  if (qPill) {
+    const totQ = Number(pq.total_pending || 0);
+    const provTag = (cfg.v6_audit_provider === "agent_only") ? "方案A纯套餐(0API费)" : "先用API+方案A兜底";
+    qPill.className = "pill " + (totQ > 0 ? "amber" : "green");
+    qPill.textContent = totQ > 0
+      ? `⏳ ${provTag} · 待套餐审片 ${totQ} 条 (11:30/16:30/21:30自动审)`
+      : `✅ ${provTag} · 全员已V6审齐 (待审0条)`;
+  }
 
   document.getElementById("kTotal").textContent = sum.total_pending ?? 0;
   document.getElementById("kSyncTime").textContent = d.synced_at_vn ? `同步于 ${d.synced_at_vn} (后台总计 ${d.total_api_pending || 0})` : "尚未同步，点击右上角一键拉取";
@@ -889,16 +909,21 @@ async function triggerSync() {
 }
 
 async function saveThresholds() {
+  const selP = document.getElementById("selV6Provider");
   const payload = {
     green_threshold: Number(document.getElementById("slGreen").value),
     red_threshold: Number(document.getElementById("slRed").value),
     unit_sample_cost_rmb: Number(document.getElementById("inCost").value),
     daily_cap_per_shop: Number(document.getElementById("inCap").value),
+    v6_audit_provider: selP ? selP.value : "api_first",
   };
   const r = await fetch("/api/sample_audit/config", {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
   }).then(x => x.json());
-  if (r.ok) loadState();
+  if (r.ok) {
+    showToast(`✅ 已保存配置！当前审片通道：${payload.v6_audit_provider === 'agent_only' ? '方案A纯套餐(0额外API费)' : '优先API + 方案A自动兜底'}`, "ok", 4500);
+    loadState();
+  }
 }
 
 function openConfirm(kind, customHandles) {

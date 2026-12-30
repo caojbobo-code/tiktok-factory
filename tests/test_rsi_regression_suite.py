@@ -3330,15 +3330,18 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertEqual(rgb_fp_creator["tier"], "GREEN_PASS")
         self.assertGreaterEqual(rgb_fp_creator["breakdown"]["d1_video_quality"], 45)
 
-        # 4) UI wiring, 8x-cheaper grid9_asr default + 429 circuit-breaker, & ZERO local weak VLM usage
+        # 4) UI wiring, Plan-A zero-cost local preparer + dual provider switch (`api_first` default, `agent_only` ready), & ZERO local weak VLM
         v6_src = (ROOT / "engine" / "sample_video_semantic_v6.py").read_text(encoding="utf-8")
         self.assertIn('PRIMARY_MODEL = "gemini-helium"', v6_src)
         self.assertIn('DEFAULT_AUDIT_MODE = "grid9_asr"', v6_src)
         self.assertIn("quota_stop_event", v6_src)
         self.assertIn("def ingest_v6_agent_reviews", v6_src)
+        self.assertIn("PENDING_AGENT_QUEUE_PATH", v6_src)
+        self.assertIn("--prepare-only", v6_src)
         self.assertNotIn("11434", v6_src)
+        self.assertIn(sa.load_config().get("v6_audit_provider"), ("api_first", "agent_only"))
         sa_html = (ROOT / "web" / "sample_audit.html").read_text(encoding="utf-8")
-        for marker in ("setV6Filter", "v6_video_score_50", "local_grid9_url", "timeline_segments", "WEAK_BOX_WAVER"):
+        for marker in ("setV6Filter", "v6_video_score_50", "local_grid9_url", "timeline_segments", "WEAK_BOX_WAVER", "selV6Provider", "planAQueuePill"):
             self.assertIn(marker, sa_html)
 
 

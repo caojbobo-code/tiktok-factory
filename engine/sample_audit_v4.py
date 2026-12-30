@@ -76,6 +76,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "daily_cap_per_shop": 15,
     "max_videos_per_creator": 2,
     "fulfillment_redline_pct": 70.0,
+    "v6_audit_provider": "api_first",  # "api_first" (当前先用API·省8倍9帧+429自动转方案A兜底) | "agent_only" (方案A纯套餐0额外API费)
     "updated_at_vn": "",
 }
 
@@ -157,18 +158,22 @@ def load_config() -> dict[str, Any]:
     cfg["red_threshold"] = max(30, min(cfg["green_threshold"] - 5, int(cfg.get("red_threshold") or 60)))
     cfg["unit_sample_cost_rmb"] = float(cfg.get("unit_sample_cost_rmb") or 7.5)
     cfg["daily_cap_per_shop"] = max(1, min(100, int(cfg.get("daily_cap_per_shop") or 15)))
+    prov = str(cfg.get("v6_audit_provider") or "api_first").strip().lower()
+    cfg["v6_audit_provider"] = prov if prov in ("api_first", "agent_only") else "api_first"
     return cfg
 
 
 def save_config(patch: dict[str, Any]) -> dict[str, Any]:
     with _LOCK:
         cfg = load_config()
-        for k in ("green_threshold", "red_threshold", "unit_sample_cost_rmb", "daily_cap_per_shop", "max_videos_per_creator"):
+        for k in ("green_threshold", "red_threshold", "unit_sample_cost_rmb", "daily_cap_per_shop", "max_videos_per_creator", "v6_audit_provider"):
             if k in patch and patch[k] is not None:
                 cfg[k] = patch[k]
         # Mode A safety: never allow auto_approve_enabled=True unless explicitly requested in Phase B
         if patch.get("mode") == "mode_a_semi_auto_boss_confirm":
             cfg["auto_approve_enabled"] = False
+        prov = str(cfg.get("v6_audit_provider") or "api_first").strip().lower()
+        cfg["v6_audit_provider"] = prov if prov in ("api_first", "agent_only") else "api_first"
         cfg["green_threshold"] = max(65, min(95, int(cfg["green_threshold"])))
         cfg["red_threshold"] = max(30, min(cfg["green_threshold"] - 5, int(cfg["red_threshold"])))
         cfg["updated_at_vn"] = _now_vn()
@@ -1636,8 +1641,13 @@ def sync_pending_samples(
             except Exception as _v5_exc:
                 print(f"[STAGE 3A V5 WARN] {_v5_exc}", flush=True)
             try:
+                v6_prov = str(cfg.get("v6_audit_provider") or "api_first")
                 _SYNC_STATE.update({
-                    "message": "Stage 3B：V6全片语义审片启动（0%→100%整条音画核验：能卖货 vs 干晃包装）...",
+                    "message": (
+                        "Stage 3B [方案A·0API费]：正本地生成 9 帧全片图 + 4080 越语全稿并加入套餐自动审片队列..."
+                        if v6_prov == "agent_only"
+                        else "Stage 3B [优先API·省8倍模式]：正跑 V6 全片语义审片（遇 429 自动转方案A套餐队列兜底）..."
+                    ),
                     "progress": 0,
                     "total": max(1, v5_audited_vids),
                 })
@@ -1646,7 +1656,7 @@ def sync_pending_samples(
                     _SYNC_STATE["progress"] = done_i
                     _SYNC_STATE["total"] = tot_n
                     _SYNC_STATE["message"] = f"Stage 3B V6全片语义审片 ({done_i}/{tot_n}) @{handle_i}..."
-                v6_res = v6_mod.enrich_and_rescore_shop_v6(shop_key, max_workers=6, progress_cb=_v6_prog)
+                v6_res = v6_mod.enrich_and_rescore_shop_v6(shop_key, max_workers=6, provider=v6_prov, progress_cb=_v6_prog)
                 if isinstance(v6_res, dict) and v6_res.get("ok"):
                     final_summary = v6_res.get("summary") or final_summary
             except Exception as _v6_exc:
@@ -1993,12 +2003,18 @@ def get_dashboard_state(shop_key: str = "b_shop") -> dict[str, Any]:
     }
     dlog = _load_json(DECISIONS_LOG_PATH, []) or []
     recent_decisions = [e for e in dlog if isinstance(e, dict) and e.get("shop") == shop_key][-15:]
+    try:
+        import sample_video_semantic_v6 as v6_mod
+        pending_q = v6_mod.get_pending_agent_queue_summary(shop_key)
+    except Exception:
+        pending_q = {"b_shop_pending": 0, "c_shop_pending": 0, "total_pending": 0, "shop_pending": 0, "updated_at_vn": ""}
     return {
         "ok": True,
         "shop_key": shop_key,
         "shop_name": "Góc Nhà Của Nàng (C店·0广告)" if shop_key == "c_shop" else "Kim Cát Tâm Điện (B店)",
         "ads_touched": False,
         "config": cfg,
+        "v6_plan_a_queue": pending_q,
         "sync_state": dict(_SYNC_STATE),
         "data": srec,
         "recent_decisions": list(reversed(recent_decisions)),

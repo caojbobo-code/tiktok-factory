@@ -46,7 +46,9 @@ CFG_DIR = ROOT / "config"
 MEDIA_ROOT = CFG_DIR / "sample_audit_v4_media"
 AI_VISION_CFG_PATH = CFG_DIR / "ai_vision.json"
 V6_CACHE_PATH = CFG_DIR / "sample_audit_v6_fullvideo_cache.json"
+PENDING_AGENT_QUEUE_PATH = CFG_DIR / "sample_audit_v6_pending_agent_queue.json"
 V6_SCHEMA_VERSION = "v6.0_fullvideo_sellability"
+VALID_V6_PROVIDERS = ("api_first", "agent_only")
 
 for _p in (str(ROOT), str(ROOT / "engine"), str(ROOT / "workflows")):
     if _p not in sys.path:
@@ -629,15 +631,93 @@ def _url_to_local_mp4(local_mp4_url: str) -> tuple[Path | None, str]:
     return None, ""
 
 
+def _resolve_v6_provider(provider: str | None = None) -> str:
+    if provider in VALID_V6_PROVIDERS:
+        return str(provider)
+    try:
+        import sample_audit_v4 as sa
+        p = str((sa.load_config() or {}).get("v6_audit_provider") or "api_first").strip().lower()
+        if p in VALID_V6_PROVIDERS:
+            return p
+    except Exception:
+        pass
+    return "api_first"
+
+
+def load_pending_agent_queue() -> dict[str, Any]:
+    raw = _load_json(PENDING_AGENT_QUEUE_PATH, {"updated_at_vn": "", "shops": {"b_shop": [], "c_shop": []}})
+    if not isinstance(raw, dict) or not isinstance(raw.get("shops"), dict):
+        return {"updated_at_vn": "", "shops": {"b_shop": [], "c_shop": []}}
+    raw["shops"].setdefault("b_shop", [])
+    raw["shops"].setdefault("c_shop", [])
+    return raw
+
+
+def save_pending_agent_queue_for_shop(shop_key: str, pending_items: list[dict[str, Any]]) -> dict[str, Any]:
+    with _CACHE_LOCK:
+        q = load_pending_agent_queue()
+        q["shops"][shop_key] = list(pending_items or [])
+        q["updated_at_vn"] = _now_vn()
+        q["total_pending"] = sum(len(v) for v in q["shops"].values() if isinstance(v, list))
+        _save_json(PENDING_AGENT_QUEUE_PATH, q)
+        return q
+
+
+def get_pending_agent_queue_summary(shop_key: str | None = None) -> dict[str, Any]:
+    q = load_pending_agent_queue()
+    b_n = len(q["shops"].get("b_shop") or [])
+    c_n = len(q["shops"].get("c_shop") or [])
+    cur_n = len(q["shops"].get(shop_key) or []) if shop_key in ("b_shop", "c_shop") else (b_n + c_n)
+    return {
+        "updated_at_vn": str(q.get("updated_at_vn") or ""),
+        "b_shop_pending": b_n,
+        "c_shop_pending": c_n,
+        "total_pending": b_n + c_n,
+        "shop_pending": cur_n,
+    }
+
+
+def _extract_missing_full_asr_gpu(mp4_jobs: list[tuple[Path, dict[str, Any]]]) -> int:
+    """Zero-API-cost RTX 4080 GPU Whisper extraction of complete 00:00->end Vietnamese transcript for videos missing it."""
+    need = [(p, v) for (p, v) in mp4_jobs if not str((v.get("v5_metrics") or {}).get("full_transcript_vi") or "").strip()]
+    if not need:
+        return 0
+    try:
+        import wf32_vn_viral_academy_10cat as wf32
+        wf32._bootstrap_cuda_dlls()
+        from faster_whisper import WhisperModel
+        import ctranslate2
+        use_cuda = ctranslate2.get_cuda_device_count() > 0
+        asr = WhisperModel("small", device="cuda" if use_cuda else "cpu", compute_type="float16" if use_cuda else "int8")
+    except Exception:
+        return 0
+    done = 0
+    for mp4_p, v in need:
+        try:
+            segs, _ = asr.transcribe(str(mp4_p), language="vi", beam_size=1, vad_filter=True)
+            parts = [f"[{sg.start:.0f}s]{(sg.text or '').strip()}" for sg in segs if (sg.text or "").strip()]
+            v5m = dict(v.get("v5_metrics") or {})
+            v5m["full_transcript_vi"] = " ".join(parts)[:1800]
+            v["v5_metrics"] = v5m
+            done += 1
+        except Exception:
+            pass
+    return done
+
+
 def audit_applicant_videos_v6(
     applicant: dict[str, Any],
     shop_key: str,
     *,
     force: bool = False,
+    provider: str | None = None,
     cfg: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Attach V6 full-video semantic audit results onto a single applicant's videos (safe for `deep_audit_one_creator`)."""
+    """Attach V6 full-video semantic audit results onto a single applicant's videos (safe for `deep_audit_one_creator`).
+    Honors `v6_audit_provider`: `agent_only` (Plan A: 0 external API calls, prepares grid9 + queues for Antigravity)
+    vs `api_first` (8x-cheaper Gemini API with automatic Plan-A queue fallback on 429)."""
     import viral_dna_scoring_v5 as v5
+    eff_provider = _resolve_v6_provider(provider)
     cat_slug = str(applicant.get("v5_category_slug") or "") or v5.resolve_category_slug(
         applicant.get("requested_product_id", ""),
         applicant.get("requested_product_title", ""),
@@ -646,30 +726,80 @@ def audit_applicant_videos_v6(
     applicant["v5_category_slug"] = cat_slug
     handle = str(applicant.get("handle") or "").strip().lstrip("@").lower()
     vids = list(applicant.get("videos") or [])
+    cache_map = load_v6_cache().get("videos") or {}
+    pending_new: list[dict[str, Any]] = []
     for vi, v in enumerate(vids):
         mp4_p, grid_url = _url_to_local_mp4(str(v.get("local_mp4_url") or ""))
         if not mp4_p:
             continue
         item_id = str(v.get("item_id") or f"v{vi}").strip()
         ck = f"{handle}:{item_id}"
-        res = audit_single_video_v6(
-            mp4_p,
-            cache_key=ck,
-            cat_slug=cat_slug,
-            meta={
-                "title": v.get("title") or "",
-                "products": v.get("products") or [],
-                "duration_s": v.get("duration_s") or 0,
-                "requested_product_title": applicant.get("requested_product_title") or "",
-            },
-            force=force,
-            cfg=cfg,
-        )
+        grid_p = mp4_p.with_name(f"{mp4_p.stem}_grid9.jpg")
+        has_g9 = build_grid9_storyboard(mp4_p, grid_p, duration_s=float(v.get("duration_s") or 0))
+        if has_g9 and grid_url:
+            v["local_grid9_url"] = grid_url
+
+        file_sig = f"{mp4_p.stat().st_size}"
+        hit = cache_map.get(ck)
+        if not force and isinstance(hit, dict) and hit.get("ok") and hit.get("schema_version") == V6_SCHEMA_VERSION and str(hit.get("file_sig") or "") == file_sig:
+            res = dict(hit)
+            res["cached"] = True
+            res["has_grid9"] = has_g9
+        elif eff_provider == "agent_only":
+            _extract_missing_full_asr_gpu([(mp4_p, v)])
+            pending_new.append({
+                "shop_key": shop_key,
+                "handle": handle,
+                "cache_key": ck,
+                "file_sig": file_sig,
+                "cat_slug": cat_slug,
+                "grid9_path": str(grid_p.resolve()),
+                "duration_s": float(v.get("duration_s") or 0),
+                "play_cnt": int(v.get("play_cnt") or 0),
+                "requested_sku": str(applicant.get("requested_product_title") or ""),
+                "title": str(v.get("title") or ""),
+                "products": list(v.get("products") or [])[:3],
+                "full_transcript_vi": str(((v.get("v5_metrics") or {}).get("full_transcript_vi") or (v.get("v5_metrics") or {}).get("hook_0_3s_vi") or ""))[:1400],
+            })
+            continue
+        else:
+            res = audit_single_video_v6(
+                mp4_p,
+                cache_key=ck,
+                cat_slug=cat_slug,
+                meta={
+                    "title": v.get("title") or "",
+                    "products": v.get("products") or [],
+                    "duration_s": v.get("duration_s") or 0,
+                    "requested_product_title": applicant.get("requested_product_title") or "",
+                    "full_transcript_vi": ((v.get("v5_metrics") or {}).get("full_transcript_vi") or (v.get("v5_metrics") or {}).get("hook_0_3s_vi") or ""),
+                },
+                force=force,
+                cfg=cfg,
+            )
+            if not res.get("ok"):
+                _extract_missing_full_asr_gpu([(mp4_p, v)])
+                pending_new.append({
+                    "shop_key": shop_key,
+                    "handle": handle,
+                    "cache_key": ck,
+                    "file_sig": file_sig,
+                    "cat_slug": cat_slug,
+                    "grid9_path": str(grid_p.resolve()),
+                    "duration_s": float(v.get("duration_s") or 0),
+                    "play_cnt": int(v.get("play_cnt") or 0),
+                    "requested_sku": str(applicant.get("requested_product_title") or ""),
+                    "title": str(v.get("title") or ""),
+                    "products": list(v.get("products") or [])[:3],
+                    "full_transcript_vi": str(((v.get("v5_metrics") or {}).get("full_transcript_vi") or (v.get("v5_metrics") or {}).get("hook_0_3s_vi") or ""))[:1400],
+                    "fallback_reason": str(res.get("error") or "api_unavailable")[:120],
+                })
+                continue
+
         if res.get("ok"):
             v["v6_audit"] = res
             if res.get("has_grid9") and grid_url:
                 v["local_grid9_url"] = grid_url
-            # Synchronize V6 authoritative screen-recording detection back to visual_audit (also clears legacy RGB false positives!)
             va = dict(v.get("visual_audit") or {})
             if (res.get("traps") or {}).get("is_screen_recording_or_slideshow"):
                 va["is_screen_recording"] = True
@@ -681,6 +811,12 @@ def audit_applicant_videos_v6(
                 va["visual_tag"] = "REAL_SHOT_CLEAN"
                 va["visual_label"] = "V6全片核验为实拍(已消除RGB误判)"
                 v["visual_audit"] = va
+    if pending_new:
+        q = load_pending_agent_queue()
+        existing_map = {str(x.get("cache_key") or ""): x for x in (q["shops"].get(shop_key) or [])}
+        for item in pending_new:
+            existing_map[item["cache_key"]] = item
+        save_pending_agent_queue_for_shop(shop_key, list(existing_map.values()))
     applicant["videos"] = vids
     return applicant
 
@@ -690,25 +826,39 @@ def enrich_and_rescore_shop_v6(
     *,
     max_workers: int = 6,
     force: bool = False,
+    provider: str | None = None,
+    run_gpu_asr_for_pending: bool = True,
     progress_cb: Any = None,
 ) -> dict[str, Any]:
-    """Run parallel V6 Full-Video Semantic Sellability auditing across ALL pending applicants in `shop_key`
-    and persist updated scores + 9-frame full-timeline storyboards into snapshot & shared cache!"""
+    """Run V6 Full-Video Semantic Sellability across ALL pending applicants in `shop_key`.
+    - `provider='agent_only'` (Plan A · 0 external API cost): builds all 9-frame grids + 4080 GPU full transcripts,
+      attaches all cached V6 audits, and writes any un-audited videos to `sample_audit_v6_pending_agent_queue.json`
+      for scheduled/on-demand Antigravity Vision Agents!
+    - `provider='api_first'` (Default · Current API-first): runs 8x-cheaper Gemini API (`grid9_asr`) with 429
+      circuit-breaker, and automatically routes any un-audited / 429-skipped videos into Plan-A pending queue!"""
     import sample_audit_v4 as sa
     import viral_dna_scoring_v5 as v5
 
+    eff_provider = _resolve_v6_provider(provider)
     snap = sa._load_json(sa.SNAPSHOT_PATH, {"shops": {}}) or {"shops": {}}
     srec = (snap.get("shops") or {}).get(shop_key)
     if not isinstance(srec, dict):
         return {"ok": False, "error": f"No snapshot for {shop_key}"}
     apps = list(srec.get("applicants") or [])
     if not apps:
-        return {"ok": True, "shop_key": shop_key, "applicants": 0, "audited_videos": 0}
+        save_pending_agent_queue_for_shop(shop_key, [])
+        return {"ok": True, "shop_key": shop_key, "provider": eff_provider, "applicants": 0, "audited_videos": 0, "pending_agent_videos": 0}
 
-    gcfg = load_gemini_cfg()
+    cache_map = load_v6_cache().get("videos") or {}
+    gcfg = None
+    if eff_provider == "api_first":
+        try:
+            gcfg = load_gemini_cfg()
+        except Exception:
+            gcfg = None
 
     # Build flat task list of every downloaded MP4 across all pending applicants
-    jobs: list[tuple[int, int, str, Path, str, str, dict[str, Any]]] = []
+    jobs: list[tuple[int, int, str, Path, Path, str, str, dict[str, Any], dict[str, Any]]] = []
     for ai, a in enumerate(apps):
         cat_slug = str(a.get("v5_category_slug") or "") or v5.resolve_category_slug(
             a.get("requested_product_id", ""),
@@ -723,6 +873,7 @@ def enrich_and_rescore_shop_v6(
                 continue
             item_id = str(v.get("item_id") or f"v{vi}").strip()
             ck = f"{handle}:{item_id}"
+            grid_p = mp4_p.with_name(f"{mp4_p.stem}_grid9.jpg")
             meta = {
                 "title": v.get("title") or "",
                 "products": v.get("products") or [],
@@ -730,19 +881,73 @@ def enrich_and_rescore_shop_v6(
                 "requested_product_title": a.get("requested_product_title") or "",
                 "full_transcript_vi": ((v.get("v5_metrics") or {}).get("full_transcript_vi") or (v.get("v5_metrics") or {}).get("hook_0_3s_vi") or ""),
             }
-            jobs.append((ai, vi, ck, mp4_p, grid_url, cat_slug, meta))
+            jobs.append((ai, vi, ck, mp4_p, grid_p, grid_url, cat_slug, meta, v))
 
     t0 = time.time()
-    done_cnt = 0
-    fresh_cnt = 0
+    # Step 1 (0 API cost): Ensure every MP4 has a 9-frame full-timeline storyboard
+    if jobs:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(8, max(1, len(jobs)))) as gpool:
+            list(gpool.map(lambda j: build_grid9_storyboard(j[3], j[4], float(j[7].get("duration_s") or 0)), jobs))
+
+    # Step 2 (0 API cost): Check cache hits & extract missing complete GPU transcripts for uncached videos
+    uncached_jobs: list[tuple[int, int, str, Path, Path, str, str, dict[str, Any], dict[str, Any]]] = []
+    results_map: dict[tuple[int, int], tuple[dict[str, Any], str]] = {}
     cached_cnt = 0
+    for j in jobs:
+        ai, vi, ck, mp4_p, grid_p, grid_url, cat_slug, meta, v = j
+        file_sig = f"{mp4_p.stat().st_size}"
+        hit = cache_map.get(ck)
+        if not force and isinstance(hit, dict) and hit.get("ok") and hit.get("schema_version") == V6_SCHEMA_VERSION and str(hit.get("file_sig") or "") == file_sig:
+            out_hit = dict(hit)
+            out_hit["cached"] = True
+            out_hit["has_grid9"] = grid_p.exists()
+            results_map[(ai, vi)] = (out_hit, grid_url)
+            cached_cnt += 1
+        else:
+            uncached_jobs.append(j)
+
+    if uncached_jobs and run_gpu_asr_for_pending:
+        _extract_missing_full_asr_gpu([(j[3], j[8]) for j in uncached_jobs])
+        for j in uncached_jobs:
+            v5m = j[8].get("v5_metrics") or {}
+            j[7]["full_transcript_vi"] = str(v5m.get("full_transcript_vi") or v5m.get("hook_0_3s_vi") or "")
+
+    fresh_cnt = 0
     err_cnt = 0
     total_tokens = 0
-    quota_stop = threading.Event()
-    results_map: dict[tuple[int, int], tuple[dict[str, Any], str]] = {}
+    quota_exhausted_hit = False
+    pending_for_agent: list[dict[str, Any]] = []
 
-    if jobs:
-        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(int(max_workers), len(jobs)))) as pool:
+    if eff_provider == "agent_only" or gcfg is None:
+        # Plan A (0 external API calls!): Queue all uncached videos cleanly for Antigravity Vision Agents
+        for j in uncached_jobs:
+            ai, vi, ck, mp4_p, grid_p, grid_url, cat_slug, meta, v = j
+            a = apps[ai]
+            pending_for_agent.append({
+                "shop_key": shop_key,
+                "handle": str(a.get("handle") or "").strip().lstrip("@").lower(),
+                "cache_key": ck,
+                "file_sig": f"{mp4_p.stat().st_size}",
+                "cat_slug": cat_slug,
+                "grid9_path": str(grid_p.resolve()),
+                "duration_s": float(meta.get("duration_s") or 0),
+                "play_cnt": int(v.get("play_cnt") or 0),
+                "requested_sku": str(meta.get("requested_product_title") or ""),
+                "title": str(meta.get("title") or ""),
+                "products": list(meta.get("products") or [])[:3],
+                "motion_0_3s": float((v.get("v5_metrics") or {}).get("opening_motion_0_3s") or 0),
+                "avg_shot_s": float((v.get("v5_metrics") or {}).get("avg_shot_s") or 0),
+                "shot_count": int((v.get("v5_metrics") or {}).get("shot_count") or 1),
+                "skin_pct": float((v.get("v5_metrics") or {}).get("skin_hand_ratio_pct") or 0),
+                "full_transcript_vi": str(meta.get("full_transcript_vi") or "")[:1400],
+            })
+            if grid_p.exists() and grid_url:
+                v["local_grid9_url"] = grid_url
+    elif uncached_jobs:
+        # API-first mode (8x-cheaper grid9_asr + 429 circuit-breaker -> automatic Plan-A queue fallback!)
+        done_cnt = cached_cnt
+        quota_stop = threading.Event()
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(int(max_workers), len(uncached_jobs)))) as pool:
             futs = {
                 pool.submit(
                     audit_single_video_v6,
@@ -753,11 +958,11 @@ def enrich_and_rescore_shop_v6(
                     force=force,
                     cfg=gcfg,
                     quota_stop_event=quota_stop,
-                ): (ai, vi, grid_url, ck)
-                for (ai, vi, ck, mp4_p, grid_url, cat_slug, meta) in jobs
+                ): (ai, vi, ck, mp4_p, grid_p, grid_url, cat_slug, meta, v)
+                for (ai, vi, ck, mp4_p, grid_p, grid_url, cat_slug, meta, v) in uncached_jobs
             }
             for fut in concurrent.futures.as_completed(futs):
-                ai, vi, grid_url, ck = futs[fut]
+                ai, vi, ck, mp4_p, grid_p, grid_url, cat_slug, meta, v = futs[fut]
                 done_cnt += 1
                 try:
                     res = fut.result()
@@ -765,13 +970,34 @@ def enrich_and_rescore_shop_v6(
                     res = {"ok": False, "error": str(exc)[:160]}
                 results_map[(ai, vi)] = (res, grid_url)
                 if res.get("ok"):
-                    if res.get("cached"):
-                        cached_cnt += 1
-                    else:
-                        fresh_cnt += 1
-                        total_tokens += int(res.get("total_tokens") or 0)
+                    fresh_cnt += 1
+                    total_tokens += int(res.get("total_tokens") or 0)
                 else:
                     err_cnt += 1
+                    if res.get("quota_exhausted"):
+                        quota_exhausted_hit = True
+                    a = apps[ai]
+                    pending_for_agent.append({
+                        "shop_key": shop_key,
+                        "handle": str(a.get("handle") or "").strip().lstrip("@").lower(),
+                        "cache_key": ck,
+                        "file_sig": f"{mp4_p.stat().st_size}",
+                        "cat_slug": cat_slug,
+                        "grid9_path": str(grid_p.resolve()),
+                        "duration_s": float(meta.get("duration_s") or 0),
+                        "play_cnt": int(v.get("play_cnt") or 0),
+                        "requested_sku": str(meta.get("requested_product_title") or ""),
+                        "title": str(meta.get("title") or ""),
+                        "products": list(meta.get("products") or [])[:3],
+                        "motion_0_3s": float((v.get("v5_metrics") or {}).get("opening_motion_0_3s") or 0),
+                        "avg_shot_s": float((v.get("v5_metrics") or {}).get("avg_shot_s") or 0),
+                        "shot_count": int((v.get("v5_metrics") or {}).get("shot_count") or 1),
+                        "skin_pct": float((v.get("v5_metrics") or {}).get("skin_hand_ratio_pct") or 0),
+                        "full_transcript_vi": str(meta.get("full_transcript_vi") or "")[:1400],
+                        "fallback_reason": str(res.get("error") or "api_error")[:120],
+                    })
+                    if grid_p.exists() and grid_url:
+                        v["local_grid9_url"] = grid_url
                 if callable(progress_cb):
                     try:
                         progress_cb(done_cnt, len(jobs), ck.split(":")[0])
@@ -779,9 +1005,11 @@ def enrich_and_rescore_shop_v6(
                         pass
                 if done_cnt % 10 == 0 or done_cnt == len(jobs):
                     print(
-                        f"  [V6 {shop_key}] {done_cnt}/{len(jobs)} vids | fresh={fresh_cnt} cached={cached_cnt} err={err_cnt} | {time.time()-t0:.1f}s",
+                        f"  [V6 {shop_key}] {done_cnt}/{len(jobs)} vids | fresh={fresh_cnt} cached={cached_cnt} pending_planA={len(pending_for_agent)} | {time.time()-t0:.1f}s",
                         flush=True,
                     )
+
+    save_pending_agent_queue_for_shop(shop_key, pending_for_agent)
 
     cfg = sa.load_config()
     vr_map = sa._load_vision_reviews()
@@ -851,10 +1079,13 @@ def enrich_and_rescore_shop_v6(
     return {
         "ok": True,
         "shop_key": shop_key,
+        "provider": eff_provider,
         "applicants": len(updated_apps),
         "total_videos": len(jobs),
         "fresh_audited": fresh_cnt,
         "cached_hits": cached_cnt,
+        "pending_agent_videos": len(pending_for_agent),
+        "quota_exhausted_fallback": quota_exhausted_hit,
         "errors": err_cnt,
         "total_tokens": total_tokens,
         "elapsed_s": round(time.time() - t0, 1),
@@ -868,10 +1099,14 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Run V6 Full-Video Semantic Sellability Auditor across B/C shop pending samples")
     ap.add_argument("--shop", choices=["b_shop", "c_shop", "both"], default="both")
     ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--provider", choices=["auto", "api_first", "agent_only"], default="auto")
+    ap.add_argument("--prepare-only", action="store_true", help="Plan A zero-API-cost local prep (9-frame grids + GPU ASR + pending queue)")
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
+    eff_p = "agent_only" if args.prepare_only else (None if args.provider == "auto" else args.provider)
     targets = ["b_shop", "c_shop"] if args.shop == "both" else [args.shop]
     out = {}
     for sk in targets:
-        out[sk] = enrich_and_rescore_shop_v6(sk, max_workers=args.workers, force=args.force)
+        out[sk] = enrich_and_rescore_shop_v6(sk, max_workers=args.workers, force=args.force, provider=eff_p)
+    out["pending_queue_summary"] = get_pending_agent_queue_summary()
     print(json.dumps(out, ensure_ascii=False, indent=2), flush=True)
