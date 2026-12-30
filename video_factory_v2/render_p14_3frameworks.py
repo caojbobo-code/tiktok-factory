@@ -143,10 +143,10 @@ def build_1fps_grid(mp4_path: Path, total_dur: float, out_jpg: Path) -> Path:
     tmp.mkdir(parents=True, exist_ok=True)
     thumbs = []
     for sec in range(max(1, int(total_dur))):
-        fp = tmp / f"s{sec:02d}.jpg"
-        t = min(sec + 0.35, total_dur - 0.08)
+        fp = tmp / f"s{sec:02d}.png"
+        t = min(sec + 0.35, max(0.05, total_dur - 0.12))
         subprocess.run(
-            [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{t:.2f}", "-i", str(mp4_path), "-frames:v", "1", "-q:v", "2", str(fp)],
+            [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{t:.2f}", "-i", str(mp4_path), "-frames:v", "1", str(fp)],
             check=True,
         )
         im = Image.open(fp).convert("RGB").resize((180, 320), Image.Resampling.LANCZOS)
