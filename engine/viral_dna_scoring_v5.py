@@ -302,7 +302,46 @@ def _url_to_local_mp4(local_mp4_url: str) -> Path | None:
     return p if p.exists() and p.stat().st_size > 20_000 else None
 
 
-def enrich_and_rescore_shop_v5(shop_key: str, *, run_gpu_asr: bool = True) -> dict[str, Any]:
+def _build_auto_v5_critique(a: dict[str, Any], cat_slug: str) -> str:
+    """Build a crisp Chinese auto-audit critique from FFmpeg + RTX 4080 GPU VN ASR metrics when no manual Vision Agent critique exists."""
+    vids = list(a.get("videos") or [])
+    if not vids:
+        return "已核验：近30天暂无公开带黄车短视频，暂按纯带货数据与履约率保守打分。"
+    best = None
+    best_sc = -1
+    for v in vids:
+        sc = int(((v.get("v5_dna") or {}).get("v5_video_dna_50")) or 0)
+        if sc > best_sc:
+            best_sc = sc
+            best = v
+    if not best:
+        return ""
+    m = best.get("v5_metrics") or {}
+    va = best.get("visual_audit") or {}
+    cat_short = "_".join(str(cat_slug or "").split("_")[:2]) or "居家日用"
+    if va.get("is_screen_recording") or m.get("is_screen_recording"):
+        return f"🚨 V5 GPU自动审片拦截({cat_short})：检出录屏/静态图文字幕陷阱（动势{float(m.get('opening_motion_0_3s') or 0):.1f}），坚决拒样！"
+    dur = float(m.get("duration_s") or best.get("duration_s") or 0)
+    ashot = float(m.get("avg_shot_s") or 0)
+    mot = float(m.get("opening_motion_0_3s") or 0)
+    skin = float(m.get("skin_hand_ratio_pct") or 0)
+    has_vo = bool(m.get("has_voiceover"))
+    sp_st = float(m.get("speech_start_s") or -1)
+    vo_txt = f"越语口播({sp_st:.1f}s开讲)" if has_vo and sp_st >= 0 else ("越语口播" if has_vo else "无口播纯画面")
+    tags = list(((best.get("v5_dna") or {}).get("tags")) or [])[:3]
+    tag_s = ("；" + "、".join(tags)) if tags else ""
+    return (
+        f"🎓 V5 GPU实拍体检({cat_short} · {best_sc}/50分)："
+        f"时长{dur:.0f}s·均镜{ashot:.1f}s·0-3s动势{mot:.1f}·真人手部{skin:.0f}%·{vo_txt}{tag_s}"
+    )
+
+
+def enrich_and_rescore_shop_v5(
+    shop_key: str,
+    *,
+    run_gpu_asr: bool = True,
+    progress_cb: Any = None,
+) -> dict[str, Any]:
     """Run full WF32 FFmpeg/OpenCV + RTX 4080 GPU VN ASR V5 Shooting DNA audit across ALL
     downloaded applicant videos in `sample_audit_v4_snapshot.json` for `shop_key` and persist scores."""
     import sample_audit_v4 as sa
@@ -316,8 +355,19 @@ def enrich_and_rescore_shop_v5(shop_key: str, *, run_gpu_asr: bool = True) -> di
     if not apps:
         return {"ok": True, "shop_key": shop_key, "updated": 0}
 
-    asr_model = None
+    # Only spin up Whisper GPU model if at least 1 MP4 still needs ASR (0.00s overhead when all cached!)
+    need_asr = False
     if run_gpu_asr:
+        for a in apps:
+            for v in (a.get("videos") or []):
+                if _url_to_local_mp4(str(v.get("local_mp4_url") or "")) and not (v.get("v5_metrics") or {}).get("asr_v5_done"):
+                    need_asr = True
+                    break
+            if need_asr:
+                break
+
+    asr_model = None
+    if need_asr:
         try:
             wf32._bootstrap_cuda_dlls()
             from faster_whisper import WhisperModel
@@ -328,10 +378,16 @@ def enrich_and_rescore_shop_v5(shop_key: str, *, run_gpu_asr: bool = True) -> di
             print(f"[V5_RESCORE] ASR unavailable, continuing with FFmpeg+CV: {e}", flush=True)
 
     cfg = sa.load_config()
+    vr_map = sa._load_vision_reviews()
     audited_vids = 0
     updated_apps = []
 
-    for a in apps:
+    for idx_a, a in enumerate(apps, 1):
+        if callable(progress_cb):
+            try:
+                progress_cb(idx_a, len(apps), str(a.get("handle") or ""))
+            except Exception:
+                pass
         cat_slug = resolve_category_slug(
             a.get("requested_product_id", ""),
             a.get("requested_product_title", ""),
@@ -405,6 +461,10 @@ def enrich_and_rescore_shop_v5(shop_key: str, *, run_gpu_asr: bool = True) -> di
             audited_vids += 1
 
         a["videos"] = vids
+        # Restore durable Vision Agent review if exists; otherwise auto-generate V5 GPU critique so every card has clear reasoning!
+        sa._attach_saved_vision_review(a, shop_key, vr_map)
+        if not a.get("v5_vision_agent_verdict") and vids:
+            a["v5_visual_critique"] = _build_auto_v5_critique(a, cat_slug)
         updated_apps.append(sa.score_applicant_v4(a, cfg))
 
     summary = sa._persist_shop_snapshot(

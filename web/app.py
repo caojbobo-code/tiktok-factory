@@ -1277,7 +1277,14 @@ class FactoryHandler(BaseHTTPRequestHandler):
                 shop_k = "b_shop"
             max_c = max(10, min(200, int(body.get("max_creators") or 150)))
             max_v = max(1, min(3, int(body.get("max_videos") or 2)))
-            res = sa.start_async_sync(shop_k, max_creators=max_c, max_videos_per_creator=max_v)
+            max_deep = max(10, min(200, int(body.get("max_deep_audit") or 200)))
+            res = sa.start_async_sync(
+                shop_k,
+                max_creators=max_c,
+                max_videos_per_creator=max_v,
+                max_deep_audit=max_deep,
+                auto_v5_gpu_audit=True,
+            )
             self._send_json(res, 200 if res.get("ok") else 409)
             return
 

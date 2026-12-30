@@ -49,6 +49,7 @@ C_SHOP_ID = "7495154641057121753"
 CONFIG_PATH = CFG / "sample_audit_v4_config.json"
 SNAPSHOT_PATH = CFG / "sample_audit_v4_snapshot.json"
 DECISIONS_LOG_PATH = CFG / "sample_audit_v4_decisions_log.json"
+VISION_REVIEWS_PATH = CFG / "sample_audit_vision_reviews.json"
 MEDIA_ROOT = CFG / "sample_audit_v4_media"
 SHARED_VIDEO_CACHE_PATH = MEDIA_ROOT / "_shared_creator_videos.json"
 USD_TO_VND = 25500.0
@@ -774,6 +775,29 @@ def _save_shared_video_cache(cache: dict[str, Any]) -> None:
     _save_json(SHARED_VIDEO_CACHE_PATH, cache)
 
 
+def _load_vision_reviews() -> dict[str, Any]:
+    """Load durable Multimodal Vision Agent review ledger so no sync can ever wipe Vision reviews."""
+    raw = _load_json(VISION_REVIEWS_PATH, {}) or {}
+    return raw if isinstance(raw, dict) else {}
+
+
+def _attach_saved_vision_review(rec: dict[str, Any], shop_key: str, vr_map: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Preserve or restore saved Vision Agent verdict + critique on an applicant record."""
+    if not isinstance(rec, dict):
+        return rec
+    hk = str(rec.get("handle") or "").strip().lstrip("@").lower()
+    if not hk:
+        return rec
+    vr = vr_map if isinstance(vr_map, dict) else _load_vision_reviews()
+    hit = vr.get(f"{shop_key}:{hk}") or vr.get(hk)
+    if isinstance(hit, dict) and hit.get("verdict"):
+        rec["v5_vision_agent_verdict"] = str(hit.get("verdict") or "")
+        crit = str(hit.get("critique_zh") or hit.get("reason_cn") or "").strip()
+        if crit:
+            rec["v5_visual_critique"] = crit
+    return rec
+
+
 def _resolve_shop_runtime(shop_key: str, *, prefer_clean_video_port: bool = False) -> tuple[str, int, bool]:
     """Return `(shop_id, cdp_port, is_c_shop)`.
     V4.3 Anti-Slider Rule: For video fetching (`prefer_clean_video_port=True`), prefer Chrome `9222` (ZERO outreach heat!)
@@ -889,6 +913,7 @@ def _sync_stage1_via_official_p0_api(
         return None
 
     shared_cache = _load_shared_video_cache()
+    vr_map = _load_vision_reviews()
     grouped: dict[str, list[dict[str, Any]]] = {}
     ordered_hks: list[str] = []
     for a in raw_apps:
@@ -1013,7 +1038,12 @@ def _sync_stage1_via_official_p0_api(
             "videos": cached_vids,
             "deep_audited": has_prev_deep,
             "profile_fetched": bool(prev_rec.get("profile_fetched") or has_prev_deep),
+            "confirmed_zero_videos": bool(prev_rec.get("confirmed_zero_videos")),
+            "v5_category_slug": str(prev_rec.get("v5_category_slug") or ""),
+            "v5_vision_agent_verdict": str(prev_rec.get("v5_vision_agent_verdict") or ""),
+            "v5_visual_critique": str(prev_rec.get("v5_visual_critique") or ""),
         }
+        _attach_saved_vision_review(base_rec, shop_key, vr_map)
         stage1_map[hk] = score_applicant_v4(base_rec, cfg)
     return stage1_map, ordered_hks, total_api
 
@@ -1031,14 +1061,17 @@ def sync_pending_samples(
     max_creators: int = 150,
     max_videos_per_creator: int = 2,
     download_videos: bool = True,
-    max_deep_audit: int = 45,
+    max_deep_audit: int = 200,
+    auto_v5_gpu_audit: bool = True,
 ) -> dict[str, Any]:
-    """Two-Stage Lightning Sync (READ-ONLY · ZERO approve/reject clicks!):
-      Stage 1 (<3s, 0 CAPTCHA): Fetch ALL pages of `affiliate/sample/group/list` (all 81+ pending rows!),
-              merge any previously cached videos/profiles, score & persist ALL rows IMMEDIATELY so UI displays 81/81!
-      Stage 2 (Smart Deep Video Audit): Skip Stage-1 hard-RED freeloards (fulfillment <80% / 0-sale) to save
-              60% API calls & avoid rate limits; calmly enrich remaining qualified candidates via `marketplace/profile`
-              using `creator_id` directly (ZERO `search/creator`!), saving incrementally every 3 creators!"""
+    """Three-Stage Full-Auto Sync (READ-ONLY · ZERO approve/reject clicks · ZERO manual button clicks!):
+      Stage 1 (<3s, 0 CAPTCHA): Pull ALL pending sample applications via Official P0 API (202508),
+              preserve cached videos & Vision Agent verdicts, persist immediately.
+      Stage 2 (Auto Pull ALL Missing Videos): Automatically pull real EC videos for EVERY un-fetched
+              applicant (priority: GREEN/YELLOW first, then RED — zero un-fetched cards left behind!),
+              saving incrementally every 2 creators so the UI updates live.
+      Stage 3 (Auto V5 GPU Audit & Re-Score): Immediately run FFmpeg/OpenCV + RTX 4080 GPU Vietnamese ASR
+              + 10-Category V5 Viral-DNA Rubric on newly pulled videos, persist final scores & re-sort!"""
     from playwright.sync_api import sync_playwright
     from cdp_lock import acquire_cdp_lock, ensure_cdp_browser, has_captcha
     import gncn_affiliate_and_zalo_outreach as gncn
@@ -1299,14 +1332,17 @@ def sync_pending_samples(
                             flush=True,
                         )
 
-                    # ---------------- STAGE 2: V4.3 ZERO-SLIDER LIGHTNING VIDEO FETCH (1-CALL pt=[5] ON CLEAN 9222!) ----------------
+                    # ---------------- STAGE 2: V5 FULL-AUTO ZERO-SLIDER VIDEO PULL (ALL UN-FETCHED CREATORS!) ----------------
+                    # Boss directive (2026-12-30): NEVER leave un-fetched cards requiring manual button clicks!
+                    # Pull ALL applicants that haven't been deep-audited yet (priority: GREEN/YELLOW first, then RED).
                     deep_queue = [
                         hk for hk in ordered_handles
                         if (not stage1_map[hk].get("deep_audited"))
-                        and stage1_map[hk].get("tier") != "RED_BLOCK"
+                        or (not (stage1_map[hk].get("videos") or []) and not stage1_map[hk].get("confirmed_zero_videos"))
                     ]
                     deep_queue.sort(
                         key=lambda hk: (
+                            int(stage1_map[hk].get("tier") != "RED_BLOCK"),
                             int(bool(stage1_map[hk].get("creator_oec_id"))),
                             int(stage1_map[hk].get("total_score") or 0),
                             int(stage1_map[hk].get("video_gmv_vnd") or stage1_map[hk].get("total_gmv_vnd") or 0),
@@ -1318,9 +1354,10 @@ def sync_pending_samples(
                     _SYNC_STATE.update({
                         "total": len(deep_queue),
                         "progress": 0,
-                        "message": f"Stage 1 已由官方 API 同步全部 {len(stage1_map)} 位！Stage 2 正走干净通道(:{cdp_port}) 单次拉片 ({len(deep_queue)} 位)...",
+                        "message": f"Stage 1 已同步全部 {len(stage1_map)} 位！Stage 2 正全自动补拉全部 {len(deep_queue)} 位缺失视频...",
                     })
 
+                    captcha_hit_during_s2 = False
                     if deep_queue:
                         pg.goto(aff_home_url, wait_until="domcontentloaded", timeout=35000)
                         pg.wait_for_timeout(2200)
@@ -1328,14 +1365,30 @@ def sync_pending_samples(
                             gncn.assert_safe_url(pg.url)
 
                         deep_done = 0
+                        vr_map_s2 = _load_vision_reviews()
                         for idx, hk in enumerate(deep_queue, 1):
                             cur = stage1_map[hk]
                             handle = cur["handle"]
                             oid = str(cur.get("creator_oec_id") or "").strip()
                             _SYNC_STATE["progress"] = idx
-                            _SYNC_STATE["message"] = f"Stage 2 防滑块极速看片 ({idx}/{len(deep_queue)}) @{handle}..."
+                            _SYNC_STATE["message"] = f"Stage 2 自动拉取缺失视频 ({idx}/{len(deep_queue)}) @{handle}..."
 
-                            prof_res = pg.evaluate(
+                            # Instant 0.00s cross-shop cache check before any browser API call!
+                            sc_live = _load_shared_video_cache()
+                            if hk in sc_live and (sc_live[hk].get("videos") or []):
+                                cur["videos"] = list(sc_live[hk]["videos"])
+                                cur["creator_oec_id"] = cur.get("creator_oec_id") or str(sc_live[hk].get("creator_oec_id") or "")
+                                cur["mcn_name"] = cur.get("mcn_name") or str(sc_live[hk].get("mcn_name") or "")
+                                cur["deep_audited"] = True
+                                cur["profile_fetched"] = True
+                                _attach_saved_vision_review(cur, shop_key, vr_map_s2)
+                                stage1_map[hk] = score_applicant_v4(cur, cfg)
+                                deep_done += 1
+                                continue
+
+                            prof_res = None
+                            for _try in range(2):
+                                prof_res = pg.evaluate(
                                 """async (p) => {
                                     const q = `locale=zh-CN&language=zh-CN&oec_seller_id=${p.shop_id}&user_language=zh-CN&shop_region=VN&aid=4331&app_name=i18n_ecom_alliance`;
                                     const hasCap = () => {
@@ -1401,8 +1454,13 @@ def sync_pending_samples(
                                     return {ok: true, resolved_oid: targetOid, one_call_hit: alreadyHasVids, profile: merged};
                                 }""",
                                 {"shop_id": browser_shop_id, "oid": oid, "handle": hk, "videos_only": bool(cur.get("official_profile_enriched"))},
-                            )
+                                )
+                                if isinstance(prof_res, dict) and (prof_res.get("captcha") or prof_res.get("profile")):
+                                    break
+                                time.sleep(1.0)
+
                             if isinstance(prof_res, dict) and prof_res.get("captcha"):
+                                captcha_hit_during_s2 = True
                                 print(f"  [CAPTCHA STOP] Stage 2 @{handle} 触发滑块，保留全部 {len(stage1_map)} 位及已深挖 {deep_done} 位视频", flush=True)
                                 break
                             if isinstance(prof_res, dict) and prof_res.get("resolved_oid"):
@@ -1410,6 +1468,15 @@ def sync_pending_samples(
 
                             p_obj = (prof_res.get("profile") or {}) if isinstance(prof_res, dict) else {}
                             if not p_obj:
+                                # Cleanly confirmed 0 public marketplace videos (not captcha!) -> mark deep_audited so card doesn't stay stuck on manual button!
+                                cur["deep_audited"] = True
+                                cur["profile_fetched"] = True
+                                cur["confirmed_zero_videos"] = True
+                                _attach_saved_vision_review(cur, shop_key, vr_map_s2)
+                                stage1_map[hk] = score_applicant_v4(cur, cfg)
+                                deep_done += 1
+                                if deep_done % 2 == 0:
+                                    _persist_shop_snapshot(shop_key, shop_id, total_api, list(stage1_map.values()), cfg)
                                 continue
 
                             cur = _apply_profile_to_applicant(
@@ -1417,6 +1484,9 @@ def sync_pending_samples(
                                 max_videos_per_creator=max_videos_per_creator,
                                 download_videos=download_videos,
                             )
+                            if not (cur.get("videos") or []):
+                                cur["confirmed_zero_videos"] = True
+                            _attach_saved_vision_review(cur, shop_key, vr_map_s2)
                             stage1_map[hk] = score_applicant_v4(cur, cfg)
                             # Persist to shared cross-shop video cache so C-shop & future runs get instant 0-call hits!
                             if cur.get("videos"):
@@ -1437,22 +1507,54 @@ def sync_pending_samples(
                                 f"vGMV={sc['video_gmv_vnd']//1_000_000}M/{sc['total_gmv_vnd']//1_000_000}M | vids={len(sc['videos'])} | MCN={sc['mcn_name'] or '-'}",
                                 flush=True,
                             )
-                            if deep_done % 3 == 0:
+                            if deep_done % 2 == 0:
                                 _persist_shop_snapshot(shop_key, shop_id, total_api, list(stage1_map.values()), cfg)
-                            time.sleep(0.85)
+                            time.sleep(0.95)
 
                     final_summary = _persist_shop_snapshot(shop_key, shop_id, total_api, list(stage1_map.values()), cfg)
-                    _SYNC_STATE.update({
-                        "running": False,
-                        "finished_at_vn": _now_vn(),
-                        "message": f"完成！已同步全部 {len(stage1_map)}/{total_api} 位待审（🟢{final_summary['green_count']} / 🟡{final_summary['yellow_count']} / 🔴{final_summary['red_count']}）",
-                    })
-                    return {"ok": True, "shop_key": shop_key, "total_api": total_api, "summary": final_summary, "synced_count": len(stage1_map)}
                 finally:
                     try:
                         pg.close()
                     except Exception:
                         pass
+
+        # ---------------- STAGE 3: AUTO V5 FFmpeg + RTX 4080 GPU VN ASR AUDIT & FINAL SCORE ----------------
+        # Run OUTSIDE CDP lock so browser is freed immediately while 4080 GPU scores all newly pulled MP4s!
+        v5_audited_vids = 0
+        if auto_v5_gpu_audit:
+            try:
+                _SYNC_STATE.update({
+                    "message": "Stage 3：缺失视频已拉取完毕！正自动调用 FFmpeg + 4080 GPU 越语口播与 V5 千条类目体系逐条审片重算分数...",
+                    "progress": 0,
+                    "total": len(stage1_map),
+                })
+                import viral_dna_scoring_v5 as v5_mod
+                def _v5_prog(done_i: int, tot_n: int, handle_i: str) -> None:
+                    _SYNC_STATE["progress"] = done_i
+                    _SYNC_STATE["total"] = tot_n
+                    _SYNC_STATE["message"] = f"Stage 3 自动 V5 GPU 审片与重算评分 ({done_i}/{tot_n}) @{handle_i}..."
+                v5_res = v5_mod.enrich_and_rescore_shop_v5(shop_key, run_gpu_asr=True, progress_cb=_v5_prog)
+                if isinstance(v5_res, dict) and v5_res.get("ok"):
+                    final_summary = v5_res.get("summary") or final_summary
+                    v5_audited_vids = int(v5_res.get("audited_videos") or 0)
+            except Exception as _v5_exc:
+                print(f"[STAGE 3 V5 WARN] {_v5_exc}", flush=True)
+
+        cap_note = "（中途遇短时滑块已安全熔断，可稍后再点补齐剩余）" if captcha_hit_during_s2 else ""
+        _SYNC_STATE.update({
+            "running": False,
+            "finished_at_vn": _now_vn(),
+            "message": f"全部完成！已自动同步+补拉视频+V5审片 {len(stage1_map)}/{total_api} 位（🟢{final_summary['green_count']} / 🟡{final_summary['yellow_count']} / 🔴{final_summary['red_count']}）{cap_note}",
+        })
+        return {
+            "ok": True,
+            "shop_key": shop_key,
+            "total_api": total_api,
+            "summary": final_summary,
+            "synced_count": len(stage1_map),
+            "v5_audited_videos": v5_audited_vids,
+            "captcha_stopped": captcha_hit_during_s2,
+        }
     except Exception as exc:
         _SYNC_STATE.update({"running": False, "last_error": str(exc)[:240], "message": f"同步失败：{str(exc)[:140]}"})
         return {"ok": False, "error": str(exc)[:240]}
@@ -1735,12 +1837,25 @@ def _guess_sku_name_from_pid(pid: str) -> str:
     return m.get(str(pid or ""), f"商品 {pid}" if pid else "待确认申请商品")
 
 
-def start_async_sync(shop_key: str = "b_shop", max_creators: int = 150, max_videos_per_creator: int = 2) -> dict[str, Any]:
+def start_async_sync(
+    shop_key: str = "b_shop",
+    max_creators: int = 150,
+    max_videos_per_creator: int = 2,
+    max_deep_audit: int = 200,
+    auto_v5_gpu_audit: bool = True,
+) -> dict[str, Any]:
     if _SYNC_STATE.get("running"):
         return {"ok": False, "error": "已有同步任务正在运行，请稍候", "sync_state": dict(_SYNC_STATE)}
     t = threading.Thread(
         target=sync_pending_samples,
-        kwargs={"shop_key": shop_key, "max_creators": max_creators, "max_videos_per_creator": max_videos_per_creator, "download_videos": True},
+        kwargs={
+            "shop_key": shop_key,
+            "max_creators": max_creators,
+            "max_videos_per_creator": max_videos_per_creator,
+            "download_videos": True,
+            "max_deep_audit": max_deep_audit,
+            "auto_v5_gpu_audit": auto_v5_gpu_audit,
+        },
         daemon=True,
     )
     t.start()

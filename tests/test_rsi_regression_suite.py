@@ -3124,6 +3124,61 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn("v5_visual_critique", sa_html)
         self.assertIn("v5_category_slug", sa_html)
 
+    def test_89_sample_audit_full_auto_pull_and_v5_stage3_preservation(self):
+        """2026-12-30 Boss UX Upgrade: One-Click Sync MUST auto-pull ALL missing creator videos
+        (including Stage-1 low-score/RED un-fetched cards), auto-run Stage 3 V5 FFmpeg/GPU audit,
+        preserve durable Vision Agent reviews across syncs, and auto-refresh UI upon completion."""
+        import inspect
+        import sample_audit_v4 as sa
+        import viral_dna_scoring_v5 as v5
+
+        # 1) sync_pending_samples & start_async_sync defaults cover full queue + auto Stage 3 V5 GPU audit
+        sig_sync = inspect.signature(sa.sync_pending_samples)
+        self.assertGreaterEqual(int(sig_sync.parameters["max_deep_audit"].default), 150)
+        self.assertTrue(bool(sig_sync.parameters["auto_v5_gpu_audit"].default))
+        sig_async = inspect.signature(sa.start_async_sync)
+        self.assertGreaterEqual(int(sig_async.parameters["max_deep_audit"].default), 150)
+        self.assertTrue(bool(sig_async.parameters["auto_v5_gpu_audit"].default))
+
+        # 2) Stage 2 must NOT exclude Stage-1 RED_BLOCK un-fetched cards; Stage 3 must run enrich_and_rescore_shop_v5
+        sa_src = (ROOT / "engine" / "sample_audit_v4.py").read_text(encoding="utf-8")
+        self.assertIn("STAGE 3: AUTO V5 FFmpeg + RTX 4080 GPU VN ASR AUDIT", sa_src)
+        self.assertIn("enrich_and_rescore_shop_v5", sa_src)
+        self.assertIn("VISION_REVIEWS_PATH", sa_src)
+        self.assertIn("_attach_saved_vision_review", sa_src)
+        self.assertNotIn('and stage1_map[hk].get("tier") != "RED_BLOCK"', sa_src)
+
+        # 3) Durable Vision Agent review restoration works cleanly
+        sample_rec = {"handle": "trangne11.1997"}
+        restored = sa._attach_saved_vision_review(
+            sample_rec,
+            "b_shop",
+            {"b_shop:trangne11.1997": {"verdict": "APPROVE_STRONG", "critique_zh": "测试永久保留评语"}},
+        )
+        self.assertEqual(restored.get("v5_vision_agent_verdict"), "APPROVE_STRONG")
+        self.assertEqual(restored.get("v5_visual_critique"), "测试永久保留评语")
+
+        # 4) Auto V5 GPU critique builder returns informative summary
+        crit = v5._build_auto_v5_critique(
+            {
+                "videos": [{
+                    "duration_s": 34.0,
+                    "visual_audit": {"is_screen_recording": False},
+                    "v5_metrics": {"duration_s": 34.0, "avg_shot_s": 17.0, "opening_motion_0_3s": 21.0, "skin_hand_ratio_pct": 38.0, "has_voiceover": 1, "speech_start_s": 0.2},
+                    "v5_dna": {"v5_video_dna_50": 46, "tags": ["0-3s动势21.0抓人 ✅"]},
+                }]
+            },
+            "02_美妆个护_BeautyPersonalCare",
+        )
+        self.assertIn("V5 GPU实拍体检", crit)
+        self.assertIn("46/50分", crit)
+
+        # 5) Frontend auto-refresh & completion toast + full deep_audit param wired
+        sa_html = (ROOT / "web" / "sample_audit.html").read_text(encoding="utf-8")
+        self.assertIn("WAS_SYNCING", sa_html)
+        self.assertIn("max_deep_audit: 200", sa_html)
+        self.assertIn("已自动刷新排序", sa_html)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

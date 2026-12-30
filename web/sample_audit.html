@@ -237,7 +237,7 @@
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
     <button id="btnShopB" class="btn active-shop" onclick="switchShop('b_shop')">🏪 B店 Kim Cát</button>
     <button id="btnShopC" class="btn" onclick="switchShop('c_shop')">🛍️ C店 Góc Nhà (0广告)</button>
-    <button id="btnSync" class="btn primary" onclick="triggerSync()">🔄 一键同步待审 + 拉带黄车视频打分</button>
+    <button id="btnSync" class="btn primary" onclick="triggerSync()">🔄 一键全自动同步 + 补拉缺失视频 + V5审片打分</button>
   </div>
 </header>
 
@@ -351,6 +351,7 @@ let SELECTED = new Set();
 let IN_FLIGHT = new Set();
 let PENDING_ACTION = null; // {kind: 'approve'|'reject', handles: [...]}
 let POLL_TIMER = null;
+let WAS_SYNCING = false;
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
@@ -370,15 +371,27 @@ async function loadState() {
     const ss = r.sync_state || {};
     const banner = document.getElementById("syncBanner");
     if (ss.running) {
+      WAS_SYNCING = true;
       banner.classList.add("show");
-      document.getElementById("syncMsg").textContent = ss.message || "正在深度体检待审达人...";
+      document.getElementById("syncMsg").textContent = ss.message || "正在全自动同步名单 → 补拉缺失视频 → V5 GPU 审片重算...";
       document.getElementById("syncProg").textContent = `${ss.progress || 0} / ${ss.total || "?"}`;
       document.getElementById("btnSync").disabled = true;
-      if (!POLL_TIMER) POLL_TIMER = setInterval(loadState, 2500);
+      document.getElementById("btnSync").textContent = "⏳ 全自动拉片与 V5 审片中...";
+      if (!POLL_TIMER) POLL_TIMER = setInterval(loadState, 2000);
     } else {
       banner.classList.remove("show");
       document.getElementById("btnSync").disabled = false;
+      document.getElementById("btnSync").textContent = "🔄 一键全自动同步 + 补拉缺失视频 + V5审片打分";
       if (POLL_TIMER) { clearInterval(POLL_TIMER); POLL_TIMER = null; }
+      if (WAS_SYNCING) {
+        WAS_SYNCING = false;
+        const sum = (r.data && r.data.summary) || {};
+        showToast(
+          `✅ 全自动同步+拉片+V5审片完成！已自动刷新排序：🟢${sum.green_count ?? 0} / 🟡${sum.yellow_count ?? 0} / 🔴${sum.red_count ?? 0}`,
+          "ok",
+          6500
+        );
+      }
     }
   } catch (e) {
     document.getElementById("cardList").innerHTML = `<div class="empty-state">⚠️ 加载失败：${esc(e)}</div>`;
@@ -657,12 +670,15 @@ async function triggerSync() {
   const res = await fetch("/api/sample_audit/sync", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ shop: CURRENT_SHOP, max_creators: 150, max_videos: 2 }),
+    body: JSON.stringify({ shop: CURRENT_SHOP, max_creators: 150, max_videos: 2, max_deep_audit: 200 }),
   }).then(r => r.json());
   if (!res.ok) { alert("启动同步失败：" + (res.error || "未知错误")); return; }
+  WAS_SYNCING = true;
   document.getElementById("syncBanner").classList.add("show");
+  document.getElementById("syncMsg").textContent = "已启动全自动流水线：Stage 1 同步名单 → Stage 2 自动补拉全部缺失视频 → Stage 3 V5 GPU 审片重算...";
   document.getElementById("btnSync").disabled = true;
-  if (!POLL_TIMER) POLL_TIMER = setInterval(loadState, 2500);
+  document.getElementById("btnSync").textContent = "⏳ 全自动拉片与 V5 审片中...";
+  if (!POLL_TIMER) POLL_TIMER = setInterval(loadState, 2000);
   loadState();
 }
 
