@@ -169,14 +169,13 @@ def build_all_specs() -> dict[str, list[dict]]:
             {
                 "tag": "MUSE_AI_02",
                 "name": "P07_AI02_10s连续削红薯青芒果",
-                "seconds": 10,
+                "seconds": 8,
                 "prompt": (
                     f"{p07_lock}"
-                    "Unbroken 10-second handheld POV kitchen demo: realistic Southeast Asian hands hold a tough-skinned "
-                    "purple-red sweet potato over a granite counter, gliding the exact @Image1 wide brushed stainless "
-                    "hollow-loop Y-peeler effortlessly in rapid downward strokes peeling smooth curling purple ribbons to "
-                    "expose bright golden flesh, then immediately switching to peel a crisp green carrot in one long "
-                    "translucent ribbon with zero clogging."
+                    "Continuous handheld POV kitchen demo: realistic Southeast Asian hands hold a thick tough-skinned "
+                    "purple-red sweet potato over a granite kitchen counter, gliding the exact @Image1 wide brushed "
+                    "stainless hollow-loop Y-peeler effortlessly in rapid smooth downward strokes peeling curling purple "
+                    "ribbons cleanly off to expose bright golden-yellow sweet potato flesh with zero clogging."
                 ),
             },
             {
@@ -506,7 +505,8 @@ def run_single_shot_with_rotation(
                     f"  [SAVED ✅] {sku}/{tag} -> {clean_dst} ({clean_dst.stat().st_size / 1024 / 1024:.2f}MB)",
                     flush=True,
                 )
-                return True, (acc_idx + 1) % len(ACCOUNTS)
+                # Keep sticky on the currently healthy working Muse account (only rotate on failure/quota exhaustion!)
+                return True, acc_idx
             st_info = res.get(jids[0], {})
             print(
                 f"  [RETRY WARN] {sku}/{tag} no asset returned (state={st_info.get('state')}, note={st_info.get('note')}) -> rotating account & cooling 15s...",

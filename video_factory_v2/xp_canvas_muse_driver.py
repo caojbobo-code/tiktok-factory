@@ -506,6 +506,7 @@ class XpCanvasClient:
                     and not results[jid].get("asset")
                     and results[jid].get("issued")
                     and not results[jid].get("quotaWarning")
+                    and results[jid].get("accountId") == w.get("accountId")
                     and (
                         time.time()
                         - max(
@@ -516,7 +517,7 @@ class XpCanvasClient:
                         )
                         / 1000.0
                     )
-                    < 360.0
+                    < 180.0
                     for jid in job_ids
                 )
                 if not has_fresh_uncertain:
