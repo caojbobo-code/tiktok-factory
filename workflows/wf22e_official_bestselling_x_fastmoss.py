@@ -342,90 +342,184 @@ def compute_candidate_unit_economics(
     return out
 
 
+BRUSHING_TITLE_RE = re.compile(
+    r"(quà tặng không bán|không bán|thẻ cảm ơn|phiếu cảm ơn|thư cảm ơn|thẻ bảo hành|phiếu bảo hành|"
+    r"đơn bù|link bù|phụ thu|hướng dẫn sử dụng|link thanh toán|chỉ dành cho khách|đặt cọc|tặng kèm không bán)",
+    re.IGNORECASE,
+)
+
+
+def check_anti_brushing_gate(fm: dict[str, Any], title: str = "") -> tuple[bool, str]:
+    """Boss 2026-12-30 hard anti-brushing & real-review filter ('要去除刷单的没评论的')."""
+    if BRUSHING_TITLE_RE.search(str(title or "")):
+        return False, "brushing_title_kw"
+    if int(fm.get("off_shelves") or 0) != 0:
+        return False, "off_shelves"
+    rating = float(fm.get("product_rating") or fm.get("rating") or 0.0)
+    reviews = int(fm.get("review_count") or 0)
+    sold_total = int(fm.get("sold_total") or fm.get("sold_28d") or 0)
+    price = int(fm.get("price_vnd") or 0)
+    if price > 0 and price < 15_000:
+        return False, f"ultra_low_price_{price}"
+    if rating <= 0.0 or rating < 4.5:
+        return False, f"no_or_low_rating_{rating}"
+    if reviews <= 0:
+        return False, "zero_reviews"
+    if sold_total >= 500 and reviews < 10:
+        return False, f"brushing_low_reviews_{reviews}_of_{sold_total}"
+    if sold_total >= 1000 and (reviews / max(1, sold_total)) < 0.005:
+        return False, f"brushing_review_rate_{round(reviews*100/sold_total, 2)}pct"
+    return True, "ok"
+
+
+def estimate_market_capacity(
+    origin_sold_28d: int,
+    origin_gmv_28d_vnd: float,
+    similar_items: list[dict[str, Any]] | None = None,
+    *,
+    keyword_total_listings: int = 0,
+    keyword_sample_28d_orders: int = 0,
+    keyword_sample_28d_gmv_vnd: float = 0.0,
+) -> dict[str, Any]:
+    """Calculate real empirical market space & capacity ('原链接一个月卖多少单 + 市场容量大概多少')."""
+    origin_30d_orders = int(round(max(0, origin_sold_28d) * (30.0 / 28.0)))
+    origin_30d_gmv_vnd = round(max(0.0, origin_gmv_28d_vnd) * (30.0 / 28.0), 0)
+
+    sim_list = similar_items or []
+    sim_cum_orders = sum(int(x.get("sale_cnt") or x.get("sold_count") or 0) for x in sim_list)
+    sim_cum_gmv = sum(float(x.get("sale_amount") or 0.0) for x in sim_list)
+
+    # Prefer keyword top-N 28d live search sum if provided; otherwise conservatively estimate monthly capacity
+    # from origin 30d + similar links (assuming similar listings average ~6 months active life -> /6 monthly floor)
+    if keyword_sample_28d_orders > 0:
+        mkt_30d_orders = max(origin_30d_orders, int(round(keyword_sample_28d_orders * (30.0 / 28.0))))
+        mkt_30d_gmv_vnd = max(origin_30d_gmv_vnd, round(keyword_sample_28d_gmv_vnd * (30.0 / 28.0), 0))
+        method = "fastmoss_keyword_28d_agg"
+    else:
+        est_sim_monthly_orders = int(round(sim_cum_orders / 6.0))
+        est_sim_monthly_gmv = round(sim_cum_gmv / 6.0, 0)
+        mkt_30d_orders = origin_30d_orders + est_sim_monthly_orders
+        mkt_30d_gmv_vnd = origin_30d_gmv_vnd + est_sim_monthly_gmv
+        method = "origin_30d_plus_similar_est"
+
+    share_pct = round((origin_30d_orders * 100.0 / max(1, mkt_30d_orders)), 1) if mkt_30d_orders > 0 else 0.0
+    if mkt_30d_orders >= 50_000:
+        cap_grade = "🌊超大盘(≥5万单/月)"
+    elif mkt_30d_orders >= 15_000:
+        cap_grade = "🔥高容市场(1.5万-5万单/月)"
+    elif mkt_30d_orders >= 3_000:
+        cap_grade = "✅稳健市场(3千-1.5万单/月)"
+    else:
+        cap_grade = "⚠️偏小众(<3千单/月)"
+
+    return {
+        "origin_monthly_orders": origin_30d_orders,
+        "origin_monthly_gmv_vnd": origin_30d_gmv_vnd,
+        "origin_monthly_gmv_yi": round(origin_30d_gmv_vnd / 1e8, 2),
+        "similar_links_sampled": len(sim_list),
+        "keyword_total_listings": int(keyword_total_listings or len(sim_list)),
+        "market_monthly_orders_est": mkt_30d_orders,
+        "market_monthly_gmv_vnd_est": mkt_30d_gmv_vnd,
+        "market_monthly_gmv_yi_est": round(mkt_30d_gmv_vnd / 1e8, 2),
+        "origin_share_pct": share_pct,
+        "capacity_grade": cap_grade,
+        "method": method,
+    }
+
+
 def compute_dual_score(
     official_score: float,
     fm: dict[str, Any] | None,
     pnl: dict[str, Any] | None = None,
+    title: str = "",
 ) -> tuple[float, str, list[str]]:
-    """Combine Official 202511 Radar (60%) + FastMoss Blue-Ocean Metrics (40%) + Mandatory Commercial Homework Gate.
-    HARD INVARIANT (Boss 2026-12-30):
-      - Un-costed / un-enriched items NEVER receive `S+` (capped at `A-待核价`!).
-      - Red-ocean old links (`creators > 500` or `age_days > 180`) are explicitly flagged & demoted!
-      - Any item with evaluated P&L showing `breakeven_roi_5pct > 2.85` or `net_profit_roi35_rmb <= 0` is HARD-CAPPED to `🔴 PASS`!"""
+    """Combine Official 202511 Radar + FastMoss Metrics + Anti-Brushing Gate + Mandatory P&L Profit Gate.
+    HARD INVARIANTS (Boss 2026-12-30):
+      - Do NOT hard-lock listing age (<=60d) or creator count (<=150): older/mature products that are
+        truly profitable with big market capacity ARE welcome!
+      - HARD REJECT zero-review / brushing / low-rating links (`🔴PASS-刷单/无评`)!
+      - Un-costed items NEVER receive `S+` (capped at `A-待核1688`).
+      - Unprofitable items (`breakeven_roi_5pct > 2.85` or `net_profit_roi35_rmb <= 0.5`) are HARD-CAPPED to `🔴PASS-难盈利`!"""
     if not fm or not fm.get("enriched"):
-        # Never crown an un-audited item as S+ before FastMoss + 1688 P&L homework is done!
         capped = min(79.0, float(official_score))
         grade = "A-待核价" if capped >= 65 else "B-待核价"
         return round(capped, 1), grade, ["⏳待FastMoss+1688算账"]
 
     fm_score = 0.0
     fm_tags: list[str] = []
+
+    # 1. Hard Anti-Brushing & Real-Review Gate (only when review_count/rating metadata was fetched)
+    if ("review_count" in fm) or ("product_rating" in fm) or BRUSHING_TITLE_RE.search(str(title or "")):
+        ok_real, brush_reason = check_anti_brushing_gate(fm, title)
+        if not ok_real:
+            fm_tags.append(f"🔴刷单/无评拦截({brush_reason})")
+            return 20.0, "🔴PASS-刷单/无评", fm_tags
+        rv = int(fm.get("review_count") or 0)
+        rt = float(fm.get("product_rating") or fm.get("rating") or 0.0)
+        fm_tags.append(f"⭐{rt:.1f}分/{rv:,}真评")
+        fm_score += 14.0
+
     price = int(fm.get("price_vnd") or 0)
     creators = int(fm.get("creators") or 0)
-    sold_7d = int(fm.get("sold_7d") or 0)
+    sold_28d = int(fm.get("sold_28d") or 0)
+    sold_7d = int(fm.get("sold_7d") or (sold_28d // 4))
     comm = float(fm.get("commission_pct") or 0.0)
     vid_share = float(fm.get("video_share_pct") or 0.0)
     ad_share = float(fm.get("ad_traffic_pct") or 0.0)
     launch_date = str(fm.get("launch_date") or "").strip()
 
-    # Check listing age (catch 2-year-old red-ocean monsters!)
-    is_old_link = False
+    # Informational listing-age & creator-pool tags (NO hard penalty or block per Boss 2026-12-30!)
     if re.match(r"^\d{4}-\d{2}-\d{2}$", launch_date):
         try:
             age_d = (datetime.now(VN_TZ).date() - datetime.strptime(launch_date, "%Y-%m-%d").date()).days
-            if age_d > 180:
-                is_old_link = True
-                fm_score -= 20.0
-                fm_tags.append(f"⚠️老链接({launch_date[:7]})")
-            elif age_d <= 45:
-                fm_score += 10.0
-                fm_tags.append(f"🆕纯新品({launch_date[5:]})")
+            if age_d <= 60:
+                fm_score += 6.0
+                fm_tags.append(f"🆕新品({launch_date[5:]})")
+            else:
+                fm_tags.append(f"📅成熟链({launch_date[:7]})")
         except Exception:
             pass
 
-    # Price sweet spot (45K - 160K VND -> high margin, low COD refusal; >450K VND heavy/high-ticket penalty!)
-    if 45_000 <= price <= 160_000:
-        fm_score += 28.0
+    # Price sweet spot (55K - 180K VND -> optimal margin to absorb VN platform fee & freight!)
+    if 55_000 <= price <= 180_000:
+        fm_score += 30.0
         fm_tags.append(f"💵甜区价{price//1000}K")
-    elif 25_000 <= price < 45_000 or 160_000 < price <= 240_000:
-        fm_score += 14.0
+    elif 40_000 <= price < 55_000 or 180_000 < price <= 260_000:
+        fm_score += 16.0
     elif price > 450_000:
-        fm_score -= 28.0
+        fm_score -= 22.0
         fm_tags.append(f"⚠️高价/疑重货({price//1000}K)")
     elif price > 0:
-        fm_score += 5.0
+        fm_score += 4.0
 
-    # Creator scarcity = TRUE BLUE OCEAN! (>500 creators = hard red ocean!)
-    if 1 <= creators <= 30:
-        fm_score += 35.0
-        fm_tags.append(f"🌊极蓝海({creators}达人)")
-    elif 31 <= creators <= 80:
-        fm_score += 24.0
+    # Creator pool info (healthy bonus for active ecosystem, NO hard cap on mature markets!)
+    if 1 <= creators <= 80:
+        fm_score += 18.0
         fm_tags.append(f"🌊蓝海({creators}达人)")
-    elif 81 <= creators <= 200:
-        fm_score += 12.0
+    elif 81 <= creators <= 500:
+        fm_score += 16.0
+        fm_tags.append(f"🔥起量池({creators}达人)")
     elif creators > 500:
-        fm_score -= 18.0
-        fm_tags.append(f"🔴红海({creators}达人)")
-    else:
-        fm_score += 8.0
+        fm_score += 12.0
+        fm_tags.append(f"🏛️大盘成熟({creators}达人)")
 
-    # 7d volume velocity & traffic structure
-    if sold_7d >= 500:
+    # Market velocity & video/ad signals
+    if sold_28d >= 3_000 or sold_7d >= 750:
+        fm_score += 20.0
+        fm_tags.append(f"📈月销{int(round((sold_28d or sold_7d*4)*30/28)):,}单")
+    elif sold_28d >= 800 or sold_7d >= 200:
         fm_score += 14.0
-    elif sold_7d >= 100:
-        fm_score += 9.0
+    elif sold_7d >= 80:
+        fm_score += 8.0
     if vid_share >= 35.0:
         fm_score += 8.0
         fm_tags.append(f"📹视频占{int(vid_share)}%")
-    if ad_share >= 65.0:
-        fm_tags.append(f"📣重投流(广占{int(ad_share)}%)")
-    elif ad_share > 0:
+    if ad_share > 0:
         fm_tags.append(f"📣广占{int(ad_share)}%")
     if comm >= 10.0:
         fm_score += 5.0
 
-    dual = round(max(0.0, min(100.0, official_score * 0.55 + max(0.0, min(100.0, fm_score)) * 0.45)), 1)
+    dual = round(max(0.0, min(100.0, official_score * 0.45 + max(0.0, min(100.0, fm_score)) * 0.55)), 1)
 
     # Hard Profitability Gate when 1688 P&L has been evaluated!
     if pnl and pnl.get("evaluated"):
@@ -434,14 +528,13 @@ def compute_dual_score(
         if not pnl.get("profitable_for_ads"):
             fm_tags.append(f"🔴算账难盈利(5%保本ROI={be5 or '亏'} · R3.5净¥{net35})")
             return min(48.0, dual), "🔴PASS-难盈利", fm_tags
+        # Profit-boosted final score so truly profitable big-market winners ALWAYS top the daily 3-5 list!
+        profit_bonus = min(20.0, max(0.0, net35 * 3.0))
+        final_sc = round(min(99.0, dual + profit_bonus), 1)
         fm_tags.append(f"✅可盈利(5%保本{be5} · R3.5净+¥{net35})")
-        if is_old_link or creators > 500:
-            return min(70.0, dual), "B-红海慎入", fm_tags
-        grade = "S+" if dual >= 82 else ("S" if dual >= 72 else "A")
-        return dual, grade, fm_tags
+        grade = "S+" if (final_sc >= 80 and be5 <= 2.45) else ("S" if final_sc >= 70 else "A")
+        return final_sc, grade, fm_tags
 
-    if is_old_link or creators > 500:
-        return min(68.0, dual), "B-红海/老品", fm_tags
     # Without 1688 COGS evaluation yet, cap at A-待核1688!
     grade = "A-待核1688" if dual >= 68 else "B-待核1688"
     return min(79.0, dual), grade, fm_tags
@@ -742,11 +835,14 @@ def enrich_candidates_via_fastmoss_cdp(
                             ready_text_any=("商品详情", "售价", "销量", "达人", "佣金", "FastMoss"),
                             nav_timeout_ms=25000, ready_timeout_ms=15000, settle_ms=1500,
                         )
-                        try:
-                            pg.get_by_text("商品关联视频", exact=True).first.click(timeout=3500)
-                            time.sleep(2.2)
-                        except Exception:
-                            pass
+                        for tab_name in ("商品关联视频", "相似商品"):
+                            try:
+                                el_tab = pg.get_by_text(tab_name, exact=True).first
+                                el_tab.scroll_into_view_if_needed(timeout=2000)
+                                el_tab.click(timeout=3000)
+                                time.sleep(2.0)
+                            except Exception:
+                                pass
                     finally:
                         try:
                             pg.remove_listener("response", _on_resp)
@@ -812,13 +908,43 @@ def enrich_candidates_via_fastmoss_cdp(
                     top_sku = m_top_sku.group(1).strip() if m_top_sku else ""
                     ad_traffic_pct = 0.0
                     avg_price_28d = ""
+                    sold_28d = 0
+                    gmv_28d_vnd = 0.0
+                    sold_total = 0
+                    review_count = 0
+                    has_review = 0
+                    product_rating = 0.0
+                    off_shelves = 0
+                    similar_items: list[dict[str, Any]] = []
                     ad_videos_roas: list[dict[str, Any]] = []
                     for j in xhr_hits:
                         dt = j.get("data") if isinstance(j, dict) else None
                         if not isinstance(dt, dict):
                             continue
-                        if isinstance(dt.get("overview"), dict) and dt["overview"].get("price") and not avg_price_28d:
-                            avg_price_28d = str(dt["overview"]["price"])
+                        # /api/goods/v3/base & baseInfo -> data.product (exact review_count, rating, sold_count!)
+                        pr_obj = dt.get("product")
+                        if isinstance(pr_obj, dict) and (pr_obj.get("title") or pr_obj.get("review_count") is not None):
+                            if pr_obj.get("review_count") is not None:
+                                review_count = max(review_count, int(pr_obj.get("review_count") or 0))
+                            if pr_obj.get("has_review") is not None:
+                                try:
+                                    has_review = max(has_review, int(pr_obj.get("has_review") or 0))
+                                except Exception:
+                                    pass
+                            if pr_obj.get("product_rating") is not None:
+                                product_rating = max(product_rating, float(pr_obj.get("product_rating") or 0.0))
+                            if pr_obj.get("sold_count") is not None:
+                                sold_total = max(sold_total, int(pr_obj.get("sold_count") or 0))
+                            if pr_obj.get("off_shelves") is not None:
+                                off_shelves = int(pr_obj.get("off_shelves") or 0)
+                        if isinstance(dt.get("overview"), dict):
+                            ov = dt["overview"]
+                            if ov.get("price") and not avg_price_28d:
+                                avg_price_28d = str(ov["price"])
+                            if ov.get("sold_count") is not None:
+                                sold_28d = max(sold_28d, int(ov.get("sold_count") or 0))
+                            if ov.get("sale_amount") is not None:
+                                gmv_28d_vnd = max(gmv_28d_vnd, float(ov.get("sale_amount") or 0.0))
                         if isinstance(dt.get("ads_distribution"), dict):
                             u_list = ((dt["ads_distribution"].get("units_sold") or {}).get("list")) or []
                             for row in u_list:
@@ -829,9 +955,10 @@ def enrich_candidates_via_fastmoss_cdp(
                         v_list = dt.get("list")
                         if isinstance(v_list, list):
                             for v in v_list:
+                                if not isinstance(v, dict):
+                                    continue
                                 if (
-                                    isinstance(v, dict)
-                                    and v.get("video_id")
+                                    v.get("video_id")
                                     and str(v.get("product_id") or "") == pid
                                     and (v.get("is_ad") or v.get("roas") or v.get("estimate_cost_amount"))
                                 ):
@@ -843,8 +970,17 @@ def enrich_candidates_via_fastmoss_cdp(
                                         "est_cost_vnd": float(v.get("estimate_cost_amount") or 0),
                                         "roas": str(v.get("roas") or ""),
                                     })
+                                elif v.get("product_id") and v.get("sale_cnt") is not None and not v.get("video_id"):
+                                    similar_items.append({
+                                        "product_id": str(v.get("product_id")),
+                                        "title": str(v.get("title") or "")[:80],
+                                        "price": str(v.get("price") or ""),
+                                        "sale_cnt": int(v.get("sale_cnt") or 0),
+                                        "sale_amount": float(v.get("sale_amount") or 0.0),
+                                        "rating": float(v.get("product_rating") or 0.0),
+                                    })
 
-                    if price_vnd > 0 or creators > 0 or sold_7d > 0 or comm_pct > 0 or ad_traffic_pct > 0:
+                    if price_vnd > 0 or creators > 0 or sold_7d > 0 or sold_28d > 0 or comm_pct > 0 or ad_traffic_pct > 0:
                         roas_nums = []
                         for av in ad_videos_roas:
                             try:
@@ -853,6 +989,7 @@ def enrich_candidates_via_fastmoss_cdp(
                                     roas_nums.append(rv)
                             except Exception:
                                 pass
+                        mkt_cap = estimate_market_capacity(sold_28d, gmv_28d_vnd, similar_items)
                         cand["fastmoss"] = {
                             "enriched": True,
                             "source": "fastmoss_live_detail",
@@ -860,6 +997,13 @@ def enrich_candidates_via_fastmoss_cdp(
                             "avg_price_28d": avg_price_28d,
                             "top_sku": top_sku,
                             "sold_7d": sold_7d,
+                            "sold_28d": sold_28d,
+                            "gmv_28d_vnd": gmv_28d_vnd,
+                            "sold_total": sold_total,
+                            "review_count": review_count,
+                            "has_review": has_review,
+                            "product_rating": product_rating,
+                            "off_shelves": off_shelves,
                             "creators": creators,
                             "commission_pct": comm_pct,
                             "video_share_pct": vid_share,
@@ -867,10 +1011,11 @@ def enrich_candidates_via_fastmoss_cdp(
                             "launch_date": launch_date,
                             "ad_videos_roas_sample": ad_videos_roas[:5],
                             "observed_ad_roas_median": round(sorted(roas_nums)[len(roas_nums) // 2], 2) if roas_nums else None,
+                            "market_capacity": mkt_cap,
                         }
                         enriched_live += 1
                         print(
-                            f"  🔎 [FastMoss精查 {idx:02d}/{len(targets)}] {pid} | 价={price_vnd:,}₫(均{avg_price_28d or '-'}) | 达人={creators} | 佣={comm_pct}% | 广占={ad_traffic_pct}% | 实测ROAS={cand['fastmoss']['observed_ad_roas_median']} | 上架={launch_date}",
+                            f"  🔎 [FastMoss精查 {idx:02d}/{len(targets)}] {pid} | 价={price_vnd:,}₫(均{avg_price_28d or '-'}) | 评={review_count}({product_rating}) | 月销≈{mkt_cap['origin_monthly_orders']:,} | 大盘≈{mkt_cap['market_monthly_orders_est']:,}单 | 实测ROAS={cand['fastmoss']['observed_ad_roas_median']}",
                             flush=True,
                         )
                     time.sleep(2.2)
@@ -999,13 +1144,18 @@ def run_dual_scout(
             fm_live_status = {"ok": False, "enriched_live": 0, "error": str(exc)[:160]}
             print(f"  [WARN] FastMoss 精查阶段跳过（已保留 100% 官方数据）: {exc}", flush=True)
 
-    # Final Dual-Engine Scoring & Grade
+    # Final Dual-Engine Scoring & Grade (with Anti-Brushing + Market Capacity + Profit Gate!)
     enriched_total = 0
     for c in cands:
         fm = c.get("fastmoss")
         if fm and fm.get("enriched"):
             enriched_total += 1
-        dual, grade, fm_tags = compute_dual_score(float(c.get("official_score") or 0.0), fm)
+        dual, grade, fm_tags = compute_dual_score(
+            float(c.get("official_score") or 0.0),
+            fm,
+            c.get("pnl"),
+            title=str(c.get("name") or ""),
+        )
         c["dual_score"] = dual
         c["grade"] = grade
         c["fastmoss_tags"] = fm_tags
