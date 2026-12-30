@@ -134,8 +134,22 @@ def parse_ads(t: str) -> dict:
     L = [x.strip() for x in t.splitlines() if x.strip()]
     m = re.search(r"(\d{4}[-/]\d{2}[-/]\d{2})\s*-\s*(\d{4}[-/]\d{2}[-/]\d{2})", t)
     rng = m.group(0).replace("/", "-") if m else None
+    bal = None
+    for idx_l, ln in enumerate(L):
+        if any(k in ln for k in ("可用余额", "账户余额", "Available balance", "Số dư khả dụng")):
+            for probe in L[idx_l : idx_l + 4]:
+                mb = re.search(r"([\d,.]+)\s*(?:₫|đ|VND)", probe, re.IGNORECASE)
+                if mb:
+                    v = num(mb.group(1))
+                    if v is not None:
+                        bal = v
+                        break
+            if bal is not None:
+                break
+    if bal is None:
+        bal = after(L, "可用余额:")
     return {"range": rng, "cost": after(L, "成本"), "sku_orders": after(L, "SKU 订单数"),
-            "revenue": after(L, "总收入"), "roi": after(L, "ROI"), "balance": after(L, "可用余额:")}
+            "revenue": after(L, "总收入"), "roi": after(L, "ROI"), "balance": bal}
 
 
 def parse_aff(t: str) -> dict:
@@ -212,13 +226,24 @@ def scrape() -> dict:
     ready_anchors = {
         "compass": ("GMV", "订单数", "访客"),
         "home": ("GMV", "访客", "订单"),
-        "ads": ("成本", "ROI", "可用余额", "总收入", "GMV Max"),
+        # NEVER include "GMV Max" here — it matches the top header button "创建 GMV Max 广告" BEFORE the balance/KPI cards load!
+        "ads": ("可用余额", "Available balance", "成本", "总收入"),
         "aff": ("达人", "佣金", "联盟", "GMV"),
     }
 
     with acquire_cdp_lock("WF13_DAILY_PNL", wait_timeout_s=120, port=port):
         with sync_playwright() as p:
-            browser = p.chromium.connect_over_cdp(f"http://127.0.0.1:{port}", timeout=15000)
+            browser = None
+            last_err = None
+            for _att in range(1, 4):
+                try:
+                    browser = p.chromium.connect_over_cdp(f"http://127.0.0.1:{port}", timeout=25000)
+                    break
+                except Exception as _ce:
+                    last_err = _ce
+                    time.sleep(2.5 * _att)
+            if browser is None:
+                raise RuntimeError(f"wf13 connect_over_cdp({port}) failed: {last_err}")
             ctx = browser.contexts[0]
             page = ctx.new_page()
             try:

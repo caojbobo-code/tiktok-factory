@@ -1637,6 +1637,12 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
             md = wf13.write_md(good_pnl, out_path=out_md)
             self.assertTrue(out_md.exists())
             self.assertIn("503,630₫", md)
+        # 2026-12-30 regression lock: WF13 ads ready anchor must NOT match premature header button "GMV Max",
+        # and parse_ads() must reliably extract Seller Center wallet balances (e.g. 3,083,403₫ / VND).
+        wf13_src = (ROOT / "workflows" / "wf13_daily_pnl.py").read_text(encoding="utf-8")
+        self.assertNotIn('"ads": ("成本", "ROI", "可用余额", "总收入", "GMV Max")', wf13_src)
+        parsed_bal = wf13.parse_ads("广告数据面板\n可用余额：\n3,083,403₫\n成本\n500,000₫\n")
+        self.assertEqual(parsed_bal["balance"], 3083403.0)
 
     def test_61_guardrails_closed_5d_autonomy_requires_approval_id(self):
         """ORD_20261226_010 ③:
