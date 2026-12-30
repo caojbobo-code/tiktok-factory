@@ -690,7 +690,11 @@ def run_uploader(
                 info = SKU_PRODUCT_MAP[sku]
                 pid_chk = str(info.get("product_id") or "")
                 blk_cx, why_cx = codex_guard.is_codex_protected(pid_chk)
+                # Respect Video Factory V2 dynamic unlock (`05_approved_ready/<sku>/*.mp4` + `truth.json in_stock=true`):
+                # only apply legacy in-transit PID block if ANY queued item is still held by `is_in_transit_hold_sku`.
                 blk_tr, why_tr = codex_guard.is_in_transit_protected(pid_chk)
+                if blk_tr and sku_items and all(not is_in_transit_hold_sku(sku, str(it.get("path") or "")) for it in sku_items):
+                    blk_tr, why_tr = False, ""
                 if blk_cx or blk_tr:
                     print(f"  [WF5 ISOLATION SKIP] sku={sku} pid={pid_chk} ({why_cx or why_tr})", flush=True)
                     continue

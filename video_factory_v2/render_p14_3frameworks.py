@@ -325,8 +325,15 @@ def render_f4_storea_b2(
     bgm_used_counts: dict[str, int],
     narration_blocks: list[tuple[int, float, str]],
     shot_clips: list[tuple[Path, float, float, float]],
+    *,
+    headline: str = "NHÀ SẠCH MỌI KHE HẸP!",
+    selling_point: str = "Nẹp hợp kim siêu cứng · Lông phẳng chui lọt mọi rãnh",
+    price_line: str = "COMBO 5 / 10 CÂY PHÂN KHU SIÊU SẠCH · SALE -50%",
+    bg_rgb: tuple[int, int, int] = (10, 128, 122),
+    bgm_mood: str = "upbeat_light",
+    copy_desktop: bool = True,
 ) -> dict:
-    """Store-A #1 (3,343 orders) Top-65% 8-shot multi-source fast live demo + Bottom-35% Teal seamless fade card."""
+    """Store-A #1 (3,343 orders) Top-65% 8-shot multi-source fast live demo + Bottom-35% seamless fade card."""
     work_dir = PENDING_DIR / f"_work_{vid_id}"
     work_dir.mkdir(parents=True, exist_ok=True)
     aud_dir = AUD_ROOT / vid_id
@@ -344,13 +351,12 @@ def render_f4_storea_b2(
     b2_cfg = load_b2_layout_rules()
     vy0, vy1 = int(b2_cfg["video_y"][0]), int(b2_cfg["video_y"][1])
     vh = vy1 - vy0
-    bg_rgb = (10, 128, 122)  # Approved sweety_teal!
     bg_hex = f"0x{bg_rgb[0]:02X}{bg_rgb[1]:02X}{bg_rgb[2]:02X}"
 
     ov_png, b2_audit = _render_b2_top65_overlay(
-        headline="NHÀ SẠCH MỌI KHE HẸP!",
-        selling_point="Nẹp hợp kim siêu cứng · Lông phẳng chui lọt mọi rãnh",
-        price_line="COMBO 5 / 10 CÂY PHÂN KHU SIÊU SẠCH · SALE -50%",
+        headline=headline,
+        selling_point=selling_point,
+        price_line=price_line,
         out_png=work_dir / "b2_overlay.png",
         bg_rgb=bg_rgb,
         b2_layout=b2_cfg,
@@ -406,7 +412,7 @@ def render_f4_storea_b2(
         "-t", f"{tot_dur:.3f}", str(voice_only),
     ], check=True)
 
-    track = pick_bgm_track(["upbeat_light"], recent_track_counts=bgm_used_counts)
+    track = pick_bgm_track([bgm_mood], recent_track_counts=bgm_used_counts)
     bgm_used_counts[track["track_id"]] = bgm_used_counts.get(track["track_id"], 0) + 1
     final_mp4 = PENDING_DIR / f"{vid_id}.mp4"
     bgm_info = mix_bgm_into_video(voice_only, Path(track["local_file"]), final_mp4, round(tot_dur, 2), track_meta=track)
@@ -428,7 +434,8 @@ def render_f4_storea_b2(
         "rendered_at_vn": datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M:%S GMT+7"),
     }
     final_mp4.with_suffix(".json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
-    shutil.copy2(final_mp4, DESKTOP_DIR / f"{vid_id}.mp4")
+    if copy_desktop:
+        shutil.copy2(final_mp4, DESKTOP_DIR / f"{vid_id}.mp4")
 
     truth = load_truth(SKU)
     ref_jpg = Path(truth["ref_jpg"])
