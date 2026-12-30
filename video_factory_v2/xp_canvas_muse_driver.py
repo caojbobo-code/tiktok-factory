@@ -1,0 +1,372 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Video Factory V2 — `xp无限画布` (`http://127.0.0.1:19329`) Programmatic Muse Driver.
+
+Allows our dedicated video production pipeline to:
+  1. Upload 1:1 verified product reference images (and optional motion videos) directly into Boss's
+     live `xp无限画布` local studio (`POST /api/upload`).
+  2. Create a cleanly laid-out multi-shot project visible in real-time inside `xp无限画布` (`POST /api/project/new` + `/save`).
+  3. Automatically ensure a configured Muse account is live & ready (with graceful multi-account failover
+     if an account hits `exhaustedAt`).
+  4. Submit shots via official `POST /api/batch`, monitor live progress, and export the returned Muse MP4s
+     into `E:\TK_Video_Factory_V2\01_raw_inbox\{sku}\muse_xp\` ready for Vision QC & V2 editing.
+"""
+from __future__ import annotations
+
+import json
+import mimetypes
+import shutil
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
+from pathlib import Path
+from typing import Any
+
+XP_BASE = "http://127.0.0.1:19329"
+XP_MEDIA_DIR = Path.home() / "AppData" / "Local" / "xpCanvasWin" / "projects" / "media"
+
+
+class XpCanvasClient:
+    def __init__(self, base: str = XP_BASE) -> None:
+        self.base = base.rstrip("/")
+        self.host = urllib.parse.urlparse(self.base).netloc
+
+    def _headers(self, is_post: bool = False, extra: dict[str, str] | None = None) -> dict[str, str]:
+        h = {"Host": self.host}
+        if is_post:
+            h["Origin"] = self.base
+            h["X-Studio"] = "1"
+        if extra:
+            h.update(extra)
+        return h
+
+    def get(self, path: str, timeout: int = 20) -> dict[str, Any]:
+        req = urllib.request.Request(self.base + path, headers=self._headers(False), method="GET")
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+
+    def post_json(self, path: str, body: dict[str, Any], timeout: int = 30) -> dict[str, Any]:
+        data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+        req = urllib.request.Request(
+            self.base + path,
+            data=data,
+            headers=self._headers(True, {"Content-Type": "application/json"}),
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            raw = e.read().decode("utf-8", errors="replace")
+            raise RuntimeError(f"xpCanvas POST {path} HTTP {e.code}: {raw}") from e
+
+    def upload_file(self, file_path: Path, display_name: str | None = None) -> dict[str, Any]:
+        p = Path(file_path)
+        if not p.exists():
+            raise FileNotFoundError(f"Missing media file: {p}")
+        data = p.read_bytes()
+        fname = display_name or p.name
+        mime = mimetypes.guess_type(str(p))[0] or "application/octet-stream"
+        headers = self._headers(
+            True,
+            {
+                "Content-Type": mime,
+                "Content-Length": str(len(data)),
+                "X-Filename": urllib.parse.quote(fname),
+            },
+        )
+        req = urllib.request.Request(self.base + "/api/upload", data=data, headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            raw = e.read().decode("utf-8", errors="replace")
+            raise RuntimeError(f"xpCanvas upload {fname} HTTP {e.code}: {raw}") from e
+
+    def ensure_muse_ready(self, wait_per_account_s: int = 35) -> dict[str, Any]:
+        st = self.get("/api/status")
+        w = st["web"]
+        if w.get("open") and w.get("ready") and w.get("attachments"):
+            return w
+
+        cur = w["accountId"]
+        accounts = w.get("accounts") or []
+        # Try current account if configured & not exhausted, then other configured non-exhausted accounts
+        ordered: list[dict[str, Any]] = []
+        for a in accounts:
+            if a.get("id") == cur and a.get("configured") and not a.get("exhaustedAt"):
+                ordered.append(a)
+        for a in accounts:
+            if a.get("id") != cur and a.get("configured") and not a.get("exhaustedAt"):
+                ordered.append(a)
+
+        for acc in ordered:
+            st_now = self.get("/api/status")
+            cur_now = st_now["web"]["accountId"]
+            if acc["id"] != cur_now:
+                print(f"[xpCanvas] Switching Muse account -> {acc['name']} ({acc['id'][:8]})", flush=True)
+                self.post_json("/api/account", {"action": "switch", "id": acc["id"], "accountId": cur_now, "confirm": True})
+            elif not st_now["web"].get("open"):
+                print(f"[xpCanvas] Starting Muse background connector for {acc['name']}", flush=True)
+                self.post_json("/api/browser", {"action": "start", "accountId": cur_now})
+
+            t0 = time.time()
+            while time.time() - t0 < wait_per_account_s:
+                time.sleep(2.5)
+                w2 = self.get("/api/status")["web"]
+                if w2.get("open") and w2.get("ready") and w2.get("attachments"):
+                    print(f"[xpCanvas] Muse READY on {acc['name']}!", flush=True)
+                    return w2
+        raise RuntimeError("No configured Muse account came online in xpCanvas!")
+
+    def create_storyboard_project(
+        self,
+        project_name: str,
+        shots_spec: list[dict[str, Any]],
+    ) -> dict[str, Any]:
+        """
+        shots_spec item:
+          {
+            "name": "01_痛点钩子",
+            "prompt": "...",
+            "seconds": 8,
+            "ratio": "9:16",
+            "video_asset": None or asset_sha,
+            "image_assets": [(display_name, asset_sha), ...]
+          }
+        """
+        proj_meta = self.post_json("/api/project/new", {"name": project_name, "empty": True})
+        proj_id = proj_meta["id"]
+        proj_ver = proj_meta["version"]
+
+        nodes: list[dict[str, Any]] = []
+        created_shots: list[dict[str, Any]] = []
+        row_gap_y = 620
+
+        # Deduplicate shared image nodes so the canvas looks clean and organized!
+        shared_asset_nodes: dict[tuple[str, str], str] = {}
+        img_stack_y = 80
+
+        for idx, sp in enumerate(shots_spec):
+            base_y = 80 + idx * row_gap_y
+            shot_x = 460
+            shot_id = str(uuid.uuid4())
+            links: list[str | None] = [None, None, None]
+
+            vid_asset = sp.get("video_asset")
+            if vid_asset:
+                vn_id = str(uuid.uuid4())
+                nodes.append({
+                    "id": vn_id,
+                    "type": "video",
+                    "name": f"动作视频 {idx + 1}",
+                    "x": 80,
+                    "y": base_y,
+                    "asset": vid_asset,
+                })
+                links[0] = vn_id
+
+            img_list = sp.get("image_assets") or []
+            while len(links) < 1 + len(img_list):
+                links.append(None)
+
+            for i_pos, (img_label, img_sha) in enumerate(img_list, start=1):
+                cache_key = ("image", img_sha)
+                if cache_key in shared_asset_nodes:
+                    img_node_id = shared_asset_nodes[cache_key]
+                else:
+                    img_node_id = str(uuid.uuid4())
+                    nodes.append({
+                        "id": img_node_id,
+                        "type": "image",
+                        "name": img_label[:50],
+                        "x": 80,
+                        "y": img_stack_y,
+                        "asset": img_sha,
+                    })
+                    img_stack_y += 220
+                    shared_asset_nodes[cache_key] = img_node_id
+                links[i_pos] = img_node_id
+
+            shot_node = {
+                "id": shot_id,
+                "type": "shot",
+                "x": shot_x,
+                "y": base_y,
+                "ox": shot_x + 454,
+                "oy": base_y,
+                "links": links,
+                "name": str(sp["name"])[:55],
+                "prompt": str(sp["prompt"])[:8000],
+                "seconds": int(sp.get("seconds") or 8),
+                "ratio": str(sp.get("ratio") or "9:16"),
+            }
+            nodes.append(shot_node)
+            refs = [vid_asset] + [sha for _, sha in img_list]
+            while len(refs) < len(links):
+                refs.append(None)
+            created_shots.append({
+                "id": shot_id,
+                "name": shot_node["name"],
+                "snapshot": [shot_node["prompt"], refs, shot_node["ratio"], shot_node["seconds"]],
+            })
+
+        saved = self.post_json(
+            "/api/project/save",
+            {"id": proj_id, "name": project_name, "version": proj_ver, "nodes": nodes},
+        )
+        return {"project": saved, "shots": created_shots}
+
+    def submit_batch(self, shots: list[dict[str, Any]]) -> dict[str, Any]:
+        w = self.ensure_muse_ready()
+        payload = {
+            "request": str(uuid.uuid4()),
+            "accountId": w["accountId"],
+            "confirm": True,
+            "entries": [{"shot": s["id"], "snapshot": s["snapshot"]} for s in shots],
+        }
+        return self.post_json("/api/batch", payload)
+
+    def wait_for_jobs(
+        self,
+        job_ids: list[str],
+        *,
+        timeout_s: int = 1800,
+        poll_interval_s: float = 8.0,
+        auto_failover: bool = True,
+    ) -> dict[str, dict[str, Any]]:
+        t0 = time.time()
+        last_print: dict[str, str] = {}
+        while time.time() - t0 < timeout_s:
+            st = self.get("/api/state")
+            jobs_by_id = {j["id"]: j for j in (st.get("jobs") or [])}
+            w = st.get("web") or {}
+            q = st.get("queue") or {}
+
+            done_cnt = 0
+            stuck_cnt = 0
+            results: dict[str, dict[str, Any]] = {}
+            for jid in job_ids:
+                j = jobs_by_id.get(jid) or {}
+                results[jid] = j
+                state = str(j.get("state") or "")
+                note = str(j.get("note") or "")
+                sig = f"{state}|{note}"
+                if last_print.get(jid) != sig:
+                    elapsed = int(time.time() - t0)
+                    print(f"  [{elapsed:4d}s] job={jid[:8]} shot={str((j.get('input') or {}).get('name') or '')[:18]} -> {state}: {note}", flush=True)
+                    last_print[jid] = sig
+                if state == "done" and j.get("asset"):
+                    done_cnt += 1
+                elif state in ("manual", "uncertain", "failed", "canceled"):
+                    stuck_cnt += 1
+
+            if done_cnt == len(job_ids):
+                print(f"[xpCanvas] ALL {done_cnt}/{len(job_ids)} Muse jobs DONE!", flush=True)
+                return results
+
+            # Self-healing read-only lookup for any job that echoed locally (`issued=True`) then had a transient WS drop!
+            # NEVER resends! Only calls read-only `/api/receive` once Muse reconnects (`ready=True`), then resumes queue.
+            if not w.get("active") and w.get("open") and w.get("ready"):
+                uncertain_jobs = [
+                    results[jid]
+                    for jid in job_ids
+                    if results[jid].get("state") in ("uncertain", "manual")
+                    and not results[jid].get("asset")
+                    and results[jid].get("issued")
+                    and not results[jid].get("quotaWarning")
+                ]
+                if uncertain_jobs:
+                    uj = uncertain_jobs[0]
+                    last_lk = float(uj.get("lastLookupAt") or 0) / 1000.0
+                    if time.time() - last_lk >= 35.0:
+                        print(f"[xpCanvas] Self-healing read-only /api/receive lookup for {uj['id'][:8]} (zero re-spend)...", flush=True)
+                        try:
+                            self.post_json("/api/receive", {"id": uj["id"], "accountId": w["accountId"]})
+                            time.sleep(poll_interval_s)
+                            continue
+                        except Exception as e:
+                            print(f"  [xpCanvas] lookup skipped: {e}", flush=True)
+                elif q.get("paused") and q.get("items"):
+                    cur_acc = next((a for a in (w.get("accounts") or []) if a.get("id") == w.get("accountId")), None)
+                    if cur_acc and cur_acc.get("exhaustedAt"):
+                        if auto_failover:
+                            print("[xpCanvas] Current Muse account exhausted quota -> switching account & resuming queue!", flush=True)
+                            try:
+                                w_new = self.ensure_muse_ready()
+                                q_now = self.get("/api/status")["queue"]
+                                if q_now.get("paused") and q_now.get("items"):
+                                    self.post_json(
+                                        "/api/queue",
+                                        {"action": "resume", "version": q_now["version"], "accountId": w_new["accountId"], "confirm": True},
+                                    )
+                                    print(f"[xpCanvas] Queue resumed on new Muse account {w_new['accountId'][:8]}!", flush=True)
+                            except Exception as e:
+                                print(f"[xpCanvas] Auto-failover failed: {e}", flush=True)
+                                return results
+                    else:
+                        # Previous job recovered cleanly! Auto-resume remaining queued shots!
+                        print(f"[xpCanvas] All prior shots resolved -> auto-resuming {len(q['items'])} queued shot(s)!", flush=True)
+                        try:
+                            self.post_json(
+                                "/api/queue",
+                                {"action": "resume", "version": q["version"], "accountId": w["accountId"], "confirm": True},
+                            )
+                        except Exception as e:
+                            print(f"  [xpCanvas] resume err: {e}", flush=True)
+
+            if done_cnt + stuck_cnt == len(job_ids) and not q.get("items") and not w.get("active"):
+                # Give uncertain issued jobs at least 6 minutes from their actual send/echo time before giving up
+                has_fresh_uncertain = any(
+                    results[jid].get("state") in ("uncertain", "manual")
+                    and not results[jid].get("asset")
+                    and results[jid].get("issued")
+                    and not results[jid].get("quotaWarning")
+                    and (
+                        time.time()
+                        - max(
+                            float(results[jid].get("localEchoAt") or 0),
+                            float(results[jid].get("permittedAt") or 0),
+                            float(results[jid].get("updated") or 0),
+                            float(results[jid].get("time") or 0),
+                        )
+                        / 1000.0
+                    )
+                    < 360.0
+                    for jid in job_ids
+                )
+                if not has_fresh_uncertain:
+                    print(f"[xpCanvas] Batch halted: done={done_cnt}, needs_attention={stuck_cnt}", flush=True)
+                    return results
+
+            time.sleep(poll_interval_s)
+        raise TimeoutError(f"Timed out waiting for Muse jobs after {timeout_s}s")
+
+    def copy_job_assets_to_dir(self, jobs: dict[str, dict[str, Any]], out_dir: Path) -> list[dict[str, Any]]:
+        st = self.get("/api/state")
+        assets_by_id = {a["id"]: a for a in (st.get("assets") or [])}
+        out_dir.mkdir(parents=True, exist_ok=True)
+        exported: list[dict[str, Any]] = []
+        for idx, (jid, j) in enumerate(jobs.items(), start=1):
+            aid = j.get("asset")
+            if not aid or aid not in assets_by_id:
+                continue
+            a = assets_by_id[aid]
+            src = XP_MEDIA_DIR / f"{aid}.{a['ext']}"
+            shot_name = str((j.get("input") or {}).get("name") or f"shot_{idx:02d}")
+            safe_name = "".join(ch if ch.isalnum() or ch in ("_", "-") else "_" for ch in shot_name).strip("_") or f"shot_{idx:02d}"
+            dst = out_dir / f"MUSE_{idx:02d}_{safe_name}.{a['ext']}"
+            shutil.copy2(src, dst)
+            exported.append({
+                "job_id": jid,
+                "shot_name": shot_name,
+                "asset_id": aid,
+                "seconds": a.get("seconds"),
+                "width": a.get("width"),
+                "height": a.get("height"),
+                "path": str(dst),
+            })
+        return exported
