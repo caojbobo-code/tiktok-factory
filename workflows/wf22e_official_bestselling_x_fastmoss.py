@@ -742,6 +742,11 @@ def enrich_candidates_via_fastmoss_cdp(
                             ready_text_any=("商品详情", "售价", "销量", "达人", "佣金", "FastMoss"),
                             nav_timeout_ms=25000, ready_timeout_ms=15000, settle_ms=1500,
                         )
+                        try:
+                            pg.get_by_text("商品关联视频", exact=True).first.click(timeout=3500)
+                            time.sleep(2.2)
+                        except Exception:
+                            pass
                     finally:
                         try:
                             pg.remove_listener("response", _on_resp)
@@ -803,32 +808,64 @@ def enrich_candidates_via_fastmoss_cdp(
                         vid_share = float(m_vs.group(1))
                     m_ld = re.search(r"预估上架日期[：:]\s*\n?\s*(\d{4}-\d{2}-\d{2})", body)
                     launch_date = m_ld.group(1) if m_ld else ""
+                    m_top_sku = re.search(r"表现最优SKU[：:]\s*([^\n]+)", body)
+                    top_sku = m_top_sku.group(1).strip() if m_top_sku else ""
                     ad_traffic_pct = 0.0
+                    avg_price_28d = ""
+                    ad_videos_roas: list[dict[str, Any]] = []
                     for j in xhr_hits:
                         dt = j.get("data") if isinstance(j, dict) else None
-                        if isinstance(dt, dict) and isinstance(dt.get("ads_distribution"), dict):
+                        if not isinstance(dt, dict):
+                            continue
+                        if isinstance(dt.get("overview"), dict) and dt["overview"].get("price") and not avg_price_28d:
+                            avg_price_28d = str(dt["overview"]["price"])
+                        if isinstance(dt.get("ads_distribution"), dict):
                             u_list = ((dt["ads_distribution"].get("units_sold") or {}).get("list")) or []
                             for row in u_list:
                                 if isinstance(row, dict) and "adtraffic" in str(row.get("category") or "").lower():
                                     m_ad = re.search(r"(\d+(?:\.\d+)?)", str(row.get("propotion") or row.get("proportion") or ""))
                                     if m_ad:
                                         ad_traffic_pct = float(m_ad.group(1))
+                        v_list = dt.get("list")
+                        if isinstance(v_list, list):
+                            for v in v_list:
+                                if isinstance(v, dict) and v.get("video_id") and (v.get("is_ad") or v.get("roas") or v.get("estimate_cost_amount")):
+                                    ad_videos_roas.append({
+                                        "video_id": str(v.get("video_id")),
+                                        "author": str((v.get("author") or {}).get("unique_id") or v.get("unique_id") or ""),
+                                        "sold": int(v.get("sold_count") or 0),
+                                        "sale_vnd": float(v.get("sale_amount") or 0),
+                                        "est_cost_vnd": float(v.get("estimate_cost_amount") or 0),
+                                        "roas": str(v.get("roas") or ""),
+                                    })
 
                     if price_vnd > 0 or creators > 0 or sold_7d > 0 or comm_pct > 0 or ad_traffic_pct > 0:
+                        roas_nums = []
+                        for av in ad_videos_roas:
+                            try:
+                                rv = float(av["roas"])
+                                if rv > 0:
+                                    roas_nums.append(rv)
+                            except Exception:
+                                pass
                         cand["fastmoss"] = {
                             "enriched": True,
                             "source": "fastmoss_live_detail",
                             "price_vnd": price_vnd,
+                            "avg_price_28d": avg_price_28d,
+                            "top_sku": top_sku,
                             "sold_7d": sold_7d,
                             "creators": creators,
                             "commission_pct": comm_pct,
                             "video_share_pct": vid_share,
                             "ad_traffic_pct": ad_traffic_pct,
                             "launch_date": launch_date,
+                            "ad_videos_roas_sample": ad_videos_roas[:5],
+                            "observed_ad_roas_median": round(sorted(roas_nums)[len(roas_nums) // 2], 2) if roas_nums else None,
                         }
                         enriched_live += 1
                         print(
-                            f"  🔎 [FastMoss精查 {idx:02d}/{len(targets)}] {pid} | 价={price_vnd:,}₫ | 达人={creators} | 佣={comm_pct}% | 广占={ad_traffic_pct}% | 上架={launch_date}",
+                            f"  🔎 [FastMoss精查 {idx:02d}/{len(targets)}] {pid} | 价={price_vnd:,}₫(均{avg_price_28d or '-'}) | 达人={creators} | 佣={comm_pct}% | 广占={ad_traffic_pct}% | 实测ROAS={cand['fastmoss']['observed_ad_roas_median']} | 上架={launch_date}",
                             flush=True,
                         )
                     time.sleep(2.2)
