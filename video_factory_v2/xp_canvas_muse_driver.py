@@ -529,6 +529,35 @@ class XpCanvasClient:
             time.sleep(poll_interval_s)
         raise TimeoutError(f"Timed out waiting for Muse jobs after {timeout_s}s")
 
+    def acknowledge_job(self, job_id: str) -> bool:
+        """Release xpCanvas's `uncertain` anti-double-spend lock AFTER read-only `/api/receive` has checked it."""
+        try:
+            self.post_json("/api/acknowledge", {"id": job_id, "confirm": True})
+            print(f"[xpCanvas] Released uncertain protection lock on {job_id[:8]} via /api/acknowledge.", flush=True)
+            return True
+        except Exception as e:
+            print(f"  [xpCanvas] acknowledge {job_id[:8]} skipped: {e}", flush=True)
+            return False
+
+    def clear_uncertain_by_shot_prefix(self, prefix: str) -> int:
+        """Acknowledge any lingering unrecovered `uncertain`/`manual` jobs matching `prefix` so retries don't 400."""
+        cleared = 0
+        try:
+            st = self.get("/api/state")
+            for j in (st.get("jobs") or []):
+                name = str((j.get("input") or {}).get("name") or "")
+                if (
+                    j.get("state") in ("uncertain", "manual")
+                    and not j.get("asset")
+                    and not j.get("clearedAt")
+                    and (not prefix or name.startswith(prefix))
+                ):
+                    if self.acknowledge_job(j["id"]):
+                        cleared += 1
+        except Exception as e:
+            print(f"  [xpCanvas] clear_uncertain_by_shot_prefix warn: {e}", flush=True)
+        return cleared
+
     def copy_job_assets_to_dir(self, jobs: dict[str, dict[str, Any]], out_dir: Path) -> list[dict[str, Any]]:
         st = self.get("/api/state")
         assets_by_id = {a["id"]: a for a in (st.get("assets") or [])}

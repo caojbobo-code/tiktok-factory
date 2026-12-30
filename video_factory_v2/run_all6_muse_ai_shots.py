@@ -493,7 +493,7 @@ def run_single_shot_with_rotation(
         try:
             sub = cli.submit_batch([cur_cs], prefer_id=acc_id)
             jids = sub["ids"]
-            res = cli.wait_for_jobs(jids, timeout_s=260, poll_interval_s=8.0, auto_failover=True)
+            res = cli.wait_for_jobs(jids, timeout_s=310, poll_interval_s=8.0, auto_failover=True)
             exported = cli.copy_job_assets_to_dir(res, inbox_dir)
             if exported:
                 e = exported[0]
@@ -512,11 +512,13 @@ def run_single_shot_with_rotation(
                 return True, acc_idx
             st_info = res.get(jids[0], {})
             print(
-                f"  [RETRY WARN] {sku}/{tag} no asset returned (state={st_info.get('state')}, note={st_info.get('note')}) -> rotating account & cooling 15s...",
+                f"  [RETRY WARN] {sku}/{tag} no asset returned (state={st_info.get('state')}, note={st_info.get('note')}) -> acknowledging lock, rotating account & cooling 15s...",
                 flush=True,
             )
+            cli.acknowledge_job(jids[0])
         except Exception as exc:
-            print(f"  [RETRY ERR] {sku}/{tag} on {acc_name}: {exc} -> rotating account & cooling 15s...", flush=True)
+            print(f"  [RETRY ERR] {sku}/{tag} on {acc_name}: {exc} -> releasing uncertain lock, rotating account & cooling 15s...", flush=True)
+            cli.clear_uncertain_by_shot_prefix(sp["name"][:12])
         acc_idx = (acc_idx + 1) % len(ACCOUNTS)
         time.sleep(15.0)
     print(f"  [FAILED ❌] {sku}/{tag} exhausted 3 attempts across Muse accounts.", flush=True)
