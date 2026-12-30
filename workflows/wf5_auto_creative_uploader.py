@@ -592,6 +592,8 @@ def run_uploader(
         fp = str(it.get("path", "") or "")
         if s not in allowed_skus or s not in SKU_PRODUCT_MAP:
             continue
+        if is_in_transit_hold_sku(s, fp):
+            continue
         if is_forbidden_c_vault_path(fp):
             continue
         if it.get("status") == "ready_to_upload" and Path(fp).exists():
@@ -611,7 +613,7 @@ def run_uploader(
     uploaded_total = 0
     errors: list[str] = []
 
-    with acquire_cdp_lock("WF5", wait_timeout_s=600, port=cdp_port), sync_playwright() as p:
+    with acquire_cdp_lock("WF5", wait_timeout_s=600, port=cdp_port):
         # Re-read queue AFTER acquiring lock so queued/waiting WF5 instances NEVER double-upload!
         q = sync_approved_to_queue()
         items = q.get("items") or []
@@ -631,135 +633,136 @@ def run_uploader(
             print("=== ℹ️ WF5 拿到锁后队列已被前序批次清空，直接安全退出（0 重复上传） ===", flush=True)
             _save_state({"status": "idle", "uploaded_last_run": 0, "pending": 0, "updated_at": time.strftime("%Y-%m-%d %H:%M:%S")})
             return {"ok": True, "uploaded": 0, "message": "队列已被前序批次清空"}
-        launch_kwargs = dict(
-            user_data_dir=str(PROFILE_DIR),
-            headless=headless,
-            viewport={"width": 1366, "height": 860},
-            args=["--disable-blink-features=AutomationControlled", "--start-maximized", f"--remote-debugging-port={cdp_port}"],
-        )
-        if channel:
-            launch_kwargs["channel"] = channel
-        attached = False
-        try:
-            # Close any stale leftover manage-analyze tabs on target CDP port via raw HTTP so connect_over_cdp never hangs!
-            import urllib.request as _ur
-            _tabs = json.loads(_ur.urlopen(f"http://127.0.0.1:{cdp_port}/json/list", timeout=3).read())
-            _pages = [t for t in _tabs if t.get("type") == "page"]
-            for _t in _pages:
-                if "manage-analyze" in (_t.get("url") or "") and len(_pages) > 1:
-                    try:
-                        _ur.urlopen(f"http://127.0.0.1:{cdp_port}/json/close/{_t['id']}", timeout=2).read()
-                    except Exception:
-                        pass
-        except Exception:
-            pass
-        for _cdp_try in range(2):
+        with sync_playwright() as p:
+            launch_kwargs = dict(
+                user_data_dir=str(PROFILE_DIR),
+                headless=headless,
+                viewport={"width": 1366, "height": 860},
+                args=["--disable-blink-features=AutomationControlled", "--start-maximized", f"--remote-debugging-port={cdp_port}"],
+            )
+            if channel:
+                launch_kwargs["channel"] = channel
+            attached = False
             try:
-                # Prefer attaching to the boss's already-logged-in Chrome (session cookies survive, zero relaunch)
-                browser = p.chromium.connect_over_cdp(f"http://127.0.0.1:{cdp_port}", timeout=15000)
-                ctx = browser.contexts[0]
-                attached = True
-                print(f"[WF5] 已接管老板已登录的专用 Chrome (CDP {cdp_port})", flush=True)
-                break
-            except Exception as cdp_err:
-                if _cdp_try == 1:
-                    print(f"[WF5 WARN] CDP {cdp_port} 连接失败 ({cdp_err})，尝试独立上下文...", flush=True)
-                else:
-                    time.sleep(1.5)
-        try:
-            if not attached:
-                ctx = p.chromium.launch_persistent_context(**launch_kwargs)
-        except Exception as exc:
-            msg = f"浏览器 Profile 被占用或启动失败（请先关闭占用 config/seller_browser_profile 的 Chrome 窗口）：{exc}"
-            print(f"[ERROR] {msg}", flush=True)
-            _save_state({"status": "error", "error": msg, "updated_at": time.strftime("%Y-%m-%d %H:%M:%S")})
-            return {"ok": False, "uploaded": 0, "error": msg}
-
-        try:
-            page = ctx.new_page() if attached else (ctx.pages[0] if ctx.pages else ctx.new_page())
-            page.goto(CREATIVE_URL, wait_until="domcontentloaded", timeout=45000)
-            page.wait_for_timeout(3000)
-
-            if not _wait_for_login(page, max_wait_s=login_wait_s):
-                msg = "未检测到商家后台登录态：请双击 一键登录商家后台_供WF2WF3复用.bat 登录一次 Kim Cát Tâm Điện 后关闭窗口，WF5 即可永久零弹窗自动传片！"
-                print(f"[NEED_LOGIN] {msg}", flush=True)
-                _save_state({"status": "need_login", "error": msg, "pending": pending_total, "updated_at": time.strftime("%Y-%m-%d %H:%M:%S")})
-                return {"ok": False, "uploaded": 0, "need_login": True, "error": msg}
-
-            for sku, sku_items in by_sku.items():
-                info = SKU_PRODUCT_MAP[sku]
-                pid_chk = str(info.get("product_id") or "")
-                blk_cx, why_cx = codex_guard.is_codex_protected(pid_chk)
-                # Respect Video Factory V2 dynamic unlock (`05_approved_ready/<sku>/*.mp4` + `truth.json in_stock=true`):
-                # only apply legacy in-transit PID block if ANY queued item is still held by `is_in_transit_hold_sku`.
-                blk_tr, why_tr = codex_guard.is_in_transit_protected(pid_chk)
-                if blk_tr and sku_items and all(not is_in_transit_hold_sku(sku, str(it.get("path") or "")) for it in sku_items):
-                    blk_tr, why_tr = False, ""
-                if blk_cx or blk_tr:
-                    print(f"  [WF5 ISOLATION SKIP] sku={sku} pid={pid_chk} ({why_cx or why_tr})", flush=True)
-                    continue
-                todo = sku_items[:max_per_sku]
-                # 1-to-1 Unique Caption Protection: if items carry individual unique captions, force 1 video/call so TikTok never stamps 1 caption onto multiple videos!
-                has_unique_caps = any(bool(it.get("caption_vi")) for it in todo)
-                eff_batch_size = 1 if has_unique_caps else batch_size
-                # When attached via CDP, Playwright caps each set_files() transfer at 50MB total -> chunk by <= 45MB
-                chunks: list[list[dict]] = []
-                if attached:
-                    cur: list[dict] = []
-                    cur_bytes = 0
-                    max_bytes = 45 * 1024 * 1024
-                    for it in todo:
-                        sz = Path(it["path"]).stat().st_size if Path(it["path"]).exists() else 0
-                        if cur and (cur_bytes + sz > max_bytes or len(cur) >= eff_batch_size):
-                            chunks.append(cur)
-                            cur = []
-                            cur_bytes = 0
-                        cur.append(it)
-                        cur_bytes += sz
-                    if cur:
-                        chunks.append(cur)
-                else:
-                    chunks = [todo[i : i + eff_batch_size] for i in range(0, len(todo), eff_batch_size)]
-
-                for bi, chunk in enumerate(chunks, 1):
-                    try:
-                        auto_pub = public_profile or any(str(it.get("source") or "") == "wf17_hook_elite_studio_v2" for it in chunk)
-                        ok = _upload_one_batch(page, sku, info, chunk, public_profile=auto_pub, account_alias=account_alias)
-                        if ok:
-                            now_str = time.strftime("%Y-%m-%d %H:%M:%S")
-                            for it in chunk:
-                                it["status"] = "uploaded"
-                                it["uploaded_at"] = now_str
-                            _save_queue(q)
-                            uploaded_total += len(chunk)
-                            _save_state({
-                                "status": "running",
-                                "last_sku": sku,
-                                "uploaded_last_run": uploaded_total,
-                                "updated_at": now_str,
-                            })
-                        else:
-                            errors.append(f"{sku} batch {bi} paused/skipped")
-                            break
-                    except Exception as exc:
-                        err = f"{sku} batch failed: {exc}"
-                        print(f"  [ERROR] {err}", flush=True)
-                        errors.append(err)
-                        # Reload cleanly before next SKU
+                # Close any stale leftover manage-analyze tabs on target CDP port via raw HTTP so connect_over_cdp never hangs!
+                import urllib.request as _ur
+                _tabs = json.loads(_ur.urlopen(f"http://127.0.0.1:{cdp_port}/json/list", timeout=3).read())
+                _pages = [t for t in _tabs if t.get("type") == "page"]
+                for _t in _pages:
+                    if "manage-analyze" in (_t.get("url") or "") and len(_pages) > 1:
                         try:
-                            page.goto(CREATIVE_URL, wait_until="domcontentloaded", timeout=30000)
-                            page.wait_for_timeout(2000)
+                            _ur.urlopen(f"http://127.0.0.1:{cdp_port}/json/close/{_t['id']}", timeout=2).read()
                         except Exception:
                             pass
-                        break
-        finally:
-            try:
-                if attached:
-                    page.close()
-                else:
-                    ctx.close()
             except Exception:
                 pass
+            for _cdp_try in range(2):
+                try:
+                    # Prefer attaching to the boss's already-logged-in Chrome (session cookies survive, zero relaunch)
+                    browser = p.chromium.connect_over_cdp(f"http://127.0.0.1:{cdp_port}", timeout=15000)
+                    ctx = browser.contexts[0]
+                    attached = True
+                    print(f"[WF5] 已接管老板已登录的专用 Chrome (CDP {cdp_port})", flush=True)
+                    break
+                except Exception as cdp_err:
+                    if _cdp_try == 1:
+                        print(f"[WF5 WARN] CDP {cdp_port} 连接失败 ({cdp_err})，尝试独立上下文...", flush=True)
+                    else:
+                        time.sleep(1.5)
+            try:
+                if not attached:
+                    ctx = p.chromium.launch_persistent_context(**launch_kwargs)
+            except Exception as exc:
+                msg = f"浏览器 Profile 被占用或启动失败（请先关闭占用 config/seller_browser_profile 的 Chrome 窗口）：{exc}"
+                print(f"[ERROR] {msg}", flush=True)
+                _save_state({"status": "error", "error": msg, "updated_at": time.strftime("%Y-%m-%d %H:%M:%S")})
+                return {"ok": False, "uploaded": 0, "error": msg}
+
+            try:
+                page = ctx.new_page() if attached else (ctx.pages[0] if ctx.pages else ctx.new_page())
+                page.goto(CREATIVE_URL, wait_until="domcontentloaded", timeout=45000)
+                page.wait_for_timeout(3000)
+
+                if not _wait_for_login(page, max_wait_s=login_wait_s):
+                    msg = "未检测到商家后台登录态：请双击 一键登录商家后台_供WF2WF3复用.bat 登录一次 Kim Cát Tâm Điện 后关闭窗口，WF5 即可永久零弹窗自动传片！"
+                    print(f"[NEED_LOGIN] {msg}", flush=True)
+                    _save_state({"status": "need_login", "error": msg, "pending": pending_total, "updated_at": time.strftime("%Y-%m-%d %H:%M:%S")})
+                    return {"ok": False, "uploaded": 0, "need_login": True, "error": msg}
+
+                for sku, sku_items in by_sku.items():
+                    info = SKU_PRODUCT_MAP[sku]
+                    pid_chk = str(info.get("product_id") or "")
+                    blk_cx, why_cx = codex_guard.is_codex_protected(pid_chk)
+                    # Respect Video Factory V2 dynamic unlock (`05_approved_ready/<sku>/*.mp4` + `truth.json in_stock=true`):
+                    # only apply legacy in-transit PID block if ANY queued item is still held by `is_in_transit_hold_sku`.
+                    blk_tr, why_tr = codex_guard.is_in_transit_protected(pid_chk)
+                    if blk_tr and sku_items and all(not is_in_transit_hold_sku(sku, str(it.get("path") or "")) for it in sku_items):
+                        blk_tr, why_tr = False, ""
+                    if blk_cx or blk_tr:
+                        print(f"  [WF5 ISOLATION SKIP] sku={sku} pid={pid_chk} ({why_cx or why_tr})", flush=True)
+                        continue
+                    todo = sku_items[:max_per_sku]
+                    # 1-to-1 Unique Caption Protection: if items carry individual unique captions, force 1 video/call so TikTok never stamps 1 caption onto multiple videos!
+                    has_unique_caps = any(bool(it.get("caption_vi")) for it in todo)
+                    eff_batch_size = 1 if has_unique_caps else batch_size
+                    # When attached via CDP, Playwright caps each set_files() transfer at 50MB total -> chunk by <= 45MB
+                    chunks: list[list[dict]] = []
+                    if attached:
+                        cur: list[dict] = []
+                        cur_bytes = 0
+                        max_bytes = 45 * 1024 * 1024
+                        for it in todo:
+                            sz = Path(it["path"]).stat().st_size if Path(it["path"]).exists() else 0
+                            if cur and (cur_bytes + sz > max_bytes or len(cur) >= eff_batch_size):
+                                chunks.append(cur)
+                                cur = []
+                                cur_bytes = 0
+                            cur.append(it)
+                            cur_bytes += sz
+                        if cur:
+                            chunks.append(cur)
+                    else:
+                        chunks = [todo[i : i + eff_batch_size] for i in range(0, len(todo), eff_batch_size)]
+
+                    for bi, chunk in enumerate(chunks, 1):
+                        try:
+                            auto_pub = public_profile or any(str(it.get("source") or "") == "wf17_hook_elite_studio_v2" for it in chunk)
+                            ok = _upload_one_batch(page, sku, info, chunk, public_profile=auto_pub, account_alias=account_alias)
+                            if ok:
+                                now_str = time.strftime("%Y-%m-%d %H:%M:%S")
+                                for it in chunk:
+                                    it["status"] = "uploaded"
+                                    it["uploaded_at"] = now_str
+                                _save_queue(q)
+                                uploaded_total += len(chunk)
+                                _save_state({
+                                    "status": "running",
+                                    "last_sku": sku,
+                                    "uploaded_last_run": uploaded_total,
+                                    "updated_at": now_str,
+                                })
+                            else:
+                                errors.append(f"{sku} batch {bi} paused/skipped")
+                                break
+                        except Exception as exc:
+                            err = f"{sku} batch failed: {exc}"
+                            print(f"  [ERROR] {err}", flush=True)
+                            errors.append(err)
+                            # Reload cleanly before next SKU
+                            try:
+                                page.goto(CREATIVE_URL, wait_until="domcontentloaded", timeout=30000)
+                                page.wait_for_timeout(2000)
+                            except Exception:
+                                pass
+                            break
+            finally:
+                try:
+                    if attached:
+                        page.close()
+                    else:
+                        ctx.close()
+                except Exception:
+                    pass
 
     rem = sum(1 for it in (q.get("items") or []) if it.get("status") == "ready_to_upload" and it.get("sku") != "eyebrow_razor_fulltest")
     _save_state({

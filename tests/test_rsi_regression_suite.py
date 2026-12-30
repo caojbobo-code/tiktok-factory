@@ -3573,6 +3573,13 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn("短视频% / 商品卡% / 直播%", src)
         self.assertIn("商品卡占比%", src)
 
+        # RSI Green-Zone Lock (2026-12-30): WF5 MUST NOT acquire CDP 9222 lock or start sync_playwright
+        # when all remaining queue items are held by is_in_transit_hold_sku!
+        wf5_src = (ROOT / "workflows" / "wf5_auto_creative_uploader.py").read_text(encoding="utf-8")
+        self.assertNotIn('acquire_cdp_lock("WF5", wait_timeout_s=600, port=cdp_port), sync_playwright()', wf5_src)
+        pre_lock_block = wf5_src[wf5_src.find("allowed_skus"):wf5_src.find("acquire_cdp_lock(\"WF5\"")]
+        self.assertIn("is_in_transit_hold_sku", pre_lock_block)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
