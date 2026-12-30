@@ -34,9 +34,9 @@ GNCN_RAW = ROOT / "tri_agent_hub" / "shared_files" / "gocnhacuanang_v1"
 QC_DIR = Path(r"C:\Users\Administrator\.gemini\antigravity\brain\9924a821-a521-42d5-9969-3f90b0e9d2c9\muse_all6_qc")
 
 ACCOUNTS = [
-    ("1927039256", "d4fee2e0-7764-476a-8e53-4127f2e7fda5"),
-    ("xiaochuang", "a14de9a5-f3ef-45b4-a55c-f731fccc18f9"),
     ("huggabooimu", "6069178a-7a5b-44ec-b95a-87e283b3dd63"),
+    ("xiaochuang", "a14de9a5-f3ef-45b4-a55c-f731fccc18f9"),
+    ("1927039256", "d4fee2e0-7764-476a-8e53-4127f2e7fda5"),
 ]
 
 COMMON_ANTI_PLASTIC = (
@@ -493,7 +493,7 @@ def run_single_shot_with_rotation(
         try:
             sub = cli.submit_batch([cur_cs], prefer_id=acc_id)
             jids = sub["ids"]
-            res = cli.wait_for_jobs(jids, timeout_s=310, poll_interval_s=8.0, auto_failover=True)
+            res = cli.wait_for_jobs(jids, timeout_s=340, poll_interval_s=8.0, auto_failover=True)
             exported = cli.copy_job_assets_to_dir(res, inbox_dir)
             if exported:
                 e = exported[0]

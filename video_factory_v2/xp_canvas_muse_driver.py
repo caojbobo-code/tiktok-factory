@@ -436,7 +436,7 @@ class XpCanvasClient:
                 elif time.time() - offline_since >= 25.0 and not w.get("active"):
                     print("[xpCanvas] Connector offline >25s mid-batch -> self-healing direct reconnect (same account)!", flush=True)
                     try:
-                        self.ensure_muse_ready(prefer_id=w.get("accountId"), strict_prefer=True, wait_per_account_s=55)
+                        self.ensure_muse_ready(prefer_id=w.get("accountId"), strict_prefer=True, wait_per_account_s=75)
                         offline_since = 0.0
                         continue
                     except Exception as e:
@@ -519,7 +519,7 @@ class XpCanvasClient:
                         )
                         / 1000.0
                     )
-                    < 180.0
+                    < 260.0
                     for jid in job_ids
                 )
                 if not has_fresh_uncertain:
