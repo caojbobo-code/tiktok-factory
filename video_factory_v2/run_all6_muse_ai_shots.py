@@ -63,8 +63,8 @@ SKU_REFS: dict[str, tuple[str, Path]] = {
         GNCN_RAW / "gncn_03_pu_lotion_applicator" / "raw_base" / "base_01_hero.jpg",
     ),
     "volume_magic_comb_vn": (
-        "#06_透灰双层魔力梳_1比1无字原图",
-        GNCN_RAW / "gncn_02_volume_magic_comb" / "raw_base" / "base_01_hero.jpg",
+        "#06_透灰窄版无气囊魔力梳_1比1实物原图",
+        ROOT / "tri_agent_hub" / "shared_files" / "ready_to_upload" / "_batch1_ordered_refs" / "volume_comb_grey_ref.png",
     ),
     "nano_hair_remover_vn": (
         "#N8_纯白纳米脱毛石_1比1无字原图",
@@ -107,9 +107,11 @@ def build_all_specs() -> dict[str, list[dict]]:
     )
     # 5. #06 Double-Layer Volume Magic Comb (4 fresh back-of-head / side / hands-only shots — ZERO staring AI face!)
     p06_lock = (
-        "STRICT 1:1 PRODUCT LOCK: The hairbrush MUST exactly match @Image1 — translucent smoky-grey / dark tea-brown "
-        "clear acrylic narrow oval paddle comb with smooth curved clear handle and dual-height staggered matte-black "
-        "ball-tip teeth bristles. NO pink/white brush, NO wooden brush, NO electric hot comb. "
+        "STRICT 1:1 PRODUCT LOCK: The comb MUST exactly match @Image1 — a SLIM, NARROW, straight-sided rounded-rectangular "
+        "translucent smoky-grey clear acrylic comb with NO air-cushion pad, NO black rubber cushion base, smooth tapered "
+        "translucent grey handle, and dual-height staggered matte-black ball-tip teeth pins set directly into the slim "
+        "clear smoky-grey acrylic body. STRICTLY FORBIDDEN: NO wide oval air-cushion paddle brush, NO black rubber cushion "
+        "backing, NO pink/white/wooden brush, NO electric hot comb. "
         "NEVER show a front-facing human face looking at camera! Frame strictly from back-of-head, top-crown close-up, "
         "over-the-shoulder, or hands-only close-up with natural straight black Southeast Asian hair! "
         + COMMON_ANTI_PLASTIC
@@ -316,9 +318,9 @@ def build_all_specs() -> dict[str, list[dict]]:
                     f"{p06_lock}"
                     "Close-up handheld POV filmed strictly from behind and slightly above the top crown of a Southeast "
                     "Asian woman's straight flat black hair (NO front face shown!). A real hand inserts the exact @Image1 "
-                    "translucent smoky-grey narrow paddle comb with staggered black ball-tip teeth deep at the flat crown "
-                    "roots and lifts upward in 3 smooth sweeping strokes, transforming flat oily-looking roots into airy, "
-                    "bouncy high-crown natural volume."
+                    "slim narrow translucent smoky-grey acrylic comb (NO air-cushion pad) with staggered black ball-tip teeth "
+                    "deep at the flat crown roots and lifts upward in 3 smooth sweeping strokes, transforming flat oily-looking "
+                    "roots into airy, bouncy high-crown natural volume."
                 ),
             },
             {
@@ -354,9 +356,10 @@ def build_all_specs() -> dict[str, list[dict]]:
                 "prompt": (
                     f"{p06_lock}"
                     "Bright hands-only POV on a clean vanity desk: first 4 seconds, Southeast Asian hands place 2 identical "
-                    "@Image1 translucent smoky-grey narrow paddle combs with black ball-tip teeth side by side on a marble "
-                    "tray; last 4 seconds, one hand effortlessly slips one compact comb straight into a cute mini everyday "
-                    "handbag and zips it halfway to show how lightweight and travel-friendly it is."
+                    "@Image1 slim narrow translucent smoky-grey acrylic combs (NO air-cushion pad) with staggered black "
+                    "ball-tip teeth side by side on a marble tray; last 4 seconds, one hand effortlessly slips one compact "
+                    "slim comb straight into a cute mini everyday handbag and zips it halfway to show how lightweight and "
+                    "travel-friendly it is."
                 ),
             },
         ],
@@ -558,10 +561,11 @@ def main() -> int:
 
             print(f"\n================ [{sku}] Uploading 1:1 ref & creating xpCanvas project ({len(todo)} shots) ================", flush=True)
             ref_asset = cli.upload_file(ref_path, f"{sku}_1to1_clean_ref{ref_path.suffix}")
+            salt_tag = time.strftime("%H%M")
             canvas_shots = [
                 {
-                    "name": sp["name"] + ("_V2" if args.fresh_salt else ""),
-                    "prompt": sp["prompt"] + (" Natural authentic home daylight, crisp real-life focus." if args.fresh_salt else ""),
+                    "name": sp["name"] + (f"_R{salt_tag}" if args.fresh_salt else ""),
+                    "prompt": sp["prompt"] + (" Real-life handheld vertical capture, crisp natural indoor lighting." if args.fresh_salt else ""),
                     "seconds": sp["seconds"],
                     "ratio": "9:16",
                     "video_asset": None,
