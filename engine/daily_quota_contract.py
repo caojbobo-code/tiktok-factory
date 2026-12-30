@@ -138,16 +138,15 @@ def _count_b_shop_outreach_today(today_vn: str) -> dict[str, Any]:
                 wf3h_cnt += cnt
                 total += cnt
 
-    # Also capture WF3J Official P0 Zero-CAPTCHA batches (deduped by invitation_id)
+    # Also capture WF3J Official P0 Zero-CAPTCHA batches (strictly verified non-empty invitation_id ONLY!)
     wf3j_st = _load_json(CFG / "wf3j_p0_outreach_state.json", {}) or {}
     wf3j_cnt = 0
     if wf3j_st.get("date_vn") == today_vn:
         for b in (((wf3j_st.get("shops") or {}).get("b_shop") or {}).get("batches") or []):
-            iid = str(b.get("invitation_id") or "")
+            iid = str(b.get("invitation_id") or "").strip()
             cnt = int(b.get("sent_cnt") or 0)
-            if cnt > 0 and (not iid or iid not in seen_inv_ids):
-                if iid:
-                    seen_inv_ids.add(iid)
+            if cnt > 0 and iid and iid not in seen_inv_ids:
+                seen_inv_ids.add(iid)
                 wf3j_cnt += cnt
                 total += cnt
 
@@ -184,11 +183,10 @@ def _count_c_shop_outreach_today(today_vn: str) -> dict[str, Any]:
     today_cnt = 0
     if wf3j_st.get("date_vn") == today_vn:
         for b in (((wf3j_st.get("shops") or {}).get("c_shop") or {}).get("batches") or []):
-            iid = str(b.get("invitation_id") or "")
+            iid = str(b.get("invitation_id") or "").strip()
             cnt = int(b.get("sent_cnt") or 0)
-            if cnt > 0 and (not iid or iid not in seen_c_ids):
-                if iid:
-                    seen_c_ids.add(iid)
+            if cnt > 0 and iid and iid not in seen_c_ids:
+                seen_c_ids.add(iid)
                 today_cnt += cnt
     for b in (c_ledger.get("target_batches") or []):
         ts = str(b.get("ts") or b.get("ts_vn") or b.get("sent_at") or "")

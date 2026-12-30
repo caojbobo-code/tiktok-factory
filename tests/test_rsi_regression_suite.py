@@ -3411,6 +3411,39 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn("/affiliate_seller/202508/conversations", src)
         self.assertIn("PRODUCT_CARD", src)
 
+        # 4b) Empty-ID ghost-prevention & dual bad-open_id extraction (`target_collaboration_conflicts` + `invalid_open_id_list`)
+        cf_oids, inv_oids = wf3j._extract_bad_open_ids_from_resp({
+            "invalid_open_id_list": ["bad_inv_1"],
+            "target_collaboration_conflicts": [{"creator_user_open_id": "bad_cf_1", "product_id": "1739317285828134361"}],
+        })
+        self.assertEqual(cf_oids, {"bad_cf_1"})
+        self.assertEqual(inv_oids, {"bad_inv_1"})
+        # Simulate API returning code=0 with empty target_collaboration on 1st call, then real ID after stripping bad IDs!
+        orig_call = wf3j._call_shop_api
+        call_log = []
+        def _fake_api(shop, path, method="POST", query_params=None, json_body=None):
+            oids = list((json_body or {}).get("creator_user_open_ids") or [])
+            call_log.append(oids)
+            if "bad_cf_1" in oids or "bad_inv_1" in oids:
+                return {"ok": True, "code": 0, "data": {
+                    "invalid_open_id_list": ["bad_inv_1"] if "bad_inv_1" in oids else [],
+                    "target_collaboration_conflicts": [{"creator_user_open_id": "bad_cf_1"}] if "bad_cf_1" in oids else [],
+                }}
+            return {"ok": True, "code": 0, "data": {"target_collaboration": {"id": "7724999999999999999"}, "target_collaboration_conflicts": []}}
+        try:
+            wf3j._call_shop_api = _fake_api
+            res_heal = wf3j._send_target_collab_group(
+                "c_shop", wf3j.CATEGORY_LANES[1],
+                [{"open_id": "bad_cf_1", "username": "u1"}, {"open_id": "bad_inv_1", "username": "u2"}, {"open_id": "good_1", "username": "u3"}],
+                batch_seq=1, std_comm_pct=15, ads_comm_pct=0,
+            )
+            self.assertTrue(res_heal["ok"])
+            self.assertEqual(res_heal["invitation_id"], "7724999999999999999")
+            self.assertEqual(res_heal["sent_cnt"], 1)
+            self.assertEqual(len(call_log), 2)
+        finally:
+            wf3j._call_shop_api = orig_call
+
         # 5) Daily Quota Contract upgraded to 4,000 + 4,000 & scheduled in WF0
         contract = dqc.load_contract()
         self.assertEqual(contract["shops"]["b_shop"]["daily_outreach_target"], 4000)

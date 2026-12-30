@@ -477,6 +477,28 @@ def _is_quota_exhausted_error(resp: dict[str, Any]) -> bool:
     ) or code in (16021004, 16021005, 16021015, 16021016, 16021022, 16021030)
 
 
+def _extract_bad_open_ids_from_resp(data: dict[str, Any]) -> tuple[set[str], set[str]]:
+    """Extract BOTH conflicted open_ids (`target_collaboration_conflicts`) and invalid open_ids (`invalid_open_id_list`)
+    from TikTok Shop Open API 202508 response."""
+    conflict_oids: set[str] = set()
+    invalid_oids: set[str] = set()
+    for cf in (data.get("target_collaboration_conflicts") or []):
+        if isinstance(cf, dict):
+            oid = str(cf.get("creator_user_open_id") or cf.get("creator_open_id") or "").strip()
+            if oid:
+                conflict_oids.add(oid)
+        elif isinstance(cf, str) and cf.strip():
+            conflict_oids.add(cf.strip())
+    for inv in (data.get("invalid_open_id_list") or []):
+        if isinstance(inv, dict):
+            oid = str(inv.get("creator_user_open_id") or inv.get("creator_open_id") or inv.get("open_id") or "").strip()
+            if oid:
+                invalid_oids.add(oid)
+        elif isinstance(inv, str) and inv.strip():
+            invalid_oids.add(inv.strip())
+    return conflict_oids, invalid_oids
+
+
 def _send_target_collab_group(
     shop: str,
     lane: dict[str, Any],
@@ -488,7 +510,11 @@ def _send_target_collab_group(
     depth: int = 0,
 ) -> dict[str, Any]:
     """Create 1 Target Collaboration (up to 50 creators × 3-6 SKUs) via Official 202508 API.
-    Auto-handles conflict extraction & splits once if a single bad creator open_id rejects the whole group."""
+    HARD INVARIANT:
+      - NEVER returns `ok=True` unless TikTok returns a REAL non-empty `target_collaboration.id`!
+      - When TikTok returns `code=0` with empty `target_collaboration` due to `target_collaboration_conflicts`
+        or `invalid_open_id_list`, automatically strips ONLY those bad open_ids and retries the remaining
+        clean creators up to 3 times!"""
     if not creators:
         return {"ok": False, "sent_cnt": 0, "reason": "empty"}
 
@@ -497,95 +523,112 @@ def _send_target_collab_group(
     email = "kimcat@vnoms88.cfd" if shop == "b_shop" else "gocnha@vnoms88.cfd"
     end_s = str(int(time.time() + INVITATION_EXPIRY_DAYS * 86400))
 
-    payload: dict[str, Any] = {
-        "name": title[:30],
-        "message": msg[:495],
-        "end_time": end_s,
-        "products": products,
-        "seller_contact_info": {"email": email},
-        # HARD-LOCKED Mode A Manual Review (NEVER auto-approve free samples!)
-        "free_sample_rule": {"has_free_sample": True, "is_sample_approval_exempt": False},
-        "creator_user_open_ids": [c["open_id"] for c in creators],
-    }
+    working = list(creators)
+    total_stripped = 0
+    last_raw_data: dict[str, Any] = {}
+    last_err_resp: dict[str, Any] = {}
 
-    r = _call_shop_api(shop, "/affiliate_seller/202508/target_collaborations", method="POST", json_body=payload)
-    if r.get("ok"):
+    for attempt in range(4):
+        if not working:
+            return {
+                "ok": False,
+                "sent_cnt": 0,
+                "conflict_cnt": total_stripped,
+                "quota_exhausted": False,
+                "message": "all_creators_conflicted_or_invalid",
+            }
+        payload: dict[str, Any] = {
+            "name": title[:30],
+            "message": msg[:495],
+            "end_time": end_s,
+            "products": products,
+            "seller_contact_info": {"email": email},
+            # HARD-LOCKED Mode A Manual Review (NEVER auto-approve free samples!)
+            "free_sample_rule": {"has_free_sample": True, "is_sample_approval_exempt": False},
+            "creator_user_open_ids": [c["open_id"] for c in working],
+        }
+        r = _call_shop_api(shop, "/affiliate_seller/202508/target_collaborations", method="POST", json_body=payload)
+        last_err_resp = r
+
+        # Transient rate limit -> calm backoff & retry
+        if not r.get("ok") and (r.get("http_status") == 429 or "too many requests" in str(r.get("message") or "").lower() or "rate" in str(r.get("message") or "").lower()):
+            time.sleep(2.5 * (attempt + 1))
+            continue
+
+        if not r.get("ok"):
+            if _is_quota_exhausted_error(r):
+                return {
+                    "ok": False,
+                    "sent_cnt": 0,
+                    "quota_exhausted": True,
+                    "code": r.get("code"),
+                    "message": r.get("message"),
+                }
+            break
+
         data = r.get("data") or {}
-        tc_id = str(((data.get("target_collaboration") or {}).get("id")) or data.get("id") or "")
-        conflicts = data.get("target_collaboration_conflicts") or []
-        conflict_oids: set[str] = set()
-        for cf in conflicts:
-            if isinstance(cf, dict):
-                oid = str(cf.get("creator_user_open_id") or cf.get("creator_open_id") or "")
-                if oid:
-                    conflict_oids.add(oid)
-        sent_creators = [c for c in creators if c["open_id"] not in conflict_oids]
-        return {
-            "ok": True,
-            "invitation_id": tc_id,
-            "title": title,
-            "sent_cnt": len(sent_creators),
-            "conflict_cnt": len(creators) - len(sent_creators),
-            "sent_creators": sent_creators,
-            "product_ids": [p["id"] for p in products],
-            "quota_exhausted": False,
-        }
+        last_raw_data = data
+        tc_id = str(((data.get("target_collaboration") or {}).get("id")) or data.get("id") or "").strip()
+        conflict_oids, invalid_oids = _extract_bad_open_ids_from_resp(data)
+        bad_oids = conflict_oids | invalid_oids
 
-    # Check if quota / group limit hit
-    if _is_quota_exhausted_error(r):
-        return {
-            "ok": False,
-            "sent_cnt": 0,
-            "quota_exhausted": True,
-            "code": r.get("code"),
-            "message": r.get("message"),
-        }
-
-    # Check if rate limit -> brief sleep & retry once
-    if r.get("http_status") == 429 or "rate" in str(r.get("message") or "").lower():
-        time.sleep(2.0)
-        r2 = _call_shop_api(shop, "/affiliate_seller/202508/target_collaborations", method="POST", json_body=payload)
-        if r2.get("ok"):
-            data = r2.get("data") or {}
-            tc_id = str(((data.get("target_collaboration") or {}).get("id")) or data.get("id") or "")
+        # SUCCESS ONLY WHEN A REAL NON-EMPTY target_collaboration.id WAS CREATED!
+        if tc_id:
+            sent_creators = [c for c in working if c["open_id"] not in bad_oids]
             return {
                 "ok": True,
                 "invitation_id": tc_id,
                 "title": title,
-                "sent_cnt": len(creators),
-                "conflict_cnt": 0,
-                "sent_creators": creators,
+                "sent_cnt": len(sent_creators),
+                "conflict_cnt": total_stripped + (len(working) - len(sent_creators)),
+                "sent_creators": sent_creators,
                 "product_ids": [p["id"] for p in products],
                 "quota_exhausted": False,
             }
-        r = r2
 
-    # If a group of >=10 failed due to a single invalid/duplicate creator open_id, split in half once to rescue good creators!
-    err_msg = str(r.get("message") or "")
-    if depth < 1 and len(creators) >= 10 and any(k in err_msg.lower() for k in ("open_id", "creator", "conflict", "invalid", "level", "duplicate")):
-        mid = len(creators) // 2
-        left = _send_target_collab_group(shop, lane, creators[:mid], batch_seq=batch_seq, std_comm_pct=std_comm_pct, ads_comm_pct=ads_comm_pct, depth=depth + 1)
-        right = _send_target_collab_group(shop, lane, creators[mid:], batch_seq=batch_seq + 1000, std_comm_pct=std_comm_pct, ads_comm_pct=ads_comm_pct, depth=depth + 1)
+        # TikTok returned code=0 with NO target_collaboration.id -> strip bad open_ids & retry immediately!
+        if bad_oids:
+            before_n = len(working)
+            working = [c for c in working if c["open_id"] not in bad_oids]
+            stripped_now = before_n - len(working)
+            total_stripped += stripped_now
+            if stripped_now > 0 and working:
+                time.sleep(0.25)
+                continue
+        # Otherwise unknown empty-ID rejection (e.g. invalid_product_id_list or hidden error)
+        break
+
+    # Fallback split ONCE if a group >= 10 still failed due to creator/invalid issue (never loops infinitely!)
+    err_msg = str(last_err_resp.get("message") or "")
+    raw_s = json.dumps(last_raw_data, ensure_ascii=False)[:220] if last_raw_data else ""
+    if depth < 1 and len(working) >= 10 and (
+        any(k in err_msg.lower() for k in ("open_id", "creator", "conflict", "invalid", "level", "duplicate"))
+        or (last_err_resp.get("ok") and not last_raw_data.get("invalid_product_id_list"))
+    ):
+        mid = len(working) // 2
+        left = _send_target_collab_group(shop, lane, working[:mid], batch_seq=batch_seq, std_comm_pct=std_comm_pct, ads_comm_pct=ads_comm_pct, depth=depth + 1)
+        right = _send_target_collab_group(shop, lane, working[mid:], batch_seq=batch_seq + 1000, std_comm_pct=std_comm_pct, ads_comm_pct=ads_comm_pct, depth=depth + 1)
         sent_all = list(left.get("sent_creators") or []) + list(right.get("sent_creators") or [])
         ids = [x for x in (left.get("invitation_id"), right.get("invitation_id")) if x]
-        return {
-            "ok": bool(sent_all),
-            "invitation_id": ",".join(ids),
-            "title": title,
-            "sent_cnt": len(sent_all),
-            "conflict_cnt": len(creators) - len(sent_all),
-            "sent_creators": sent_all,
-            "product_ids": [p["id"] for p in products],
-            "quota_exhausted": bool(left.get("quota_exhausted") or right.get("quota_exhausted")),
-            "message": "" if sent_all else f"{left.get('message')} | {right.get('message')}",
-        }
+        if sent_all and ids:
+            return {
+                "ok": True,
+                "invitation_id": ",".join(ids),
+                "title": title,
+                "sent_cnt": len(sent_all),
+                "conflict_cnt": len(creators) - len(sent_all),
+                "sent_creators": sent_all,
+                "product_ids": [p["id"] for p in products],
+                "quota_exhausted": bool(left.get("quota_exhausted") or right.get("quota_exhausted")),
+            }
 
     return {
         "ok": False,
         "sent_cnt": 0,
+        "conflict_cnt": total_stripped,
         "quota_exhausted": False,
-        "code": r.get("code"),
-        "message": err_msg,
+        "code": last_err_resp.get("code"),
+        "message": f"{err_msg} raw={raw_s}".strip(),
     }
 
 
@@ -651,11 +694,11 @@ def run_im_double_touch_for_top_creators(
     invited_creators: list[dict[str, Any]],
     *,
     max_im_send: int = 40,
-    pause_s: float = 0.25,
+    pause_s: float = 1.25,
 ) -> dict[str, Any]:
     """Send 1-2 Combo Official IM Double-Touch (personalized TEXT + clickable PRODUCT_CARD)
     to the highest-propensity invited creators (`video_gmv` & active views).
-    Stops immediately and cleanly on TikTok weekly IM initiation quota limit."""
+    Calmly backs off on transient QPS rate limits (`Too many requests`), and stops cleanly on real weekly IM quota."""
     if max_im_send <= 0 or not invited_creators:
         return {"ok": True, "im_sent": 0, "cards_sent": 0, "quota_hit": False}
 
@@ -686,12 +729,20 @@ def run_im_double_touch_for_top_creators(
             method="POST",
             json_body={"creator_open_id": oid, "only_need_conversation_id": False},
         )
+        if not r_cv.get("ok") and ("too many requests" in str(r_cv.get("message") or "").lower() or r_cv.get("http_status") == 429):
+            time.sleep(3.5)
+            r_cv = _call_shop_api(
+                shop,
+                "/affiliate_seller/202508/conversations",
+                method="POST",
+                json_body={"creator_open_id": oid, "only_need_conversation_id": False},
+            )
         if not r_cv.get("ok"):
             msg_l = str(r_cv.get("message") or "").lower()
-            if any(k in msg_l for k in ("limit", "quota", "exceed", "reach", "max", "frequent")):
+            if any(k in msg_l for k in ("quota", "weekly", "daily", "conversation limit", "outreach limit", "too many requests")):
                 quota_hit = True
                 quota_msg = str(r_cv.get("message") or "")
-                print(f"  [{shop} IM触达止步] 触发平台私信触达额度边界 ({quota_msg})，已安全停止 (已发 {im_sent} 位)。", flush=True)
+                print(f"  [{shop} IM触达止步] 触发平台私信触达/频控边界 ({quota_msg})，已安全停止 (已发 {im_sent} 位)。", flush=True)
                 break
             continue
 
@@ -710,9 +761,17 @@ def run_im_double_touch_for_top_creators(
             method="POST",
             json_body={"msg_type": "TEXT", "content": json.dumps({"content": text_body}, ensure_ascii=False)},
         )
+        if not r_m1.get("ok") and ("too many requests" in str(r_m1.get("message") or "").lower() or r_m1.get("http_status") == 429):
+            time.sleep(3.5)
+            r_m1 = _call_shop_api(
+                shop,
+                f"/affiliate_seller/202412/conversations/{conv_id}/messages",
+                method="POST",
+                json_body={"msg_type": "TEXT", "content": json.dumps({"content": text_body}, ensure_ascii=False)},
+            )
         if not r_m1.get("ok"):
             msg_l = str(r_m1.get("message") or "").lower()
-            if any(k in msg_l for k in ("limit", "quota", "exceed", "reach", "max")):
+            if any(k in msg_l for k in ("quota", "weekly", "daily", "limit", "exceed", "reach", "max")):
                 quota_hit = True
                 quota_msg = str(r_m1.get("message") or "")
                 print(f"  [{shop} IM发信止步] 触发私信额度边界 ({quota_msg})，已发 {im_sent} 位。", flush=True)
@@ -720,6 +779,7 @@ def run_im_double_touch_for_top_creators(
             continue
         im_sent += 1
         sent_handles.append(uname)
+        time.sleep(0.35)
 
         # Immediately follow with clickable PRODUCT_CARD so creator can tap 1 button to request 0Đ free sample!
         r_m2 = _call_shop_api(
@@ -880,7 +940,14 @@ def run_shop_blitz(
     all_sent_creators: list[dict[str, Any]] = []
     batch_seq_base = len(shop_st.get("batches") or []) + 1
 
-    # Allocate target_total across our 4 product-category lanes, with dynamic rollover if a lane finishes early
+    # Compute exact per-lane verified counts already sent today so catch-up runs fill ONLY the missing quota per category!
+    already_per_lane: dict[str, int] = {}
+    for _b in (shop_st.get("batches") or []):
+        if str(_b.get("invitation_id") or "").strip():
+            _lid = str(_b.get("lane_id") or "")
+            already_per_lane[_lid] = already_per_lane.get(_lid, 0) + int(_b.get("sent_cnt") or 0)
+
+    # Allocate target_total across our 4 product-category lanes, filling missing balance per lane cleanly!
     remaining_need = need_total
     for idx, lane in enumerate(CATEGORY_LANES):
         if remaining_need <= 0 or quota_exhausted or groups_created >= max_groups_cap:
@@ -888,7 +955,11 @@ def run_shop_blitz(
         if idx == len(CATEGORY_LANES) - 1:
             lane_goal = remaining_need
         else:
-            lane_goal = min(remaining_need, max(50, int(round(need_total * float(lane["share"])))))
+            ideal_lane_total = int(round(target_total * float(lane["share"])))
+            lane_missing = max(0, ideal_lane_total - already_per_lane.get(lane["lane_id"], 0))
+            if lane_missing == 0:
+                continue
+            lane_goal = min(remaining_need, lane_missing)
 
         print(
             f"\n  🎯 [{shop} · {lane['lane_id']}] {lane['label']} | 打包SKU={lane['sku_codes']} | 计划建联={lane_goal}人",
@@ -931,7 +1002,8 @@ def run_shop_blitz(
                 break
 
             sc = list(res.get("sent_creators") or [])
-            if res.get("ok") and sc:
+            inv_id_real = str(res.get("invitation_id") or "").strip()
+            if res.get("ok") and sc and inv_id_real:
                 groups_created += 1
                 cnt = len(sc)
                 sent_this_run += cnt
@@ -951,7 +1023,7 @@ def run_shop_blitz(
                     "free_sample_manual_only": True,
                     "sent_cnt": cnt,
                     "conflict_cnt": int(res.get("conflict_cnt") or 0),
-                    "invitation_id": str(res.get("invitation_id") or ""),
+                    "invitation_id": inv_id_real,
                     "avg_propensity": round(sum(x["propensity_score"] for x in sc) / cnt, 1),
                     "ts_vn": _now_vn(),
                 }
@@ -1013,7 +1085,8 @@ def run_shop_blitz(
                 print(f"  🛑 [{shop} 额度已用满] {quota_msg}", flush=True)
                 break
             sc = list(res.get("sent_creators") or [])
-            if res.get("ok") and sc:
+            inv_id_real = str(res.get("invitation_id") or "").strip()
+            if res.get("ok") and sc and inv_id_real:
                 groups_created += 1
                 cnt = len(sc)
                 sent_this_run += cnt
@@ -1032,7 +1105,7 @@ def run_shop_blitz(
                     "free_sample_manual_only": True,
                     "sent_cnt": cnt,
                     "conflict_cnt": int(res.get("conflict_cnt") or 0),
-                    "invitation_id": str(res.get("invitation_id") or ""),
+                    "invitation_id": inv_id_real,
                     "avg_propensity": round(sum(x["propensity_score"] for x in sc) / cnt, 1),
                     "ts_vn": _now_vn(),
                 }
