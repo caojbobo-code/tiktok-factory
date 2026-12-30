@@ -434,9 +434,9 @@ class XpCanvasClient:
                 if not offline_since:
                     offline_since = time.time()
                 elif time.time() - offline_since >= 25.0 and not w.get("active"):
-                    print("[xpCanvas] Connector offline >25s mid-batch -> self-healing direct reconnect!", flush=True)
+                    print("[xpCanvas] Connector offline >25s mid-batch -> self-healing direct reconnect (same account)!", flush=True)
                     try:
-                        self.ensure_muse_ready(prefer_id=w.get("accountId"))
+                        self.ensure_muse_ready(prefer_id=w.get("accountId"), strict_prefer=True, wait_per_account_s=55)
                         offline_since = 0.0
                         continue
                     except Exception as e:
@@ -460,7 +460,7 @@ class XpCanvasClient:
                 if uncertain_jobs:
                     uj = uncertain_jobs[0]
                     last_lk = float(uj.get("lastLookupAt") or 0) / 1000.0
-                    if time.time() - last_lk >= 35.0:
+                    if time.time() - last_lk >= 25.0:
                         print(f"[xpCanvas] Self-healing read-only /api/receive lookup for {uj['id'][:8]} (zero re-spend)...", flush=True)
                         try:
                             self.post_json("/api/receive", {"id": uj["id"], "accountId": w["accountId"]})
