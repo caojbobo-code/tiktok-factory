@@ -62,11 +62,14 @@ def make_native_tiktok_overlay_png(
     *,
     comment_user: str | None = None,
     comment_text: str | None = None,
+    price_tag: str | None = None,
     subtitle_text: str | None = None,
     avatar_rgb: tuple[int, int, int] = (59, 130, 246),
 ) -> Path:
     """Render authentic native TikTok Vietnam overlay:
-    - Optional authentic TikTok white rounded comment-reply bubble (top-left safe zone Y=168..295, X=46..560)
+    - Optional authentic TikTok white rounded comment-reply bubble (top-left safe zone Y=174..295, X=44..569)
+    - Optional clean native TikTok white top-left price-anchor tag (`price_tag`, e.g. `Deal -50% · Combo 2 chỉ 70K`)
+      in authentic TikTok native text-sticker style (ZERO red/blue hard-ad banners!).
     - Optional clean native TikTok white bold text with crisp thin black stroke (NO bulky opaque ad rectangle!)
       strictly inside UI safe zone (`X=48..576`, `Y=745..845`, zero collision with Y>=910 product card or X>=595 rail!).
     """
@@ -105,6 +108,20 @@ def make_native_tiktok_overlay_png(
         ty = y0 + 38
         for ln in q_lines:
             draw.text((tx, ty), ln, font=f_q, fill=(17, 24, 39, 255))
+            ty += 30
+    elif price_tag:
+        # Sleek native TikTok white rounded text-sticker price anchor (93.3 #1 signal score in 1,092-video SOP!)
+        f_pt = ImageFont.truetype(pick_font(True), 23)
+        pt_lines = _wrap_text(draw, price_tag, f_pt, 460)[:2]
+        pt_w = max((draw.textbbox((0, 0), ln, font=f_pt)[2] for ln in pt_lines), default=180)
+        box_w = min(508, pt_w + 36)
+        box_h = len(pt_lines) * 30 + 22
+        x0, y0 = 44, 178
+        draw.rounded_rectangle([x0 + 2, y0 + 3, x0 + box_w + 2, y0 + box_h + 3], radius=12, fill=(0, 0, 0, 56))
+        draw.rounded_rectangle([x0, y0, x0 + box_w, y0 + box_h], radius=12, fill=(255, 255, 255, 242))
+        ty = y0 + 10
+        for ln in pt_lines:
+            draw.text((x0 + 18, ty), ln, font=f_pt, fill=(17, 24, 39, 255))
             ty += 30
 
     # 2. Clean native TikTok outlined subtitle (NO heavy dark ad rectangle!)
@@ -155,7 +172,7 @@ def render_native_ugc_video(
     *,
     sku: str,
     vid_id: str,
-    style_mode: str,   # "comment_bubble" | "raw_native" | "scenario_native"
+    style_mode: str,   # "comment_bubble" | "raw_native" | "scenario_native" | "unboxing_proof" | "price_anchor"
     persona_id: str,
     title_vi: str,
     beats_spec: list[dict],
@@ -164,6 +181,7 @@ def render_native_ugc_video(
     bgm_used_counts: dict[str, int] | None = None,
     comment_user: str | None = None,
     comment_text: str | None = None,
+    price_tag: str | None = None,
     avatar_rgb: tuple[int, int, int] = (59, 130, 246),
     copy_desktop: bool = False,
 ) -> dict[str, Any]:
@@ -201,19 +219,21 @@ def render_native_ugc_video(
         total_shots += len(rlogs)
         beat_logs.append({"beat": b, "dur": dur, "clips": rlogs})
 
-        # Overlays: [(t0, t1, sub_txt_or_None, show_comment_bool)]
+        # Overlays: [(t0, t1, sub_txt_or_None, show_top_sticker_bool)]
         ov_specs = item.get("overlays") or []
         cmd = [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(vtrack)]
         pngs = []
-        for o_idx, (t0, t1, sub_txt, show_cmt) in enumerate(ov_specs, 1):
-            if not sub_txt and not (show_cmt and comment_text):
+        for o_idx, (t0, t1, sub_txt, show_top) in enumerate(ov_specs, 1):
+            has_top = show_top and bool(comment_text or price_tag)
+            if not sub_txt and not has_top:
                 continue
             t1_eff = min(t1, dur)
             pp = work_dir / f"b{b}_ov{o_idx}.png"
             make_native_tiktok_overlay_png(
                 pp,
-                comment_user=comment_user if show_cmt else None,
-                comment_text=comment_text if show_cmt else None,
+                comment_user=comment_user if (show_top and comment_text) else None,
+                comment_text=comment_text if show_top else None,
+                price_tag=price_tag if (show_top and not comment_text) else None,
                 subtitle_text=sub_txt,
                 avatar_rgb=avatar_rgb,
             )
@@ -286,6 +306,155 @@ def render_native_ugc_video(
     final_mp4.with_suffix(".json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     if copy_desktop:
         shutil.copy2(final_mp4, Path.home() / "Desktop" / f"{vid_id}.mp4")
+
+    truth = load_truth(sku)
+    ref_jpg = Path(truth["ref_jpg"])
+    audit_dir.mkdir(parents=True, exist_ok=True)
+    a6 = build_audit_sheet_for_video(final_mp4, ref_jpg, truth, audit_dir / f"{vid_id}_audit_6f.jpg")
+    a3 = build_first3s_3fps_sheet(final_mp4, ref_jpg, truth, audit_dir / f"{vid_id}_first3s_9f.jpg")
+    a1 = r3.build_1fps_grid(final_mp4, tot_dur, audit_dir / f"{vid_id}_1fps.jpg")
+    return {**meta, "mp4": str(final_mp4), "audit_6f": str(a6), "audit_3s": str(a3), "audit_1fps": str(a1)}
+
+
+def render_native_asmr_video(
+    *,
+    sku: str,
+    vid_id: str,
+    title_vi: str,
+    raw_clips: list[tuple[Path, float, float]],  # [(raw_muse_mp4_with_audio, start_s, dur_s), ...]
+    overlays: list[tuple[float, float, str | None, str | None]],  # [(t0, t1, sub_txt, price_tag), ...]
+    audit_dir: Path,
+    soft_bgm_mood: str = "none",  # "none" = 100% pure physical ASMR; "slow_soft" = gentle bed for soft-sound beauty SKUs
+    bgm_used_counts: dict[str, int] | None = None,
+) -> dict[str, Any]:
+    """Render true real-action physical ASMR video (NO noisy TTS voiceover — 19.2% / 210 viral winners in 1,092-SOP!)."""
+    pending_dir = VAULT_ROOT / "04_pending_review" / sku
+    pending_dir.mkdir(parents=True, exist_ok=True)
+    work_dir = pending_dir / f"_work_{vid_id}"
+    work_dir.mkdir(parents=True, exist_ok=True)
+
+    seg_files: list[Path] = []
+    tot_dur = 0.0
+    for idx, (clip_path, start_s, dur_s) in enumerate(raw_clips, 1):
+        assert clip_path.exists(), f"Missing raw ASMR clip: {clip_path}"
+        # Check if raw clip has audio stream
+        probe = subprocess.run([FFMPEG, "-hide_banner", "-i", str(clip_path)], capture_output=True, text=True)
+        has_audio = "Audio:" in probe.stderr
+        seg_out = work_dir / f"asmr_seg_{idx}.mp4"
+        vf = (
+            f"scale={OUT_W}:{OUT_H}:force_original_aspect_ratio=increase,"
+            f"crop={OUT_W}:{OUT_H},fps={OUT_FPS},format=yuv420p"
+        )
+        if has_audio:
+            cmd = [
+                FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+                "-ss", f"{start_s:.3f}", "-t", f"{dur_s:.3f}", "-i", str(clip_path),
+                "-vf", vf,
+                "-af", "highpass=f=70,dynaudnorm=f=150:g=15:p=0.85,aresample=44100",
+                "-c:v", "libx264", "-preset", "medium", "-crf", "18",
+                "-c:a", "aac", "-b:a", "128k", "-ac", "2", "-ar", "44100",
+                str(seg_out),
+            ]
+        else:
+            cmd = [
+                FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+                "-ss", f"{start_s:.3f}", "-t", f"{dur_s:.3f}", "-i", str(clip_path),
+                "-f", "lavfi", "-t", f"{dur_s:.3f}", "-i", "anullsrc=r=44100:cl=stereo",
+                "-vf", vf,
+                "-map", "0:v:0", "-map", "1:a:0",
+                "-c:v", "libx264", "-preset", "medium", "-crf", "18",
+                "-c:a", "aac", "-b:a", "128k", "-ac", "2", "-ar", "44100",
+                "-shortest", str(seg_out),
+            ]
+        subprocess.run(cmd, check=True)
+        seg_files.append(seg_out)
+        tot_dur += dur_s
+
+    concat_txt = work_dir / "concat.txt"
+    concat_txt.write_text("\n".join(f"file '{p.as_posix()}'" for p in seg_files), encoding="utf-8")
+    raw_joined = work_dir / f"{vid_id}_joined.mp4"
+    subprocess.run([
+        FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+        "-f", "concat", "-safe", "0", "-i", str(concat_txt),
+        "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "128k", "-ar", "44100",
+        str(raw_joined),
+    ], check=True)
+
+    # Apply minimal native TikTok whisper captions / top price-tag
+    cmd = [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(raw_joined)]
+    pngs = []
+    for o_idx, (t0, t1, sub_txt, p_tag) in enumerate(overlays, 1):
+        if not sub_txt and not p_tag:
+            continue
+        t1_eff = min(t1, tot_dur)
+        pp = work_dir / f"asmr_ov_{o_idx}.png"
+        make_native_tiktok_overlay_png(pp, price_tag=p_tag, subtitle_text=sub_txt)
+        pngs.append((t0, t1_eff, pp))
+        cmd.extend(["-loop", "1", "-t", f"{tot_dur:.3f}", "-i", str(pp)])
+
+    overlaid = work_dir / f"{vid_id}_overlaid.mp4"
+    if pngs:
+        fc = [f"[0:v]fps={OUT_FPS}[v0]"]
+        cur = "[v0]"
+        for o_idx, (t0, t1_eff, _) in enumerate(pngs, 1):
+            nxt = f"[v{o_idx}]"
+            fc.append(f"{cur}[{o_idx}:v]overlay=0:0:enable='between(t,{t0:.3f},{t1_eff:.3f})':format=auto{nxt}")
+            cur = nxt
+        fc.append(f"{cur}format=yuv420p[vout]")
+        cmd.extend([
+            "-filter_complex", ";".join(fc),
+            "-map", "[vout]", "-map", "0:a",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "18",
+            "-c:a", "copy", "-t", f"{tot_dur:.3f}", str(overlaid),
+        ])
+        subprocess.run(cmd, check=True)
+    else:
+        shutil.copy2(raw_joined, overlaid)
+
+    final_mp4 = pending_dir / f"{vid_id}.mp4"
+    bgm_info: dict[str, Any]
+    if soft_bgm_mood and soft_bgm_mood.lower() != "none":
+        counts = bgm_used_counts if bgm_used_counts is not None else {}
+        track = pick_bgm_track([soft_bgm_mood], recent_track_counts=counts)
+        if track:
+            counts[track["track_id"]] = counts.get(track["track_id"], 0) + 1
+            # Gentle sensory lo-fi bed blended cleanly beneath real physical ASMR foley
+            subprocess.run([
+                FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+                "-i", str(overlaid),
+                "-stream_loop", "-1", "-i", str(track["local_file"]),
+                "-filter_complex",
+                f"[0:a]volume=0.85[fa];[1:a]atrim=0:{tot_dur:.3f},volume=0.14,afade=t=in:st=0:d=0.6,afade=t=out:st={max(0.5, tot_dur-1.0):.3f}:d=1.0[ba];"
+                f"[fa][ba]amix=inputs=2:duration=first:dropout_transition=2,loudnorm=I=-16:TP=-1.5:LRA=9[aout]",
+                "-map", "0:v", "-map", "[aout]",
+                "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-ar", "44100",
+                "-map_metadata", "-1", "-movflags", "+faststart", str(final_mp4),
+            ], check=True)
+            bgm_info = {"enabled": True, "mode": "real_asmr_plus_gentle_lofi", "track_id": track["track_id"]}
+        else:
+            bgm_info = normalize_dry_voice_mp4(overlaid, final_mp4, voice_lufs=-16.0)
+    else:
+        bgm_info = normalize_dry_voice_mp4(overlaid, final_mp4, voice_lufs=-16.0)
+        bgm_info["mode"] = "pure_physical_asmr_0_voiceover"
+
+    meta = {
+        "video_id": vid_id,
+        "sku": sku,
+        "framework": "V3_NATIVE_PURE_ASMR",
+        "template": "vn_native_asmr_pure",
+        "total_dur_sec": round(tot_dur, 2),
+        "shot_count": len(raw_clips),
+        "avg_shot_sec": round(tot_dur / max(1, len(raw_clips)), 2),
+        "voice_id": "pure_real_action_asmr_0_tts",
+        "bgm": bgm_info,
+        "title_vi": title_vi,
+        "zero_hard_ad_pill": True,
+        "zero_dark_ad_box": True,
+        "zero_plastic_face": True,
+        "rendered_at_vn": datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M:%S GMT+7"),
+    }
+    final_mp4.with_suffix(".json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
 
     truth = load_truth(sku)
     ref_jpg = Path(truth["ref_jpg"])
