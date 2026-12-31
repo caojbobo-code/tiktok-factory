@@ -3700,6 +3700,49 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
             self.assertEqual(c["outreach"]["p0_wf3j_today_sent"], 3995)
             self.assertEqual(c["outreach"]["today_invited"], 3995)
 
+    def test_97_sample_audit_stage2_anti_slider_pacing_login_vs_captcha_and_atomic_save(self):
+        """2026-12-31 RSI Green-Zone Guard:
+        1) sample_audit_v4._save_json & sample_video_semantic_v6._save_json must use per-thread unique tmp + retry
+           so concurrent B/C/V6 saves on Windows NEVER fail with [WinError 5] PermissionError.
+        2) Stage 2 must cleanly distinguish session_logged_out from captcha (0 CAPTCHA bypass, 0 mislabeling),
+           use human pacing >= 1.5s (no 0.95s burst!), and expose stage2StatusBanner in web/sample_audit.html."""
+        import concurrent.futures
+        import tempfile
+        import sample_audit_v4 as sa4
+        import sample_video_semantic_v6 as v6
+
+        self.assertEqual(sa4._detect_stage2_page_blocker("https://seller-vn.tiktok.com/account/login?x=1", "", False), "session_logged_out")
+        self.assertEqual(sa4._detect_stage2_page_blocker("https://affiliate.tiktok.com/affiliate/assets/quota/overview", "请完成下列验证后继续", False), "captcha")
+        self.assertEqual(sa4._detect_stage2_page_blocker("https://affiliate.tiktok.com/affiliate/assets/quota/overview", "Affiliate Center", True), "captcha")
+        self.assertEqual(sa4._detect_stage2_page_blocker("https://affiliate.tiktok.com/affiliate/assets/quota/overview", "Affiliate Center", False), "ok")
+
+        # Human pacing check: normal >= 1.6s, every 15th includes breather >= 5.0s
+        for idx in (1, 2, 7, 14):
+            d = sa4._stage2_human_pace_sleep(idx)
+            self.assertGreaterEqual(d, 1.55)
+            self.assertLessEqual(d, 3.0)
+        d15 = sa4._stage2_human_pace_sleep(15)
+        self.assertGreaterEqual(d15, 5.2)
+
+        # Concurrent Windows atomic save stress test (zero WinError 5!)
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "concurrent_snap.json"
+            def _writer(i: int) -> None:
+                if i % 2 == 0:
+                    sa4._save_json(p, {"writer": "sa4", "i": i})
+                else:
+                    v6._save_json(p, {"writer": "v6", "i": i})
+            with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+                list(pool.map(_writer, range(24)))
+            loaded = json.loads(p.read_text(encoding="utf-8"))
+            self.assertIn(loaded["writer"], ("sa4", "v6"))
+
+        sa4_src = (ROOT / "engine" / "sample_audit_v4.py").read_text(encoding="utf-8")
+        self.assertNotIn("time.sleep(0.95)", sa4_src)
+        self.assertIn("stage2_status", sa4_src)
+        html_src = (ROOT / "web" / "sample_audit.html").read_text(encoding="utf-8")
+        self.assertIn("stage2StatusBanner", html_src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

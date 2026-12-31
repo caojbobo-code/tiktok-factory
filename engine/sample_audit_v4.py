@@ -22,6 +22,7 @@ from __future__ import annotations
 import concurrent.futures
 import json
 import os
+import random
 import re
 import subprocess
 import sys
@@ -144,9 +145,29 @@ def _load_json(path: Path, default: Any) -> Any:
 
 def _save_json(path: Path, data: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    tmp.replace(path)
+    payload = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+    tmp.write_text(payload, encoding="utf-8")
+    last_exc: Exception | None = None
+    try:
+        for attempt in range(10):
+            try:
+                os.replace(tmp, path)
+                return
+            except PermissionError as exc:
+                last_exc = exc
+                time.sleep(0.08 * (attempt + 1))
+            except OSError as exc:
+                last_exc = exc
+                time.sleep(0.08 * (attempt + 1))
+        if last_exc is not None:
+            raise last_exc
+    finally:
+        if tmp.exists():
+            try:
+                tmp.unlink()
+            except Exception:
+                pass
 
 
 def load_config() -> dict[str, Any]:
@@ -904,20 +925,55 @@ def _resolve_shop_runtime(shop_key: str, *, prefer_clean_video_port: bool = Fals
     return B_SHOP_ID, 9223, False
 
 
+def _detect_stage2_page_blocker(cur_url: str, body_text: str, has_cap_flag: bool) -> str:
+    """Classify Stage 2 browser landing state cleanly without ever conflating login expiry with CAPTCHA."""
+    u = str(cur_url or "").lower()
+    t = str(body_text or "")
+    if "/account/login" in u or "/passport/" in u or ("/login" in u and "affiliate" not in u):
+        return "session_logged_out"
+    if has_cap_flag or ("请完成下列验证后继续" in t) or ("拖动滑块" in t) or ("verify to continue" in t.lower()):
+        return "captcha"
+    return "ok"
+
+
+def _stage2_human_pace_sleep(idx_1based: int) -> float:
+    """Human-paced Stage 2 delay (1.6-2.7s jitter + 4.5s breather every 15 creators) to avoid web sliders."""
+    delay = random.uniform(1.6, 2.7)
+    if idx_1based > 0 and idx_1based % 15 == 0:
+        delay += random.uniform(3.8, 5.2)
+    return round(delay, 2)
+
+
 def _persist_shop_snapshot(
     shop_key: str,
     shop_id: str,
     total_api: int,
     audited: list[dict[str, Any]],
     cfg: dict[str, Any],
+    stage2_meta: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     audited_sorted = sorted(
         audited,
         key=lambda x: (-int(x["tier"] == "GREEN_PASS"), -int(x["tier"] == "YELLOW_REVIEW"), -int(x["total_score"])),
     )
     summary = _summarize_applicants(audited_sorted, cfg, shop_key)
+    missing_vids_cnt = sum(
+        1 for a in audited_sorted
+        if (not a.get("deep_audited")) or (not (a.get("videos") or []) and not a.get("confirmed_zero_videos"))
+    )
     with _LOCK:
         snap = _load_json(SNAPSHOT_PATH, {"shops": {}}) or {"shops": {}}
+        prev_s2 = ((snap.get("shops") or {}).get(shop_key) or {}).get("stage2_status") or {}
+        s2_info = dict(prev_s2) if isinstance(prev_s2, dict) else {}
+        if isinstance(stage2_meta, dict):
+            s2_info.update(stage2_meta)
+        s2_info["pending_video_count"] = missing_vids_cnt
+        if missing_vids_cnt == 0:
+            s2_info["status"] = "ok"
+            s2_info["message"] = "全部待审达人视频已拉齐（官方 P0 API + Stage 2 正常）"
+        elif not s2_info.get("status"):
+            s2_info["status"] = "pending"
+        s2_info["updated_at_vn"] = _now_vn()
         snap.setdefault("shops", {})[shop_key] = {
             "shop_key": shop_key,
             "shop_id": shop_id,
@@ -925,6 +981,7 @@ def _persist_shop_snapshot(
             "total_api_pending": total_api,
             "synced_count": len(audited_sorted),
             "summary": summary,
+            "stage2_status": s2_info,
             "applicants": audited_sorted,
         }
         snap["updated_at_vn"] = _now_vn()
@@ -1445,20 +1502,40 @@ def sync_pending_samples(
                     })
 
                     captcha_hit_during_s2 = False
+                    stage2_stop_reason = "ok"
+                    stage2_stop_msg = ""
                     if deep_queue:
                         pg.goto(aff_home_url, wait_until="domcontentloaded", timeout=35000)
-                        pg.wait_for_timeout(2200)
+                        pg.wait_for_timeout(2400)
                         if is_c:
                             gncn.assert_safe_url(pg.url)
+
+                        land_body = ""
+                        try:
+                            land_body = (pg.inner_text("body") or "")[:600]
+                        except Exception:
+                            pass
+                        blocker = _detect_stage2_page_blocker(pg.url, land_body, has_captcha(pg))
+                        if blocker == "session_logged_out":
+                            stage2_stop_reason = "session_logged_out"
+                            stage2_stop_msg = f"Chrome {cdp_port} 达人联盟页面未登录（已跳至登录页），非 API 限制；请在 Chrome {cdp_port} 重新登录后点一键同步补拉剩余 {len(deep_queue)} 位视频！"
+                            print(f"  [SESSION LOGGED OUT] Stage 2 Chrome {cdp_port} redirected to login ({pg.url[:90]}), preserving {len(stage1_map)} Stage 1 creators.", flush=True)
+                        elif blocker == "captcha":
+                            captcha_hit_during_s2 = True
+                            stage2_stop_reason = "captcha_stopped"
+                            stage2_stop_msg = f"Chrome {cdp_port} 联盟网页短时触发滑块（官方 P0 API 正常，0 绕过停手）；稍等几分钟或轻划一下后点一键同步即可续拉剩余 {len(deep_queue)} 位视频！"
+                            print(f"  [CAPTCHA STOP] Stage 2 landing page on Chrome {cdp_port} hit slider, preserving all {len(stage1_map)} Stage 1 creators.", flush=True)
 
                         deep_done = 0
                         vr_map_s2 = _load_vision_reviews()
                         for idx, hk in enumerate(deep_queue, 1):
+                            if stage2_stop_reason != "ok":
+                                break
                             cur = stage1_map[hk]
                             handle = cur["handle"]
                             oid = str(cur.get("creator_oec_id") or "").strip()
                             _SYNC_STATE["progress"] = idx
-                            _SYNC_STATE["message"] = f"Stage 2 自动拉取缺失视频 ({idx}/{len(deep_queue)}) @{handle}..."
+                            _SYNC_STATE["message"] = f"Stage 2 慢稳防滑块拉片 ({idx}/{len(deep_queue)}) @{handle}..."
 
                             # Instant 0.00s cross-shop cache check before any browser API call!
                             sc_live = _load_shared_video_cache()
@@ -1483,7 +1560,12 @@ def sync_pending_samples(
                                         const t = (document.body && document.body.innerText) || '';
                                         return t.includes('请完成下列验证后继续') || t.includes('拖动滑块');
                                     };
+                                    const isLoginPage = () => {
+                                        const u = String(location.href || '').toLowerCase();
+                                        return u.includes('/account/login') || u.includes('/passport/');
+                                    };
                                     async function postFast(path, body) {
+                                        if (isLoginPage()) return {session_logged_out: true};
                                         if (hasCap()) return {captcha: true};
                                         const ctl = new AbortController();
                                         let done = false;
@@ -1494,15 +1576,19 @@ def sync_pending_samples(
                                                     headers: {'content-type': 'application/json'},
                                                     body: JSON.stringify(body), signal: ctl.signal
                                                 });
-                                                return await r.json();
+                                                if (r.status === 401 || r.status === 403) return {session_logged_out: true, http_status: r.status};
+                                                const txt = await r.text();
+                                                if (txt && txt.trim().startsWith('<')) return {session_logged_out: true, html_resp: true};
+                                                return JSON.parse(txt || '{}');
                                             } catch (e) { return {err: String(e)}; }
                                         })();
                                         const wp = new Promise((resolve) => {
                                             const st = Date.now();
                                             const iv = setInterval(() => {
                                                 if (done) { clearInterval(iv); return; }
+                                                if (isLoginPage()) { clearInterval(iv); try { ctl.abort(); } catch (_) {} resolve({session_logged_out: true}); return; }
                                                 if (hasCap()) { clearInterval(iv); try { ctl.abort(); } catch (_) {} resolve({captcha: true}); return; }
-                                                if (Date.now() - st >= 9000) { clearInterval(iv); try { ctl.abort(); } catch (_) {} resolve({timeout: true}); }
+                                                if (Date.now() - st >= 10000) { clearInterval(iv); try { ctl.abort(); } catch (_) {} resolve({timeout: true}); }
                                             }, 350);
                                         });
                                         try { return await Promise.race([fp, wp]); } finally { done = true; }
@@ -1514,6 +1600,7 @@ def sync_pending_samples(
                                         const sr = await postFast('/api/v1/oec/affiliate/creator/marketplace/find', {
                                             query: p.handle, query_type: 1, pagination: {size: 20, page: 0}
                                         });
+                                        if (sr && sr.session_logged_out) return {session_logged_out: true, profile: merged};
                                         if (sr && sr.captcha) return {captcha: true, profile: merged};
                                         const lst = (sr && sr.creator_profile_list) || [];
                                         const hit = lst.find(x => String((x.handle && x.handle.value) || '').toLowerCase() === p.handle.toLowerCase()) || lst[0];
@@ -1534,6 +1621,7 @@ def sync_pending_samples(
                                             const r = await postFast('/api/v1/oec/affiliate/creator/marketplace/profile', {
                                                 creator_oec_id: targetOid, profile_types: pt
                                             });
+                                            if (r && r.session_logged_out) return {session_logged_out: true, profile: merged};
                                             if (r && r.captcha) return {captcha: true, profile: merged};
                                             const cp = (r && r.creator_profile) || {};
                                             for (const [k, v] of Object.entries(cp)) merged[k] = v;
@@ -1556,12 +1644,21 @@ def sync_pending_samples(
                                         prof_res = None
                                         continue
                                     raise
-                                if isinstance(prof_res, dict) and (prof_res.get("captcha") or prof_res.get("profile")):
+                                if isinstance(prof_res, dict) and (prof_res.get("session_logged_out") or prof_res.get("captcha") or prof_res.get("profile")):
                                     break
-                                time.sleep(1.0)
+                                time.sleep(1.2)
 
+                            if isinstance(prof_res, dict) and prof_res.get("session_logged_out"):
+                                stage2_stop_reason = "session_logged_out"
+                                rem_n = max(0, len(deep_queue) - deep_done)
+                                stage2_stop_msg = f"Chrome {cdp_port} 达人联盟登录态失效（非 API 限制），已安全停手；重新登录 Chrome {cdp_port} 后点一键同步补拉剩余 {rem_n} 位视频！"
+                                print(f"  [SESSION LOGGED OUT] Stage 2 @{handle} Chrome {cdp_port} auth expired, kept {deep_done} videos.", flush=True)
+                                break
                             if isinstance(prof_res, dict) and prof_res.get("captcha"):
                                 captcha_hit_during_s2 = True
+                                stage2_stop_reason = "captcha_stopped"
+                                rem_n = max(0, len(deep_queue) - deep_done)
+                                stage2_stop_msg = f"Chrome {cdp_port} 网页拉片至 @{handle} 时触发短时滑块（官方 P0 API 正常，0 绕过停手），已保存 {deep_done} 位；稍等几分钟或轻划后点一键同步续拉剩余 {rem_n} 位！"
                                 print(f"  [CAPTCHA STOP] Stage 2 @{handle} 触发滑块，保留全部 {len(stage1_map)} 位及已深挖 {deep_done} 位视频", flush=True)
                                 break
                             if isinstance(prof_res, dict) and prof_res.get("resolved_oid"):
@@ -1578,6 +1675,7 @@ def sync_pending_samples(
                                 deep_done += 1
                                 if deep_done % 2 == 0:
                                     _persist_shop_snapshot(shop_key, shop_id, total_api, list(stage1_map.values()), cfg)
+                                time.sleep(_stage2_human_pace_sleep(idx))
                                 continue
 
                             cur = _apply_profile_to_applicant(
@@ -1610,9 +1708,16 @@ def sync_pending_samples(
                             )
                             if deep_done % 2 == 0:
                                 _persist_shop_snapshot(shop_key, shop_id, total_api, list(stage1_map.values()), cfg)
-                            time.sleep(0.95)
+                            time.sleep(_stage2_human_pace_sleep(idx))
 
-                    final_summary = _persist_shop_snapshot(shop_key, shop_id, total_api, list(stage1_map.values()), cfg)
+                    final_summary = _persist_shop_snapshot(
+                        shop_key, shop_id, total_api, list(stage1_map.values()), cfg,
+                        stage2_meta={
+                            "status": stage2_stop_reason,
+                            "port": cdp_port,
+                            "message": stage2_stop_msg or "Stage 2 慢稳拉片正常完成",
+                        },
+                    )
                 finally:
                     try:
                         pg.close()

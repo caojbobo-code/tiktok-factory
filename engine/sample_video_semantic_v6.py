@@ -101,9 +101,26 @@ def _load_json(path: Path, default: Any = None) -> Any:
 
 def _save_json(path: Path, data: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-    tmp.replace(path)
+    payload = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+    tmp.write_text(payload, encoding="utf-8")
+    last_exc: Exception | None = None
+    try:
+        for attempt in range(10):
+            try:
+                os.replace(tmp, path)
+                return
+            except (PermissionError, OSError) as exc:
+                last_exc = exc
+                time.sleep(0.08 * (attempt + 1))
+        if last_exc is not None:
+            raise last_exc
+    finally:
+        if tmp.exists():
+            try:
+                tmp.unlink()
+            except Exception:
+                pass
 
 
 def load_gemini_cfg() -> dict[str, Any]:
