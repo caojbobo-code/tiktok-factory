@@ -3666,6 +3666,40 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertFalse(ok_bad)
         self.assertTrue(any("ad_revenue" in e for e in errs_bad))
 
+    def test_96_wf0_auto_reload_and_wf3j_in_bcd_briefing(self):
+        """2026-12-31 RSI Green-Zone Guard:
+        1) WF0 watchdog MUST auto-reload when wf0_7x24_keepawake_watchdog.py changes on disk so newly added
+           cron jobs (like wf3j_p0_bc_4k_outreach at 09:05 VN) NEVER get stranded in an old running process.
+        2) wf3j_p0_bc_4k_outreach MUST NOT be blocked by OUTREACH_CRON_JOBS pause list.
+        3) wf_bcd_daily_briefing MUST aggregate wf3j_p0_outreach_state.json for both B-shop and C-shop."""
+        import tempfile
+        from unittest import mock
+        import wf0_7x24_keepawake_watchdog as wf0
+        import wf_bcd_daily_briefing as bcd
+
+        wf0_src = (ROOT / "workflows" / "wf0_7x24_keepawake_watchdog.py").read_text(encoding="utf-8")
+        self.assertIn("wf3j_p0_bc_4k_outreach", wf0_src)
+        self.assertNotIn("wf3j_p0_bc_4k_outreach", wf0.OUTREACH_CRON_JOBS)
+        self.assertIn("WF0 AUTO-RELOAD", wf0_src)
+        self.assertIn("script_mtime_start", wf0_src)
+
+        with tempfile.TemporaryDirectory() as td:
+            cfg = Path(td)
+            (cfg / "wf3j_p0_outreach_state.json").write_text(json.dumps({
+                "date_vn": "2026-12-31",
+                "shops": {
+                    "b_shop": {"today_sent": 4000, "im_sent": 60},
+                    "c_shop": {"today_sent": 3995, "im_sent": 45},
+                },
+            }), encoding="utf-8")
+            with mock.patch.object(bcd, "CFG", cfg):
+                b = bcd.collect_b_shop("2026-12-31")
+                c = bcd.collect_c_shop("2026-12-31")
+            self.assertEqual(b["outreach_wf3h"]["p0_wf3j_today_sent"], 4000)
+            self.assertEqual(b["outreach_wf3h"]["p0_wf3j_today_im"], 60)
+            self.assertEqual(c["outreach"]["p0_wf3j_today_sent"], 3995)
+            self.assertEqual(c["outreach"]["today_invited"], 3995)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

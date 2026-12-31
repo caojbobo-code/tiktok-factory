@@ -529,9 +529,36 @@ def main():
     pending_total = 0
     ai_hooks_total = 0
     _log(f"[WF0 7x24 Hardened Watchdog] Started PID={os.getpid()} (15s web guard / 60s full lane)")
+    script_path = Path(__file__).resolve()
+    try:
+        script_mtime_start = script_path.stat().st_mtime
+    except Exception:
+        script_mtime_start = 0.0
 
     while True:
         try:
+            # RSI Guard (2026-12-31): Auto-reload when wf0_7x24_keepawake_watchdog.py is updated on disk
+            # so newly added cron jobs (e.g. wf3j_p0_bc_4k_outreach) NEVER stay stranded in a stale process!
+            try:
+                cur_mtime = script_path.stat().st_mtime
+            except Exception:
+                cur_mtime = script_mtime_start
+            if script_mtime_start > 0 and cur_mtime > script_mtime_start + 1.0:
+                _log(f"[WF0 AUTO-RELOAD] Detected updated script on disk (mtime {script_mtime_start:.0f} -> {cur_mtime:.0f}); reloading fresh process...")
+                global _MUTEX_HANDLE
+                if _MUTEX_HANDLE and os.name == "nt":
+                    try:
+                        ctypes.windll.kernel32.CloseHandle(_MUTEX_HANDLE)
+                    except Exception:
+                        pass
+                    _MUTEX_HANDLE = None
+                try:
+                    save_state({"pid": 0, "reloading_at": time.strftime("%Y-%m-%d %H:%M:%S")})
+                except Exception:
+                    pass
+                spawn_detached([sys.executable, str(script_path)], "wf0_reloaded.log")
+                return
+
             awake_ok = keep_windows_awake()
             now = time.time()
             ts = time.strftime("%Y-%m-%d %H:%M:%S")

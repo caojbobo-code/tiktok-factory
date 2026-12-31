@@ -92,6 +92,12 @@ def collect_b_shop(day: str) -> dict[str, Any]:
             if sku and sku not in wf3h_skus:
                 wf3h_skus.append(sku)
 
+    # WF3J: Official P0 Zero-CAPTCHA 4,000+4,000 Category-Bundled Outreach & IM (2026-12-30+)
+    wf3j = _load_json(CFG / "wf3j_p0_outreach_state.json", {}) or {}
+    wf3j_b = ((wf3j.get("shops") or {}).get("b_shop") or {}) if wf3j.get("date_vn") == day else {}
+    wf3j_b_sent = int(wf3j_b.get("today_sent") or 0)
+    wf3j_b_im = int(wf3j_b.get("im_sent") or 0)
+
     # WF6: Affiliate IM inbox & follow-up
     wf6_inbox = _load_json(CFG / "wf6_inbox_state.json", {}) or {}
     wf6_followup = _load_json(CFG / "wf6_followup_ledger.json", {}) or {}
@@ -176,6 +182,9 @@ def collect_b_shop(day: str) -> dict[str, Any]:
             "today_confirmed_sent": wf3h_today_confirmed,
             "total_sent_cumulative": int(wf3h.get("total_sent") or 0),
             "skus_touched": wf3h_skus,
+            "p0_wf3j_today_sent": wf3j_b_sent,
+            "p0_wf3j_today_im": wf3j_b_im,
+            "total_today_all_engines": wf3j_b_sent + wf3h_today_confirmed,
         },
         "im_wf6": {
             "today_replied": int(wf6_inbox.get("replied_count") or 0) if _match_date(wf6_inbox.get("updated_at"), day) else 0,
@@ -228,6 +237,11 @@ def collect_c_shop(day: str) -> dict[str, Any]:
             if b.get("sent") or b.get("invitation_id"):
                 today_invited += int(b.get("added_count") or 0)
     total_invited = len(outreach.get("invited_handles") or [])
+    # Merge WF3J Official P0 Zero-CAPTCHA 4,000 C-shop category-bundled outreach (0 Ads L0)
+    wf3j = _load_json(CFG / "wf3j_p0_outreach_state.json", {}) or {}
+    wf3j_c = ((wf3j.get("shops") or {}).get("c_shop") or {}) if wf3j.get("date_vn") == day else {}
+    wf3j_c_sent = int(wf3j_c.get("today_sent") or 0)
+    wf3j_c_im = int(wf3j_c.get("im_sent") or 0)
 
     # C-shop ops guard (samples / buyer IM / promos / L0 ads_touched=False)
     ops_state = _load_json(CFG / "c_shop_ops_state.json", {}) or {}
@@ -282,8 +296,10 @@ def collect_c_shop(day: str) -> dict[str, Any]:
         "new_links_today": new_links_today,
         "outreach": {
             "today_batches": today_batches,
-            "today_invited": today_invited,
-            "total_invited_cumulative": total_invited,
+            "today_invited": today_invited + wf3j_c_sent,
+            "p0_wf3j_today_sent": wf3j_c_sent,
+            "p0_wf3j_today_im": wf3j_c_im,
+            "total_invited_cumulative": total_invited + wf3j_c_sent,
         },
         "zalo_push": {
             "pushed_today": pushed_today,
@@ -472,7 +488,7 @@ def render_markdown(report: dict[str, Any]) -> str:
         "|---|---:|---|---|---|",
         (
             f"| **B店** (`Kim Cát Tâm Điện`) | **{b['new_links_today']}** | "
-            f"零寄样 `{b['outreach_wf3h']['today_batches']}` 批（圈选 `{b['outreach_wf3h']['today_selected_creators']}` / 确认发送 `{b['outreach_wf3h']['today_confirmed_sent']}`）；IM跟进 `{b['im_wf6']['today_followup_ledger']}` | "
+            f"官方P0零滑块 **`{b['outreach_wf3h'].get('p0_wf3j_today_sent', 0)}`** 人（IM `{b['outreach_wf3h'].get('p0_wf3j_today_im', 0)}`）；零寄样 `{b['outreach_wf3h']['today_confirmed_sent']}`；WF6 `{b['im_wf6']['today_followup_ledger']}` | "
             f"实时消耗 `{_fmt_vnd(b_live['ad_cost'])}` / 广告GMV `{_fmt_vnd(b_live['ad_revenue'])}` / **{_fmt_int(b_live['ad_orders'])}单** / **ROI `{b_live['ad_roi'] if b_live['ad_roi'] is not None else '--'}`**；0佣视频今日新产 `{b['videos']['produced_today']}` / 上传 `{b['videos']['uploaded_today']}` | "
             f"新差评 `{b['new_negative_reviews_today']}` · 待审样 `{b['im_wf6']['sample_pending']}` |"
         ),
