@@ -3743,6 +3743,76 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         html_src = (ROOT / "web" / "sample_audit.html").read_text(encoding="utf-8")
         self.assertIn("stage2StatusBanner", html_src)
 
+    def test_98_cdp_lock_login_redirect_fast_fail_no_64s_timeout(self):
+        """2026-12-31 13:15 RSI Patrol Self-Heal (fingerprints 0dfe3a48abff6784, a507a880c9bf4153, fcb389cc94a8e865):
+        When TikTok Seller/Affiliate briefly bounces a page to /account/login or bare https://seller.tiktok.com/,
+        wait_page_ready & goto_and_wait_ready MUST fast-fail (~1s, login_required=True) without burning 32s x 2 retries."""
+        from unittest import mock
+        import time
+        import cdp_lock
+
+        self.assertTrue(cdp_lock.is_login_or_session_redirect(
+            "https://seller-vn.tiktok.com/compass/data-overview?shop_region=VN",
+            "https://seller-vn.tiktok.com/account/login?redirect_url=https%3A%2F%2Fseller-vn.tiktok.com%2Fcompass",
+        ))
+        self.assertTrue(cdp_lock.is_login_or_session_redirect(
+            "https://affiliate.tiktok.com/connection/creator-im?shop_region=VN",
+            "https://seller.tiktok.com/",
+        ))
+        self.assertFalse(cdp_lock.is_login_or_session_redirect(
+            "https://seller-vn.tiktok.com/account/login",
+            "https://seller-vn.tiktok.com/account/login",
+        ))
+        self.assertFalse(cdp_lock.is_login_or_session_redirect(
+            "https://seller-vn.tiktok.com/homepage?shop_region=VN",
+            "https://seller-vn.tiktok.com/homepage?shop_region=VN",
+        ))
+
+        class _FakeLoginPage:
+            url = "https://seller-vn.tiktok.com/account/login?redirect_url=homepage"
+            goto_calls = 0
+
+            def goto(self, url, **kw):
+                self.goto_calls += 1
+
+            def evaluate(self, script, arg=None):
+                if isinstance(arg, list):
+                    return False  # has_captcha -> False
+                return {
+                    "ready_state": "complete",
+                    "text_len": 104,
+                    "loading_only": False,
+                    "visible_loaders": 0,
+                    "blocking_masks": 0,
+                    "sel_ok": True,
+                    "txt_ok": False,
+                    "is_not_found": False,
+                }
+
+            def wait_for_timeout(self, ms):
+                time.sleep(min(0.45, ms / 1000.0))
+
+        pg = _FakeLoginPage()
+        t0 = time.time()
+        with mock.patch.object(cdp_lock, "_inline_rsi_log") as m_log:
+            res = cdp_lock.goto_and_wait_ready(
+                pg,
+                "https://seller-vn.tiktok.com/homepage?shop_region=VN",
+                ready_text_any=["GMV"],
+                ready_timeout_ms=15000,
+                retries=2,
+                workflow="wf13_daily_pnl",
+                step="read_home",
+            )
+        elapsed = time.time() - t0
+        self.assertFalse(res["ready"])
+        self.assertTrue(res.get("login_required"))
+        self.assertEqual(res.get("reason"), "session_login_redirect")
+        self.assertEqual(pg.goto_calls, 1, "Must NOT retry login redirect!")
+        self.assertLess(elapsed, 4.0, f"Login redirect must fast-fail in <4s, took {elapsed:.2f}s")
+        self.assertTrue(m_log.called)
+        self.assertEqual(m_log.call_args.kwargs.get("category"), "AUTH_SESSION_EXPIRED")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

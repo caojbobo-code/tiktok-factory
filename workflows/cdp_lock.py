@@ -407,6 +407,26 @@ def has_captcha(page) -> bool:
         return False
 
 
+def is_login_or_session_redirect(expected_url: str, current_url: str, body_text: str = "") -> bool:
+    """Detect TikTok Seller/Affiliate unauthenticated login or global-landing redirects so wait_page_ready
+    fast-fails in ~1s instead of burning 32s x 2 retries and emitting bogus PAGE_LOAD_TIMEOUT."""
+    cur = str(current_url or "").strip().lower()
+    exp = str(expected_url or "").strip().lower()
+    if not cur:
+        return False
+    # Never treat intentional navigation to a login page as an unexpected redirect
+    if "/account/login" in exp or "/passport/" in exp:
+        return False
+    if "/account/login" in cur or "/passport/login" in cur or "/login?redirect_url=" in cur:
+        return True
+    # Authenticated sub-path bounced back to bare global landing `https://seller.tiktok.com/`
+    if exp and ("seller-vn.tiktok.com/" in exp or "affiliate.tiktok.com/" in exp):
+        cur_base = cur.split("?", 1)[0].rstrip("/")
+        if cur_base in ("https://seller.tiktok.com", "https://seller-vn.tiktok.com"):
+            return True
+    return False
+
+
 def wait_page_ready(
     page,
     *,
@@ -418,6 +438,7 @@ def wait_page_ready(
     poll_ms: int = 650,
     workflow: str = "",
     step: str = "page_ready",
+    expected_url: str = "",
 ) -> dict:
     """Wait patiently until blocking masks/skeletons vanish AND real content renders; abort immediately on CAPTCHA.
 
@@ -574,6 +595,36 @@ def wait_page_ready(
                     "url": url_now,
                     **last_snap,
                 }
+            url_now = ""
+            try:
+                url_now = getattr(page, "url", "") or ""
+            except Exception:
+                pass
+            if (
+                rs_ok
+                and b_masks == 0
+                and v_loaders == 0
+                and stable_polls >= 1
+                and elapsed_ms >= 800
+                and is_login_or_session_redirect(expected_url, url_now)
+            ):
+                _inline_rsi_log(
+                    workflow or "browser_cdp",
+                    step,
+                    f"Session login/landing redirect detected ({url_now[:140]}) -> fast-fail without 30s timeout",
+                    category="AUTH_SESSION_EXPIRED",
+                    severity="P1",
+                    context={"url": url_now[:200], "expected_url": (expected_url or "")[:160], "elapsed_ms": elapsed_ms},
+                )
+                return {
+                    "ready": False,
+                    "captcha": False,
+                    "login_required": True,
+                    "reason": "session_login_redirect",
+                    "elapsed_ms": elapsed_ms,
+                    "url": url_now,
+                    **last_snap,
+                }
             content_ok = (
                 rs_ok
                 and not last_snap.get("loading_only")
@@ -690,9 +741,10 @@ def goto_and_wait_ready(
             settle_ms=settle_ms,
             workflow=workflow,
             step=step,
+            expected_url=url,
         )
         last_res = res
-        if res.get("ready") or res.get("captcha") or res.get("not_found"):
+        if res.get("ready") or res.get("captcha") or res.get("not_found") or res.get("login_required"):
             return res
         if attempt < int(retries):
             print(f"  [PAGE_READY RETRY] {workflow or 'cdp'} 网页尚未完全加载，冷静等待后重试一次...", flush=True)
