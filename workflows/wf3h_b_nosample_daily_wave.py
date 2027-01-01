@@ -265,6 +265,65 @@ B_UNLIMITED_LEVELS: list[str] = ["0 级", "1 级", "2 级", "3 级", "4 级"]
 B_SHOP_ID = "7494953502464379278"
 INVITATION_EXPIRY_DAYS = 14  # Auto-expire after 14d so B-shop never hits TikTok's 1,000 active-plan ceiling!
 
+TARGET_INVITE_NAME_SELECTOR = (
+    "input[placeholder*='邀请名称'], input[placeholder*='请输入名称'], input[placeholder*='输入名称'], "
+    "input[placeholder*='invitation name' i], input[placeholder*='enter name' i], "
+    "input[placeholder*='tên lời mời' i]"
+)
+TARGET_INVITE_READY_SELECTOR = (
+    TARGET_INVITE_NAME_SELECTOR
+    + ", textarea[placeholder*='消息'], textarea[placeholder*='message' i], textarea[placeholder*='lời nhắn' i]"
+)
+
+
+def _wait_target_invite_form_ready(
+    page,
+    *,
+    wait_fn=wait_page_ready,
+    has_captcha_fn=has_captcha,
+    timeout_ms: int = 40000,
+    reload_timeout_ms: int = 35000,
+    max_reload_retries: int = 1,
+) -> dict[str, Any]:
+    """Wait for TikTok target-invitation/create SPA form to hydrate over VN proxy.
+    - Uses multilingual case-insensitive selectors + 40s initial timeout (50-creator SPA payload).
+    - Immediately halts with ZERO reload on CAPTCHA or login_required (L0 safety).
+    - Performs at most 1 calm page.reload() recovery if React skeleton stalls (visible_loaders > 0, sel_ok=False),
+      only logging RSI PAGE_LOAD_TIMEOUT on the final attempt."""
+    reloads = 0
+    total_attempts = 1 + max(0, int(max_reload_retries))
+    last_res: dict[str, Any] = {"ready": False, "reloads": 0}
+    for attempt in range(total_attempts):
+        is_final = attempt == total_attempts - 1
+        cur_timeout = timeout_ms if attempt == 0 else reload_timeout_ms
+        res = wait_fn(
+            page,
+            ready_selector=TARGET_INVITE_READY_SELECTOR,
+            min_text_len=60,
+            timeout_ms=cur_timeout,
+            settle_ms=1500,
+            workflow="wf3h_b_nosample_daily_wave" if is_final else "",
+            step="target_invite_form_load" if is_final else "",
+        )
+        res = dict(res or {})
+        res["reloads"] = reloads
+        last_res = res
+        if res.get("captcha") or has_captcha_fn(page):
+            res["captcha"] = True
+            return res
+        if res.get("login_required"):
+            return res
+        if res.get("ready"):
+            return res
+        if not is_final:
+            try:
+                page.reload(wait_until="domcontentloaded", timeout=25000)
+                reloads += 1
+            except Exception as e:
+                res["reload_error"] = str(e)[:160]
+                return res
+    return last_res
+
 
 def _resolve_target_sku(target_sku: str) -> dict[str, Any] | None:
     if not target_sku:
@@ -723,15 +782,7 @@ def run_wave(
                         )
                     print(f"  ✓ 批量邀请弹窗：found={dlg_info.get('found')} tab='{dlg_info.get('tab')}' btn='{dlg_clicked}' url={page.url[:80]}", flush=True)
                     page.wait_for_url("**/target-invitation/create**", timeout=35000)
-                    form_ready = wait_page_ready(
-                        page,
-                        ready_selector="input[placeholder*='邀请名称'], input[placeholder*='请输入名称'], input[placeholder*='invitation name'], input[placeholder*='Enter name']",
-                        min_text_len=60,
-                        timeout_ms=25000,
-                        settle_ms=1500,
-                        workflow="wf3h_b_nosample_daily_wave",
-                        step="target_invite_form_load",
-                    )
+                    form_ready = _wait_target_invite_form_ready(page)
                     if form_ready.get("captcha") or has_captcha(page):
                         captcha_hit = True
                         results.append({"sku": cfg["sku"], "error": "邀请表单触发CAPTCHA，已立即停手"})
@@ -742,7 +793,7 @@ def run_wave(
                     wf3._dismiss_right_rail(page)
 
                     plan_name = f"{cfg['plan_prefix']}_{datetime.now(VN_TZ).strftime('%m%d%H')}"[:30]
-                    name_inp = page.locator("input[placeholder*='邀请名称'], input[placeholder*='请输入名称'], input[placeholder*='invitation name'], input[placeholder*='Enter name']").first
+                    name_inp = page.locator(TARGET_INVITE_NAME_SELECTOR).first
                     name_inp.wait_for(state="visible", timeout=15000)
                     name_inp.fill(plan_name)
                     wf3._pick_expiry_min_30d(page)

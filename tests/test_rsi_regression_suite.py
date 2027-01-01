@@ -3813,6 +3813,82 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertTrue(m_log.called)
         self.assertEqual(m_log.call_args.kwargs.get("category"), "AUTH_SESSION_EXPIRED")
 
+    def test_99_wf3h_target_invite_form_skeleton_reload_recovery_and_captcha_halt(self):
+        """2027-01-01 13:15 RSI Patrol Self-Heal (fingerprint 47a844894e8d5ccd):
+        Heavy 50-creator target-invitation/create SPA form stalled on visible_loaders=3 at 25s.
+        Verify: (1) multilingual case-insensitive selector & 40s initial timeout,
+        (2) 1 calm reload recovers skeleton stall without false P1 RSI spam,
+        (3) CAPTCHA & login_required halt immediately with 0 reloads (0 bypass),
+        (4) persistent failure after reload still logs RSI with workflow='wf3h_b_nosample_daily_wave'."""
+        import wf3h_b_nosample_daily_wave as wf3h
+
+        # Multilingual case-insensitive selector check
+        self.assertIn("invitation name' i", wf3h.TARGET_INVITE_NAME_SELECTOR)
+        self.assertIn("tên lời mời' i", wf3h.TARGET_INVITE_NAME_SELECTOR)
+        self.assertIn("邀请名称", wf3h.TARGET_INVITE_NAME_SELECTOR)
+
+        class _StubPage:
+            def __init__(self):
+                self.reloads = 0
+
+            def reload(self, **kw):
+                self.reloads += 1
+
+        # Case 1: Skeleton stall on attempt 0 -> 1 calm reload -> succeeds cleanly (no false RSI log)
+        pg1 = _StubPage()
+        calls1 = []
+
+        def _wait_recover(page, **kw):
+            calls1.append(kw)
+            if len(calls1) == 1:
+                return {"ready": False, "captcha": False, "snapshot": {"visible_loaders": 3, "sel_ok": False}}
+            return {"ready": True, "captcha": False}
+
+        r1 = wf3h._wait_target_invite_form_ready(pg1, wait_fn=_wait_recover, has_captcha_fn=lambda p: False)
+        self.assertTrue(r1["ready"])
+        self.assertEqual(pg1.reloads, 1)
+        self.assertEqual(r1["reloads"], 1)
+        self.assertEqual(calls1[0]["timeout_ms"], 40000)
+        self.assertEqual(calls1[0]["workflow"], "")
+        self.assertEqual(calls1[1]["workflow"], "wf3h_b_nosample_daily_wave")
+
+        # Case 2: CAPTCHA halts immediately with 0 reloads (ZERO bypass)
+        pg2 = _StubPage()
+        r2 = wf3h._wait_target_invite_form_ready(
+            pg2,
+            wait_fn=lambda page, **kw: {"ready": False, "captcha": True},
+            has_captcha_fn=lambda p: True,
+        )
+        self.assertFalse(r2["ready"])
+        self.assertTrue(r2["captcha"])
+        self.assertEqual(pg2.reloads, 0)
+
+        # Case 3: login_required halts immediately with 0 reloads
+        pg3 = _StubPage()
+        r3 = wf3h._wait_target_invite_form_ready(
+            pg3,
+            wait_fn=lambda page, **kw: {"ready": False, "login_required": True},
+            has_captcha_fn=lambda p: False,
+        )
+        self.assertFalse(r3["ready"])
+        self.assertTrue(r3["login_required"])
+        self.assertEqual(pg3.reloads, 0)
+
+        # Case 4: Persistent stall logs RSI on final attempt
+        pg4 = _StubPage()
+        calls4 = []
+
+        def _wait_always_fail(page, **kw):
+            calls4.append(kw)
+            return {"ready": False, "captcha": False}
+
+        r4 = wf3h._wait_target_invite_form_ready(pg4, wait_fn=_wait_always_fail, has_captcha_fn=lambda p: False)
+        self.assertFalse(r4["ready"])
+        self.assertEqual(pg4.reloads, 1)
+        self.assertEqual(len(calls4), 2)
+        self.assertEqual(calls4[-1]["workflow"], "wf3h_b_nosample_daily_wave")
+        self.assertEqual(calls4[-1]["step"], "target_invite_form_load")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
