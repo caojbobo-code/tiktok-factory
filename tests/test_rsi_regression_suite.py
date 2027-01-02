@@ -4196,6 +4196,19 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         kb_ab = ROOT / "knowledge_base" / "17_V6审片AB盲测对撞与错题迭代库.md"
         self.assertTrue(kb_ab.exists(), "17_V6审片AB盲测对撞与错题迭代库.md must exist")
 
+    def test_105_sample_audit_quick_reject_all_v6_red_button(self):
+        """2027-01-02 Boss: one-click batch 秒拒(转买返) for V6-audited RED creators.
+        1) UI has `btnQuickRejectRed` + `quickRejectAllRed()` that only targets RED_BLOCK & v6_audited & not CAN_SELL_*; chunks requests.
+        2) Backend Official API path skips handles missing application_id instead of falling back to slow browser path; 12 parallel workers."""
+        html = (ROOT / "web" / "sample_audit.html").read_text(encoding="utf-8")
+        for marker in ("btnQuickRejectRed", "function quickRejectAllRed", "function getQuickRejectRedHandles",
+                       'a.tier === "RED_BLOCK" && a.v6_audited', "CHUNK = 40", "skipped_no_application_id"):
+            self.assertIn(marker, html)
+        sa_src = (ROOT / "engine" / "sample_audit_v4.py").read_text(encoding="utf-8")
+        self.assertIn("skipped_no_id", sa_src)
+        self.assertIn('"skipped_no_application_id": skipped_no_id[:50]', sa_src)
+        self.assertIn("max_workers=min(12, max(1, len(tasks)))", sa_src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

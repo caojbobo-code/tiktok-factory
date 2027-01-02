@@ -337,6 +337,7 @@
       <button class="btn" onclick="clearSelection()">清空勾选</button>
       <button id="btnBatchApprove" class="btn green" disabled onclick="openConfirm('approve')">✅ 批量通过已勾选 (0)</button>
       <button id="btnBatchReject" class="btn red" disabled onclick="openConfirm('reject')">⛔ 批量拒绝已勾选 (0)</button>
+      <button id="btnQuickRejectRed" class="btn red" disabled onclick="quickRejectAllRed()" title="一键通过官方 P0 API 并发秒拒所有【V6 已看片】的红灯达人（转买返）；未看片的红灯不会被拒，绝不误杀">⚡ 批量秒拒红灯(转买返) (0)</button>
     </div>
   </section>
 
@@ -657,6 +658,7 @@ function renderCards() {
   if (CURRENT_V6_FILTER !== "ALL") {
     list = list.filter(a => a.v6_best_verdict === CURRENT_V6_FILTER);
   }
+  updateQuickRejectBtn();
   if (!list.length) {
     box.innerHTML = `<div class="empty-state">当前分组暂无符合筛选条件的待审达人。可切换上方筛选或点击右上角 <b>「🔄 一键全自动同步 + 补拉视频 + V6全片审片」</b>！</div>`;
     return;
@@ -895,6 +897,71 @@ function updateBatchButtons() {
   bR.disabled = n === 0;
   bA.textContent = `✅ 批量通过已勾选 (${n}人 · 约¥${(n * cost).toFixed(1)})`;
   bR.textContent = `⛔ 批量拒绝已勾选 (${n}人 · 省¥${(n * cost).toFixed(1)})`;
+  updateQuickRejectBtn();
+}
+
+// V6-audited RED_BLOCK creators only (un-watched reds are never auto-rejected)
+function getQuickRejectRedHandles() {
+  const apps = ((STATE_DATA && STATE_DATA.data && STATE_DATA.data.applicants) || []);
+  return apps
+    .filter(a => a.tier === "RED_BLOCK" && a.v6_audited && a.v6_best_verdict !== "CAN_SELL_STRONG" && a.v6_best_verdict !== "CAN_SELL_OK")
+    .map(a => String(a.handle || "").toLowerCase())
+    .filter(h => h && !IN_FLIGHT.has(h));
+}
+
+function updateQuickRejectBtn() {
+  const b = document.getElementById("btnQuickRejectRed");
+  if (!b) return;
+  const n = getQuickRejectRedHandles().length;
+  const cost = Number((STATE_DATA && STATE_DATA.config && STATE_DATA.config.unit_sample_cost_rmb) || 7.5);
+  b.disabled = n === 0 || b.dataset.busy === "1";
+  if (b.dataset.busy !== "1") b.textContent = `⚡ 批量秒拒红灯(转买返) (${n}人 · 省¥${(n * cost).toFixed(1)})`;
+}
+
+async function quickRejectAllRed() {
+  const hs = getQuickRejectRedHandles();
+  if (!hs.length) return;
+  const shopName = CURRENT_SHOP === "b_shop" ? "B店" : "C店";
+  if (!confirm(`确认对 ${shopName} ${hs.length} 位【V6 已看片红灯】达人一键秒拒（转买返）？\n\n只拒 V6 判为干晃/硬伤的红灯，V6 判能卖的不会被拒，未看片的也不拒。`)) return;
+  const b = document.getElementById("btnQuickRejectRed");
+  b.dataset.busy = "1"; b.disabled = true;
+  hs.forEach(h => IN_FLIGHT.add(h));
+  const t0 = Date.now();
+  const CHUNK = 40;
+  let done = 0, okTotal = 0, beforeP = null, afterP = null;
+  const errs = [], skipped = [];
+  for (let i = 0; i < hs.length; i += CHUNK) {
+    const part = hs.slice(i, i + CHUNK);
+    b.textContent = `⏳ 秒拒中 ${done}/${hs.length}...`;
+    try {
+      const r = await fetch("/api/sample_audit/execute", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ shop: CURRENT_SHOP, confirmed_by_boss: true, approve_handles: [], reject_handles: part }),
+      }).then(x => x.json());
+      const rej = r.rejected_handles || [];
+      okTotal += rej.length;
+      if (beforeP === null && r.before_pending != null) beforeP = r.before_pending;
+      if (r.after_pending != null) afterP = r.after_pending;
+      (r.api_errors || []).forEach(e => errs.push(e));
+      (r.skipped_no_application_id || []).forEach(s => skipped.push(s));
+      if (!r.ok && r.error) errs.push(r.error);
+      rej.forEach(h => {
+        SELECTED.delete(h);
+        const card = document.querySelector(`.app-card[data-handle="${CSS.escape(h)}"]`);
+        if (card) { card.classList.add("done-out"); setTimeout(() => card.remove(), 240); }
+      });
+    } catch (e) {
+      errs.push(String(e));
+    }
+    done += part.length;
+  }
+  hs.forEach(h => IN_FLIGHT.delete(h));
+  b.dataset.busy = "0";
+  const cost = Number((STATE_DATA && STATE_DATA.config && STATE_DATA.config.unit_sample_cost_rmb) || 7.5);
+  const sec = ((Date.now() - t0) / 1000).toFixed(1);
+  showToast(`⛔ 批量秒拒完成：${okTotal}/${hs.length} 人 · 省¥${(okTotal * cost).toFixed(1)} · ${sec}秒 · 待审 ${beforeP ?? '?'} → ${afterP ?? '?'}${skipped.length ? ` · 缺申请ID跳过 ${skipped.length}` : ''}`, okTotal > 0 ? "ok" : "err", 7000);
+  if (errs.length) showToast(`⚠️ ${errs.length} 条异常：${errs.slice(0, 2).join(" | ")}`, "err", 8000);
+  loadState();
 }
 
 async function deepAuditOne(handle, btn) {

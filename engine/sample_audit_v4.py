@@ -2278,6 +2278,12 @@ def execute_boss_batch_decisions(
                                 if aid not in by_hk[u]["application_ids"]:
                                     by_hk[u]["application_ids"].append(aid)
 
+                # Batch-safe: act instantly on every handle that HAS an application_id via Official API;
+                # handles missing an id are reported as skipped (never drags a 190-person batch into the slow browser path!)
+                skipped_no_id = sorted(h for h in (app_set | rej_set) if not (by_hk.get(h) or {}).get("application_ids"))
+                if skipped_no_id and len(skipped_no_id) < len(app_set | rej_set):
+                    app_set = app_set - set(skipped_no_id)
+                    rej_set = rej_set - set(skipped_no_id)
                 if all((by_hk.get(h) or {}).get("application_ids") for h in (app_set | rej_set)):
                     before_pending = int(srec_cur.get("total_api_pending") or len(cur_apps))
                     approved_done_api: list[str] = []
@@ -2295,7 +2301,7 @@ def execute_boss_batch_decisions(
 
                     ok_by_handle: dict[tuple[str, str], bool] = {}
                     acted_app_cnt = 0
-                    with concurrent.futures.ThreadPoolExecutor(max_workers=min(6, max(1, len(tasks)))) as ex_pool:
+                    with concurrent.futures.ThreadPoolExecutor(max_workers=min(12, max(1, len(tasks)))) as ex_pool:
                         futs = {
                             ex_pool.submit(_review_one, aid, act, confirmed_by_boss=True): (h, aid, act)
                             for (h, aid, act) in tasks
@@ -2351,6 +2357,7 @@ def execute_boss_batch_decisions(
                         "spent_rmb": round(len(approved_done_api) * unit_cost, 1),
                         "saved_rmb": round(len(rejected_done_api) * unit_cost, 1),
                         "api_errors": api_errors[:5],
+                        "skipped_no_application_id": skipped_no_id[:50],
                     }
                     with _LOCK:
                         dlog = _load_json(DECISIONS_LOG_PATH, []) or []
