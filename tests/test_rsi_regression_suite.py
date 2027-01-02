@@ -3849,7 +3849,8 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertEqual(pg1.reloads, 1)
         self.assertEqual(r1["reloads"], 1)
         self.assertEqual(calls1[0]["timeout_ms"], 40000)
-        self.assertEqual(calls1[0]["workflow"], "")
+        self.assertFalse(calls1[0]["log_rsi"])
+        self.assertTrue(calls1[1]["log_rsi"])
         self.assertEqual(calls1[1]["workflow"], "wf3h_b_nosample_daily_wave")
 
         # Case 2: CAPTCHA halts immediately with 0 reloads (ZERO bypass)
@@ -3888,6 +3889,93 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertEqual(len(calls4), 2)
         self.assertEqual(calls4[-1]["workflow"], "wf3h_b_nosample_daily_wave")
         self.assertEqual(calls4[-1]["step"], "target_invite_form_load")
+
+    def test_100_wf3h_active_group_cap_guard_and_cdp_lock_log_rsi_flag(self):
+        """2027-01-02 11:15 RSI Patrol Self-Heal (fingerprints 47a844894e8d5ccd & edd5393a7196eae6):
+        1) cdp_lock.wait_page_ready(..., log_rsi=False) must NOT spam phantom browser_cdp:page_ready RSI logs on soft retries.
+        2) wf3h must detect TikTok's 1,000 active invitation-group cap both pre-flight (from wf3j_p0_outreach_state.json)
+           and in Turbo API responses (skipping doomed UI target-invitation/create fallback completely)."""
+        from unittest import mock
+        import tempfile
+        import cdp_lock
+        import wf3h_b_nosample_daily_wave as wf3h
+
+        # 1) cdp_lock.wait_page_ready log_rsi=False suppresses timeout RSI logging
+        class _NeverReadyPage:
+            url = "https://seller-vn.tiktok.com/affiliate/collaboration/target-invitation/create"
+
+            def evaluate(self, script, arg=None):
+                if isinstance(arg, list):
+                    return False  # has_captcha -> False
+                return {
+                    "ready_state": "complete",
+                    "text_len": 141,
+                    "loading_only": False,
+                    "visible_loaders": 3,
+                    "blocking_masks": 0,
+                    "sel_ok": False,
+                    "txt_ok": True,
+                    "is_not_found": False,
+                }
+
+            def wait_for_timeout(self, ms):
+                pass
+
+        with mock.patch.object(cdp_lock, "_inline_rsi_log") as m_log, \
+             mock.patch.object(cdp_lock.time, "time", side_effect=[0.0, 0.1, 0.2, 5.0, 5.1, 5.2]):
+            res_silent = cdp_lock.wait_page_ready(
+                _NeverReadyPage(),
+                ready_selector="input",
+                timeout_ms=3000,
+                workflow="wf3h_b_nosample_daily_wave",
+                step="target_invite_form_load",
+                log_rsi=False,
+            )
+        self.assertFalse(res_silent["ready"])
+        self.assertFalse(m_log.called, "log_rsi=False must suppress intermediate timeout RSI log!")
+
+        with mock.patch.object(cdp_lock, "_inline_rsi_log") as m_log2, \
+             mock.patch.object(cdp_lock.time, "time", side_effect=[0.0, 0.1, 0.2, 5.0, 5.1, 5.2]):
+            res_logged = cdp_lock.wait_page_ready(
+                _NeverReadyPage(),
+                ready_selector="input",
+                timeout_ms=3000,
+                workflow="wf3h_b_nosample_daily_wave",
+                step="target_invite_form_load",
+                log_rsi=True,
+            )
+        self.assertFalse(res_logged["ready"])
+        self.assertTrue(m_log2.called, "log_rsi=True must log final timeout to RSI!")
+
+        # 2) Active-group limit detection
+        self.assertTrue(wf3h._is_active_group_limit_error(
+            message="Operation Not Allowed. Cannot create another invitation group: the maximum number of active invitation groups has been reached."
+        ))
+        self.assertTrue(wf3h._is_active_group_limit_error(message="邀请计划数量已达到上限"))
+        self.assertFalse(wf3h._is_active_group_limit_error(message="network timeout"))
+
+        # 3) Pre-flight today's WF3J B-shop active-group cap guard
+        with tempfile.TemporaryDirectory() as td:
+            sp = Path(td) / "wf3j_state.json"
+            sp.write_text(json.dumps({
+                "date_vn": "2027-01-02",
+                "shops": {
+                    "b_shop": {
+                        "quota_exhausted": True,
+                        "quota_msg": "Cannot create another invitation group: the maximum number of active invitation groups has been reached.",
+                    },
+                    "c_shop": {"quota_exhausted": False, "quota_msg": ""},
+                },
+            }), encoding="utf-8")
+            hit, msg = wf3h._is_b_shop_group_quota_exhausted_today(state_path=sp, today_vn="2027-01-02")
+            self.assertTrue(hit)
+            self.assertIn("maximum number of active invitation groups", msg)
+            hit_stale, _ = wf3h._is_b_shop_group_quota_exhausted_today(state_path=sp, today_vn="2027-01-03")
+            self.assertFalse(hit_stale, "Stale previous-day cap must NOT block next day!")
+
+        # 4) Source-level check: Turbo API JS excludes isLimitErr from fallback_ui
+        src = (ROOT / "workflows" / "wf3h_b_nosample_daily_wave.py").read_text(encoding="utf-8")
+        self.assertIn("fallback_ui: !cRes.ok && !cRes.captcha && !invId && !isLimitErr", src)
 
 
 if __name__ == "__main__":

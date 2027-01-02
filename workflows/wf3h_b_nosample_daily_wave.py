@@ -276,6 +276,40 @@ TARGET_INVITE_READY_SELECTOR = (
 )
 
 
+WF3J_STATE_PATH = ROOT / "config" / "wf3j_p0_outreach_state.json"
+ACTIVE_GROUP_LIMIT_RE = re.compile(
+    r"(maximum number of active invitation groups|active invitation groups.*reached|"
+    r"already created \d+ new groups|邀请计划.*上限|达到.*上限|effective_group_cnt_limit)",
+    re.I,
+)
+
+
+def _is_active_group_limit_error(code: Any = None, message: str = "", raw_resp: str = "") -> bool:
+    """Detect TikTok active target-invitation group ceiling or 24h group-creation cap.
+    When hit, falling back to UI target-invitation/create is guaranteed to hang on skeleton!"""
+    blob = f"{message or ''} {raw_resp or ''}"
+    return bool(ACTIVE_GROUP_LIMIT_RE.search(blob))
+
+
+def _is_b_shop_group_quota_exhausted_today(state_path: Path | None = None, today_vn: str | None = None) -> tuple[bool, str]:
+    """Check today's WF3J official P0 state to see if B-shop already hit TikTok's 1,000 active-group cap."""
+    sp = state_path or WF3J_STATE_PATH
+    if not sp.exists():
+        return False, ""
+    try:
+        data = json.loads(sp.read_text(encoding="utf-8"))
+    except Exception:
+        return False, ""
+    tday = today_vn or datetime.now(VN_TZ).strftime("%Y-%m-%d")
+    if str(data.get("date_vn") or "") != tday:
+        return False, ""
+    b_st = (data.get("shops") or {}).get("b_shop") or {}
+    qmsg = str(b_st.get("quota_msg") or "")
+    if bool(b_st.get("quota_exhausted")) and _is_active_group_limit_error(message=qmsg):
+        return True, qmsg
+    return False, ""
+
+
 def _wait_target_invite_form_ready(
     page,
     *,
@@ -289,7 +323,7 @@ def _wait_target_invite_form_ready(
     - Uses multilingual case-insensitive selectors + 40s initial timeout (50-creator SPA payload).
     - Immediately halts with ZERO reload on CAPTCHA or login_required (L0 safety).
     - Performs at most 1 calm page.reload() recovery if React skeleton stalls (visible_loaders > 0, sel_ok=False),
-      only logging RSI PAGE_LOAD_TIMEOUT on the final attempt."""
+      passing log_rsi=False on intermediate soft attempt so phantom browser_cdp:page_ready alerts are never logged."""
     reloads = 0
     total_attempts = 1 + max(0, int(max_reload_retries))
     last_res: dict[str, Any] = {"ready": False, "reloads": 0}
@@ -302,8 +336,9 @@ def _wait_target_invite_form_ready(
             min_text_len=60,
             timeout_ms=cur_timeout,
             settle_ms=1500,
-            workflow="wf3h_b_nosample_daily_wave" if is_final else "",
-            step="target_invite_form_load" if is_final else "",
+            workflow="wf3h_b_nosample_daily_wave",
+            step="target_invite_form_load",
+            log_rsi=is_final,
         )
         res = dict(res or {})
         res["reloads"] = reloads
@@ -540,6 +575,7 @@ def _run_turbo_api_batch(page, cfg: dict[str, Any], kw: str, batch_size: int, kn
                 }
             }
             const rawResp = !invId ? JSON.stringify(cRes.data || {}).slice(0, 320) : '';
+            const isLimitErr = /maximum number of active invitation groups|active invitation groups.*reached|already created \d+ new groups|邀请计划.*上限|达到.*上限|effective_group_cnt_limit/i.test((cRes.message || '') + ' ' + rawResp);
             return {
                 ok: Boolean(cRes.ok && invId),
                 code: cRes.code,
@@ -551,7 +587,8 @@ def _run_turbo_api_batch(page, cfg: dict[str, Any], kw: str, batch_size: int, kn
                 handles: finalList.map(c => c.handle).filter(Boolean),
                 overlap_removed: overlapRm,
                 skipped_dup: skippedDup,
-                fallback_ui: !cRes.ok && !cRes.captcha && !invId
+                quota_exhausted: isLimitErr,
+                fallback_ui: !cRes.ok && !cRes.captcha && !invId && !isLimitErr
             };
         }""",
         {
@@ -581,6 +618,17 @@ def run_wave(
 ) -> dict[str, Any]:
     t0 = time.time()
     st = _load_state()
+    if not force:
+        grp_full, grp_msg = _is_b_shop_group_quota_exhausted_today()
+        if grp_full:
+            out = {
+                "ts_vn": _now_vn(),
+                "sent_this_wave": 0,
+                "skipped_group_limit": True,
+                "quota_msg": grp_msg[:220],
+            }
+            print(json.dumps(out, ensure_ascii=False, indent=2), flush=True)
+            return out
     cd_until = float(st.get("captcha_cooldown_until_ts") or 0.0)
     if (not force) and cd_until > time.time():
         rem_min = int((cd_until - time.time()) // 60) + 1
@@ -699,6 +747,17 @@ def run_wave(
                             wf3._save_ledger(ledger)
                             st["total_sent"] = int(st.get("total_sent") or 0) + sent_cnt
                             continue
+                        elif t_res.get("quota_exhausted") or _is_active_group_limit_error(t_res.get("code"), str(t_res.get("message") or ""), str(t_res.get("raw_resp") or "")):
+                            results.append({
+                                "sku": cfg["sku"],
+                                "pid": pid,
+                                "keyword": kw,
+                                "sent": False,
+                                "mode": "turbo_api",
+                                "quota_exhausted": True,
+                                "error": f"B店活跃定向计划数已达平台上限，跳过UI兜底防表单死等: {t_res.get('message') or t_res.get('raw_resp', '')[:120]}",
+                            })
+                            break
                         elif not t_res.get("fallback_ui"):
                             results.append({"sku": cfg["sku"], "pid": pid, "keyword": kw, "sent": False, "mode": "turbo_api", "note": t_res.get("note") or t_res.get("message"), "raw_resp": t_res.get("raw_resp", "")})
                             continue

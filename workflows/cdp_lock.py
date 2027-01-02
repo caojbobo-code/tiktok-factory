@@ -439,6 +439,7 @@ def wait_page_ready(
     workflow: str = "",
     step: str = "page_ready",
     expected_url: str = "",
+    log_rsi: bool = True,
 ) -> dict:
     """Wait patiently until blocking masks/skeletons vanish AND real content renders; abort immediately on CAPTCHA.
 
@@ -685,14 +686,15 @@ def wait_page_ready(
         url_now = page.url or ""
     except Exception:
         pass
-    _inline_rsi_log(
-        workflow or "browser_cdp",
-        step,
-        f"Page not ready after {elapsed_ms}ms (loaders={last_snap.get('visible_loaders')}, text_len={last_snap.get('text_len')}, url={url_now[:120]})",
-        category="PAGE_LOAD_TIMEOUT",
-        severity="P1",
-        context={"url": url_now[:200], "elapsed_ms": elapsed_ms, "snapshot": last_snap},
-    )
+    if log_rsi:
+        _inline_rsi_log(
+            workflow or "browser_cdp",
+            step,
+            f"Page not ready after {elapsed_ms}ms (loaders={last_snap.get('visible_loaders')}, text_len={last_snap.get('text_len')}, url={url_now[:120]})",
+            category="PAGE_LOAD_TIMEOUT",
+            severity="P1",
+            context={"url": url_now[:200], "elapsed_ms": elapsed_ms, "snapshot": last_snap},
+        )
     return {
         "ready": False,
         "captcha": False,
