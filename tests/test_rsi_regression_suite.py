@@ -4202,7 +4202,7 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         2) Backend Official API path skips handles missing application_id instead of falling back to slow browser path; 12 parallel workers."""
         html = (ROOT / "web" / "sample_audit.html").read_text(encoding="utf-8")
         for marker in ("btnQuickRejectRed", "function quickRejectAllRed", "function getQuickRejectRedHandles",
-                       'a.tier === "RED_BLOCK" && a.v6_audited', "CHUNK = 40", "skipped_no_application_id"):
+                       '.filter(a => a.tier === "RED_BLOCK")', "selectTier('YELLOW_REVIEW')", "CHUNK = 40", "skipped_no_application_id"):
             self.assertIn(marker, html)
         sa_src = (ROOT / "engine" / "sample_audit_v4.py").read_text(encoding="utf-8")
         self.assertIn("skipped_no_id", sa_src)

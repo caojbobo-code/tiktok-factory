@@ -333,11 +333,12 @@
     <div class="batch-acts">
       <button class="btn green" onclick="selectTopBudget()" title="按分数从高到低自动勾选今日剩余预算名额（优先绿灯，预算未满自动按分补齐优质黄灯，保证A店级视频供给！）">⚡ 勾选今日预算Top名额</button>
       <button class="btn" onclick="selectTier('GREEN_PASS')">☑ 全选绿灯</button>
+      <button class="btn" onclick="selectTier('YELLOW_REVIEW')">☑ 全选黄灯</button>
       <button class="btn" onclick="selectTier('RED_BLOCK')">☑ 全选红灯</button>
       <button class="btn" onclick="clearSelection()">清空勾选</button>
       <button id="btnBatchApprove" class="btn green" disabled onclick="openConfirm('approve')">✅ 批量通过已勾选 (0)</button>
       <button id="btnBatchReject" class="btn red" disabled onclick="openConfirm('reject')">⛔ 批量拒绝已勾选 (0)</button>
-      <button id="btnQuickRejectRed" class="btn red" disabled onclick="quickRejectAllRed()" title="一键通过官方 P0 API 并发秒拒所有【V6 已看片】的红灯达人（转买返）；未看片的红灯不会被拒，绝不误杀">⚡ 批量秒拒红灯(转买返) (0)</button>
+      <button id="btnQuickRejectRed" class="btn red" disabled onclick="quickRejectAllRed()" title="一键通过官方 P0 API 并发秒拒当前全部红灯达人（转买返），绿灯/黄灯不受影响">⚡ 批量秒拒红灯(转买返) (0)</button>
     </div>
   </section>
 
@@ -900,11 +901,11 @@ function updateBatchButtons() {
   updateQuickRejectBtn();
 }
 
-// V6-audited RED_BLOCK creators only (un-watched reds are never auto-rejected)
+// ALL RED_BLOCK creators (Boss 2027-01-02: red = reject, incl. low-fulfillment veto & un-watched reds)
 function getQuickRejectRedHandles() {
   const apps = ((STATE_DATA && STATE_DATA.data && STATE_DATA.data.applicants) || []);
   return apps
-    .filter(a => a.tier === "RED_BLOCK" && a.v6_audited && a.v6_best_verdict !== "CAN_SELL_STRONG" && a.v6_best_verdict !== "CAN_SELL_OK")
+    .filter(a => a.tier === "RED_BLOCK")
     .map(a => String(a.handle || "").toLowerCase())
     .filter(h => h && !IN_FLIGHT.has(h));
 }
@@ -922,7 +923,7 @@ async function quickRejectAllRed() {
   const hs = getQuickRejectRedHandles();
   if (!hs.length) return;
   const shopName = CURRENT_SHOP === "b_shop" ? "B店" : "C店";
-  if (!confirm(`确认对 ${shopName} ${hs.length} 位【V6 已看片红灯】达人一键秒拒（转买返）？\n\n只拒 V6 判为干晃/硬伤的红灯，V6 判能卖的不会被拒，未看片的也不拒。`)) return;
+  if (!confirm(`确认对 ${shopName} 全部 ${hs.length} 位【红灯】达人一键秒拒（转买返）？\n\n含履约低一票否决、干晃/硬伤等所有红灯；绿灯和黄灯不受影响。`)) return;
   const b = document.getElementById("btnQuickRejectRed");
   b.dataset.busy = "1"; b.disabled = true;
   hs.forEach(h => IN_FLIGHT.add(h));
