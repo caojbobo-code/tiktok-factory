@@ -3229,7 +3229,10 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         # 5) Frontend auto-refresh & completion toast + full deep_audit param wired
         sa_html = (ROOT / "web" / "sample_audit.html").read_text(encoding="utf-8")
         self.assertIn("WAS_SYNCING", sa_html)
-        self.assertIn("max_deep_audit: 200", sa_html)
+        import re as _re
+        m_mda = _re.search(r"max_deep_audit:\s*(\d+)", sa_html)
+        self.assertIsNotNone(m_mda)
+        self.assertGreaterEqual(int(m_mda.group(1)), 200)
         self.assertIn("已自动刷新排序", sa_html)
 
     def test_90_sample_outcome_tracker_results_first_loop(self):
@@ -3976,6 +3979,129 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         # 4) Source-level check: Turbo API JS excludes isLimitErr from fallback_ui
         src = (ROOT / "workflows" / "wf3h_b_nosample_daily_wave.py").read_text(encoding="utf-8")
         self.assertIn("fallback_ui: !cRes.ok && !cRes.captcha && !invId && !isLimitErr", src)
+
+    def test_101_sample_audit_bc_stratified_b65_c70_thresholds(self):
+        """2027-01-02 Boss Stratified B65 / C70 Sample Audit Rubric:
+        1) B-Shop (GMV Max amplifier): V6 selling + ful>=85% + total>=65 (CAN_SELL_STRONG >=60) -> GREEN_PASS.
+        2) C-Shop (L0 0-Ads organic): V6 selling + ful>=90% + organic proof (units/gmv>0 or play>=500) + total>=70 -> GREEN_PASS;
+           missing organic proof or ful<90% stays YELLOW_REVIEW (never wastes cash on 0-reach accounts!).
+        3) WEAK_BOX_WAVER & CANNOT_SELL_TRAP remain permanently blocked from GREEN_PASS on BOTH shops.
+        4) UI exposes per-shop stratified slider & rule label (`lblGreenTh`, `kGRule`, `b_green_threshold`, `c_green_threshold`)."""
+        import sample_audit_v4 as sa
+        import sample_video_semantic_v6 as v6
+
+        cfg = dict(sa.DEFAULT_CONFIG)
+        strong_v6 = v6.enforce_v6_sellability_rules({
+            "sellability_verdict": "CAN_SELL_STRONG",
+            "opened_real_product": True,
+            "physical_proof_action": True,
+            "hook_0_3s_and_scene": True,
+            "native_clean_screen": True,
+            "voice_persuasion_real": True,
+            "production_trust_clarity": True,
+            "sub_scores": {"g1_opened_8": 8, "g2_physical_proof_16": 14, "g3_hook_scene_8": 7, "g4_clean_screen_8": 8, "g5_voice_real_6": 6, "g6_clarity_4": 4},
+        })
+        ok_v6 = v6.enforce_v6_sellability_rules({
+            "sellability_verdict": "CAN_SELL_OK",
+            "opened_real_product": True,
+            "physical_proof_action": True,
+            "hook_0_3s_and_scene": True,
+            "native_clean_screen": True,
+            "voice_persuasion_real": True,
+            "production_trust_clarity": True,
+            "sub_scores": {"g1_opened_8": 7, "g2_physical_proof_16": 10, "g3_hook_scene_8": 6, "g4_clean_screen_8": 7, "g5_voice_real_6": 5, "g6_clarity_4": 3},
+        })
+        waver_v6 = v6.enforce_v6_sellability_rules({
+            "sellability_verdict": "WEAK_BOX_WAVER",
+            "opened_real_product": False,
+            "physical_proof_action": False,
+            "sub_scores": {"g1_opened_8": 0, "g2_physical_proof_16": 0, "g3_hook_scene_8": 4, "g4_clean_screen_8": 7, "g5_voice_real_6": 5, "g6_clarity_4": 3},
+        })
+
+        # 1) B-shop CAN_SELL_STRONG mid-tail creator scoring ~62..75 unlocks GREEN_PASS!
+        b_strong = sa.score_applicant_v4({
+            "shop_key": "b_shop",
+            "handle": "b_strong_mid",
+            "requested_product_title": "#04 PU身体乳涂抹扑",
+            "total_gmv_vnd": 0,
+            "video_gmv_vnd": 0,
+            "units_sold": 12,
+            "fulfillment_rate_pct": 92.0,
+            "videos": [{"duration_s": 28.0, "play_cnt": 350, "visual_audit": {"ok": True, "visual_tag": "REAL_SHOT_CLEAN"}, "v6_audit": {**strong_v6, "ok": True}}],
+        }, cfg)
+        self.assertEqual(b_strong["tier"], "GREEN_PASS")
+        self.assertGreaterEqual(b_strong["total_score"], 60)
+
+        # 1b) B-shop CAN_SELL_OK with ful=86% & total>=65 -> GREEN_PASS; ful=80% -> stays YELLOW_REVIEW
+        b_ok_pass = sa.score_applicant_v4({
+            "shop_key": "b_shop",
+            "handle": "b_ok_pass",
+            "requested_product_title": "#04 PU身体乳涂抹扑",
+            "total_gmv_vnd": 5_500_000,
+            "video_gmv_vnd": 5_500_000,
+            "units_sold": 45,
+            "fulfillment_rate_pct": 86.0,
+            "videos": [{"duration_s": 25.0, "play_cnt": 600, "products": ["kem body"], "visual_audit": {"ok": True, "visual_tag": "REAL_SHOT_CLEAN"}, "v6_audit": {**ok_v6, "ok": True}}],
+        }, cfg)
+        self.assertEqual(b_ok_pass["tier"], "GREEN_PASS")
+        b_ok_lowful = sa.score_applicant_v4({
+            **b_ok_pass,
+            "handle": "b_ok_lowful",
+            "fulfillment_rate_pct": 80.0,
+        }, cfg)
+        self.assertEqual(b_ok_lowful["tier"], "YELLOW_REVIEW")
+
+        # 2) C-shop 0-Ads: needs >=70 + ful>=90% + organic proof
+        c_pass = sa.score_applicant_v4({
+            "shop_key": "c_shop",
+            "handle": "c_organic_star",
+            "requested_product_title": "#07 不锈钢Y字削皮刀",
+            "total_gmv_vnd": 6_000_000,
+            "video_gmv_vnd": 6_000_000,
+            "units_sold": 55,
+            "fulfillment_rate_pct": 94.0,
+            "videos": [{"duration_s": 30.0, "play_cnt": 2500, "products": ["dao bào bếp"], "visual_audit": {"ok": True, "visual_tag": "REAL_SHOT_CLEAN"}, "v6_audit": {**strong_v6, "ok": True}}],
+        }, cfg)
+        self.assertEqual(c_pass["tier"], "GREEN_PASS")
+        self.assertGreaterEqual(c_pass["total_score"], 70)
+
+        # C-shop with 88% fulfillment (passes B85, fails C90!) must stay YELLOW_REVIEW
+        c_lowful = sa.score_applicant_v4({**c_pass, "handle": "c_lowful", "fulfillment_rate_pct": 88.0}, cfg)
+        self.assertEqual(c_lowful["tier"], "YELLOW_REVIEW")
+
+        # C-shop with ZERO units/GMV and low views (play=120 < 500) must stay YELLOW_REVIEW even if strong video!
+        c_zero_org = sa.score_applicant_v4({
+            "shop_key": "c_shop",
+            "handle": "c_no_organic",
+            "requested_product_title": "#07 不锈钢Y字削皮刀",
+            "total_gmv_vnd": 0,
+            "video_gmv_vnd": 0,
+            "units_sold": 0,
+            "sample_credit_total_score": 82,
+            "ec_video_publish_cnt_30d": 25,
+            "fulfillment_rate_pct": 100.0,
+            "videos": [{"duration_s": 30.0, "play_cnt": 120, "products": ["dao bào bếp"], "visual_audit": {"ok": True, "visual_tag": "REAL_SHOT_CLEAN"}, "v6_audit": {**strong_v6, "ok": True}}],
+        }, cfg)
+        self.assertNotEqual(c_zero_org["tier"], "GREEN_PASS")
+
+        # 3) WEAK_BOX_WAVER can NEVER be GREEN_PASS even on B65!
+        b_waver = sa.score_applicant_v4({
+            "shop_key": "b_shop",
+            "handle": "b_waver_trap",
+            "requested_product_title": "#04 PU身体乳涂抹扑",
+            "total_gmv_vnd": 40_000_000,
+            "video_gmv_vnd": 40_000_000,
+            "units_sold": 300,
+            "ec_video_gpm_vnd": 200_000,
+            "fulfillment_rate_pct": 100.0,
+            "videos": [{"duration_s": 30.0, "play_cnt": 10000, "products": ["kem body"], "visual_audit": {"ok": True, "visual_tag": "REAL_SHOT_CLEAN"}, "v6_audit": {**waver_v6, "ok": True}}],
+        }, cfg)
+        self.assertNotEqual(b_waver["tier"], "GREEN_PASS")
+
+        # 4) UI markers
+        html_src = (ROOT / "web" / "sample_audit.html").read_text(encoding="utf-8")
+        for m in ("lblGreenTh", "kGRule", "b_green_threshold", "c_green_threshold"):
+            self.assertIn(m, html_src)
 
 
 if __name__ == "__main__":

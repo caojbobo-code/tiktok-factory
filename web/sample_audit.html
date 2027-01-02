@@ -260,7 +260,7 @@
       <small id="kSyncTime">尚未同步</small>
     </div>
     <div class="kpi">
-      <span>🟢 绿灯推荐放行 (≥<span id="kGTh">80</span>分)</span>
+      <span>🟢 绿灯推荐放行 (<span id="kGRule">≥65分</span>)</span>
       <b id="kGreen" style="color:var(--green)">0</b>
       <small id="kGreenCost">预估样费 ¥0</small>
     </div>
@@ -285,14 +285,14 @@
   <section class="ctrl-bar">
     <div class="sliders">
       <div class="sl-item">
-        <span>🟢 绿灯放行线：</span>
-        <input type="range" id="slGreen" min="65" max="95" value="80" oninput="document.getElementById('vGreen').textContent=this.value" />
-        <b id="vGreen" style="color:var(--green);font-family:Consolas,monospace">80</b>分
+        <span id="lblGreenTh">🟢 B店绿灯线：</span>
+        <input type="range" id="slGreen" min="55" max="95" value="65" oninput="document.getElementById('vGreen').textContent=this.value" />
+        <b id="vGreen" style="color:var(--green);font-family:Consolas,monospace">65</b>分
       </div>
       <div class="sl-item">
         <span>🔴 红灯卡住线：</span>
-        <input type="range" id="slRed" min="35" max="75" value="60" oninput="document.getElementById('vRed').textContent=this.value" />
-        <b id="vRed" style="color:var(--red);font-family:Consolas,monospace">60</b>分
+        <input type="range" id="slRed" min="35" max="75" value="58" oninput="document.getElementById('vRed').textContent=this.value" />
+        <b id="vRed" style="color:var(--red);font-family:Consolas,monospace">58</b>分
       </div>
       <div class="sl-item">
         <span>单件样费 ¥：</span>
@@ -577,11 +577,15 @@ function renderAll() {
   const d = STATE_DATA.data || {};
   const sum = d.summary || {};
 
-  document.getElementById("slGreen").value = cfg.green_threshold ?? 80;
-  document.getElementById("vGreen").textContent = cfg.green_threshold ?? 80;
-  document.getElementById("kGTh").textContent = cfg.green_threshold ?? 80;
-  document.getElementById("slRed").value = cfg.red_threshold ?? 60;
-  document.getElementById("vRed").textContent = cfg.red_threshold ?? 60;
+  const effG = CURRENT_SHOP === "c_shop" ? (cfg.c_green_threshold ?? 70) : (cfg.b_green_threshold ?? cfg.green_threshold ?? 65);
+  document.getElementById("slGreen").value = effG;
+  document.getElementById("vGreen").textContent = effG;
+  const lblG = document.getElementById("lblGreenTh");
+  if (lblG) lblG.textContent = CURRENT_SHOP === "c_shop" ? "🟢 C店绿灯线(0广告)：" : "🟢 B店绿灯线(投流)：";
+  const kGR = document.getElementById("kGRule");
+  if (kGR) kGR.textContent = sum.tier_rule_label || (CURRENT_SHOP === "c_shop" ? `C店 ≥${effG}分·履约≥90%·需自然流` : `B店 ≥${effG}分/强实证≥60·履约≥85%`);
+  document.getElementById("slRed").value = cfg.red_threshold ?? 58;
+  document.getElementById("vRed").textContent = cfg.red_threshold ?? 58;
   document.getElementById("inCost").value = cfg.unit_sample_cost_rmb ?? 7.5;
   document.getElementById("inCap").value = cfg.daily_cap_per_shop ?? 15;
   const selP = document.getElementById("selV6Provider");
@@ -917,7 +921,7 @@ async function triggerSync() {
   const res = await fetch("/api/sample_audit/sync", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ shop: CURRENT_SHOP, max_creators: 150, max_videos: 2, max_deep_audit: 200 }),
+    body: JSON.stringify({ shop: CURRENT_SHOP, max_creators: 400, max_videos: 2, max_deep_audit: 300 }),
   }).then(r => r.json());
   if (!res.ok) { alert("启动同步失败：" + (res.error || "未知错误")); return; }
   WAS_SYNCING = true;
@@ -932,6 +936,7 @@ async function triggerSync() {
 async function saveThresholds() {
   const selP = document.getElementById("selV6Provider");
   const payload = {
+    shop: CURRENT_SHOP,
     green_threshold: Number(document.getElementById("slGreen").value),
     red_threshold: Number(document.getElementById("slRed").value),
     unit_sample_cost_rmb: Number(document.getElementById("inCost").value),

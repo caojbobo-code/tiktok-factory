@@ -68,11 +68,17 @@ _SYNC_STATE: dict[str, Any] = {
 }
 
 DEFAULT_CONFIG: dict[str, Any] = {
-    "version": "4.2.0",
+    "version": "4.3.0",
     "mode": "mode_a_semi_auto_boss_confirm",
     "auto_approve_enabled": False,
-    "green_threshold": 75,
-    "red_threshold": 55,
+    "green_threshold": 65,  # 兼容旧字段（默认同步 B 店绿灯线 65）
+    "b_green_threshold": 65,  # B店 GMV Max 投流放大模式：V6能卖货 + 履约≥85% + ≥65分
+    "b_strong_green_threshold": 60,  # B店 V6强实证(CAN_SELL_STRONG) 放宽到 ≥60分
+    "b_min_fulfillment_pct": 85.0,
+    "c_green_threshold": 70,  # C店 0广告纯自然流模式：V6能卖货 + 履约≥90% + 有自然流 + ≥70分
+    "c_min_fulfillment_pct": 90.0,
+    "c_require_organic_proof": True,
+    "red_threshold": 58,  # 实证干晃包装最高57分，红灯线58精准隔离全部干晃/录屏废片
     "unit_sample_cost_rmb": 7.5,
     "daily_cap_per_shop": 15,
     "max_videos_per_creator": 2,
@@ -175,8 +181,17 @@ def load_config() -> dict[str, Any]:
     cfg = dict(DEFAULT_CONFIG)
     cfg.update({k: v for k, v in raw.items() if k in DEFAULT_CONFIG})
     # Phase A hard safety lock: keep auto_approve_enabled strictly False unless Boss explicitly flips in future Phase B
-    cfg["green_threshold"] = max(65, min(95, int(cfg.get("green_threshold") or 80)))
-    cfg["red_threshold"] = max(30, min(cfg["green_threshold"] - 5, int(cfg.get("red_threshold") or 60)))
+    b_th = max(55, min(95, int(cfg.get("b_green_threshold") or DEFAULT_CONFIG["b_green_threshold"])))
+    c_th = max(55, min(95, int(cfg.get("c_green_threshold") or DEFAULT_CONFIG["c_green_threshold"])))
+    b_st = max(50, min(b_th, int(cfg.get("b_strong_green_threshold") or DEFAULT_CONFIG["b_strong_green_threshold"])))
+    cfg["b_green_threshold"] = b_th
+    cfg["b_strong_green_threshold"] = b_st
+    cfg["c_green_threshold"] = c_th
+    cfg["b_min_fulfillment_pct"] = max(70.0, min(100.0, float(cfg.get("b_min_fulfillment_pct") or 85.0)))
+    cfg["c_min_fulfillment_pct"] = max(70.0, min(100.0, float(cfg.get("c_min_fulfillment_pct") or 90.0)))
+    cfg["c_require_organic_proof"] = bool(cfg.get("c_require_organic_proof", True))
+    cfg["green_threshold"] = max(55, min(95, int(cfg.get("green_threshold") or b_th)))
+    cfg["red_threshold"] = max(30, min(min(b_th, c_th) - 2, int(cfg.get("red_threshold") or 58)))
     cfg["unit_sample_cost_rmb"] = float(cfg.get("unit_sample_cost_rmb") or 7.5)
     cfg["daily_cap_per_shop"] = max(1, min(100, int(cfg.get("daily_cap_per_shop") or 15)))
     prov = str(cfg.get("v6_audit_provider") or "api_first").strip().lower()
@@ -187,16 +202,42 @@ def load_config() -> dict[str, Any]:
 def save_config(patch: dict[str, Any]) -> dict[str, Any]:
     with _LOCK:
         cfg = load_config()
-        for k in ("green_threshold", "red_threshold", "unit_sample_cost_rmb", "daily_cap_per_shop", "max_videos_per_creator", "v6_audit_provider"):
+        target_shop = str(patch.get("shop") or "").strip().lower()
+        for k in (
+            "green_threshold",
+            "b_green_threshold",
+            "b_strong_green_threshold",
+            "b_min_fulfillment_pct",
+            "c_green_threshold",
+            "c_min_fulfillment_pct",
+            "c_require_organic_proof",
+            "red_threshold",
+            "unit_sample_cost_rmb",
+            "daily_cap_per_shop",
+            "max_videos_per_creator",
+            "v6_audit_provider",
+        ):
             if k in patch and patch[k] is not None:
                 cfg[k] = patch[k]
+        # Per-shop slider sync: when UI sends `shop` + `green_threshold`, update that shop's dedicated tier threshold!
+        if "green_threshold" in patch and patch["green_threshold"] is not None:
+            if target_shop == "c_shop" and "c_green_threshold" not in patch:
+                cfg["c_green_threshold"] = patch["green_threshold"]
+            elif target_shop == "b_shop" and "b_green_threshold" not in patch:
+                cfg["b_green_threshold"] = patch["green_threshold"]
         # Mode A safety: never allow auto_approve_enabled=True unless explicitly requested in Phase B
         if patch.get("mode") == "mode_a_semi_auto_boss_confirm":
             cfg["auto_approve_enabled"] = False
         prov = str(cfg.get("v6_audit_provider") or "api_first").strip().lower()
         cfg["v6_audit_provider"] = prov if prov in ("api_first", "agent_only") else "api_first"
-        cfg["green_threshold"] = max(65, min(95, int(cfg["green_threshold"])))
-        cfg["red_threshold"] = max(30, min(cfg["green_threshold"] - 5, int(cfg["red_threshold"])))
+        cfg["b_green_threshold"] = max(55, min(95, int(cfg.get("b_green_threshold") or 65)))
+        cfg["b_strong_green_threshold"] = max(50, min(cfg["b_green_threshold"], int(cfg.get("b_strong_green_threshold") or 60)))
+        cfg["c_green_threshold"] = max(55, min(95, int(cfg.get("c_green_threshold") or 70)))
+        cfg["b_min_fulfillment_pct"] = max(70.0, min(100.0, float(cfg.get("b_min_fulfillment_pct") or 85.0)))
+        cfg["c_min_fulfillment_pct"] = max(70.0, min(100.0, float(cfg.get("c_min_fulfillment_pct") or 90.0)))
+        cfg["c_require_organic_proof"] = bool(cfg.get("c_require_organic_proof", True))
+        cfg["green_threshold"] = cfg["b_green_threshold"]
+        cfg["red_threshold"] = max(30, min(min(cfg["b_green_threshold"], cfg["c_green_threshold"]) - 2, int(cfg.get("red_threshold") or 58)))
         cfg["updated_at_vn"] = _now_vn()
         _save_json(CONFIG_PATH, cfg)
         # Re-score cached snapshots immediately with the updated thresholds!
@@ -412,8 +453,15 @@ def score_applicant_v4(item: dict[str, Any], cfg: dict[str, Any] | None = None) 
       ④ 类目咬合 & 实拍流量 (`d4_fit_traffic`):        10 分 (录屏视频播放量绝不计入流量分!)
     """
     c = cfg or load_config()
-    green_th = int(c.get("green_threshold") or 80)
-    red_th = int(c.get("red_threshold") or 60)
+    shop_k = str(item.get("shop_key") or "b_shop").strip().lower()
+    is_c_shop = (shop_k == "c_shop")
+    b_green_th = int(c.get("b_green_threshold") or c.get("green_threshold") or 65)
+    b_strong_th = int(c.get("b_strong_green_threshold") or 60)
+    b_min_ful = float(c.get("b_min_fulfillment_pct") or 85.0)
+    c_green_th = int(c.get("c_green_threshold") or 70)
+    c_min_ful = float(c.get("c_min_fulfillment_pct") or 90.0)
+    c_req_organic = bool(c.get("c_require_organic_proof", True))
+    red_th = int(c.get("red_threshold") or 58)
 
     total_gmv = int(item.get("total_gmv_vnd") or 0)
     video_gmv = int(item.get("video_gmv_vnd") or 0)
@@ -699,9 +747,35 @@ def score_applicant_v4(item: dict[str, Any], cfg: dict[str, Any] | None = None) 
         else:
             warnings.append("尚未拉取实拍视频（因建联高峰短时滑块暂停了 Stage 2，并非达人无视频 — 可点右侧【🎬 单独拉取此人视频】立即看片！）")
 
-    # ---------------- FINAL TIER DECISION (V6 FULL-VIDEO SELLABILITY + A-SHOP FLYWHEEL!) ----------------
+    # ---------------- FINAL TIER DECISION (B65 GMV-MAX / C70 ORGANIC STRATIFIED + V6 SELLABILITY LOCK!) ----------------
     # CRITICAL RULE 1: Un-watched creators (`videos == []`) with ZERO hard red flags NEVER get dumped into RED_BLOCK!
     # CRITICAL RULE 2: V6 non-selling creators (`not v6_has_selling_vid`) can NEVER unlock GREEN_PASS!
+    # CRITICAL RULE 3 (Boss 2027-01-02 Stratified Rubric):
+    #   - B-Shop (GMV Max amplifier): V6 selling + ful >= 85% (or unreported) + score >= 65 (CAN_SELL_STRONG >= 60)
+    #   - C-Shop (L0 0-Ads pure organic): V6 selling + ful >= 90% (or unreported w/ >=20 units) + organic reach/sales + score >= 70
+    if is_c_shop:
+        eff_green_th = c_green_th
+        ful_green_ok = (ful_pct is not None and ful_pct >= c_min_ful) or (ful_pct is None and units >= 20)
+        organic_green_ok = (not c_req_organic) or (units > 0 or video_gmv > 0 or max_real_play >= 500 or ec_med_vw >= 500)
+        tier_rule_applied = f"C店0广告分层(≥{c_green_th}分·履约≥{c_min_ful:.0f}%·需自然流)"
+    else:
+        eff_green_th = b_strong_th if (v6_audited and v6_best_verdict == "CAN_SELL_STRONG") else b_green_th
+        ful_green_ok = (ful_pct is None) or (ful_pct >= b_min_ful)
+        organic_green_ok = True
+        tier_rule_applied = (
+            f"B店投流分层(强实证≥{b_strong_th}分·履约≥{b_min_ful:.0f}%)"
+            if (v6_audited and v6_best_verdict == "CAN_SELL_STRONG")
+            else f"B店投流分层(≥{b_green_th}分·履约≥{b_min_ful:.0f}%)"
+        )
+
+    if videos and (not v6_audited or v6_has_selling_vid) and total_score >= eff_green_th and not red_flags and not is_live_skewed:
+        if not ful_green_ok:
+            warnings.append(
+                f"总分已达标({total_score}≥{eff_green_th})但履约未达{'C店' if is_c_shop else 'B店'}绿灯线({c_min_ful if is_c_shop else b_min_ful:.0f}%)，归入黄灯复核"
+            )
+        elif not organic_green_ok:
+            warnings.append("C店0广告纯自然流模式要求近30天有出单或实拍播放≥500，暂归入黄灯复核")
+
     if red_flags or (videos and total_score < red_th):
         tier = "RED_BLOCK"
         tier_label = "🔴 红灯卡住"
@@ -709,14 +783,28 @@ def score_applicant_v4(item: dict[str, Any], cfg: dict[str, Any] | None = None) 
             recommended_action = f"V6全片检出仅干晃包装/缺物理实证，难跑出投流 ROI；建议拒绝发样（省 ¥{c['unit_sample_cost_rmb']:.1f}）转公开高佣！"
         else:
             recommended_action = f"建议拒绝发样（省下 ¥{c['unit_sample_cost_rmb']:.1f}），改引导走公开高佣/买返样品"
-    elif total_score >= green_th and videos and not is_live_skewed and (not v6_audited or v6_has_selling_vid):
+    elif (
+        total_score >= eff_green_th
+        and videos
+        and not is_live_skewed
+        and ful_green_ok
+        and organic_green_ok
+        and (not v6_audited or v6_has_selling_vid)
+    ):
         tier = "GREEN_PASS"
         tier_label = "🟢 绿灯放行"
-        recommended_action = (
-            "🔥 V6全片验证具备真实物理实证卖货动作 + 数据过关，建议纳入今日预算优先批样，直接给 GMV Max 供血！"
-            if v6_best_verdict == "CAN_SELL_STRONG"
-            else "短视频实拍过硬 + 数据过关，建议纳入今日预算批样，稳定给 GMV Max 供血！"
-        )
+        if is_c_shop:
+            recommended_action = (
+                "🔥 C店自然流优等生（V6强实证+高履约+自带自然流量），建议优先批样放大自然成交！"
+                if v6_best_verdict == "CAN_SELL_STRONG"
+                else "✅ C店自然流达标（V6能卖货+高履约+有出单/播放），建议纳入C店今日寄样预算！"
+            )
+        else:
+            recommended_action = (
+                "🔥 B店GMV Max黄金素材源（V6强实证+履约达标），建议优先批样，靠投流直接放大！"
+                if v6_best_verdict == "CAN_SELL_STRONG"
+                else "✅ B店达标实拍达人（V6能卖货+≥65分+履约达标），建议纳入今日预算稳定给GMV Max供血！"
+            )
     else:
         tier = "YELLOW_REVIEW"
         tier_label = "🟡 待看片/复核" if not videos else ("🟡 干晃观察/复核" if (v6_audited and not v6_has_selling_vid) else "🟡 中间复核")
@@ -726,7 +814,7 @@ def score_applicant_v4(item: dict[str, Any], cfg: dict[str, Any] | None = None) 
             else (
                 "历史带货体量尚可但V6全片审片未见强物理实证动作：请点开右侧9帧全片图核查后再决定是否放行！"
                 if (v6_audited and not v6_has_selling_vid)
-                else "实拍过关的腰部 KOC：若今日样品预算未满，可纳入放量池补足 GMV Max 视频基数！"
+                else "实拍过关的腰部 KOC：若今日样品预算未满，可结合右侧实拍与履约酌情纳入放量池！"
             )
         )
 
@@ -758,6 +846,8 @@ def score_applicant_v4(item: dict[str, Any], cfg: dict[str, Any] | None = None) 
         "total_score": total_score,
         "tier": tier,
         "tier_label": tier_label,
+        "tier_rule_applied": tier_rule_applied,
+        "effective_green_threshold": eff_green_th,
         "recommended_action": recommended_action,
         "breakdown": {
             "d1_video_quality": d1_qual,
@@ -828,6 +918,12 @@ def _summarize_applicants(apps: list[dict[str, Any]], cfg: dict[str, Any], shop_
         "today_approved_count": today_approved,
         "today_rejected_count": today_rejected,
         "daily_cap_per_shop": int(cfg.get("daily_cap_per_shop") or 15),
+        "effective_green_threshold": int(cfg.get("c_green_threshold") or 70) if shop_key == "c_shop" else int(cfg.get("b_green_threshold") or 65),
+        "tier_rule_label": (
+            f"C店0广告分层(≥{int(cfg.get('c_green_threshold') or 70)}分·履约≥{float(cfg.get('c_min_fulfillment_pct') or 90):.0f}%·需自然流)"
+            if shop_key == "c_shop"
+            else f"B店投流分层(≥{int(cfg.get('b_green_threshold') or 65)}分/强实证≥{int(cfg.get('b_strong_green_threshold') or 60)}·履约≥{float(cfg.get('b_min_fulfillment_pct') or 85):.0f}%)"
+        ),
     }
 
 
