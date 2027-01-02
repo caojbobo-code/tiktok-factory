@@ -427,6 +427,24 @@ def is_login_or_session_redirect(expected_url: str, current_url: str, body_text:
     return False
 
 
+def _is_page_closed_error(exc: Exception | str) -> bool:
+    s = str(exc or "").lower()
+    return (
+        "target page, context or browser has been closed" in s
+        or "target closed" in s
+        or "browser has been closed" in s
+        or "page closed" in s
+    )
+
+
+def _page_is_closed(page) -> bool:
+    try:
+        fn = getattr(page, "is_closed", None)
+        return bool(fn()) if callable(fn) else False
+    except Exception:
+        return True
+
+
 def wait_page_ready(
     page,
     *,
@@ -460,6 +478,15 @@ def wait_page_ready(
     has_explicit_target = bool(ready_selector or (ready_text_any and len(ready_text_any) > 0))
 
     while time.time() < deadline:
+        if _page_is_closed(page):
+            return {
+                "ready": False,
+                "captcha": False,
+                "page_closed": True,
+                "reason": "page_closed",
+                "elapsed_ms": int((time.time() - t0) * 1000),
+                "url": "",
+            }
         if has_captcha(page):
             elapsed_ms = int((time.time() - t0) * 1000)
             url_now = ""
@@ -673,6 +700,16 @@ def wait_page_ready(
                     **last_snap,
                 }
         except Exception as exc:
+            if _is_page_closed_error(exc) or _page_is_closed(page):
+                return {
+                    "ready": False,
+                    "captcha": False,
+                    "page_closed": True,
+                    "reason": "page_closed",
+                    "elapsed_ms": int((time.time() - t0) * 1000),
+                    "url": "",
+                    "eval_error": str(exc)[:140],
+                }
             last_snap = {"eval_error": str(exc)[:140]}
 
         try:
@@ -722,10 +759,22 @@ def goto_and_wait_ready(
     """Navigate with generous network tolerance, wait until truly loaded (zero skeleton), retry once on slow network, never retry CAPTCHA."""
     last_res: dict = {"ready": False, "captcha": False, "reason": "not_started"}
     for attempt in range(max(0, int(retries)) + 1):
+        is_final_attempt = attempt >= int(retries)
+        if _page_is_closed(page):
+            return {"ready": False, "captcha": False, "page_closed": True, "reason": "page_closed", "url": ""}
         try:
             page.goto(url, wait_until="domcontentloaded", timeout=int(nav_timeout_ms))
         except Exception as exc:
-            if attempt >= int(retries):
+            if _is_page_closed_error(exc) or _page_is_closed(page):
+                return {
+                    "ready": False,
+                    "captcha": False,
+                    "page_closed": True,
+                    "reason": "page_closed",
+                    "error": str(exc)[:140],
+                    "url": "",
+                }
+            if is_final_attempt:
                 _inline_rsi_log(
                     workflow or "browser_cdp",
                     step,
@@ -744,11 +793,12 @@ def goto_and_wait_ready(
             workflow=workflow,
             step=step,
             expected_url=url,
+            log_rsi=is_final_attempt,
         )
         last_res = res
-        if res.get("ready") or res.get("captcha") or res.get("not_found") or res.get("login_required"):
+        if res.get("ready") or res.get("captcha") or res.get("not_found") or res.get("login_required") or res.get("page_closed"):
             return res
-        if attempt < int(retries):
+        if not is_final_attempt:
             print(f"  [PAGE_READY RETRY] {workflow or 'cdp'} 网页尚未完全加载，冷静等待后重试一次...", flush=True)
             human_pause(3.0, 5.0, page=page)
     return last_res

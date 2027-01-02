@@ -175,6 +175,24 @@ def _send_zalo_multiline(pg, text: str) -> bool:
     return True
 
 
+def _safe_zalo_eval(pg, script: str, default=None):
+    """Evaluate JS on Zalo Web safely: absorb transient navigation destruction & closed-page errors."""
+    try:
+        if hasattr(pg, "is_closed") and pg.is_closed():
+            return default, True
+        return pg.evaluate(script), False
+    except Exception as exc:
+        s = str(exc or "").lower()
+        closed = (
+            "target page, context or browser has been closed" in s
+            or "target closed" in s
+            or "browser has been closed" in s
+        )
+        if closed or "execution context was destroyed" in s or "most likely because of a navigation" in s:
+            return default, closed
+        return default, False
+
+
 def _boot_zalo(p):
     wf31.ensure_zalo_cdp(9225, bring_front=False)
     time.sleep(2.5)
@@ -191,22 +209,41 @@ def _boot_zalo(p):
                 extra.close()
             except Exception:
                 pass
+    reopened = False
     for _ in range(20):
-        pg.wait_for_timeout(1000)
-        bt = pg.evaluate("() => (document.body.innerText || '').slice(0, 1500)") or ""
+        try:
+            pg.wait_for_timeout(1000)
+        except Exception:
+            time.sleep(1.0)
+        bt, was_closed = _safe_zalo_eval(pg, "() => (document.body.innerText || '').slice(0, 1500)", default="")
+        if was_closed:
+            if reopened:
+                break
+            reopened = True
+            z_live = [x for x in ctx.pages if not x.is_closed() and "zalo.me" in (x.url or "")]
+            if z_live:
+                pg = z_live[-1]
+            else:
+                pg = ctx.new_page()
+                pg.goto("https://chat.zalo.me/", wait_until="domcontentloaded", timeout=35000)
+            continue
+        bt = bt or ""
         if "Kích hoạt" in bt or "Activate" in bt:
-            act = pg.locator("button:has-text('Kích hoạt'), div:has-text('Kích hoạt'), span:has-text('Kích hoạt')").last
-            if act.count() > 0:
-                try:
+            try:
+                act = pg.locator("button:has-text('Kích hoạt'), div:has-text('Kích hoạt'), span:has-text('Kích hoạt')").last
+                if act.count() > 0:
                     act.click(force=True)
                     pg.wait_for_timeout(3000)
                     continue
-                except Exception:
-                    pass
-        if pg.locator('[data-id="btn_Main_AddFrd"], .msg-item, [id^="conv-item"]').count() > 0:
-            break
+            except Exception:
+                pass
+        try:
+            if pg.locator('[data-id="btn_Main_AddFrd"], .msg-item, [id^="conv-item"]').count() > 0:
+                break
+        except Exception:
+            continue
     # Ensure 'Tất cả' tab and no stuck filter
-    pg.evaluate("""() => {
+    _safe_zalo_eval(pg, """() => {
       const closeBtn = document.querySelector('.label-filter-preview.mc-selected .close, .filter-preview-v2.mc-selected .close');
       if (closeBtn) closeBtn.click();
       for (const el of document.querySelectorAll('.tab-item')) {
@@ -214,7 +251,10 @@ def _boot_zalo(p):
         if (t.includes('Tất cả') && !(el.className || '').includes('selected')) el.click();
       }
     }""")
-    pg.wait_for_timeout(700)
+    try:
+        pg.wait_for_timeout(700)
+    except Exception:
+        time.sleep(0.7)
     return br, pg
 
 

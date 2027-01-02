@@ -409,7 +409,7 @@ def harvest_affiliate_zalo(
                 home_ready = goto_and_wait_ready(
                     page,
                     "https://affiliate.tiktok.com/connection/creator?shop_region=VN",
-                    ready_text_any=("达人", "查找", "联盟", "Creator"),
+                    ready_text_any=("达人", "查找", "联盟", "Creator", "Affiliate", "Nhà sáng tạo", "Tìm kiếm"),
                     min_text_len=80,
                     nav_timeout_ms=40000,
                     ready_timeout_ms=30000,
@@ -418,6 +418,26 @@ def harvest_affiliate_zalo(
                     workflow="wf3f_affiliate_zalo_harvester",
                     step="affiliate_home_load",
                 )
+                if home_ready.get("page_closed"):
+                    try:
+                        page = ctx.new_page()
+                        page.set_default_timeout(30000)
+                        install_bytedance_blocker(page)
+                        page.set_viewport_size({"width": 1440, "height": 900})
+                        home_ready = goto_and_wait_ready(
+                            page,
+                            "https://affiliate.tiktok.com/connection/creator?shop_region=VN",
+                            ready_text_any=("达人", "查找", "联盟", "Creator", "Affiliate", "Nhà sáng tạo", "Tìm kiếm"),
+                            min_text_len=80,
+                            nav_timeout_ms=40000,
+                            ready_timeout_ms=30000,
+                            settle_ms=2000,
+                            retries=0,
+                            workflow="wf3f_affiliate_zalo_harvester",
+                            step="affiliate_home_load",
+                        )
+                    except Exception:
+                        pass
                 if home_ready.get("captcha") or has_captcha(page):
                     captcha_hit = True
                     st["cooldown_until_ts"] = time.time() + CAPTCHA_COOLDOWN_HOURS * 3600

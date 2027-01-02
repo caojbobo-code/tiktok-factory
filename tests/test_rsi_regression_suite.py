@@ -4139,6 +4139,44 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn("invalid_koc_2", known)
         m_rec.assert_called_once()
 
+    def test_103_rsi_zalo_boot_safe_eval_and_cdp_page_closed_fast_fail(self):
+        """2027-01-02 14:15 RSI Self-Heal (resolves e44bc50461b14e23, 0d7b56fd0097ec5e, 2043799239af6f8b, 59d0031b2de2e5bc):
+        1) gncn_zalo_friends_c_push._safe_zalo_eval absorbs navigation context-destroyed & closed-page errors cleanly.
+        2) cdp_lock.wait_page_ready / goto_and_wait_ready fast-fail on closed pages without 30s timeout or phantom RSI."""
+        from unittest import mock
+        import cdp_lock
+        import gncn_zalo_friends_c_push as zpush
+
+        class _NavDestroyedPage:
+            def is_closed(self): return False
+            def evaluate(self, _s): raise RuntimeError("Page.evaluate: Execution context was destroyed, most likely because of a navigation")
+
+        class _ClosedPage:
+            url = "https://affiliate.tiktok.com/connection/creator?shop_region=VN"
+            def is_closed(self): return True
+            def goto(self, *a, **kw): raise RuntimeError("Page.goto: Target page, context or browser has been closed")
+            def evaluate(self, *a, **kw): raise RuntimeError("Page.evaluate: Target page, context or browser has been closed")
+            def wait_for_timeout(self, _ms): pass
+
+        val1, cl1 = zpush._safe_zalo_eval(_NavDestroyedPage(), "() => 1", default="FALLBACK")
+        self.assertEqual(val1, "FALLBACK")
+        self.assertFalse(cl1)
+
+        val2, cl2 = zpush._safe_zalo_eval(_ClosedPage(), "() => 1", default="FALLBACK")
+        self.assertEqual(val2, "FALLBACK")
+        self.assertTrue(cl2)
+
+        with mock.patch.object(cdp_lock, "_inline_rsi_log") as m_rsi:
+            res_w = cdp_lock.wait_page_ready(_ClosedPage(), timeout_ms=30000, workflow="wf3f_affiliate_zalo_harvester", step="affiliate_home_load")
+            res_g = cdp_lock.goto_and_wait_ready(_ClosedPage(), "https://affiliate.tiktok.com/connection/creator?shop_region=VN", ready_timeout_ms=30000, retries=1, workflow="wf3f_affiliate_zalo_harvester", step="affiliate_home_load")
+        self.assertTrue(res_w.get("page_closed"))
+        self.assertEqual(res_w.get("reason"), "page_closed")
+        self.assertTrue(res_g.get("page_closed"))
+        self.assertFalse(m_rsi.called, "Closed page fast-fail must NOT burn 30s or spam phantom PAGE_LOAD_TIMEOUT RSI!")
+
+        wf3f_src = (ROOT / "workflows" / "wf3f_affiliate_zalo_harvester.py").read_text(encoding="utf-8")
+        self.assertIn('home_ready.get("page_closed")', wf3f_src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
