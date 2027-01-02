@@ -524,16 +524,19 @@ def _send_target_collab_group(
     end_s = str(int(time.time() + INVITATION_EXPIRY_DAYS * 86400))
 
     working = list(creators)
+    all_bad_oids: set[str] = set()
     total_stripped = 0
     last_raw_data: dict[str, Any] = {}
     last_err_resp: dict[str, Any] = {}
 
     for attempt in range(4):
         if not working:
+            conflicted_all = [c for c in creators if c["open_id"] in all_bad_oids]
             return {
                 "ok": False,
                 "sent_cnt": 0,
                 "conflict_cnt": total_stripped,
+                "conflicted_creators": conflicted_all,
                 "quota_exhausted": False,
                 "message": "all_creators_conflicted_or_invalid",
             }
@@ -571,10 +574,12 @@ def _send_target_collab_group(
         tc_id = str(((data.get("target_collaboration") or {}).get("id")) or data.get("id") or "").strip()
         conflict_oids, invalid_oids = _extract_bad_open_ids_from_resp(data)
         bad_oids = conflict_oids | invalid_oids
+        all_bad_oids.update(bad_oids)
 
         # SUCCESS ONLY WHEN A REAL NON-EMPTY target_collaboration.id WAS CREATED!
         if tc_id:
             sent_creators = [c for c in working if c["open_id"] not in bad_oids]
+            conflicted_all = [c for c in creators if c["open_id"] in all_bad_oids]
             return {
                 "ok": True,
                 "invitation_id": tc_id,
@@ -582,6 +587,7 @@ def _send_target_collab_group(
                 "sent_cnt": len(sent_creators),
                 "conflict_cnt": total_stripped + (len(working) - len(sent_creators)),
                 "sent_creators": sent_creators,
+                "conflicted_creators": conflicted_all,
                 "product_ids": [p["id"] for p in products],
                 "quota_exhausted": False,
             }
@@ -609,6 +615,7 @@ def _send_target_collab_group(
         left = _send_target_collab_group(shop, lane, working[:mid], batch_seq=batch_seq, std_comm_pct=std_comm_pct, ads_comm_pct=ads_comm_pct, depth=depth + 1)
         right = _send_target_collab_group(shop, lane, working[mid:], batch_seq=batch_seq + 1000, std_comm_pct=std_comm_pct, ads_comm_pct=ads_comm_pct, depth=depth + 1)
         sent_all = list(left.get("sent_creators") or []) + list(right.get("sent_creators") or [])
+        conf_all = list(left.get("conflicted_creators") or []) + list(right.get("conflicted_creators") or [])
         ids = [x for x in (left.get("invitation_id"), right.get("invitation_id")) if x]
         if sent_all and ids:
             return {
@@ -618,6 +625,7 @@ def _send_target_collab_group(
                 "sent_cnt": len(sent_all),
                 "conflict_cnt": len(creators) - len(sent_all),
                 "sent_creators": sent_all,
+                "conflicted_creators": conf_all,
                 "product_ids": [p["id"] for p in products],
                 "quota_exhausted": bool(left.get("quota_exhausted") or right.get("quota_exhausted")),
             }
@@ -626,10 +634,24 @@ def _send_target_collab_group(
         "ok": False,
         "sent_cnt": 0,
         "conflict_cnt": total_stripped,
+        "conflicted_creators": [c for c in creators if c["open_id"] in all_bad_oids],
         "quota_exhausted": False,
         "code": last_err_resp.get("code"),
         "message": f"{err_msg} raw={raw_s}".strip(),
     }
+
+
+def _persist_conflicted_handles(shop: str, conflicted_creators: list[dict[str, Any]], product_ids: list[str], known_handles: set[str]) -> int:
+    """Persist TikTok-returned conflicted/invalid creators into 30d dedup so future batches
+    NEVER waste 24h invitation-group slots on repeat `conflict=49, sent=1` collisions!"""
+    hs = [str(c.get("username") or "").strip().lstrip("@") for c in (conflicted_creators or []) if str(c.get("username") or "").strip()]
+    if not hs:
+        return 0
+    known_handles.update(h.lower() for h in hs)
+    pid_str = ",".join(product_ids or [])
+    with _FILE_LOCK:
+        outreach_dedup.record_invited_handles(shop, hs, product_id=pid_str, invitation_id="platform_conflict_dedup")
+    return len(hs)
 
 
 def _persist_shop_batch(shop: str, batch_rec: dict[str, Any], handles: list[str], state: dict[str, Any]) -> None:
@@ -1001,6 +1023,14 @@ def run_shop_blitz(
                 print(f"  🛑 [{shop} 额度已用满] 平台返回: {quota_msg} (本轮已成功建联 {sent_this_run} 人 / {groups_created} 组)", flush=True)
                 break
 
+            if res.get("conflicted_creators"):
+                _persist_conflicted_handles(
+                    shop,
+                    list(res.get("conflicted_creators") or []),
+                    list(res.get("product_ids") or [SHOP_SKUS[shop][c] for c in lane["sku_codes"]]),
+                    known_handles,
+                )
+
             sc = list(res.get("sent_creators") or [])
             inv_id_real = str(res.get("invitation_id") or "").strip()
             if res.get("ok") and sc and inv_id_real:
@@ -1084,6 +1114,13 @@ def run_shop_blitz(
                 quota_msg = str(res.get("message") or "")
                 print(f"  🛑 [{shop} 额度已用满] {quota_msg}", flush=True)
                 break
+            if res.get("conflicted_creators"):
+                _persist_conflicted_handles(
+                    shop,
+                    list(res.get("conflicted_creators") or []),
+                    list(res.get("product_ids") or [SHOP_SKUS[shop][c] for c in extra_lane["sku_codes"]]),
+                    known_handles,
+                )
             sc = list(res.get("sent_creators") or [])
             inv_id_real = str(res.get("invitation_id") or "").strip()
             if res.get("ok") and sc and inv_id_real:

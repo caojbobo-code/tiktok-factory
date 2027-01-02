@@ -4103,6 +4103,42 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         for m in ("lblGreenTh", "kGRule", "b_green_threshold", "c_green_threshold"):
             self.assertIn(m, html_src)
 
+    def test_102_wf3j_platform_conflict_dedup_persistence(self):
+        """2027-01-02 RSI Live Fix: WF3J must return & persist TikTok-returned `target_collaboration_conflicts`
+        into 30d dedup so future runs NEVER repeat `sent=1, conflict=49` and burn 24h invitation-group slots!"""
+        from unittest import mock
+        import wf3j_p0_4k_category_outreach_and_im as wf3j
+
+        lane = {"lane_id": "beauty_3pack", "sku_codes": ["#N8", "#06", "#04"]}
+        creators = [
+            {"username": "fresh_koc_1", "open_id": "oid_fresh_1", "propensity_score": 90.0},
+            {"username": "conflicted_old_1", "open_id": "oid_conf_1", "propensity_score": 88.0},
+            {"username": "invalid_koc_2", "open_id": "oid_inv_2", "propensity_score": 80.0},
+        ]
+        fake_resp = {
+            "ok": True,
+            "data": {
+                "target_collaboration": {"id": "7726999999999999999"},
+                "target_collaboration_conflicts": [{"creator_user_open_id": "oid_conf_1"}],
+                "invalid_open_id_list": ["oid_inv_2"],
+            },
+        }
+        with mock.patch.object(wf3j, "_call_shop_api", return_value=fake_resp):
+            res = wf3j._send_target_collab_group("c_shop", lane, creators, batch_seq=1, std_comm_pct=15, ads_comm_pct=0)
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["sent_cnt"], 1)
+        self.assertEqual(res["conflict_cnt"], 2)
+        conf_users = sorted(c["username"] for c in (res.get("conflicted_creators") or []))
+        self.assertEqual(conf_users, ["conflicted_old_1", "invalid_koc_2"])
+
+        known: set[str] = set()
+        with mock.patch.object(wf3j.outreach_dedup, "record_invited_handles") as m_rec:
+            n_saved = wf3j._persist_conflicted_handles("c_shop", res["conflicted_creators"], ["1739316723105105369"], known)
+        self.assertEqual(n_saved, 2)
+        self.assertIn("conflicted_old_1", known)
+        self.assertIn("invalid_koc_2", known)
+        m_rec.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
