@@ -4177,6 +4177,25 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         wf3f_src = (ROOT / "workflows" / "wf3f_affiliate_zalo_harvester.py").read_text(encoding="utf-8")
         self.assertIn('home_ready.get("page_closed")', wf3f_src)
 
+    def test_104_v6_grid16_hd_and_ab_calibration_rules(self):
+        """2027-01-02 Boss A/B Eval Upgrade:
+        1) sample_video_semantic_v6 provides `build_grid16_storyboard` (4x4 HD 16-frame 1440x2560)
+           and attaches `grid16_path` + `mp4_path` (for native audio AI-TTS verification) to Plan-A queue items.
+        2) `_build_v6_audit_prompt` embeds the 3 A/B error-book calibration rules (#11/#14/#19).
+        3) Knowledge base records the 20-video A/B evaluation & error-book in `17_V6审片AB盲测对撞与错题迭代库.md`."""
+        import sample_video_semantic_v6 as v6
+
+        self.assertTrue(callable(getattr(v6, "build_grid16_storyboard", None)))
+        v6_src = (ROOT / "engine" / "sample_video_semantic_v6.py").read_text(encoding="utf-8")
+        for marker in ("def build_grid16_storyboard", "grid16_path", "mp4_path", "2027-01-02 A/B 错题校准"):
+            self.assertIn(marker, v6_src)
+        prompt_txt = v6._build_v6_audit_prompt("01_居家日用_HomeSupplies", {"title": "test", "duration_s": 25.0})
+        self.assertIn("校准①", prompt_txt)
+        self.assertIn("校准②", prompt_txt)
+        self.assertIn("校准③", prompt_txt)
+        kb_ab = ROOT / "knowledge_base" / "17_V6审片AB盲测对撞与错题迭代库.md"
+        self.assertTrue(kb_ab.exists(), "17_V6审片AB盲测对撞与错题迭代库.md must exist")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

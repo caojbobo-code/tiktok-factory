@@ -165,6 +165,64 @@ def probe_mp4_duration_s(mp4_path: Path) -> float:
     return 0.0
 
 
+def build_grid16_storyboard(mp4_path: Path, grid_out: Path, duration_s: float = 0.0) -> bool:
+    """Build a crisp 4x4 (16-frame HD, 1440x2560) full-timeline timestamped storyboard covering 3% -> 97%.
+    Boss 2027-01-02 A/B Eval Upgrade: 4.9x sharper & 1.8x denser than grid9 so 2s rapid proof actions are never missed!"""
+    if grid_out.exists() and grid_out.stat().st_size > 25_000:
+        return True
+    if not mp4_path.exists() or mp4_path.stat().st_size < 15_000:
+        return False
+    dur = float(duration_s or 0) or probe_mp4_duration_s(mp4_path) or 20.0
+    fracs = [0.03 + i * (0.94 / 15.0) for i in range(16)]
+    ts_list = [max(0.1, min(max(0.3, dur - 0.15), dur * f)) for f in fracs]
+
+    tile_w, tile_h = 360, 640
+    canvas = Image.new("RGB", (tile_w * 4, tile_h * 4), (10, 14, 22))
+    draw = ImageDraw.Draw(canvas)
+    try:
+        font = ImageFont.truetype("arialbd.ttf", 22)
+    except Exception:
+        font = ImageFont.load_default()
+
+    ok_tiles = 0
+    with tempfile.TemporaryDirectory(prefix="v6grid16_") as td:
+        for idx, ts in enumerate(ts_list):
+            fp = Path(td) / f"f{idx:02d}.jpg"
+            try:
+                subprocess.run(
+                    [
+                        _FFMPEG_BIN, "-hide_banner", "-loglevel", "error",
+                        "-ss", f"{ts:.2f}", "-i", str(mp4_path),
+                        "-frames:v", "1",
+                        "-vf", f"scale={tile_w}:{tile_h}:force_original_aspect_ratio=increase,crop={tile_w}:{tile_h}",
+                        "-q:v", "3", str(fp),
+                    ],
+                    capture_output=True, timeout=14,
+                )
+            except Exception:
+                continue
+            if fp.exists() and fp.stat().st_size > 1000:
+                try:
+                    im = Image.open(fp).convert("RGB")
+                    r, c = divmod(idx, 4)
+                    x0, y0 = c * tile_w, r * tile_h
+                    canvas.paste(im, (x0, y0))
+                    lbl = f"#{idx+1:02d} {ts:.1f}s"
+                    draw.rectangle([x0 + 6, gy0 := y0 + 6, x0 + 148, gy0 + 30], fill=(0, 0, 0))
+                    draw.text((x0 + 12, y0 + 9), lbl, fill=(255, 235, 59), font=font)
+                    ok_tiles += 1
+                except Exception:
+                    pass
+
+    if ok_tiles < 8:
+        return False
+    grid_out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = grid_out.with_suffix(".jpg.tmp")
+    canvas.save(tmp, format="JPEG", quality=86, optimize=True)
+    tmp.replace(grid_out)
+    return True
+
+
 def build_grid9_storyboard(mp4_path: Path, grid_out: Path, duration_s: float = 0.0) -> bool:
     """Build a crisp 3x3 (9-frame) full-timeline timestamped storyboard covering 4% -> 95% of the video."""
     if grid_out.exists() and grid_out.stat().st_size > 12_000:
@@ -292,6 +350,10 @@ def _build_v6_audit_prompt(cat_slug: str, meta: dict[str, Any]) -> str:
   * 尤其警惕「只拿未拆封包装干晃 + 机器AI配音硬吹便宜/留香/好用」——这类视频哪怕时长40秒、画面亮、手在动，也绝对属于「干晃包装·难卖货 (WEAK_BOX_WAVER)」！
 - 坚决拒样硬伤（CANNOT_SELL_TRAP，0容忍）：
   * 电商商品页/秒杀录屏、静态图文轮播、直播录像切片（带促销大字框/倒计时/喊"3 2 1 ghim deal"）、盗搬画中画、AI生成伪造画面、90度横屏/旋转、画面正中被巨幅促销白卡/价签贴死、或全程不见商品（无关自拍/风景/盆栽）。
+- 【2027-01-02 A/B 错题校准 3 条边界铁律】：
+  * 校准①（大尺寸家居/纺品不误杀）：隔尿垫/床单/整箱囤货若真人戴麦出镜、双手撑满整件做人体比例尺并近景展示正反材质细节，可判 `CAN_SELL_OK`（32–38分），但缺倒水/承重等核心实测不得升 `CAN_SELL_STRONG`；
+  * 校准②（私密贴身耗材不误杀）：护垫/卫生巾/私护贴等不宜当镜上身的商品，只要真撕独立密封袋+展开露出核心药芯/结构+撕背胶展示柔软度，且画面干净+真人口播，可判 `CAN_SELL_OK`（31–35分）；
+  * 校准③（严卡光脚/脏乱极糙摆拍）：灰暗地面露光脚/毛腿、杂乱敷衍且仅有1-2秒象征性摆放动作的低质土拍，封顶 `WEAK_BOX_WAVER`（≤28分），绝不判 `CAN_SELL_OK`！
 
 {cat_ctx}
 
@@ -764,6 +826,8 @@ def audit_applicant_videos_v6(
             res["has_grid9"] = has_g9
         elif eff_provider == "agent_only":
             _extract_missing_full_asr_gpu([(mp4_p, v)])
+            grid16_p = mp4_p.with_name(f"{mp4_p.stem}_grid16.jpg")
+            build_grid16_storyboard(mp4_p, grid16_p, duration_s=float(v.get("duration_s") or 0))
             pending_new.append({
                 "shop_key": shop_key,
                 "handle": handle,
@@ -771,6 +835,8 @@ def audit_applicant_videos_v6(
                 "file_sig": file_sig,
                 "cat_slug": cat_slug,
                 "grid9_path": str(grid_p.resolve()),
+                "grid16_path": str(grid16_p.resolve()) if grid16_p.exists() else str(grid_p.resolve()),
+                "mp4_path": str(mp4_p.resolve()),
                 "duration_s": float(v.get("duration_s") or 0),
                 "play_cnt": int(v.get("play_cnt") or 0),
                 "requested_sku": str(applicant.get("requested_product_title") or ""),
@@ -796,6 +862,8 @@ def audit_applicant_videos_v6(
             )
             if not res.get("ok"):
                 _extract_missing_full_asr_gpu([(mp4_p, v)])
+                grid16_p = mp4_p.with_name(f"{mp4_p.stem}_grid16.jpg")
+                build_grid16_storyboard(mp4_p, grid16_p, duration_s=float(v.get("duration_s") or 0))
                 pending_new.append({
                     "shop_key": shop_key,
                     "handle": handle,
@@ -803,6 +871,8 @@ def audit_applicant_videos_v6(
                     "file_sig": file_sig,
                     "cat_slug": cat_slug,
                     "grid9_path": str(grid_p.resolve()),
+                    "grid16_path": str(grid16_p.resolve()) if grid16_p.exists() else str(grid_p.resolve()),
+                    "mp4_path": str(mp4_p.resolve()),
                     "duration_s": float(v.get("duration_s") or 0),
                     "play_cnt": int(v.get("play_cnt") or 0),
                     "requested_sku": str(applicant.get("requested_product_title") or ""),
@@ -936,10 +1006,21 @@ def enrich_and_rescore_shop_v6(
     pending_for_agent: list[dict[str, Any]] = []
 
     if eff_provider == "agent_only" or gcfg is None:
-        # Plan A (0 external API calls!): Queue all uncached videos cleanly for Antigravity Vision Agents
+        # Plan A (0 external API calls!): Render 4x4 HD 16-frame grids in parallel & queue cleanly for Antigravity Vision Agents
+        def _prep_g16(job_tuple):
+            _, _, _, _mp4, _, _, _, _meta, _ = job_tuple
+            _g16 = _mp4.with_name(f"{_mp4.stem}_grid16.jpg")
+            build_grid16_storyboard(_mp4, _g16, duration_s=float(_meta.get("duration_s") or 0))
+            return _g16
+
+        if uncached_jobs:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=min(6, len(uncached_jobs))) as _gpool:
+                list(_gpool.map(_prep_g16, uncached_jobs))
+
         for j in uncached_jobs:
             ai, vi, ck, mp4_p, grid_p, grid_url, cat_slug, meta, v = j
             a = apps[ai]
+            grid16_p = mp4_p.with_name(f"{mp4_p.stem}_grid16.jpg")
             pending_for_agent.append({
                 "shop_key": shop_key,
                 "handle": str(a.get("handle") or "").strip().lstrip("@").lower(),
@@ -947,6 +1028,8 @@ def enrich_and_rescore_shop_v6(
                 "file_sig": f"{mp4_p.stat().st_size}",
                 "cat_slug": cat_slug,
                 "grid9_path": str(grid_p.resolve()),
+                "grid16_path": str(grid16_p.resolve()) if grid16_p.exists() else str(grid_p.resolve()),
+                "mp4_path": str(mp4_p.resolve()),
                 "duration_s": float(meta.get("duration_s") or 0),
                 "play_cnt": int(v.get("play_cnt") or 0),
                 "requested_sku": str(meta.get("requested_product_title") or ""),
@@ -994,6 +1077,8 @@ def enrich_and_rescore_shop_v6(
                     if res.get("quota_exhausted"):
                         quota_exhausted_hit = True
                     a = apps[ai]
+                    grid16_p = mp4_p.with_name(f"{mp4_p.stem}_grid16.jpg")
+                    build_grid16_storyboard(mp4_p, grid16_p, duration_s=float(meta.get("duration_s") or 0))
                     pending_for_agent.append({
                         "shop_key": shop_key,
                         "handle": str(a.get("handle") or "").strip().lstrip("@").lower(),
@@ -1001,6 +1086,8 @@ def enrich_and_rescore_shop_v6(
                         "file_sig": f"{mp4_p.stat().st_size}",
                         "cat_slug": cat_slug,
                         "grid9_path": str(grid_p.resolve()),
+                        "grid16_path": str(grid16_p.resolve()) if grid16_p.exists() else str(grid_p.resolve()),
+                        "mp4_path": str(mp4_p.resolve()),
                         "duration_s": float(meta.get("duration_s") or 0),
                         "play_cnt": int(v.get("play_cnt") or 0),
                         "requested_sku": str(meta.get("requested_product_title") or ""),
