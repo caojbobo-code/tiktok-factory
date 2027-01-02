@@ -377,6 +377,62 @@ let PENDING_ACTION = null; // {kind: 'approve'|'reject', handles: [...]}
 let POLL_TIMER = null;
 let WAS_SYNCING = false;
 let OUTCOME_DATA = null;
+let FOLLOWUP_DATA = null;
+
+async function runFollowupNow(btn) {
+  if (!confirm("立即执行一次：刷新交片状态 → 对寄样满7天未发视频的达人发越语催片私信 → 满14天仍未发的拉进白嫖黑名单？")) return;
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ 催片中（约1-3分钟）..."; }
+  try {
+    const r = await fetch("/api/sample_audit/followup/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).then(x => x.json());
+    showToast(r.ok ? `✅ ${r.message}` : `❌ ${r.error || '启动失败'}`, r.ok ? "ok" : "err", 6000);
+    setTimeout(() => loadOutcomes(false), 90000);
+  } finally {
+    if (btn) setTimeout(() => { btn.disabled = false; btn.textContent = "📬 立即催片一次"; }, 90000);
+  }
+}
+
+function renderFollowupSection(rowStyle, thStyle) {
+  const f = FOLLOWUP_DATA;
+  if (!f || !f.ok) return "";
+  const shopName = CURRENT_SHOP === "c_shop" ? "C店" : "B店";
+  const skus = (f.sku_summary || []).filter(x => x.shop_key === CURRENT_SHOP);
+  const weeks = (f.week_cohorts || []).filter(x => x.shop_key === CURRENT_SHOP);
+  const ghosts = (f.ghost_list || []).filter(x => x.shop === CURRENT_SHOP);
+  const waits = (f.await_ship_list || []).filter(x => x.shop === CURRENT_SHOP);
+  const lr = f.followup_last_run || {};
+  const skuRows = skus.map(s => `<tr>
+    <td style="${rowStyle};font-weight:700;color:#f8fafc">${esc(s.sku)}</td>
+    <td style="${rowStyle}">${s.approved}</td><td style="${rowStyle};color:${s.awaiting_ship>0?'#fbbf24':'#cbd5e1'}">${s.awaiting_ship}</td>
+    <td style="${rowStyle}">${s.shipped}</td><td style="${rowStyle}">${s.due_7d}</td><td style="${rowStyle}">${s.posted}</td>
+    <td style="${rowStyle};font-weight:800;color:${s.post_rate_pct==null?'#94a3b8':(s.post_rate_pct>=60?'#34d399':(s.post_rate_pct>=40?'#fbbf24':'#f87171'))}">${s.post_rate_pct==null?'--':s.post_rate_pct+'%'}</td>
+    <td style="${rowStyle}">${s.converting_creators}</td><td style="${rowStyle}">${s.orders}单 / ${fmtVnd(s.gmv_vnd)}</td>
+    <td style="${rowStyle}">${CURRENT_SHOP==='b_shop' && s.ad_cost_vnd>0 ? Number(s.ad_roi).toFixed(2) : '--'}</td>
+    <td style="${rowStyle};color:${s.ghosted>0?'#f87171':'#cbd5e1'}">${s.ghosted}</td>
+    <td style="${rowStyle};font-weight:700">${esc(s.advice)}</td></tr>`).join("");
+  const weekRows = weeks.map(w => `<tr><td style="${rowStyle};font-weight:700">${esc(w.week)}</td><td style="${rowStyle}">${w.approved}</td><td style="${rowStyle}">${w.posted} (${w.post_rate_pct}%)</td><td style="${rowStyle}">${w.converting_creators}</td><td style="${rowStyle}">${w.orders}单 / ${fmtVnd(w.gmv_vnd)}</td><td style="${rowStyle}">${w.ghosted}</td></tr>`).join("");
+  return `
+    <div style="background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div>
+        <div style="font-size:13.5px;font-weight:800;color:#fde68a">📬 交片追踪（${shopName}）：满7天自动催片（最多2次）· 满14天未发自动拉黑（审样台永久红灯）</div>
+        <div style="font-size:12px;color:#94a3b8;margin-top:4px">待催片 ${f.nudge_due ?? 0} 人 · 待拉黑 ${f.ghost_due ?? 0} 人 · <b style="color:${waits.length?'#fbbf24':'#94a3b8'}">审过超2天未发货 ${waits.length} 人</b> · 白嫖黑名单 ${ghosts.length} 人 · 上次执行：${esc(lr.ts_vn || '未执行')}${lr.ts_vn ? `（催 ${lr.nudged||0} 人 / 拉黑 ${lr.ghost_new_blacklisted||0} 人）` : ''}</div>
+        ${waits.length ? `<div style="font-size:11.5px;color:#fbbf24;margin-top:4px">⚠️ 待发货：${waits.slice(0,12).map(w => '@'+esc(w.handle)+'('+esc(w.sku)+'·'+w.days+'天)').join('、')}${waits.length>12?' …':''}</div>` : ''}
+      </div>
+      <button class="btn" onclick="runFollowupNow(this)">📬 立即催片一次</button>
+    </div>
+    <div style="background:#0f172a;border:1px solid #334155;border-radius:12px;overflow-x:auto">
+      <div style="padding:10px 14px;font-weight:700;font-size:13px;color:#f8fafc;border-bottom:1px solid #1e293b">三、每周审样复盘 · 按 SKU（出片率 = 寄样满7天的人里已发视频的比例）</div>
+      <table style="width:100%;border-collapse:collapse"><thead><tr>
+        <th style="${thStyle}">SKU</th><th style="${thStyle}">放样</th><th style="${thStyle}">待发货</th><th style="${thStyle}">已发货</th><th style="${thStyle}">满7天</th><th style="${thStyle}">已出片</th>
+        <th style="${thStyle}">出片率</th><th style="${thStyle}">出单达人</th><th style="${thStyle}">总单/GMV</th><th style="${thStyle}">投流ROI</th><th style="${thStyle}">白嫖</th><th style="${thStyle}">建议</th>
+      </tr></thead><tbody>${skuRows || `<tr><td colspan="12" style="padding:16px;text-align:center;color:#94a3b8">暂无数据</td></tr>`}</tbody></table>
+    </div>
+    <div style="background:#0f172a;border:1px solid #334155;border-radius:12px;overflow-x:auto">
+      <div style="padding:10px 14px;font-weight:700;font-size:13px;color:#f8fafc;border-bottom:1px solid #1e293b">四、按放样周次：每周那批人后来发没发、卖没卖</div>
+      <table style="width:100%;border-collapse:collapse"><thead><tr>
+        <th style="${thStyle}">放样周</th><th style="${thStyle}">放样</th><th style="${thStyle}">出片(率)</th><th style="${thStyle}">出单达人</th><th style="${thStyle}">总单/GMV</th><th style="${thStyle}">白嫖</th>
+      </tr></thead><tbody>${weekRows || `<tr><td colspan="6" style="padding:16px;text-align:center;color:#94a3b8">暂无数据</td></tr>`}</tbody></table>
+    </div>`;
+}
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
@@ -470,6 +526,7 @@ async function loadOutcomes(forceRefresh = false, btn = null) {
     const qShop = CURRENT_SHOP || "b_shop";
     r = await fetch(`/api/sample_audit/outcomes?shop=${qShop}`).then(x => x.json());
     OUTCOME_DATA = r;
+    try { FOLLOWUP_DATA = await fetch("/api/sample_audit/followup").then(x => x.json()); } catch (_e) { FOLLOWUP_DATA = null; }
     const tOut = document.getElementById("tOut");
     if (tOut && r && r.kpi) tOut.textContent = r.kpi.tracked_creators ?? 0;
     if (CURRENT_TAB === "OUTCOMES") renderOutcomes();
@@ -545,6 +602,8 @@ function renderOutcomes() {
       <div style="font-size:13px;font-weight:700;color:#ddd6fe;margin-bottom:6px">🧠 V5 打分标准动态校准反哺（以结果论）</div>
       ${notes.map(n => `<div style="font-size:12.5px;color:#cbd5e1;margin:4px 0">${esc(n)}</div>`).join("")}
     </div>
+
+    ${renderFollowupSection(rowStyle, thStyle)}
 
     <div style="background:#0f172a;border:1px solid #334155;border-radius:12px;overflow-x:auto">
       <div style="padding:10px 14px;font-weight:700;font-size:13px;color:#f8fafc;border-bottom:1px solid #1e293b">一、按 V5 评分分档 & 视觉结论 实盘结果对照</div>

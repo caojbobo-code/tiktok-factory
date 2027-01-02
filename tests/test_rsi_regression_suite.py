@@ -4209,6 +4209,66 @@ class TestVideoFactoryAndHalfCardQA(unittest.TestCase):
         self.assertIn('"skipped_no_application_id": skipped_no_id[:50]', sa_src)
         self.assertIn("max_workers=min(12, max(1, len(tasks)))", sa_src)
 
+    def test_106_sample_followup_nudge_ghost_blacklist_and_weekly_sku_review(self):
+        """2027-01-02 Boss: 交片追踪（7天自动催片 + 14天白嫖黑名单永久红灯）+ 每周按 SKU 审样复盘表."""
+        from datetime import datetime, timedelta
+        from unittest import mock
+        import sample_followup_engine as sfe
+        import sample_audit_v4 as sa
+
+        today_d = datetime.now(sfe.VN_TZ).date()
+        d_str = lambda delta: (today_d - timedelta(days=delta)).strftime("%Y-%m-%d 10:00:00 GMT+7")
+
+        # 1) C-shop nudge copy strictly zero forbidden words (L0 zero-ads / zero Kim Cát)
+        for n_no in (1, 2):
+            c_txt = sfe.build_nudge_text("c_shop", "test_koc", "#06 透灰高颅顶魔力梳 (C店)", n_no, 9)
+            b_txt = sfe.build_nudge_text("b_shop", "test_koc", "#06 透灰高颅顶魔力梳", n_no, 9)
+            for bad in sfe.C_SHOP_FORBIDDEN_WORDS:
+                self.assertNotIn(bad, c_txt.lower())
+            self.assertIn("@test_koc", b_txt)
+
+        # 2) plan_followups classifies 7d nudge, 3d gap, 14d ghost, posted, and >2d awaiting-shipment
+        recs = [
+            {"cohort_key": "b_shop:k1:1", "shop_key": "b_shop", "handle": "k1", "handle_lower": "k1", "creator_open_id": "oid1",
+             "product_title": "#06 魔力梳", "sample_status": "SHIPPED", "approved_at_vn": d_str(8), "posted_videos_count": 0},
+            {"cohort_key": "b_shop:k2:1", "shop_key": "b_shop", "handle": "k2", "handle_lower": "k2", "creator_open_id": "oid2",
+             "product_title": "#07 削皮刀", "sample_status": "CONTENT_PENDING", "approved_at_vn": d_str(15), "posted_videos_count": 0},
+            {"cohort_key": "c_shop:k3:1", "shop_key": "c_shop", "handle": "k3", "handle_lower": "k3", "creator_open_id": "oid3",
+             "product_title": "#04 涂抹扑", "sample_status": "SHIPPED", "approved_at_vn": d_str(9), "posted_videos_count": 1},
+            {"cohort_key": "c_shop:k4:1", "shop_key": "c_shop", "handle": "k4", "handle_lower": "k4", "creator_open_id": "oid4",
+             "product_title": "#14 缝隙刷", "sample_status": "AWAITING_SHIPMENT", "approved_at_vn": d_str(3), "posted_videos_count": 0},
+        ]
+        plan = sfe.plan_followups(recs, {"records": {}})
+        self.assertEqual([x["handle"] for x in plan["nudge"]], ["k1"])
+        self.assertEqual([x["handle"] for x in plan["ghost"]], ["k2"])
+        self.assertEqual([x["handle"] for x in plan["posted"]], ["k3"])
+        self.assertEqual([x["handle"] for x in plan["await_ship"]], ["k4"])
+
+        # Same-day or <3d gap suppresses duplicate nudge
+        plan2 = sfe.plan_followups(recs, {"records": {"b_shop:k1:1": {"nudges_sent": 1, "last_nudge_date": d_str(1)[:10]}}})
+        self.assertEqual(plan2["nudge"], [])
+
+        # 3) Ghost blacklist enforces permanent RED_BLOCK in sample_audit_v4.score_applicant_v4
+        fake_ghost = {"handle": "ghost_koc", "reason": "寄样 15 天未交片（已催 2 次）", "blacklisted_at_vn": "2027-01-02 10:00:00 GMT+7"}
+        with mock.patch.object(sfe, "is_ghost_creator", return_value=fake_ghost):
+            scored = sa.score_applicant_v4({
+                "shop_key": "b_shop", "handle": "ghost_koc", "fulfillment_rate_pct": 95.0,
+                "units_sold": 100, "video_gmv_vnd": 20_000_000, "total_gmv_vnd": 20_000_000,
+                "videos": [{"item_id": "v1", "play_cnt": 5000, "v6_audit": {"ok": True, "sellability_verdict": "CAN_SELL_STRONG", "v6_score_50": 46}}],
+            })
+        self.assertEqual(scored["tier"], "RED_BLOCK")
+        self.assertTrue(any("白嫖黑名单" in f for f in scored["red_flags"]))
+
+        # 4) SKU weekly summary + web routes & UI wiring
+        sku_rows = sfe.compute_sku_summary(recs)
+        self.assertTrue(len(sku_rows) >= 3)
+        app_src = (ROOT / "web" / "app.py").read_text(encoding="utf-8")
+        html_src = (ROOT / "web" / "sample_audit.html").read_text(encoding="utf-8")
+        self.assertIn('"/api/sample_audit/followup"', app_src)
+        self.assertIn('"/api/sample_audit/followup/run"', app_src)
+        self.assertIn("function renderFollowupSection", html_src)
+        self.assertIn("function runFollowupNow", html_src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

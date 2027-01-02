@@ -1103,6 +1103,13 @@ class FactoryHandler(BaseHTTPRequestHandler):
                 shop_k = "all"
             self._send_json(sot.get_outcome_report(shop_k))
             return
+        if path == "/api/sample_audit/followup":
+            sfe = _load_cached_mod("sample_followup_engine", ENGINE_DIR / "sample_followup_engine.py")
+            try:
+                self._send_json({"ok": True, **sfe.get_followup_panel()})
+            except Exception as exc:
+                self._send_json({"ok": False, "error": str(exc)[:200]}, 500)
+            return
         if path.startswith("/api/sample_audit/media/"):
             sa = _load_cached_mod("sample_audit_v4", ENGINE_DIR / "sample_audit_v4.py")
             rel = unquote(path[len("/api/sample_audit/media/"):]).strip("/")
@@ -1314,6 +1321,13 @@ class FactoryHandler(BaseHTTPRequestHandler):
             days = max(7, min(90, int(body.get("days") or 30)))
             res = sot.refresh_outcomes(shop_scope=shop_k, days=days, include_backfill=True)
             self._send_json(res, 200 if res.get("ok") else 500)
+            return
+
+        if path == "/api/sample_audit/followup/run":
+            sfe = _load_cached_mod("sample_followup_engine", ENGINE_DIR / "sample_followup_engine.py")
+            import threading as _th
+            _th.Thread(target=lambda: sfe.run_daily_followup("both", dry_run=False, refresh=True), daemon=True).start()
+            self._send_json({"ok": True, "started": True, "message": "已后台启动：刷新交片状态 → 催片 → 14天未交片拉黑（约1-3分钟）"})
             return
 
         if path == "/api/sample_audit/deep_one":

@@ -713,6 +713,15 @@ def score_applicant_v4(item: dict[str, Any], cfg: dict[str, Any] | None = None) 
     if screen_rec_cnt >= 1:
         red_flags.append(f"命中录屏红线（检出 {screen_rec_cnt} 条秒杀/商品页录屏视频，按第一生产力铁律严禁放行！）")
 
+    # Boss 2027-01-02: 寄样 14 天未交片的白嫖达人进黑名单 -> 永久红灯，不再放样
+    try:
+        import sample_followup_engine as _sfe
+        _ghost = _sfe.is_ghost_creator(shop_k, str(item.get("handle") or ""))
+    except Exception:
+        _ghost = None
+    if _ghost:
+        red_flags.append(f"👻 白嫖黑名单：{_ghost.get('reason') or '历史寄样超14天未交片'}（{str(_ghost.get('blacklisted_at_vn') or '')[:10]} 拉黑），不再放样")
+
     if v6_audited:
         if v6_all_trap_vids:
             red_flags.append(

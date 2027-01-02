@@ -842,6 +842,10 @@ def refresh_outcomes(shop_scope: str = "both", days: int = 30, include_backfill:
                     rec["fulfillment_status"] = str(best_s.get("fulfillment_status") or "")
                     if best_s.get("order_id"):
                         rec["order_id"] = str(best_s["order_id"])
+                    if not rec.get("creator_open_id"):
+                        _oid = str(((best_s.get("creator") or {}).get("creator_open_id")) or ((best_s.get("creator") or {}).get("open_id")) or "")
+                        if _oid:
+                            rec["creator_open_id"] = _oid
                     if not rec.get("product_id"):
                         pid_found = str((best_s.get("product") or {}).get("id") or "")
                         if pid_found:
