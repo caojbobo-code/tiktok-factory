@@ -463,3 +463,176 @@ def render_native_asmr_video(
     a3 = build_first3s_3fps_sheet(final_mp4, ref_jpg, truth, audit_dir / f"{vid_id}_first3s_9f.jpg")
     a1 = r3.build_1fps_grid(final_mp4, tot_dur, audit_dir / f"{vid_id}_1fps.jpg")
     return {**meta, "mp4": str(final_mp4), "audit_6f": str(a6), "audit_3s": str(a3), "audit_1fps": str(a1)}
+
+
+def render_asmr_hook_plus_voice_video(
+    *,
+    sku: str,
+    vid_id: str,
+    persona_id: str,
+    title_vi: str,
+    hook_raw_clip: tuple[Path, float, float],  # (raw_muse_mp4_with_foley, start_s, dur_s ~2.6s)
+    hook_price_tag: str | None,
+    hook_subtitle: str | None,
+    voice_beats: list[dict],  # Beat 2 (t=2.6..8.5s instant result flip) + Beat 3 (t=8.5..16s proof + value packshot)
+    audit_dir: Path,
+    bgm_mood: str = "none",
+    bgm_used_counts: dict[str, int] | None = None,
+) -> dict[str, Any]:
+    """V3.5 Flagship Fusion Framework (`F8_ASMR_HOOK_VOICE`):
+    - Beat 1 (0..2.6s): 100% PURE REAL PHYSICAL ASMR FOLEY (ZERO noisy TTS! captures F6's #1 22.7%-36.1% 2s thumbstop!)
+    - Beat 2 (2.6..8.5s): Sharp visual progression / instant result flip + conversational Vietnamese dry voice!
+    - Beat 3 (8.5..16.5s): 1:1 quality proof + -50% combo value packshot (fixes the 2s->6s cliff drop, avg_shot ~4.8-5.5s!).
+    """
+    pending_dir = VAULT_ROOT / "04_pending_review" / sku
+    pending_dir.mkdir(parents=True, exist_ok=True)
+    work_dir = pending_dir / f"_work_{vid_id}"
+    work_dir.mkdir(parents=True, exist_ok=True)
+    aud_dir = pending_dir / "_audio_cache" / vid_id
+    aud_dir.mkdir(parents=True, exist_ok=True)
+
+    seg_files: list[Path] = []
+    tot_dur = 0.0
+    total_shots = 0
+
+    # --- BEAT 1: Pure Physical ASMR Hook (0..~2.6s) ---
+    h_path, h_start, h_dur = hook_raw_clip
+    assert h_path.exists(), f"Missing ASMR hook raw clip: {h_path}"
+    probe = subprocess.run([FFMPEG, "-hide_banner", "-i", str(h_path)], capture_output=True, text=True)
+    has_audio = "Audio:" in probe.stderr
+    vf = f"scale={OUT_W}:{OUT_H}:force_original_aspect_ratio=increase,crop={OUT_W}:{OUT_H},fps={OUT_FPS},format=yuv420p"
+    h_raw = work_dir / "hook_raw.mp4"
+    if has_audio:
+        subprocess.run([
+            FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+            "-ss", f"{h_start:.3f}", "-t", f"{h_dur:.3f}", "-i", str(h_path),
+            "-vf", vf,
+            "-af", "highpass=f=70,dynaudnorm=f=120:g=13:p=0.90,loudnorm=I=-15:TP=-1.5:LRA=8,aresample=44100",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "18",
+            "-c:a", "aac", "-b:a", "128k", "-ac", "2", "-ar", "44100",
+            str(h_raw),
+        ], check=True)
+    else:
+        subprocess.run([
+            FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+            "-ss", f"{h_start:.3f}", "-t", f"{h_dur:.3f}", "-i", str(h_path),
+            "-f", "lavfi", "-t", f"{h_dur:.3f}", "-i", "anullsrc=r=44100:cl=stereo",
+            "-vf", vf, "-map", "0:v:0", "-map", "1:a:0",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "18",
+            "-c:a", "aac", "-b:a", "128k", "-ac", "2", "-ar", "44100",
+            "-shortest", str(h_raw),
+        ], check=True)
+
+    seg1 = work_dir / "seg_1_asmr.mp4"
+    if hook_price_tag or hook_subtitle:
+        pp = work_dir / "b1_hook_ov.png"
+        make_native_tiktok_overlay_png(pp, price_tag=hook_price_tag, subtitle_text=hook_subtitle)
+        subprocess.run([
+            FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+            "-i", str(h_raw), "-loop", "1", "-t", f"{h_dur:.3f}", "-i", str(pp),
+            "-filter_complex", f"[0:v]fps={OUT_FPS}[v0];[v0][1:v]overlay=0:0:format=auto,format=yuv420p[vout]",
+            "-map", "[vout]", "-map", "0:a",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "18",
+            "-c:a", "copy", "-t", f"{h_dur:.3f}", str(seg1),
+        ], check=True)
+    else:
+        shutil.copy2(h_raw, seg1)
+    seg_files.append(seg1)
+    tot_dur += h_dur
+    total_shots += 1
+
+    # --- BEATS 2..N: Instant Payoff + Conversational Vietnamese Voice ---
+    persona = resolve_voice_persona({"persona_id": persona_id})
+    voice_eng = ""
+    for item in voice_beats:
+        b = item["beat"]
+        wp = aud_dir / f"beat_{b}.wav"
+        dur, eng = r3.synth_fit_beat(
+            item["spoken_vi"],
+            persona,
+            wp,
+            item["max_dur"],
+            is_hook=False,
+            rhythm=item.get("rhythm", "FAST"),
+        )
+        voice_eng = eng
+        tot_dur += dur
+
+        vtrack = work_dir / f"vtrack_{b}.mp4"
+        rlogs = r3.build_realtime_relay(item["clips"], dur, vtrack, work_dir, f"b{b}")
+        total_shots += len(rlogs)
+
+        ov_specs = item.get("overlays") or []
+        cmd = [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(vtrack)]
+        pngs = []
+        for o_idx, (t0, t1, sub_txt, p_tag) in enumerate(ov_specs, 1):
+            if not sub_txt and not p_tag:
+                continue
+            t1_eff = min(t1, dur)
+            pp = work_dir / f"b{b}_ov{o_idx}.png"
+            make_native_tiktok_overlay_png(pp, price_tag=p_tag, subtitle_text=sub_txt)
+            pngs.append((t0, t1_eff, pp))
+            cmd.extend(["-loop", "1", "-t", f"{dur:.3f}", "-i", str(pp)])
+
+        wav_idx = 1 + len(pngs)
+        cmd.extend(["-i", str(wp)])
+        fc = [f"[0:v]fps={OUT_FPS}[v0]"]
+        cur = "[v0]"
+        for o_idx, (t0, t1_eff, _) in enumerate(pngs, 1):
+            nxt = f"[v{o_idx}]"
+            fc.append(f"{cur}[{o_idx}:v]overlay=0:0:enable='between(t,{t0:.3f},{t1_eff:.3f})':format=auto{nxt}")
+            cur = nxt
+        fc.append(f"{cur}format=yuv420p[vout]")
+        fc.append(f"[{wav_idx}:a]aformat=channel_layouts=stereo:sample_rates=44100,apad=whole_dur={dur:.3f},atrim=0:{dur:.3f}[aout]")
+
+        seg_out = work_dir / f"seg_{b}.mp4"
+        cmd.extend([
+            "-filter_complex", ";".join(fc),
+            "-map", "[vout]", "-map", "[aout]",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "18",
+            "-c:a", "aac", "-b:a", "128k", "-ac", "2", "-ar", "44100",
+            "-t", f"{dur:.3f}", str(seg_out),
+        ])
+        subprocess.run(cmd, check=True)
+        seg_files.append(seg_out)
+
+    concat_txt = work_dir / "concat.txt"
+    concat_txt.write_text("\n".join(f"file '{p.as_posix()}'" for p in seg_files), encoding="utf-8")
+    joined = work_dir / f"{vid_id}_joined.mp4"
+    subprocess.run([
+        FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+        "-f", "concat", "-safe", "0", "-i", str(concat_txt),
+        "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "128k", "-ac", "2", "-ar", "44100",
+        "-map_metadata", "-1", "-movflags", "+faststart", str(joined),
+    ], check=True)
+
+    final_mp4 = pending_dir / f"{vid_id}.mp4"
+    bgm_info = normalize_dry_voice_mp4(joined, final_mp4, voice_lufs=-14.0)
+    bgm_info["mode"] = "asmr_hook_2.6s_plus_dry_vn_voice"
+
+    meta = {
+        "video_id": vid_id,
+        "sku": sku,
+        "framework": "V35_F8_ASMR_HOOK_VOICE",
+        "template": "vn_v35_asmr_hook_voice",
+        "total_dur_sec": round(tot_dur, 2),
+        "shot_count": total_shots,
+        "avg_shot_sec": round(tot_dur / max(1, total_shots), 2),
+        "voice_id": f"asmr_hook+{voice_eng}",
+        "bgm": bgm_info,
+        "title_vi": title_vi,
+        "zero_hard_ad_pill": True,
+        "zero_dark_ad_box": True,
+        "zero_plastic_face": True,
+        "rendered_at_vn": datetime.now(VN_TZ).strftime("%Y-%m-%d %H:%M:%S GMT+7"),
+    }
+    final_mp4.with_suffix(".json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    truth = load_truth(sku)
+    ref_jpg = Path(truth["ref_jpg"])
+    audit_dir.mkdir(parents=True, exist_ok=True)
+    a6 = build_audit_sheet_for_video(final_mp4, ref_jpg, truth, audit_dir / f"{vid_id}_audit_6f.jpg")
+    a3 = build_first3s_3fps_sheet(final_mp4, ref_jpg, truth, audit_dir / f"{vid_id}_first3s_9f.jpg")
+    a1 = r3.build_1fps_grid(final_mp4, tot_dur, audit_dir / f"{vid_id}_1fps.jpg")
+    return {**meta, "mp4": str(final_mp4), "audit_6f": str(a6), "audit_3s": str(a3), "audit_1fps": str(a1)}

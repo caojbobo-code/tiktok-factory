@@ -63,14 +63,22 @@ def _num(v: Any) -> float:
 
 def classify_local_video(vid_stem: str, meta: dict[str, Any]) -> dict[str, str]:
     up = vid_stem.upper()
-    if "_W2_F" in up:
+    if "_W3_" in up:
+        cohort = "PURE_MUSE_W3_V35"
+    elif "_W2_F" in up:
         cohort = "PURE_MUSE_W2"
     elif "_MUSE_" in up or up.startswith("P14_MUSE"):
         cohort = "PURE_MUSE_W1"
     else:
         cohort = "HYBRID_STUDIO_V2V3"
 
-    if "_V1_COMMENT" in up or "COMMENT" in up or str(meta.get("template") or "").endswith("comment_bubble"):
+    if "_W3_F8" in up or "ASMR_HOOK_VOICE" in str(meta.get("framework") or "").upper():
+        framework = "F8_ASMR_HOOK_VOICE"
+    elif "_W3_F4" in up:
+        framework = "F4_UNBOX_3BEAT_V35"
+    elif "_W3_F1" in up:
+        framework = "F1_COMMENT_3BEAT_V35"
+    elif "_V1_COMMENT" in up or "COMMENT" in up or str(meta.get("template") or "").endswith("comment_bubble"):
         framework = "F1_COMMENT_BUBBLE"
     elif "_V2_RAW_LONGTAKE" in up or "RAW_NATIVE" in up or str(meta.get("template") or "").endswith("raw_native"):
         framework = "F2_RAW_LONGTAKE_0TEXT"
@@ -90,7 +98,9 @@ def classify_local_video(vid_stem: str, meta: dict[str, Any]) -> dict[str, str]:
     bgm = meta.get("bgm") or {}
     bgm_mode = str(bgm.get("mode") or "")
     vid_voice = str(meta.get("voice_id") or "")
-    if "asmr" in vid_voice.lower() or "asmr" in bgm_mode.lower() or framework == "F6_PURE_ASMR":
+    if "asmr_hook" in vid_voice.lower() or "asmr_hook" in bgm_mode.lower() or framework == "F8_ASMR_HOOK_VOICE":
+        audio_type = "ASMR_HOOK_PLUS_DRY_VOICE"
+    elif "asmr" in vid_voice.lower() or "asmr" in bgm_mode.lower() or framework == "F6_PURE_ASMR":
         audio_type = "PURE_ASMR_0_TTS"
     elif bgm.get("enabled") is False or "dry_human" in bgm_mode.lower():
         audio_type = "DRY_VOICE_0_BGM"
@@ -419,9 +429,9 @@ def run_postmortem(days: int = 7) -> dict[str, Any]:
     # Global cohort, framework, audio, and diagnostic summaries
     cohorts = {
         k: agg_group([r for r in all_rows if r["cohort"] == k])
-        for k in ("PURE_MUSE_W1", "PURE_MUSE_W2", "HYBRID_STUDIO_V2V3", "AFFILIATE_OR_OTHER")
+        for k in ("PURE_MUSE_W1", "PURE_MUSE_W2", "PURE_MUSE_W3_V35", "HYBRID_STUDIO_V2V3", "AFFILIATE_OR_OTHER")
     }
-    cohorts["PURE_MUSE_ALL"] = agg_group([r for r in all_rows if r["cohort"] in ("PURE_MUSE_W1", "PURE_MUSE_W2")])
+    cohorts["PURE_MUSE_ALL"] = agg_group([r for r in all_rows if r["cohort"] in ("PURE_MUSE_W1", "PURE_MUSE_W2", "PURE_MUSE_W3_V35")])
     cohorts["ALL_SELF_PRODUCED_AI_AND_HYBRID"] = agg_group([r for r in all_rows if r["cohort"] != "AFFILIATE_OR_OTHER"])
 
     fw_keys = sorted({r["framework"] for r in all_rows})

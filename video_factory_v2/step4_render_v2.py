@@ -291,8 +291,8 @@ def _tts_beat(
                     except Exception:
                         pass
                     last_err = f"HTTP {e.code} on {mod}"
-                    if e.code == 429 and "spending cap" in err_body.lower():
-                        print(f"    [TTS SPEND CAP] Google AI Studio monthly cap reached -> switching directly to MiniMax speech-02-hd Vietnamese!", flush=True)
+                    if e.code == 402 or (e.code == 429 and "spending cap" in err_body.lower()):
+                        print(f"    [TTS BILLING/CAP HTTP {e.code}] Google AI Studio unavailable -> switching directly to MiniMax speech-02-hd Vietnamese!", flush=True)
                         spend_cap_hit = True
                         _GOOGLE_SPEND_CAP_HIT = True
                         break
